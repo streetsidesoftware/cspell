@@ -113,6 +113,10 @@ class SourceMapCursorImpl implements SourceMapCursor {
         this.idx = -2;
         this.begin0 = 0;
         this.begin1 = 0;
+        this.d0 = 0;
+        this.d1 = 0;
+        this.linear = true;
+        this.done = false;
         this.next();
     }
 }
