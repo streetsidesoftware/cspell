@@ -54,8 +54,8 @@ packages/app/node_modules/react/README.md
 
 ## What a Glob Is Relative To
 
-A glob is relative to a folder. Usually that is the folder you run `cspell` in, which also holds the configuration
-file.
+A glob is relative to a folder. Usually that is the current working directory, or the folder of the configuration file
+where the glob is defined.
 
 - Globs on the command line and `--exclude` globs are relative to the current folder, or to the folder given with
   `--root`.
