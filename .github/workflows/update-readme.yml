@@ -53,7 +53,7 @@ jobs:
         uses: peter-evans/create-pull-request@v8
         with:
           commit-message: 'chore: ${{ steps.pr-body.outputs.title }}'
-          branch: update-readme
+          branch: ${{ env.NEW_BRANCH }}
           base: main
           title: 'chore: ${{ steps.pr-body.outputs.title }}'
           body: ${{ steps.pr-body.outputs.body }}
