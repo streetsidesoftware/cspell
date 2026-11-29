@@ -105,7 +105,6 @@ from the configuration. A glob in `files` matches the same files as on the comma
   that start with `.`.
 - `cspell docs` checks all files in the `docs` folder. This works for any existing folder, such as `docs/api`.
 - `cspell .` checks all files.
-- A glob ending in `/**` also matches a file with that name: `cspell "**/test/**"` checks a file named `test`.
 - On the command line, a glob that starts with `/` is an absolute path. It must point inside the current folder. In
   `files`, a leading `/` ties the glob to [the folder it is relative to](#what-a-glob-is-relative-to).
 - A glob can start with `../` to check a folder next to the current folder: `cspell "../shared/**/*.md"`. Other uses
@@ -136,9 +135,6 @@ By default, `*` and `**` do not match names that start with `.`, such as `.githu
 | A `/` before the end | `/src`, `lib/src`, `**/docs`    | The path, and everything inside a folder with that path.                               |
 | Ends with `/`        | `docs/`, `/src/`, `lib/src/`    | Only the contents of the folder. A single name, such as `docs/`, matches at any depth. |
 | Ends with `**`       | `node_modules/**`, `**/test/**` | As written.                                                                            |
-
-As in strict matching, a glob ending in `/**` also matches a file with that name: `**/test/**` matches a file named
-`test`.
 
 In overrides, these extra matches can be disabled with
 [`overrideGlobsMatchFilesOnly`](./Configuration/overrides.md#globs-that-match-files-only). With it enabled,
