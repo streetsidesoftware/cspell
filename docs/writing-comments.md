@@ -235,7 +235,7 @@ gone.
 /**
  * Read a file and check its spelling.
  *
- * The config file for the file is found by searching up from its folder, and merged over the settings you pass. To
+ * The config file for the file is found by searching up from its folder, and merged over the settings passed in. To
  * use a given config file, set `configFile` in the options. To skip the search, set `noConfigSearch`.
  *
  * The result's `checked` is `false` when the file wasn't checked: it's binary, its config excludes it, or loading it
@@ -268,7 +268,7 @@ After: one sentence that says what `true` does.
 
 ```ts
 /**
- * Starts from cspell's default settings and the global settings, with the settings you pass on top.
+ * Starts from cspell's default settings and the global settings, with the settings passed in on top.
  *
  * @default true
  */
@@ -356,7 +356,7 @@ After: the contract, with the cases that return the glob unchanged, and why they
 
 ```ts
 /**
- * Turn a glob that names an existing directory into one that matches every file in it.
+ * Turn a glob that names an existing folder into one that matches every file in it.
  * - A pattern with glob characters, or a URL, is returned as is, without asking the file system.
  * - A path that can't be read is returned as is, so the file search can still report it.
  * @param root - the folder a relative glob starts from, unless the glob has a root of its own.
