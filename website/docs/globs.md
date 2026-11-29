@@ -30,7 +30,7 @@ different files depending on where it is used.
 - `?` matches one character.
 - `{md,txt}` matches any one of the comma-separated choices.
 - `[abc]` matches one of the characters.
-- `!(README.md|CHANGELOG.md)` matches any name except the ones listed.
+- `!(README.md|CONTRIBUTING.md)` matches any name except the ones listed.
 - A leading `!` negates a glob. What it does depends on the setting: see [Negative Globs](#negative-globs).
 
 Write globs with `/` between folder names, also on Windows.
