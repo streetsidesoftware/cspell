@@ -41,15 +41,15 @@ The examples on this page assume the current folder holds these files:
 
 ```text
 README.md
-.hidden.md
+.prettierrc
 .github/CONTRIBUTING.md
 .github/workflows/ci.yml
-docs/a.md
-docs/.x.md
-node_modules/x/a.md
-sub/node_modules/y/b.md
-test/a.md
-a/test/b.md
+docs/getting-started.md
+fixtures/sample.md
+node_modules/lodash/README.md
+packages/app/.eslintrc.json
+packages/app/fixtures/broken.md
+packages/app/node_modules/react/README.md
 ```
 
 ## What a Glob Is Relative To
@@ -64,8 +64,8 @@ where the glob is defined.
   - For a configuration file inside a `.vscode` or `.config` folder, it is the folder above that one.
   - For a `.vscode/cspell.json` without a `version` field, or a configuration with `"version": "0.1"`, it is
     [`${cwd}`](#cwd).
-- A glob that starts with `/` is tied to that folder. In `ignorePaths`, `/test` matches `test/a.md` but not
-  `a/test/b.md`.
+- A glob that starts with `/` is tied to that folder. In `ignorePaths`, `/fixtures` matches `fixtures/sample.md` but not
+  `packages/app/fixtures/broken.md`.
 - A glob that starts with `**/` is tested against the file's full path, so folders above that folder count. See
   [A Project Inside a `node_modules` Folder](#a-project-inside-a-node_modules-folder).
 
@@ -87,13 +87,13 @@ where the glob is defined.
 ```
 
 With this file in `project/`, running `cspell "**"` from `project/` ignores `project/docs`. Running it from
-`project/sub/` ignores `project/sub/docs` instead.
+`project/packages/app/` ignores `project/packages/app/docs` instead.
 
 ### Configuration Files Next to the Documents
 
 For each file it checks, CSpell also loads the configuration file nearest that file. Its `ignorePaths` and
-`overrides` apply to that file, relative to that configuration file's own `globRoot`. A `sub/cspell.json` with
-`"ignorePaths": ["/drafts"]` skips the files in `sub/drafts`.
+`overrides` apply to that file, relative to that configuration file's own `globRoot`. A `packages/app/cspell.json` with
+`"ignorePaths": ["/drafts"]` skips the files in `packages/app/drafts`.
 
 ## Strict Matching: the Command Line and `files`
 
@@ -110,14 +110,16 @@ from the configuration. A glob in `files` matches the same files as on the comma
 - A glob can start with `../` to check a folder next to the current folder: `cspell "../shared/**/*.md"`. Other uses
   of `..` in a glob aren't supported.
 - A glob that starts with `!` skips the files it matches, using [loose matching](#what-loose-matching-adds).
-  `cspell "**/*.md" "!test"` skips both `test/a.md` and `a/test/b.md`. So does `["**/*.md", "!test"]` in `files`.
+  `cspell "**/*.md" "!fixtures"` skips both `fixtures/sample.md` and `packages/app/fixtures/broken.md`. So does
+  `["**/*.md", "!fixtures"]` in `files`.
 
 ### Dot Files and Folders
 
-By default, `*` and `**` do not match names that start with `.`, such as `.github` or `.hidden.md`.
+By default, `*` and `**` do not match names that start with `.`, such as `.github` or `.prettierrc`.
 
 - Use `--dot` on the command line, or `"enableGlobDot": true` in the configuration, to include them.
-- A glob that names the dot explicitly matches without `--dot`: `cspell "**/.*"` checks `.hidden.md` and `docs/.x.md`.
+- A glob that names the dot explicitly matches without `--dot`: `cspell "**/.*"` checks `.prettierrc` and
+  `packages/app/.eslintrc.json`.
 - Without `--dot`, the search does not enter folders that start with `.`. A glob that starts with the folder's name
   still works: `cspell ".github/**"` checks the files in `.github`, but `cspell "**/.github/**"` checks nothing.
 
@@ -129,12 +131,12 @@ By default, `*` and `**` do not match names that start with `.`, such as `.githu
 
 ### What Loose Matching Adds
 
-| Glob                 | Examples                        | Matches                                                                                |
-| -------------------- | ------------------------------- | -------------------------------------------------------------------------------------- |
-| No `/`               | `node_modules`, `*.md`          | The name at any depth, and everything inside a folder with that name.                  |
-| A `/` before the end | `/src`, `lib/src`, `**/docs`    | The path, and everything inside a folder with that path.                               |
-| Ends with `/`        | `docs/`, `/src/`, `lib/src/`    | Only the contents of the folder. A single name, such as `docs/`, matches at any depth. |
-| Ends with `**`       | `node_modules/**`, `**/test/**` | As written.                                                                            |
+| Glob                 | Examples                            | Matches                                                                                |
+| -------------------- | ----------------------------------- | -------------------------------------------------------------------------------------- |
+| No `/`               | `node_modules`, `*.md`              | The name at any depth, and everything inside a folder with that name.                  |
+| A `/` before the end | `/src`, `lib/src`, `**/docs`        | The path, and everything inside a folder with that path.                               |
+| Ends with `/`        | `docs/`, `/src/`, `lib/src/`        | Only the contents of the folder. A single name, such as `docs/`, matches at any depth. |
+| Ends with `**`       | `node_modules/**`, `**/fixtures/**` | As written.                                                                            |
 
 In overrides, these extra matches can be disabled with
 [`overrideGlobsMatchFilesOnly`](./Configuration/overrides.md#globs-that-match-files-only). With it enabled,
@@ -146,8 +148,8 @@ Globs given with `--exclude` use loose matching, with these differences from `ig
 
 - Without `--exclude`, CSpell skips `node_modules/**`. That is only the `node_modules` folder in the current folder.
   Any `--exclude` replaces this default.
-- A leading `/` does not tie a name without other slashes to the current folder: `--exclude /test` skips both
-  `test/a.md` and `a/test/b.md`. `--exclude /test/` skips only `test/a.md`.
+- A leading `/` does not tie a name without other slashes to the current folder: `--exclude /fixtures` skips both
+  `fixtures/sample.md` and `packages/app/fixtures/broken.md`. `--exclude /fixtures/` skips only `fixtures/sample.md`.
 - A glob that matches at any depth is tested against the full path, as if it started with `**/`. This applies to
   `node_modules`, `node_modules/`, `/**/node_modules/**`, and `${cwd}/**/node_modules/**`.
 
@@ -156,37 +158,37 @@ Globs given with `--exclude` use loose matching, with these differences from `ig
 The files each glob matches in [the example folder](#the-example-folder), without `--dot`. The `ignorePaths` column
 also applies to `overrides[].filename`.
 
-| Glob                 | Command line and `files`                                                | `ignorePaths` and overrides                      | `--exclude`                |
-| -------------------- | ----------------------------------------------------------------------- | ------------------------------------------------ | -------------------------- |
-| `*.md`               | `README.md`                                                             | All `.md` files                                  | Same as `ignorePaths`      |
-| `**/*.md`            | All `.md` files except `.hidden.md` and `docs/.x.md`                    | All `.md` files                                  | Same as `ignorePaths`      |
-| `docs`               | `docs/a.md`                                                             | `docs/a.md`, `docs/.x.md`                        | Same as `ignorePaths`      |
-| `test`               | `test/a.md`                                                             | `test/a.md`, `a/test/b.md`                       | Same as `ignorePaths`      |
-| `/test`              | Nothing                                                                 | `test/a.md`                                      | `test/a.md`, `a/test/b.md` |
-| `test/`              | `test/a.md`                                                             | `test/a.md`, `a/test/b.md`                       | Same as `ignorePaths`      |
-| `/test/`             | Nothing on the command line, `test/a.md` in `files`                     | `test/a.md`                                      | Same as `ignorePaths`      |
-| `test/**`            | `test/a.md`                                                             | `test/a.md`                                      | Same as `ignorePaths`      |
-| `**/test/**`         | `test/a.md`, `a/test/b.md`                                              | `test/a.md`, `a/test/b.md`                       | Same as `ignorePaths`      |
-| `node_modules`       | `node_modules/x/a.md`                                                   | `node_modules/x/a.md`, `sub/node_modules/y/b.md` | Same as `ignorePaths`      |
-| `node_modules/`      | `node_modules/x/a.md`                                                   | `node_modules/x/a.md`, `sub/node_modules/y/b.md` | Same as `ignorePaths`      |
-| `node_modules/**`    | `node_modules/x/a.md`                                                   | `node_modules/x/a.md`                            | Same as `ignorePaths`      |
-| `**/node_modules/**` | `node_modules/x/a.md`, `sub/node_modules/y/b.md`                        | `node_modules/x/a.md`, `sub/node_modules/y/b.md` | Same as `ignorePaths`      |
-| `.github`            | The files in `.github`                                                  | The files in `.github`                           | Same as `ignorePaths`      |
-| `.github/`           | The files in `.github`                                                  | The files in `.github`                           | Same as `ignorePaths`      |
-| `.github/**`         | The files in `.github`                                                  | The files in `.github`                           | Same as `ignorePaths`      |
-| `**/.github`         | Nothing                                                                 | The files in `.github`                           | Same as `ignorePaths`      |
-| `**/.github/**`      | Nothing                                                                 | The files in `.github`                           | Same as `ignorePaths`      |
-| `**/.github/*`       | Nothing                                                                 | The files in `.github`                           | Same as `ignorePaths`      |
-| `**`                 | All files except `.hidden.md`, `docs/.x.md`, and the files in `.github` | All files                                        | Same as `ignorePaths`      |
+| Glob                 | Command line and `files`                                                                  | `ignorePaths` and overrides                                                  | `--exclude`                                             |
+| -------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `*.md`               | `README.md`                                                                               | All `.md` files                                                              | Same as `ignorePaths`                                   |
+| `**/*.md`            | All `.md` files except `.github/CONTRIBUTING.md`                                          | All `.md` files                                                              | Same as `ignorePaths`                                   |
+| `docs`               | `docs/getting-started.md`                                                                 | `docs/getting-started.md`                                                    | Same as `ignorePaths`                                   |
+| `fixtures`           | `fixtures/sample.md`                                                                      | `fixtures/sample.md`, `packages/app/fixtures/broken.md`                      | Same as `ignorePaths`                                   |
+| `/fixtures`          | Nothing                                                                                   | `fixtures/sample.md`                                                         | `fixtures/sample.md`, `packages/app/fixtures/broken.md` |
+| `fixtures/`          | `fixtures/sample.md`                                                                      | `fixtures/sample.md`, `packages/app/fixtures/broken.md`                      | Same as `ignorePaths`                                   |
+| `/fixtures/`         | Nothing on the command line, `fixtures/sample.md` in `files`                              | `fixtures/sample.md`                                                         | Same as `ignorePaths`                                   |
+| `fixtures/**`        | `fixtures/sample.md`                                                                      | `fixtures/sample.md`                                                         | Same as `ignorePaths`                                   |
+| `**/fixtures/**`     | `fixtures/sample.md`, `packages/app/fixtures/broken.md`                                   | `fixtures/sample.md`, `packages/app/fixtures/broken.md`                      | Same as `ignorePaths`                                   |
+| `node_modules`       | `node_modules/lodash/README.md`                                                           | `node_modules/lodash/README.md`, `packages/app/node_modules/react/README.md` | Same as `ignorePaths`                                   |
+| `node_modules/`      | `node_modules/lodash/README.md`                                                           | `node_modules/lodash/README.md`, `packages/app/node_modules/react/README.md` | Same as `ignorePaths`                                   |
+| `node_modules/**`    | `node_modules/lodash/README.md`                                                           | `node_modules/lodash/README.md`                                              | Same as `ignorePaths`                                   |
+| `**/node_modules/**` | `node_modules/lodash/README.md`, `packages/app/node_modules/react/README.md`              | `node_modules/lodash/README.md`, `packages/app/node_modules/react/README.md` | Same as `ignorePaths`                                   |
+| `.github`            | The files in `.github`                                                                    | The files in `.github`                                                       | Same as `ignorePaths`                                   |
+| `.github/`           | The files in `.github`                                                                    | The files in `.github`                                                       | Same as `ignorePaths`                                   |
+| `.github/**`         | The files in `.github`                                                                    | The files in `.github`                                                       | Same as `ignorePaths`                                   |
+| `**/.github`         | Nothing                                                                                   | The files in `.github`                                                       | Same as `ignorePaths`                                   |
+| `**/.github/**`      | Nothing                                                                                   | The files in `.github`                                                       | Same as `ignorePaths`                                   |
+| `**/.github/*`       | Nothing                                                                                   | The files in `.github`                                                       | Same as `ignorePaths`                                   |
+| `**`                 | All files except `.prettierrc`, `packages/app/.eslintrc.json`, and the files in `.github` | All files                                                                    | Same as `ignorePaths`                                   |
 
 ## Negative Globs
 
 A glob that starts with `!` behaves differently in each setting.
 
-- On the command line and in `files`, it skips the files it matches: `cspell "**/*.md" "!test"`. See
+- On the command line and in `files`, it skips the files it matches: `cspell "**/*.md" "!fixtures"`. See
   [Strict Matching](#strict-matching-the-command-line-and-files).
 - In `ignorePaths` and `--exclude`, it is not used. CSpell warns, for example
-  `Negative glob exclusions are not supported: !docs/a.md`, and applies the other globs.
+  `Negative glob exclusions are not supported: !docs/getting-started.md`, and applies the other globs.
 - In `overrides[].filename`, it removes files from the match. When several globs match a file, the last one wins:
   `["**/*.md", "!docs/**"]` matches every Markdown file outside `docs`.
 
