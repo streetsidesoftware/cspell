@@ -138,8 +138,7 @@ By default, `*` and `**` do not match names that start with `.`, such as `.githu
 
 In overrides, these extra matches can be disabled with
 [`overrideGlobsMatchFilesOnly`](./Configuration/overrides.md#globs-that-match-files-only). With it enabled,
-`examples.ts` matches only a file named `examples.ts`, not the files inside a folder with that name, and `src/**`
-matches only the files inside `src`, not a file named `src`.
+`examples.ts` matches only a file named `examples.ts`, not the files inside a folder with that name.
 
 ### `--exclude`
 
