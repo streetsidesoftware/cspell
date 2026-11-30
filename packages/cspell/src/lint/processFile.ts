@@ -25,6 +25,7 @@ import type { LintFileResult, ProcessFileReporter } from '../reporters/LintFileR
 import { mergeReportIssueOptions, ReportItemCollector } from '../reporters/reporters.js';
 import type { CSpellLintResultCache } from '../util/cache/CSpellLintResultCache.js';
 import type { ConfigInfo } from '../util/configFileHelper.js';
+import { formatConfigFiles } from '../util/configFileHelper.js';
 import { toError } from '../util/errors.js';
 import { extractContext } from '../util/extractContext.js';
 import { fileInfoToDocument, readFileInfo, relativeToCwd } from '../util/fileHelper.js';
@@ -162,6 +163,9 @@ export function reportCheckResult(
     const reporter = new ReportItemCollector(result);
 
     if (verboseLevel > 1) {
+        const configUsed = spellResult.localConfigFilepath
+            ? relativeToCwd(spellResult.localConfigFilepath, cfg.root)
+            : formatConfigFiles(configInfo, ', ', cfg.root);
         const dictsUsed = [...dictionaries]
             .sort()
             .map((name) => chalk.green(name))
@@ -170,7 +174,7 @@ export function reportCheckResult(
                     File type: ${config.languageId}, Language: ${config.language}, Issues: ${
                         result.issues.length
                     } ${elapsed.toFixed(2)}ms
-                    Config file Used: ${relativeToCwd(spellResult.localConfigFilepath || configInfo.source, cfg.root)}
+                    Config file Used: ${configUsed}
                     Dictionaries Used:
                       ${wordWrapAnsiText(dictsUsed, 70)}`;
         reporter.info(indent(msg, '  '), MessageTypes.Info);

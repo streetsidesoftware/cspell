@@ -8,6 +8,7 @@ import { DEFAULT_CACHE_LOCATION } from './lint/index.js';
 import type { LinterCliCommandOptions, LinterCliOptions } from './options.js';
 import { cvtLinterCliCommandOptionsToLinterCliOptions, ReportChoicesAll } from './options.js';
 import { canUseColor } from './util/canUseColor.js';
+import { configForNamedFiles } from './util/configFileHelper.js';
 import { CheckFailed } from './util/errors.js';
 import { getOutputWidth } from './util/outputWidth.js';
 import { validateUnitSize } from './util/unitNumbers.js';
@@ -86,7 +87,11 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
     const spellCheckCommand = prog.command('lint', opts);
     spellCheckCommand
         .description('Check spelling')
-        .option('-c, --config <cspell.json>', 'Configuration file to use instead of searching for one.')
+        .option(
+            '-c, --config <cspell.json>',
+            'Configuration file to use instead of searching for one. This option can be used multiple times. Later files override earlier ones.',
+            collect,
+        )
         .addOption(crOpt('--config-search', 'Allow searching for configuration files.', undefined).hideHelp())
         .option(
             '--no-config-search',
@@ -234,6 +239,8 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
 
 async function action(this: Command, fileGlobs: string[], cliOptions: LinterCliCommandOptions) {
     const options = cvtLinterCliCommandOptionsToLinterCliOptions(cliOptions);
+    const config = configForNamedFiles(cliOptions.config);
+    if (config) options.config = config;
     // console.error('lint: %o', { fileGlobs, options });
     const useExitCode = options.exitCode ?? true;
     if (options.skipValidation) {

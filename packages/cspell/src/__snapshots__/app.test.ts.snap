@@ -50,6 +50,259 @@ error"
 
 exports[`Validate cli > app '--config in a subfolder' Expect Error: [Function CheckFailed] 3`] = `""`;
 
+exports[`Validate cli > app '--config twice --verbose --verbose' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--config twice --verbose --verbose' Expect Error: [Function CheckFailed] 2`] = `
+"info
+info	cspell;
+info	Date: Sat, 03 Apr 2021 11:25:33 GMT
+info	Options:
+info	    verbose:   Yes
+info	    config:    samples/config-search/multiple-configs/cspell.base.json, samples/config-search/multiple-configs/ci/cspell.ci.json
+info	    exclude:   node_modules/**
+info	    files:     **/*.md
+info	    wordsOnly: No
+info	    unique:    No
+info
+info	Config Files Found:
+info	    samples/config-search/multiple-configs/cspell.base.json
+info	    samples/config-search/multiple-configs/ci/cspell.ci.json
+info
+info	Exclusion Globs:
+info	    Glob: /**/.git/!(*MSG|EDIT_DESCRIPTION|worktrees) from ignorePathPresets.git
+info	    Glob: /**/.git/worktrees/*/!(*MSG|EDIT_DESCRIPTION) from ignorePathPresets.git
+info	    Glob: node_modules/** from command line
+info
+info
+info	  File type: markdown, Language: en, Issues: 6 0.00ms
+info	  Config file Used: packages/close/cspell.json
+info	  Dictionaries Used:
+info	    aws, coding-compound-terms, companies, computing-acronyms,
+info	    cryptocurrencies, en-common-misspellings, en_us, filetypes, html,
+info	    html-symbol-entities, npm, public-licenses, software-term-suggestions,
+info	    software-tools, softwareTerms, web-services
+error	1/3 packages/close/text.md 0.00ms X
+error
+log	packages/close/text.md:1:1 - Unknown word (colour)
+log
+log	packages/close/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/close/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/close/text.md:1:26 - Forbidden word (ciword)
+log
+log	packages/close/text.md:1:33 - Forbidden word (closeword)
+log
+log	packages/close/text.md:1:43 - Unknown word (fooword)
+log
+info
+info	  File type: markdown, Language: en-GB, Issues: 5 0.00ms
+info	  Config file Used: packages/foo/cspell.json
+info	  Dictionaries Used:
+info	    aws, coding-compound-terms, companies, computing-acronyms,
+info	    cryptocurrencies, en-common-misspellings, en-gb,
+info	    en-gb-common-misspellings, filetypes, html, html-symbol-entities, npm,
+info	    public-licenses, software-term-suggestions, software-tools,
+info	    softwareTerms, web-services
+error	2/3 packages/foo/text.md 0.00ms X
+error
+log	packages/foo/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/foo/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/foo/text.md:1:26 - Forbidden word (ciword)
+log
+log	packages/foo/text.md:1:33 - Unknown word (closeword)
+log
+log	packages/foo/text.md:1:43 - Forbidden word (fooword)
+log
+info
+info	  File type: markdown, Language: en-GB, Issues: 5 0.00ms
+info	  Config file Used: cspell.base.json, ci/cspell.ci.json
+info	  Dictionaries Used:
+info	    aws, coding-compound-terms, companies, computing-acronyms,
+info	    cryptocurrencies, en-common-misspellings, en-gb,
+info	    en-gb-common-misspellings, filetypes, html, html-symbol-entities, npm,
+info	    public-licenses, software-term-suggestions, software-tools,
+info	    softwareTerms, web-services
+error	3/3 src/text.md 0.00ms X
+error
+log	src/text.md:1:8 - Unknown word (rootword)
+log
+log	src/text.md:1:17 - Forbidden word (baseword)
+log
+log	src/text.md:1:26 - Forbidden word (ciword)
+log
+log	src/text.md:1:33 - Unknown word (closeword)
+log
+log	src/text.md:1:43 - Unknown word (fooword)
+log
+error	CSpell: Files checked: 3, Issues found: 16 in 3 files.
+error
+error	Elapsed Time: 0.00ms
+error"
+`;
+
+exports[`Validate cli > app '--config twice --verbose --verbose' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app '--config twice in reverse order' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--config twice in reverse order' Expect Error: [Function CheckFailed] 2`] = `
+"error	1/3 packages/close/text.md 0.00ms X
+error
+log	packages/close/text.md:1:1 - Unknown word (colour)
+log
+log	packages/close/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/close/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/close/text.md:1:26 - Forbidden word (ciword)
+log
+log	packages/close/text.md:1:33 - Forbidden word (closeword)
+log
+log	packages/close/text.md:1:43 - Unknown word (fooword)
+log
+error	2/3 packages/foo/text.md 0.00ms X
+error
+log	packages/foo/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/foo/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/foo/text.md:1:26 - Forbidden word (ciword)
+log
+log	packages/foo/text.md:1:33 - Unknown word (closeword)
+log
+log	packages/foo/text.md:1:43 - Forbidden word (fooword)
+log
+error	3/3 src/text.md 0.00ms X
+error
+log	src/text.md:1:1 - Unknown word (colour)
+log
+log	src/text.md:1:8 - Unknown word (rootword)
+log
+log	src/text.md:1:17 - Forbidden word (baseword)
+log
+log	src/text.md:1:26 - Forbidden word (ciword)
+log
+log	src/text.md:1:33 - Unknown word (closeword)
+log
+log	src/text.md:1:43 - Unknown word (fooword)
+log
+error	CSpell: Files checked: 3, Issues found: 17 in 3 files.
+error"
+`;
+
+exports[`Validate cli > app '--config twice in reverse order' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app '--config twice' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--config twice' Expect Error: [Function CheckFailed] 2`] = `
+"error	1/3 packages/close/text.md 0.00ms X
+error
+log	packages/close/text.md:1:1 - Unknown word (colour)
+log
+log	packages/close/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/close/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/close/text.md:1:26 - Forbidden word (ciword)
+log
+log	packages/close/text.md:1:33 - Forbidden word (closeword)
+log
+log	packages/close/text.md:1:43 - Unknown word (fooword)
+log
+error	2/3 packages/foo/text.md 0.00ms X
+error
+log	packages/foo/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/foo/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/foo/text.md:1:26 - Forbidden word (ciword)
+log
+log	packages/foo/text.md:1:33 - Unknown word (closeword)
+log
+log	packages/foo/text.md:1:43 - Forbidden word (fooword)
+log
+error	3/3 src/text.md 0.00ms X
+error
+log	src/text.md:1:8 - Unknown word (rootword)
+log
+log	src/text.md:1:17 - Forbidden word (baseword)
+log
+log	src/text.md:1:26 - Forbidden word (ciword)
+log
+log	src/text.md:1:33 - Unknown word (closeword)
+log
+log	src/text.md:1:43 - Unknown word (fooword)
+log
+error	CSpell: Files checked: 3, Issues found: 16 in 3 files.
+error"
+`;
+
+exports[`Validate cli > app '--config twice' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app '--config twice, one found again' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--config twice, one found again' Expect Error: [Function CheckFailed] 2`] = `
+"error	1/3 packages/close/text.md 0.00ms X
+error
+log	packages/close/text.md:1:1 - Unknown word (colour)
+log
+log	packages/close/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/close/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/close/text.md:1:26 - Unknown word (ciword)
+log
+log	packages/close/text.md:1:33 - Forbidden word (closeword)
+log
+log	packages/close/text.md:1:43 - Forbidden word (fooword)
+log
+error	2/3 packages/foo/text.md 0.00ms X
+error
+log	packages/foo/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/foo/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/foo/text.md:1:26 - Unknown word (ciword)
+log
+log	packages/foo/text.md:1:33 - Unknown word (closeword)
+log
+log	packages/foo/text.md:1:43 - Forbidden word (fooword)
+log
+error	3/3 src/text.md 0.00ms X
+error
+log	src/text.md:1:1 - Unknown word (colour)
+log
+log	src/text.md:1:8 - Unknown word (rootword)
+log
+log	src/text.md:1:17 - Forbidden word (baseword)
+log
+log	src/text.md:1:26 - Unknown word (ciword)
+log
+log	src/text.md:1:33 - Unknown word (closeword)
+log
+log	src/text.md:1:43 - Forbidden word (fooword)
+log
+error	CSpell: Files checked: 3, Issues found: 17 in 3 files.
+error"
+`;
+
+exports[`Validate cli > app '--config twice, one found again' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app '--config twice, one missing' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--config twice, one missing' Expect Error: [Function CheckFailed] 2`] = `
+"error	Configuration Configuration Loader Error: Failed to resolve configuration file: "samples/config-search/multiple-configs/missing.json" referenced from "./"
+error
+error	-------------------------------------------
+error
+error	CSpell: Files checked: 0, Issues found: 0 in 0 files with 1 error.
+error"
+`;
+
+exports[`Validate cli > app '--config twice, one missing' Expect Error: [Function CheckFailed] 3`] = `""`;
+
 exports[`Validate cli > app '--config with a stop at the root' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app '--config with a stop at the root' Expect Error: [Function CheckFailed] 2`] = `
@@ -7013,7 +7266,8 @@ exports[`Validate cli > app 'no-args' Expect Error: 'outputHelp' 1`] = `
   "",
   "Options:",
   "  -c, --config <cspell.json>     Configuration file to use instead of searching",
-  "                                 for one.",
+  "                                 for one. This option can be used multiple",
+  "                                 times. Later files override earlier ones.",
   "  --no-config-search             Disable automatic searching for additional",
   "                                 configuration files in parent directories. Only",
   "                                 the specified config file (if any) will be",
@@ -10286,7 +10540,8 @@ exports[`Validate cli > app help [ '--help' ] 1`] = `
   "",
   "Options for "lint" (the default command):",
   "  -c, --config <cspell.json>     Configuration file to use instead of searching",
-  "                                 for one.",
+  "                                 for one. This option can be used multiple",
+  "                                 times. Later files override earlier ones.",
   "  --no-config-search             Disable automatic searching for additional",
   "                                 configuration files in parent directories. Only",
   "                                 the specified config file (if any) will be",
@@ -10423,7 +10678,8 @@ exports[`Validate cli > app help [ '--help', '--issue-template' ] 1`] = `
   "",
   "Options for "lint" (the default command):",
   "  -c, --config <cspell.json>     Configuration file to use instead of searching",
-  "                                 for one.",
+  "                                 for one. This option can be used multiple",
+  "                                 times. Later files override earlier ones.",
   "  --no-config-search             Disable automatic searching for additional",
   "                                 configuration files in parent directories. Only",
   "                                 the specified config file (if any) will be",
@@ -10587,7 +10843,8 @@ exports[`Validate cli > app help [ '--help', '--verbose' ] 1`] = `
   "",
   "Options for "lint" (the default command):",
   "  -c, --config <cspell.json>     Configuration file to use instead of searching",
-  "                                 for one.",
+  "                                 for one. This option can be used multiple",
+  "                                 times. Later files override earlier ones.",
   "  --no-config-search             Disable automatic searching for additional",
   "                                 configuration files in parent directories. Only",
   "                                 the specified config file (if any) will be",
@@ -10881,7 +11138,8 @@ exports[`Validate cli > app help [ 'lint', '--help' ] 1`] = `
   "",
   "Options:",
   "  -c, --config <cspell.json>     Configuration file to use instead of searching",
-  "                                 for one.",
+  "                                 for one. This option can be used multiple",
+  "                                 times. Later files override earlier ones.",
   "  --no-config-search             Disable automatic searching for additional",
   "                                 configuration files in parent directories. Only",
   "                                 the specified config file (if any) will be",
@@ -11019,7 +11277,8 @@ exports[`Validate cli > app help [ 'lint', '--help', '--issue-template' ] 1`] = 
   "",
   "Options:",
   "  -c, --config <cspell.json>     Configuration file to use instead of searching",
-  "                                 for one.",
+  "                                 for one. This option can be used multiple",
+  "                                 times. Later files override earlier ones.",
   "  --no-config-search             Disable automatic searching for additional",
   "                                 configuration files in parent directories. Only",
   "                                 the specified config file (if any) will be",
@@ -11184,7 +11443,8 @@ exports[`Validate cli > app help [ 'lint', '--help', '--verbose' ] 1`] = `
   "",
   "Options:",
   "  -c, --config <cspell.json>     Configuration file to use instead of searching",
-  "                                 for one.",
+  "                                 for one. This option can be used multiple",
+  "                                 times. Later files override earlier ones.",
   "  --no-config-search             Disable automatic searching for additional",
   "                                 configuration files in parent directories. Only",
   "                                 the specified config file (if any) will be",

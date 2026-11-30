@@ -31,10 +31,10 @@ import { npmPackage } from '../pkgInfo.js';
 import type { FinalizedReporter } from '../reporters/index.js';
 import { LintReporter } from '../reporters/index.js';
 import type { ConfigInfo } from '../util/configFileHelper.js';
-import { readConfig } from '../util/configFileHelper.js';
+import { formatConfigFiles, readConfig } from '../util/configFileHelper.js';
 import { calcFileConfigSearchStops } from '../util/configSearchStops.js';
 import { ApplicationError, CheckFailed, toApplicationError } from '../util/errors.js';
-import { findFiles, isFile, isNotDir, readFileListFiles, relativeToCwd, resolveFilename } from '../util/fileHelper.js';
+import { findFiles, isFile, isNotDir, readFileListFiles, resolveFilename } from '../util/fileHelper.js';
 import type { GlobOptions } from '../util/glob.js';
 import {
     buildGlobMatcher,
@@ -133,12 +133,12 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
             // Nothing to do.
             return runResult();
         }
-        header(fileGlobs, excludeGlobs);
+        header(fileGlobs, excludeGlobs, configInfo);
 
         checkGlobs(fileGlobs, reporter);
 
         if (verboseLevel > 1) {
-            reporter.info(`Config Files Found:\n    ${relativeToCwd(configInfo.source)}\n`, MessageTypes.Info);
+            reporter.info(`Config Files Found:\n    ${formatConfigFiles(configInfo, '\n    ')}\n`, MessageTypes.Info);
         }
 
         const configErrorCount = countConfigErrors(reporter, configInfo, processFileOptions);
@@ -152,7 +152,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         try {
             const cacheSettings = await calcCacheSettings(
                 configInfo.config,
-                { ...cfg.options, configUrl: configInfo.url, stopConfigSearchAt: givenStops },
+                { ...cfg.options, configUrls: configInfo.urls, stopConfigSearchAt: givenStops },
                 root,
                 version,
             );
@@ -190,7 +190,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         }
     }
 
-    function header(files: string[], cliExcludes: string[]): void {
+    function header(files: string[], cliExcludes: string[], configInfo: ConfigInfo): void {
         if (verboseLevel < 2) return;
         const formattedFiles = files.length > 100 ? [...files.slice(0, 100), '...'] : files;
 
@@ -200,7 +200,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
                 Date: ${new Date().toUTCString()}
                 Options:
                     verbose:   ${yesNo(!!cfg.options.verbose)}
-                    config:    ${cfg.configFile || 'default'}
+                    config:    ${configOption(configInfo)}
                     exclude:   ${wordWrapAnsiText(cliExcludes.join(', '), 60, '  ')}
                     files:     ${formattedFiles}
                     wordsOnly: ${yesNo(!!cfg.options.wordsOnly)}
@@ -208,6 +208,11 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
                 `,
             MessageTypes.Info,
         );
+    }
+
+    function configOption(configInfo: ConfigInfo): string {
+        if (typeof cfg.configFile === 'object') return formatConfigFiles(configInfo, ', ');
+        return cfg.configFile || 'default';
     }
 
     function getProcessFileOptions(

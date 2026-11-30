@@ -130,7 +130,9 @@ Check spelling
 
 Options:
   -c, --config <cspell.json>     Configuration file to use instead of
-                                 searching for one.
+                                 searching for one. This option can be
+                                 used multiple times. Later files
+                                 override earlier ones.
   --no-config-search             Disable automatic searching for
                                  additional configuration files in
                                  parent directories. Only the specified

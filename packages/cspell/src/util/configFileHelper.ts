@@ -1,18 +1,17 @@
-import { toFilePathOrHref } from '@cspell/url';
+import { toFileDirURL, toFileURL } from '@cspell/url';
 import type { CSpellUserSettings } from 'cspell-lib';
 import * as cspell from 'cspell-lib';
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
 import type { CSpellConfigFile } from '../options.js';
-import { filenameToUrl } from './fileHelper.js';
+import { filenameToUrl, relativeToCwd } from './fileHelper.js';
 
 export interface ConfigInfo {
-    source: string;
     config: CSpellUserSettings;
     /**
-     * The config file that was loaded. Not set when there is none.
+     * The config files that were loaded, in merge order. Empty when there are none.
      */
-    url?: URL | undefined;
+    urls: URL[];
     /**
      * The config file was found by searching, rather than given or taken from `CSPELL_DEFAULT_CONFIG_PATH`.
      */
@@ -49,17 +48,48 @@ export async function readConfig(
 
     const filename = config?.__importRef?.filename;
     return {
-        source: filename || 'None found',
         config: config || {},
-        url: filename ? filenameToUrl(filename) : undefined,
+        urls: filename ? [filenameToUrl(filename)] : [],
         foundBySearch: !!config,
     };
 }
 
+/**
+ * The loaded config files for display, relative to `cwd`.
+ */
+export function formatConfigFiles(configInfo: ConfigInfo, separator: string, cwd?: string): string {
+    return configInfo.urls.map((url) => relativeToCwd(url, cwd)).join(separator) || 'None found';
+}
+
+/**
+ * The config for the `--config` files.
+ * Several files become an in-memory config that imports them in the order given.
+ * Its URL is the current folder, so each import resolves as a single `--config` does.
+ */
+export function configForNamedFiles(files: string[] | undefined): string | CSpellConfigFile | undefined {
+    if (!files?.length) return undefined;
+    if (files.length === 1) return files[0];
+    return { url: toFileDirURL(process.cwd()), settings: { import: files } };
+}
+
 async function configFileToConfigInfo(cfgFile: CSpellConfigFile): Promise<ConfigInfo> {
     const config = await cspell.resolveConfigFileImports(cfgFile);
-    const source = toFilePathOrHref(cfgFile.url);
-    return { source, config, url: cfgFile.url, foundBySearch: false };
+    const urls = isFolderUrl(cfgFile.url) ? await resolveImports(cfgFile) : [cfgFile.url];
+    return { config, urls, foundBySearch: false };
+}
+
+/**
+ * A config at a folder URL has no file of its own, such as the one built for several `--config` files.
+ */
+function isFolderUrl(url: URL): boolean {
+    return url.pathname.endsWith('/');
+}
+
+async function resolveImports(cfgFile: CSpellConfigFile): Promise<URL[]> {
+    const imports = cfgFile.settings.import;
+    const names = typeof imports === 'string' ? [imports] : imports || [];
+    const resolved = await Promise.all(names.map((name) => cspell.resolveFile(name, cfgFile.url)));
+    return resolved.map((r) => toFileURL(r.filename));
 }
 
 export function readConfigFile(filename: string | URL): Promise<CSpellConfigFile> {

@@ -1,12 +1,13 @@
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { toFileDirURL } from '@cspell/url';
 import { searchForConfig } from 'cspell-lib';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { environmentKeys } from '../environment.js';
 import { pathPackageRoot } from '../test/test.helper.js';
-import { readConfig } from '../util/configFileHelper.js';
+import { configForNamedFiles, readConfig } from '../util/configFileHelper.js';
 
 const root = pathPackageRoot;
 const samples = path.resolve(root, 'samples');
@@ -35,15 +36,14 @@ describe('Config File Helper', () => {
 
         const result = await readConfig(undefined, environmentSamples);
 
-        expect(result.source).toBe(customConfig);
-        expect(result.url).toEqual(pathToFileURL(customConfig));
+        expect(result.urls).toEqual([pathToFileURL(customConfig)]);
         expect(result.foundBySearch).toBe(false);
     });
 
     test('a config found by searching', async () => {
         const result = await readConfig(undefined, environmentSamples);
 
-        expect(result.url).toEqual(pathToFileURL(j(environmentSamples, 'cspell.yaml')));
+        expect(result.urls).toEqual([pathToFileURL(j(environmentSamples, 'cspell.yaml'))]);
         expect(result.foundBySearch).toBe(true);
     });
 
@@ -56,8 +56,7 @@ describe('Config File Helper', () => {
 
         const result = await readConfig(undefined, environmentSamples);
 
-        expect(result.source).toBe(defaultConfig);
-        expect(result.url).toEqual(pathToFileURL(defaultConfig));
+        expect(result.urls).toEqual([pathToFileURL(defaultConfig)]);
         expect(result.foundBySearch).toBe(false);
     });
 
@@ -67,7 +66,7 @@ describe('Config File Helper', () => {
         process.env[environmentKeys.CSPELL_CONFIG_PATH] = rootConfig;
 
         const readConfigResult = await readConfig(undefined, environmentSamples);
-        expect(readConfigResult.source).toBe(rootConfig);
+        expect(readConfigResult.urls).toEqual([pathToFileURL(rootConfig)]);
     });
 
     test('handles malformed config file gracefully', async () => {
@@ -78,9 +77,35 @@ describe('Config File Helper', () => {
         const result = await readConfig(undefined, samples);
         const resultConfig = result.config;
 
-        expect(result.source).toBe(malformedPath);
+        expect(result.urls).toEqual([pathToFileURL(malformedPath)]);
         expect(resultConfig).toHaveProperty('id', 'Invalid JSON');
         expect(resultConfig).toHaveProperty('name', 'Trailing comma');
         expect(resultConfig).toHaveProperty('__importRef');
     });
+
+    test.each`
+        files              | expected
+        ${undefined}       | ${undefined}
+        ${[]}              | ${undefined}
+        ${['cspell.json']} | ${'cspell.json'}
+    `('configForNamedFiles $files', ({ files, expected }) => {
+        expect(configForNamedFiles(files)).toBe(expected);
+    });
+
+    test('several named files import them in order from the current folder', async () => {
+        const multiple = path.relative(process.cwd(), j(samples, 'config-search/multiple-configs'));
+        const files = [j(multiple, 'ci/cspell.ci.json'), j(multiple, 'cspell.base.json')];
+        const configFile = configForNamedFiles(files);
+
+        expect(configFile).toEqual({ url: toFileDirURL(process.cwd()), settings: { import: files } });
+
+        const result = await readConfig(configFile, undefined);
+
+        expect(result.urls).toEqual(files.map((file) => pathToFileURL(path.resolve(file))));
+        expect(result.foundBySearch).toBe(false);
+        expect(result.config.language).toBe('en');
+        expect(result.config.flagWords).toEqual(['ciword', 'baseword']);
+    });
 });
+
+// cspell:ignore baseword ciword
