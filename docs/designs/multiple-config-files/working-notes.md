@@ -10,7 +10,7 @@ source of truth.
 - [x] Why.
 - [x] Approach: `--config` can be given more than once.
 - [x] How the named configs combine with the config found for each file: the closer config goes on top.
-- [ ] A named config that the search for a file finds again.
+- [x] A named config that the search for a file finds again: it merges on top again, as an imported one does.
 - [ ] Settings that only the starting config uses.
 - [ ] Agree on the whole overview.
 
@@ -18,9 +18,6 @@ source of truth.
 
 Overview:
 
-- A named config that the search for a file finds again is merged on top a second time. With
-  `--config packages/foo/cspell.json --config cspell.ci.json`, files in `packages/foo/` get the foo config over
-  `cspell.ci.json`, the reverse of the order given.
 - Naming any config keeps the root's config out. Naming the root's own config brings it back. Is anything more needed?
 - `files`, `ignorePaths`, `useGitignore`, `reporters`, and the cache settings come only from the starting config. How
   they combine across named configs decides what gets checked.
@@ -46,6 +43,9 @@ Parked details:
 - The config found for each file is merged on top of the starting config: `mergeSettings(settings, localConfig)` in
   `shouldCheck` in `packages/cspell-lib/src/lib/textValidation/docValidator.ts`. The search takes the first config it
   finds walking up.
+- A config imported by the starting config, that the search for a file finds again, merges on top again. Checked
+  with 10.6.0: a named config that imports `packages/foo/cspell.json` (`language: de`) and sets `language: en` gives
+  files in `packages/foo/` `language: de`.
 - With `--config`, `--stop-config-search-at .` brings back the root's config, merged on top of the named one. Files
   with a closer config don't get it.
 - The commands that read a config: `lint`, `trace`, `suggest`, `dictionaries`, and `check`. `lint`, `trace`,

@@ -30,4 +30,13 @@ In the example above, if `cspell.ci.json` sets `language: en` and `i18n/de/cspel
 
 This keeps how a named config works today. With one named config, nothing changes.
 
+A named config can also be the closer config for some files. It then merges on top again, like any closer config:
+
+```sh
+cspell lint --config packages/foo/cspell.json --config cspell.ci.json "**"
+```
+
+Files in `packages/foo/` get the foo config over `cspell.ci.json`. An imported config that the search finds again
+already behaves this way, and named configs follow the same rule.
+
 The rest of the overview is being worked through.
