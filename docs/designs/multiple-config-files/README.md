@@ -22,8 +22,17 @@ cspell lint --config cspell.json --config cspell.ci.json "**"
 
 Naming each config on the command line is an intuitive way to load more than one.
 
-The named configs merge in the order given. Each one overrides the ones before it. The config found for each file
-still merges on top, so a closer config overrides every named config.
+The named configs merge as if one config imported them, in the order given. They follow the import rules:
+
+- Lists, such as `words`, `files`, and `ignorePaths`, are combined.
+- Any other setting, such as `language` or `useGitignore`, comes from the last named config that sets it.
+- Paths and globs resolve against each config's own folder.
+
+The example above gives the same result as a config that imports `cspell.json` and then `cspell.ci.json`. Users who
+write that config today already know the rules. Settings that apply to the whole run, such as `files`, `ignorePaths`,
+and `reporters`, follow the same rules.
+
+The config found for each file still merges on top, so a closer config overrides every named config.
 
 In the example above, if `cspell.ci.json` sets `language: en` and `i18n/de/cspell.json` sets `language: de`, files in
 `i18n/de/` are checked as German.

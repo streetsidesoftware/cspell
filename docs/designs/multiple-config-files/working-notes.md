@@ -11,22 +11,18 @@ source of truth.
 - [x] Approach: `--config` can be given more than once.
 - [x] How the named configs combine with the config found for each file: the closer config goes on top.
 - [x] A named config that the search for a file finds again: it merges on top again, as an imported one does.
-- [ ] Settings that only the starting config uses.
+- [x] How the named configs merge with each other: as if one config imported them, in the order given.
+- [x] Settings that only the starting config uses: they follow the import rules too.
 - [ ] Agree on the whole overview.
 
 ## Open questions
 
-Overview:
-
-- Naming any config keeps the root's config out. Naming the root's own config brings it back. Is anything more needed?
-- `files`, `ignorePaths`, `useGitignore`, `reporters`, and the cache settings come only from the starting config. How
-  they combine across named configs decides what gets checked.
-- Are the named configs merged as if imported by one config? That would bring the import rules: paths resolve against
-  each file's folder, and load errors are handled the same way.
-- What counts as the config for the cache key, the "Config Files Found" message, and `-v -v`.
+Overview: none.
 
 Parked details:
 
+- The cache key: it follows the merged settings the run uses.
+- What the "Config Files Found" message and `-v -v` show with several named configs.
 - `CSPELL_CONFIG_PATH` and `CSPELL_DEFAULT_CONFIG_PATH`: do they take more than one file?
 - A named file that's missing or fails to load, when others load.
 - The same file named twice.
@@ -53,6 +49,13 @@ Parked details:
   passes the path to cspell-lib as `configFile`, a single file.
 - `readConfig` accepts a `CSpellConfigFile`. An in-memory config with `import: [a, b]` merges `a`, then `b` on top
   (`mergeImports` in `packages/cspell-lib/src/lib/Settings/Controller/configLoader/configLoader.ts`).
+- Imported configs combine `files` and `ignorePaths`, each resolved against its own config's folder. Checked with
+  10.6.0: `files: ["a/**"]` in `cspell.json` and `files: ["../b/**"]` in `ci/cspell.ci.json`, imported by one config,
+  check both `a/x.txt` and `b/x.txt`, in either import order.
+- Settings that aren't combined are replaced by the later config that sets them, including `useGitignore`,
+  `reporters`, and `cache` (`_merge` in `packages/cspell-lib/src/lib/Settings/CSpellSettingsServer.ts`).
+- With a config that imports others, `-v -v` shows the importing config as "Config file Used", and "Config Files
+  Found" is empty.
 - The lint cache key holds one config path (`packages/cspell/src/lint/cache/cacheFingerprint.ts`).
 - Repeatable `lint` flags use `collect` in `packages/cspell/src/commandLint.ts`. `--file [file...]` is variadic.
   `--locale` takes a comma list in one value.
