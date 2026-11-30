@@ -28,9 +28,9 @@ describe('calcCacheFingerprint', () => {
 
     test.each`
         config                        | expected
-        ${'cspell.custom.json'}       | ${'{"config":"cspell.custom.json"}'}
-        ${'packages/foo/cspell.json'} | ${'{"config":"packages/foo/cspell.json"}'}
-        ${'../cspell.json'}           | ${'{"config":"../cspell.json"}'}
+        ${'cspell.custom.json'}       | ${'{"config":["cspell.custom.json"]}'}
+        ${'packages/foo/cspell.json'} | ${'{"config":["packages/foo/cspell.json"]}'}
+        ${'../cspell.json'}           | ${'{"config":["../cspell.json"]}'}
     `('names the config relative to the root: $config', ({ config, expected }) => {
         const root = process.cwd();
         const configUrls = [pathToFileURL(path.resolve(root, config))];
@@ -40,7 +40,7 @@ describe('calcCacheFingerprint', () => {
     test('keeps the URL of a config that is not a file', () => {
         const configUrls = [new URL('https://example.com/cspell.json')];
         expect(calcCacheFingerprint({ configUrls }, process.cwd())).toBe(
-            '{"config":"https://example.com/cspell.json"}',
+            '{"config":["https://example.com/cspell.json"]}',
         );
     });
 

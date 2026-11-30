@@ -12,7 +12,7 @@ export interface FingerprintOptions {
     showSuggestions?: boolean;
     validateDirectives?: boolean;
     stopConfigSearchAt?: readonly URL[] | undefined;
-    /** The config files loaded at startup, in merge order. */
+    /** The config files loaded at startup, in merge order, since the order changes the merged settings. */
     configUrls?: readonly URL[] | undefined;
     /** Whether the run searches for config files near each file. */
     configSearch?: boolean;
@@ -40,7 +40,7 @@ export function calcCacheFingerprint(options: FingerprintOptions, root: string):
         showSuggestions,
         validateDirectives,
         stopConfigSearchAt: stopConfigSearchAt?.length ? relativeStopFolders(stopConfigSearchAt, root) : undefined,
-        config: configUrls?.length ? relativeConfigPaths(configUrls, root) : undefined,
+        config: configUrls?.length ? configUrls.map((url) => relativeConfigPath(url, root)) : undefined,
         configSearch: configSearch === false ? false : undefined,
     };
     const set = Object.entries(values).filter(([, value]) => value !== undefined);
@@ -49,14 +49,6 @@ export function calcCacheFingerprint(options: FingerprintOptions, root: string):
 
 function relativeStopFolders(folders: readonly URL[], root: string): string[] {
     return folders.map((folder) => relativeToRoot(toFilePathOrHref(folder), root)).sort();
-}
-
-/**
- * One config keeps the key a plain path. Several keep their order, since it changes the merged settings.
- */
-function relativeConfigPaths(urls: readonly URL[], root: string): string | string[] {
-    const paths = urls.map((url) => relativeConfigPath(url, root));
-    return paths.length === 1 ? paths[0] : paths;
 }
 
 function relativeConfigPath(url: URL, root: string): string {
