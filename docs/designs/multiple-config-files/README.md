@@ -22,4 +22,12 @@ cspell lint --config cspell.json --config cspell.ci.json "**"
 
 Naming each config on the command line is an intuitive way to load more than one.
 
+The named configs merge in the order given. Each one overrides the ones before it. The config found for each file
+still merges on top, so a closer config overrides every named config.
+
+In the example above, if `cspell.ci.json` sets `language: en` and `i18n/de/cspell.json` sets `language: de`, files in
+`i18n/de/` are checked as German.
+
+This keeps how a named config works today. With one named config, nothing changes.
+
 The rest of the overview is being worked through.

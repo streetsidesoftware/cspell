@@ -9,7 +9,7 @@ source of truth.
 
 - [x] Why.
 - [x] Approach: `--config` can be given more than once.
-- [ ] How the named configs combine with the config found for each file.
+- [x] How the named configs combine with the config found for each file: the closer config goes on top.
 - [ ] A named config that the search for a file finds again.
 - [ ] Settings that only the starting config uses.
 - [ ] Agree on the whole overview.
@@ -18,8 +18,6 @@ source of truth.
 
 Overview:
 
-- The config found for each file merges on top of the starting config, so a closer config overrides every named
-  config. Does the order the user gives cover only the named configs?
 - A named config that the search for a file finds again is merged on top a second time. With
   `--config packages/foo/cspell.json --config cspell.ci.json`, files in `packages/foo/` get the foo config over
   `cspell.ci.json`, the reverse of the order given.
