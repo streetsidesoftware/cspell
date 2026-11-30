@@ -47,5 +47,3 @@ cspell lint --config packages/foo/cspell.json --config cspell.ci.json "**"
 
 Files in `packages/foo/` get the foo config over `cspell.ci.json`. An imported config that the search finds again
 already behaves this way, and named configs follow the same rule.
-
-The rest of the overview is being worked through.

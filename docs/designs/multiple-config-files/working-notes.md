@@ -13,22 +13,28 @@ source of truth.
 - [x] A named config that the search for a file finds again: it merges on top again, as an imported one does.
 - [x] How the named configs merge with each other: as if one config imported them, in the order given.
 - [x] Settings that only the starting config uses: they follow the import rules too.
-- [ ] Agree on the whole overview.
+- [ ] Build it for `cspell lint`.
+- [ ] Whether the change is breaking: decided on the code PR.
 
 ## Open questions
 
-Overview: none.
+None.
 
-Parked details:
+## Decided while designing
 
-- The cache key: it follows the merged settings the run uses.
-- What the "Config Files Found" message and `-v -v` show with several named configs.
-- `CSPELL_CONFIG_PATH` and `CSPELL_DEFAULT_CONFIG_PATH`: do they take more than one file?
-- A named file that's missing or fails to load, when others load.
-- The same file named twice.
-- The lint API: `LinterCliOptions.config` is `string | CSpellConfigFile`, a public type.
-- `cspell init` uses `--config` for the file it writes.
-- A repeated `--config` changes from "the last one replaces" to "merge": whether that's breaking.
+Easy to change later, so decided without a design question:
+
+- The lint API keeps `config?: string | CSpellConfigFile` for now. An API caller can already pass an in-memory config
+  that imports several files, which is what several `--config` flags mean. The CLI can build that config itself, so no
+  public type changes.
+- `CSPELL_CONFIG_PATH` and `CSPELL_DEFAULT_CONFIG_PATH` still take one file. `--config` replaces `CSPELL_CONFIG_PATH`,
+  as today.
+- A named file that's missing or fails to load is handled as a failed import is today: a configuration error, no files
+  checked, and exit code 1. Checked with 10.6.0: a missing `--config` file and a missing import give the same result.
+- The same file named twice follows the import rules.
+- The cache key follows the merged settings the run uses.
+- What the "Config Files Found" message and `-v -v` show is settled in the code.
+- `cspell init` is unchanged. It uses `--config` for the file it writes.
 
 ## Notes
 
