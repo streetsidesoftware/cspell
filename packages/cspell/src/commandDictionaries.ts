@@ -40,6 +40,7 @@ export function commandDictionaries(prog: Command): Command {
         .addOption(crOpt('--default-configuration', 'Load the default configuration and dictionaries.').hideHelp())
         .addOption(crOpt('--no-default-configuration', 'Do not load the default configuration and dictionaries.'))
         .action(async (options: DictionariesOptions) => {
+            await App.reportConfigErrors(options.config);
             const dictionaryPathFormat = isDictionaryPathFormat(options.pathFormat) ? options.pathFormat : 'long';
 
             const useColor = canUseColor(options.color);
