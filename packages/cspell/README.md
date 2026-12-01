@@ -131,7 +131,6 @@ Check spelling
 Options:
   -c, --config <cspell.json>     Specify a configuration file to use.
                                  This option can be used multiple times.
-                                 The files merge in the order given.
   --no-config-search             Disable the search for configuration
                                  near each file.
   --stop-config-search-at <dir>  Prevent searching for configuration
@@ -286,8 +285,7 @@ Trace words -- Search for words in the configuration and dictionaries.
 
 Options:
   -c, --config <cspell.json>  Specify a configuration file to use. This
-                              option can be used multiple times. The
-                              files merge in the order given.
+                              option can be used multiple times.
   --locale <locale>           Set language locales. i.e. "en,fr" for
                               English and French, or "en-GB" for British
                               English.

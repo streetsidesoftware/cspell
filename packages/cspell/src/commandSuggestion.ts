@@ -40,7 +40,7 @@ export function commandSuggestion(prog: Command): Command {
         .description('Spelling Suggestions for words.')
         .option(
             '-c, --config <cspell.json>',
-            'Specify a configuration file to use. This option can be used multiple times. The files merge in the order given.',
+            'Specify a configuration file to use. This option can be used multiple times.',
             collectValues,
         )
         .option(

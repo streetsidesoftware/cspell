@@ -20,7 +20,7 @@ export function commandTrace(prog: Command): Command {
         .description(`Trace words -- Search for words in the configuration and dictionaries.`)
         .option(
             '-c, --config <cspell.json>',
-            'Specify a configuration file to use. This option can be used multiple times. The files merge in the order given.',
+            'Specify a configuration file to use. This option can be used multiple times.',
             collect,
         )
         .option(
