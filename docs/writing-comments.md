@@ -161,6 +161,8 @@ throws, and what to use instead.
 - Say what isn't allowed, and point to what allows it.
 - Say whether it throws or reports problems in its result. Don't list the ways it can fail.
 - Give units and defaults the type doesn't show.
+- A fact about a property of an object argument goes on that property's own comment when it holds wherever the type is
+  used. A function that treats the property in its own way says so in its details.
 - Drop a sentence that answers nothing the reader would ask.
 
 ### Tags
