@@ -8,7 +8,6 @@ import { DEFAULT_CACHE_LOCATION } from './lint/index.js';
 import type { LinterCliCommandOptions, LinterCliOptions } from './options.js';
 import { cvtLinterCliCommandOptionsToLinterCliOptions, ReportChoicesAll } from './options.js';
 import { canUseColor } from './util/canUseColor.js';
-import { configForNamedFiles } from './util/configFileHelper.js';
 import { CheckFailed } from './util/errors.js';
 import { getOutputWidth } from './util/outputWidth.js';
 import { validateUnitSize } from './util/unitNumbers.js';
@@ -236,8 +235,6 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
 
 async function action(this: Command, fileGlobs: string[], cliOptions: LinterCliCommandOptions) {
     const options = cvtLinterCliCommandOptionsToLinterCliOptions(cliOptions);
-    const config = await configForNamedFiles(cliOptions.config);
-    if (config) options.config = config;
     // console.error('lint: %o', { fileGlobs, options });
     const useExitCode = options.exitCode ?? true;
     if (options.skipValidation) {

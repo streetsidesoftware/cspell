@@ -159,6 +159,13 @@ export interface IConfigLoader {
     ): Promise<CSpellSettingsI>;
 
     /**
+     * Resolve the imports of each configuration file and merge the results in the order given.
+     * Later files override earlier ones.
+     * @param cfgFiles - configuration files to merge.
+     */
+    mergeConfigFilesWithImports(cfgFiles: readonly (CSpellConfigFile | ICSpellConfigFile)[]): Promise<CSpellSettingsI>;
+
+    /**
      * Create an in memory CSpellConfigFile.
      * @param filename - URL to the file. Used to resolve imports.
      * @param settings - settings to use.
@@ -497,6 +504,16 @@ export class ConfigLoader implements IConfigLoader {
         const result = this._mergeConfigFileWithImports(cfgFile, pnp, referencedBy);
         this.cachedMergedConfig.set(cfgFile, { pnpSettings, referencedBy, result });
         return result;
+    }
+
+    public async mergeConfigFilesWithImports(
+        cfgFiles: readonly (CSpellConfigFile | ICSpellConfigFile)[],
+    ): Promise<CSpellSettingsI> {
+        const settings = await Promise.all(
+            cfgFiles.map((cfgFile) => this.mergeConfigFileWithImports(cfgFile, undefined)),
+        );
+        if (!settings.length) return csi({});
+        return settings.reduce((merged, next) => mergeSettings(merged, next));
     }
 
     private async _mergeConfigFileWithImports(

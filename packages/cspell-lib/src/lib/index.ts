@@ -60,6 +60,7 @@ export {
     readSettings,
     readSettingsFiles,
     resolveConfigFileImports,
+    resolveConfigFiles,
     searchForConfig,
     sectionCSpell,
     toCSpellSettingsWithOutSourceTrace,
