@@ -6421,8 +6421,8 @@ exports[`Validate cli > app 'check help' Expect Error: 'outputHelp' 1`] = `
   "Spell check file(s) and display the result. The full file is displayed in color.",
   "",
   "Options:",
-  "  -c, --config <cspell.json>  Configuration file to use.  By default cspell",
-  "                              looks for cspell.json in the current directory.",
+  "  -c, --config <cspell.json>  Specify a configuration file to use. This option",
+  "                              can be used multiple times.",
   "  --validate-directives       Validate in-document CSpell directives.",
   "  --no-validate-directives    Do not validate in-document CSpell directives.",
   "  --no-color                  Turn off color.",
@@ -6564,6 +6564,46 @@ log"
 `;
 
 exports[`Validate cli > app 'check with spelling errors' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'check with two configs reversed' Expect Error: [Function CheckFailed] 1`] = `
+[
+  "[31mcolour[39m[97m [39m[31mrootword[39m[97m [39m[31mbaseword[39m[97m [39m[31mciword[39m[97m [39m[31mcloseword[39m[97m [39m[31mfooword[39m[97m[39m",
+  "[97m[39m",
+]
+`;
+
+exports[`Validate cli > app 'check with two configs reversed' Expect Error: [Function CheckFailed] 2`] = `
+"log	Check file: ./samples/config-search/multiple-configs/src/text.md
+log
+log
+log
+log
+log
+log
+log"
+`;
+
+exports[`Validate cli > app 'check with two configs reversed' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'check with two configs' Expect Error: [Function CheckFailed] 1`] = `
+[
+  "[97mcolour [39m[31mrootword[39m[97m [39m[31mbaseword[39m[97m [39m[31mciword[39m[97m [39m[31mcloseword[39m[97m [39m[31mfooword[39m[97m[39m",
+  "[97m[39m",
+]
+`;
+
+exports[`Validate cli > app 'check with two configs' Expect Error: [Function CheckFailed] 2`] = `
+"log	Check file: ./samples/config-search/multiple-configs/src/text.md
+log
+log
+log
+log
+log
+log
+log"
+`;
+
+exports[`Validate cli > app 'check with two configs' Expect Error: [Function CheckFailed] 3`] = `""`;
 
 exports[`Validate cli > app 'cspell-bad.json' Expect Error: undefined 1`] = `[]`;
 
@@ -7409,8 +7449,7 @@ exports[`Validate cli > app 'no-args' Expect Error: 'outputHelp' 1`] = `
   "",
   "Options:",
   "  -c, --config <cspell.json>     Specify a configuration file to use. This",
-  "                                 option can be used multiple times. The files",
-  "                                 merge in the order given.",
+  "                                 option can be used multiple times.",
   "  --no-config-search             Disable the search for configuration near each",
   "                                 file.",
   "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
@@ -8444,8 +8483,8 @@ exports[`Validate cli > app 'trace help' Expect Error: 'outputHelp' 1`] = `
   "Trace words -- Search for words in the configuration and dictionaries.",
   "",
   "Options:",
-  "  -c, --config <cspell.json>  Configuration file to use.  By default cspell",
-  "                              looks for cspell.json in the current directory.",
+  "  -c, --config <cspell.json>  Specify a configuration file to use. This option",
+  "                              can be used multiple times.",
   "  --locale <locale>           Set language locales. i.e. "en,fr" for English and",
   "                              French, or "en-GB" for British English.",
   "  --language-id <language>    Use programming language. i.e. "php" or "scala".",
@@ -8528,6 +8567,28 @@ notinanydictionaryx - software-tools*      node_modules/…/software-tools.txt
 notinanydictionaryx - softwareTerms*       node_modules/…/softwareTerms.txt.gz
 notinanydictionaryx - web-services*        node_modules/…/dict/webServices.txt
 notinanydictionaryx - workspace*           ../../cspell-dict.txt
+"
+`;
+
+exports[`Validate cli > app 'trace with two configs reversed' Expect Error: undefined 1`] = `[]`;
+
+exports[`Validate cli > app 'trace with two configs reversed' Expect Error: undefined 2`] = `
+"Word   F Dictionary          Dictionary Location
+colour * cpp                 node_modules/@cspell/dict-cpp/dict/cpp.txt.gz
+colour * cpp-compound-words  node_modules/…/dict/cpp-compound-words.txt.gz
+colour * en-gb               node_modules/@cspell/dict-en-gb-mit/en_GB.trie.gz
+colour * python              node_modules/@cspell/dict-python/dict/python.txt
+"
+`;
+
+exports[`Validate cli > app 'trace with two configs' Expect Error: undefined 1`] = `[]`;
+
+exports[`Validate cli > app 'trace with two configs' Expect Error: undefined 2`] = `
+"Word   F Dictionary          Dictionary Location
+colour * cpp                 node_modules/@cspell/dict-cpp/dict/cpp.txt.gz
+colour * cpp-compound-words  node_modules/…/dict/cpp-compound-words.txt.gz
+colour * en-gb*              node_modules/@cspell/dict-en-gb-mit/en_GB.trie.gz
+colour * python              node_modules/@cspell/dict-python/dict/python.txt
 "
 `;
 
@@ -10471,6 +10532,49 @@ workspace*
 "
 `;
 
+exports[`Validate cli > app dictionary [ 'dictionaries', '--enabled', '--no-show-location', '-c', …(3) ] 1`] = `[]`;
+
+exports[`Validate cli > app dictionary [ 'dictionaries', '--enabled', '--no-show-location', '-c', …(3) ] 2`] = `
+"Dictionary
+[flagWords]*
+aws*
+coding-compound-terms*
+companies*
+computing-acronyms*
+cryptocurrencies*
+en-common-misspellings*
+en-gb*
+en-gb-common-misspellings*
+filetypes*
+public-licenses*
+software-term-suggestions*
+software-tools*
+softwareTerms*
+web-services*
+"
+`;
+
+exports[`Validate cli > app dictionary [ 'dictionaries', '--enabled', '--no-show-location', '-c', …(3) ] 3`] = `[]`;
+
+exports[`Validate cli > app dictionary [ 'dictionaries', '--enabled', '--no-show-location', '-c', …(3) ] 4`] = `
+"Dictionary
+[flagWords]*
+aws*
+coding-compound-terms*
+companies*
+computing-acronyms*
+cryptocurrencies*
+en_us*
+en-common-misspellings*
+filetypes*
+public-licenses*
+software-term-suggestions*
+software-tools*
+softwareTerms*
+web-services*
+"
+`;
+
 exports[`Validate cli > app dictionary [ 'dictionaries', '--enabled', '--no-show-location', …(3) ] 1`] = `[]`;
 
 exports[`Validate cli > app dictionary [ 'dictionaries', '--enabled', '--no-show-location', …(3) ] 2`] = `
@@ -10682,8 +10786,7 @@ exports[`Validate cli > app help [ '--help' ] 1`] = `
   "",
   "Options for "lint" (the default command):",
   "  -c, --config <cspell.json>     Specify a configuration file to use. This",
-  "                                 option can be used multiple times. The files",
-  "                                 merge in the order given.",
+  "                                 option can be used multiple times.",
   "  --no-config-search             Disable the search for configuration near each",
   "                                 file.",
   "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
@@ -10819,8 +10922,7 @@ exports[`Validate cli > app help [ '--help', '--issue-template' ] 1`] = `
   "",
   "Options for "lint" (the default command):",
   "  -c, --config <cspell.json>     Specify a configuration file to use. This",
-  "                                 option can be used multiple times. The files",
-  "                                 merge in the order given.",
+  "                                 option can be used multiple times.",
   "  --no-config-search             Disable the search for configuration near each",
   "                                 file.",
   "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
@@ -10983,8 +11085,7 @@ exports[`Validate cli > app help [ '--help', '--verbose' ] 1`] = `
   "",
   "Options for "lint" (the default command):",
   "  -c, --config <cspell.json>     Specify a configuration file to use. This",
-  "                                 option can be used multiple times. The files",
-  "                                 merge in the order given.",
+  "                                 option can be used multiple times.",
   "  --no-config-search             Disable the search for configuration near each",
   "                                 file.",
   "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
@@ -11146,8 +11247,8 @@ exports[`Validate cli > app help [ 'check', '--help' ] 1`] = `
   "Spell check file(s) and display the result. The full file is displayed in color.",
   "",
   "Options:",
-  "  -c, --config <cspell.json>  Configuration file to use.  By default cspell",
-  "                              looks for cspell.json in the current directory.",
+  "  -c, --config <cspell.json>  Specify a configuration file to use. This option",
+  "                              can be used multiple times.",
   "  --validate-directives       Validate in-document CSpell directives.",
   "  --no-validate-directives    Do not validate in-document CSpell directives.",
   "  --no-color                  Turn off color.",
@@ -11170,8 +11271,8 @@ exports[`Validate cli > app help [ 'dictionaries', '--help' ] 1`] = `
   "List dictionaries",
   "",
   "Options:",
-  "  -c, --config <cspell.json>  Configuration file to use.  By default cspell",
-  "                              looks for cspell.json in the current directory.",
+  "  -c, --config <cspell.json>  Specify a configuration file to use. This option",
+  "                              can be used multiple times.",
   "  --path-format <format>      Configure how to display the dictionary path.",
   "                              (choices: "hide", "short", "long", "full",",
   "                              default: Display most of the path.)",
@@ -11277,8 +11378,7 @@ exports[`Validate cli > app help [ 'lint', '--help' ] 1`] = `
   "",
   "Options:",
   "  -c, --config <cspell.json>     Specify a configuration file to use. This",
-  "                                 option can be used multiple times. The files",
-  "                                 merge in the order given.",
+  "                                 option can be used multiple times.",
   "  --no-config-search             Disable the search for configuration near each",
   "                                 file.",
   "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
@@ -11415,8 +11515,7 @@ exports[`Validate cli > app help [ 'lint', '--help', '--issue-template' ] 1`] = 
   "",
   "Options:",
   "  -c, --config <cspell.json>     Specify a configuration file to use. This",
-  "                                 option can be used multiple times. The files",
-  "                                 merge in the order given.",
+  "                                 option can be used multiple times.",
   "  --no-config-search             Disable the search for configuration near each",
   "                                 file.",
   "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
@@ -11580,8 +11679,7 @@ exports[`Validate cli > app help [ 'lint', '--help', '--verbose' ] 1`] = `
   "",
   "Options:",
   "  -c, --config <cspell.json>     Specify a configuration file to use. This",
-  "                                 option can be used multiple times. The files",
-  "                                 merge in the order given.",
+  "                                 option can be used multiple times.",
   "  --no-config-search             Disable the search for configuration near each",
   "                                 file.",
   "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
@@ -11744,9 +11842,8 @@ exports[`Validate cli > app help [ 'suggest', '--help' ] 1`] = `
   "Spelling Suggestions for words.",
   "",
   "Options:",
-  "  -c, --config <cspell.json>            Configuration file to use.  By default",
-  "                                        cspell looks for cspell.json in the",
-  "                                        current directory.",
+  "  -c, --config <cspell.json>            Specify a configuration file to use.",
+  "                                        This option can be used multiple times.",
   "  --locale <locale>                     Set language locales. i.e. "en,fr" for",
   "                                        English and French, or "en-GB" for",
   "                                        British English.",
@@ -11785,8 +11882,8 @@ exports[`Validate cli > app help [ 'trace', '--help' ] 1`] = `
   "Trace words -- Search for words in the configuration and dictionaries.",
   "",
   "Options:",
-  "  -c, --config <cspell.json>  Configuration file to use.  By default cspell",
-  "                              looks for cspell.json in the current directory.",
+  "  -c, --config <cspell.json>  Specify a configuration file to use. This option",
+  "                              can be used multiple times.",
   "  --locale <locale>           Set language locales. i.e. "en,fr" for English and",
   "                              French, or "en-GB" for British English.",
   "  --language-id <language>    Use programming language. i.e. "php" or "scala".",
@@ -11879,9 +11976,8 @@ exports[`Validate cli > app suggest [ 'sug' ] 1`] = `
   "Spelling Suggestions for words.",
   "",
   "Options:",
-  "  -c, --config <cspell.json>            Configuration file to use.  By default",
-  "                                        cspell looks for cspell.json in the",
-  "                                        current directory.",
+  "  -c, --config <cspell.json>            Specify a configuration file to use.",
+  "                                        This option can be used multiple times.",
   "  --locale <locale>                     Set language locales. i.e. "en,fr" for",
   "                                        English and French, or "en-GB" for",
   "                                        British English.",
@@ -12090,6 +12186,15 @@ exports[`Validate cli > app suggest [ 'sug', 'mexico', '-d=en-us' ] 2`] = `""`;
 
 exports[`Validate cli > app suggest [ 'sug', 'mexico', '-d=en-us' ] 3`] = `
 "Unknown dictionary: "en-us"
+"
+`;
+
+exports[`Validate cli > app trace 'suggest with two configs' run with [ 'suggest', 'colour', '--num-suggestions=1', '--no-include-ties', '-c', …(3) ] 1`] = `[]`;
+
+exports[`Validate cli > app trace 'suggest with two configs' run with [ 'suggest', 'colour', '--num-suggestions=1', '--no-include-ties', '-c', …(3) ] 2`] = `
+"colour:
+
+ - colour
 "
 `;
 

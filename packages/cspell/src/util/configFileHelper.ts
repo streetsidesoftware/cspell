@@ -2,7 +2,7 @@ import type { CSpellUserSettings } from 'cspell-lib';
 import * as cspell from 'cspell-lib';
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
-import type { CSpellConfigFile, LinterOptions } from '../options.js';
+import type { BaseOptions, CSpellConfigFile } from '../options.js';
 import { filenameToUrl } from './fileHelper.js';
 
 export interface ConfigInfo {
@@ -25,7 +25,7 @@ export interface FileConfigInfo {
 }
 
 export async function readConfig(
-    configFile: LinterOptions['config'],
+    configFile: BaseOptions['config'],
     root: string | undefined,
     stopConfigSearchAt?: URL[] | undefined,
 ): Promise<ConfigInfo> {
@@ -63,7 +63,7 @@ async function configFilesToConfigInfo(cfgFiles: CSpellConfigFile[]): Promise<Co
     return { config, urls: cfgFiles.map((cfgFile) => cfgFile.url), foundBySearch: false };
 }
 
-function toConfigList(configFile: LinterOptions['config']): (string | CSpellConfigFile)[] {
+export function toConfigList(configFile: BaseOptions['config']): (string | CSpellConfigFile)[] {
     if (configFile === undefined) return [];
     return Array.isArray(configFile) ? configFile : [configFile];
 }
