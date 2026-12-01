@@ -212,8 +212,11 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
     }
 
     function configOption(configInfo: ConfigInfo): string {
-        if (typeof cfg.configFile === 'object') return configInfo.urls.map((url) => relativeToCwd(url)).join(', ');
-        return cfg.configFile || 'default';
+        const configFiles = Array.isArray(cfg.configFile) ? cfg.configFile : [cfg.configFile];
+        const [first] = configFiles;
+        if (!first) return 'default';
+        if (configFiles.length === 1 && typeof first === 'string') return first;
+        return configInfo.urls.map((url) => relativeToCwd(url)).join(', ');
     }
 
     function getProcessFileOptions(
