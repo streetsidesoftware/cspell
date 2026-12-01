@@ -17,10 +17,12 @@ export interface CachedLintResult {
     errors: number;
     configErrors: number;
     reportIssueOptions?: CachedReportIssueOptions | undefined;
-    /** Stored without a location: an issue takes the location of the file being checked. */
     issues: CachedIssue[];
 }
 
+/**
+ * An issue as stored in the cache file, without its `uri`.
+ */
 export interface CachedIssue {
     text: string;
     offset: number;
