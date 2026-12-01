@@ -33,7 +33,7 @@ const lintFileResultFields = {
     errors: true,
     configErrors: true,
     elapsedTimeMs: false, // Measured by each run.
-    perf: false, // Measured by each run.
+    perf: false, // Measured only when the file is checked.
     cached: false, // Set when a result is loaded.
     reportIssueOptions: true,
     reportItems: false,
