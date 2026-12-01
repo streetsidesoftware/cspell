@@ -8,6 +8,7 @@ import { DEFAULT_CACHE_LOCATION } from './lint/index.js';
 import type { LinterCliCommandOptions, LinterCliOptions } from './options.js';
 import { cvtLinterCliCommandOptionsToLinterCliOptions, ReportChoicesAll } from './options.js';
 import { canUseColor } from './util/canUseColor.js';
+import { configForNamedFiles } from './util/configFileHelper.js';
 import { CheckFailed } from './util/errors.js';
 import { getOutputWidth } from './util/outputWidth.js';
 import { validateUnitSize } from './util/unitNumbers.js';
@@ -86,12 +87,13 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
     const spellCheckCommand = prog.command('lint', opts);
     spellCheckCommand
         .description('Check spelling')
-        .option('-c, --config <cspell.json>', 'Configuration file to use instead of searching for one.')
-        .addOption(crOpt('--config-search', 'Allow searching for configuration files.', undefined).hideHelp())
         .option(
-            '--no-config-search',
-            'Disable automatic searching for additional configuration files in parent directories. Only the specified config file (if any) will be used.',
+            '-c, --config <cspell.json>',
+            'Specify a configuration file to use. This option can be used multiple times. The files merge in the order given.',
+            collect,
         )
+        .addOption(crOpt('--config-search', 'Allow searching for configuration files.', undefined).hideHelp())
+        .option('--no-config-search', 'Disable the search for configuration near each file.')
         .option(
             '--stop-config-search-at <dir>',
             'Prevent searching for configuration files past <dir>. This option can be used multiple times.',
@@ -234,6 +236,8 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
 
 async function action(this: Command, fileGlobs: string[], cliOptions: LinterCliCommandOptions) {
     const options = cvtLinterCliCommandOptionsToLinterCliOptions(cliOptions);
+    const config = await configForNamedFiles(cliOptions.config);
+    if (config) options.config = config;
     // console.error('lint: %o', { fileGlobs, options });
     const useExitCode = options.exitCode ?? true;
     if (options.skipValidation) {

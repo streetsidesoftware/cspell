@@ -133,12 +133,13 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
             // Nothing to do.
             return runResult();
         }
-        header(fileGlobs, excludeGlobs);
+        header(fileGlobs, excludeGlobs, configInfo);
 
         checkGlobs(fileGlobs, reporter);
 
         if (verboseLevel > 1) {
-            reporter.info(`Config Files Found:\n    ${relativeToCwd(configInfo.source)}\n`, MessageTypes.Info);
+            const configFiles = configInfo.urls.map((url) => relativeToCwd(url)).join('\n    ') || 'None found';
+            reporter.info(`Config Files Found:\n    ${configFiles}\n`, MessageTypes.Info);
         }
 
         const configErrorCount = countConfigErrors(reporter, configInfo, processFileOptions);
@@ -152,7 +153,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         try {
             const cacheSettings = await calcCacheSettings(
                 configInfo.config,
-                { ...cfg.options, configUrl: configInfo.url, stopConfigSearchAt: givenStops },
+                { ...cfg.options, configUrls: configInfo.urls, stopConfigSearchAt: givenStops },
                 root,
                 version,
             );
@@ -190,7 +191,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         }
     }
 
-    function header(files: string[], cliExcludes: string[]): void {
+    function header(files: string[], cliExcludes: string[], configInfo: ConfigInfo): void {
         if (verboseLevel < 2) return;
         const formattedFiles = files.length > 100 ? [...files.slice(0, 100), '...'] : files;
 
@@ -200,7 +201,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
                 Date: ${new Date().toUTCString()}
                 Options:
                     verbose:   ${yesNo(!!cfg.options.verbose)}
-                    config:    ${cfg.configFile || 'default'}
+                    config:    ${configOption(configInfo)}
                     exclude:   ${wordWrapAnsiText(cliExcludes.join(', '), 60, '  ')}
                     files:     ${formattedFiles}
                     wordsOnly: ${yesNo(!!cfg.options.wordsOnly)}
@@ -208,6 +209,11 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
                 `,
             MessageTypes.Info,
         );
+    }
+
+    function configOption(configInfo: ConfigInfo): string {
+        if (typeof cfg.configFile === 'object') return configInfo.urls.map((url) => relativeToCwd(url)).join(', ');
+        return cfg.configFile || 'default';
     }
 
     function getProcessFileOptions(

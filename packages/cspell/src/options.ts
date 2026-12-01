@@ -461,7 +461,11 @@ export interface LinterCliOptions extends LinterOptions {
     report?: ReportChoices | undefined;
 }
 
-export interface LinterCliCommandOptions extends Omit<LinterCliOptions, 'verbose' | 'verboseLevel'> {
+export interface LinterCliCommandOptions extends Omit<LinterCliOptions, 'config' | 'verbose' | 'verboseLevel'> {
+    /**
+     * The `--config` files, in the order given.
+     */
+    config?: string[];
     /**
      * Display verbose information level.
      */
@@ -486,7 +490,7 @@ export interface CSpellConfigFile {
 }
 
 export function cvtLinterCliCommandOptionsToLinterCliOptions(options: LinterCliCommandOptions): LinterCliOptions {
-    const { verbose: verboseLevel, ...optionsRest } = options;
+    const { verbose: verboseLevel, config: _config, ...optionsRest } = options;
     const cliOptions: LinterCliOptions = { ...optionsRest };
     if (verboseLevel) {
         cliOptions.verboseLevel = verboseLevel;

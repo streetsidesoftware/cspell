@@ -12,8 +12,8 @@ export interface FingerprintOptions {
     showSuggestions?: boolean;
     validateDirectives?: boolean;
     stopConfigSearchAt?: readonly URL[] | undefined;
-    /** The config file loaded at startup. */
-    configUrl?: URL | undefined;
+    /** The config files loaded at startup, in merge order, since the order changes the merged settings. */
+    configUrls?: readonly URL[] | undefined;
     /** Whether the run searches for config files near each file. */
     configSearch?: boolean;
 }
@@ -30,7 +30,7 @@ export function calcCacheFingerprint(options: FingerprintOptions, root: string):
         showSuggestions,
         validateDirectives,
         stopConfigSearchAt,
-        configUrl,
+        configUrls,
         configSearch,
     } = options;
     const values = {
@@ -40,7 +40,7 @@ export function calcCacheFingerprint(options: FingerprintOptions, root: string):
         showSuggestions,
         validateDirectives,
         stopConfigSearchAt: stopConfigSearchAt?.length ? relativeStopFolders(stopConfigSearchAt, root) : undefined,
-        config: configUrl && relativeConfigPath(configUrl, root),
+        config: configUrls?.length ? configUrls.map((url) => relativeConfigPath(url, root)) : undefined,
         configSearch: configSearch === false ? false : undefined,
     };
     const set = Object.entries(values).filter(([, value]) => value !== undefined);
