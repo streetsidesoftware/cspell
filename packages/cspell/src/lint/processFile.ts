@@ -137,7 +137,8 @@ export async function processFile(
     await cache.setCachedLintResults(result, dep.files);
     return result;
 
-    function mapIssue({ doc: _, ...tdo }: TextDocumentOffset & ValidationIssue): Issue {
+    function mapIssue(issue: TextDocumentOffset & ValidationIssue): Issue {
+        const { doc: _, ...tdo } = issue;
         const context = cfg.showContext ? extractContext(tdo, cfg.showContext) : undefined;
         return util.clean({ ...tdo, context });
     }
