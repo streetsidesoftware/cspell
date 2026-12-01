@@ -174,8 +174,8 @@ Options:
                                  error.
   --continue-on-error            Continue processing files even if there
                                  is a configuration error.
-  -r, --root <root folder>       Root directory, defaults to current
-                                 directory.
+  -r, --root <root folder>       Root directory. (default: current
+                                 directory)
   --no-relative                  Issues are displayed with absolute path
                                  instead of relative to the root.
   --show-context                 Show the surrounding text around an
@@ -213,7 +213,7 @@ Options:
   --reporter <module|path>       Specify one or more reporters to use.
   --report <level>               Set how unknown words are reported
                                  (choices: "all", "simple", "typos",
-                                 "flagged")
+                                 "flagged", default: "all")
   --issue-template [template]    Use a custom issue template. See --help
                                  --issue-template for details.
   -h, --help                     display help for command
