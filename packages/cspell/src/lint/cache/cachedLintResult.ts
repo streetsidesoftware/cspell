@@ -32,6 +32,7 @@ export interface CachedIssue {
     isFlagged?: boolean | undefined;
     suggestions?: string[] | undefined;
     suggestionsEx?: CachedSuggestion[] | undefined;
+    /** `0` is a spelling issue, `1` is a directive issue. */
     issueType?: 0 | 1 | undefined;
     message?: string | undefined;
     hasSimpleSuggestions?: boolean | undefined;
@@ -53,6 +54,7 @@ export interface CachedSuggestion {
 export interface CachedReportIssueOptions {
     unknownWords?: 'report-all' | 'report-simple' | 'report-common-typos' | 'report-flagged' | undefined;
     validateDirectives?: boolean | undefined;
+    /** The number of characters of context to show on each side of an issue. */
     showContext?: number | undefined;
 }
 
