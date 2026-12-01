@@ -132,8 +132,7 @@ Options:
   -c, --config <cspell.json>     Configuration file to use instead of
                                  searching for one. This option can be
                                  used multiple times. The files merge in
-                                 the order given, as if one config
-                                 imported them.
+                                 the order given.
   --no-config-search             Disable automatic searching for
                                  additional configuration files in
                                  parent directories. Only the specified

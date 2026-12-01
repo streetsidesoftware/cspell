@@ -89,7 +89,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .description('Check spelling')
         .option(
             '-c, --config <cspell.json>',
-            'Configuration file to use instead of searching for one. This option can be used multiple times. The files merge in the order given, as if one config imported them.',
+            'Configuration file to use instead of searching for one. This option can be used multiple times. The files merge in the order given.',
             collect,
         )
         .addOption(crOpt('--config-search', 'Allow searching for configuration files.', undefined).hideHelp())
