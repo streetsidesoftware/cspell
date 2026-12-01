@@ -194,6 +194,53 @@ error"
 
 exports[`Validate cli > app '--config twice in reverse order' Expect Error: [Function CheckFailed] 3`] = `""`;
 
+exports[`Validate cli > app '--config twice with a stop at the root' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--config twice with a stop at the root' Expect Error: [Function CheckFailed] 2`] = `
+"error	1/3 packages/close/text.md 0.00ms X
+error
+log	packages/close/text.md:1:1 - Unknown word (colour)
+log
+log	packages/close/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/close/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/close/text.md:1:26 - Forbidden word (ciword)
+log
+log	packages/close/text.md:1:33 - Forbidden word (closeword)
+log
+log	packages/close/text.md:1:43 - Unknown word (fooword)
+log
+error	2/3 packages/foo/text.md 0.00ms X
+error
+log	packages/foo/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/foo/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/foo/text.md:1:26 - Forbidden word (ciword)
+log
+log	packages/foo/text.md:1:33 - Unknown word (closeword)
+log
+log	packages/foo/text.md:1:43 - Forbidden word (fooword)
+log
+error	3/3 src/text.md 0.00ms X
+error
+log	src/text.md:1:8 - Forbidden word (rootword)
+log
+log	src/text.md:1:17 - Forbidden word (baseword)
+log
+log	src/text.md:1:26 - Forbidden word (ciword)
+log
+log	src/text.md:1:33 - Unknown word (closeword)
+log
+log	src/text.md:1:43 - Unknown word (fooword)
+log
+error	CSpell: Files checked: 3, Issues found: 16 in 3 files.
+error"
+`;
+
+exports[`Validate cli > app '--config twice with a stop at the root' Expect Error: [Function CheckFailed] 3`] = `""`;
+
 exports[`Validate cli > app '--config twice' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app '--config twice' Expect Error: [Function CheckFailed] 2`] = `
@@ -7270,7 +7317,7 @@ exports[`Validate cli > app 'no-args' Expect Error: 'outputHelp' 1`] = `
   "                                 times. The files merge in the order given.",
   "  --no-config-search             Disable automatic searching for additional",
   "                                 configuration files in parent directories. Only",
-  "                                 the specified config file (if any) will be",
+  "                                 the specified config files (if any) will be",
   "                                 used.",
   "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
   "                                 <dir>. This option can be used multiple times.",
@@ -10544,7 +10591,7 @@ exports[`Validate cli > app help [ '--help' ] 1`] = `
   "                                 times. The files merge in the order given.",
   "  --no-config-search             Disable automatic searching for additional",
   "                                 configuration files in parent directories. Only",
-  "                                 the specified config file (if any) will be",
+  "                                 the specified config files (if any) will be",
   "                                 used.",
   "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
   "                                 <dir>. This option can be used multiple times.",
@@ -10682,7 +10729,7 @@ exports[`Validate cli > app help [ '--help', '--issue-template' ] 1`] = `
   "                                 times. The files merge in the order given.",
   "  --no-config-search             Disable automatic searching for additional",
   "                                 configuration files in parent directories. Only",
-  "                                 the specified config file (if any) will be",
+  "                                 the specified config files (if any) will be",
   "                                 used.",
   "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
   "                                 <dir>. This option can be used multiple times.",
@@ -10847,7 +10894,7 @@ exports[`Validate cli > app help [ '--help', '--verbose' ] 1`] = `
   "                                 times. The files merge in the order given.",
   "  --no-config-search             Disable automatic searching for additional",
   "                                 configuration files in parent directories. Only",
-  "                                 the specified config file (if any) will be",
+  "                                 the specified config files (if any) will be",
   "                                 used.",
   "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
   "                                 <dir>. This option can be used multiple times.",
@@ -11142,7 +11189,7 @@ exports[`Validate cli > app help [ 'lint', '--help' ] 1`] = `
   "                                 times. The files merge in the order given.",
   "  --no-config-search             Disable automatic searching for additional",
   "                                 configuration files in parent directories. Only",
-  "                                 the specified config file (if any) will be",
+  "                                 the specified config files (if any) will be",
   "                                 used.",
   "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
   "                                 <dir>. This option can be used multiple times.",
@@ -11281,7 +11328,7 @@ exports[`Validate cli > app help [ 'lint', '--help', '--issue-template' ] 1`] = 
   "                                 times. The files merge in the order given.",
   "  --no-config-search             Disable automatic searching for additional",
   "                                 configuration files in parent directories. Only",
-  "                                 the specified config file (if any) will be",
+  "                                 the specified config files (if any) will be",
   "                                 used.",
   "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
   "                                 <dir>. This option can be used multiple times.",
@@ -11447,7 +11494,7 @@ exports[`Validate cli > app help [ 'lint', '--help', '--verbose' ] 1`] = `
   "                                 times. The files merge in the order given.",
   "  --no-config-search             Disable automatic searching for additional",
   "                                 configuration files in parent directories. Only",
-  "                                 the specified config file (if any) will be",
+  "                                 the specified config files (if any) will be",
   "                                 used.",
   "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
   "                                 <dir>. This option can be used multiple times.",

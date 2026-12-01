@@ -95,7 +95,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .addOption(crOpt('--config-search', 'Allow searching for configuration files.', undefined).hideHelp())
         .option(
             '--no-config-search',
-            'Disable automatic searching for additional configuration files in parent directories. Only the specified config file (if any) will be used.',
+            'Disable automatic searching for additional configuration files in parent directories. Only the specified config files (if any) will be used.',
         )
         .option(
             '--stop-config-search-at <dir>',

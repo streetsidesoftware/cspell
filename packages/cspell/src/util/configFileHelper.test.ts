@@ -106,6 +106,15 @@ describe('Config File Helper', () => {
         expect(result.config.language).toBe('en');
         expect(result.config.flagWords).toEqual(['ciword', 'baseword']);
     });
+
+    test('a folder named as the config is listed as given', async () => {
+        const folder = j(samples, 'config-search') + path.sep;
+
+        const result = await readConfig(folder, undefined);
+
+        expect(result.urls).toEqual([toFileDirURL(folder)]);
+        expect(result.config).toHaveProperty(['__importRef', 'error'], expect.any(Error));
+    });
 });
 
 // cspell:ignore baseword ciword

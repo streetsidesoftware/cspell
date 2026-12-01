@@ -74,15 +74,16 @@ export function configForNamedFiles(files: string[] | undefined): string | CSpel
 
 async function configFileToConfigInfo(cfgFile: CSpellConfigFile): Promise<ConfigInfo> {
     const config = await cspell.resolveConfigFileImports(cfgFile);
-    const urls = isFolderUrl(cfgFile.url) ? await resolveImports(cfgFile) : [cfgFile.url];
+    const urls = isImportsOnly(cfgFile) ? await resolveImports(cfgFile) : [cfgFile.url];
     return { config, urls, foundBySearch: false };
 }
 
 /**
- * A config at a folder URL has no file of its own, such as the one built for several `--config` files.
+ * A config at a folder URL that imports files has no file of its own, such as the one built for several `--config`
+ * files. A folder given as `--config` also has a folder URL, but no imports.
  */
-function isFolderUrl(url: URL): boolean {
-    return url.pathname.endsWith('/');
+function isImportsOnly(cfgFile: CSpellConfigFile): boolean {
+    return cfgFile.url.pathname.endsWith('/') && !!cfgFile.settings.import;
 }
 
 async function resolveImports(cfgFile: CSpellConfigFile): Promise<URL[]> {
