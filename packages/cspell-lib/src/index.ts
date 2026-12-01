@@ -102,6 +102,7 @@ export {
     readSettingsFiles,
     refreshDictionaryCache,
     resolveConfigFileImports,
+    resolveConfigFiles,
     resolveFile,
     searchForConfig,
     sectionCSpell,

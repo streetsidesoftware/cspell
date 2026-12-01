@@ -138,9 +138,10 @@ export interface LinterOptions extends Omit<BaseOptions, 'config'>, CacheOptions
     skipValidation?: boolean;
 
     /**
-     * Path to configuration file.
+     * The configuration file to use, or a list of them.
+     * A list merges in the order given: later files override earlier ones.
      */
-    config?: string | CSpellConfigFile;
+    config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
 
     /**
      * Specify the maximum file size to be checked.
@@ -490,7 +491,7 @@ export interface CSpellConfigFile {
 }
 
 export function cvtLinterCliCommandOptionsToLinterCliOptions(options: LinterCliCommandOptions): LinterCliOptions {
-    const { verbose: verboseLevel, config: _config, ...optionsRest } = options;
+    const { verbose: verboseLevel, ...optionsRest } = options;
     const cliOptions: LinterCliOptions = { ...optionsRest };
     if (verboseLevel) {
         cliOptions.verboseLevel = verboseLevel;

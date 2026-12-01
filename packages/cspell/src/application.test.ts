@@ -10,7 +10,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import * as App from './application.mjs';
 import { console } from './console.js';
-import type { LinterCliOptions, LinterOptions, TraceOptions } from './options.js';
+import type { CSpellConfigFile, LinterCliOptions, LinterOptions, TraceOptions } from './options.js';
 import { pathPackageRoot, pathSamples } from './test/test.helper.js';
 import { asyncIterableToArray } from './util/async.js';
 import { InMemoryReporter } from './util/InMemoryReporter.js';
@@ -199,6 +199,25 @@ describe('Validate the Application', () => {
         expect(reporter.errors).toEqual([]);
         expect(result).toEqual(oc({ files: 1 }));
         expect(reporter.issues.map((issue) => issue.text).sort()).toEqual(['ciword', 'rootword']);
+    });
+
+    test.each`
+        order                  | expected
+        ${'file, then object'} | ${['baseword', 'ciword', 'closeword', 'fooword', 'rootword']}
+        ${'object, then file'} | ${['baseword', 'ciword', 'closeword', 'colour', 'fooword', 'rootword']}
+    `('a list of config files merges in order: $order', testOptions, async ({ order, expected }) => {
+        const root = j(searchRoot, 'multiple-configs');
+        const base = j(root, 'cspell.base.json');
+        const ci: CSpellConfigFile = {
+            url: pathToFileURL(j(root, 'ci/cspell.ci.json')),
+            settings: { language: 'en-GB', flagWords: ['ciword'] },
+        };
+        const config = order === 'file, then object' ? [base, ci] : [ci, base];
+        const reporter = new InMemoryReporter();
+        const result = await App.lint(['src/text.md'], { root, config }, reporter);
+        expect(reporter.errors).toEqual([]);
+        expect(result).toEqual(oc({ files: 1 }));
+        expect(reporter.issues.map((issue) => issue.text).sort()).toEqual(expected);
     });
 
     test('Tests running the application with no config search', testOptions, async () => {
@@ -674,4 +693,4 @@ function sampleTests(): SampleTest[] {
     // cspell:enable
 }
 
-// cspell:ignore rootword ciword nestedword zzextraword zzteamword
+// cspell:ignore rootword ciword nestedword baseword closeword fooword colour zzextraword zzteamword
