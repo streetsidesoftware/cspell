@@ -12,6 +12,13 @@ Those readers are [users](./glossary.md#users): people who run cspell, write its
 `website/docs/` is for people who use cspell. `docs/` is for maintainers and contributors. Don't mix them.
 
 - Write for someone using cspell, not for a contributor.
+- Describe what cspell does. Don't address the reader: write "A glob on the command line is relative to the current
+  folder", not "the folder you run `cspell` in". Instructions can still be imperative: "Use `--dot` to include files
+  and folders whose names start with a dot." Doc comments follow [Voice](./writing-comments.md#voice).
+- Describe how cspell is meant to work. When cspell does something else, that is a bug: open an issue for it, and don't
+  document it as a rule.
+- In examples, use names from real projects, such as `fixtures/` or `config/`, not placeholders such as `test/a.md` or
+  `.x.md`.
 - In README files, use absolute `https://` links: relative links break on npm. Website pages can link to each other
   with relative links.
 - Don't start a sentence with a code span. Lead with a word: "Use `ignoreWords` to…".
@@ -29,3 +36,7 @@ These also apply to comments, internal ones included, and to the docs in `docs/`
   and not "on" or "off".
 - When one value takes precedence over another, say what happens to the other one: "overrides", "replaces", or "is used
   instead of". Don't write "wins". For example: "A later definition replaces an earlier one with the same name."
+- Use one term for one thing on a page or in a comment. A page that says "configuration file" doesn't also say
+  "settings file".
+- Name the exact file, folder, or setting a sentence is about: "In `ignorePaths`, `/fixtures` matches
+  `fixtures/sample.md`", not "the glob matches the file in that folder".

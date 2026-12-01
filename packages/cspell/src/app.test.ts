@@ -222,6 +222,11 @@ describe('Validate cli', () => {
     const namedCi = namedArgs('cspell.ci.json');
     const namedStrict = namedArgs('packages/foo/cspell.strict.json');
     const stopAt = (dir: string) => ['--stop-config-search-at', Path.join(namedRoot, dir)];
+    const multiRoot = 'samples/config-search/multiple-configs';
+    const multiArgs = (...configs: string[]) => [
+        ...['-r', multiRoot, '**/*.md'],
+        ...configs.flatMap((config) => ['--config', Path.join(multiRoot, config)]),
+    ];
 
     test.each`
         msg                                                  | testArgs                                                                                                                                                 | errorCheck                  | eError   | eLog     | eInfo
@@ -303,6 +308,12 @@ describe('Validate cli', () => {
         ${'--config in a subfolder'}                         | ${namedStrict}                                                                                                                                           | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
         ${'--config with a stop at the root'}                | ${[...namedCi, ...stopAt('.')]}                                                                                                                          | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
         ${'--config with a stop below the root'}             | ${[...namedCi, ...stopAt('packages/foo')]}                                                                                                               | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
+        ${'--config twice'}                                  | ${multiArgs('cspell.base.json', 'ci/cspell.ci.json')}                                                                                                    | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
+        ${'--config twice in reverse order'}                 | ${multiArgs('ci/cspell.ci.json', 'cspell.base.json')}                                                                                                    | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
+        ${'--config twice, one found again'}                 | ${multiArgs('packages/foo/cspell.json', 'cspell.base.json')}                                                                                             | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
+        ${'--config twice with a stop at the root'}          | ${[...multiArgs('cspell.base.json', 'ci/cspell.ci.json'), '--stop-config-search-at', multiRoot]}                                                         | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
+        ${'--config twice, one missing'}                     | ${multiArgs('cspell.base.json', 'missing.json')}                                                                                                         | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'--config twice --verbose --verbose'}              | ${[...multiArgs('cspell.base.json', 'ci/cspell.ci.json'), '-v', '-v']}                                                                                   | ${app.CheckFailed}          | ${true}  | ${true}  | ${true}
     `('app $msg Expect Error: $errorCheck', async ({ testArgs, errorCheck, eError, eLog, eInfo }: TestCase) => {
         chalk.level = 1;
         const commander = getCommander();

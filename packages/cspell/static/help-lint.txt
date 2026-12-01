@@ -21,12 +21,11 @@ Examples:
 Check spelling
 
 Options:
-  -c, --config <cspell.json>     Configuration file to use instead of
-                                 searching for one.
-  --no-config-search             Disable automatic searching for
-                                 additional configuration files in
-                                 parent directories. Only the specified
-                                 config file (if any) will be used.
+  -c, --config <cspell.json>     Specify a configuration file to use.
+                                 This option can be used multiple times.
+                                 The files merge in the order given.
+  --no-config-search             Disable the search for configuration
+                                 near each file.
   --stop-config-search-at <dir>  Prevent searching for configuration
                                  files past <dir>. This option can be
                                  used multiple times.
