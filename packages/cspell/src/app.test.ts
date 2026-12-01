@@ -30,6 +30,8 @@ const hideOutput = true;
 const projectRoot = pathPackageRoot;
 const repoRoot = Path.join(projectRoot, '../..');
 const projectRootUri = toFileDirURL(projectRoot);
+const multiBase = 'samples/config-search/multiple-configs/cspell.base.json';
+const multiCi = 'samples/config-search/multiple-configs/ci/cspell.ci.json';
 
 function argv(...args: string[]): string[] {
     return [...process.argv.slice(0, 2), ...args];
@@ -243,6 +245,7 @@ describe('Validate cli', () => {
         ${'check LICENSE'}                                   | ${['check', pathRoot('LICENSE')]}                                                                                                                        | ${undefined}                | ${false} | ${true}  | ${false}
         ${'check missing'}                                   | ${['check', pathRoot('missing-file.txt')]}                                                                                                               | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
         ${'check with spelling errors'}                      | ${['check', pathSamples('Dutch.txt')]}                                                                                                                   | ${app.CheckFailed}          | ${false} | ${true}  | ${false}
+        ${'check with two configs'}                          | ${['check', '-c', multiBase, '-c', multiCi, pathSamples('config-search/multiple-configs/src/text.md')]}                                                  | ${app.CheckFailed}          | ${false} | ${true}  | ${false}
         ${'LICENSE'}                                         | ${[pathRoot('LICENSE')]}                                                                                                                                 | ${undefined}                | ${true}  | ${false} | ${false}
         ${'samples/Dutch.txt'}                               | ${[pathSamples('Dutch.txt')]}                                                                                                                            | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
         ${'with forbidden words'}                            | ${[pathSamples('src/sample-with-forbidden-words.md')]}                                                                                                   | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
@@ -675,6 +678,8 @@ describe('Validate cli', () => {
         ${'trace dict not enabled'}                 | ${['trace', 'winkelstraat', cpFeat('d-trace', 'cspell.config.yaml')]}                   | ${undefined}       | ${false} | ${true}  | ${false}
         ${'trace dict enabled'}                     | ${['trace', 'winkelstraat', cpFeat('d-trace', 'cspell.config.yaml'), argDict('words')]} | ${undefined}       | ${false} | ${true}  | ${false}
         ${'trace dict blocked'}                     | ${['trace', 'hello', '--no-dictionary=en_us']}                                          | ${undefined}       | ${false} | ${true}  | ${false}
+        ${'trace with two configs'}                 | ${['trace', 'colour', '--only-found', '-c', multiBase, '-c', multiCi]}                  | ${undefined}       | ${false} | ${true}  | ${false}
+        ${'trace with two configs reversed'}        | ${['trace', 'colour', '--only-found', '-c', multiCi, '-c', multiBase]}                  | ${undefined}       | ${false} | ${true}  | ${false}
     `('app $msg Expect Error: $errorCheck', async ({ testArgs, errorCheck, eError, eLog, eInfo }: TestCase) => {
         chalk.level = 0;
         const commander = getCommander();
@@ -700,6 +705,7 @@ describe('Validate cli', () => {
         ${'trace hello --no-dictionary=en_us'} | ${'trace hello --dictionary=en-gb --no-dictionary=en_us'.split(' ')}
         ${'trace hello'}                       | ${['trace', '--locale=en-gb', 'hello']}
         ${'suggest'}                           | ${['suggest', 'café'.normalize('NFD'), '--num-suggestions=1', '--no-include-ties']}
+        ${'suggest with two configs'}          | ${['suggest', 'colour', '--num-suggestions=1', '--no-include-ties', '-c', multiBase, '-c', multiCi]}
     `('app trace $msg run with $testArgs', async ({ testArgs }: TestCase) => {
         chalk.level = 0;
         const commander = getCommander();
@@ -731,6 +737,8 @@ describe('Validate cli', () => {
         ${['dictionaries', '--no-enabled', '--no-show-location']}
         ${['dictionaries', '--enabled', '--no-show-location', '--file-type=kotlin', '--show-locales', '--show-file-types']}
         ${['dictionaries', '--enabled', '--no-show-location', '--locale=en-gb']}
+        ${['dictionaries', '--enabled', '--no-show-location', '-c', multiBase, '-c', multiCi]}
+        ${['dictionaries', '--enabled', '--no-show-location', '-c', multiCi, '-c', multiBase]}
     `('app dictionary $testArgs', async ({ testArgs }: TestCase) => {
         chalk.level = 0;
         const commander = getCommander();
@@ -892,3 +900,5 @@ async function asyncResult<T>(p: Promise<T>): Promise<T | Error> {
         return e as Error;
     }
 }
+
+// cspell:ignore colour

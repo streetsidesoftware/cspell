@@ -4,6 +4,7 @@ import { Option as CommanderOption } from 'commander';
 
 import * as App from './application.mjs';
 import { checkText } from './application.mjs';
+import { collect } from './commandHelpers.js';
 import { console } from './console.js';
 import type { BaseOptions } from './options.js';
 import { CheckFailed } from './util/errors.js';
@@ -16,7 +17,8 @@ export function commandCheck(prog: Command): Command {
         .description('Spell check file(s) and display the result. The full file is displayed in color.')
         .option(
             '-c, --config <cspell.json>',
-            'Configuration file to use.  By default cspell looks for cspell.json in the current directory.',
+            'Specify a configuration file to use. This option can be used multiple times. The files merge in the order given.',
+            collect,
         )
         .option('--validate-directives', 'Validate in-document CSpell directives.')
         .option('--no-validate-directives', 'Do not validate in-document CSpell directives.')

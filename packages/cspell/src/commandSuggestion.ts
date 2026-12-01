@@ -39,7 +39,8 @@ export function commandSuggestion(prog: Command): Command {
         .description('Spelling Suggestions for words.')
         .option(
             '-c, --config <cspell.json>',
-            'Configuration file to use.  By default cspell looks for cspell.json in the current directory.',
+            'Specify a configuration file to use. This option can be used multiple times. The files merge in the order given.',
+            collect,
         )
         .option(
             '--locale <locale>',

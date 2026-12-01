@@ -1,6 +1,6 @@
 import type { CacheFormat, CacheStrategy, CSpellSettings, ReporterConfiguration } from '@cspell/cspell-types';
 
-export interface LinterOptions extends Omit<BaseOptions, 'config'>, CacheOptions, ReporterConfiguration {
+export interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfiguration {
     /**
      * Display verbose information
      */
@@ -138,12 +138,6 @@ export interface LinterOptions extends Omit<BaseOptions, 'config'>, CacheOptions
     skipValidation?: boolean;
 
     /**
-     * The configuration file to use, or a list of them.
-     * A list merges in the order given: later files override earlier ones.
-     */
-    config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
-
-    /**
      * Specify the maximum file size to be checked.
      * The value can include a units suffix: `KB`, `MB`, `B`, `GB`.
      * The numeric value can include a decimal.
@@ -262,9 +256,10 @@ export interface SuggestionOptions extends BaseOptions {
 
 export interface DictionariesOptions {
     /**
-     * Path to configuration file.
+     * The configuration file to use, or a list of them.
+     * A list merges in the order given: later files override earlier ones.
      */
-    config?: string;
+    config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
 
     /**
      * Load the default configuration
@@ -321,9 +316,10 @@ export type LegacyFixes = Pick<BaseOptions, 'locale'>;
 
 export interface BaseOptions {
     /**
-     * Path to configuration file.
+     * The configuration file to use, or a list of them.
+     * A list merges in the order given: later files override earlier ones.
      */
-    config?: string;
+    config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
     /**
      * Programming Language ID.
      */
