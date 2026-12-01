@@ -2,7 +2,7 @@ import { unindent } from '@streetsidesoftware/unindent';
 import type { AddHelpTextContext, Command, CommandOptions } from 'commander';
 
 import * as App from './application.mjs';
-import { collect, crOpt, dropShownDefaults, prefixCollect, showDefault } from './commandHelpers.js';
+import { collect, crOpt, dropDefaults, prefixCollect } from './commandHelpers.js';
 import { console } from './console.js';
 import { DEFAULT_CACHE_LOCATION, DEFAULT_CACHE_STRATEGY } from './lint/index.js';
 import type { LinterCliCommandOptions, LinterCliOptions } from './options.js';
@@ -155,7 +155,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .option('--fail-fast', 'Exit after first file with an issue or error.')
         .addOption(crOpt('--no-fail-fast', 'Process all files even if there is an error.').hideHelp())
         .option('--continue-on-error', 'Continue processing files even if there is a configuration error.')
-        .addOption(showDefault(crOpt('-r, --root <root folder>', 'Root directory.'), '.', 'current directory'))
+        .addOption(crOpt('-r, --root <root folder>', 'Root directory.').default('.', 'current directory'))
         .addOption(crOpt('--relative', 'Issues are displayed relative to the root.').default(true).hideHelp())
         .option('--no-relative', 'Issues are displayed with absolute path instead of relative to the root.')
         .option('--show-context', 'Show the surrounding text around an issue.')
@@ -178,19 +178,12 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .option('--no-cache', 'Do not use cache.')
         .option('--cache-reset', 'Reset the cache file.')
         .addOption(
-            showDefault(
-                crOpt('--cache-strategy <strategy>', 'Strategy to use for detecting changed files.').choices([
-                    'content',
-                    'metadata',
-                ]),
-                DEFAULT_CACHE_STRATEGY,
-            ),
+            crOpt('--cache-strategy <strategy>', 'Strategy to use for detecting changed files.')
+                .choices(['content', 'metadata'])
+                .default(DEFAULT_CACHE_STRATEGY),
         )
         .addOption(
-            showDefault(
-                crOpt('--cache-location <path>', 'Path to the cache file or directory.'),
-                DEFAULT_CACHE_LOCATION,
-            ),
+            crOpt('--cache-location <path>', 'Path to the cache file or directory.').default(DEFAULT_CACHE_LOCATION),
         )
         .option('--dot', 'Include files and directories starting with `.` (period) when matching globs.')
         .option('--glob-symlinks', 'Follow symbolic links when matching globs.')
@@ -240,7 +233,9 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
 }
 
 async function action(this: Command, fileGlobs: string[], cliOptions: LinterCliCommandOptions) {
-    const options = cvtLinterCliCommandOptionsToLinterCliOptions(dropShownDefaults(this, cliOptions));
+    const options = cvtLinterCliCommandOptionsToLinterCliOptions(
+        dropDefaults(this, cliOptions, ['cacheStrategy', 'cacheLocation', 'root']),
+    );
     // console.error('lint: %o', { fileGlobs, options });
     const useExitCode = options.exitCode ?? true;
     if (options.skipValidation) {

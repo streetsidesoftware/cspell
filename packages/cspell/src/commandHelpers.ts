@@ -48,33 +48,19 @@ export function crOpt<T>(
     return option;
 }
 
-const shownDefaults = new WeakSet<CommanderOption>();
-
 /**
- * Show a default in the help for an option whose default the code applies.
- * {@link dropShownDefaults} removes the value commander fills in, so a config file can still set it.
- * @param option - the option
- * @param value - the default the code applies
- * @param description - optional text to show instead of the value
- * @returns the option
- */
-export function showDefault<T>(option: CommanderOption, value: T, description?: string): CommanderOption {
-    shownDefaults.add(option);
-    return option.default(value, description);
-}
-
-/**
- * Remove the values commander filled in from options set with {@link showDefault}.
+ * Remove the values commander filled in from an option's default, so the code's own defaults apply,
+ * such as a value from a config file.
  * @param command - the command that parsed the options
  * @param options - the parsed options
+ * @param keys - the options whose default the code applies
  * @returns a copy of the options without those values
  */
-export function dropShownDefaults<T extends object>(command: Command, options: T): T {
+export function dropDefaults<T extends object>(command: Command, options: T, keys: readonly (keyof T & string)[]): T {
     const result = { ...options };
-    for (const option of command.options) {
-        const key = option.attributeName();
-        if (shownDefaults.has(option) && command.getOptionValueSource(key) === 'default') {
-            delete (result as Record<string, unknown>)[key];
+    for (const key of keys) {
+        if (command.getOptionValueSource(key) === 'default') {
+            delete result[key];
         }
     }
     return result;

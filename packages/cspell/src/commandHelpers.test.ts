@@ -1,17 +1,17 @@
 import { Command } from 'commander';
 import { describe, expect, test } from 'vitest';
 
-import { crOpt, dropShownDefaults, showDefault } from './commandHelpers.js';
+import { crOpt, dropDefaults } from './commandHelpers.js';
 
-describe('dropShownDefaults', () => {
+describe('dropDefaults', () => {
     function parse(args: string[]): Record<string, unknown> {
         const command = new Command()
             .exitOverride()
-            .addOption(showDefault(crOpt('--strategy <name>', 'Strategy.'), 'content'))
+            .addOption(crOpt('--strategy <name>', 'Strategy.').default('content'))
             .addOption(crOpt('--level <n>', 'Level.').default('1'))
             .option('--no-summary', 'No summary.');
         command.parse(args, { from: 'user' });
-        return dropShownDefaults(command, command.opts());
+        return dropDefaults(command, command.opts(), ['strategy']);
     }
 
     test.each`
