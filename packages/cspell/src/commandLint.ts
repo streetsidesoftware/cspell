@@ -212,7 +212,9 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         )
         .option('--disable-dictionary <name>', 'Disable a dictionary by name.', collect)
         .option('--reporter <module|path>', 'Specify one or more reporters to use.', collect)
-        .addOption(crOpt('--report <level>', 'Set how unknown words are reported').choices(ReportChoicesAll))
+        .addOption(
+            crOpt('--report <level>', 'Set how unknown words are reported').choices(ReportChoicesAll).default('all'),
+        )
         .addOption(
             crOpt('--skip-validation', 'Collect and process documents, but do not spell check.')
                 .implies({ cache: false })
@@ -234,7 +236,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
 
 async function action(this: Command, fileGlobs: string[], cliOptions: LinterCliCommandOptions) {
     const options = cvtLinterCliCommandOptionsToLinterCliOptions(
-        dropDefaults(this, cliOptions, ['cacheStrategy', 'cacheLocation', 'root']),
+        dropDefaults(this, cliOptions, ['cacheStrategy', 'cacheLocation', 'root', 'report']),
     );
     // console.error('lint: %o', { fileGlobs, options });
     const useExitCode = options.exitCode ?? true;
