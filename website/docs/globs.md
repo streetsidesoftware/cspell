@@ -133,13 +133,13 @@ matches more than strict matching:
   `packages/app/fixtures/broken.md`.
 - A glob that ends with `/` matches only folders. `fixtures/` matches the files in `fixtures` folders, but not a file
   named `fixtures`.
-- A glob with a `/` at the start or in the middle is tied to the folder it is relative to. `/fixtures` matches only
-  `fixtures/sample.md`.
+- A glob with a `/` at the start or in the middle is tied to
+  [the folder it is relative to](#what-a-glob-is-relative-to). `/fixtures` matches only `fixtures/sample.md`.
 - `*` and `**` match names that start with `.`. `**` matches `.prettierrc` and the files in `.github`.
 
 [What Each Glob Matches](#what-each-glob-matches) compares both kinds of matching for more globs.
 
-In overrides, these extra matches can be disabled with
+In overrides, the match on everything inside a folder can be disabled with
 [`overrideGlobsMatchFilesOnly`](./Configuration/overrides.md#globs-that-match-files-only). With it enabled,
 `examples.ts` matches only a file named `examples.ts`, not the files inside a folder with that name.
 
