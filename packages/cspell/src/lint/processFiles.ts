@@ -135,7 +135,7 @@ export async function processFiles(
     options: ProcessFilesOptions,
 ): Promise<RunResult> {
     const status: RunResult = runResult();
-    const cache = await createLintResultCache(options.cacheSettings);
+    const cache = await createLintResultCache(options.cacheSettings, options.cfg.showContext);
     const failFast = options.cfg.options.failFast ?? options.configInfo.config.failFast ?? false;
     const reporter: LintFileReporter = options.lintReporter;
     const prefetchConfig: PrefetchConfig = {

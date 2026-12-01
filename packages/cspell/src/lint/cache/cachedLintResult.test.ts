@@ -5,19 +5,21 @@ import { IssueType } from '@cspell/cspell-types';
 import { describe, expect, expectTypeOf, test } from 'vitest';
 
 import type { LintFileResult } from '../../reporters/index.js';
+import { extractContext } from '../../util/extractContext.js';
 import type {
     CachedIssue,
+    CachedLine,
     CachedLintResult,
     CachedReportIssueOptions,
     CachedSuggestion,
-    CachedTextOffset,
 } from './cachedLintResult.js';
-import { fromCachedLintResult, toCachedLintResult } from './cachedLintResult.js';
+import { fromCachedLintResult, needsDocumentText, toCachedLintResult } from './cachedLintResult.js';
 
 type Suggestion = NonNullable<Issue['suggestionsEx']>[number];
 
 // Every field of a lint type, marked `true` if the cache stores it.
 // A new field in a lint type fails to compile here until it is marked.
+// Fields that can be calculated, or that the unchanged file still holds, are not stored.
 
 const lintFileResultFields = {
     fileInfo: false,
@@ -39,11 +41,11 @@ const issueFields = {
     offset: true,
     length: true,
     row: true,
-    col: true,
+    col: false,
     line: true,
-    context: true,
+    context: false,
     isFlagged: true,
-    suggestions: true,
+    suggestions: false,
     suggestionsEx: true,
     issueType: true,
     message: true,
@@ -51,7 +53,7 @@ const issueFields = {
     hasPreferredSuggestions: true,
 } as const satisfies Record<keyof Issue, boolean>;
 
-const textOffsetFields = {
+const lineFields = {
     text: true,
     offset: true,
     length: true,
@@ -74,7 +76,16 @@ type StoredKeys<T> = { [K in keyof T]: T[K] extends true ? K : never }[keyof T];
 const filename = fileURLToPath(new URL('doc.md', import.meta.url));
 const uri = pathToFileURL(filename).href;
 
-const textOffset: Required<TextOffset> = { text: 'The example line.', offset: 0, length: 17 };
+const documentText = 'The first line.\nThe exampel line.\n';
+const lineText = 'The exampel line.\n';
+const lineOffset = documentText.indexOf(lineText);
+const offset = lineOffset + 4;
+// A line whose text was transformed, so it differs from the document.
+const transformedLine: Required<TextOffset> = {
+    text: 'The example line.\n',
+    offset: lineOffset,
+    length: lineText.length,
+};
 const suggestion: Required<Suggestion> = { word: 'Example', wordAdjustedToMatchCase: 'Example', isPreferred: true };
 const reportIssueOptions: Required<ReportIssueOptions> = {
     unknownWords: 'report-simple',
@@ -85,14 +96,14 @@ const reportIssueOptions: Required<ReportIssueOptions> = {
 const issue: Required<Issue> = {
     uri,
     text: 'exampel',
-    offset: 4,
+    offset,
     length: 7,
-    row: 1,
+    row: 2,
     col: 5,
-    line: textOffset,
-    context: textOffset,
+    line: transformedLine,
+    context: extractContext({ line: transformedLine, offset, text: 'exampel' }, 20),
     isFlagged: false,
-    suggestions: ['example'],
+    suggestions: ['Example'],
     suggestionsEx: [suggestion],
     issueType: IssueType.spelling,
     message: 'Unknown word.',
@@ -101,7 +112,7 @@ const issue: Required<Issue> = {
 };
 
 const result: Required<LintFileResult> = {
-    fileInfo: { filename, text: 'The exampel line.' },
+    fileInfo: { filename, text: documentText },
     processed: true,
     skippedReason: 'not skipped',
     issues: [issue],
@@ -118,7 +129,7 @@ describe('cachedLintResult', () => {
     test('the stored types have exactly the stored fields', () => {
         expectTypeOf<keyof CachedLintResult>().toEqualTypeOf<StoredKeys<typeof lintFileResultFields>>();
         expectTypeOf<keyof CachedIssue>().toEqualTypeOf<StoredKeys<typeof issueFields>>();
-        expectTypeOf<keyof CachedTextOffset>().toEqualTypeOf<StoredKeys<typeof textOffsetFields>>();
+        expectTypeOf<keyof CachedLine>().toEqualTypeOf<StoredKeys<typeof lineFields>>();
         expectTypeOf<keyof CachedSuggestion>().toEqualTypeOf<StoredKeys<typeof suggestionFields>>();
         expectTypeOf<keyof CachedReportIssueOptions>().toEqualTypeOf<StoredKeys<typeof reportIssueOptionsFields>>();
     });
@@ -129,13 +140,13 @@ describe('cachedLintResult', () => {
 
         expect(Object.keys(stored).sort()).toEqual(storedKeys(lintFileResultFields));
         expect(Object.keys(storedIssue).sort()).toEqual(storedKeys(issueFields));
-        expect(Object.keys(storedIssue.line).sort()).toEqual(storedKeys(textOffsetFields));
+        expect(Object.keys(storedIssue.line).sort()).toEqual(storedKeys(lineFields));
         expect(Object.keys(storedIssue.suggestionsEx?.[0] ?? {}).sort()).toEqual(storedKeys(suggestionFields));
         expect(Object.keys(stored.reportIssueOptions ?? {}).sort()).toEqual(storedKeys(reportIssueOptionsFields));
     });
 
     test('restores the stored fields at the location of the file', () => {
-        const restored = fromCachedLintResult(filename, toCachedLintResult(result));
+        const restored = fromCachedLintResult(filename, toCachedLintResult(result), documentText, 20);
 
         expect(restored).toEqual({
             fileInfo: { filename },
@@ -149,15 +160,44 @@ describe('cachedLintResult', () => {
         });
     });
 
+    test('adds context only when the run shows it', () => {
+        const restored = fromCachedLintResult(filename, toCachedLintResult(result), documentText, 0);
+
+        expect(restored.issues[0]).not.toHaveProperty('context');
+    });
+
+    test('leaves out line text that matches the document', () => {
+        const line = { text: lineText, offset: lineOffset };
+        const stored = toCachedLintResult({ ...result, issues: [{ ...issue, line }] });
+
+        expect(stored.issues[0].line).toEqual({ offset: lineOffset, length: lineText.length });
+        expect(needsDocumentText(stored)).toBe(true);
+        expect(fromCachedLintResult(filename, stored, documentText, 0).issues[0].line).toEqual(line);
+    });
+
+    test('keeps line text that differs from the document', () => {
+        const stored = toCachedLintResult(result);
+
+        expect(stored.issues[0].line).toEqual(transformedLine);
+        expect(needsDocumentText(stored)).toBe(false);
+    });
+
+    test('keeps line text when the document text is unknown', () => {
+        const line = { text: lineText, offset: lineOffset };
+        const stored = toCachedLintResult({ ...result, fileInfo: { filename }, issues: [{ ...issue, line }] });
+
+        expect(stored.issues[0].line).toEqual({ text: lineText, offset: lineOffset });
+    });
+
     test('leaves out fields that are not set', () => {
         const minimal: CachedLintResult = {
             processed: true,
             errors: 0,
             configErrors: 0,
-            issues: [{ text: 'exampel', offset: 4, row: 1, col: 5, line: { text: 'The exampel line.', offset: 0 } }],
+            issues: [{ text: 'exampel', offset, row: 2, line: { text: lineText, offset: lineOffset } }],
         };
 
-        const [restoredIssue] = fromCachedLintResult(filename, minimal).issues;
+        const [restoredIssue] = fromCachedLintResult(filename, minimal, '', 0).issues;
 
         expect(Object.keys(restoredIssue).sort()).toEqual(['col', 'line', 'offset', 'row', 'text', 'uri']);
         expect(Object.keys(restoredIssue.line).sort()).toEqual(['offset', 'text']);
@@ -167,7 +207,7 @@ describe('cachedLintResult', () => {
         const stored = { ...toCachedLintResult(result), extra: 'value' };
         stored.issues = stored.issues.map((storedIssue) => ({ ...storedIssue, isFound: true }));
 
-        const restored = fromCachedLintResult(filename, stored);
+        const restored = fromCachedLintResult(filename, stored, documentText, 0);
 
         expect(restored).not.toHaveProperty('extra');
         expect(restored.issues[0]).not.toHaveProperty('isFound');

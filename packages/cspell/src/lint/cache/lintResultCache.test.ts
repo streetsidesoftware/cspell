@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -5,6 +6,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { LintFileResult } from '../../reporters/index.js';
 import type { FileDataCache } from '../../util/cache/index.js';
 import { createDiskFileDataCache } from '../../util/cache/index.js';
+import { extractContext } from '../../util/extractContext.js';
 import type { LintCacheSettings } from './cacheSettings.js';
 import { createLintResultCache } from './lintResultCache.js';
 
@@ -15,11 +17,15 @@ vi.mock(import('../../util/cache/index.js'), async (importOriginal) => ({
 
 const mockCreateDiskFileDataCache = vi.mocked(createDiskFileDataCache);
 
-const filename = fileURLToPath(new URL('doc.md', import.meta.url));
-const issue = { text: 'example', offset: 14, row: 1, col: 15, line: { text: '', offset: 0 } };
+// This test file is the checked document: it is unchanged, so a cache hit can read its lines.
+const filename = fileURLToPath(import.meta.url);
+const documentText = readFileSync(filename, 'utf8');
+const line = { text: documentText.slice(0, documentText.indexOf('\n') + 1), offset: 0 };
+const offset = line.text.indexOf('readFileSync');
+const issue = { text: 'readFileSync', offset, row: 1, col: offset + 1, line };
 
 const result: LintFileResult = {
-    fileInfo: { filename, text: 'The text of the file.' },
+    fileInfo: { filename, text: documentText },
     processed: true,
     issues: [{ ...issue, uri: pathToFileURL(filename).href }],
     errors: 1,
@@ -36,7 +42,7 @@ describe('createLintResultCache', () => {
     });
 
     test('stores nothing when caching is disabled', async () => {
-        const cache = await createLintResultCache(settings(false));
+        const cache = await createLintResultCache(settings(false), 0);
 
         await cache.setCachedLintResults(result, []);
 
@@ -47,7 +53,7 @@ describe('createLintResultCache', () => {
     test('uses the disk cache when caching is enabled', async () => {
         const store = mockDiskCache();
         const lintSettings = settings(true);
-        const cache = await createLintResultCache(lintSettings);
+        const cache = await createLintResultCache(lintSettings, 0);
 
         await cache.setCachedLintResults(result, ['cspell.json']);
 
@@ -55,24 +61,24 @@ describe('createLintResultCache', () => {
         expect(store.set).toHaveBeenCalledWith(filename, expect.any(Object), ['cspell.json']);
     });
 
-    test('stores the result without the location of its issues', async () => {
+    test('stores the result without what the file still holds', async () => {
         const store = mockDiskCache();
-        const cache = await createLintResultCache(settings(true));
+        const cache = await createLintResultCache(settings(true), 0);
 
         await cache.setCachedLintResults(result, []);
 
         expect(store.data.get(filename)).toEqual({
             processed: true,
-            issues: [issue],
+            issues: [{ text: issue.text, offset, row: 1, line: { offset: 0, length: line.text.length } }],
             errors: 1,
             configErrors: 0,
             reportIssueOptions: { validateDirectives: true },
         });
     });
 
-    test('returns a stored result at the location of the file', async () => {
+    test('returns a stored result, with its lines read from the unchanged file', async () => {
         mockDiskCache();
-        const cache = await createLintResultCache(settings(true));
+        const cache = await createLintResultCache(settings(true), 0);
 
         await cache.setCachedLintResults(result, []);
 
@@ -88,9 +94,19 @@ describe('createLintResultCache', () => {
         });
     });
 
+    test('adds the context the run shows', async () => {
+        mockDiskCache();
+        const cache = await createLintResultCache(settings(true), 20);
+
+        await cache.setCachedLintResults(result, []);
+        const cachedResult = await cache.getCachedLintResults(filename);
+
+        expect(cachedResult?.issues[0].context).toEqual(extractContext(issue, 20));
+    });
+
     test('returns undefined when nothing is stored', async () => {
         mockDiskCache();
-        const cache = await createLintResultCache(settings(true));
+        const cache = await createLintResultCache(settings(true), 0);
 
         expect(await cache.getCachedLintResults(filename)).toBeUndefined();
     });
