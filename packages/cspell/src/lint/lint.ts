@@ -126,7 +126,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
             // Nothing to do.
             return runResult();
         }
-        header(fileGlobs, excludeGlobs, configInfo);
+        header(fileGlobs, excludeGlobs.map(globPattern), configInfo);
 
         checkGlobs(fileGlobs, reporter);
 
@@ -233,7 +233,7 @@ interface AppGlobInfo {
     /** file globs used to search for matching files. */
     fileGlobs: string[];
     /** globs to exclude files found. */
-    excludeGlobs: string[];
+    excludeGlobs: Glob[];
     /** normalized cli exclude globs */
     normalizedExcludes: string[];
 }
@@ -261,12 +261,13 @@ async function determineGlobs(configInfo: ConfigInfo, cfg: LintRequest): Promise
     const allGlobs: Glob[] =
         (cliGlobs.length && cliGlobs) || (cfg.options.filterFiles !== false && configInfo.config.files) || [];
     const combinedGlobs = await normalizeFileOrGlobsToRoot(allGlobs, cfg.root);
-    const cliExcludeGlobs = extractPatterns(cfg.excludes).map((p) => p.glob as Glob);
+    const cliExcludeGlobs = extractPatterns(cfg.excludes).map((p) => ({ ...p.glob, source: 'command line' }) as Glob);
     const normalizedExcludes = normalizeGlobsToRoot(cliExcludeGlobs, cfg.root, true);
     const includeGlobs = combinedGlobs.filter((g) => !g.startsWith('!'));
-    const excludeGlobs = [
+    // Keep the patterns: as strings, globs tied to the root, such as `node_modules/`, would match above it.
+    const excludeGlobs: Glob[] = [
         ...combinedGlobs.filter((g) => g.startsWith('!')).map((g) => g.slice(1)),
-        ...normalizedExcludes,
+        ...cliExcludeGlobs,
     ];
     const fileGlobs: string[] = includeGlobs;
 
