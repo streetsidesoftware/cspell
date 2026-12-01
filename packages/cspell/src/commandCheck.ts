@@ -7,7 +7,7 @@ import { checkText } from './application.mjs';
 import { collect } from './commandHelpers.js';
 import { console } from './console.js';
 import type { BaseOptions } from './options.js';
-import { CheckFailed } from './util/errors.js';
+import { ApplicationError, CheckFailed } from './util/errors.js';
 
 type CheckCommandOptions = BaseOptions & { json: boolean };
 
@@ -71,6 +71,10 @@ async function processRequestAnsi(files: string[], options: CheckCommandOptions)
             }
             console.log();
         } catch (e) {
+            if (e instanceof ApplicationError && !isErrNoEnt(e)) {
+                console.error(e.message);
+                throw new CheckFailed(e.message, e.exitCode);
+            }
             const message = isErrNoEnt(e) ? 'File not found' : String(e);
             console.error(`${message} "${filename}"`);
             throw new CheckFailed(message, 1);
@@ -102,7 +106,7 @@ async function processRequestJSON(files: string[], options: CheckCommandOptions)
                 issueCount += item.isError ? 1 : 0;
             }
         } catch (e) {
-            const message = isErrNoEnt(e) ? 'File not found' : String(e);
+            const message = isErrNoEnt(e) ? 'File not found' : e instanceof ApplicationError ? e.message : String(e);
             results.push({ filename, error: message });
             console.log(JSON.stringify(results, undefined, 2));
             throw new CheckFailed(message, 1);

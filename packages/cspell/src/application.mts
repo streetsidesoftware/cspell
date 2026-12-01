@@ -23,7 +23,7 @@ import type { BaseOptions, LegacyOptions, LinterCliOptions, SuggestionOptions, T
 import { fixLegacy } from './options.js';
 import { simpleRepl } from './repl/index.js';
 import { finalizeReporter } from './reporters/index.js';
-import { readConfig } from './util/configFileHelper.js';
+import { assertNoConfigErrors, readConfig } from './util/configFileHelper.js';
 import { fileInfoToDocument, readFileInfo } from './util/fileHelper.js';
 import { readStdin } from './util/stdin.js';
 import { getTimeMeasurer } from './util/timer.js';
@@ -95,6 +95,7 @@ export async function checkText(filename: string, options: BaseOptions & LegacyO
     });
     // Find the config the way `lint` does, from the current folder.
     const configInfo = await readConfig(options.config, process.cwd());
+    assertNoConfigErrors(configInfo, options.config);
     const settings = mergeSettings(configInfo.config, settingsFromCommandLine);
     const { stopConfigSearchAt } = configInfo;
     return checkTextDocument(doc, util.clean({ validateDirectives, stopConfigSearchAt }), settings);

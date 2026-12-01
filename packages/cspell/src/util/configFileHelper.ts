@@ -5,6 +5,7 @@ import * as cspell from 'cspell-lib';
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
 import type { BaseOptions, CSpellConfigFile } from '../options.js';
 import { calcFileConfigSearchStops } from './configSearchStops.js';
+import { ApplicationError } from './errors.js';
 import { filenameToUrl } from './fileHelper.js';
 
 export interface ConfigInfo {
@@ -77,6 +78,17 @@ async function configFilesToConfigInfo(
         urls: cfgFiles.map((cfgFile) => cfgFile.url),
         stopConfigSearchAt: rootUrl && calcFileConfigSearchStops(givenStops, rootUrl, false),
     };
+}
+
+/**
+ * Throw when a config file named by `--config` or the environment could not be read or imported, as `lint` does.
+ * A config found by searching keeps working with a broken import.
+ */
+export function assertNoConfigErrors(configInfo: ConfigInfo, configFile: BaseOptions['config']): void {
+    if (!toConfigList(configFile).length && !getEnvironmentVariable(environmentKeys.CSPELL_CONFIG_PATH)) return;
+    const [first] = cspell.extractImportErrors(configInfo.config);
+    if (!first) return;
+    throw new ApplicationError(`Configuration Error: ${first.error.message}`, 1, first.error);
 }
 
 function toConfigList(configFile: BaseOptions['config']): (string | CSpellConfigFile)[] {

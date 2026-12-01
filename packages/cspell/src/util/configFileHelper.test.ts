@@ -7,7 +7,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { environmentKeys } from '../environment.js';
 import { pathPackageRoot } from '../test/test.helper.js';
-import { readConfig } from '../util/configFileHelper.js';
+import { assertNoConfigErrors, readConfig } from '../util/configFileHelper.js';
 
 const root = pathPackageRoot;
 const samples = path.resolve(root, 'samples');
@@ -72,6 +72,37 @@ describe('Config File Helper', () => {
 
         const readConfigResult = await readConfig(undefined, environmentSamples);
         expect(readConfigResult.urls).toEqual([pathToFileURL(rootConfig)]);
+    });
+
+    test('assertNoConfigErrors throws for a named config file that cannot be read', async () => {
+        const configFile = j(samples, 'nonexistent.json');
+        const result = await readConfig(configFile, undefined);
+
+        expect(() => assertNoConfigErrors(result, configFile)).toThrow(
+            /^Configuration Error: Failed to read config file/,
+        );
+    });
+
+    test('assertNoConfigErrors throws for a config file named by the environment', async () => {
+        process.env[environmentKeys.CSPELL_CONFIG_PATH] = j(samples, 'nonexistent.json');
+        const result = await readConfig(undefined, undefined);
+
+        expect(() => assertNoConfigErrors(result, undefined)).toThrow(
+            /^Configuration Error: Failed to read config file/,
+        );
+    });
+
+    test('assertNoConfigErrors accepts a named config file that can be read', async () => {
+        const configFile = j(environmentSamples, 'cspell.yaml');
+        const result = await readConfig(configFile, undefined);
+
+        expect(() => assertNoConfigErrors(result, configFile)).not.toThrow();
+    });
+
+    test('assertNoConfigErrors leaves a config found by searching alone, even with a broken import', async () => {
+        const result = await readConfig(j(samples, 'linked/cspell-import-missing.json'), undefined);
+
+        expect(() => assertNoConfigErrors(result, undefined)).not.toThrow();
     });
 
     test('handles malformed config file gracefully', async () => {
