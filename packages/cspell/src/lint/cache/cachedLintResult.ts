@@ -32,7 +32,7 @@ export interface CachedIssue {
     isFlagged?: boolean | undefined;
     suggestions?: string[] | undefined;
     suggestionsEx?: CachedSuggestion[] | undefined;
-    /** `0` is a spelling issue, `1` is a directive issue. */
+    /** A spelling issue is `0`, and a directive issue is `1`. */
     issueType?: 0 | 1 | undefined;
     message?: string | undefined;
     hasSimpleSuggestions?: boolean | undefined;
