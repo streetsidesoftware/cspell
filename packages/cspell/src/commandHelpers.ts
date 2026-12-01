@@ -1,3 +1,4 @@
+import type { Command } from 'commander';
 import { Option as CommanderOption } from 'commander';
 
 /**
@@ -45,4 +46,36 @@ export function crOpt<T>(
         option.default(defaultValue);
     }
     return option;
+}
+
+const shownDefaults = new WeakSet<CommanderOption>();
+
+/**
+ * Show a default in the help for an option whose default the code applies.
+ * {@link dropShownDefaults} removes the value commander fills in, so a config file can still set it.
+ * @param option - the option
+ * @param value - the default the code applies
+ * @param description - optional text to show instead of the value
+ * @returns the option
+ */
+export function showDefault<T>(option: CommanderOption, value: T, description?: string): CommanderOption {
+    shownDefaults.add(option);
+    return option.default(value, description);
+}
+
+/**
+ * Remove the values commander filled in from options set with {@link showDefault}.
+ * @param command - the command that parsed the options
+ * @param options - the parsed options
+ * @returns a copy of the options without those values
+ */
+export function dropShownDefaults<T extends object>(command: Command, options: T): T {
+    const result = { ...options };
+    for (const option of command.options) {
+        const key = option.attributeName();
+        if (shownDefaults.has(option) && command.getOptionValueSource(key) === 'default') {
+            delete (result as Record<string, unknown>)[key];
+        }
+    }
+    return result;
 }

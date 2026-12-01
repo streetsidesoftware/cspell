@@ -2,7 +2,7 @@ import assert from 'node:assert';
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
 
-import type { CSpellSettings } from '@cspell/cspell-types';
+import type { CacheStrategy, CSpellSettings } from '@cspell/cspell-types';
 
 import type { CacheOptions } from '../../options.js';
 import type { CreateCacheSettings } from '../../util/cache/index.js';
@@ -12,6 +12,7 @@ import { calcCacheFingerprint } from './cacheFingerprint.js';
 
 // cspell:word cspellcache
 export const DEFAULT_CACHE_LOCATION = '.cspellcache';
+export const DEFAULT_CACHE_STRATEGY: CacheStrategy = 'content';
 
 const versionSuffix = '';
 
@@ -34,7 +35,7 @@ export async function calcCacheSettings(
         path.resolve(root, options.cacheLocation ?? cs.cacheLocation ?? DEFAULT_CACHE_LOCATION),
     );
 
-    const cacheStrategy = options.cacheStrategy ?? cs.cacheStrategy ?? 'content';
+    const cacheStrategy = options.cacheStrategy ?? cs.cacheStrategy ?? DEFAULT_CACHE_STRATEGY;
     const cacheFormat = options.cacheFormat ?? cs.cacheFormat ?? 'universal';
     const optionals: Partial<CreateCacheSettings> = {};
     if (options.cacheReset) {
