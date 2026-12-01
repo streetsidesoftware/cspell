@@ -2,6 +2,7 @@ import type { Command } from 'commander';
 import { Option as CommanderOption } from 'commander';
 
 import * as App from './application.mjs';
+import { collect as collectValues } from './commandHelpers.js';
 import { emitSuggestionResult } from './emitters/suggestionsEmitter.js';
 import type { SuggestionOptions } from './options.js';
 import { CheckFailed } from './util/errors.js';
@@ -40,7 +41,7 @@ export function commandSuggestion(prog: Command): Command {
         .option(
             '-c, --config <cspell.json>',
             'Specify a configuration file to use. This option can be used multiple times. The files merge in the order given.',
-            collect,
+            collectValues,
         )
         .option(
             '--locale <locale>',

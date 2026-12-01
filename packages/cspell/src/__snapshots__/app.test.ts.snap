@@ -6566,6 +6566,26 @@ log"
 
 exports[`Validate cli > app 'check with spelling errors' Expect Error: [Function CheckFailed] 3`] = `""`;
 
+exports[`Validate cli > app 'check with two configs reversed' Expect Error: [Function CheckFailed] 1`] = `
+[
+  "[31mcolour[39m[97m [39m[31mrootword[39m[97m [39m[31mbaseword[39m[97m [39m[31mciword[39m[97m [39m[31mcloseword[39m[97m [39m[31mfooword[39m[97m[39m",
+  "[97m[39m",
+]
+`;
+
+exports[`Validate cli > app 'check with two configs reversed' Expect Error: [Function CheckFailed] 2`] = `
+"log	Check file: ./samples/config-search/multiple-configs/src/text.md
+log
+log
+log
+log
+log
+log
+log"
+`;
+
+exports[`Validate cli > app 'check with two configs reversed' Expect Error: [Function CheckFailed] 3`] = `""`;
+
 exports[`Validate cli > app 'check with two configs' Expect Error: [Function CheckFailed] 1`] = `
 [
   "[97mcolour [39m[31mrootword[39m[97m [39m[31mbaseword[39m[97m [39m[31mciword[39m[97m [39m[31mcloseword[39m[97m [39m[31mfooword[39m[97m[39m",
