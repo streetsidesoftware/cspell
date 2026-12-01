@@ -16,6 +16,12 @@ export interface FingerprintOptions {
     configUrls?: readonly URL[] | undefined;
     /** Whether the run searches for config files near each file. */
     configSearch?: boolean;
+    /** Whether the run loads cspell's default configuration. */
+    defaultConfiguration?: boolean;
+    dictionary?: string[] | undefined;
+    disableDictionary?: string[] | undefined;
+    forceCheck?: boolean;
+    maxFileSize?: string | undefined;
 }
 
 /**
@@ -32,6 +38,11 @@ export function calcCacheFingerprint(options: FingerprintOptions, root: string):
         stopConfigSearchAt,
         configUrls,
         configSearch,
+        defaultConfiguration,
+        dictionary,
+        disableDictionary,
+        forceCheck,
+        maxFileSize,
     } = options;
     const values = {
         languageId: languageId || undefined,
@@ -42,9 +53,14 @@ export function calcCacheFingerprint(options: FingerprintOptions, root: string):
         stopConfigSearchAt: stopConfigSearchAt?.length ? relativeStopFolders(stopConfigSearchAt, root) : undefined,
         config: configUrls?.length ? configUrls.map((url) => relativeConfigPath(url, root)) : undefined,
         configSearch: configSearch === false ? false : undefined,
+        defaultConfiguration: defaultConfiguration === false ? false : undefined,
+        dictionary: dictionary?.length ? dictionary : undefined,
+        disableDictionary: disableDictionary?.length ? disableDictionary : undefined,
+        forceCheck: forceCheck || undefined,
+        maxFileSize: maxFileSize || undefined,
     };
-    const set = Object.entries(values).filter(([, value]) => value !== undefined);
-    return set.length ? JSON.stringify(Object.fromEntries(set)) : undefined;
+    const json = JSON.stringify(values);
+    return json === '{}' ? undefined : json;
 }
 
 function relativeStopFolders(folders: readonly URL[], root: string): string[] {
