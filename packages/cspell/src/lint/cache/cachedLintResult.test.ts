@@ -21,38 +21,35 @@ type Suggestion = NonNullable<Issue['suggestionsEx']>[number];
  * Lists every field of a lint type, and whether the cache file stores it.
  *
  * Each field is marked `true` when the cache stores it.
- *
  * The cache stores only what it needs to reproduce a result.
- * A field that can be calculated when a result is loaded is not stored.
- * For example, an issue's `col` is calculated from its `offset` and its line's `offset`.
  */
 type StoredFields<T> = Record<keyof T, boolean>;
 
 const lintFileResultFields = {
-    fileInfo: false,
+    fileInfo: false, // Rebuilt from the file name.
     processed: true,
-    skippedReason: false,
+    skippedReason: false, // Only set for skipped files, which are never cached.
     issues: true,
     errors: true,
     configErrors: true,
-    elapsedTimeMs: false,
-    perf: false,
-    cached: false,
+    elapsedTimeMs: false, // Measured by each run.
+    perf: false, // Measured by each run.
+    cached: false, // Set when a result is loaded.
     reportIssueOptions: true,
     reportItems: false,
 } as const satisfies StoredFields<LintFileResult>;
 
 const issueFields = {
-    uri: false,
+    uri: false, // Calculated from the file name.
     text: true,
     offset: true,
     length: true,
     row: true,
-    col: false,
+    col: false, // Calculated from `offset` and `line.offset`.
     line: true,
-    context: false,
+    context: false, // Calculated from the run's `showContext`.
     isFlagged: true,
-    suggestions: false,
+    suggestions: false, // The words of `suggestionsEx`.
     suggestionsEx: true,
     issueType: true,
     message: true,
