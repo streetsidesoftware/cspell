@@ -143,27 +143,35 @@ function fromCachedIssue(issue: CachedIssue, uri: string, documentText: string, 
     });
 }
 
-function toCachedLine({ text, offset, length }: TextOffset, documentText: string | undefined): CachedLine {
-    const docLength = length ?? text.length;
-    if (docLength === text.length && documentText?.startsWith(text, offset)) {
-        return { offset, length: docLength };
+function toCachedLine(line: TextOffset, documentText: string | undefined): CachedLine {
+    const docLength = line.length ?? line.text.length;
+    if (docLength === line.text.length && documentText?.startsWith(line.text, line.offset)) {
+        return { offset: line.offset, length: docLength };
     }
-    return { text, offset, length };
+    return { text: line.text, offset: line.offset, length: line.length };
 }
 
-function fromCachedLine({ text, offset, length }: CachedLine, documentText: string): TextOffset {
-    if (text === undefined) {
-        return { text: documentText.slice(offset, offset + (length ?? 0)), offset };
+function fromCachedLine(line: CachedLine, documentText: string): TextOffset {
+    if (line.text === undefined) {
+        return { text: documentText.slice(line.offset, line.offset + (line.length ?? 0)), offset: line.offset };
     }
-    return clean({ text, offset, length });
+    return clean({ text: line.text, offset: line.offset, length: line.length });
 }
 
-function toCachedSuggestion({ word, wordAdjustedToMatchCase, isPreferred }: Suggestion): CachedSuggestion {
-    return { word, wordAdjustedToMatchCase, isPreferred };
+function toCachedSuggestion(suggestion: Suggestion): CachedSuggestion {
+    return {
+        word: suggestion.word,
+        wordAdjustedToMatchCase: suggestion.wordAdjustedToMatchCase,
+        isPreferred: suggestion.isPreferred,
+    };
 }
 
-function fromCachedSuggestion({ word, wordAdjustedToMatchCase, isPreferred }: CachedSuggestion): Suggestion {
-    return clean({ word, wordAdjustedToMatchCase, isPreferred });
+function fromCachedSuggestion(suggestion: CachedSuggestion): Suggestion {
+    return clean({
+        word: suggestion.word,
+        wordAdjustedToMatchCase: suggestion.wordAdjustedToMatchCase,
+        isPreferred: suggestion.isPreferred,
+    });
 }
 
 function toCachedReportIssueOptions(options: ReportIssueOptions): CachedReportIssueOptions {
