@@ -8,7 +8,6 @@ import { cspellConfigFileSchema } from 'cspell-config-lib';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
 import { run } from './app.mjs';
-import { commandInit } from './commandInit.js';
 import { createTempFolder, pathPackageRoot } from './test/test.helper.js';
 
 const execFileAsync = promisify(execFile);
@@ -165,9 +164,8 @@ describe('cspell init', () => {
         }
 
         test('creates the default file when there is no config', async () => {
-            const format = commandInit(new Command()).options.find((option) => option.long === '--format');
             await initHere();
-            expect(await fs.readdir(tempDir)).toEqual([`cspell.config.${format?.defaultValue}`]);
+            expect(await fs.readdir(tempDir)).toEqual(['cspell.config.yaml']);
         });
 
         test.each`
