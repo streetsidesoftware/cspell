@@ -2,6 +2,7 @@ import type { Issue, ReportIssueOptions, TextOffset } from '@cspell/cspell-types
 import { toFileURL } from '@cspell/url';
 
 import type { LintFileResult } from '../../reporters/index.js';
+import { extractContext } from '../../util/extractContext.js';
 import { clean } from '../../util/util.js';
 
 type Suggestion = NonNullable<Issue['suggestionsEx']>[number];
@@ -28,11 +29,8 @@ export interface CachedIssue {
     offset: number;
     length?: number | undefined;
     row: number;
-    col: number;
-    line: CachedTextOffset;
-    context?: CachedTextOffset | undefined;
+    line: CachedLine;
     isFlagged?: boolean | undefined;
-    suggestions?: string[] | undefined;
     suggestionsEx?: CachedSuggestion[] | undefined;
     /**
      * - `0`: a spelling issue.
@@ -44,8 +42,9 @@ export interface CachedIssue {
     hasPreferredSuggestions?: boolean | undefined;
 }
 
-export interface CachedTextOffset {
-    text: string;
+export interface CachedLine {
+    /** The text is left out when it matches the document's text at `offset`. */
+    text?: string | undefined;
     offset: number;
     length?: number | undefined;
 }
@@ -64,21 +63,39 @@ export interface CachedReportIssueOptions {
 }
 
 export function toCachedLintResult(result: LintFileResult): CachedLintResult {
+    const documentText = result.fileInfo.text;
     return {
         processed: result.processed,
         errors: result.errors,
         configErrors: result.configErrors,
         reportIssueOptions: result.reportIssueOptions && toCachedReportIssueOptions(result.reportIssueOptions),
-        issues: result.issues.map(toCachedIssue),
+        issues: result.issues.map((issue) => toCachedIssue(issue, documentText)),
     };
 }
 
-export function fromCachedLintResult(filename: string, cached: CachedLintResult): LintFileResult {
+/**
+ * Tells whether restoring the result needs the document's text.
+ * It does when the cache left out the text of a line.
+ */
+export function needsDocumentText(cached: CachedLintResult): boolean {
+    return cached.issues.some((issue) => issue.line.text === undefined);
+}
+
+/**
+ * @param documentText - the text of the unchanged document, used when {@link needsDocumentText} is true.
+ * @param showContext - the number of characters of context to show on each side of an issue, `0` for none.
+ */
+export function fromCachedLintResult(
+    filename: string,
+    cached: CachedLintResult,
+    documentText: string,
+    showContext: number,
+): LintFileResult {
     const uri = toFileURL(filename).href;
     return {
         fileInfo: { filename },
         processed: cached.processed,
-        issues: cached.issues.map((issue) => fromCachedIssue(issue, uri)),
+        issues: cached.issues.map((issue) => fromCachedIssue(issue, uri, documentText, showContext)),
         errors: cached.errors,
         configErrors: cached.configErrors,
         elapsedTimeMs: undefined,
@@ -87,17 +104,14 @@ export function fromCachedLintResult(filename: string, cached: CachedLintResult)
     };
 }
 
-function toCachedIssue(issue: Issue): CachedIssue {
+function toCachedIssue(issue: Issue, documentText: string | undefined): CachedIssue {
     return {
         text: issue.text,
         offset: issue.offset,
         length: issue.length,
         row: issue.row,
-        col: issue.col,
-        line: toCachedTextOffset(issue.line),
-        context: issue.context && toCachedTextOffset(issue.context),
+        line: toCachedLine(issue.line, documentText),
         isFlagged: issue.isFlagged,
-        suggestions: issue.suggestions,
         suggestionsEx: issue.suggestionsEx?.map(toCachedSuggestion),
         issueType: issue.issueType,
         message: issue.message,
@@ -106,19 +120,22 @@ function toCachedIssue(issue: Issue): CachedIssue {
     };
 }
 
-function fromCachedIssue(issue: CachedIssue, uri: string): Issue {
+function fromCachedIssue(issue: CachedIssue, uri: string, documentText: string, showContext: number): Issue {
+    const { text, offset } = issue;
+    const line = fromCachedLine(issue.line, documentText);
+    const suggestionsEx = issue.suggestionsEx?.map(fromCachedSuggestion);
     return clean({
         uri,
-        text: issue.text,
-        offset: issue.offset,
+        text,
+        offset,
         length: issue.length,
         row: issue.row,
-        col: issue.col,
-        line: fromCachedTextOffset(issue.line),
-        context: issue.context && fromCachedTextOffset(issue.context),
+        col: offset - line.offset + 1,
+        line,
+        context: showContext ? extractContext({ line, offset, text }, showContext) : undefined,
         isFlagged: issue.isFlagged,
-        suggestions: issue.suggestions,
-        suggestionsEx: issue.suggestionsEx?.map(fromCachedSuggestion),
+        suggestions: suggestionsEx?.map((s) => s.word),
+        suggestionsEx,
         issueType: issue.issueType,
         message: issue.message,
         hasSimpleSuggestions: issue.hasSimpleSuggestions,
@@ -126,20 +143,35 @@ function fromCachedIssue(issue: CachedIssue, uri: string): Issue {
     });
 }
 
-function toCachedTextOffset({ text, offset, length }: TextOffset): CachedTextOffset {
-    return { text, offset, length };
+function toCachedLine(line: TextOffset, documentText: string | undefined): CachedLine {
+    const docLength = line.length ?? line.text.length;
+    if (docLength === line.text.length && documentText?.startsWith(line.text, line.offset)) {
+        return { offset: line.offset, length: docLength };
+    }
+    return { text: line.text, offset: line.offset, length: line.length };
 }
 
-function fromCachedTextOffset({ text, offset, length }: CachedTextOffset): TextOffset {
-    return clean({ text, offset, length });
+function fromCachedLine(line: CachedLine, documentText: string): TextOffset {
+    if (line.text === undefined) {
+        return { text: documentText.slice(line.offset, line.offset + (line.length ?? 0)), offset: line.offset };
+    }
+    return clean({ text: line.text, offset: line.offset, length: line.length });
 }
 
-function toCachedSuggestion({ word, wordAdjustedToMatchCase, isPreferred }: Suggestion): CachedSuggestion {
-    return { word, wordAdjustedToMatchCase, isPreferred };
+function toCachedSuggestion(suggestion: Suggestion): CachedSuggestion {
+    return {
+        word: suggestion.word,
+        wordAdjustedToMatchCase: suggestion.wordAdjustedToMatchCase,
+        isPreferred: suggestion.isPreferred,
+    };
 }
 
-function fromCachedSuggestion({ word, wordAdjustedToMatchCase, isPreferred }: CachedSuggestion): Suggestion {
-    return clean({ word, wordAdjustedToMatchCase, isPreferred });
+function fromCachedSuggestion(suggestion: CachedSuggestion): Suggestion {
+    return clean({
+        word: suggestion.word,
+        wordAdjustedToMatchCase: suggestion.wordAdjustedToMatchCase,
+        isPreferred: suggestion.isPreferred,
+    });
 }
 
 function toCachedReportIssueOptions(options: ReportIssueOptions): CachedReportIssueOptions {

@@ -1,8 +1,9 @@
 import type { LintFileResult } from '../../reporters/index.js';
 import type { FileDataCache } from '../../util/cache/index.js';
 import { createDiskFileDataCache, createNoOpFileDataCache } from '../../util/cache/index.js';
+import { readFileInfo } from '../../util/fileHelper.js';
 import type { CachedLintResult } from './cachedLintResult.js';
-import { fromCachedLintResult, toCachedLintResult } from './cachedLintResult.js';
+import { fromCachedLintResult, needsDocumentText, toCachedLintResult } from './cachedLintResult.js';
 import type { LintCacheSettings } from './cacheSettings.js';
 
 export interface CSpellLintResultCache {
@@ -23,19 +24,26 @@ export interface CSpellLintResultCache {
 
 /**
  * Creates the lint result cache: on disk when `useCache` is set, otherwise one that stores nothing.
+ * @param showContext - the run's number of characters of context to show on each side of an issue, `0` for none.
  */
-export async function createLintResultCache(settings: LintCacheSettings): Promise<CSpellLintResultCache> {
+export async function createLintResultCache(
+    settings: LintCacheSettings,
+    showContext: number,
+): Promise<CSpellLintResultCache> {
     const cache = settings.useCache
         ? await createDiskFileDataCache<CachedLintResult>(settings)
         : createNoOpFileDataCache<CachedLintResult>();
-    return lintResultCache(cache);
+    return lintResultCache(cache, showContext);
 }
 
-function lintResultCache(cache: FileDataCache<CachedLintResult>): CSpellLintResultCache {
+function lintResultCache(cache: FileDataCache<CachedLintResult>, showContext: number): CSpellLintResultCache {
     return {
         getCachedLintResults: async (filename) => {
             const data = await cache.get(filename);
-            return data && fromCachedLintResult(filename, data);
+            if (!data) return undefined;
+            // The file is unchanged, so it still holds the text of the lines that were left out.
+            const documentText = needsDocumentText(data) ? (await readFileInfo(filename)).text : '';
+            return fromCachedLintResult(filename, data, documentText, showContext);
         },
         setCachedLintResults: (result, dependsUponFiles) =>
             cache.set(result.fileInfo.filename, toCachedLintResult(result), dependsUponFiles),
