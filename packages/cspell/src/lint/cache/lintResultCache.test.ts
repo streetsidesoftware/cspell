@@ -26,6 +26,7 @@ const result: LintFileResult = {
     configErrors: 0,
     elapsedTimeMs: 100,
     perf: { totalTimeMs: 90 },
+    reportIssueOptions: { validateDirectives: true },
     reportItems: [],
 };
 
@@ -65,6 +66,7 @@ describe('createLintResultCache', () => {
             issues: [issue],
             errors: 1,
             configErrors: 0,
+            reportIssueOptions: { validateDirectives: true },
         });
     });
 
@@ -80,6 +82,7 @@ describe('createLintResultCache', () => {
             issues: [{ ...issue, uri: pathToFileURL(filename).href }],
             errors: 1,
             configErrors: 0,
+            reportIssueOptions: { validateDirectives: true },
             elapsedTimeMs: undefined,
             cached: true,
         });
