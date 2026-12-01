@@ -1,8 +1,10 @@
-import type { CSpellUserSettings } from 'cspell-lib';
+import { toFileDirURL } from '@cspell/url';
+import type { CSpellUserSettings, StopAtLocation } from 'cspell-lib';
 import * as cspell from 'cspell-lib';
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
 import type { BaseOptions, CSpellConfigFile } from '../options.js';
+import { calcFileConfigSearchStops } from './configSearchStops.js';
 import { filenameToUrl } from './fileHelper.js';
 
 export interface ConfigInfo {
@@ -22,6 +24,29 @@ export interface FileConfigInfo {
     filename: string;
     text: string;
     languageIds: string[];
+}
+
+export interface RunConfig {
+    configInfo: ConfigInfo;
+    /**
+     * Where the search for each file's config stops.
+     */
+    stopConfigSearchAt: (URL | StopAtLocation)[] | undefined;
+}
+
+/**
+ * Read the config for a run from `root`, and work out where the search for each file's config stops.
+ *
+ * @param givenStops - the resolved `--stop-config-search-at` folders.
+ */
+export async function readRunConfig(
+    configFile: BaseOptions['config'],
+    root: string,
+    givenStops: URL[] | undefined,
+): Promise<RunConfig> {
+    const configInfo = await readConfig(configFile, root, givenStops);
+    const stopConfigSearchAt = calcFileConfigSearchStops(givenStops, toFileDirURL(root), configInfo.foundBySearch);
+    return { configInfo, stopConfigSearchAt };
 }
 
 export async function readConfig(
@@ -63,7 +88,7 @@ async function configFilesToConfigInfo(cfgFiles: CSpellConfigFile[]): Promise<Co
     return { config, urls: cfgFiles.map((cfgFile) => cfgFile.url), foundBySearch: false };
 }
 
-export function toConfigList(configFile: BaseOptions['config']): (string | CSpellConfigFile)[] {
+function toConfigList(configFile: BaseOptions['config']): (string | CSpellConfigFile)[] {
     if (configFile === undefined) return [];
     return Array.isArray(configFile) ? configFile : [configFile];
 }

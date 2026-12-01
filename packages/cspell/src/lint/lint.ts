@@ -31,8 +31,7 @@ import { npmPackage } from '../pkgInfo.js';
 import type { FinalizedReporter } from '../reporters/index.js';
 import { LintReporter } from '../reporters/index.js';
 import type { ConfigInfo } from '../util/configFileHelper.js';
-import { readConfig } from '../util/configFileHelper.js';
-import { calcFileConfigSearchStops } from '../util/configSearchStops.js';
+import { readRunConfig } from '../util/configFileHelper.js';
 import { ApplicationError, CheckFailed, toApplicationError } from '../util/errors.js';
 import { findFiles, isFile, isNotDir, readFileListFiles, relativeToCwd, resolveFilename } from '../util/fileHelper.js';
 import type { GlobOptions } from '../util/glob.js';
@@ -99,12 +98,10 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
             setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, cfg.root);
         }
 
-        const givenStops = cfg.stopConfigSearchAt;
-        const configInfo: ConfigInfo = await readConfig(cfg.configFile, cfg.root, givenStops);
-        const stopConfigSearchAt = calcFileConfigSearchStops(
-            givenStops,
-            toFileDirURL(cfg.root),
-            configInfo.foundBySearch,
+        const { configInfo, stopConfigSearchAt } = await readRunConfig(
+            cfg.configFile,
+            cfg.root,
+            cfg.stopConfigSearchAt,
         );
 
         const processFileOptions = getProcessFileOptions(configInfo, stopConfigSearchAt);
@@ -153,7 +150,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         try {
             const cacheSettings = await calcCacheSettings(
                 configInfo.config,
-                { ...cfg.options, configUrls: configInfo.urls, stopConfigSearchAt: givenStops },
+                { ...cfg.options, configUrls: configInfo.urls, stopConfigSearchAt: cfg.stopConfigSearchAt },
                 root,
                 version,
             );
