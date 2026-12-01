@@ -2,7 +2,7 @@ import type { CSpellUserSettings } from 'cspell-lib';
 import * as cspell from 'cspell-lib';
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
-import type { CSpellConfigFile } from '../options.js';
+import type { CSpellConfigFile, LinterOptions } from '../options.js';
 import { filenameToUrl } from './fileHelper.js';
 
 export interface ConfigInfo {
@@ -25,12 +25,14 @@ export interface FileConfigInfo {
 }
 
 export async function readConfig(
-    configFile: string | CSpellConfigFile | (string | CSpellConfigFile)[] | undefined,
+    configFile: LinterOptions['config'],
     root: string | undefined,
     stopConfigSearchAt?: URL[] | undefined,
 ): Promise<ConfigInfo> {
-    const given = toList(configFile);
-    const named = given.length ? given : toList(getEnvironmentVariable(environmentKeys.CSPELL_CONFIG_PATH));
+    const envConfigFile = getEnvironmentVariable(environmentKeys.CSPELL_CONFIG_PATH);
+    const given = toConfigList(configFile);
+    // An empty environment variable counts as unset.
+    const named = given.length ? given : envConfigFile ? [envConfigFile] : [];
 
     if (named.length) {
         const cfgFiles = await Promise.all(
@@ -61,9 +63,9 @@ async function configFilesToConfigInfo(cfgFiles: CSpellConfigFile[]): Promise<Co
     return { config, urls: cfgFiles.map((cfgFile) => cfgFile.url), foundBySearch: false };
 }
 
-function toList<T>(value: T | T[] | undefined): T[] {
-    if (!value) return [];
-    return Array.isArray(value) ? value : [value];
+function toConfigList(configFile: LinterOptions['config']): (string | CSpellConfigFile)[] {
+    if (configFile === undefined) return [];
+    return Array.isArray(configFile) ? configFile : [configFile];
 }
 
 export function readConfigFile(filename: string | URL): Promise<CSpellConfigFile> {

@@ -109,6 +109,26 @@ describe('Config File Helper', () => {
         expect(result.config.words).toEqual(['memory']);
     });
 
+    test.each`
+        configFile
+        ${''}
+        ${['']}
+    `('an empty config name $configFile is a config error', async ({ configFile }) => {
+        const result = await readConfig(configFile, environmentSamples);
+
+        expect(result.foundBySearch).toBe(false);
+        expect(result.config).toHaveProperty(['__importRef', 'error'], expect.any(Error));
+    });
+
+    test('an empty CSPELL_CONFIG_PATH counts as unset', async () => {
+        process.env[environmentKeys.CSPELL_CONFIG_PATH] = '';
+
+        const result = await readConfig(undefined, environmentSamples);
+
+        expect(result.urls).toEqual([pathToFileURL(j(environmentSamples, 'cspell.yaml'))]);
+        expect(result.foundBySearch).toBe(true);
+    });
+
     test('an empty list searches for a config', async () => {
         const result = await readConfig([], environmentSamples);
 
