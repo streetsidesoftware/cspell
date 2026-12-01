@@ -134,10 +134,7 @@ Options:
                                  used multiple times. The files merge in
                                  the order given.
   --no-config-search             Disable the search for a configuration
-                                 file near each file. The --config
-                                 files, or the configuration file found
-                                 by searching from the root, still
-                                 apply.
+                                 file near each file.
   --stop-config-search-at <dir>  Prevent searching for configuration
                                  files past <dir>. This option can be
                                  used multiple times.

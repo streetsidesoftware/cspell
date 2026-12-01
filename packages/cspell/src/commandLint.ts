@@ -93,10 +93,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
             collect,
         )
         .addOption(crOpt('--config-search', 'Allow searching for configuration files.', undefined).hideHelp())
-        .option(
-            '--no-config-search',
-            'Disable the search for a configuration file near each file. The --config files, or the configuration file found by searching from the root, still apply.',
-        )
+        .option('--no-config-search', 'Disable the search for a configuration file near each file.')
         .option(
             '--stop-config-search-at <dir>',
             'Prevent searching for configuration files past <dir>. This option can be used multiple times.',
