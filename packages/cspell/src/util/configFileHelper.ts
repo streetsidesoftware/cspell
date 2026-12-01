@@ -58,6 +58,17 @@ export async function readConfig(
     };
 }
 
+export async function readConfigOrThrow(
+    configFile: BaseOptions['config'],
+    root: string | undefined,
+    stopConfigSearchAt?: URL[] | undefined,
+): Promise<ConfigInfo> {
+    const configInfo = await readConfig(configFile, root, stopConfigSearchAt);
+    const error = cspell.extractImportErrors(configInfo.config)[0]?.error;
+    if (error) throw error;
+    return configInfo;
+}
+
 async function configFilesToConfigInfo(cfgFiles: CSpellConfigFile[]): Promise<ConfigInfo> {
     const config = await cspell.resolveConfigFiles(cfgFiles);
     return { config, urls: cfgFiles.map((cfgFile) => cfgFile.url), foundBySearch: false };
