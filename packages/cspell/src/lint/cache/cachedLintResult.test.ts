@@ -17,9 +17,16 @@ import { fromCachedLintResult, needsDocumentText, toCachedLintResult } from './c
 
 type Suggestion = NonNullable<Issue['suggestionsEx']>[number];
 
-// Every field of a lint type, marked `true` if the cache stores it.
-// A new field in a lint type fails to compile here until it is marked.
-// Fields that can be calculated, or that the unchanged file still holds, are not stored.
+/**
+ * Lists every field of a lint type, and whether the cache file stores it.
+ *
+ * Each field is marked `true` when the cache stores it.
+ *
+ * The cache stores only what it needs to reproduce a result.
+ * A field that can be calculated when a result is loaded is not stored.
+ * For example, an issue's `col` is calculated from its `offset` and its line's `offset`.
+ */
+type StoredFields<T> = Record<keyof T, boolean>;
 
 const lintFileResultFields = {
     fileInfo: false,
@@ -33,7 +40,7 @@ const lintFileResultFields = {
     cached: false,
     reportIssueOptions: true,
     reportItems: false,
-} as const satisfies Record<keyof LintFileResult, boolean>;
+} as const satisfies StoredFields<LintFileResult>;
 
 const issueFields = {
     uri: false,
@@ -51,25 +58,25 @@ const issueFields = {
     message: true,
     hasSimpleSuggestions: true,
     hasPreferredSuggestions: true,
-} as const satisfies Record<keyof Issue, boolean>;
+} as const satisfies StoredFields<Issue>;
 
 const lineFields = {
     text: true,
     offset: true,
     length: true,
-} as const satisfies Record<keyof TextOffset, boolean>;
+} as const satisfies StoredFields<TextOffset>;
 
 const suggestionFields = {
     word: true,
     wordAdjustedToMatchCase: true,
     isPreferred: true,
-} as const satisfies Record<keyof Suggestion, boolean>;
+} as const satisfies StoredFields<Suggestion>;
 
 const reportIssueOptionsFields = {
     unknownWords: true,
     validateDirectives: true,
     showContext: true,
-} as const satisfies Record<keyof ReportIssueOptions, boolean>;
+} as const satisfies StoredFields<ReportIssueOptions>;
 
 type StoredKeys<T> = { [K in keyof T]: T[K] extends true ? K : never }[keyof T];
 

@@ -17,7 +17,8 @@ vi.mock(import('../../util/cache/index.js'), async (importOriginal) => ({
 
 const mockCreateDiskFileDataCache = vi.mocked(createDiskFileDataCache);
 
-// This test file is the checked document: it is unchanged, so a cache hit can read its lines.
+// The checked document is this test file.
+// It doesn't change, so a cache hit can read its lines from it.
 const filename = fileURLToPath(import.meta.url);
 const documentText = readFileSync(filename, 'utf8');
 const offset = documentText.indexOf('readFileSync');

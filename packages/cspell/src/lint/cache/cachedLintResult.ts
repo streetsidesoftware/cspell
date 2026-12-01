@@ -43,7 +43,7 @@ export interface CachedIssue {
 }
 
 export interface CachedLine {
-    /** Left out when it matches the document text at `offset`. */
+    /** The text is left out when it matches the document's text at `offset`. */
     text?: string | undefined;
     offset: number;
     length?: number | undefined;
@@ -74,7 +74,8 @@ export function toCachedLintResult(result: LintFileResult): CachedLintResult {
 }
 
 /**
- * Whether restoring the result needs the text of the document, because a line's text was left out.
+ * Tells whether restoring the result needs the document's text.
+ * It does when the cache left out the text of a line.
  */
 export function needsDocumentText(cached: CachedLintResult): boolean {
     return cached.issues.some((issue) => issue.line.text === undefined);
