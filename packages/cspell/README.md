@@ -129,10 +129,9 @@ Examples:
 Check spelling
 
 Options:
-  -c, --config <cspell.json>     Configuration file to use instead of
-                                 searching for one. This option can be
-                                 used multiple times. The files merge in
-                                 the order given.
+  -c, --config <cspell.json>     Specify a configuration file to use.
+                                 This option can be used multiple times.
+                                 The files merge in the order given.
   --no-config-search             Disable the search for a configuration
                                  file near each file.
   --stop-config-search-at <dir>  Prevent searching for configuration
