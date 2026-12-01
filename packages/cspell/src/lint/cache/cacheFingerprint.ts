@@ -59,8 +59,8 @@ export function calcCacheFingerprint(options: FingerprintOptions, root: string):
         forceCheck: forceCheck || undefined,
         maxFileSize: maxFileSize || undefined,
     };
-    const set = Object.entries(values).filter(([, value]) => value !== undefined);
-    return set.length ? JSON.stringify(Object.fromEntries(set)) : undefined;
+    const json = JSON.stringify(values);
+    return json === '{}' ? undefined : json;
 }
 
 function relativeStopFolders(folders: readonly URL[], root: string): string[] {
