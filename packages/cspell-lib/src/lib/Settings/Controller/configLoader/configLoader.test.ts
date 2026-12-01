@@ -861,6 +861,66 @@ describe('ConfigLoader with VirtualFS', () => {
     });
 });
 
+describe('mergeConfigFilesWithImports', () => {
+    test('merges in the order given', async () => {
+        const loader = createConfigLoader();
+        const base = loader.createCSpellConfigFile(new URL('base/cspell.json', import.meta.url), {
+            language: 'en',
+            words: ['base'],
+        });
+        const ci = loader.createCSpellConfigFile(new URL('ci/cspell.json', import.meta.url), {
+            language: 'en-GB',
+            words: ['ci'],
+        });
+
+        const settings = await loader.mergeConfigFilesWithImports([base, ci]);
+        const reversed = await loader.mergeConfigFilesWithImports([ci, base]);
+
+        expect(settings).toEqual(expect.objectContaining({ language: 'en-GB', words: ['base', 'ci'] }));
+        expect(reversed).toEqual(expect.objectContaining({ language: 'en', words: ['ci', 'base'] }));
+    });
+
+    test('resolves the imports of each file', async () => {
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(new URL('cspell.json', import.meta.url), {
+            import: [srcSampleSettingsFilename],
+        });
+        const other = loader.createCSpellConfigFile(new URL('other/cspell.json', import.meta.url), {
+            words: ['other'],
+        });
+
+        const settings = await loader.mergeConfigFilesWithImports([configFile, other]);
+        const imported = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(settings.words).toEqual([...(imported.words ?? []), 'other']);
+        expect(getSources(settings)).toEqual(expect.arrayContaining(getSources(imported)));
+    });
+
+    test('keeps the error of an import that fails', async () => {
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(new URL('cspell.json', import.meta.url), {
+            import: ['./missing/cspell.json'],
+        });
+        const other = loader.createCSpellConfigFile(new URL('other/cspell.json', import.meta.url), {
+            words: ['other'],
+        });
+
+        const settings = await loader.mergeConfigFilesWithImports([configFile, other]);
+
+        expect(extractImportErrors(settings)).toEqual([
+            expect.objectContaining({ filename: expect.stringContaining('missing'), error: expect.any(Error) }),
+        ]);
+    });
+
+    test('an empty list gives empty settings', async () => {
+        const loader = createConfigLoader();
+
+        const settings = await loader.mergeConfigFilesWithImports([]);
+
+        expect(Object.keys(settings)).toEqual([]);
+    });
+});
+
 function u(url: string | URL, ref?: string | URL): URL {
     return new URL(url, ref);
 }

@@ -1,8 +1,9 @@
 import type { Command } from 'commander';
 
 import { createInit } from './application.mjs';
-import { collect, crOpt } from './commandHelpers.js';
+import { collect, crOpt, dropDefaults } from './commandHelpers.js';
 import type { InitOptions } from './config/index.js';
+import { DEFAULT_CONFIG_FORMAT } from './config/index.js';
 
 export function commandInit(prog: Command): Command {
     const command = prog
@@ -16,12 +17,9 @@ export function commandInit(prog: Command): Command {
         )
         .option('-o, --output <path>', 'Define where to write a new file instead of using an existing config.')
         .addOption(
-            crOpt('--format <format>', 'Define the format of a new file. Default: yaml.').choices([
-                'yaml',
-                'yml',
-                'json',
-                'jsonc',
-            ]),
+            crOpt('--format <format>', 'Define the format of a new file.')
+                .choices(['yaml', 'yml', 'json', 'jsonc'])
+                .default(DEFAULT_CONFIG_FORMAT),
         )
         .option('--import <path|package>', 'Import a configuration file or dictionary package.', collect)
         .option('--locale <locale>', 'Define the locale to use when spell checking (e.g., en, en-US, de).')
@@ -40,8 +38,8 @@ export function commandInit(prog: Command): Command {
         )
         .option('--no-schema', 'Do not add the schema reference to the config file.')
         .option('--stdout', 'Write the configuration to stdout instead of a file.')
-        .action((options: InitOptions) => {
-            return createInit(options);
+        .action((options: InitOptions, command: Command) => {
+            return createInit(dropDefaults(command, options, ['format']));
         });
 
     return command;

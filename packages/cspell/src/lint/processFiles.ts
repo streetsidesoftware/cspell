@@ -9,8 +9,6 @@ import { isIgnoredByPresets, shouldCheckDocument } from 'cspell-lib';
 import type { LintFileReporter, LintFileResult } from '../reporters/LintFileResult.js';
 import type { LintReporter } from '../reporters/reporters.js';
 import { extractReporterIssueOptions, replayReportItems, ReportItemCollector } from '../reporters/reporters.js';
-import type { CreateCacheSettings, CSpellLintResultCache } from '../util/cache/index.js';
-import { createCache } from '../util/cache/index.js';
 import type { ConfigInfo } from '../util/configFileHelper.js';
 import { ApplicationError, toApplicationError } from '../util/errors.js';
 import { filenameToUri, getFileSize, isBinaryFile, readFileInfo, relativeToCwd } from '../util/fileHelper.js';
@@ -19,6 +17,8 @@ import type { SymlinkChecker } from '../util/symlinks.js';
 import { createSymlinkChecker } from '../util/symlinks.js';
 import { getTimeMeasurer } from '../util/timer.js';
 import { sizeToNumber } from '../util/unitNumbers.js';
+import type { CSpellLintResultCache, LintCacheSettings } from './cache/index.js';
+import { createLintResultCache } from './cache/index.js';
 import { LinterError } from './LinterError.js';
 import type { LintRequest } from './LintRequest.js';
 import type { ProcessFileOptions } from './processFile.js';
@@ -118,11 +118,7 @@ export interface ProcessFilesOptions {
     readonly configErrors: Set<string>;
     readonly chalk: ChalkInstance;
     readonly userSettings: CSpellSettingsWithSourceTrace;
-    readonly cacheSettings: CreateCacheSettings;
-    /**
-     * Where the search for each file's config stops.
-     */
-    readonly stopConfigSearchAt: readonly (URL | StopAtLocation)[] | undefined;
+    readonly cacheSettings: LintCacheSettings;
     readonly symlinks?: SymlinkChecker | undefined;
     /**
      * Read files referenced by symbolic links.
@@ -135,7 +131,7 @@ export async function processFiles(
     options: ProcessFilesOptions,
 ): Promise<RunResult> {
     const status: RunResult = runResult();
-    const cache = await createCache(options.cacheSettings);
+    const cache = await createLintResultCache(options.cacheSettings, options.cfg.showContext);
     const failFast = options.cfg.options.failFast ?? options.configInfo.config.failFast ?? false;
     const reporter: LintFileReporter = options.lintReporter;
     const prefetchConfig: PrefetchConfig = {
@@ -143,7 +139,7 @@ export async function processFiles(
         rootUrl: toFileDirURL(options.cfg.root),
         maxFileSize: options.cfg.maxFileSize,
         forceCheck: !!options.cfg.options.forceCheck,
-        stopConfigSearchAt: options.stopConfigSearchAt,
+        stopConfigSearchAt: options.configInfo.stopConfigSearchAt,
         symlinks: options.symlinks ?? createSymlinkChecker(options.cfg.root),
         followSymlinks: !!options.followSymlinks,
         verbose: options.verboseLevel > 0,
@@ -162,7 +158,6 @@ export async function processFiles(
         // We could use the cli settings here but it is much slower.
         // userSettings: cfg.cspellSettingsFromCliOptions,
         userSettings: options.configInfo.config,
-        stopConfigSearchAt: options.stopConfigSearchAt,
     };
 
     function* prefetchFiles(files: FileToProcess[]): Iterable<PrefetchFileResult> {

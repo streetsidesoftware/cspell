@@ -10,26 +10,22 @@ import {
 } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { isUrlLike, toFilePathOrHref, toFileURL } from '@cspell/url';
+import { isUrlLike, toFilePathOrHref } from '@cspell/url';
 
-import type { LintFileResult } from '../../reporters/index.js';
-import { readFileInfo } from '../../util/fileHelper.js';
-import type { CSpellLintResultCache } from './CSpellLintResultCache.js';
+import type { FileDataCache } from './FileDataCache.js';
 import type { FileDescriptor, FileEntryCache } from './fileEntryCache.js';
 import { createFromFile } from './fileEntryCache.js';
 import { ShallowObjectCollection } from './ObjectCollection.js';
-
-export type CachedFileResult = Omit<LintFileResult, 'fileInfo' | 'elapsedTimeMs' | 'cached'>;
 
 /**
  * This is the data cached.
  * Property names are short to help keep the cache file size small.
  */
-interface CachedData {
+interface CachedData<T> {
     /** meta version + suffix */
     v?: string | undefined;
-    /** results */
-    r?: CachedFileResult | undefined;
+    /** the caller's data */
+    r?: T | undefined;
     /** dependencies */
     d?: Dependency[] | undefined;
     /** the context tag, when the cache has one */
@@ -43,18 +39,18 @@ interface Dependency {
     h?: string | undefined;
 }
 
-interface CSpellCachedMetaData {
-    data?: CachedData;
+interface CachedMetaData<T> {
+    data?: CachedData<T>;
 }
 
 type Meta = FileDescriptor['meta'];
 
-export type CSpellCacheMeta = (Meta & CSpellCachedMetaData) | undefined;
+export type DiskCacheMeta<T> = (Meta & CachedMetaData<T>) | undefined;
 
 /** Optional fields that don't change the format of the meta data. */
 type OptionalCacheDataKeys = 'o';
 
-type RequiredCachedData = Required<Omit<CachedData, OptionalCacheDataKeys>>;
+type RequiredCachedData = Required<Omit<CachedData<unknown>, OptionalCacheDataKeys>>;
 
 type CacheDataKeys = {
     [K in keyof RequiredCachedData]: K;
@@ -80,14 +76,14 @@ interface DependencyCacheTree {
 }
 
 /**
- * Caches cspell results on disk
+ * Stores each file's data on disk.
  */
-export class DiskCache implements CSpellLintResultCache {
+export class DiskCache<T extends object> implements FileDataCache<T> {
     private cacheDir: string;
     private dependencyCache: Map<string, Dependency> = new Map();
     private dependencyCacheTree: DependencyCacheTree = {};
-    private objectCollection = new ShallowObjectCollection<CachedData>();
-    private ocCacheFileResult = new ShallowObjectCollection<CachedFileResult>();
+    private objectCollection = new ShallowObjectCollection<CachedData<T>>();
+    private ocData = new ShallowObjectCollection<T>();
     readonly version: string;
 
     constructor(
@@ -102,21 +98,21 @@ export class DiskCache implements CSpellLintResultCache {
         this.version = calcVersion(cspellVersion);
     }
 
-    public async getCachedLintResults(filename: string): Promise<LintFileResult | undefined> {
+    public async get(filename: string): Promise<T | undefined> {
         filename = normalizePath(filename);
         const fileDescriptor = await this.fileEntryCache.getFileDescriptor(filename);
-        const meta = fileDescriptor.meta as CSpellCacheMeta;
+        const meta = fileDescriptor.meta as DiskCacheMeta<T>;
         const data = meta?.data;
         const result = data?.r;
         const versionMatches = this.version === data?.v;
         const contextMatches = this.contextTag === data?.o;
 
-        // Cached lint results are valid if and only if:
+        // Cached data is valid if and only if:
         // 1. The file is present in the filesystem
-        // 2. The file has not changed since the time it was previously linted
-        // 3. The CSpell configuration has not changed since the time the file was previously linted
-        // 4. The context tag is the same
-        // If any of these are not true, we will not reuse the lint results.
+        // 2. The file has not changed since the data was stored
+        // 3. The files it depends on have not changed since the data was stored
+        // 4. The version and the context tag are the same
+        // If any of these are not true, we will not reuse the data.
         if (
             fileDescriptor.notFound ||
             fileDescriptor.changed ||
@@ -134,47 +130,25 @@ export class DiskCache implements CSpellLintResultCache {
         if (dd.d) {
             dd.d = setTreeEntry(this.dependencyCacheTree, dd.d);
         }
-        dd.r = dd.r && this.normalizeResult(dd.r);
+        dd.r = this.ocData.get(result);
         meta.data = this.objectCollection.get(dd);
 
-        // Skip reading empty files and files without lint error
-        const hasErrors = !!result && (result.errors > 0 || result.configErrors > 0 || result.issues.length > 0);
-        const cached = true;
-        const shouldReadFile = cached && hasErrors;
-
-        // Cached issues are stored without a location: they take the location of the file being checked.
-        const uri = toFileURL(filename).href;
-
-        return {
-            ...result,
-            issues: result.issues.map((issue) => ({ ...issue, uri })),
-            elapsedTimeMs: undefined,
-            fileInfo: shouldReadFile ? await readFileInfo(filename) : { filename },
-            cached,
-        };
+        return dd.r;
     }
 
-    public async setCachedLintResults(
-        { fileInfo, elapsedTimeMs: _, cached: __, ...result }: LintFileResult,
-        dependsUponFiles: string[],
-    ): Promise<void> {
-        const fileDescriptor = await this.fileEntryCache.getFileDescriptor(fileInfo.filename);
-        const meta = fileDescriptor.meta as CSpellCacheMeta;
+    public async set(filename: string, data: T, dependsUponFiles: string[]): Promise<void> {
+        const fileDescriptor = await this.fileEntryCache.getFileDescriptor(filename);
+        const meta = fileDescriptor.meta as DiskCacheMeta<T>;
         if (fileDescriptor.notFound || !meta) {
             return;
         }
 
-        // The entry already belongs to this file, and an absolute location would expose the creator's folders.
-        const issues = result.issues.map(({ uri: _, ...issue }) => issue);
-
-        const data: CachedData = this.objectCollection.get({
+        meta.data = this.objectCollection.get({
             v: this.version,
-            r: this.normalizeResult({ ...result, issues }),
+            r: this.ocData.get(data),
             d: await this.calcDependencyHashes(dependsUponFiles),
             ...(this.contextTag ? { o: this.contextTag } : {}),
         });
-
-        meta.data = data;
     }
 
     public async reconcile(): Promise<void> {
@@ -185,16 +159,8 @@ export class DiskCache implements CSpellLintResultCache {
         await this.fileEntryCache.destroy();
         this.dependencyCache.clear();
         this.dependencyCacheTree = {};
-        this.objectCollection = new ShallowObjectCollection<CachedData>();
-        this.ocCacheFileResult = new ShallowObjectCollection<CachedFileResult>();
-    }
-
-    private normalizeResult(result: CachedFileResult): CachedFileResult {
-        const { issues, processed, errors, configErrors, reportIssueOptions, ...rest } = result;
-        if (!Object.keys(rest).length) {
-            return this.ocCacheFileResult.get(result);
-        }
-        return this.ocCacheFileResult.get({ issues, processed, errors, configErrors, reportIssueOptions });
+        this.objectCollection = new ShallowObjectCollection<CachedData<T>>();
+        this.ocData = new ShallowObjectCollection<T>();
     }
 
     private async calcDependencyHashes(dependsUponFiles: string[]): Promise<Dependency[]> {
@@ -296,15 +262,15 @@ async function getDependencyForUrl(remoteUrl: string | URL): Promise<Dependency>
     }
 }
 
-export async function createDiskCache(
+export async function createDiskCache<T extends object>(
     cacheFileLocation: URL,
     useCheckSum: boolean,
     cspellVersion: string,
     useUniversalCache: boolean,
     contextTag?: string | undefined,
-): Promise<DiskCache> {
+): Promise<DiskCache<T>> {
     const fileEntryCache = await createFromFile(cacheFileLocation, useCheckSum, useUniversalCache);
-    const cache = new DiskCache(
+    const cache = new DiskCache<T>(
         cacheFileLocation,
         useCheckSum,
         cspellVersion,

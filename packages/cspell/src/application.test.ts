@@ -10,7 +10,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import * as App from './application.mjs';
 import { console } from './console.js';
-import type { LinterCliOptions, LinterOptions, TraceOptions } from './options.js';
+import type { CSpellConfigFile, LinterCliOptions, LinterOptions, TraceOptions } from './options.js';
 import { pathPackageRoot, pathSamples } from './test/test.helper.js';
 import { asyncIterableToArray } from './util/async.js';
 import { InMemoryReporter } from './util/InMemoryReporter.js';
@@ -201,6 +201,25 @@ describe('Validate the Application', () => {
         expect(reporter.issues.map((issue) => issue.text).sort()).toEqual(['ciword', 'rootword']);
     });
 
+    test.each`
+        order                  | expected
+        ${'file, then object'} | ${['baseword', 'ciword', 'closeword', 'fooword', 'rootword']}
+        ${'object, then file'} | ${['baseword', 'ciword', 'closeword', 'colour', 'fooword', 'rootword']}
+    `('a list of config files merges in order: $order', testOptions, async ({ order, expected }) => {
+        const root = j(searchRoot, 'multiple-configs');
+        const base = j(root, 'cspell.base.json');
+        const ci: CSpellConfigFile = {
+            url: pathToFileURL(j(root, 'ci/cspell.ci.json')),
+            settings: { language: 'en-GB', flagWords: ['ciword'] },
+        };
+        const config = order === 'file, then object' ? [base, ci] : [ci, base];
+        const reporter = new InMemoryReporter();
+        const result = await App.lint(['src/text.md'], { root, config }, reporter);
+        expect(reporter.errors).toEqual([]);
+        expect(result).toEqual(oc({ files: 1 }));
+        expect(reporter.issues.map((issue) => issue.text).sort()).toEqual(expected);
+    });
+
     test('Tests running the application with no config search', testOptions, async () => {
         const files = ['**/*.txt'];
         const config = j(searchRoot, 'cspell.temp.json');
@@ -323,6 +342,43 @@ describe('Validate createInit', () => {
             return true;
         }
         expect(await worked()).toBe(true);
+    });
+});
+
+describe('checkText finds its config the way lint does', () => {
+    const root = j(searchRoot, 'config-layers');
+    const file = 'sub/text.md';
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.unstubAllEnvs(); // cspell:ignore unstub
+    });
+
+    test.each`
+        when                                     | config                 | envConfig            | expected
+        ${'no config is named'}                  | ${undefined}           | ${undefined}         | ${['envword', 'namedword']}
+        ${'a config is given'}                   | ${'cspell.named.json'} | ${undefined}         | ${['envword', 'rootword']}
+        ${'CSPELL_CONFIG_PATH is set'}           | ${undefined}           | ${'cspell.env.json'} | ${['namedword', 'rootword']}
+        ${'both are set'}                        | ${'cspell.named.json'} | ${'cspell.env.json'} | ${['envword', 'rootword']}
+        ${'CSPELL_CONFIG_PATH is set but empty'} | ${undefined}           | ${''}                | ${['envword', 'namedword']}
+    `('when $when', testOptions, async ({ config, envConfig, expected }) => {
+        vi.spyOn(process, 'cwd').mockReturnValue(root);
+        if (envConfig !== undefined) {
+            vi.stubEnv('CSPELL_CONFIG_PATH', envConfig && j(root, envConfig));
+        }
+        const options = config ? { config: j(root, config) } : {};
+
+        const reporter = new InMemoryReporter();
+        await App.lint([file], { ...options, root }, reporter);
+        const checked = await App.checkText(j(root, file), options);
+
+        const lintWords = reporter.issues.map((issue) => issue.text).sort();
+        const checkWords = checked.items
+            .filter((item) => item.isError)
+            .map((item) => item.text)
+            .sort();
+        expect(lintWords).toEqual(expected);
+        expect(checkWords).toEqual(expected);
     });
 });
 
@@ -506,6 +562,45 @@ describe('Linter File Caching', () => {
         }
     });
 
+    const skipped = undefined;
+
+    test.each`
+        flag                                     | file             | plain              | withFlag
+        ${{ dictionary: ['extra-words'] }}       | ${'notes.md'}    | ${['zzextraword']} | ${[]}
+        ${{ dictionary: ['!team-words'] }}       | ${'notes.md'}    | ${['zzextraword']} | ${['zzextraword', 'zzteamword']}
+        ${{ disableDictionary: ['team-words'] }} | ${'notes.md'}    | ${['zzextraword']} | ${['zzextraword', 'zzteamword']}
+        ${{ defaultConfiguration: false }}       | ${'notes.md'}    | ${['zzextraword']} | ${['hello', 'zzextraword']}
+        ${{ maxFileSize: '1B' }}                 | ${'notes.md'}    | ${['zzextraword']} | ${skipped}
+        ${{ forceCheck: true }}                  | ${'disabled.md'} | ${skipped}         | ${['zzextraword']}
+    `('cached results follow the command-line flag $flag', async ({ flag, file, plain, withFlag }) => {
+        const cacheLocation = tempLocation('.cspellcache-flags');
+        await fs.rm(cacheLocation, { recursive: true }).catch(() => undefined);
+        const options: LinterCliOptions = { ...WithCache, cacheLocation, root: fr('cached-flags'), file: [file] };
+        // Only a checked file is cached. When the flag skips the file, the first run's entry is still there.
+        const flagChecksFile = withFlag !== skipped;
+        const plainChecksFile = plain !== skipped;
+
+        const runs: [LinterCliOptions, string[] | undefined, number][] = [
+            [{}, plain, 0],
+            [flag, withFlag, 0],
+            [flag, withFlag, flagChecksFile ? 1 : 0],
+            [{}, plain, plainChecksFile && !flagChecksFile ? 1 : 0],
+        ];
+
+        let r = 0;
+        for (const [runOptions, words, cachedFiles] of runs) {
+            ++r;
+            const reporter = new InMemoryReporter();
+            const result = await App.lint([], { ...options, ...runOptions }, reporter);
+            const expected = words ? { issues: words.length } : { skippedFiles: 1 };
+            expect(reporter.errors).toEqual([]);
+            expect(result, `run #${r} ${JSON.stringify(runOptions)}`).toEqual(
+                oc({ files: 1, cachedFiles, ...expected }),
+            );
+            expect(reporter.issues.map((issue) => issue.text)).toEqual(words ?? []);
+        }
+    });
+
     test('cached results follow the stop folders', async () => {
         const reporter = new InMemoryReporter();
         const cacheLocation = tempLocation('.cspellcache-stops');
@@ -635,4 +730,4 @@ function sampleTests(): SampleTest[] {
     // cspell:enable
 }
 
-// cspell:ignore rootword ciword nestedword
+// cspell:ignore rootword ciword nestedword baseword closeword fooword colour zzextraword zzteamword envword namedword folderword
