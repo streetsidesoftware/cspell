@@ -119,10 +119,6 @@ export interface ProcessFilesOptions {
     readonly chalk: ChalkInstance;
     readonly userSettings: CSpellSettingsWithSourceTrace;
     readonly cacheSettings: LintCacheSettings;
-    /**
-     * Where the search for each file's config stops.
-     */
-    readonly stopConfigSearchAt: readonly (URL | StopAtLocation)[] | undefined;
     readonly symlinks?: SymlinkChecker | undefined;
     /**
      * Read files referenced by symbolic links.
@@ -143,7 +139,7 @@ export async function processFiles(
         rootUrl: toFileDirURL(options.cfg.root),
         maxFileSize: options.cfg.maxFileSize,
         forceCheck: !!options.cfg.options.forceCheck,
-        stopConfigSearchAt: options.stopConfigSearchAt,
+        stopConfigSearchAt: options.configInfo.stopConfigSearchAt,
         symlinks: options.symlinks ?? createSymlinkChecker(options.cfg.root),
         followSymlinks: !!options.followSymlinks,
         verbose: options.verboseLevel > 0,
@@ -162,7 +158,6 @@ export async function processFiles(
         // We could use the cli settings here but it is much slower.
         // userSettings: cfg.cspellSettingsFromCliOptions,
         userSettings: options.configInfo.config,
-        stopConfigSearchAt: options.stopConfigSearchAt,
     };
 
     function* prefetchFiles(files: FileToProcess[]): Iterable<PrefetchFileResult> {

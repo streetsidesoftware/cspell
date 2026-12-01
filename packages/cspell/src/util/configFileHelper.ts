@@ -1,8 +1,10 @@
-import type { CSpellUserSettings } from 'cspell-lib';
+import { toFileDirURL } from '@cspell/url';
+import type { CSpellUserSettings, StopAtLocation } from 'cspell-lib';
 import * as cspell from 'cspell-lib';
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
 import type { BaseOptions, CSpellConfigFile } from '../options.js';
+import { calcFileConfigSearchStops } from './configSearchStops.js';
 import { filenameToUrl } from './fileHelper.js';
 
 export interface ConfigInfo {
@@ -12,9 +14,9 @@ export interface ConfigInfo {
      */
     urls: URL[];
     /**
-     * The config file was found by searching, rather than given or taken from `CSPELL_DEFAULT_CONFIG_PATH`.
+     * Where the search for each file's config stops, when the config is read from a root.
      */
-    foundBySearch: boolean;
+    stopConfigSearchAt?: (URL | StopAtLocation)[] | undefined;
 }
 
 export interface FileConfigInfo {
@@ -24,29 +26,35 @@ export interface FileConfigInfo {
     languageIds: string[];
 }
 
+/**
+ * Read the config for a command. With a root, also work out where the search for each file's config stops.
+ *
+ * @param givenStops - the resolved `--stop-config-search-at` folders.
+ */
 export async function readConfig(
     configFile: BaseOptions['config'],
     root: string | undefined,
-    stopConfigSearchAt?: URL[] | undefined,
+    givenStops?: URL[] | undefined,
 ): Promise<ConfigInfo> {
     const envConfigFile = getEnvironmentVariable(environmentKeys.CSPELL_CONFIG_PATH);
     const given = toConfigList(configFile);
     // An empty environment variable counts as unset.
     const named = given.length ? given : envConfigFile ? [envConfigFile] : [];
+    const rootUrl = root === undefined ? undefined : toFileDirURL(root);
 
     if (named.length) {
         const cfgFiles = await Promise.all(
             named.map((cfg) => (typeof cfg === 'string' ? readConfigHandleError(cfg) : cfg)),
         );
-        return configFilesToConfigInfo(cfgFiles);
+        return configFilesToConfigInfo(cfgFiles, rootUrl, givenStops);
     }
-    const config = await cspell.searchForConfig(root, { stopSearchAt: stopConfigSearchAt });
+    const config = await cspell.searchForConfig(root, { stopSearchAt: givenStops });
 
     const defaultConfigFile = getEnvironmentVariable(environmentKeys.CSPELL_DEFAULT_CONFIG_PATH);
     if (!config && defaultConfigFile) {
         const cfgFile = await readConfigFile(defaultConfigFile).catch(() => undefined);
         if (cfgFile) {
-            return configFilesToConfigInfo([cfgFile]);
+            return configFilesToConfigInfo([cfgFile], rootUrl, givenStops);
         }
     }
 
@@ -54,16 +62,24 @@ export async function readConfig(
     return {
         config: config || {},
         urls: filename ? [filenameToUrl(filename)] : [],
-        foundBySearch: !!config,
+        stopConfigSearchAt: rootUrl && calcFileConfigSearchStops(givenStops, rootUrl, !!config),
     };
 }
 
-async function configFilesToConfigInfo(cfgFiles: CSpellConfigFile[]): Promise<ConfigInfo> {
+async function configFilesToConfigInfo(
+    cfgFiles: CSpellConfigFile[],
+    rootUrl: URL | undefined,
+    givenStops: URL[] | undefined,
+): Promise<ConfigInfo> {
     const config = await cspell.resolveConfigFiles(cfgFiles);
-    return { config, urls: cfgFiles.map((cfgFile) => cfgFile.url), foundBySearch: false };
+    return {
+        config,
+        urls: cfgFiles.map((cfgFile) => cfgFile.url),
+        stopConfigSearchAt: rootUrl && calcFileConfigSearchStops(givenStops, rootUrl, false),
+    };
 }
 
-export function toConfigList(configFile: BaseOptions['config']): (string | CSpellConfigFile)[] {
+function toConfigList(configFile: BaseOptions['config']): (string | CSpellConfigFile)[] {
     if (configFile === undefined) return [];
     return Array.isArray(configFile) ? configFile : [configFile];
 }
