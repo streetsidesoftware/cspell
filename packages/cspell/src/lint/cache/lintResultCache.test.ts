@@ -20,9 +20,11 @@ const mockCreateDiskFileDataCache = vi.mocked(createDiskFileDataCache);
 // This test file is the checked document: it is unchanged, so a cache hit can read its lines.
 const filename = fileURLToPath(import.meta.url);
 const documentText = readFileSync(filename, 'utf8');
-const line = { text: documentText.slice(0, documentText.indexOf('\n') + 1), offset: 0 };
-const offset = line.text.indexOf('readFileSync');
-const issue = { text: 'readFileSync', offset, row: 1, col: offset + 1, line };
+const offset = documentText.indexOf('readFileSync');
+const lineOffset = documentText.lastIndexOf('\n', offset) + 1;
+const line = { text: documentText.slice(lineOffset, documentText.indexOf('\n', offset) + 1), offset: lineOffset };
+const row = documentText.slice(0, lineOffset).split('\n').length;
+const issue = { text: 'readFileSync', offset, row, col: offset - lineOffset + 1, line };
 
 const result: LintFileResult = {
     fileInfo: { filename, text: documentText },
@@ -69,7 +71,7 @@ describe('createLintResultCache', () => {
 
         expect(store.data.get(filename)).toEqual({
             processed: true,
-            issues: [{ text: issue.text, offset, row: 1, line: { offset: 0, length: line.text.length } }],
+            issues: [{ text: issue.text, offset, row, line: { offset: lineOffset, length: line.text.length } }],
             errors: 1,
             configErrors: 0,
             reportIssueOptions: { validateDirectives: true },
