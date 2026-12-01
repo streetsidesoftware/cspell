@@ -12,7 +12,7 @@ import {
 } from 'cspell-lib';
 
 import type { DictionariesOptions } from '../options.js';
-import { readConfig } from '../util/configFileHelper.js';
+import { assertNoConfigErrors, readConfig } from '../util/configFileHelper.js';
 
 export interface ListDictionariesResult {
     /**
@@ -165,6 +165,7 @@ function extractSpecialDictionaries(config: CSpellSettingsWithSourceTrace): List
 
 export async function listDictionaries(options: DictionariesOptions): Promise<ListDictionariesResult[]> {
     const configFile = await readConfig(options.config, undefined);
+    assertNoConfigErrors(configFile.config);
     const loadDefault = options.defaultConfiguration ?? configFile.config.loadDefaultConfiguration ?? true;
 
     const configBase = mergeSettings(

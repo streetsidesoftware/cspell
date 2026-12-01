@@ -3,6 +3,7 @@ import * as cspell from 'cspell-lib';
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
 import type { BaseOptions, CSpellConfigFile } from '../options.js';
+import { ConfigurationError } from './errors.js';
 import { filenameToUrl } from './fileHelper.js';
 
 export interface ConfigInfo {
@@ -84,4 +85,15 @@ async function readConfigHandleError(filename: string | URL): Promise<CSpellConf
         };
         return { url: filenameToUrl(filename), settings };
     }
+}
+
+/**
+ * Throw if any of the config files that were given could not be read or imported.
+ * @param config - the result of `readConfig`
+ */
+export function assertNoConfigErrors(config: CSpellUserSettings): void {
+    const errors = cspell.extractImportErrors(config);
+    if (!errors.length) return;
+    const lines = errors.map((ref) => `Configuration Error: ${ref.error.message}`);
+    throw new ConfigurationError(lines.join('\n'), 1, errors[0]?.error);
 }

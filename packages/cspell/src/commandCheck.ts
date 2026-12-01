@@ -7,7 +7,7 @@ import { checkText } from './application.mjs';
 import { collect } from './commandHelpers.js';
 import { console } from './console.js';
 import type { BaseOptions } from './options.js';
-import { CheckFailed } from './util/errors.js';
+import { CheckFailed, ConfigurationError } from './util/errors.js';
 
 type CheckCommandOptions = BaseOptions & { json: boolean };
 
@@ -71,6 +71,7 @@ async function processRequestAnsi(files: string[], options: CheckCommandOptions)
             }
             console.log();
         } catch (e) {
+            if (e instanceof ConfigurationError) throw e;
             const message = isErrNoEnt(e) ? 'File not found' : String(e);
             console.error(`${message} "${filename}"`);
             throw new CheckFailed(message, 1);
@@ -102,6 +103,7 @@ async function processRequestJSON(files: string[], options: CheckCommandOptions)
                 issueCount += item.isError ? 1 : 0;
             }
         } catch (e) {
+            if (e instanceof ConfigurationError) throw e;
             const message = isErrNoEnt(e) ? 'File not found' : String(e);
             results.push({ filename, error: message });
             console.log(JSON.stringify(results, undefined, 2));

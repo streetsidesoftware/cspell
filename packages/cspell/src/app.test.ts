@@ -392,6 +392,21 @@ describe('Validate cli', () => {
         expect(parsed[0].items?.some((item) => item.isError)).toBe(true);
     });
 
+    test.each`
+        command
+        ${'check'}
+        ${'check --json'}
+        ${'dictionaries'}
+    `('$command fails when a --config file is missing', async ({ command }: { command: string }) => {
+        const commander = getCommander();
+        const missing = pathSamples('config-search/multiple-configs/missing.json');
+        const extra = command.startsWith('check') ? [pathRoot('LICENSE')] : [];
+        const args = argv(...command.split(' '), '--config', missing, ...extra);
+        const result = app.run(commander, args);
+        await expect(result).rejects.toThrow(app.ApplicationError);
+        await expect(result).rejects.toThrow('Failed to read config file');
+    });
+
     test('check --json still emits valid JSON when a file is missing', async () => {
         chalk.level = 1;
         const commander = getCommander();
