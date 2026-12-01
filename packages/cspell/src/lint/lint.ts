@@ -261,7 +261,7 @@ async function determineGlobs(configInfo: ConfigInfo, cfg: LintRequest): Promise
     const allGlobs: Glob[] =
         (cliGlobs.length && cliGlobs) || (cfg.options.filterFiles !== false && configInfo.config.files) || [];
     const combinedGlobs = await normalizeFileOrGlobsToRoot(allGlobs, cfg.root);
-    const cliExcludeGlobs = extractPatterns(cfg.excludes).map((p) => ({ ...p.glob, source: 'command line' }) as Glob);
+    const cliExcludeGlobs = extractPatterns(cfg.excludes).map((p) => ({ ...p.glob, source: 'command line' }));
     const normalizedExcludes = normalizeGlobsToRoot(cliExcludeGlobs, cfg.root, true);
     const includeGlobs = combinedGlobs.filter((g) => !g.startsWith('!'));
     // Keep the patterns: as strings, globs tied to the root, such as `node_modules/`, would match above it.
