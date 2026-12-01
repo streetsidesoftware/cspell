@@ -18,6 +18,11 @@ export class ApplicationError extends Error {
     }
 }
 
+/**
+ * A config file that was named on the command line could not be read.
+ */
+export class ConfigurationError extends ApplicationError {}
+
 export class IOError extends ApplicationError {
     constructor(
         message: string,
