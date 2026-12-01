@@ -106,9 +106,9 @@ from the configuration. A glob in `files` matches the same files as on the comma
   `files`, a leading `/` ties the glob to [the folder it is relative to](#what-a-glob-is-relative-to).
 - A glob can start with `../` to check a folder next to the current folder: `cspell "../shared/**/*.md"`. Other uses
   of `..` in a glob aren't supported.
-- A glob that starts with `!` skips the files it matches, using [loose matching](#what-loose-matching-adds).
-  `cspell "**/*.md" "!fixtures"` skips both `fixtures/sample.md` and `packages/app/fixtures/broken.md`. So does
-  `["**/*.md", "!fixtures"]` in `files`.
+- A glob that starts with `!` skips the files it matches, using
+  [loose matching](#loose-matching-ignorepaths---exclude-and-overrides). `cspell "**/*.md" "!fixtures"` skips both
+  `fixtures/sample.md` and `packages/app/fixtures/broken.md`. So does `["**/*.md", "!fixtures"]` in `files`.
 
 ### Dot Files and Folders
 
@@ -124,16 +124,20 @@ By default, `*` and `**` do not match names that start with `.`, such as `.githu
 
 ## Loose Matching: `ignorePaths`, `--exclude`, and Overrides
 
-`ignorePaths`, `--exclude`, and `overrides[].filename` use loose matching.
+`ignorePaths`, `--exclude`, and `overrides[].filename` use loose matching. It works like a `.gitignore` file and
+matches more than strict matching:
 
-### What Loose Matching Adds
+- A glob without a `/`, or with only a `/` at the end, matches at any depth. `*.md` matches every Markdown file, not
+  only `README.md`.
+- A glob that matches a folder also matches everything inside it. `fixtures` matches `fixtures/sample.md` and
+  `packages/app/fixtures/broken.md`.
+- A glob that ends with `/` matches only folders. `fixtures/` matches the files in `fixtures` folders, but not a file
+  named `fixtures`.
+- A glob with a `/` at the start or in the middle is tied to the folder it is relative to. `/fixtures` matches only
+  `fixtures/sample.md`.
+- `*` and `**` match names that start with `.`. `**` matches `.prettierrc` and the files in `.github`.
 
-| Glob                 | Examples                            | Matches                                                                                |
-| -------------------- | ----------------------------------- | -------------------------------------------------------------------------------------- |
-| No `/`               | `node_modules`, `*.md`              | The name at any depth, and everything inside a folder with that name.                  |
-| A `/` before the end | `/src`, `lib/src`, `**/docs`        | The path, and everything inside a folder with that path.                               |
-| Ends with `/`        | `docs/`, `/src/`, `lib/src/`        | Only the contents of the folder. A single name, such as `docs/`, matches at any depth. |
-| Ends with `**`       | `node_modules/**`, `**/fixtures/**` | As written.                                                                            |
+[What Each Glob Matches](#what-each-glob-matches) compares both kinds of matching for more globs.
 
 In overrides, these extra matches can be disabled with
 [`overrideGlobsMatchFilesOnly`](./Configuration/overrides.md#globs-that-match-files-only). With it enabled,
