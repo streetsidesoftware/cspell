@@ -4,7 +4,7 @@ import * as cspell from 'cspell-lib';
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
 import type { CSpellConfigFile } from '../options.js';
-import { filenameToUrl, relativeToCwd } from './fileHelper.js';
+import { filenameToUrl } from './fileHelper.js';
 
 export interface ConfigInfo {
     config: CSpellUserSettings;
@@ -52,13 +52,6 @@ export async function readConfig(
         urls: filename ? [filenameToUrl(filename)] : [],
         foundBySearch: !!config,
     };
-}
-
-/**
- * The loaded config files for display, relative to `cwd`.
- */
-export function formatConfigFiles(configInfo: ConfigInfo, separator: string, cwd?: string): string {
-    return configInfo.urls.map((url) => relativeToCwd(url, cwd)).join(separator) || 'None found';
 }
 
 /**

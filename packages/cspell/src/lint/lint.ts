@@ -31,10 +31,10 @@ import { npmPackage } from '../pkgInfo.js';
 import type { FinalizedReporter } from '../reporters/index.js';
 import { LintReporter } from '../reporters/index.js';
 import type { ConfigInfo } from '../util/configFileHelper.js';
-import { formatConfigFiles, readConfig } from '../util/configFileHelper.js';
+import { readConfig } from '../util/configFileHelper.js';
 import { calcFileConfigSearchStops } from '../util/configSearchStops.js';
 import { ApplicationError, CheckFailed, toApplicationError } from '../util/errors.js';
-import { findFiles, isFile, isNotDir, readFileListFiles, resolveFilename } from '../util/fileHelper.js';
+import { findFiles, isFile, isNotDir, readFileListFiles, relativeToCwd, resolveFilename } from '../util/fileHelper.js';
 import type { GlobOptions } from '../util/glob.js';
 import {
     buildGlobMatcher,
@@ -138,7 +138,8 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         checkGlobs(fileGlobs, reporter);
 
         if (verboseLevel > 1) {
-            reporter.info(`Config Files Found:\n    ${formatConfigFiles(configInfo, '\n    ')}\n`, MessageTypes.Info);
+            const configFiles = configInfo.urls.map((url) => relativeToCwd(url)).join('\n    ') || 'None found';
+            reporter.info(`Config Files Found:\n    ${configFiles}\n`, MessageTypes.Info);
         }
 
         const configErrorCount = countConfigErrors(reporter, configInfo, processFileOptions);
@@ -211,7 +212,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
     }
 
     function configOption(configInfo: ConfigInfo): string {
-        if (typeof cfg.configFile === 'object') return formatConfigFiles(configInfo, ', ');
+        if (typeof cfg.configFile === 'object') return configInfo.urls.map((url) => relativeToCwd(url)).join(', ');
         return cfg.configFile || 'default';
     }
 

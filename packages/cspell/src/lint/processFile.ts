@@ -25,7 +25,6 @@ import type { LintFileResult, ProcessFileReporter } from '../reporters/LintFileR
 import { mergeReportIssueOptions, ReportItemCollector } from '../reporters/reporters.js';
 import type { CSpellLintResultCache } from '../util/cache/CSpellLintResultCache.js';
 import type { ConfigInfo } from '../util/configFileHelper.js';
-import { formatConfigFiles } from '../util/configFileHelper.js';
 import { toError } from '../util/errors.js';
 import { extractContext } from '../util/extractContext.js';
 import { fileInfoToDocument, readFileInfo, relativeToCwd } from '../util/fileHelper.js';
@@ -165,7 +164,7 @@ export function reportCheckResult(
     if (verboseLevel > 1) {
         const configUsed = spellResult.localConfigFilepath
             ? relativeToCwd(spellResult.localConfigFilepath, cfg.root)
-            : formatConfigFiles(configInfo, ', ', cfg.root);
+            : configInfo.urls.map((url) => relativeToCwd(url, cfg.root)).join(', ') || 'None found';
         const dictsUsed = [...dictionaries]
             .sort()
             .map((name) => chalk.green(name))
