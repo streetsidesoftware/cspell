@@ -15,6 +15,11 @@ const environmentSamples = path.resolve(samples, 'environment_config');
 
 const j = path.join;
 
+/** The search near each file stops at the root, without looking in it. */
+function stopAtRoot(root: string) {
+    return [{ url: toFileDirURL(root), exclusive: true }];
+}
+
 vi.mock('cspell-lib', async (importOriginal) => {
     const cspellLib = await importOriginal<typeof import('cspell-lib')>();
 
@@ -37,14 +42,14 @@ describe('Config File Helper', () => {
         const result = await readConfig(undefined, environmentSamples);
 
         expect(result.urls).toEqual([pathToFileURL(customConfig)]);
-        expect(result.foundBySearch).toBe(false);
+        expect(result.stopConfigSearchAt).toEqual(stopAtRoot(environmentSamples));
     });
 
     test('a config found by searching', async () => {
         const result = await readConfig(undefined, environmentSamples);
 
         expect(result.urls).toEqual([pathToFileURL(j(environmentSamples, 'cspell.yaml'))]);
-        expect(result.foundBySearch).toBe(true);
+        expect(result.stopConfigSearchAt).toBeUndefined();
     });
 
     test('falls back to CSPELL_DEFAULT_CONFIG_PATH when no config is set', async () => {
@@ -57,7 +62,7 @@ describe('Config File Helper', () => {
         const result = await readConfig(undefined, environmentSamples);
 
         expect(result.urls).toEqual([pathToFileURL(defaultConfig)]);
-        expect(result.foundBySearch).toBe(false);
+        expect(result.stopConfigSearchAt).toEqual(stopAtRoot(environmentSamples));
     });
 
     test('throws an error when the specified config file does not exist', async () => {
@@ -90,7 +95,7 @@ describe('Config File Helper', () => {
         const result = await readConfig(files, undefined);
 
         expect(result.urls).toEqual(files.map((file) => pathToFileURL(path.resolve(file))));
-        expect(result.foundBySearch).toBe(false);
+        expect(result.stopConfigSearchAt).toBeUndefined();
         expect(result.config.language).toBe('en');
         expect(result.config.flagWords).toEqual(['ciword', 'baseword']);
     });
@@ -116,7 +121,7 @@ describe('Config File Helper', () => {
     `('an empty config name $configFile is a config error', async ({ configFile }) => {
         const result = await readConfig(configFile, environmentSamples);
 
-        expect(result.foundBySearch).toBe(false);
+        expect(result.stopConfigSearchAt).toEqual(stopAtRoot(environmentSamples));
         expect(result.config).toHaveProperty(['__importRef', 'error'], expect.any(Error));
     });
 
@@ -126,14 +131,14 @@ describe('Config File Helper', () => {
         const result = await readConfig(undefined, environmentSamples);
 
         expect(result.urls).toEqual([pathToFileURL(j(environmentSamples, 'cspell.yaml'))]);
-        expect(result.foundBySearch).toBe(true);
+        expect(result.stopConfigSearchAt).toBeUndefined();
     });
 
     test('an empty list searches for a config', async () => {
         const result = await readConfig([], environmentSamples);
 
         expect(result.urls).toEqual([pathToFileURL(j(environmentSamples, 'cspell.yaml'))]);
-        expect(result.foundBySearch).toBe(true);
+        expect(result.stopConfigSearchAt).toBeUndefined();
     });
 
     test('a folder named as the config is listed as given', async () => {
