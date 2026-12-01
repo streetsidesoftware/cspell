@@ -59,7 +59,7 @@ where the glob is defined.
 
 - Globs on the command line and `--exclude` globs are relative to the current folder, or to the folder given with
   `--root`.
-- A glob in a configuration file is relative to that file's `globRoot`. By default, `globRoot` is the folder that holds
+- A glob in a configuration file is relative to that file's `globRoot`. Usually, `globRoot` is the folder that holds
   the configuration file.
 - A glob that starts with `/` is tied to that folder. In `ignorePaths`, `/fixtures` matches `fixtures/sample.md` but not
   `packages/app/fixtures/broken.md`.
@@ -201,8 +201,8 @@ The `--no-config-search` flag disables this search. With `--config`, the search 
 folder given with `--root`), and `--stop-config-search-at` sets where it stops. See
 [Loading Configuration](./Configuration/overrides.md#loading-configuration) for the details.
 
-Files given with `--file`, `--files`, or `--file-list` are not searched for, but the same filters still apply. Use
-`--force-check` to check them anyway.
+Files given with `--file`, `--files`, or `--file-list` are not searched for, but they are filtered like the files
+CSpell finds. Use `--force-check` to check them anyway.
 
 ## Recipes
 
