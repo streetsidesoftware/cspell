@@ -1,7 +1,7 @@
 import type { CSpellUserSettings, UnknownWordsConfiguration } from '@cspell/cspell-types';
 import { unknownWordsChoices } from '@cspell/cspell-types';
 
-import type { CSpellConfigFile, LinterCliOptions, LinterOptions } from '../options.js';
+import type { LinterCliOptions, LinterOptions } from '../options.js';
 import type { FinalizedReporter } from '../reporters/LintFileResult.js';
 import { resolveStopFolders } from '../util/configSearchStops.js';
 import { applicationAssert } from '../util/errors.js';
@@ -43,7 +43,7 @@ export async function createLintRequest(
 export class LintRequest {
     readonly locale: string;
 
-    readonly configFile: string | CSpellConfigFile | undefined;
+    readonly configFile: LinterOptions['config'];
     readonly excludes: GlobSrcInfo[];
     readonly root: string;
     readonly stopConfigSearchAt: URL[] | undefined;

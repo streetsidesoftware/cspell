@@ -357,6 +357,12 @@ interface IConfigLoader {
    */
   mergeConfigFileWithImports(cfgFile: CSpellConfigFile$1, pnpSettings?: PnPSettingsOptional | undefined): Promise<CSpellSettingsI>;
   /**
+   * Resolve the imports of each configuration file and merge the results in the order given.
+   * Later files override earlier ones.
+   * @param cfgFiles - configuration files to merge.
+   */
+  mergeConfigFilesWithImports(cfgFiles: readonly (CSpellConfigFile$1 | ICSpellConfigFile$1)[]): Promise<CSpellSettingsI>;
+  /**
    * Create an in memory CSpellConfigFile.
    * @param filename - URL to the file. Used to resolve imports.
    * @param settings - settings to use.
@@ -396,6 +402,13 @@ export declare function searchForConfig(searchFrom: URL | string | undefined, op
 export declare function loadConfig(file: string, pnpSettings?: PnPSettingsOptional): Promise<CSpellSettingsI>;
 export declare function readConfigFile(filename: string | URL, relativeTo?: string | URL): Promise<CSpellConfigFile$1>;
 export declare function resolveConfigFileImports(configFile: CSpellConfigFile$1 | ICSpellConfigFile$1): Promise<CSpellSettingsI>;
+/**
+ * Resolve the imports of each configuration file and merge the results in the order given.
+ * Later files override earlier ones.
+ * @param configFiles - configuration files to merge.
+ * @returns the merged settings.
+ */
+export declare function resolveConfigFiles(configFiles: readonly (CSpellConfigFile$1 | ICSpellConfigFile$1)[]): Promise<CSpellSettingsI>;
 /**
  * Might throw if the settings have not yet been loaded.
  * @deprecated use {@link getGlobalSettingsAsync} instead.

@@ -19,6 +19,7 @@ export {
     readSettings,
     readSettingsFiles,
     resolveConfigFileImports,
+    resolveConfigFiles,
     resolveSettingsImports,
     searchForConfig,
     searchForConfigWithResolvedStops,

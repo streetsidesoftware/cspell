@@ -1,5 +1,3 @@
-import { toFileDirURL, toFileURL } from '@cspell/url';
-import { CSpellConfigFileInMemory } from 'cspell-config-lib';
 import type { CSpellUserSettings } from 'cspell-lib';
 import * as cspell from 'cspell-lib';
 
@@ -27,15 +25,18 @@ export interface FileConfigInfo {
 }
 
 export async function readConfig(
-    configFile: string | CSpellConfigFile | undefined,
+    configFile: string | CSpellConfigFile | (string | CSpellConfigFile)[] | undefined,
     root: string | undefined,
     stopConfigSearchAt?: URL[] | undefined,
 ): Promise<ConfigInfo> {
-    configFile ??= getEnvironmentVariable(environmentKeys.CSPELL_CONFIG_PATH);
+    const given = toList(configFile);
+    const named = given.length ? given : toList(getEnvironmentVariable(environmentKeys.CSPELL_CONFIG_PATH));
 
-    if (configFile) {
-        const cfgFile = typeof configFile === 'string' ? await readConfigHandleError(configFile) : configFile;
-        return configFileToConfigInfo(cfgFile);
+    if (named.length) {
+        const cfgFiles = await Promise.all(
+            named.map((cfg) => (typeof cfg === 'string' ? readConfigHandleError(cfg) : cfg)),
+        );
+        return configFilesToConfigInfo(cfgFiles);
     }
     const config = await cspell.searchForConfig(root, { stopSearchAt: stopConfigSearchAt });
 
@@ -43,7 +44,7 @@ export async function readConfig(
     if (!config && defaultConfigFile) {
         const cfgFile = await readConfigFile(defaultConfigFile).catch(() => undefined);
         if (cfgFile) {
-            return configFileToConfigInfo(cfgFile);
+            return configFilesToConfigInfo([cfgFile]);
         }
     }
 
@@ -55,30 +56,14 @@ export async function readConfig(
     };
 }
 
-/**
- * The config for the `--config` files.
- * Several files become an in-memory config that imports them in the order given.
- * Each file is read as a single `--config` is, and imported by its URL.
- */
-export async function configForNamedFiles(files: string[] | undefined): Promise<string | CSpellConfigFile | undefined> {
-    if (!files?.length) return undefined;
-    if (files.length === 1) return files[0];
-    const configFiles = await Promise.all(files.map((file) => readConfigHandleError(file)));
-    const url = toFileURL('cspell-command-line.json', toFileDirURL(process.cwd()));
-    return new CSpellConfigFileInMemory(url, { import: configFiles.map((cfgFile) => cfgFile.url.href) });
+async function configFilesToConfigInfo(cfgFiles: CSpellConfigFile[]): Promise<ConfigInfo> {
+    const config = await cspell.resolveConfigFiles(cfgFiles);
+    return { config, urls: cfgFiles.map((cfgFile) => cfgFile.url), foundBySearch: false };
 }
 
-async function configFileToConfigInfo(cfgFile: CSpellConfigFile): Promise<ConfigInfo> {
-    const config = await cspell.resolveConfigFileImports(cfgFile);
-    // An in-memory config has no file of its own: the files it imports are the ones loaded.
-    const urls = cfgFile instanceof CSpellConfigFileInMemory ? importUrls(cfgFile) : [cfgFile.url];
-    return { config, urls, foundBySearch: false };
-}
-
-function importUrls(cfgFile: CSpellConfigFile): URL[] {
-    const imports = cfgFile.settings.import;
-    const names = typeof imports === 'string' ? [imports] : imports || [];
-    return names.map((name) => toFileURL(name, cfgFile.url));
+function toList<T>(value: T | T[] | undefined): T[] {
+    if (!value) return [];
+    return Array.isArray(value) ? value : [value];
 }
 
 export function readConfigFile(filename: string | URL): Promise<CSpellConfigFile> {
