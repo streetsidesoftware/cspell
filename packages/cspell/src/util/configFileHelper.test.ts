@@ -2,6 +2,7 @@ import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { toFileDirURL } from '@cspell/url';
+import { CSpellConfigFileInMemory } from 'cspell-config-lib';
 import { searchForConfig } from 'cspell-lib';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -88,20 +89,25 @@ describe('Config File Helper', () => {
         ${undefined}       | ${undefined}
         ${[]}              | ${undefined}
         ${['cspell.json']} | ${'cspell.json'}
-    `('configForNamedFiles $files', ({ files, expected }) => {
-        expect(configForNamedFiles(files)).toBe(expected);
+    `('configForNamedFiles $files', async ({ files, expected }) => {
+        await expect(configForNamedFiles(files)).resolves.toBe(expected);
     });
 
-    test('several named files import them in order from the current folder', async () => {
+    test('several named files are imported by URL, in order', async () => {
         const multiple = path.relative(process.cwd(), j(samples, 'config-search/multiple-configs'));
         const files = [j(multiple, 'ci/cspell.ci.json'), j(multiple, 'cspell.base.json')];
-        const configFile = configForNamedFiles(files);
+        const urls = files.map((file) => pathToFileURL(path.resolve(file)));
+        const configFile = await configForNamedFiles(files);
 
-        expect(configFile).toEqual({ url: toFileDirURL(process.cwd()), settings: { import: files } });
+        expect(configFile).toBeInstanceOf(CSpellConfigFileInMemory);
+        expect(configFile).toHaveProperty(
+            ['settings', 'import'],
+            urls.map((url) => url.href),
+        );
 
         const result = await readConfig(configFile, undefined);
 
-        expect(result.urls).toEqual(files.map((file) => pathToFileURL(path.resolve(file))));
+        expect(result.urls).toEqual(urls);
         expect(result.foundBySearch).toBe(false);
         expect(result.config.language).toBe('en');
         expect(result.config.flagWords).toEqual(['ciword', 'baseword']);

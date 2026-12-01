@@ -236,7 +236,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
 
 async function action(this: Command, fileGlobs: string[], cliOptions: LinterCliCommandOptions) {
     const options = cvtLinterCliCommandOptionsToLinterCliOptions(cliOptions);
-    const config = configForNamedFiles(cliOptions.config);
+    const config = await configForNamedFiles(cliOptions.config);
     if (config) options.config = config;
     // console.error('lint: %o', { fileGlobs, options });
     const useExitCode = options.exitCode ?? true;
