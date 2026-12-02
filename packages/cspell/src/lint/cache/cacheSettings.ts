@@ -16,6 +16,13 @@ export const DEFAULT_CACHE_STRATEGY: CacheStrategy = 'content';
 
 const versionSuffix = '';
 
+export interface LintCacheSettings extends CreateCacheSettings {
+    /**
+     * Use a cache on disk. Otherwise the cache stores nothing.
+     */
+    useCache: boolean;
+}
+
 /**
  * The cache settings for a lint run.
  * @param config - The run's settings, merged with the command line.
@@ -28,7 +35,7 @@ export async function calcCacheSettings(
     options: CacheOptions & FingerprintOptions,
     root: string,
     version: string,
-): Promise<CreateCacheSettings> {
+): Promise<LintCacheSettings> {
     const cs = config.cache ?? {};
     const useCache = options.cache ?? cs.useCache ?? false;
     const cacheLocation = await resolveCacheLocation(

@@ -23,7 +23,7 @@ import type { BaseOptions, LegacyOptions, LinterCliOptions, SuggestionOptions, T
 import { fixLegacy } from './options.js';
 import { simpleRepl } from './repl/index.js';
 import { finalizeReporter } from './reporters/index.js';
-import { readConfig, readConfigOrThrow, toConfigList } from './util/configFileHelper.js';
+import { readConfig, readConfigOrThrow } from './util/configFileHelper.js';
 import { fileInfoToDocument, readFileInfo } from './util/fileHelper.js';
 import { readStdin } from './util/stdin.js';
 import { getTimeMeasurer } from './util/timer.js';
@@ -93,14 +93,11 @@ export async function checkText(filename: string, options: BaseOptions & LegacyO
         language: locale,
         loadDefaultConfiguration: options.defaultConfiguration,
     });
-    const configFiles = toConfigList(options.config);
-    if (!configFiles.length) {
-        return checkTextDocument(doc, util.clean({ validateDirectives }), settingsFromCommandLine);
-    }
-    // The named configs replace the search for a config near the document.
-    const { config } = await readConfigOrThrow(configFiles, undefined);
-    const settings = mergeSettings(settingsFromCommandLine, config);
-    return checkTextDocument(doc, util.clean({ validateDirectives, noConfigSearch: true }), settings);
+    // Find the config the way `lint` does, from the current folder.
+    const configInfo = await readConfigOrThrow(options.config, process.cwd());
+    const settings = mergeSettings(configInfo.config, settingsFromCommandLine);
+    const { stopConfigSearchAt } = configInfo;
+    return checkTextDocument(doc, util.clean({ validateDirectives, stopConfigSearchAt }), settings);
 }
 
 export async function* suggestions(

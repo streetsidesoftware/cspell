@@ -345,6 +345,43 @@ describe('Validate createInit', () => {
     });
 });
 
+describe('checkText finds its config the way lint does', () => {
+    const root = j(searchRoot, 'config-layers');
+    const file = 'sub/text.md';
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.unstubAllEnvs(); // cspell:ignore unstub
+    });
+
+    test.each`
+        when                                     | config                 | envConfig            | expected
+        ${'no config is named'}                  | ${undefined}           | ${undefined}         | ${['envword', 'namedword']}
+        ${'a config is given'}                   | ${'cspell.named.json'} | ${undefined}         | ${['envword', 'rootword']}
+        ${'CSPELL_CONFIG_PATH is set'}           | ${undefined}           | ${'cspell.env.json'} | ${['namedword', 'rootword']}
+        ${'both are set'}                        | ${'cspell.named.json'} | ${'cspell.env.json'} | ${['envword', 'rootword']}
+        ${'CSPELL_CONFIG_PATH is set but empty'} | ${undefined}           | ${''}                | ${['envword', 'namedword']}
+    `('when $when', testOptions, async ({ config, envConfig, expected }) => {
+        vi.spyOn(process, 'cwd').mockReturnValue(root);
+        if (envConfig !== undefined) {
+            vi.stubEnv('CSPELL_CONFIG_PATH', envConfig && j(root, envConfig));
+        }
+        const options = config ? { config: j(root, config) } : {};
+
+        const reporter = new InMemoryReporter();
+        await App.lint([file], { ...options, root }, reporter);
+        const checked = await App.checkText(j(root, file), options);
+
+        const lintWords = reporter.issues.map((issue) => issue.text).sort();
+        const checkWords = checked.items
+            .filter((item) => item.isError)
+            .map((item) => item.text)
+            .sort();
+        expect(lintWords).toEqual(expected);
+        expect(checkWords).toEqual(expected);
+    });
+});
+
 describe('Application, Validate Samples', () => {
     function iMap(issue: string | Partial<Issue>): Partial<Issue> {
         return expect.objectContaining(typeof issue === 'string' ? { text: issue } : issue);
@@ -693,4 +730,4 @@ function sampleTests(): SampleTest[] {
     // cspell:enable
 }
 
-// cspell:ignore rootword ciword nestedword baseword closeword fooword colour zzextraword zzteamword
+// cspell:ignore rootword ciword nestedword baseword closeword fooword colour zzextraword zzteamword envword namedword folderword
