@@ -125,7 +125,7 @@ describe('ConfigSearch', () => {
             expect(await configSearch.searchForConfig(searchFrom, [stopDir])).toEqual(expected);
         });
 
-        test('that a stop with an empty path matches no directory', async () => {
+        test('that an exclusive stop with an empty path does not skip the host root', async () => {
             const hostRootURL = new URL('virtual-fs://github/');
             const vfs = createVirtualFS();
             // Check files with stat: a directory read misses `.cspell.json` at a root.
