@@ -173,7 +173,8 @@ function removeSoftHyphen(word: TextOffsetWithValid): TextOffsetWithValid {
     return word;
 }
 
-function findNextWordText({ text, offset }: TextOffset): TextOffset {
+function findNextWordText(textOffset: TextOffset): TextOffset {
+    const { text, offset } = textOffset;
     const reg = new RegExp(regExWordsAndDigits);
     reg.lastIndex = offset;
     const m = reg.exec(text);

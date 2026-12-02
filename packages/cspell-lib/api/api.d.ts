@@ -129,7 +129,7 @@ interface TextDocumentContentChangeEvent {
   range?: SimpleRange$1;
   text: string;
 }
-export declare function createTextDocument({ uri, content, languageId, locale, version }: CreateTextDocumentParams): TextDocument;
+export declare function createTextDocument(params: CreateTextDocumentParams): TextDocument;
 export declare function updateTextDocument(doc: TextDocument, edits: TextDocumentContentChangeEvent[], version?: number): TextDocument;
 export declare function fileToDocument(file: string): Document;
 export declare function fileToDocument(file: string, text: string, languageId?: string, locale?: string): DocumentWithText;

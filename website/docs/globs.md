@@ -59,11 +59,8 @@ where the glob is defined.
 
 - Globs on the command line and `--exclude` globs are relative to the current folder, or to the folder given with
   `--root`.
-- A glob in a configuration file is relative to that file's `globRoot`. By default, `globRoot` is the folder that
-  holds the configuration file, with these exceptions:
-  - For a configuration file inside a `.vscode` or `.config` folder, it is the folder above that one.
-  - For a `.vscode/cspell.json` without a `version` field, or a configuration with `"version": "0.1"`, it is
-    [`${cwd}`](#cwd).
+- A glob in a configuration file is relative to that file's `globRoot`. Usually, `globRoot` is the folder that holds
+  the configuration file.
 - A glob that starts with `/` is tied to that folder. In `ignorePaths`, `/fixtures` matches `fixtures/sample.md` but not
   `packages/app/fixtures/broken.md`.
 - A glob that starts with `**/` is tested against the file's full path, so folders above that folder count. See
@@ -142,44 +139,32 @@ In overrides, these extra matches can be disabled with
 [`overrideGlobsMatchFilesOnly`](./Configuration/overrides.md#globs-that-match-files-only). With it enabled,
 `examples.ts` matches only a file named `examples.ts`, not the files inside a folder with that name.
 
-### `--exclude`
-
-Globs given with `--exclude` use loose matching, with these differences from `ignorePaths`:
-
-- Without `--exclude`, CSpell skips `node_modules/**`. That is only the `node_modules` folder in the current folder.
-  Any `--exclude` replaces this default.
-- A leading `/` does not tie a name without other slashes to the current folder: `--exclude /fixtures` skips both
-  `fixtures/sample.md` and `packages/app/fixtures/broken.md`. `--exclude /fixtures/` skips only `fixtures/sample.md`.
-- A glob that matches at any depth is tested against the full path, as if it started with `**/`. This applies to
-  `node_modules`, `node_modules/`, `/**/node_modules/**`, and `${cwd}/**/node_modules/**`.
-
 ## What Each Glob Matches
 
 The files each glob matches in [the example folder](#the-example-folder), without `--dot`. The `ignorePaths` column
 also applies to `overrides[].filename`.
 
-| Glob                 | Command line and `files`                                                                  | `ignorePaths` and overrides                                                  | `--exclude`                                             |
-| -------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `*.md`               | `README.md`                                                                               | All `.md` files                                                              | Same as `ignorePaths`                                   |
-| `**/*.md`            | All `.md` files except `.github/CONTRIBUTING.md`                                          | All `.md` files                                                              | Same as `ignorePaths`                                   |
-| `docs`               | `docs/getting-started.md`                                                                 | `docs/getting-started.md`                                                    | Same as `ignorePaths`                                   |
-| `fixtures`           | `fixtures/sample.md`                                                                      | `fixtures/sample.md`, `packages/app/fixtures/broken.md`                      | Same as `ignorePaths`                                   |
-| `/fixtures`          | Nothing                                                                                   | `fixtures/sample.md`                                                         | `fixtures/sample.md`, `packages/app/fixtures/broken.md` |
-| `fixtures/`          | `fixtures/sample.md`                                                                      | `fixtures/sample.md`, `packages/app/fixtures/broken.md`                      | Same as `ignorePaths`                                   |
-| `/fixtures/`         | Nothing on the command line, `fixtures/sample.md` in `files`                              | `fixtures/sample.md`                                                         | Same as `ignorePaths`                                   |
-| `fixtures/**`        | `fixtures/sample.md`                                                                      | `fixtures/sample.md`                                                         | Same as `ignorePaths`                                   |
-| `**/fixtures/**`     | `fixtures/sample.md`, `packages/app/fixtures/broken.md`                                   | `fixtures/sample.md`, `packages/app/fixtures/broken.md`                      | Same as `ignorePaths`                                   |
-| `node_modules`       | `node_modules/lodash/README.md`                                                           | `node_modules/lodash/README.md`, `packages/app/node_modules/react/README.md` | Same as `ignorePaths`                                   |
-| `node_modules/`      | `node_modules/lodash/README.md`                                                           | `node_modules/lodash/README.md`, `packages/app/node_modules/react/README.md` | Same as `ignorePaths`                                   |
-| `node_modules/**`    | `node_modules/lodash/README.md`                                                           | `node_modules/lodash/README.md`                                              | Same as `ignorePaths`                                   |
-| `**/node_modules/**` | `node_modules/lodash/README.md`, `packages/app/node_modules/react/README.md`              | `node_modules/lodash/README.md`, `packages/app/node_modules/react/README.md` | Same as `ignorePaths`                                   |
-| `.github`            | The files in `.github`                                                                    | The files in `.github`                                                       | Same as `ignorePaths`                                   |
-| `.github/`           | The files in `.github`                                                                    | The files in `.github`                                                       | Same as `ignorePaths`                                   |
-| `.github/**`         | The files in `.github`                                                                    | The files in `.github`                                                       | Same as `ignorePaths`                                   |
-| `**/.github`         | Nothing                                                                                   | The files in `.github`                                                       | Same as `ignorePaths`                                   |
-| `**/.github/**`      | Nothing                                                                                   | The files in `.github`                                                       | Same as `ignorePaths`                                   |
-| `**/.github/*`       | Nothing                                                                                   | The files in `.github`                                                       | Same as `ignorePaths`                                   |
-| `**`                 | All files except `.prettierrc`, `packages/app/.eslintrc.json`, and the files in `.github` | All files                                                                    | Same as `ignorePaths`                                   |
+| Glob                 | Command line and `files`                                                                  | `ignorePaths` and overrides                                                  |
+| -------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `*.md`               | `README.md`                                                                               | All `.md` files                                                              |
+| `**/*.md`            | All `.md` files except `.github/CONTRIBUTING.md`                                          | All `.md` files                                                              |
+| `docs`               | `docs/getting-started.md`                                                                 | `docs/getting-started.md`                                                    |
+| `fixtures`           | `fixtures/sample.md`                                                                      | `fixtures/sample.md`, `packages/app/fixtures/broken.md`                      |
+| `/fixtures`          | Nothing                                                                                   | `fixtures/sample.md`                                                         |
+| `fixtures/`          | `fixtures/sample.md`                                                                      | `fixtures/sample.md`, `packages/app/fixtures/broken.md`                      |
+| `fixtures/**`        | `fixtures/sample.md`                                                                      | `fixtures/sample.md`                                                         |
+| `**/fixtures/**`     | `fixtures/sample.md`, `packages/app/fixtures/broken.md`                                   | `fixtures/sample.md`, `packages/app/fixtures/broken.md`                      |
+| `node_modules`       | `node_modules/lodash/README.md`                                                           | `node_modules/lodash/README.md`, `packages/app/node_modules/react/README.md` |
+| `node_modules/`      | `node_modules/lodash/README.md`                                                           | `node_modules/lodash/README.md`, `packages/app/node_modules/react/README.md` |
+| `node_modules/**`    | `node_modules/lodash/README.md`                                                           | `node_modules/lodash/README.md`                                              |
+| `**/node_modules/**` | `node_modules/lodash/README.md`, `packages/app/node_modules/react/README.md`              | `node_modules/lodash/README.md`, `packages/app/node_modules/react/README.md` |
+| `.github`            | The files in `.github`                                                                    | The files in `.github`                                                       |
+| `.github/`           | The files in `.github`                                                                    | The files in `.github`                                                       |
+| `.github/**`         | The files in `.github`                                                                    | The files in `.github`                                                       |
+| `**/.github`         | Nothing                                                                                   | The files in `.github`                                                       |
+| `**/.github/**`      | Nothing                                                                                   | The files in `.github`                                                       |
+| `**/.github/*`       | Nothing                                                                                   | The files in `.github`                                                       |
+| `**`                 | All files except `.prettierrc`, `packages/app/.eslintrc.json`, and the files in `.github` | All files                                                                    |
 
 ## Negative Globs
 
@@ -216,17 +201,8 @@ The `--no-config-search` flag disables this search. With `--config`, the search 
 folder given with `--root`), and `--stop-config-search-at` sets where it stops. See
 [Loading Configuration](./Configuration/overrides.md#loading-configuration) for the details.
 
-Files given with `--file`, `--files`, or `--file-list` are not searched for. They are still filtered:
-
-- by the globs on the command line, or by `files` when there are none;
-- by `ignorePaths` and `--exclude`;
-- by the configuration file nearest each file, as above.
-
-Use `--force-check` to check them anyway.
-
-- `--file` and `--files` cannot be combined with globs on the command line.
-- `--file-list` can be. The globs then filter the list.
-- `--force-check` cannot be combined with globs on the command line.
+Files given with `--file`, `--files`, or `--file-list` are not searched for, but they are filtered like the files
+CSpell finds. Use `--force-check` to check them anyway.
 
 ## Recipes
 
@@ -240,8 +216,7 @@ Use `--force-check` to check them anyway.
 }
 ```
 
-This skips the contents of every `node_modules` folder under the current folder. Without it, CSpell skips only the
-`node_modules` folder in the current folder, and only when no `--exclude` is given.
+This skips the contents of every `node_modules` folder under the current folder.
 
 ### A Project Inside a `node_modules` Folder
 
@@ -261,7 +236,3 @@ These globs skip only `node_modules` folders under the current folder, and keep 
 - `node_modules`
 - `/**/node_modules/**`
 - `${cwd}/**/node_modules/**`
-
-[`--exclude`](#--exclude) treats some of these globs differently. `--exclude node_modules/` and
-`--exclude /**/node_modules/**` also report `No files found to check.` `--exclude /node_modules` keeps the files in
-`node_modules/my-package` and skips the `node_modules` folders under it.

@@ -24,7 +24,7 @@ import type { BaseOptions, LegacyOptions, LinterCliOptions, SuggestionOptions, T
 import { fixLegacy } from './options.js';
 import { simpleRepl } from './repl/index.js';
 import { finalizeReporter } from './reporters/index.js';
-import { readConfig, toConfigList } from './util/configFileHelper.js';
+import { readConfig } from './util/configFileHelper.js';
 import { CheckFailed } from './util/errors.js';
 import { fileInfoToDocument, readFileInfo } from './util/fileHelper.js';
 import { readStdin } from './util/stdin.js';
@@ -95,14 +95,11 @@ export async function checkText(filename: string, options: BaseOptions & LegacyO
         language: locale,
         loadDefaultConfiguration: options.defaultConfiguration,
     });
-    const configFiles = toConfigList(options.config);
-    if (!configFiles.length) {
-        return checkTextDocument(doc, util.clean({ validateDirectives }), settingsFromCommandLine);
-    }
-    // The named configs replace the search for a config near the document.
-    const { config } = await readConfig(configFiles, undefined);
-    const settings = mergeSettings(settingsFromCommandLine, config);
-    return checkTextDocument(doc, util.clean({ validateDirectives, noConfigSearch: true }), settings);
+    // Find the config the way `lint` does, from the current folder.
+    const configInfo = await readConfig(options.config, process.cwd());
+    const settings = mergeSettings(configInfo.config, settingsFromCommandLine);
+    const { stopConfigSearchAt } = configInfo;
+    return checkTextDocument(doc, util.clean({ validateDirectives, stopConfigSearchAt }), settings);
 }
 
 /**
@@ -112,9 +109,8 @@ export async function checkText(filename: string, options: BaseOptions & LegacyO
  * @throws `CheckFailed` if any of the configuration files cannot be read.
  */
 export async function reportConfigErrors(configFile: BaseOptions['config']): Promise<void> {
-    const configFiles = toConfigList(configFile);
-    if (!configFiles.length) return;
-    const { config } = await readConfig(configFiles, undefined);
+    if (configFile === undefined || (Array.isArray(configFile) && configFile.length === 0)) return;
+    const { config } = await readConfig(configFile, undefined);
     const errors = extractImportErrors(config);
     if (!errors.length) return;
     errors.forEach((ref) => console.error('Configuration', ref.error.toString()));

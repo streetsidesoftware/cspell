@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 
 import type { CacheOptions } from '../../options.js';
-import type { CreateCacheSettings } from '../../util/cache/index.js';
+import type { LintCacheSettings } from './cacheSettings.js';
 import { __testing__, calcCacheSettings } from './cacheSettings.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -101,14 +101,14 @@ describe('validate normalizeVersion', () => {
 });
 
 /**
- * CreateCacheSettings
+ * LintCacheSettings
  */
 function cco(
     useCache = false,
     cacheLocation = '.cspellcache',
-    cacheStrategy: CreateCacheSettings['cacheStrategy'] = 'content',
-    cacheFormat: CreateCacheSettings['cacheFormat'] = 'universal',
-): CreateCacheSettings {
+    cacheStrategy: LintCacheSettings['cacheStrategy'] = 'content',
+    cacheFormat: LintCacheSettings['cacheFormat'] = 'universal',
+): LintCacheSettings {
     if (cacheLocation) {
         cacheLocation = path.resolve(process.cwd(), cacheLocation);
     }
