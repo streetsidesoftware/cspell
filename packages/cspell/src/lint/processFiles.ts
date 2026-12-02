@@ -10,7 +10,7 @@ import type { LintFileReporter, LintFileResult } from '../reporters/LintFileResu
 import type { LintReporter } from '../reporters/reporters.js';
 import { extractReporterIssueOptions, replayReportItems, ReportItemCollector } from '../reporters/reporters.js';
 import type { ConfigInfo } from '../util/configFileHelper.js';
-import { ApplicationError, toApplicationError } from '../util/errors.js';
+import { applicationAssert, toApplicationError } from '../util/errors.js';
 import { filenameToUri, getFileSize, isBinaryFile, readFileInfo, relativeToCwd } from '../util/fileHelper.js';
 import { prefetchIterable } from '../util/prefetch.js';
 import type { SymlinkChecker } from '../util/symlinks.js';
@@ -268,9 +268,7 @@ function processMaxFileSize(value: number | string | undefined): number | undefi
     if (!value) return undefined;
     if (typeof value === 'number') return value;
     const num = sizeToNumber(value);
-    if (Number.isNaN(num)) {
-        throw new ApplicationError(`Invalid max file size: "${value}"`);
-    }
+    applicationAssert(!Number.isNaN(num), `Invalid max file size: "${value}"`);
     return num;
 }
 

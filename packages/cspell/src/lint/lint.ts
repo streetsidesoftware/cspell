@@ -32,7 +32,7 @@ import type { FinalizedReporter } from '../reporters/index.js';
 import { LintReporter } from '../reporters/index.js';
 import type { ConfigInfo } from '../util/configFileHelper.js';
 import { readConfig } from '../util/configFileHelper.js';
-import { ApplicationError, CheckFailed, toApplicationError } from '../util/errors.js';
+import { applicationAssert, CheckFailed, toApplicationError } from '../util/errors.js';
 import { findFiles, isFile, isNotDir, readFileListFiles, relativeToCwd, resolveFilename } from '../util/fileHelper.js';
 import type { GlobOptions } from '../util/glob.js';
 import {
@@ -346,11 +346,11 @@ async function determineFilesToCheck(
         if (!followSymlinks) {
             for (const fileList of fileLists) {
                 if (fileList === 'stdin') continue;
-                if (await symlinks.isReachedThroughSymlink(path.resolve(fileList))) {
-                    throw new ApplicationError(
-                        `Error reading file list from: "${fileList}". It is referenced by a symbolic link, use --follow-symlinks to read it.`,
-                    );
-                }
+                const reachedThroughSymlink = await symlinks.isReachedThroughSymlink(path.resolve(fileList));
+                applicationAssert(
+                    !reachedThroughSymlink,
+                    `Error reading file list from: "${fileList}". It is referenced by a symbolic link, use --follow-symlinks to read it.`,
+                );
             }
         }
         const { gitIgnore, allGlobs } = globInfo;
