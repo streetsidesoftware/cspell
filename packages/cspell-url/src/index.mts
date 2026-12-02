@@ -16,4 +16,5 @@ export {
     urlDirname,
     urlParent,
     urlRelative,
+    urlRemoveFilename,
 } from './url.mts';

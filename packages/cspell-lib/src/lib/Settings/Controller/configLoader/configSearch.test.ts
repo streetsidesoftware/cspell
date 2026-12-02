@@ -125,6 +125,29 @@ describe('ConfigSearch', () => {
             expect(await configSearch.searchForConfig(searchFrom, [stopDir])).toEqual(expected);
         });
 
+        test('that a stop with an empty path matches no directory', async () => {
+            const hostRootURL = new URL('virtual-fs://github/');
+            const vfs = createVirtualFS();
+            // Check files with stat: a directory read misses `.cspell.json` at a root.
+            const capabilities = ~FSCapabilityFlags.ReadWriteDir;
+            vfs.registerFileSystemProvider(
+                createRedirectProvider('virtual', hostRootURL, sURL('./'), { capabilities }),
+            );
+            const configSearch = new ConfigSearch(searchPlaces, allowedExtensionsByProtocol, vfs.fs);
+            const searchFrom = new URL('src/', hostRootURL);
+            const expected = new URL('.cspell.json', hostRootURL);
+            // A URL with a non-special scheme keeps its empty path.
+            const emptyPathURL = new URL('virtual-fs://github');
+
+            expect(emptyPathURL.pathname).toBe('');
+            expect(
+                await configSearch.searchForConfig(searchFrom, [{ url: hostRootURL, exclusive: true }]),
+            ).toBeUndefined();
+            expect(await configSearch.searchForConfig(searchFrom, [{ url: emptyPathURL, exclusive: true }])).toEqual(
+                expected,
+            );
+        });
+
         test('that a stop list is only read the first time it is given', async () => {
             const configSearch = new ConfigSearch(searchPlaces, allowedExtensionsByProtocol, getVirtualFS().fs);
             const stopDir = sURL('./');
