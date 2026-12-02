@@ -6,6 +6,7 @@ on:
       - '.github/workflows/test.yml'
       - '*-lock.yaml'
       - '**/yarn.lock'
+      - '**/.yarnrc.yml'
       - 'examples/**/package.json'
       - 'package.json'
       - 'packages/**/*.cjs'
@@ -115,3 +116,5 @@ jobs:
       - name: Perf Tests
         run: |
           pnpm run test:perf
+
+# cspell:dictionaries npm
