@@ -2,12 +2,14 @@
 
 ## Why
 
-People want to choose which config code cspell runs. A cspell config file can be JavaScript or TypeScript, and loading
-one runs its code.
+cspell runs in many places. Individuals use it to check their own code, coding agents to check their changes, and CI/CD
+workflows to check every change. Over time, whoever runs cspell has less control over the content it checks.
 
-Today, `--config` with `--no-config-search` runs only the configs you name, and what they import. It also skips the
-project's JSON, YAML, and TOML configs, with their words, dictionaries, and ignored paths. There's no way to keep those
-and skip only the code.
+A cspell config file can be JavaScript or TypeScript, and loading one runs its code. The goal is control over which
+config code runs, so cspell can be run with confidence that nothing unexpected is executed.
+
+Today, `--config` with `--no-config-search` runs only the named configs, but it also drops the project's JSON, YAML, and
+TOML configs, with their words, dictionaries, and ignored paths.
 
 This is part of the v11 work tracked in [#9412](https://github.com/streetsidesoftware/cspell/issues/9412).
 
