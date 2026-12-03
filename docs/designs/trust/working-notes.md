@@ -15,13 +15,15 @@ source of truth.
         names are placeholders until the CLI part.
   - [x] Outside the root, only what you name, decided 2026-12-03. Files outside the root that are named on the
         command line, and what they import from outside the root, run at full and low. Configs found above the root,
-        and files that a config under the root imports, named or not, follow the root's level. With `--root`, your own
-        JavaScript config needs `-c`.
+        and files that a config under the root imports, even when that config is named, follow the root's level.
+        With `--root`, your own JavaScript config needs `-c`.
   - [x] At zero, no config code runs except cspell's own, wherever it lives, decided 2026-12-03. JSON, YAML, and TOML
         configs still load.
   - [x] Config files don't set trust, decided 2026-12-03. A setting can be added later.
   - [x] Each host keeps its own default, decided 2026-12-03. The VS Code extension follows workspace trust, the ESLint
-        plugin keeps running config code, and other API callers pass a level.
+        plugin keeps running config code, and other API callers pass a level or get the command line's default.
+  - [x] A file named through the lint API counts as named on the command line, decided 2026-12-03 while reviewing the
+        overview.
   - [x] Zero trust stays a level, decided with the one setting.
   - [x] A reporter named in a config counts as an import of that config, decided 2026-12-03. At the middle level, a
         reporter under the root loads only when named with `--reporter`. A reporter outside the root loads when
@@ -94,7 +96,8 @@ source of truth.
   run. JSON, YAML, and TOML configs work as before.
 - Config authors: at low, a JavaScript config that imports a shared JavaScript config package installed under the root
   needs both named, or `--trust`.
-- cspell-action: it calls the lint API, not the CLI.
+- cspell-action: it calls the lint API, not the CLI. Unless it passes a level, it gets the command line's default, so
+  `low` in v11.
 - cspell-lib users, the VS Code extension (it has its own workspace trust), and the ESLint plugin: unchanged.
 
 ### Out of scope (draft)
