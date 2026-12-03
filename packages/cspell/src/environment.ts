@@ -70,10 +70,6 @@ export function getEnvironmentVariables(): CSpellEnvironmentVariables {
     return process.env as CSpellEnvironmentVariables;
 }
 
-export function setEnvironmentVariable<K extends EnvironmentKeys>(key: K, value: CSpellEnvironmentVariables[K]): void {
-    process.env[key] = value;
-}
-
 /**
  * Set an environment variable until the result is disposed, then restore the value it had.
  * @param value - nothing is set when it is `undefined`.
