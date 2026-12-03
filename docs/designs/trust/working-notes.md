@@ -18,7 +18,7 @@ source of truth.
         the root, follow the root's level. With `--root`, your own JavaScript config needs `-c`.
   - [x] At zero, no config code runs except cspell's own, wherever it lives, decided 2026-12-03. JSON, YAML, and TOML
         configs still load.
-  - [ ] Whether config files can set trust.
+  - [x] Config files don't set trust, decided 2026-12-03. A setting can be added later.
   - [ ] Same config, same result in the CLI, the ESLint plugin, and the VS Code extension.
   - [x] Zero trust stays a level, decided with the one setting.
   - [ ] Reporters named in config files, under and outside the root, at the middle level.
@@ -34,7 +34,8 @@ source of truth.
   `CSPELL_TRUST_LEVEL`), and the lint API option (`CSpellApplicationOptions`). The old `--no-trust` and `--zero-trust`
   read as synonyms.
 - With the CLI part: what an unrecognized level does, in the flag, the environment variable, and the lint API.
-- Overview: whether config files can set trust, or only the CLI flags, the environment, and the lint API.
+- Later, if config files get a trust setting: when config settings merge, which file's setting takes precedence.
+  People will want trust settings in their own config, the one they use. Other people's files are the hard part.
 - Overview: same config, same result. With the v11 default, the CLI skips a JavaScript config that the ESLint plugin
   still runs, and so does the VS Code extension in a trusted workspace.
 - Overview: reporters named in config files, at the middle level. Confirm that a config can't load a reporter that lives
