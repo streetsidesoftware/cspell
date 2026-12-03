@@ -22,8 +22,6 @@ source of truth.
   - [x] Config files don't set trust, decided 2026-12-03. A setting can be added later.
   - [x] Each host keeps its own default, decided 2026-12-03. The VS Code extension follows workspace trust, the ESLint
         plugin keeps running config code, and other API callers pass a level.
-  - [ ] Proposed while reviewing the overview, waiting for approval with it: an API caller that passes no level gets
-        the command line's default, and a file named through the lint API counts as named on the command line.
   - [x] Zero trust stays a level, decided with the one setting.
   - [x] A reporter named in a config counts as an import of that config, decided 2026-12-03. At the middle level, a
         reporter under the root loads only when named with `--reporter`. A reporter outside the root loads when
@@ -32,6 +30,8 @@ source of truth.
         cspell's own reporters load.
   - [x] Rewrite the README's Overview for these decisions.
 - [ ] Agree on the whole overview.
+  - [ ] Proposed while reviewing the overview, waiting for approval with it: an API caller that passes no level gets
+        the command line's default, and a file named through the lint API counts as named on the command line.
 - [ ] Work through each part.
 - [ ] Settle the whole-feature questions in the [design questions](../../design-questions.md).
 
