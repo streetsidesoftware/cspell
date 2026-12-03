@@ -2,11 +2,11 @@
 
 ## Why
 
-cspell runs in many places. Individuals use it to check their own code, coding agents to check their changes, and CI/CD
-workflows to check every change. Over time, whoever runs cspell has less control over the content it checks.
+CSpell runs in many places. Individuals use it to check their own code, coding agents to check their changes, and CI/CD
+workflows to check every change. Over time, whoever runs CSpell has less control over the content it checks.
 
-A cspell config file can be JavaScript or TypeScript, and loading one runs its code. The goal is control over which
-config code runs, so cspell can be run with confidence that nothing unexpected is executed.
+A CSpell config file can be JavaScript or TypeScript, and loading one runs its code. The goal is control over which
+config code runs, so CSpell can be run with confidence that nothing unexpected is executed.
 
 Today, `--config` with `--no-config-search` runs only the named configs and what they import, but it also drops the
 project's JSON, YAML, and TOML configs, with their words, dictionaries, and ignored paths.
@@ -15,7 +15,7 @@ This is part of the v11 work tracked in [#9412](https://github.com/streetsidesof
 
 ## Overview
 
-A trust level sets which config code cspell runs from the folder being checked: the root. The root is where cspell
+A trust level sets which config code CSpell runs from the folder being checked: the root. The root is where CSpell
 runs, or the folder given with `--root`.
 
 | Level  | Config code under the root that runs      |
@@ -24,15 +24,15 @@ runs, or the folder given with `--root`.
 | `low`  | Only the files named on the command line. |
 | `zero` | None.                                     |
 
-Config code is a JavaScript or TypeScript config file or a reporter, except [cspell's own files](#cspells-own-files).
+Config code is a JavaScript or TypeScript config file or a reporter, except [CSpell's own files](#cspells-own-files).
 JSON, YAML, and TOML config files load at every level.
 
 ```sh
 cspell lint --low-trust -c ~/org/cspell.config.mjs "**"
 ```
 
-Here cspell runs your org config, and the files it imports from outside the root. The project's JavaScript and
-TypeScript config files don't run, whether cspell finds them or a config imports them.
+Here CSpell runs your org config, and the files it imports from outside the root. The project's JavaScript and
+TypeScript config files don't run, whether CSpell finds them or a config imports them.
 
 A file named through the API counts as named on the command line. The names in this design are placeholders until the
 CLI part.
@@ -56,7 +56,7 @@ cspell lint --low-trust --root clone -c cspell.config.mjs "**"
 ```
 
 Here your `cspell.config.mjs` runs, and the clone's JavaScript configs don't. Without `-c`, your config doesn't run,
-because cspell found it rather than you naming it.
+because CSpell found it rather than you naming it.
 
 The reasons: outside the root, trust comes from naming a file. A config found above the root counts as it would under
 the root, so running from a subfolder doesn't change which found configs run. And `zero` means what its name says.
@@ -73,22 +73,22 @@ The reason: the order of precedence compares one value, and the API takes one va
 A reporter named in a config counts as something that config imports. At `low`, a reporter under the root loads only
 when named with `--reporter`, and a reporter outside the root loads only when `--reporter` names it or a config outside
 the root that you named names it. A config under the root never picks one, even when you name it. At `zero`, only
-cspell's own reporters load.
+CSpell's own reporters load.
 
 The reason: a reporter is code. You choose it, not the project being checked.
 
 ### Skipped config code
 
-When a level stops config code, cspell skips it and reports the skip. A skip isn't an error and doesn't change the exit
+When a level stops config code, CSpell skips it and reports the skip. A skip isn't an error and doesn't change the exit
 code.
 
 The reason: checking a project shouldn't fail because some of its config code didn't run.
 
-### cspell's own files
+### CSpell's own files
 
-Code in cspell's own files runs at every level, such as its built-in reporters and its bundled default config.
+Code in CSpell's own files runs at every level, such as its built-in reporters and its bundled default config.
 
-The reason: running cspell already trusts its own code.
+The reason: running CSpell already trusts its own code.
 
 ### Config files don't set trust
 
@@ -107,7 +107,7 @@ default, the command line can skip a JavaScript config that the ESLint plugin ru
 
 ### The default changes in v11
 
-In v10, the default is `full`, as cspell behaves today. In v11, the default becomes `low`, and `--trust` is how to opt
+In v10, the default is `full`, as CSpell behaves today. In v11, the default becomes `low`, and `--trust` is how to opt
 in to running all config code.
 
 The reason: running config code becomes something the user asks for.
@@ -129,6 +129,6 @@ Trust follows the same order, with one rule: the first source that sets the trus
 lower than the default. Every source after it can only lower the level. The default isn't a setting: it applies only
 when no source sets a level.
 
-The reason: the environment is set by whoever controls where cspell runs, such as a CI service or a developer's shell.
-The command line often comes from the project's own files, such as a script in `package.json`. A limit set where cspell
+The reason: the environment is set by whoever controls where CSpell runs, such as a CI service or a developer's shell.
+The command line often comes from the project's own files, such as a script in `package.json`. A limit set where CSpell
 runs holds, whatever the project's scripts ask for.
