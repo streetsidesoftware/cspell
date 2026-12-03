@@ -29,6 +29,7 @@ source of truth.
 - Names, with the CLI part: the flag, its shorthands, the levels, the environment variable (such as
   `CSPELL_TRUST_LEVEL`), and the lint API option (`CSpellApplicationOptions`). The old `--no-trust` and `--zero-trust`
   read as synonyms.
+- With the CLI part: what an unrecognized level does, in the flag, the environment variable, and the lint API.
 - Overview: which level applies outside the root: the folders above it, such as when the root is a subfolder of a
   project, and files named there, such as `-c ~/org/cspell.config.mjs`.
 - Overview: whether config files can set trust, or only the CLI flags, the environment, and the lint API.
