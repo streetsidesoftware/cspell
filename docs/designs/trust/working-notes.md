@@ -25,9 +25,7 @@ source of truth.
   part.
 - Overview: the lint API (`CSpellApplicationOptions`) gets the same setting, so cspell-action can use it. With three
   levels, it can't be a boolean.
-- Overview: whether config files can set trust, or only the CLI flags, `CSPELL_ZERO_TRUST`, and the lint API. If they
-  can, the exception in the order of precedence has to name them too: as written, it covers only the command line and
-  the API.
+- Overview: whether config files can set trust, or only the CLI flags, `CSPELL_ZERO_TRUST`, and the lint API.
 - How the levels combine when more than one flag is given. Whether a flag can raise the environment's level is settled:
   it can't.
 - `CSPELL_ZERO_TRUST` values: the other boolean environment variables accept `true`, `false`, `t`, `f`, `on`, `off`,

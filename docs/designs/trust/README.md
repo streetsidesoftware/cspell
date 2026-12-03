@@ -85,8 +85,8 @@ Settings apply from the most general source to the most specific. A more specifi
 
 Config files have an order of their own, described in [Config search](../config-search/README.md).
 
-Trust follows the same order, with one exception: the command line and the API can lower the trust level that an
-environment variable sets, but they can't raise it. Without that environment variable, they can set any level.
+Trust follows the same order, with one rule: the first source that sets the trust level can set any level, higher or
+lower than the default. Every source after it can only lower the level.
 
 The reason: the environment is set by whoever controls where cspell runs, such as a CI service or a developer's shell.
 The command line often comes from the project's own files, such as a script in `package.json`. A limit set where cspell
