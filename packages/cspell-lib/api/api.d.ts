@@ -390,7 +390,7 @@ interface IConfigLoader {
    * files without a `version`. Changing it clears the cached configuration files.
    * @param root - the root folder, or `undefined` when there is none. `${root}` is then the current folder.
    */
-  setRoot(root: string | URL | undefined): void;
+  setRoot(root: URL | undefined): void;
 }
 export declare function loadPnP(pnpSettings: PnPSettingsOptional, searchFrom: URL): Promise<LoaderResult>;
 export declare function createConfigLoader(fs?: VFileSystem): IConfigLoader;

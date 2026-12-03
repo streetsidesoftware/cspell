@@ -994,12 +994,12 @@ describe('setRoot', () => {
     test('a change reads the configuration files again', async () => {
         const loader = createConfigLoader();
         const file = loader.createCSpellConfigFile(toFileUrl(srcSampleSettingsFilename), { globRoot: '${root}' });
-        loader.setRoot(rp('samples'));
+        loader.setRoot(toFileDirURL(rp('samples')));
         const config = await loader.mergeConfigFileWithImports(file, undefined);
         expect(config.globRoot).toBe(rp('samples'));
-        loader.setRoot(toFileDirURL(rp('samples')));
+        loader.setRoot(toFileUrl(rp('samples')));
         expect(await loader.mergeConfigFileWithImports(file, undefined)).toBe(config);
-        loader.setRoot(rp('src'));
+        loader.setRoot(toFileDirURL(rp('src')));
         expect((await loader.mergeConfigFileWithImports(file, undefined)).globRoot).toBe(rp('src'));
         loader.setRoot(undefined);
         expect((await loader.mergeConfigFileWithImports(file, undefined)).globRoot).toBe('${root}');
@@ -1161,7 +1161,7 @@ function createConfigWithRoot(
     root: string | undefined,
 ): Promise<CSpellUserSettings> {
     const loader = createConfigLoader();
-    loader.setRoot(root);
+    loader.setRoot(root === undefined ? undefined : toFileDirURL(root));
     return loader.mergeConfigFileWithImports(loader.createCSpellConfigFile(toFileUrl(filename), settings), undefined);
 }
 

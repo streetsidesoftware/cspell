@@ -1,5 +1,6 @@
 import { opMap, opTap, pipeAsync, toAsyncIterable } from '@cspell/cspell-pipe';
 import type { CSpellReporter, CSpellSettings, RunResult } from '@cspell/cspell-types';
+import { toFileDirURL } from '@cspell/url';
 import type { CheckTextInfo, FeatureFlags, SuggestionsForWordResult, TraceWordResult } from 'cspell-lib';
 import {
     checkTextDocument,
@@ -96,7 +97,8 @@ export async function checkText(filename: string, options: BaseOptions & LegacyO
         language: locale,
         loadDefaultConfiguration: options.defaultConfiguration,
     });
-    getDefaultConfigLoader().setRoot(getEnvironmentVariable(environmentKeys.CSPELL_ROOT) || undefined);
+    const root = getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
+    getDefaultConfigLoader().setRoot(root ? toFileDirURL(root) : undefined);
     // Find the config the way `lint` does, from the current folder.
     const configInfo = await readConfig(options.config, process.cwd());
     const settings = mergeSettings(configInfo.config, settingsFromCommandLine);

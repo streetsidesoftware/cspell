@@ -94,7 +94,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
     async function run(): Promise<RunResult> {
         using _ = measurePerf('runLint');
         // Without a given root, a configuration file without a `version` keeps its own glob root.
-        getDefaultConfigLoader().setRoot(cfg.options.root ? cfg.root : undefined);
+        getDefaultConfigLoader().setRoot(cfg.options.root ? toFileDirURL(cfg.root) : undefined);
 
         const configInfo: ConfigInfo = await readConfig(cfg.configFile, cfg.root, cfg.stopConfigSearchAt);
 

@@ -197,7 +197,7 @@ export interface IConfigLoader {
      * files without a `version`. Changing it clears the cached configuration files.
      * @param root - the root folder, or `undefined` when there is none. `${root}` is then the current folder.
      */
-    setRoot(root: string | URL | undefined): void;
+    setRoot(root: URL | undefined): void;
 }
 
 const defaultExtensions = ['.json', '.yaml', '.yml', '.jsonc', '.toml'];
@@ -698,8 +698,8 @@ export class ConfigLoader implements IConfigLoader {
         this.cspellConfigFileReaderWriter.setUntrustedExtensions(isTrusted ? [] : defaultJsExtensions);
     }
 
-    setRoot(root: string | URL | undefined): void {
-        const url = root === undefined ? undefined : toFileDirURL(root);
+    setRoot(root: URL | undefined): void {
+        const url = root && toFileDirURL(root);
         if (url?.href === this.#root?.href) return;
         this.#root = url;
         this.clearCachedSettingsFiles();
