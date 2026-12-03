@@ -65,9 +65,9 @@ cspell lint --low-trust --root clone -c cspell.config.mjs "**"
 Here `~/work/cspell.config.mjs` runs, and the clone's JavaScript configs don't. Without `-c`, it doesn't run, because
 CSpell found it rather than the command line naming it.
 
-The reasons: naming a file on the command line is the one explicit choice the person running CSpell makes, so it's
-what grants trust outside the root. A config found above the root wasn't chosen, so it counts as it would under the
-root, and running from a subfolder doesn't change which found configs run. And `zero` means what its name says.
+The reasons: naming a file on the command line is an explicit choice, so it's what grants trust outside the root. A
+config found above the root wasn't chosen, so it counts as it would under the root, and running from a subfolder
+doesn't change which found configs run. And `zero` means what its name says.
 
 ### One setting
 
