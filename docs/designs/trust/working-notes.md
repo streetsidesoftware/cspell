@@ -14,15 +14,22 @@ source of truth.
 
 ## Open questions
 
-- Overview: what users see when cspell skips a JavaScript or TypeScript config file or a reporter: nothing, a warning,
-  or an error.
-- Overview: the lint API (`CSpellApplicationOptions`) gets the same option, so cspell-action can use it.
-- Overview: trust is set with the CLI flags and the lint API, not with a config setting.
+- Overview: what users see when cspell skips config code: nothing, a warning, or an error. For a found file, and for a
+  file named with `--config` under `--zero-trust`.
+- Overview: the lint API (`CSpellApplicationOptions`) gets the same setting, so cspell-action can use it. With three
+  levels, it can't be a boolean.
+- Overview: trust is set with the CLI flags, `CSPELL_ZERO_TRUST`, and the lint API, not with a config setting.
+- How the levels combine when more than one is given, and whether a flag can loosen `CSPELL_ZERO_TRUST`. For
+  `CSPELL_FOLLOW_SYMLINKS` and `CSPELL_GLOB_SYMLINKS`, the flags take precedence.
+- `CSPELL_ZERO_TRUST` values: the other boolean environment variables accept `true`, `false`, `t`, `f`, `on`, `off`,
+  `yes`, `no`, `1`, and `0`. The reason for the variable isn't recorded yet.
 - CLI: which commands get the flags. `lint`, `trace`, `check`, `suggest`, and `dictionaries` take `--config`.
 - `CSPELL_CONFIG_PATH` is read in place of `--config`, so it loads before the switch. `CSPELL_DEFAULT_CONFIG_PATH` is
   read after the root search: named, or not?
-- Reporters: which names still load under `--no-trust`, such as `default` and reporters that ship with cspell.
+- Which packages count as cspell's own. `@cspell/cspell-json-reporter` is a dependency of `cspell`, and
+  `@cspell/cspell-junit-reporter` isn't.
 - Yarn Plug'n'Play files (`.pnp.js`, `.pnp.cjs`) aren't loaded while untrusted. Confirm that's wanted.
+- Possible standing rule: cspell's own files are trusted at every level. It may hold for later permissions work too.
 
 ## Notes
 
@@ -35,12 +42,14 @@ source of truth.
 - `setIsTrusted` clears the loader's caches. cspell keeps the merged config from `readConfig` in memory and doesn't read
   the named files again, so clearing them is harmless.
 - `readConfig` in `packages/cspell/src/util/configFileHelper.ts` loads the named files and resolves their imports, or,
-  without them, searches from the root. The switch goes between the two: after the named files load, before the root
-  search.
+  without them, searches from the root. For `--no-trust`, the switch goes between the two: after the named files load,
+  before the root search. For `--zero-trust`, it goes before the named files load.
 - Reporters come only from the top-level config, in `packages/cspell/src/lint/lint.ts`:
   `cfg.options.reporter ?? configInfo.config.reporters`. That's the `--config` files, or the config the root search
   finds. Configs found near each file never add reporters.
-- A config error in a config found near a file counts toward that file's config errors, and the exit code.
+- A config error in a config found near a file is reported once, counts as an error, and makes the exit code non-zero.
+  `--continue-on-error` only affects the config loaded at startup.
+- `@cspell/cspell-bundled-dicts` ships both `cspell-default.json`, the one cspell loads, and `cspell-default.config.js`.
 
 ### CLI
 
