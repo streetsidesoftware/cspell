@@ -1,9 +1,8 @@
 import * as path from 'node:path';
 
 import type { GlobDef } from '@cspell/cspell-types';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 
-import { ENV_CSPELL_GLOB_ROOT, ENV_CSPELL_ROOT } from '../Settings/constants.js';
 import { getGlobMatcherForExcluding, getGlobMatcherForExcludingFilesOnly } from './getGlobMatcher.js';
 
 const root = path.resolve('/project');
@@ -80,54 +79,6 @@ describe('getGlobMatcher', () => {
         const filename = path.resolve(file);
         expect(getGlobMatcherForExcluding(globs).match(filename)).toBe(disabled);
         expect(getGlobMatcherForExcludingFilesOnly(globs).match(filename)).toBe(enabled);
-    });
-
-    describe('${root}', () => {
-        afterEach(() => {
-            vi.unstubAllEnvs(); // cspell:ignore unstub
-        });
-
-        test.each`
-            globRoot     | glob              | file                   | expected
-            ${r('base')} | ${'${root}/src/'} | ${r('clone/src/a.ts')} | ${true}
-            ${r('base')} | ${'${root}/src/'} | ${r('base/src/a.ts')}  | ${false}
-            ${'${root}'} | ${'/src/'}        | ${r('clone/src/a.ts')} | ${true}
-            ${'${root}'} | ${'/src/'}        | ${r('base/src/a.ts')}  | ${false}
-            ${'${root}'} | ${'vendor'}       | ${r('clone/a/vendor')} | ${true}
-            ${'${root}'} | ${'vendor'}       | ${r('base/a/vendor')}  | ${false}
-        `(
-            'is the folder in CSPELL_ROOT: root: $globRoot, glob: $glob, file: $file',
-            ({ globRoot, glob, file, expected }) => {
-                vi.stubEnv(ENV_CSPELL_ROOT, r('clone'));
-                const globs = toGlobDefs(glob, globRoot);
-                expect(getGlobMatcherForExcluding(globs).match(file)).toBe(expected);
-                expect(getGlobMatcherForExcludingFilesOnly(globs).match(file)).toBe(expected);
-            },
-        );
-
-        test('follows a change of CSPELL_ROOT', () => {
-            const globs = toGlobDefs('${root}/src/', r('base'));
-            vi.stubEnv(ENV_CSPELL_ROOT, r('clone'));
-            expect(getGlobMatcherForExcluding(globs).match(r('clone/src/a.ts'))).toBe(true);
-            vi.stubEnv(ENV_CSPELL_ROOT, r('other'));
-            expect(getGlobMatcherForExcluding(globs).match(r('clone/src/a.ts'))).toBe(false);
-            expect(getGlobMatcherForExcluding(globs).match(r('other/src/a.ts'))).toBe(true);
-        });
-
-        test('is the current directory without CSPELL_ROOT', () => {
-            vi.stubEnv(ENV_CSPELL_ROOT, undefined);
-            const globs = toGlobDefs('${root}/src/', r('base'));
-            expect(getGlobMatcherForExcluding(globs).match(path.resolve('src/a.ts'))).toBe(true);
-            expect(getGlobMatcherForExcluding(globs).match(r('base/src/a.ts'))).toBe(false);
-        });
-
-        test('is not the folder in CSPELL_GLOB_ROOT', () => {
-            vi.stubEnv(ENV_CSPELL_ROOT, undefined);
-            vi.stubEnv(ENV_CSPELL_GLOB_ROOT, r('clone'));
-            const globs = toGlobDefs('${root}/src/', r('base'));
-            expect(getGlobMatcherForExcluding(globs).match(path.resolve('src/a.ts'))).toBe(true);
-            expect(getGlobMatcherForExcluding(globs).match(r('clone/src/a.ts'))).toBe(false);
-        });
     });
 
     test('a plain string glob is relative to the current directory', () => {

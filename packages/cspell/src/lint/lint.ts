@@ -16,7 +16,6 @@ import { GlobMatcher } from 'cspell-glob';
 import type { Logger } from 'cspell-lib';
 import {
     calcIgnorePathGlobs,
-    ENV_CSPELL_GLOB_ROOT,
     getDefaultConfigLoader,
     isBinaryFile as cspellIsBinaryFile,
     mergeSettings,
@@ -24,7 +23,7 @@ import {
 } from 'cspell-lib';
 
 import { console } from '../console.js';
-import { environmentKeys, getEnvironmentVariable, setEnvironmentVariableTemporarily, truthy } from '../environment.js';
+import { getEnvironmentVariable, truthy } from '../environment.js';
 import { getFeatureFlags } from '../featureFlags/index.js';
 import type { CSpellReporterConfiguration } from '../models.js';
 import { npmPackage } from '../pkgInfo.js';
@@ -94,14 +93,8 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
 
     async function run(): Promise<RunResult> {
         using _ = measurePerf('runLint');
-        // Tell cspell-lib the root of the run: `CSPELL_ROOT` replaces `${root}` in globs. `CSPELL_GLOB_ROOT` is legacy, so
-        // a value from the environment is kept.
-        const givenRoot = cfg.options.root ? cfg.root : undefined;
-        using _root = setEnvironmentVariableTemporarily(environmentKeys.CSPELL_ROOT, givenRoot);
-        using _globRoot = setEnvironmentVariableTemporarily(
-            ENV_CSPELL_GLOB_ROOT,
-            getEnvironmentVariable(ENV_CSPELL_GLOB_ROOT) || givenRoot,
-        );
+        // Without a given root, a configuration file without a `version` keeps its own glob root.
+        getDefaultConfigLoader().setRoot(cfg.options.root ? cfg.root : undefined);
 
         const configInfo: ConfigInfo = await readConfig(cfg.configFile, cfg.root, cfg.stopConfigSearchAt);
 

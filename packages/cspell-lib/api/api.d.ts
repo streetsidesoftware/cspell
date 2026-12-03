@@ -274,6 +274,9 @@ export declare function calcOverrideSettings(settings: CSpellSettingsWSTO, filen
 declare function checkFilenameMatchesExcludeGlob(filename: string, globs: Glob | Glob[]): boolean;
 declare const configSettingsFileVersion0_2 = "0.2";
 export declare const currentSettingsFileVersion: typeof configSettingsFileVersion0_2;
+/**
+ * @deprecated Not used.
+ */
 export declare const ENV_CSPELL_GLOB_ROOT = "CSPELL_GLOB_ROOT";
 interface ResolveFileResult {
   /**
@@ -382,6 +385,12 @@ interface IConfigLoader {
   readonly isTrusted: boolean;
   setIsTrusted(isTrusted: boolean): void;
   isTrustedUrl(url: URL): boolean;
+  /**
+   * Set the root folder. It replaces `${root}` in `globRoot` and in globs, and it is the glob root of configuration
+   * files without a `version`. Changing it clears the cached configuration files.
+   * @param root - the root folder, or `undefined` when there is none. `${root}` is then the current folder.
+   */
+  setRoot(root: string | URL | undefined): void;
 }
 export declare function loadPnP(pnpSettings: PnPSettingsOptional, searchFrom: URL): Promise<LoaderResult>;
 export declare function createConfigLoader(fs?: VFileSystem): IConfigLoader;

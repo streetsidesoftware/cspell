@@ -31,7 +31,6 @@ import {
     configSettingsFileVersion0_2,
     currentSettingsFileVersion,
     defaultConfigFileModuleRef,
-    ENV_CSPELL_GLOB_ROOT,
 } from '../../constants.js';
 import { getMergeStats, mergeSettings, toInternalSettings } from '../../CSpellSettingsServer.js';
 import { getGlobalConfig } from '../../GlobalSettings.js';
@@ -56,6 +55,7 @@ import {
 } from './normalizeRawSettings.js';
 import type { PnPSettingsOptional } from './PnPSettings.js';
 import { defaultPnPSettings, normalizePnPSettings } from './PnPSettings.js';
+import { rootPlaceHolder } from './toGlobDef.js';
 import type { CSpellSettingsI, CSpellSettingsWST } from './types.js';
 
 export type StopSearchAt = URL | string | (URL | string)[] | undefined;
@@ -191,6 +191,13 @@ export interface IConfigLoader {
     setIsTrusted(isTrusted: boolean): void;
 
     isTrustedUrl(url: URL): boolean;
+
+    /**
+     * Set the root folder. It replaces `${root}` in `globRoot` and in globs, and it is the glob root of configuration
+     * files without a `version`. Changing it clears the cached configuration files.
+     * @param root - the root folder, or `undefined` when there is none. `${root}` is then the current folder.
+     */
+    setRoot(root: string | URL | undefined): void;
 }
 
 const defaultExtensions = ['.json', '.yaml', '.yml', '.jsonc', '.toml'];
@@ -208,6 +215,7 @@ export class ConfigLoader implements IConfigLoader {
     public onReady: Promise<void>;
     readonly fileResolver: FileResolver;
     #isTrusted = true;
+    #root: URL | undefined;
     /** the href of known dictionary files that have been added to the cspell-vfs:// */
     #knownVirtualFiles = new Set<string>();
 
@@ -571,13 +579,14 @@ export class ConfigLoader implements IConfigLoader {
         const settings = {
             version: defaultSettings.version,
             ...rawSettings,
-            globRoot: resolveGlobRoot(rawSettings, cfgFile.url),
+            globRoot: resolveGlobRoot(rawSettings, cfgFile.url, this.#root),
             languageSettings: normalizeLanguageSettings(rawSettings.languageSettings),
         };
 
+        const root = this.#root && toGlobRoot(this.#root);
         const normalizedDictionaryDefs = normalizeDictionaryDefs(settings, url);
-        const normalizedSettingsGlobs = normalizeSettingsGlobs(settings, url);
-        const normalizedOverrides = normalizeOverrides(settings, url);
+        const normalizedSettingsGlobs = normalizeSettingsGlobs(settings, url, root);
+        const normalizedOverrides = normalizeOverrides(settings, url, root);
         const normalizedReporters = await normalizeReporters(settings, url);
         const normalizedGitignoreRoot = normalizeGitignoreRoot(settings, url);
         const normalizedCacheSettings = normalizeCacheSettings(settings, url);
@@ -689,6 +698,13 @@ export class ConfigLoader implements IConfigLoader {
         this.cspellConfigFileReaderWriter.setUntrustedExtensions(isTrusted ? [] : defaultJsExtensions);
     }
 
+    setRoot(root: string | URL | undefined): void {
+        const url = root === undefined ? undefined : toFileDirURL(root);
+        if (url?.href === this.#root?.href) return;
+        this.#root = url;
+        this.clearCachedSettingsFiles();
+    }
+
     public isTrustedUrl(url: URL): boolean {
         if (!this.#isTrusted) {
             const ext = path.extname(url.pathname).toLowerCase();
@@ -753,7 +769,7 @@ const nestedConfigDirectories: Record<string, true> = {
     '.config': true, // this should be removed in the future, but it is a breaking change.
 };
 
-function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL): string {
+function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL, root: URL | undefined): string {
     const urlSettingsFileDir = new URL('.', urlSettingsFile);
     const uriSettingsFileDir = URI.parse(urlSettingsFileDir.href);
 
@@ -762,26 +778,29 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL): str
     const isNestedConfig = settingsFileDirName in nestedConfigDirectories;
     const isVSCode = settingsFileDirName === '.vscode';
     const settingsFileDir = (isNestedConfig ? UriUtils.dirname(uriSettingsFileDir) : uriSettingsFileDir).toString();
-    const envGlobRoot = process.env[ENV_CSPELL_GLOB_ROOT];
-    const defaultGlobRoot = envGlobRoot ?? '${cwd}';
+    const defaultGlobRoot = root ? rootPlaceHolder : '${cwd}';
     const rawRoot =
         settings.globRoot ??
         (settings.version === configSettingsFileVersion0_1 ||
-        (envGlobRoot && !settings.version) ||
+        (root && !settings.version) ||
         (isVSCode && !settings.version)
             ? defaultGlobRoot
             : settingsFileDir);
 
-    const globRoot =
-        rawRoot.startsWith('${cwd}') || rawRoot.startsWith('${root}')
-            ? rawRoot
-            : resolveFileWithURL(rawRoot, new URL(settingsFileDir));
+    if (rawRoot.startsWith('${cwd}')) return rawRoot;
+    if (rawRoot.startsWith(rootPlaceHolder)) {
+        if (!root) return rawRoot;
+        // `${root}/docs` is `./docs` relative to the root.
+        const relative = './' + rawRoot.slice(rootPlaceHolder.length).replace(/^[/\\]+/, '');
+        return toGlobRoot(resolveFileWithURL(relative, root));
+    }
+    return toGlobRoot(resolveFileWithURL(rawRoot, new URL(settingsFileDir)));
+}
 
-    return typeof globRoot === 'string'
-        ? globRoot
-        : globRoot.protocol === 'file:'
-          ? windowsDriveLetterToUpper(path.resolve(fileURLToPath(globRoot)))
-          : addTrailingSlash(globRoot).href;
+function toGlobRoot(url: URL): string {
+    return url.protocol === 'file:'
+        ? windowsDriveLetterToUpper(path.resolve(fileURLToPath(url)))
+        : addTrailingSlash(url).href;
 }
 
 function validationMessage(msg: string, url: URL) {

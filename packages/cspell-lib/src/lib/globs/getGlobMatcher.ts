@@ -3,7 +3,6 @@ import type { GlobMatchOptions } from 'cspell-glob';
 import { GlobMatcher } from 'cspell-glob';
 
 import { onClearCache } from '../events/index.js';
-import { ENV_CSPELL_ROOT } from '../Settings/constants.js';
 
 type GlobObj = Exclude<Glob, string> | Glob[];
 
@@ -36,16 +35,8 @@ interface MatcherCache {
 function createMatcherCache(options: GlobMatchOptions | undefined): MatcherCache {
     const simpleGlobCache = new Map<string, GlobMatcher>();
     let globCache = new WeakMap<GlobObj, GlobMatcher>();
-    // A matcher's root is the folder in `CSPELL_ROOT`, or else the current folder. It replaces `${root}` in globs, and a
-    // glob without a root is relative to it.
-    let root: string | undefined;
 
     function get(glob: Glob | Glob[] | undefined): GlobMatcher {
-        const envRoot = process.env[ENV_CSPELL_ROOT];
-        if (envRoot !== root) {
-            clear();
-            root = envRoot;
-        }
         if (!glob || (Array.isArray(glob) && !glob.length)) return getGlobMatcherGlobGlob(emptyIgnorePaths);
         return typeof glob === 'string' ? getGlobMatcherGlobString(glob) : getGlobMatcherGlobGlob(glob);
     }
@@ -53,7 +44,7 @@ function createMatcherCache(options: GlobMatchOptions | undefined): MatcherCache
     function getGlobMatcherGlobString(glob: string): GlobMatcher {
         const cached = simpleGlobCache.get(glob);
         if (cached) return cached;
-        const m = new GlobMatcher(glob, { ...options, root });
+        const m = new GlobMatcher(glob, options);
         simpleGlobCache.set(glob, m);
         return m;
     }
@@ -61,7 +52,7 @@ function createMatcherCache(options: GlobMatchOptions | undefined): MatcherCache
     function getGlobMatcherGlobGlob(glob: GlobObj): GlobMatcher {
         const cached = globCache.get(glob);
         if (cached) return cached;
-        const m = new GlobMatcher(glob, { ...options, root });
+        const m = new GlobMatcher(glob, options);
         globCache.set(glob, m);
         return m;
     }

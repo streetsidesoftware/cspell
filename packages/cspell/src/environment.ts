@@ -17,13 +17,7 @@ export interface CSpellEnvironmentVariables {
      */
     CSPELL_ENABLE_DICTIONARY_LOG_FIELDS?: string;
     /**
-     * The glob root of some configuration files without a `version`.
-     * When it is not set, `cspell lint` sets it to the root given with `--root` or `CSPELL_ROOT` during the run.
-     */
-    CSPELL_GLOB_ROOT?: string;
-    /**
-     * The root folder for `cspell lint`, used when `--root` is not given.
-     * cspell-lib uses it for `${root}` in globs, so `cspell lint` sets it to the root during the run.
+     * The root folder, used when `--root` is not given.
      */
     CSPELL_ROOT?: string;
     /**
@@ -58,7 +52,6 @@ export const environmentKeys: EnvironmentKeyNames = {
     CSPELL_ENABLE_DICTIONARY_LOGGING: 'CSPELL_ENABLE_DICTIONARY_LOGGING',
     CSPELL_ENABLE_DICTIONARY_LOG_FILE: 'CSPELL_ENABLE_DICTIONARY_LOG_FILE',
     CSPELL_ENABLE_DICTIONARY_LOG_FIELDS: 'CSPELL_ENABLE_DICTIONARY_LOG_FIELDS',
-    CSPELL_GLOB_ROOT: 'CSPELL_GLOB_ROOT',
     CSPELL_ROOT: 'CSPELL_ROOT',
     CSPELL_CONFIG_PATH: 'CSPELL_CONFIG_PATH',
     CSPELL_DEFAULT_CONFIG_PATH: 'CSPELL_DEFAULT_CONFIG_PATH',
@@ -68,25 +61,6 @@ export const environmentKeys: EnvironmentKeyNames = {
 
 export function getEnvironmentVariables(): CSpellEnvironmentVariables {
     return process.env as CSpellEnvironmentVariables;
-}
-
-/**
- * Set an environment variable until the result is disposed, then restore the value it had.
- * @param value - nothing is set when it is `undefined`.
- */
-export function setEnvironmentVariableTemporarily(key: EnvironmentKeys, value: string | undefined): Disposable {
-    if (value === undefined) return { [Symbol.dispose]: () => undefined };
-    const previous = process.env[key];
-    process.env[key] = value;
-    return {
-        [Symbol.dispose]: () => {
-            if (previous === undefined) {
-                delete process.env[key];
-                return;
-            }
-            process.env[key] = previous;
-        },
-    };
 }
 
 export function getEnvironmentVariable<K extends EnvironmentKeys>(key: K): CSpellEnvironmentVariables[K] | undefined {

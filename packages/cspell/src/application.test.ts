@@ -6,7 +6,6 @@ import streamConsumers from 'node:stream/consumers';
 import { pathToFileURL } from 'node:url';
 
 import type { Issue, RunResult } from '@cspell/cspell-types';
-import { clearCachedFiles } from 'cspell-lib';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import * as App from './application.mjs';
@@ -199,21 +198,11 @@ describe('Validate the Application', () => {
             expect(reportedWords(reporter)).toEqual(['zqxsrc', 'zqxvendor']);
         });
 
-        test('is overridden by root, and restored after the run', testOptions, async () => {
-            const envRoot = j(globRoot, 'project');
-            vi.stubEnv('CSPELL_ROOT', envRoot);
+        test('is overridden by root', testOptions, async () => {
+            vi.stubEnv('CSPELL_ROOT', j(globRoot, 'project'));
             const reporter = new InMemoryReporter();
             await App.lint(['**'], { root: j(globRoot, 'configs', 'project'), config }, reporter);
             expect(reportedWords(reporter)).toEqual(['zqxsrc']);
-            expect(process.env['CSPELL_ROOT']).toBe(envRoot);
-        });
-
-        test('is removed after the run when it was not set', testOptions, async () => {
-            vi.stubEnv('CSPELL_ROOT', undefined);
-            const reporter = new InMemoryReporter();
-            await App.lint(['**'], { root: j(globRoot, 'project'), config }, reporter);
-            expect(reportedWords(reporter)).toEqual(['zqxsrc', 'zqxvendor']);
-            expect(process.env['CSPELL_ROOT']).toBeUndefined();
         });
 
         test('must be an existing folder', testOptions, async () => {
@@ -224,51 +213,31 @@ describe('Validate the Application', () => {
         });
     });
 
-    describe('CSPELL_GLOB_ROOT', () => {
-        // cspell:ignore zqxgenerated zqxoverride
+    describe('a configuration file without a version', () => {
+        // cspell:ignore zqxgenerated
         const globRoot = j(featuresRoot, 'glob-root');
-        // `CSPELL_GLOB_ROOT` is the glob root of a configuration file without a `version`.
         const config = j(globRoot, 'configs', 'cspell.no-version.json');
 
-        afterEach(async () => {
+        afterEach(() => {
             vi.unstubAllEnvs(); // cspell:ignore unstub
-            // The glob root is fixed when the configuration file is loaded, and loaded files are cached.
-            await clearCachedFiles();
         });
 
         function reportedWords(reporter: InMemoryReporter): string[] {
             return reporter.issues.map((issue) => issue.text);
         }
 
-        test('is the root during the run, and removed after it', testOptions, async () => {
-            vi.stubEnv('CSPELL_GLOB_ROOT', undefined);
+        test('has the root as its glob root', testOptions, async () => {
             const reporter = new InMemoryReporter();
             await App.lint(['**'], { root: j(globRoot, 'project'), config }, reporter);
             // `/generated/**` is relative to the root.
             expect(reportedWords(reporter)).not.toContain('zqxgenerated');
-            expect(process.env['CSPELL_GLOB_ROOT']).toBeUndefined();
         });
 
-        test('a value from the environment is used and kept', testOptions, async () => {
-            const envGlobRoot = j(globRoot, 'configs', 'project');
-            vi.stubEnv('CSPELL_GLOB_ROOT', envGlobRoot);
-            const reporter = new InMemoryReporter();
-            await App.lint(['**'], { root: j(globRoot, 'project'), config }, reporter);
-            // `/generated/**` is relative to the folder from the environment, not to the root.
-            expect(reportedWords(reporter)).toContain('zqxgenerated');
-            expect(process.env['CSPELL_GLOB_ROOT']).toBe(envGlobRoot);
-        });
-
-        test('is not used for ${root}', testOptions, async () => {
+        test('CSPELL_GLOB_ROOT is not used', testOptions, async () => {
             vi.stubEnv('CSPELL_GLOB_ROOT', j(globRoot, 'configs', 'project'));
             const reporter = new InMemoryReporter();
-            await App.lint(
-                ['**'],
-                { root: j(globRoot, 'project'), config: j(globRoot, 'configs', 'cspell.json') },
-                reporter,
-            );
-            // The override for `${root}/src/**` applies in the root.
-            expect(reportedWords(reporter)).not.toContain('zqxoverride');
+            await App.lint(['**'], { root: j(globRoot, 'project'), config }, reporter);
+            expect(reportedWords(reporter)).not.toContain('zqxgenerated');
         });
     });
 
