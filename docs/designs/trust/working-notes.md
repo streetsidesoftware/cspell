@@ -14,6 +14,8 @@ source of truth.
   - [ ] Which level applies outside the root: folders above it, and files named there.
   - [ ] Whether config files can set trust.
   - [ ] Same config, same result in the CLI, the ESLint plugin, and the VS Code extension.
+  - [ ] Whether zero trust stays a level.
+  - [ ] Reporters under the root at the middle level.
   - [ ] Rewrite the README's Overview for these decisions. Until then, its level table and its zero trust reason
         describe trust by naming.
 - [ ] Agree on the whole overview.
@@ -22,24 +24,25 @@ source of truth.
 
 ## Open questions
 
-- Overview: what users see when cspell skips config code: nothing, a warning, or an error. For a found file, and for a
-  file named with `--config` under `--zero-trust`.
+- Overview: one setting with named levels, with the flags as presets. It would give the lint API
+  (`CSpellApplicationOptions`) one value instead of booleans, so cspell-action can use it, and need only one environment
+  variable. The names themselves settle with the CLI part: `--no-trust` and `--zero-trust` read as synonyms, and nothing
+  in `--no-trust` says the named files still run.
+- Overview: which level applies outside the root: the folders above it, such as when the root is a subfolder of a
+  project, and files named there, such as `-c ~/org/cspell.config.mjs`.
+- Overview: whether config files can set trust, or only the CLI flags, the environment, and the lint API.
 - Overview: same config, same result. With the v11 default, the CLI skips a JavaScript config that the ESLint plugin
   still runs, and so does the VS Code extension in a trusted workspace.
+- Overview: whether zero trust stays a level. With trust by the root, the middle level already stops a named config's
+  imports under the root, which was the reason given for zero trust. What zero trust still adds: files under the root
+  don't run even when named on the command line.
+- Overview: confirm that at the middle level, a config can't load a reporter that lives under the root, such as one
+  installed in the project's `node_modules`. Only `--reporter` can. The README's reporter table says a `--config` file
+  can name one.
+- What users see when cspell skips config code. Settled on 2026-12-03: it isn't an error, it doesn't change the exit
+  code, and it's reported. Open: when the report shows. Skips usually show only with `--verbose`.
 - Environment variables, raised on 2026-12-03: `CSPELL_ZERO_TRUST`, a `CSPELL_TRUST`, or one `CSPELL_TRUST_LEVEL` that
   takes a level's name. With more than one, how they combine with each other.
-- Names: `--no-trust` and `--zero-trust` read as synonyms, and nothing in `--no-trust` says the named files still run.
-  One setting with named levels could also answer the lint API shape and the environment variable. Settle with the CLI
-  part.
-- Overview: the lint API (`CSpellApplicationOptions`) gets the same setting, so cspell-action can use it. With three
-  levels, it can't be a boolean.
-- Overview: whether config files can set trust, or only the CLI flags, `CSPELL_ZERO_TRUST`, and the lint API.
-- Follows from trust by the root: a reporter that lives under the root, such as one installed in the project's
-  `node_modules`, doesn't load at the middle level when a config names it. Naming it with `--reporter` loads it. The
-  README's reporter table still says a `--config` file can name it.
-- Follows from trust by the root: the middle level already stops a named config's imports under the root, which was
-  the reason given for zero trust. What zero trust still adds: files under the root don't run even when named on the
-  command line, which matters when the command line comes from the project, such as a `package.json` script.
 - How the levels combine when more than one flag is given. Whether a flag can raise the environment's level is settled:
   it can't.
 - `CSPELL_ZERO_TRUST` values: the other boolean environment variables accept `true`, `false`, `t`, `f`, `on`, `off`,
