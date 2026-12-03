@@ -26,8 +26,9 @@ source of truth.
 - Overview: the lint API (`CSpellApplicationOptions`) gets the same setting, so cspell-action can use it. With three
   levels, it can't be a boolean.
 - Overview: trust is set with the CLI flags, `CSPELL_ZERO_TRUST`, and the lint API, not with a config setting.
-- How the levels combine when more than one is given, and whether a flag can loosen `CSPELL_ZERO_TRUST`. For
-  `CSPELL_FOLLOW_SYMLINKS` and `CSPELL_GLOB_SYMLINKS`, the flags take precedence.
+- How the levels combine when more than one flag is given. Whether a flag can raise the environment's level is settled:
+  it can't.
+- Whether config files can set trust. If they can, the order of precedence lets them only lower it.
 - `CSPELL_ZERO_TRUST` values: the other boolean environment variables accept `true`, `false`, `t`, `f`, `on`, `off`,
   `yes`, `no`, `1`, and `0`. The reason for the variable isn't recorded yet.
 - CLI: which commands get the flags. `lint`, `trace`, `check`, `suggest`, and `dictionaries` take `--config`. `init`
@@ -62,6 +63,9 @@ source of truth.
   `--continue-on-error` only affects the config loaded at startup.
 - cspell loads `cspell-default.json` from `@cspell/cspell-bundled-dicts`, which imports `cspell-default.config.js`.
 - The VS Code extension already uses the same switch for untrusted workspaces.
+- cspell already follows the order of precedence. `globRoot` in a config overrides `CSPELL_GLOB_ROOT`. `--config`
+  overrides `CSPELL_CONFIG_PATH`. `--follow-symlinks` and `--glob-symlinks` override their environment variables, which
+  have no config setting. `CSPELL_DEFAULT_CONFIG_PATH` is read only when no config is found.
 
 ### CLI
 

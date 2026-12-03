@@ -71,3 +71,23 @@ In v10, the default is `--trust`, as cspell behaves today. In v11, the default b
 how to opt in to running all config code.
 
 The reason: running config code becomes something the user asks for.
+
+### Order of precedence
+
+Settings apply from the most general source to the most specific. A more specific source overrides a more general one:
+
+| Source                       | Applies to                     |
+| ---------------------------- | ------------------------------ |
+| Defaults                     | Every run.                     |
+| Environment variables        | Every run in that environment. |
+| Config files                 | A project or a folder.         |
+| The command line and the API | One run.                       |
+
+Config files have an order of their own, described in [Config search](../config-search/README.md).
+
+Trust follows the same order, with one exception: the command line and the API can lower the trust level that an
+environment variable sets, but they can't raise it. Without that environment variable, they can set any level.
+
+The reason: the environment is set by whoever controls where cspell runs, such as a CI workflow. The command line often
+comes from the project's own files, such as a script in `package.json`. A limit set outside the project holds, whatever
+the project's scripts ask for.
