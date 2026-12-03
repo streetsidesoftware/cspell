@@ -13,9 +13,9 @@ source of truth.
   - [x] One setting with three levels, full, low, and zero, decided 2026-12-03. One flag, one environment variable,
         and one lint API option set it, and `--trust`, `--low-trust`, and `--zero-trust` are shorthands for it. The
         names are placeholders until the CLI part.
-  - [x] Outside the root, only what you name, decided 2026-12-03. Files named on the command line, and what they
-        import from outside the root, run at full and low. Configs found above the root, and files imported from under
-        the root, follow the root's level. With `--root`, your own JavaScript config needs `-c`.
+  - [x] Outside the root, only what you name, decided 2026-12-03. Files outside the root that are named on the
+        command line, and what they import from outside the root, run at full and low. Configs found above the root,
+        and files that a config under the root imports, named or not, follow the root's level. With `--root`, your own JavaScript config needs `-c`.
   - [x] At zero, no config code runs except cspell's own, wherever it lives, decided 2026-12-03. JSON, YAML, and TOML
         configs still load.
   - [x] Config files don't set trust, decided 2026-12-03. A setting can be added later.

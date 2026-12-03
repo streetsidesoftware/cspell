@@ -40,9 +40,9 @@ yours.
 
 ### Outside the root, only what you name
 
-Outside the root, the files named on the command line run at `full` and `low`, and so do the files they import from
-outside the root. Configs found above the root, and files that a config under the root imports from outside it, follow
-the root's level. At `zero`, no config code runs, wherever it lives.
+A file outside the root runs at `full` and `low` when it's named on the command line, and so do the files it imports
+from outside the root. Configs found above the root, and files that a config under the root imports from outside it,
+follow the root's level, even when that config is named. At `zero`, no config code runs, wherever it lives.
 
 ```sh
 cd ~/work
