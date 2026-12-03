@@ -20,3 +20,4 @@ To write one, see:
 | [Dictionary locale](./dictionary-locale.md)                | Change case by a dictionary's locale when looking up words.   |
 | [Glob symlinks](./glob-symlinks.md)                        | Follow symbolic links in `cspell lint` glob searches, opt-in. |
 | [Multiple config files](./multiple-config-files/README.md) | Name more than one config for `cspell lint`.                  |
+| [Trust](./trust/README.md)                                 | Run config code only from the files named with `--config`.    |
