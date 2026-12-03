@@ -38,7 +38,7 @@ JSON, YAML, and TOML config files load at every level.
 cspell lint --low-trust -c ~/org/cspell.config.mjs "**"
 ```
 
-Here CSpell runs your org config, and the files it imports from outside the root. The project's JavaScript and
+Here CSpell runs the org config, and the files it imports from outside the root. The project's JavaScript and
 TypeScript config files don't run, whether CSpell finds them or a config imports them.
 
 A file named through the API counts as named on the command line. The names in this design are placeholders until the
@@ -49,9 +49,9 @@ CLI part.
 A file under the root runs only as the root's level allows, whoever names or imports it.
 
 The reason: the files under the root belong to the project being checked. What they import is the project's choice, not
-yours.
+the choice of whoever runs CSpell.
 
-### Outside the root, only what you name
+### Outside the root, only named files
 
 A file outside the root runs at `full` and `low` when it's named on the command line, and so do the files it imports
 from outside the root. Configs found above the root, and files that a config under the root imports from outside it,
@@ -62,8 +62,8 @@ cd ~/work
 cspell lint --low-trust --root clone -c cspell.config.mjs "**"
 ```
 
-Here your `cspell.config.mjs` runs, and the clone's JavaScript configs don't. Without `-c`, your config doesn't run,
-because CSpell found it rather than you naming it.
+Here `~/work/cspell.config.mjs` runs, and the clone's JavaScript configs don't. Without `-c`, it doesn't run, because
+CSpell found it rather than the command line naming it.
 
 The reasons: outside the root, trust comes from naming a file. A config found above the root counts as it would under
 the root, so running from a subfolder doesn't change which found configs run. And `zero` means what its name says.
@@ -78,11 +78,11 @@ The reason: the order of precedence compares one value, and the API takes one va
 ### Reporters
 
 A reporter named in a config counts as something that config imports. At `low`, a reporter under the root loads only
-when named with `--reporter`, and a reporter outside the root loads only when `--reporter` names it or a config outside
-the root that you named names it. A config under the root never picks one, even when you name it. At `zero`, only
+when named with `--reporter`, and a reporter outside the root loads only when `--reporter` names it or a named config
+outside the root names it. A config under the root never picks one, even when it's named. At `zero`, only
 CSpell's own reporters load.
 
-The reason: a reporter is code. You choose it, not the project being checked.
+The reason: a reporter is code. Whoever runs CSpell chooses it, not the project being checked.
 
 ### Skipped config code
 
