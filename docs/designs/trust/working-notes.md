@@ -84,8 +84,9 @@ source of truth.
   environment's level, and a config's `globRoot` overrides it. A trust setting passed down the same way would lose the
   rule that the command line can't raise the environment's level.
 - [cspell#9791](https://github.com/streetsidesoftware/cspell/pull/9791), not merged yet, removes `CSPELL_GLOB_ROOT`:
-  `--root` reaches cspell-lib as a value, through `IConfigLoader.setRoot`. Update the two notes above once it merges.
-  The trust level can reach cspell-lib the same way.
+  `--root` reaches cspell-lib as a value, through `IConfigLoader.setRoot`. It also adds `CSPELL_ROOT`, which `--root`
+  overrides. Once it merges, update the two notes above and the README's definition of the root, which names only
+  where CSpell runs and `--root`. The trust level can reach cspell-lib the same way as the root.
 
 ### CLI
 
