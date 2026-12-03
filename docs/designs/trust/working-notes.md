@@ -21,9 +21,11 @@ source of truth.
   - [x] Config files don't set trust, decided 2026-12-03. A setting can be added later.
   - [ ] Same config, same result in the CLI, the ESLint plugin, and the VS Code extension.
   - [x] Zero trust stays a level, decided with the one setting.
-  - [x] A reporter named in a config counts as an import of that config, decided 2026-12-03. Under the root, it loads
-        at the middle level only when named with `--reporter`. Outside the root, it loads when a config named on the
-        command line names it. At zero, only cspell's own reporters load.
+  - [x] A reporter named in a config counts as an import of that config, decided 2026-12-03. At the middle level, a
+        reporter under the root loads only when named with `--reporter`. A reporter outside the root loads when
+        `--reporter` names it, or a config that lives outside the root and is named on the command line names it. A
+        config under the root never picks a reporter that loads, even when it's named on the command line. At zero, only
+        cspell's own reporters load.
   - [ ] Rewrite the README's Overview for these decisions. Until then, its level table and its zero trust reason
         describe trust by naming.
 - [ ] Agree on the whole overview.
