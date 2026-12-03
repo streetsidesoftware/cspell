@@ -65,15 +65,17 @@ cspell lint --low-trust --root clone -c cspell.config.mjs "**"
 Here `~/work/cspell.config.mjs` runs, and the clone's JavaScript configs don't. Without `-c`, it doesn't run, because
 CSpell found it rather than the command line naming it.
 
-The reasons: outside the root, trust comes from naming a file. A config found above the root counts as it would under
-the root, so running from a subfolder doesn't change which found configs run. And `zero` means what its name says.
+The reasons: naming a file on the command line is the one explicit choice the person running CSpell makes, so it's
+what grants trust outside the root. A config found above the root wasn't chosen, so it counts as it would under the
+root, and running from a subfolder doesn't change which found configs run. And `zero` means what its name says.
 
 ### One setting
 
 One setting holds the level. A flag, an environment variable, and the API set it, and `--trust`, `--low-trust`, and
 `--zero-trust` are shorthands for its levels.
 
-The reason: the order of precedence compares one value, and the API takes one value rather than several switches.
+The reason: a later source can only lower the level, and that needs one ordered value: `full`, `low`, `zero`. With
+separate switches, "lower" has no clear meaning.
 
 ### Reporters
 
@@ -101,7 +103,8 @@ The reason: running CSpell already trusts its own code.
 
 The environment, the command line, and the API set the level. A config file can't.
 
-The reason: a setting can be added later without breaking anyone.
+The reason: configs merge, and it isn't settled whose trust setting applies when the project's config and the
+runner's own config disagree. Leaving it out keeps that open, and adding it later breaks no one.
 
 ### Other hosts keep their own default
 
@@ -117,7 +120,8 @@ default, the command line can skip a JavaScript config that the ESLint plugin ru
 In v10, the default is `full`, as CSpell behaves today. In v11, the default becomes `low`, and `--trust` is how to opt
 in to running all config code.
 
-The reason: running config code becomes something the user asks for.
+The reason: the typical run no longer checks content written by whoever runs CSpell, as the Why describes. The
+default should fit that case, and running a project's config code should be a choice the person running CSpell makes.
 
 ### Order of precedence
 
