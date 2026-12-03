@@ -2,14 +2,21 @@
 
 ## Why
 
-CSpell runs in many places. Individuals use it to check their own code, coding agents to check their changes, and CI/CD
-workflows to check every change. Over time, whoever runs CSpell has less control over the content it checks.
+A CSpell config file can be a JavaScript or TypeScript module. When CSpell finds one, it imports it, and that runs it
+with the full permissions of whoever started CSpell. That was a fair trade when the person running CSpell was the person
+who wrote the project: their config, their code, their machine.
 
-A CSpell config file can be JavaScript or TypeScript, and loading one runs its code. The goal is control over which
-config code runs, so CSpell can be run with confidence that nothing unexpected is executed.
+That's no longer the typical case. CSpell runs in CI on every change, inside coding agents checking their own edits, and
+against repositories cloned just to be checked. In each case, the files being checked, and the config files that come
+with them, were written by someone other than the person or service running CSpell. Running a spell checker shouldn't
+mean running code shipped by the thing being checked. Today it does, and there's no way to say "use this project's
+words and settings, but don't execute anything it ships."
 
-Today, `--config` with `--no-config-search` runs only the named configs and what they import, but it also drops the
-project's JSON, YAML, and TOML configs, with their words, dictionaries, and ignored paths.
+The closest workaround, `--config` with `--no-config-search`, throws away the project's JSON and YAML configs along with
+its code. Then the check no longer reflects the project's own settings.
+
+This feature gives the person running CSpell that control. They choose which config code runs, keep the project's
+declarative settings, and know nothing unexpected executes. In v11, running a project's config code becomes opt-in.
 
 This is part of the v11 work tracked in [#9412](https://github.com/streetsidesoftware/cspell/issues/9412).
 
