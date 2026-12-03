@@ -12,8 +12,8 @@ with them, were written by someone other than the person or service running CSpe
 mean running code shipped by the thing being checked. Today it does, and there's no way to say "use this project's
 words and settings, but don't execute anything it ships."
 
-The closest workaround, `--config` with `--no-config-search`, throws away the project's JSON and YAML configs along with
-its code. Then the check no longer reflects the project's own settings.
+The closest workaround, `--config` with `--no-config-search`, throws away the project's JSON, YAML, and TOML configs along
+with its code. Then the check no longer reflects the project's own settings.
 
 This feature gives the person running CSpell that control. They choose which config code runs, keep the project's
 declarative settings, and know nothing unexpected executes. In v11, running a project's config code becomes opt-in.
