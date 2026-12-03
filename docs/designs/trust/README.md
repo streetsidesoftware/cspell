@@ -12,14 +12,14 @@ This is part of the v11 work tracked in [#9412](https://github.com/streetsidesof
 
 Trust has three levels. Each one sets which config code cspell runs:
 
-| Level          | Config code that runs                                         |
-| -------------- | ------------------------------------------------------------- |
-| `--trust`      | All of it, as today.                                          |
-| `--no-trust`   | The config files named with `--config`, and what they import. |
-| `--zero-trust` | None.                                                         |
+| Level          | Config code that runs                                                                                            |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `--trust`      | All of it, as today.                                                                                             |
+| `--no-trust`   | The config files named with `--config` and what they import, and the reporters those files or `--reporter` name. |
+| `--zero-trust` | None.                                                                                                            |
 
-Config code is a JavaScript or TypeScript config file, or a reporter named in a config file. JSON, YAML, and TOML config
-files load at every level.
+Config code is a JavaScript or TypeScript config file, or a reporter, other than
+[cspell's own files](#cspells-own-files). JSON, YAML, and TOML config files load at every level.
 
 ```sh
 cspell lint --no-trust --config ./cspell.config.mjs "**"

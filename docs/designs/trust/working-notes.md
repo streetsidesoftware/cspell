@@ -18,8 +18,11 @@ source of truth.
   file named with `--config` under `--zero-trust`.
 - Overview: same config, same result. With the v11 default, the CLI skips a JavaScript config that the ESLint plugin
   still runs, and so does the VS Code extension in a trusted workspace.
-- A `CSPELL_TRUST` environment variable, raised on 2026-12-03: its values, and how it combines with
-  `CSPELL_ZERO_TRUST` and the flags.
+- Environment variables, raised on 2026-12-03: `CSPELL_ZERO_TRUST`, a `CSPELL_TRUST`, or one `CSPELL_TRUST_LEVEL` that
+  takes a level's name. How they combine with the flags.
+- Names: `--no-trust` and `--zero-trust` read as synonyms, and nothing in `--no-trust` says the named files still run.
+  One setting with named levels could also answer the lint API shape and the environment variable. Settle with the CLI
+  part.
 - Overview: the lint API (`CSpellApplicationOptions`) gets the same setting, so cspell-action can use it. With three
   levels, it can't be a boolean.
 - Overview: trust is set with the CLI flags, `CSPELL_ZERO_TRUST`, and the lint API, not with a config setting.
@@ -57,7 +60,8 @@ source of truth.
   finds. Configs found near each file never add reporters.
 - A config error in a config found near a file is reported once, counts as an error, and makes the exit code non-zero.
   `--continue-on-error` only affects the config loaded at startup.
-- `@cspell/cspell-bundled-dicts` ships both `cspell-default.json`, the one cspell loads, and `cspell-default.config.js`.
+- cspell loads `cspell-default.json` from `@cspell/cspell-bundled-dicts`, which imports `cspell-default.config.js`.
+- The VS Code extension already uses the same switch for untrusted workspaces.
 
 ### CLI
 
