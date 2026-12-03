@@ -19,7 +19,7 @@ source of truth.
 - Overview: same config, same result. With the v11 default, the CLI skips a JavaScript config that the ESLint plugin
   still runs, and so does the VS Code extension in a trusted workspace.
 - Environment variables, raised on 2026-12-03: `CSPELL_ZERO_TRUST`, a `CSPELL_TRUST`, or one `CSPELL_TRUST_LEVEL` that
-  takes a level's name. How they combine with the flags.
+  takes a level's name. With more than one, how they combine with each other.
 - Names: `--no-trust` and `--zero-trust` read as synonyms, and nothing in `--no-trust` says the named files still run.
   One setting with named levels could also answer the lint API shape and the environment variable. Settle with the CLI
   part.
