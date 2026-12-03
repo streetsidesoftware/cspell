@@ -7,7 +7,7 @@ source of truth.
 
 ## To do
 
-- [ ] Decide the rest of the overview: the [open questions](#open-questions) marked "overview".
+- [x] Decide the overview.
   - [x] A trust level applies to the root, decided 2026-12-03. A file under the root runs only as the root's level
         allows, whoever names or imports it. At the middle level, only files named on the command line run there.
   - [x] One setting with three levels, full, low, and zero, decided 2026-12-03. One flag, one environment variable,
@@ -19,15 +19,15 @@ source of truth.
   - [x] At zero, no config code runs except cspell's own, wherever it lives, decided 2026-12-03. JSON, YAML, and TOML
         configs still load.
   - [x] Config files don't set trust, decided 2026-12-03. A setting can be added later.
-  - [ ] Same config, same result in the CLI, the ESLint plugin, and the VS Code extension.
+  - [x] Each host keeps its own default, decided 2026-12-03. The VS Code extension follows workspace trust, the ESLint
+        plugin keeps running config code, and other API callers pass a level.
   - [x] Zero trust stays a level, decided with the one setting.
   - [x] A reporter named in a config counts as an import of that config, decided 2026-12-03. At the middle level, a
         reporter under the root loads only when named with `--reporter`. A reporter outside the root loads when
         `--reporter` names it, or a config that lives outside the root and is named on the command line names it. A
         config under the root never picks a reporter that loads, even when it's named on the command line. At zero, only
         cspell's own reporters load.
-  - [ ] Rewrite the README's Overview for these decisions. Until then, its level table and its zero trust reason
-        describe trust by naming.
+  - [x] Rewrite the README's Overview for these decisions.
 - [ ] Agree on the whole overview.
 - [ ] Work through each part.
 - [ ] Settle the whole-feature questions in the [design questions](../../design-questions.md).
@@ -40,16 +40,14 @@ source of truth.
 - With the CLI part: what an unrecognized level does, in the flag, the environment variable, and the lint API.
 - Later, if config files get a trust setting: when config settings merge, which file's setting takes precedence.
   People will want trust settings in their own config, the one they use. Other people's files are the hard part.
-- Overview: same config, same result. With the v11 default, the CLI skips a JavaScript config that the ESLint plugin
-  still runs, and so does the VS Code extension in a trusted workspace.
 - What users see when cspell skips config code. Settled on 2026-12-03: it isn't an error, it doesn't change the exit
   code, and it's reported. Open: when the report shows. Skips usually show only with `--verbose`.
 - How the levels combine when more than one flag is given. Whether a flag can raise the environment's level is settled:
   it can't.
 - CLI: which commands get the flags. `lint`, `trace`, `check`, `suggest`, and `dictionaries` take `--config`. `init`
   and `config` take it too, but they parse the file as text and never run its code.
-- `CSPELL_CONFIG_PATH` is read in place of `--config`, so it loads before the switch. `CSPELL_DEFAULT_CONFIG_PATH` is
-  read after the root search: named, or not?
+- `CSPELL_CONFIG_PATH` is read in place of `--config`: does it count as named on the command line?
+  `CSPELL_DEFAULT_CONFIG_PATH` is read after the root search: named, or not?
 - Which packages count as cspell's own. `@cspell/cspell-json-reporter` is a dependency of `cspell`, and
   `@cspell/cspell-junit-reporter` isn't.
 - Yarn Plug'n'Play files (`.pnp.js`, `.pnp.cjs`) aren't loaded while untrusted. Confirm that's wanted.
@@ -65,12 +63,10 @@ source of truth.
   and Plug'n'Play files aren't loaded. Nothing in cspell calls it yet.
 - While untrusted, the search doesn't see a JavaScript or TypeScript config, so it can't report one. It walks on up, and
   a parent folder's config loads in its place.
-- `setIsTrusted` clears the loader's caches. A config found later that imports a named file, such as
-  `packages/a/cspell.json` importing the named `cspell.config.mjs`, reads it again, and the read fails as untrusted. The
-  design says a loaded file isn't loaded again, so the switch has to keep the files loaded before it.
+- `setIsTrusted` is one switch for the whole loader, and it clears the loader's caches. Trust by the root decides per
+  file, by where the file lives and whether the command line named it, so the switch alone doesn't fit.
 - `readConfig` in `packages/cspell/src/util/configFileHelper.ts` loads the named files and resolves their imports, or,
-  without them, searches from the root. For `--no-trust`, the switch goes between the two: after the named files load,
-  before the root search. For `--zero-trust`, it goes before the named files load.
+  without them, searches from the root.
 - Reporters come only from the top-level config, in `packages/cspell/src/lint/lint.ts`:
   `cfg.options.reporter ?? configInfo.config.reporters`. That's the `--config` files, or the config the root search
   finds. Configs found near each file never add reporters.
@@ -87,14 +83,14 @@ source of truth.
 
 ### CLI
 
-- v10: `--no-trust` shown, `--trust` hidden, as with `--config-search` and `--no-config-search`. v11: `--trust` shown,
-  `--no-trust` hidden, as with `--follow-symlinks`. A hidden flag still works, and `cspell --help --verbose` lists it.
+- v10: `--trust` hidden, since it matches the default, as with `--config-search`. v11: `--trust` shown. A hidden flag
+  still works, and `cspell --help --verbose` lists it.
 
 ### Who it affects
 
 - People running the CLI, locally and in CI: opt-in in v10.
-- Config authors: with `--no-trust`, a JavaScript or TypeScript config that wasn't named with `--config` doesn't run.
-  JSON, YAML, and TOML configs work as before.
+- Config authors: at low, a JavaScript or TypeScript config under the root that wasn't named on the command line doesn't
+  run. JSON, YAML, and TOML configs work as before.
 - cspell-action: it calls the lint API, not the CLI.
 - cspell-lib users, the VS Code extension (it has its own workspace trust), and the ESLint plugin: unchanged.
 

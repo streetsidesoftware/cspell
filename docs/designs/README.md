@@ -14,10 +14,10 @@ To write one, see:
 
 ## Designs
 
-| Feature                                                    | Description                                                   |
-| ---------------------------------------------------------- | ------------------------------------------------------------- |
-| [Config search](./config-search/README.md)                 | A named config replaces the configs where `cspell lint` runs. |
-| [Dictionary locale](./dictionary-locale.md)                | Change case by a dictionary's locale when looking up words.   |
-| [Glob symlinks](./glob-symlinks.md)                        | Follow symbolic links in `cspell lint` glob searches, opt-in. |
-| [Multiple config files](./multiple-config-files/README.md) | Name more than one config for `cspell lint`.                  |
-| [Trust](./trust/README.md)                                 | Run config code only from the files named with `--config`.    |
+| Feature                                                    | Description                                                         |
+| ---------------------------------------------------------- | ------------------------------------------------------------------- |
+| [Config search](./config-search/README.md)                 | A named config replaces the configs where `cspell lint` runs.       |
+| [Dictionary locale](./dictionary-locale.md)                | Change case by a dictionary's locale when looking up words.         |
+| [Glob symlinks](./glob-symlinks.md)                        | Follow symbolic links in `cspell lint` glob searches, opt-in.       |
+| [Multiple config files](./multiple-config-files/README.md) | Name more than one config for `cspell lint`.                        |
+| [Trust](./trust/README.md)                                 | Choose which config code cspell runs from the folder being checked. |
