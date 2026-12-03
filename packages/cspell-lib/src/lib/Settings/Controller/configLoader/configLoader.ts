@@ -583,10 +583,9 @@ export class ConfigLoader implements IConfigLoader {
             languageSettings: normalizeLanguageSettings(rawSettings.languageSettings),
         };
 
-        const root = this.#root && toGlobRoot(this.#root);
         const normalizedDictionaryDefs = normalizeDictionaryDefs(settings, url);
-        const normalizedSettingsGlobs = normalizeSettingsGlobs(settings, url, root);
-        const normalizedOverrides = normalizeOverrides(settings, url, root);
+        const normalizedSettingsGlobs = normalizeSettingsGlobs(settings, url, this.#root);
+        const normalizedOverrides = normalizeOverrides(settings, url, this.#root);
         const normalizedReporters = await normalizeReporters(settings, url);
         const normalizedGitignoreRoot = normalizeGitignoreRoot(settings, url);
         const normalizedCacheSettings = normalizeCacheSettings(settings, url);
@@ -787,20 +786,17 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL, root
             ? defaultGlobRoot
             : settingsFileDir);
 
-    if (rawRoot.startsWith('${cwd}')) return rawRoot;
-    if (rawRoot.startsWith(rootPlaceHolder)) {
-        if (!root) return rawRoot;
-        // `${root}/docs` is `./docs` relative to the root.
-        const relative = './' + rawRoot.slice(rootPlaceHolder.length).replace(/^[/\\]+/, '');
-        return toGlobRoot(resolveFileWithURL(relative, root));
-    }
-    return toGlobRoot(resolveFileWithURL(rawRoot, new URL(settingsFileDir)));
-}
+    if (rawRoot.startsWith('${cwd}') || (!root && rawRoot.startsWith(rootPlaceHolder))) return rawRoot;
 
-function toGlobRoot(url: URL): string {
-    return url.protocol === 'file:'
-        ? windowsDriveLetterToUpper(path.resolve(fileURLToPath(url)))
-        : addTrailingSlash(url).href;
+    // `${root}/docs` is `./docs` relative to the root.
+    const globRoot =
+        root && rawRoot.startsWith(rootPlaceHolder)
+            ? resolveFileWithURL('./' + rawRoot.slice(rootPlaceHolder.length).replace(/^[/\\]+/, ''), root)
+            : resolveFileWithURL(rawRoot, new URL(settingsFileDir));
+
+    return globRoot.protocol === 'file:'
+        ? windowsDriveLetterToUpper(path.resolve(fileURLToPath(globRoot)))
+        : addTrailingSlash(globRoot).href;
 }
 
 function validationMessage(msg: string, url: URL) {

@@ -54,7 +54,7 @@ type NormalizeOverridesResult = Pick<CSpellUserSettings, 'overrides'>;
 export function normalizeOverrides(
     settings: NormalizeOverrides,
     pathToSettingsFile: URL,
-    root: string | undefined,
+    root: URL | undefined,
 ): NormalizeOverridesResult {
     const { globRoot = toFilePathOrHref(new URL('.', pathToSettingsFile)) } = settings;
     const overrides = settings.overrides?.map((override) => {
@@ -143,7 +143,7 @@ interface NormalizeSettingsGlobsResult {
 export function normalizeSettingsGlobs(
     settings: NormalizeSettingsGlobs,
     pathToSettingsFile: URL,
-    root: string | undefined,
+    root: URL | undefined,
 ): NormalizeSettingsGlobsResult {
     const { globRoot } = settings;
 

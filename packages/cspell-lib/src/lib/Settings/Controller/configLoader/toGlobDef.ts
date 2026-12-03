@@ -1,5 +1,7 @@
 import type { Glob, GlobDef } from '@cspell/cspell-types';
 
+import { toFilePathOrHref } from '../../../util/url.js';
+
 export const rootPlaceHolder = '${root}';
 
 /**
@@ -10,31 +12,31 @@ export function toGlobDef(
     g: undefined,
     globRoot: string | undefined,
     source: string | undefined,
-    root: string | undefined,
+    root: URL | undefined,
 ): undefined;
 export function toGlobDef(
     g: Glob,
     globRoot: string | undefined,
     source: string | undefined,
-    root: string | undefined,
+    root: URL | undefined,
 ): GlobDef;
 export function toGlobDef(
     g: Glob[],
     globRoot: string | undefined,
     source: string | undefined,
-    root: string | undefined,
+    root: URL | undefined,
 ): GlobDef[];
 export function toGlobDef(
     g: Glob | Glob[],
     globRoot: string | undefined,
     source: string | undefined,
-    root: string | undefined,
+    root: URL | undefined,
 ): GlobDef | GlobDef[];
 export function toGlobDef(
     g: Glob | Glob[] | undefined,
     globRoot: string | undefined,
     source: string | undefined,
-    root: string | undefined,
+    root: URL | undefined,
 ): GlobDef | GlobDef[] | undefined {
     if (g === undefined) return undefined;
     if (Array.isArray(g)) {
@@ -49,7 +51,7 @@ export function toGlobDef(
     }
     const def =
         root !== undefined && g.glob.startsWith(rootPlaceHolder)
-            ? { ...g, glob: g.glob.slice(rootPlaceHolder.length), root }
+            ? { ...g, glob: g.glob.slice(rootPlaceHolder.length), root: toFilePathOrHref(root) }
             : g;
     if (source) {
         return { ...def, source };

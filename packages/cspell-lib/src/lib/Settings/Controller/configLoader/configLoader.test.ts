@@ -969,10 +969,10 @@ describe('setRoot', () => {
     };
 
     test('replaces ${root} in globRoot and in globs', async () => {
-        const root = rp('samples');
+        const root = toFilePathOrHref(toFileDirURL(rp('samples')));
         const globRoot = rp('samples/docs');
         const source = srcSampleSettingsFilename;
-        const config = await createConfigWithRoot(srcSampleSettingsFilename, settings, root);
+        const config = await createConfigWithRoot(srcSampleSettingsFilename, settings, rp('samples'));
         expect(config.globRoot).toBe(globRoot);
         expect(config.ignorePaths).toEqual([
             { glob: '/dist/**', root, source },
