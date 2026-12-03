@@ -6,6 +6,7 @@ import streamConsumers from 'node:stream/consumers';
 import { pathToFileURL } from 'node:url';
 
 import type { Issue, RunResult } from '@cspell/cspell-types';
+import { clearCachedFiles } from 'cspell-lib';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import * as App from './application.mjs';
@@ -235,6 +236,8 @@ describe('Validate the Application', () => {
 
         test('CSPELL_GLOB_ROOT is not used', testOptions, async () => {
             vi.stubEnv('CSPELL_GLOB_ROOT', j(globRoot, 'configs', 'project'));
+            // Read the configuration file again, with the variable set.
+            await clearCachedFiles();
             const reporter = new InMemoryReporter();
             await App.lint(['**'], { root: j(globRoot, 'project'), config }, reporter);
             expect(reportedWords(reporter)).not.toContain('zqxgenerated');
