@@ -18,8 +18,8 @@ Trust has three levels. Each one sets which config code cspell runs:
 | `--no-trust`   | The config files named with `--config` and what they import, and the reporters those files or `--reporter` name. |
 | `--zero-trust` | None.                                                                                                            |
 
-Config code is a JavaScript or TypeScript config file, or a reporter, other than
-[cspell's own files](#cspells-own-files). JSON, YAML, and TOML config files load at every level.
+Config code is a JavaScript or TypeScript config file, or a reporter, other than [cspell's own files](#cspells-own-files).
+JSON, YAML, and TOML config files load at every level.
 
 ```sh
 cspell lint --no-trust --config ./cspell.config.mjs "**"
