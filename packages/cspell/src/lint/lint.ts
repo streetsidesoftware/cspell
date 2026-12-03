@@ -24,7 +24,7 @@ import {
 } from 'cspell-lib';
 
 import { console } from '../console.js';
-import { getEnvironmentVariable, setEnvironmentVariable, truthy } from '../environment.js';
+import { deleteEnvironmentVariable, getEnvironmentVariable, setEnvironmentVariable, truthy } from '../environment.js';
 import { getFeatureFlags } from '../featureFlags/index.js';
 import type { CSpellReporterConfiguration } from '../models.js';
 import { npmPackage } from '../pkgInfo.js';
@@ -94,9 +94,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
 
     async function run(): Promise<RunResult> {
         using _ = measurePerf('runLint');
-        if (cfg.options.root) {
-            setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, cfg.root);
-        }
+        using _globRoot = setGlobRootForRun(cfg.options.root ? cfg.root : undefined);
 
         const configInfo: ConfigInfo = await readConfig(cfg.configFile, cfg.root, cfg.stopConfigSearchAt);
 
@@ -236,6 +234,17 @@ interface AppGlobInfo {
     excludeGlobs: Glob[];
     /** normalized cli exclude globs */
     normalizedExcludes: string[];
+}
+
+/**
+ * Tell cspell-lib the root of the run through `CSPELL_GLOB_ROOT`, unless the environment already sets it.
+ * @param root - the root given with `--root` or `CSPELL_ROOT`.
+ * @returns removes the value again when disposed.
+ */
+function setGlobRootForRun(root: string | undefined): Disposable {
+    if (!root || getEnvironmentVariable(ENV_CSPELL_GLOB_ROOT)) return { [Symbol.dispose]: () => undefined };
+    setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, root);
+    return { [Symbol.dispose]: () => deleteEnvironmentVariable(ENV_CSPELL_GLOB_ROOT) };
 }
 
 function checkGlobs(globs: string[], reporter: FinalizedReporter): void {

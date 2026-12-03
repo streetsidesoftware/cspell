@@ -16,6 +16,11 @@ export interface CSpellEnvironmentVariables {
      * - value: the result of the check
      */
     CSPELL_ENABLE_DICTIONARY_LOG_FIELDS?: string;
+    /**
+     * The root folder that cspell-lib uses for `${root}` in globs, and as the glob root of some configuration files
+     * without a `version`.
+     * When it is not set, `cspell lint` sets it to the folder given with `--root` or `CSPELL_ROOT` during the run.
+     */
     CSPELL_GLOB_ROOT?: string;
     /**
      * The root folder for `cspell lint`, used when `--root` is not given.
@@ -67,6 +72,10 @@ export function getEnvironmentVariables(): CSpellEnvironmentVariables {
 
 export function setEnvironmentVariable<K extends EnvironmentKeys>(key: K, value: CSpellEnvironmentVariables[K]): void {
     process.env[key] = value;
+}
+
+export function deleteEnvironmentVariable(key: EnvironmentKeys): void {
+    delete process.env[key];
 }
 
 export function getEnvironmentVariable<K extends EnvironmentKeys>(key: K): CSpellEnvironmentVariables[K] | undefined {

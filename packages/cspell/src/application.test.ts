@@ -192,7 +192,7 @@ describe('Validate the Application', () => {
         }
 
         test('is the root when no root is given', testOptions, async () => {
-            // lint sets `CSPELL_GLOB_ROOT`: stub it, so it is restored afterwards.
+            // A `CSPELL_GLOB_ROOT` from the environment would replace the root in cspell-lib.
             vi.stubEnv('CSPELL_GLOB_ROOT', undefined);
             vi.stubEnv('CSPELL_ROOT', j(globRoot, 'project'));
             const reporter = new InMemoryReporter();
@@ -213,6 +213,39 @@ describe('Validate the Application', () => {
             await expect(App.lint(['*.md'], {}, new InMemoryReporter())).rejects.toThrow(
                 'The root, given with --root or CSPELL_ROOT, must be an existing folder.',
             );
+        });
+    });
+
+    describe('CSPELL_GLOB_ROOT', () => {
+        // cspell:ignore zqxoverride
+        const globRoot = j(featuresRoot, 'glob-root');
+        const config = j(globRoot, 'configs', 'cspell.json');
+
+        afterEach(() => {
+            vi.unstubAllEnvs(); // cspell:ignore unstub
+        });
+
+        function reportedWords(reporter: InMemoryReporter): string[] {
+            return reporter.issues.map((issue) => issue.text);
+        }
+
+        test('is the root during the run, and removed after it', testOptions, async () => {
+            vi.stubEnv('CSPELL_GLOB_ROOT', undefined);
+            const reporter = new InMemoryReporter();
+            await App.lint(['**'], { root: j(globRoot, 'project'), config }, reporter);
+            // The override for `${root}/src/**` applies in the root.
+            expect(reportedWords(reporter)).not.toContain('zqxoverride');
+            expect(process.env['CSPELL_GLOB_ROOT']).toBeUndefined();
+        });
+
+        test('a value from the environment is used and kept', testOptions, async () => {
+            const envGlobRoot = j(globRoot, 'configs', 'project');
+            vi.stubEnv('CSPELL_GLOB_ROOT', envGlobRoot);
+            const reporter = new InMemoryReporter();
+            await App.lint(['**'], { root: j(globRoot, 'project'), config }, reporter);
+            // The override for `${root}/src/**` applies in the folder from the environment, not in the root.
+            expect(reportedWords(reporter)).toContain('zqxoverride');
+            expect(process.env['CSPELL_GLOB_ROOT']).toBe(envGlobRoot);
         });
     });
 
