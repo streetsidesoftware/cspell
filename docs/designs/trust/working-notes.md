@@ -8,6 +8,14 @@ source of truth.
 ## To do
 
 - [ ] Decide the rest of the overview: the [open questions](#open-questions) marked "overview".
+  - [x] A trust level applies to the root, decided 2026-12-03. A file under the root runs only as the root's level
+        allows, whoever names or imports it. At the middle level, only files named on the command line run there.
+  - [ ] One setting with named levels, with the flags as presets.
+  - [ ] Which level applies outside the root: folders above it, and files named there.
+  - [ ] Whether config files can set trust.
+  - [ ] Same config, same result in the CLI, the ESLint plugin, and the VS Code extension.
+  - [ ] Rewrite the README's Overview for these decisions. Until then, its level table and its zero trust reason
+        describe trust by naming.
 - [ ] Agree on the whole overview.
 - [ ] Work through each part.
 - [ ] Settle the whole-feature questions in the [design questions](../../design-questions.md).
@@ -26,6 +34,12 @@ source of truth.
 - Overview: the lint API (`CSpellApplicationOptions`) gets the same setting, so cspell-action can use it. With three
   levels, it can't be a boolean.
 - Overview: whether config files can set trust, or only the CLI flags, `CSPELL_ZERO_TRUST`, and the lint API.
+- Follows from trust by the root: a reporter that lives under the root, such as one installed in the project's
+  `node_modules`, doesn't load at the middle level when a config names it. Naming it with `--reporter` loads it. The
+  README's reporter table still says a `--config` file can name it.
+- Follows from trust by the root: the middle level already stops a named config's imports under the root, which was
+  the reason given for zero trust. What zero trust still adds: files under the root don't run even when named on the
+  command line, which matters when the command line comes from the project, such as a `package.json` script.
 - How the levels combine when more than one flag is given. Whether a flag can raise the environment's level is settled:
   it can't.
 - `CSPELL_ZERO_TRUST` values: the other boolean environment variables accept `true`, `false`, `t`, `f`, `on`, `off`,
