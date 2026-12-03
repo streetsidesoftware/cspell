@@ -14,8 +14,10 @@ source of truth.
         and one lint API option set it, and `--trust`, `--low-trust`, and `--zero-trust` are shorthands for it. The
         names are placeholders until the CLI part.
   - [x] Outside the root, only what you name, decided 2026-12-03. Files named on the command line, and what they
-        import from outside the root, run at every level. Configs found above the root, and files imported from under
+        import from outside the root, run at full and low. Configs found above the root, and files imported from under
         the root, follow the root's level. With `--root`, your own JavaScript config needs `-c`.
+  - [x] At zero, no config code runs except cspell's own, wherever it lives, decided 2026-12-03. JSON, YAML, and TOML
+        configs still load.
   - [ ] Whether config files can set trust.
   - [ ] Same config, same result in the CLI, the ESLint plugin, and the VS Code extension.
   - [x] Zero trust stays a level, decided with the one setting.
