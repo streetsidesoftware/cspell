@@ -35,7 +35,7 @@ export async function createLintRequest(
 ): Promise<LintRequest> {
     const lookup = createFolderLookup();
     const root = await lookup.find(options.root || process.cwd());
-    applicationAssert(root, 'The --root path must be an existing folder.');
+    applicationAssert(root, 'The root, given with --root or CSPELL_ROOT, must be an existing folder.');
     const stopConfigSearchAt = await resolveStopFolders(options.stopConfigSearchAt, lookup);
     return new LintRequest(fileGlobs, options, reporter, { root, stopConfigSearchAt });
 }

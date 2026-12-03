@@ -174,8 +174,46 @@ describe('Validate the Application', () => {
     test('a root that is not an existing folder is an error', testOptions, async () => {
         const options: LinterCliOptions = { root: j(searchRoot, 'missing-folder') };
         await expect(App.lint(['*.md'], options, new InMemoryReporter())).rejects.toThrow(
-            'The --root path must be an existing folder.',
+            'The root, given with --root or CSPELL_ROOT, must be an existing folder.',
         );
+    });
+
+    describe('CSPELL_ROOT', () => {
+        // cspell:ignore zqxsrc zqxvendor
+        const globRoot = j(featuresRoot, 'glob-root');
+        const config = j(globRoot, 'configs', 'cspell.json');
+
+        afterEach(() => {
+            vi.unstubAllEnvs(); // cspell:ignore unstub
+        });
+
+        function reportedWords(reporter: InMemoryReporter): string[] {
+            return reporter.issues.map((issue) => issue.text).sort();
+        }
+
+        test('is the root when no root is given', testOptions, async () => {
+            // lint sets `CSPELL_GLOB_ROOT`: stub it, so it is restored afterwards.
+            vi.stubEnv('CSPELL_GLOB_ROOT', undefined);
+            vi.stubEnv('CSPELL_ROOT', j(globRoot, 'project'));
+            const reporter = new InMemoryReporter();
+            await App.lint(['**'], { config }, reporter);
+            expect(reportedWords(reporter)).toEqual(['zqxsrc', 'zqxvendor']);
+        });
+
+        test('is overridden by root', testOptions, async () => {
+            vi.stubEnv('CSPELL_GLOB_ROOT', undefined);
+            vi.stubEnv('CSPELL_ROOT', j(globRoot, 'project'));
+            const reporter = new InMemoryReporter();
+            await App.lint(['**'], { root: j(globRoot, 'configs', 'project'), config }, reporter);
+            expect(reportedWords(reporter)).toEqual(['zqxsrc']);
+        });
+
+        test('must be an existing folder', testOptions, async () => {
+            vi.stubEnv('CSPELL_ROOT', j(searchRoot, 'missing-folder'));
+            await expect(App.lint(['*.md'], {}, new InMemoryReporter())).rejects.toThrow(
+                'The root, given with --root or CSPELL_ROOT, must be an existing folder.',
+            );
+        });
     });
 
     test('a stop that is not an existing folder is an error', testOptions, async () => {

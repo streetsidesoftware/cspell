@@ -1739,8 +1739,8 @@ interface FileSettings extends ExtendableSettings, CommandLineSettings {
    *
    * Special Values:
    * - `${cwd}` - will be replaced with the current working directory.
-   * - `${root}` - will be replaced with the root folder: the folder given with `--root`, or the current working
-   *   directory without it.
+   * - `${root}` - will be replaced with the root folder: the folder given with `--root` or the `CSPELL_ROOT`
+   *   environment variable, or else the current working directory.
    * - `.` - will be the location of the containing configuration file.
    *
    */

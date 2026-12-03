@@ -57,8 +57,8 @@ packages/app/node_modules/react/README.md
 A glob is relative to a folder. Usually that is the current working directory, or the folder of the configuration file
 where the glob is defined.
 
-- Globs on the command line and `--exclude` globs are relative to the current folder, or to the folder given with
-  `--root`.
+- Globs on the command line and `--exclude` globs are relative to the root folder: the folder given with `--root`, or
+  the folder in the `CSPELL_ROOT` environment variable, or else the current folder. `--root` overrides `CSPELL_ROOT`.
 - A glob in a configuration file is relative to that file's `globRoot`. Usually, `globRoot` is the folder that holds
   the configuration file.
 - A glob that starts with `/` is tied to that folder. In `ignorePaths`, `/fixtures` matches `fixtures/sample.md` but not
@@ -88,8 +88,8 @@ With this file in `project/`, running `cspell "**"` from `project/` ignores `pro
 
 ### `${root}`
 
-`${root}` stands for the root folder: the folder given with `--root`, or the current folder without it. Unlike
-`${cwd}`, it follows `--root`.
+`${root}` stands for the root folder: the folder given with `--root` or `CSPELL_ROOT`, or else the current folder.
+Unlike `${cwd}`, it follows `--root` and `CSPELL_ROOT`.
 
 - Set `globRoot` to `${root}` to make the globs in a configuration file relative to the root folder, instead of to the
   configuration file.

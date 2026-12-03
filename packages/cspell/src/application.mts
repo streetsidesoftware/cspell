@@ -16,6 +16,7 @@ import type { InitOptions } from './config/index.js';
 import { configInit } from './config/index.js';
 import { console } from './console.js';
 import type { TimedSuggestionsForWordResult } from './emitters/suggestionsEmitter.js';
+import { environmentKeys, getEnvironmentVariable } from './environment.js';
 import { getFeatureFlags, parseFeatureFlags } from './featureFlags/index.js';
 import { createLintRequest, extractUnknownWordsConfig, runLint } from './lint/index.js';
 import type { CSpellReporterConfiguration } from './models.js';
@@ -50,7 +51,8 @@ export async function lint(
 ): Promise<RunResult> {
     options = fixLegacy(options);
     const unknownWordsConfig = extractUnknownWordsConfig(options);
-    const useOptions = { ...options, ...unknownWordsConfig };
+    const root = options.root || getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
+    const useOptions = { ...options, ...unknownWordsConfig, ...(root ? { root } : {}) };
 
     const reporterOptions: CSpellReporterConfiguration = { ...useOptions, console };
     const cfg = await createLintRequest(
