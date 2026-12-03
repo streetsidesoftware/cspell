@@ -26,10 +26,11 @@ JSON, YAML, and TOML config files load at every level.
 cspell lint --low-trust -c ~/org/cspell.config.mjs "**"
 ```
 
-Here cspell runs your org config, and the files it imports from outside the project. The project's JavaScript and
+Here cspell runs your org config, and the files it imports from outside the root. The project's JavaScript and
 TypeScript config files don't run, whether cspell finds them or a config imports them.
 
-The names in this design are placeholders until the CLI part.
+A file named through the API counts as named on the command line. The names in this design are placeholders until the
+CLI part.
 
 ### Trust follows where a file lives
 
@@ -52,8 +53,8 @@ cspell lint --low-trust --root clone -c cspell.config.mjs "**"
 Here your `cspell.config.mjs` runs, and the clone's JavaScript configs don't. Without `-c`, your config doesn't run,
 because cspell found it rather than you naming it.
 
-The reasons: outside the root, trust comes from naming a file. A project behaves the same wherever you run cspell from,
-its top folder or a subfolder. And `zero` means what its name says.
+The reasons: outside the root, trust comes from naming a file. A config found above the root counts as it would under
+the root, so running from a subfolder doesn't change which found configs run. And `zero` means what its name says.
 
 ### One setting
 
@@ -65,8 +66,9 @@ The reason: the order of precedence compares one value, and the API takes one va
 ### Reporters
 
 A reporter named in a config counts as something that config imports. At `low`, a reporter under the root loads only
-when named with `--reporter`. A reporter outside the root loads when `--reporter` names it, or when a config outside the
-root that you named names it. At `zero`, only cspell's own reporters load.
+when named with `--reporter`, and a reporter outside the root loads only when `--reporter` names it or a config outside
+the root that you named names it. A config under the root never picks one, even when you name it. At `zero`, only
+cspell's own reporters load.
 
 The reason: a reporter is code. You choose it, not the project being checked.
 
@@ -92,10 +94,11 @@ The reason: a setting can be added later without breaking anyone.
 ### Other hosts keep their own default
 
 The VS Code extension follows workspace trust. The ESLint plugin keeps running config code. Other programs that use the
-API pass a level.
+API pass a level, or get the same default as the command line.
 
 The reason: each host already decides how far it trusts a folder, and ESLint already runs the project's own JavaScript
-config.
+config. This departs from [Same config, same result](../../design-principles.md#same-config-same-result): with the v11
+default, the command line can skip a JavaScript config that the ESLint plugin runs.
 
 ### The default changes in v11
 

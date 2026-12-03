@@ -92,6 +92,8 @@ source of truth.
 - People running the CLI, locally and in CI: opt-in in v10.
 - Config authors: at low, a JavaScript or TypeScript config under the root that wasn't named on the command line doesn't
   run. JSON, YAML, and TOML configs work as before.
+- Config authors: at low, a JavaScript config that imports a shared JavaScript config package installed under the root
+  needs both named, or `--trust`.
 - cspell-action: it calls the lint API, not the CLI.
 - cspell-lib users, the VS Code extension (it has its own workspace trust), and the ESLint plugin: unchanged.
 
