@@ -13,7 +13,9 @@ source of truth.
   - [x] One setting with three levels, full, low, and zero, decided 2026-12-03. One flag, one environment variable,
         and one lint API option set it, and `--trust`, `--low-trust`, and `--zero-trust` are shorthands for it. The
         names are placeholders until the CLI part.
-  - [ ] Which level applies outside the root: folders above it, and files named there.
+  - [x] Outside the root, only what you name, decided 2026-12-03. Files named on the command line, and what they
+        import from outside the root, run at every level. Configs found above the root, and files imported from under
+        the root, follow the root's level. With `--root`, your own JavaScript config needs `-c`.
   - [ ] Whether config files can set trust.
   - [ ] Same config, same result in the CLI, the ESLint plugin, and the VS Code extension.
   - [x] Zero trust stays a level, decided with the one setting.
@@ -30,8 +32,6 @@ source of truth.
   `CSPELL_TRUST_LEVEL`), and the lint API option (`CSpellApplicationOptions`). The old `--no-trust` and `--zero-trust`
   read as synonyms.
 - With the CLI part: what an unrecognized level does, in the flag, the environment variable, and the lint API.
-- Overview: which level applies outside the root: the folders above it, such as when the root is a subfolder of a
-  project, and files named there, such as `-c ~/org/cspell.config.mjs`.
 - Overview: whether config files can set trust, or only the CLI flags, the environment, and the lint API.
 - Overview: same config, same result. With the v11 default, the CLI skips a JavaScript config that the ESLint plugin
   still runs, and so does the VS Code extension in a trusted workspace.
