@@ -50,11 +50,11 @@ no config code should run, whatever the named files import.
 
 ### Reporters named in config
 
-| Level          | Reporters that load                                                      |
-| -------------- | ------------------------------------------------------------------------ |
-| `--trust`      | All of them, as today.                                                   |
-| `--no-trust`   | Those named with `--reporter` or in a `--config` file, and cspell's own. |
-| `--zero-trust` | cspell's own.                                                            |
+| Level          | Reporters that load                                                                             |
+| -------------- | ----------------------------------------------------------------------------------------------- |
+| `--trust`      | All of them, as today.                                                                          |
+| `--no-trust`   | Those named with `--reporter`, in a `--config` file, or in a file it imports, and cspell's own. |
+| `--zero-trust` | cspell's own.                                                                                   |
 
 The reason: a reporter is code too, and the promise of each level covers all config code. Adding reporters later would
 change what a working `--no-trust` run does. Including them now can be undone later without breaking anyone.

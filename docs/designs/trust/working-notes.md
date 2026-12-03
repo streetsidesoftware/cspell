@@ -16,6 +16,10 @@ source of truth.
 
 - Overview: what users see when cspell skips config code: nothing, a warning, or an error. For a found file, and for a
   file named with `--config` under `--zero-trust`.
+- Overview: same config, same result. With the v11 default, the CLI skips a JavaScript config that the ESLint plugin
+  still runs, and so does the VS Code extension in a trusted workspace.
+- A `CSPELL_TRUST` environment variable, raised on 2026-12-03: its values, and how it combines with
+  `CSPELL_ZERO_TRUST` and the flags.
 - Overview: the lint API (`CSpellApplicationOptions`) gets the same setting, so cspell-action can use it. With three
   levels, it can't be a boolean.
 - Overview: trust is set with the CLI flags, `CSPELL_ZERO_TRUST`, and the lint API, not with a config setting.
@@ -23,7 +27,8 @@ source of truth.
   `CSPELL_FOLLOW_SYMLINKS` and `CSPELL_GLOB_SYMLINKS`, the flags take precedence.
 - `CSPELL_ZERO_TRUST` values: the other boolean environment variables accept `true`, `false`, `t`, `f`, `on`, `off`,
   `yes`, `no`, `1`, and `0`. The reason for the variable isn't recorded yet.
-- CLI: which commands get the flags. `lint`, `trace`, `check`, `suggest`, and `dictionaries` take `--config`.
+- CLI: which commands get the flags. `lint`, `trace`, `check`, `suggest`, and `dictionaries` take `--config`. `init`
+  and `config` take it too, but they parse the file as text and never run its code.
 - `CSPELL_CONFIG_PATH` is read in place of `--config`, so it loads before the switch. `CSPELL_DEFAULT_CONFIG_PATH` is
   read after the root search: named, or not?
 - Which packages count as cspell's own. `@cspell/cspell-json-reporter` is a dependency of `cspell`, and
@@ -39,8 +44,11 @@ source of truth.
   `packages/cspell-lib/src/lib/Settings/Controller/configLoader/configLoader.ts`. While untrusted, the config search
   doesn't look for `.js`, `.cjs`, `.mjs`, `.ts`, `.mts`, or `.cts` files, reading one fails with an untrusted URL error,
   and Plug'n'Play files aren't loaded. Nothing in cspell calls it yet.
-- `setIsTrusted` clears the loader's caches. cspell keeps the merged config from `readConfig` in memory and doesn't read
-  the named files again, so clearing them is harmless.
+- While untrusted, the search doesn't see a JavaScript or TypeScript config, so it can't report one. It walks on up, and
+  a parent folder's config loads in its place.
+- `setIsTrusted` clears the loader's caches. A config found later that imports a named file, such as
+  `packages/a/cspell.json` importing the named `cspell.config.mjs`, reads it again, and the read fails as untrusted. The
+  design says a loaded file isn't loaded again, so the switch has to keep the files loaded before it.
 - `readConfig` in `packages/cspell/src/util/configFileHelper.ts` loads the named files and resolves their imports, or,
   without them, searches from the root. For `--no-trust`, the switch goes between the two: after the named files load,
   before the root search. For `--zero-trust`, it goes before the named files load.
