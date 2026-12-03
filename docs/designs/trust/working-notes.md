@@ -25,10 +25,11 @@ source of truth.
   part.
 - Overview: the lint API (`CSpellApplicationOptions`) gets the same setting, so cspell-action can use it. With three
   levels, it can't be a boolean.
-- Overview: trust is set with the CLI flags, `CSPELL_ZERO_TRUST`, and the lint API, not with a config setting.
+- Overview: whether config files can set trust, or only the CLI flags, `CSPELL_ZERO_TRUST`, and the lint API. If they
+  can, the exception in the order of precedence has to name them too: as written, it covers only the command line and
+  the API.
 - How the levels combine when more than one flag is given. Whether a flag can raise the environment's level is settled:
   it can't.
-- Whether config files can set trust. If they can, the order of precedence lets them only lower it.
 - `CSPELL_ZERO_TRUST` values: the other boolean environment variables accept `true`, `false`, `t`, `f`, `on`, `off`,
   `yes`, `no`, `1`, and `0`. The reason for the variable isn't recorded yet.
 - CLI: which commands get the flags. `lint`, `trace`, `check`, `suggest`, and `dictionaries` take `--config`. `init`
@@ -66,6 +67,9 @@ source of truth.
 - cspell already follows the order of precedence. `globRoot` in a config overrides `CSPELL_GLOB_ROOT`. `--config`
   overrides `CSPELL_CONFIG_PATH`. `--follow-symlinks` and `--glob-symlinks` override their environment variables, which
   have no config setting. `CSPELL_DEFAULT_CONFIG_PATH` is read only when no config is found.
+- `--root` reaches cspell-lib by setting `CSPELL_GLOB_ROOT` (`lint.ts:97-98`), so for glob roots it sits at the
+  environment's level, and a config's `globRoot` overrides it. A trust setting passed down the same way would lose the
+  rule that the command line can't raise the environment's level.
 
 ### CLI
 

@@ -88,6 +88,6 @@ Config files have an order of their own, described in [Config search](../config-
 Trust follows the same order, with one exception: the command line and the API can lower the trust level that an
 environment variable sets, but they can't raise it. Without that environment variable, they can set any level.
 
-The reason: the environment is set by whoever controls where cspell runs, such as a CI workflow. The command line often
-comes from the project's own files, such as a script in `package.json`. A limit set outside the project holds, whatever
-the project's scripts ask for.
+The reason: the environment is set by whoever controls where cspell runs, such as a CI service or a developer's shell.
+The command line often comes from the project's own files, such as a script in `package.json`. A limit set where cspell
+runs holds, whatever the project's scripts ask for.
