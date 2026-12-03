@@ -940,6 +940,9 @@ describe('Validate resolveGlobRoot', () => {
         ${undefined}                    | ${uh('vscode-vfs://github/streetsidesoftware/cspell-dicts/README.md')} | ${'vscode-vfs://github/streetsidesoftware/cspell-dicts/'}
         ${'..'}                         | ${uh('vscode-vfs://github/streetsidesoftware/cspell-dicts/README.md')} | ${'vscode-vfs://github/streetsidesoftware/'}
         ${'..' + path.sep + 'frontend'} | ${uh('vscode-vfs://github/streetsidesoftware/cspell-dicts/README.md')} | ${'vscode-vfs://github/streetsidesoftware/frontend/'}
+        ${'${cwd}'}                     | ${import.meta.url}                                                     | ${'${cwd}'}
+        ${'${root}'}                    | ${import.meta.url}                                                     | ${'${root}'}
+        ${'${root}/docs'}               | ${import.meta.url}                                                     | ${'${root}/docs'}
     `('resolveGlobRoot $globRoot, $cfgUrl', ({ globRoot, cfgUrl, expected }) => {
         const url = toFileUrl(cfgUrl);
         const r = resolveGlobRoot({ globRoot }, url);

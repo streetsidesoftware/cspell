@@ -86,6 +86,30 @@ where the glob is defined.
 With this file in `project/`, running `cspell "**"` from `project/` ignores `project/docs`. Running it from
 `project/packages/app/` ignores `project/packages/app/docs` instead.
 
+### `${root}`
+
+`${root}` stands for the root folder: the folder given with `--root`, or the current folder without it. Unlike
+`${cwd}`, it follows `--root`.
+
+- Set `globRoot` to `${root}` to make the globs in a configuration file relative to the root folder, instead of to the
+  configuration file.
+- Start a glob with `${root}` to make that one glob relative to the root folder: `${root}/dist/**`.
+
+Use it in a configuration file that is kept outside the folder it checks, such as one shared by several projects.
+
+**`shared/cspell.json`**
+
+```json
+{
+  "version": "0.2",
+  "globRoot": "${root}",
+  "ignorePaths": ["/dist/**", "vendor"]
+}
+```
+
+Running `cspell --root project --config shared/cspell.json "**"` ignores `project/dist` and the `vendor` folders in
+`project`. Without `globRoot`, both globs are relative to `shared/`, and ignore nothing in `project`.
+
 ### Configuration Files Next to the Documents
 
 For each file it checks, CSpell also loads the configuration file nearest that file. Its `ignorePaths` and
