@@ -9,7 +9,6 @@ import type {
     ImportFileRefWithError,
     Issue,
     SpellCheckFileResult,
-    StopAtLocation,
     TextDocumentOffset,
     ValidationIssue,
 } from 'cspell-lib';
@@ -23,7 +22,6 @@ import {
 
 import type { LintFileResult, ProcessFileReporter } from '../reporters/LintFileResult.js';
 import { mergeReportIssueOptions, ReportItemCollector } from '../reporters/reporters.js';
-import type { CSpellLintResultCache } from '../util/cache/CSpellLintResultCache.js';
 import type { ConfigInfo } from '../util/configFileHelper.js';
 import { toError } from '../util/errors.js';
 import { extractContext } from '../util/extractContext.js';
@@ -31,6 +29,7 @@ import { fileInfoToDocument, readFileInfo, relativeToCwd } from '../util/fileHel
 import { getTimeMeasurer } from '../util/timer.js';
 import * as util from '../util/util.js';
 import { wordWrapAnsiText } from '../util/wrap.js';
+import type { CSpellLintResultCache } from './cache/index.js';
 import { LinterError } from './LinterError.js';
 import type { LintRequest } from './LintRequest.js';
 import type { FileToProcess, PrefetchResult } from './types.js';
@@ -43,10 +42,6 @@ export interface ProcessFileOptions {
     readonly configErrors: Set<string>;
     readonly chalk: ChalkInstance;
     readonly userSettings: CSpellSettingsWithSourceTrace;
-    /**
-     * Where the search for each file's config stops.
-     */
-    readonly stopConfigSearchAt: readonly (URL | StopAtLocation)[] | undefined;
 }
 
 export async function processFile(
@@ -58,7 +53,7 @@ export async function processFile(
     if (prefetch?.fileResult) return prefetch.fileResult;
     const { filename } = file;
 
-    const { cfg, configInfo, userSettings, stopConfigSearchAt } = processFileOptions;
+    const { cfg, configInfo, userSettings } = processFileOptions;
 
     const getElapsedTimeMs = getTimeMeasurer();
     const reportIssueOptions = prefetch?.reportIssueOptions;
@@ -110,7 +105,7 @@ export async function processFile(
             validateDirectives,
             skipValidation,
             forceCheck,
-            stopConfigSearchAt,
+            stopConfigSearchAt: configInfo.stopConfigSearchAt,
         });
         const r = await spellCheckDocument(doc, validateOptions, userSettings);
         // console.warn('filename: %o %o', path.relative(process.cwd(), filename), r.perf);
@@ -142,7 +137,8 @@ export async function processFile(
     await cache.setCachedLintResults(result, dep.files);
     return result;
 
-    function mapIssue({ doc: _, ...tdo }: TextDocumentOffset & ValidationIssue): Issue {
+    function mapIssue(issue: TextDocumentOffset & ValidationIssue): Issue {
+        const { doc: _, ...tdo } = issue;
         const context = cfg.showContext ? extractContext(tdo, cfg.showContext) : undefined;
         return util.clean({ ...tdo, context });
     }
@@ -162,6 +158,9 @@ export function reportCheckResult(
     const reporter = new ReportItemCollector(result);
 
     if (verboseLevel > 1) {
+        const configUsed = spellResult.localConfigFilepath
+            ? relativeToCwd(spellResult.localConfigFilepath, cfg.root)
+            : configInfo.urls.map((url) => relativeToCwd(url, cfg.root)).join(', ') || 'None found';
         const dictsUsed = [...dictionaries]
             .sort()
             .map((name) => chalk.green(name))
@@ -170,7 +169,7 @@ export function reportCheckResult(
                     File type: ${config.languageId}, Language: ${config.language}, Issues: ${
                         result.issues.length
                     } ${elapsed.toFixed(2)}ms
-                    Config file Used: ${relativeToCwd(spellResult.localConfigFilepath || configInfo.source, cfg.root)}
+                    Config file Used: ${configUsed}
                     Dictionaries Used:
                       ${wordWrapAnsiText(dictsUsed, 70)}`;
         reporter.info(indent(msg, '  '), MessageTypes.Info);

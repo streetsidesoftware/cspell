@@ -2,9 +2,9 @@ import { unindent } from '@streetsidesoftware/unindent';
 import type { AddHelpTextContext, Command, CommandOptions } from 'commander';
 
 import * as App from './application.mjs';
-import { collect, crOpt, prefixCollect } from './commandHelpers.js';
+import { collect, crOpt, dropDefaults, prefixCollect } from './commandHelpers.js';
 import { console } from './console.js';
-import { DEFAULT_CACHE_LOCATION, isNothingToCheck } from './lint/index.js';
+import { DEFAULT_CACHE_LOCATION, DEFAULT_CACHE_STRATEGY, isNothingToCheck } from './lint/index.js';
 import type { LinterCliCommandOptions, LinterCliOptions } from './options.js';
 import { cvtLinterCliCommandOptionsToLinterCliOptions, ReportChoicesAll } from './options.js';
 import { canUseColor } from './util/canUseColor.js';
@@ -86,12 +86,13 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
     const spellCheckCommand = prog.command('lint', opts);
     spellCheckCommand
         .description('Check spelling')
-        .option('-c, --config <cspell.json>', 'Configuration file to use instead of searching for one.')
-        .addOption(crOpt('--config-search', 'Allow searching for configuration files.', undefined).hideHelp())
         .option(
-            '--no-config-search',
-            'Disable automatic searching for additional configuration files in parent directories. Only the specified config file (if any) will be used.',
+            '-c, --config <cspell.json>',
+            'Specify a configuration file to use. This option can be used multiple times.',
+            collect,
         )
+        .addOption(crOpt('--config-search', 'Allow searching for configuration files.', undefined).hideHelp())
+        .option('--no-config-search', 'Disable the search for configuration near each file.')
         .option(
             '--stop-config-search-at <dir>',
             'Prevent searching for configuration files past <dir>. This option can be used multiple times.',
@@ -154,7 +155,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .option('--fail-fast', 'Exit after first file with an issue or error.')
         .addOption(crOpt('--no-fail-fast', 'Process all files even if there is an error.').hideHelp())
         .option('--continue-on-error', 'Continue processing files even if there is a configuration error.')
-        .option('-r, --root <root folder>', 'Root directory, defaults to current directory.')
+        .addOption(crOpt('-r, --root <root folder>', 'Root directory.').default('.', 'current directory'))
         .addOption(crOpt('--relative', 'Issues are displayed relative to the root.').default(true).hideHelp())
         .option('--no-relative', 'Issues are displayed with absolute path instead of relative to the root.')
         .option('--show-context', 'Show the surrounding text around an issue.')
@@ -179,11 +180,10 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .addOption(
             crOpt('--cache-strategy <strategy>', 'Strategy to use for detecting changed files.')
                 .choices(['content', 'metadata'])
-                .default('content'),
+                .default(DEFAULT_CACHE_STRATEGY),
         )
-        .option(
-            '--cache-location <path>',
-            `Path to the cache file or directory. (default: "${DEFAULT_CACHE_LOCATION}")`,
+        .addOption(
+            crOpt('--cache-location <path>', 'Path to the cache file or directory.').default(DEFAULT_CACHE_LOCATION),
         )
         .option('--dot', 'Include files and directories starting with `.` (period) when matching globs.')
         .option('--glob-symlinks', 'Follow symbolic links when matching globs.')
@@ -212,7 +212,9 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         )
         .option('--disable-dictionary <name>', 'Disable a dictionary by name.', collect)
         .option('--reporter <module|path>', 'Specify one or more reporters to use.', collect)
-        .addOption(crOpt('--report <level>', 'Set how unknown words are reported').choices(ReportChoicesAll))
+        .addOption(
+            crOpt('--report <level>', 'Set how unknown words are reported').choices(ReportChoicesAll).default('all'),
+        )
         .addOption(
             crOpt('--skip-validation', 'Collect and process documents, but do not spell check.')
                 .implies({ cache: false })
@@ -233,7 +235,9 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
 }
 
 async function action(this: Command, fileGlobs: string[], cliOptions: LinterCliCommandOptions) {
-    const options = cvtLinterCliCommandOptionsToLinterCliOptions(cliOptions);
+    const options = cvtLinterCliCommandOptionsToLinterCliOptions(
+        dropDefaults(this, cliOptions, ['cacheStrategy', 'cacheLocation', 'root', 'report']),
+    );
     // console.error('lint: %o', { fileGlobs, options });
     const useExitCode = options.exitCode ?? true;
     if (options.skipValidation) {

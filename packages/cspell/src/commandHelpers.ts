@@ -1,3 +1,4 @@
+import type { Command } from 'commander';
 import { Option as CommanderOption } from 'commander';
 
 /**
@@ -45,4 +46,22 @@ export function crOpt<T>(
         option.default(defaultValue);
     }
     return option;
+}
+
+/**
+ * Remove the values commander filled in from an option's default, so the code's own defaults apply,
+ * such as a value from a config file.
+ * @param command - the command that parsed the options
+ * @param options - the parsed options
+ * @param keys - the options whose default the code applies
+ * @returns a copy of the options without those values
+ */
+export function dropDefaults<T extends object>(command: Command, options: T, keys: readonly (keyof T & string)[]): T {
+    const result = { ...options };
+    for (const key of keys) {
+        if (command.getOptionValueSource(key) === 'default') {
+            delete result[key];
+        }
+    }
+    return result;
 }

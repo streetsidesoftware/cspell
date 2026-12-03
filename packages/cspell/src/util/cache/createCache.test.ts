@@ -3,22 +3,22 @@ import * as path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
 import type { CreateCacheSettings } from './createCache.js';
-import { createCache } from './createCache.js';
+import { createDiskFileDataCache, createNoOpFileDataCache } from './createCache.js';
 import { DiskCache } from './DiskCache.js';
-import { DummyCache } from './DummyCache.js';
+import { NoOpFileDataCache } from './NoOpFileDataCache.js';
 
 describe('Validate createCache', () => {
-    test.each`
-        settings     | expectedToBeCalled
-        ${cco()}     | ${false}
-        ${cco(true)} | ${true}
-    `('createCache $settings', async ({ settings, expectedToBeCalled }) => {
-        const dc = await createCache(settings);
-        expect(dc).toBeInstanceOf(expectedToBeCalled ? DiskCache : DummyCache);
+    test('createDiskFileDataCache', async () => {
+        const cache = await createDiskFileDataCache(cco());
+        expect(cache).toBeInstanceOf(DiskCache);
+    });
+
+    test('createNoOpFileDataCache', () => {
+        expect(createNoOpFileDataCache()).toBeInstanceOf(NoOpFileDataCache);
     });
 });
 
-function cco(useCache = false): CreateCacheSettings {
+function cco(): CreateCacheSettings {
     const cacheLocation = path.resolve(process.cwd(), '.cspellcache');
-    return { useCache, cacheLocation, cacheStrategy: 'content', version: '5.20', cacheFormat: 'universal' };
+    return { cacheLocation, cacheStrategy: 'content', version: '5.20', cacheFormat: 'universal' };
 }

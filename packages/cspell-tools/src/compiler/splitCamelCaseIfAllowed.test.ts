@@ -35,6 +35,12 @@ describe('splitCamelCaseIfAllowed', () => {
         expect(splitCamelCaseIfAllowed(text, allowed, false, '', 4, locale)).toEqual(expected);
     });
 
+    test('a dashed word splits the same after an earlier word matched', () => {
+        const allowed = createAllowedSplitWords(['hello', 'there', 'big', 'foo', 'bar', 'baz']);
+        expect(splitCamelCaseIfAllowed('helloThere big', allowed, false, '', 4)).toEqual(['hello', 'there', 'big']);
+        expect(splitCamelCaseIfAllowed('fooBar-Baz', allowed, false, '', 4)).toEqual(['foo', 'bar', 'baz']);
+    });
+
     test.each`
         text                               | keepCase | allowed                             | min  | expected
         ${''}                              | ${false} | ${undefined}                        | ${4} | ${[]}
