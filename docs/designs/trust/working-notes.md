@@ -21,7 +21,9 @@ source of truth.
   - [x] Config files don't set trust, decided 2026-12-03. A setting can be added later.
   - [ ] Same config, same result in the CLI, the ESLint plugin, and the VS Code extension.
   - [x] Zero trust stays a level, decided with the one setting.
-  - [ ] Reporters named in config files, under and outside the root, at the middle level.
+  - [x] A reporter named in a config counts as an import of that config, decided 2026-12-03. Under the root, it loads
+        at the middle level only when named with `--reporter`. Outside the root, it loads when a config named on the
+        command line names it. At zero, only cspell's own reporters load.
   - [ ] Rewrite the README's Overview for these decisions. Until then, its level table and its zero trust reason
         describe trust by naming.
 - [ ] Agree on the whole overview.
@@ -38,10 +40,6 @@ source of truth.
   People will want trust settings in their own config, the one they use. Other people's files are the hard part.
 - Overview: same config, same result. With the v11 default, the CLI skips a JavaScript config that the ESLint plugin
   still runs, and so does the VS Code extension in a trusted workspace.
-- Overview: reporters named in config files, at the middle level. Confirm that a config can't load a reporter that lives
-  under the root, such as one installed in the project's `node_modules`, and that only `--reporter` can. Decide whether
-  a reporter named by a named config outside the root, and installed outside it, loads as one of what that config
-  imports. The README's reporter table says a `--config` file can name one.
 - What users see when cspell skips config code. Settled on 2026-12-03: it isn't an error, it doesn't change the exit
   code, and it's reported. Open: when the report shows. Skips usually show only with `--verbose`.
 - How the levels combine when more than one flag is given. Whether a flag can raise the environment's level is settled:
