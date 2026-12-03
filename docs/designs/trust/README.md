@@ -8,8 +8,8 @@ workflows to check every change. Over time, whoever runs cspell has less control
 A cspell config file can be JavaScript or TypeScript, and loading one runs its code. The goal is control over which
 config code runs, so cspell can be run with confidence that nothing unexpected is executed.
 
-Today, `--config` with `--no-config-search` runs only the named configs, but it also drops the project's JSON, YAML, and
-TOML configs, with their words, dictionaries, and ignored paths.
+Today, `--config` with `--no-config-search` runs only the named configs and what they import, but it also drops the
+project's JSON, YAML, and TOML configs, with their words, dictionaries, and ignored paths.
 
 This is part of the v11 work tracked in [#9412](https://github.com/streetsidesoftware/cspell/issues/9412).
 
