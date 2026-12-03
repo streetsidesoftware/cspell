@@ -36,7 +36,8 @@ interface MatcherCache {
 function createMatcherCache(options: GlobMatchOptions | undefined): MatcherCache {
     const simpleGlobCache = new Map<string, GlobMatcher>();
     let globCache = new WeakMap<GlobObj, GlobMatcher>();
-    // `${root}` in globs is the folder in `CSPELL_ROOT`, or else the current folder.
+    // A matcher's root is the folder in `CSPELL_ROOT`, or else the current folder. It replaces `${root}` in globs, and a
+    // glob without a root is relative to it.
     let root: string | undefined;
 
     function get(glob: Glob | Glob[] | undefined): GlobMatcher {
