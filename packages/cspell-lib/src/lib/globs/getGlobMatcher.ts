@@ -3,7 +3,7 @@ import type { GlobMatchOptions } from 'cspell-glob';
 import { GlobMatcher } from 'cspell-glob';
 
 import { onClearCache } from '../events/index.js';
-import { ENV_CSPELL_GLOB_ROOT } from '../Settings/constants.js';
+import { ENV_CSPELL_ROOT } from '../Settings/constants.js';
 
 type GlobObj = Exclude<Glob, string> | Glob[];
 
@@ -36,12 +36,11 @@ interface MatcherCache {
 function createMatcherCache(options: GlobMatchOptions | undefined): MatcherCache {
     const simpleGlobCache = new Map<string, GlobMatcher>();
     let globCache = new WeakMap<GlobObj, GlobMatcher>();
-    // The root of the run, which replaces `${root}` in globs. `cspell lint --root` sets it. Without it, a matcher uses
-    // the current folder.
+    // `${root}` in globs is the folder in `CSPELL_ROOT`, or else the current folder.
     let root: string | undefined;
 
     function get(glob: Glob | Glob[] | undefined): GlobMatcher {
-        const envRoot = process.env[ENV_CSPELL_GLOB_ROOT];
+        const envRoot = process.env[ENV_CSPELL_ROOT];
         if (envRoot !== root) {
             clear();
             root = envRoot;

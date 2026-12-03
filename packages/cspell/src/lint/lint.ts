@@ -24,7 +24,7 @@ import {
 } from 'cspell-lib';
 
 import { console } from '../console.js';
-import { deleteEnvironmentVariable, getEnvironmentVariable, setEnvironmentVariable, truthy } from '../environment.js';
+import { environmentKeys, getEnvironmentVariable, setEnvironmentVariableTemporarily, truthy } from '../environment.js';
 import { getFeatureFlags } from '../featureFlags/index.js';
 import type { CSpellReporterConfiguration } from '../models.js';
 import { npmPackage } from '../pkgInfo.js';
@@ -94,7 +94,14 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
 
     async function run(): Promise<RunResult> {
         using _ = measurePerf('runLint');
-        using _globRoot = setGlobRootForRun(cfg.options.root ? cfg.root : undefined);
+        // Tell cspell-lib the root of the run: `CSPELL_ROOT` replaces `${root}` in globs. `CSPELL_GLOB_ROOT` is legacy, so
+        // a value from the environment is kept.
+        const givenRoot = cfg.options.root ? cfg.root : undefined;
+        using _root = setEnvironmentVariableTemporarily(environmentKeys.CSPELL_ROOT, givenRoot);
+        using _globRoot = setEnvironmentVariableTemporarily(
+            ENV_CSPELL_GLOB_ROOT,
+            getEnvironmentVariable(ENV_CSPELL_GLOB_ROOT) || givenRoot,
+        );
 
         const configInfo: ConfigInfo = await readConfig(cfg.configFile, cfg.root, cfg.stopConfigSearchAt);
 
@@ -234,17 +241,6 @@ interface AppGlobInfo {
     excludeGlobs: Glob[];
     /** normalized cli exclude globs */
     normalizedExcludes: string[];
-}
-
-/**
- * Tell cspell-lib the root of the run through `CSPELL_GLOB_ROOT`, unless the environment already sets it.
- * @param root - the root given with `--root` or `CSPELL_ROOT`.
- * @returns removes the value again when disposed.
- */
-function setGlobRootForRun(root: string | undefined): Disposable {
-    if (!root || getEnvironmentVariable(ENV_CSPELL_GLOB_ROOT)) return { [Symbol.dispose]: () => undefined };
-    setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, root);
-    return { [Symbol.dispose]: () => deleteEnvironmentVariable(ENV_CSPELL_GLOB_ROOT) };
 }
 
 function checkGlobs(globs: string[], reporter: FinalizedReporter): void {

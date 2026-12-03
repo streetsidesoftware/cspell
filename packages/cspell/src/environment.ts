@@ -17,13 +17,13 @@ export interface CSpellEnvironmentVariables {
      */
     CSPELL_ENABLE_DICTIONARY_LOG_FIELDS?: string;
     /**
-     * The root folder that cspell-lib uses for `${root}` in globs, and as the glob root of some configuration files
-     * without a `version`.
-     * When it is not set, `cspell lint` sets it to the folder given with `--root` or `CSPELL_ROOT` during the run.
+     * The glob root of some configuration files without a `version`.
+     * When it is not set, `cspell lint` sets it to the root given with `--root` or `CSPELL_ROOT` during the run.
      */
     CSPELL_GLOB_ROOT?: string;
     /**
      * The root folder for `cspell lint`, used when `--root` is not given.
+     * cspell-lib uses it for `${root}` in globs, so `cspell lint` sets it to the root during the run.
      */
     CSPELL_ROOT?: string;
     /**
@@ -74,8 +74,23 @@ export function setEnvironmentVariable<K extends EnvironmentKeys>(key: K, value:
     process.env[key] = value;
 }
 
-export function deleteEnvironmentVariable(key: EnvironmentKeys): void {
-    delete process.env[key];
+/**
+ * Set an environment variable until the result is disposed, then restore the value it had.
+ * @param value - nothing is set when it is `undefined`.
+ */
+export function setEnvironmentVariableTemporarily(key: EnvironmentKeys, value: string | undefined): Disposable {
+    if (value === undefined) return { [Symbol.dispose]: () => undefined };
+    const previous = process.env[key];
+    process.env[key] = value;
+    return {
+        [Symbol.dispose]: () => {
+            if (previous === undefined) {
+                delete process.env[key];
+                return;
+            }
+            process.env[key] = previous;
+        },
+    };
 }
 
 export function getEnvironmentVariable<K extends EnvironmentKeys>(key: K): CSpellEnvironmentVariables[K] | undefined {
