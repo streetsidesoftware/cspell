@@ -772,7 +772,10 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL): str
             ? defaultGlobRoot
             : settingsFileDir);
 
-    const globRoot = rawRoot.startsWith('${cwd}') ? rawRoot : resolveFileWithURL(rawRoot, new URL(settingsFileDir));
+    const globRoot =
+        rawRoot.startsWith('${cwd}') || rawRoot.startsWith('${root}')
+            ? rawRoot
+            : resolveFileWithURL(rawRoot, new URL(settingsFileDir));
 
     return typeof globRoot === 'string'
         ? globRoot

@@ -1738,7 +1738,9 @@ interface FileSettings extends ExtendableSettings, CommandLineSettings {
    * Defining globRoot does not impact imported configurations.
    *
    * Special Values:
-   * - `${cwd}` - will be replaced with the current working directory.
+   * - `${root}` - will be replaced with the root folder: the folder given with `--root` or the `CSPELL_ROOT`
+   *   environment variable, or else the current working directory. Use it rather than `${cwd}` in most cases.
+   * - `${cwd}` - will be replaced with the current working directory, even when a root folder is given.
    * - `.` - will be the location of the containing configuration file.
    *
    */

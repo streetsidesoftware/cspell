@@ -3,6 +3,7 @@ import * as path from 'node:path';
 import type { GlobDef } from '@cspell/cspell-types';
 import { describe, expect, test } from 'vitest';
 
+import { toFileDirURL } from '../util/url.js';
 import { getGlobMatcherForExcluding, getGlobMatcherForExcludingFilesOnly } from './getGlobMatcher.js';
 
 const root = path.resolve('/project');
@@ -85,6 +86,45 @@ describe('getGlobMatcher', () => {
         expect(getGlobMatcherForExcludingFilesOnly('/src').match(path.resolve('src'))).toBe(true);
         expect(getGlobMatcherForExcludingFilesOnly('/src').match(path.resolve('src/a.ts'))).toBe(false);
         expect(getGlobMatcherForExcludingFilesOnly('/src/').match(path.resolve('src/a.ts'))).toBe(true);
+    });
+
+    test.each`
+        glob                | file                   | expected
+        ${'${root}/src/**'} | ${r('other/src/a.ts')} | ${true}
+        ${'${root}/src/**'} | ${r('sub/src/a.ts')}   | ${false}
+        ${'${cwd}/src/**'}  | ${r('other/src/a.ts')} | ${false}
+    `('${root} is the given root $glob $file', ({ glob, file, expected }) => {
+        const globs = toGlobDefs(glob, r('sub'));
+        const rootUrl = toFileDirURL(r('other'));
+        expect(getGlobMatcherForExcluding(globs, rootUrl).match(file)).toBe(expected);
+        expect(getGlobMatcherForExcludingFilesOnly(globs, rootUrl).match(file)).toBe(expected);
+    });
+
+    test('${root} is the current directory without a root', () => {
+        const globs = toGlobDefs('${root}/src/', r('sub'));
+        expect(getGlobMatcherForExcluding(globs).match(path.resolve('src/a.ts'))).toBe(true);
+        expect(getGlobMatcherForExcluding(globs).match(r('sub/src/a.ts'))).toBe(false);
+    });
+
+    test('a glob without a root is relative to the given root', () => {
+        const rootUrl = toFileDirURL(r('other'));
+        expect(getGlobMatcherForExcluding('/src/', rootUrl).match(r('other/src/a.ts'))).toBe(true);
+        expect(getGlobMatcherForExcluding('/src/', rootUrl).match(path.resolve('src/a.ts'))).toBe(false);
+    });
+
+    test('a glob with a root keeps it', () => {
+        const globs = toGlobDefs('/src/', r('sub'));
+        const rootUrl = toFileDirURL(r('other'));
+        expect(getGlobMatcherForExcluding(globs, rootUrl).match(r('sub/src/a.ts'))).toBe(true);
+        expect(getGlobMatcherForExcluding(globs, rootUrl).match(r('other/src/a.ts'))).toBe(false);
+    });
+
+    test('matchers are cached per root', () => {
+        const globs = toGlobDefs('${root}/src/', r('sub'));
+        const m = getGlobMatcherForExcluding(globs, toFileDirURL(r('other')));
+        expect(getGlobMatcherForExcluding(globs, toFileDirURL(r('other')))).toBe(m);
+        expect(getGlobMatcherForExcluding(globs, toFileDirURL(r('sub')))).not.toBe(m);
+        expect(getGlobMatcherForExcluding(globs)).not.toBe(m);
     });
 
     test('matchers are cached', () => {

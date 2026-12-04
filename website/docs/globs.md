@@ -57,8 +57,8 @@ packages/app/node_modules/react/README.md
 A glob is relative to a folder. Usually that is the current working directory, or the folder of the configuration file
 where the glob is defined.
 
-- Globs on the command line and `--exclude` globs are relative to the current folder, or to the folder given with
-  `--root`.
+- Globs on the command line and `--exclude` globs are relative to the root folder: the folder given with `--root`, or
+  the folder in the `CSPELL_ROOT` environment variable, or else the current folder. `--root` overrides `CSPELL_ROOT`.
 - A glob in a configuration file is relative to that file's `globRoot`. Usually, `globRoot` is the folder that holds
   the configuration file.
 - A glob that starts with `/` is tied to that folder. In `ignorePaths`, `/fixtures` matches `fixtures/sample.md` but not
@@ -66,12 +66,35 @@ where the glob is defined.
 - A glob that starts with `**/` is tested against the file's full path, so folders above that folder count. See
   [A Project Inside a `node_modules` Folder](#a-project-inside-a-node_modules-folder).
 
+### `${root}`
+
+`${root}` stands for the root folder: the folder given with `--root` or `CSPELL_ROOT`, or else the current folder. Use
+it when the globs in a configuration file should follow the folder being checked, not the configuration file.
+
+- Set `globRoot` to `${root}` to make the globs in a configuration file relative to the root folder.
+- Start a glob with `${root}` to make that one glob relative to the root folder: `${root}/dist/**`.
+
+This helps most in a configuration file kept outside the folder it checks, such as one shared by several projects.
+
+**`shared/cspell.json`**
+
+```json
+{
+  "version": "0.2",
+  "globRoot": "${root}",
+  "ignorePaths": ["/dist/**", "vendor"]
+}
+```
+
+Running `cspell --root project --config shared/cspell.json "**"` ignores `project/dist` and the `vendor` folders in
+`project`. Without `globRoot`, both globs are relative to `shared/`, and ignore nothing in `project`.
+
 ### `${cwd}`
 
-`${cwd}` stands for the current folder.
+`${cwd}` stands for the current folder, even when `--root` or `CSPELL_ROOT` gives another root folder. Use `${root}`
+unless the globs must follow where `cspell` runs.
 
-- Set `globRoot` to `${cwd}` to make the globs in a configuration file relative to where `cspell` runs, instead of
-  to the configuration file.
+- Set `globRoot` to `${cwd}` to make the globs in a configuration file relative to where `cspell` runs.
 - Start a glob with `${cwd}` to make that one glob relative to the current folder: `${cwd}/docs`.
 
 **`cspell.json`**
