@@ -189,7 +189,8 @@ export class DirConfigScanner {
             const parent = new URL('..', dir);
             const parentHref = parent.href;
             const parentInfoP = dirInfoCache.get(parentHref);
-            if (parentInfoP) {
+            // A root is its own parent: its listing has no entry for itself.
+            if (parentInfoP && parentHref !== dir.href) {
                 const parentInfo = await parentInfoP;
                 const name = urlBasename(dir).slice(0, -1);
                 const found = parentInfo.get(name);

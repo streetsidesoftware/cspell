@@ -125,14 +125,23 @@ describe('ConfigSearch', () => {
             expect(await configSearch.searchForConfig(searchFrom, [stopDir])).toEqual(expected);
         });
 
+        test('that a config file at a URL root is found with directory reads', async () => {
+            const hostRootURL = new URL('virtual-fs://github/');
+            const vfs = createVirtualFS();
+            vfs.registerFileSystemProvider(createRedirectProvider('virtual', hostRootURL, sURL('./')));
+            const configSearch = new ConfigSearch(searchPlaces, allowedExtensionsByProtocol, vfs.fs);
+            const searchFrom = new URL('src/', hostRootURL);
+            // Not the first search place.
+            const expected = new URL('.cspell.json', hostRootURL);
+
+            expect(vfs.fs.getCapabilities(hostRootURL).readDirectory).toBe(true);
+            expect(await configSearch.searchForConfig(searchFrom)).toEqual(expected);
+        });
+
         test('that an exclusive stop with an empty path does not skip the host root', async () => {
             const hostRootURL = new URL('virtual-fs://github/');
             const vfs = createVirtualFS();
-            // Check files with stat: a directory read misses `.cspell.json` at a root.
-            const capabilities = ~FSCapabilityFlags.ReadWriteDir;
-            vfs.registerFileSystemProvider(
-                createRedirectProvider('virtual', hostRootURL, sURL('./'), { capabilities }),
-            );
+            vfs.registerFileSystemProvider(createRedirectProvider('virtual', hostRootURL, sURL('./')));
             const configSearch = new ConfigSearch(searchPlaces, allowedExtensionsByProtocol, vfs.fs);
             const searchFrom = new URL('src/', hostRootURL);
             const expected = new URL('.cspell.json', hostRootURL);
