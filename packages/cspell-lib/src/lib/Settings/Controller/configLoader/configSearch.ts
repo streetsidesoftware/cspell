@@ -1,5 +1,6 @@
 import { extname } from 'node:path/posix';
 
+import { urlRemoveFilename } from '@cspell/url';
 import { autoResolve, AutoResolveMap } from '@streetsidesoftware/auto-resolve-map';
 import { urlBasename } from 'cspell-io';
 
@@ -248,13 +249,9 @@ export class DirConfigScanner {
     }
 }
 
-function toDirURL(url: URL): URL {
-    return url.pathname.endsWith('/') ? url : new URL('./', url);
-}
-
 function toStopDir(stop: URL | StopAtLocation): StopDir {
-    if (stop instanceof URL) return { url: toDirURL(stop), exclusive: false };
-    return { url: toDirURL(stop.url), exclusive: !!stop.exclusive };
+    if (stop instanceof URL) return { url: urlRemoveFilename(stop), exclusive: false };
+    return { url: urlRemoveFilename(stop.url), exclusive: !!stop.exclusive };
 }
 
 function setupSearchPlacesByProtocol(

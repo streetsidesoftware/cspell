@@ -3,11 +3,11 @@ Repository: dart-lang/sdk
 Url: "https://github.com/dart-lang/sdk"
 Args: ["--issues-summary-report","--locale=en,en-GB","--exclude=tools/dom/**/*.json","--exclude=pkg/*/test/**","--exclude=**/*_data.*","--exclude=runtime/vm/**","--exclude=sdk/lib/html/**","--exclude=benchmarks/**","--exclude=**/*_test.*","--exclude=*/**/*.{json,yaml,yml}","--exclude=tests/corelib/regexp/**","--exclude=**/{third_party,assets}/**","**/*.{dart,md}"]
 Lines:
- CSpell: Files checked: 11893, Issues found: 11049 in 2247 files.
+ CSpell: Files checked: 11983, Issues found: 11076 in 2253 files.
  exit code: 1
-CONTRIBUTING.md:126:27    - Unknown word (presubmit)  -- CL. They can run the presubmit tests on your behalf
-CONTRIBUTING.md:133:52    - Unknown word (Tryjobs)    -- progress by looking at the "Tryjobs" panel in your review
-CONTRIBUTING.md:59:339    - Unknown word (gclient)    -- **You must use the `gclient` tool (`fetch`), using
+CONTRIBUTING.md:130:27    - Unknown word (presubmit)  -- CL. They can run the presubmit tests on your behalf
+CONTRIBUTING.md:137:52    - Unknown word (Tryjobs)    -- progress by looking at the "Tryjobs" panel in your review
+CONTRIBUTING.md:63:339    - Unknown word (gclient)    -- **You must use the `gclient` tool (`fetch`), using
 README.md:41:2      - Unknown word (codelabs)   -- [codelabs][codelabs].
 build/linux/alpine_sysroot_scripts/README.md:16:4      - Unknown word (armv)       -- - `armv7`
 build/linux/alpine_sysroot_scripts/README.md:17:4      - Unknown word (riscv)      -- - `riscv64`
@@ -200,20 +200,20 @@ pkg/_fe_analyzer_shared/lib/src/exhaustiveness/witness.dart:470:59    - Unknown 
 pkg/_fe_analyzer_shared/lib/src/field_promotability.dart:314:59    - Unknown word (desugared)    -- and `M2`) or a fully desugared model (in
 pkg/_fe_analyzer_shared/lib/src/field_promotability.dart:340:69    - Unknown word (Tarjan's)     -- class, which implements Tarjan's
 pkg/_fe_analyzer_shared/lib/src/field_promotability.dart:93:43     - Unknown word (unpromotable) -- fields with the same name unpromotable within the library.
-pkg/_fe_analyzer_shared/lib/src/flow_analysis/flow_analysis.dart:4423:13   - Unknown word (reachabilities) -- // join reachabilities.
+pkg/_fe_analyzer_shared/lib/src/flow_analysis/flow_analysis.dart:4436:13   - Unknown word (reachabilities) -- // join reachabilities.
 pkg/_fe_analyzer_shared/lib/src/flow_analysis/flow_analysis.dart:459:54    - Unknown word (desugars)   -- true`, and the client desugars the null-aware
-pkg/_fe_analyzer_shared/lib/src/flow_analysis/flow_analysis.dart:5632:35   - Unknown word (Reachabilities) -- there is no checkpoint.  Reachabilities form a tree structure
+pkg/_fe_analyzer_shared/lib/src/flow_analysis/flow_analysis.dart:5645:35   - Unknown word (Reachabilities) -- there is no checkpoint.  Reachabilities form a tree structure
 pkg/_fe_analyzer_shared/lib/src/flow_analysis/flow_analysis_log.dart:240:7     - Unknown word (nondecreasing) -- /// nondecreasing order.
 pkg/_fe_analyzer_shared/lib/src/flow_analysis/flow_analysis_log.dart:36:7      - Unknown word (rebindings) -- /// rebindings of `this` nor promotions
 pkg/_fe_analyzer_shared/lib/src/messages/diagnostic_message.dart:30:23     - Unknown word (subclassing) -- new _(); // Prevent subclassing.
 pkg/_fe_analyzer_shared/lib/src/parser/class_member_parser.dart:40:13     - Unknown word (askesc)     -- // TODO(askesc): We listen to errors
 pkg/_fe_analyzer_shared/lib/src/parser/forwarding_listener.dart:1913:13   - Unknown word (danrubel)   -- // TODO(danrubel): hasSetEntry parameter
 pkg/_fe_analyzer_shared/lib/src/parser/identifier_context_impl.dart:487:15    - Unknown word (jensj)      -- // TODO(jensj): Why aren't an error
-pkg/_fe_analyzer_shared/lib/src/parser/parser_impl.dart:1373:28   - Unknown word (metadatum)  -- metadata> ::= (‘@’ <metadatum>)*
-pkg/_fe_analyzer_shared/lib/src/parser/parser_impl.dart:4479:34   - Unknown word (dartbug)    -- unless it's a late field (dartbug.com/40805).
-pkg/_fe_analyzer_shared/lib/src/parser/parser_impl.dart:639:15    - Unknown word (kallentu)   -- // TODO(kallentu): Handle incorrect ordering
-pkg/_fe_analyzer_shared/lib/src/parser/parser_impl.dart:6934:13   - Unknown word (brianwilkerson) -- // TODO(brianwilkerson): If the next token
-pkg/_fe_analyzer_shared/lib/src/parser/parser_impl.dart:9992:17   - Unknown word (typeref)        -- // found <typeref> `?` <identifier>
+pkg/_fe_analyzer_shared/lib/src/parser/parser_impl.dart:10000:17  - Unknown word (typeref)        -- // found <typeref> `?` <identifier>
+pkg/_fe_analyzer_shared/lib/src/parser/parser_impl.dart:1378:28   - Unknown word (metadatum)  -- metadata> ::= (‘@’ <metadatum>)*
+pkg/_fe_analyzer_shared/lib/src/parser/parser_impl.dart:4487:34   - Unknown word (dartbug)    -- unless it's a late field (dartbug.com/40805).
+pkg/_fe_analyzer_shared/lib/src/parser/parser_impl.dart:644:15    - Unknown word (kallentu)   -- // TODO(kallentu): Handle incorrect ordering
+pkg/_fe_analyzer_shared/lib/src/parser/parser_impl.dart:6942:13   - Unknown word (brianwilkerson) -- // TODO(brianwilkerson): If the next token
 pkg/_fe_analyzer_shared/lib/src/parser/quote.dart:6:56      - Unknown word (canonicalizer) -- shared/src/scanner/string_canonicalizer.dart';
 pkg/_fe_analyzer_shared/lib/src/scanner/abstract_scanner.dart:1568:15   - Unknown word (nextnext)   -- int nextnext = peek();
 pkg/_fe_analyzer_shared/lib/src/scanner/string_canonicalizer.dart:10:14     - Unknown word (Canonicalizer) -- final _StringCanonicalizer _canonicalizer = new
@@ -246,7 +246,7 @@ pkg/analysis_server/doc/lsp/client_capabilities/neovim_flutter_tools.md:1:11    
 pkg/analysis_server/doc/process/running_in_vs_code.md:56:57     - Unknown word (instrum)    -- ationLogFile": "logs/analyzer.instrum.txt",
 pkg/analysis_server/integration_test/lsp/abstract_lsp_over_legacy.dart:30:19     - Unknown word (implementaion) -- // providing an implementaion of SharedTestInterface
 pkg/analysis_server/integration_test/lsp_server/integration_tests.dart:317:19    - Unknown word (dantup)     -- // TODO(dantup): Log/fail tests...
-pkg/analysis_server/lib/src/analysis_server.dart:1085:32   - Unknown word (Anslysis)   -- analyticsManager.needsAnslysisCompleteCall) {
+pkg/analysis_server/lib/src/analysis_server.dart:1086:32   - Unknown word (Anslysis)   -- analyticsManager.needsAnslysisCompleteCall) {
 pkg/analysis_server/lib/src/analytics/lsp_client_info.dart:23:5      - Unknown word (eglot)      -- ('eglot', 'emacs'),
 pkg/analysis_server/lib/src/computer/computer_color.dart:74:14     - Unknown word (recusrively) -- /// itself recusrively to handle expressions
 pkg/analysis_server/lib/src/computer/computer_document_highlights.dart:219:44    - Unknown word (occurence)  -- constructors, we add an occurence for the constructor
@@ -286,7 +286,7 @@ pkg/analysis_server/lib/src/plugin/plugin_manager.dart:1134:55   - Unknown word 
 pkg/analysis_server/lib/src/plugin/plugin_watcher.dart:8:44      - Unknown word (dsatur)     -- analysis_server/src/plugin/dsatur.dart';
 pkg/analysis_server/lib/src/plugin2/generator.dart:21:26     - Unknown word (entrpoint)  -- Generates the Dart entrpoint file which is to be
 pkg/analysis_server/lib/src/plugin2/generator.dart:63:58     - Unknown word (retreive)   -- spells out where to retreive plugin package
-pkg/analysis_server/lib/src/server/driver.dart:943:15    - Unknown word (jcollins)   -- // TODO(jcollins-g): Pipeline option
+pkg/analysis_server/lib/src/server/driver.dart:949:15    - Unknown word (jcollins)   -- // TODO(jcollins-g): Pipeline option
 pkg/analysis_server/lib/src/services/completion/dart/candidate_suggestion.dart:644:23    - Unknown word (suggesing)  -- /// Whether this is suggesing an element that is not
 pkg/analysis_server/lib/src/services/completion/dart/candidate_suggestion.dart:82:11     - Unknown word (identation) -- /// The identation to be used for a multi
 pkg/analysis_server/lib/src/services/completion/dart/completion_manager.dart:162:14    - Unknown word (Morschel)   -- // TODO(FMorschel): move deduplication
@@ -328,7 +328,7 @@ pkg/analysis_server/lib/src/services/kythe/schema.dart:20:16     - Unknown word 
 pkg/analysis_server/lib/src/services/refactoring/agnostic/change_method_signature.dart:100:17    - Unknown word (rnystrom)   -- // TODO(rnystrom): Check for primary
 pkg/analysis_server/lib/src/services/refactoring/framework/refactoring_processor.dart:181:27    - Unknown word (Aguments)    -- List<Object?> refactorAguments,
 pkg/analysis_server/lib/src/services/refactoring/framework/refactoring_processor.dart:88:38     - Unknown word (availablity) -- Track time checking for availablity before continuing.
-pkg/analysis_server/lib/src/services/refactoring/framework/refactoring_producer.dart:65:18     - Unknown word (interative) -- /// Builds the interative form for this refactor
+pkg/analysis_server/lib/src/services/refactoring/framework/refactoring_producer.dart:66:18     - Unknown word (interative) -- /// Builds the interative form for this refactor
 pkg/analysis_server/lib/src/services/refactoring/legacy/inline_method.dart:361:64    - Unknown word (inlinine)   -- variable names when inlinine multiple
 pkg/analysis_server/lib/src/services/refactoring/legacy/rename_class_member.dart:176:9     - Unknown word (unshadowed) -- var unshadowed = getSourceReferences
 pkg/analysis_server/lib/src/services/refactoring/legacy/rename_class_member.dart:206:19    - Unknown word (callsite)   -- // At the callsite, the named argument
@@ -346,10 +346,10 @@ pkg/analysis_server/lib/src/status/diagnostics.dart:445:30    - Unknown word (ta
 pkg/analysis_server/lib/src/status/diagnostics.dart:583:2     - Unknown word (nowrap)     -- .nowrap {
 pkg/analysis_server/lib/src/status/diagnostics.dart:765:8     - Unknown word (onclick)    -- 'onclick': ?onClick,
 pkg/analysis_server/lib/src/status/pages.dart:273:16    - Unknown word (simplicitly) -- // For simplicitly we only support POSTs
-pkg/analysis_server/lib/src/status/pages/byte_store_page.dart:129:47    - Unknown word (rowgroup)   -- th colspan="2" scope="rowgroup">$label</th></tr>')
+pkg/analysis_server/lib/src/status/pages/byte_store_page.dart:132:47    - Unknown word (rowgroup)   -- th colspan="2" scope="rowgroup">$label</th></tr>')
 pkg/analysis_server/lib/src/status/pages/byte_store_page.dart:17:48     - Unknown word (rowspan)    -- rowSpan == 1 ? '' : ' rowspan="$rowSpan"';
-pkg/analysis_server/lib/src/status/pages/byte_store_page.dart:248:44    - Unknown word (rarr)       -- escape(period.reason)} &rarr; '
-pkg/analysis_server/lib/src/status/pages/byte_store_page.dart:450:48    - Unknown word (ndash)      -- high ? '$low' : '$low&ndash;$high';
+pkg/analysis_server/lib/src/status/pages/byte_store_page.dart:251:44    - Unknown word (rarr)       -- escape(period.reason)} &rarr; '
+pkg/analysis_server/lib/src/status/pages/byte_store_page.dart:460:48    - Unknown word (ndash)      -- high ? '$low' : '$low&ndash;$high';
 pkg/analysis_server/lib/src/status/pages/file_io_timing_page.dart:46:15     - Unknown word (mdash)      -- : '&mdash;';
 pkg/analysis_server/lib/src/status/pages/performance_page.dart:278:26    - Unknown word (unexcluded) -- Information about an unexcluded `node_modules` directory
 pkg/analysis_server/lib/src/utilities/env.dart:11:49     - Unknown word (loca)       -- AiAgent.detectAgentName(_locaEnvironment);
@@ -359,9 +359,9 @@ pkg/analysis_server/lib/src/utilities/profiling.dart:99:39     - Unknown word (t
 pkg/analysis_server/lib/src/utilities/usage_tracking/AUTOSNAPSHOTTING.md:22:12     - Unknown word (autosnapshotting) -- constant `_autosnapshottingArg`.
 pkg/analysis_server/lib/src/utilities/usage_tracking/AUTOSNAPSHOTTING.md:39:17     - Unknown word (Stusio)           -- 1. Open Android Stusio screen 'Welcome to Android
 pkg/analysis_server/lib/src/utilities/usage_tracking/AUTOSNAPSHOTTING.md:49:7      - Unknown word (polina)           -- TODO (polina-c): link DevTools documentati
-pkg/analysis_server/tool/benchmark_tools/SCENARIOS.md:37:163    - Unknown word (subpackages) -- with `example/` and subpackages, multi-module projects
-pkg/analysis_server/tool/benchmark_tools/SCENARIOS.md:57:16     - Unknown word (Ryzen)       -- Linux x64, AMD Ryzen 9 PRO 8945HS, 2026-
-pkg/analysis_server/tool/benchmark_tools/SCENARIOS.md:83:363    - Unknown word (callees)     -- runs). A row "with callees" counts every sample
+pkg/analysis_server/tool/benchmark_tools/SCENARIOS.md:106:363   - Unknown word (callees)     -- runs). A row "with callees" counts every sample
+pkg/analysis_server/tool/benchmark_tools/SCENARIOS.md:38:163    - Unknown word (subpackages) -- with `example/` and subpackages, multi-module projects
+pkg/analysis_server/tool/benchmark_tools/SCENARIOS.md:56:89     - Unknown word (Ryzen)       -- replayed on Linux x64 (AMD Ryzen 9 PRO 8945HS), with
 pkg/analysis_server/tool/benchmark_tools/big_chain_benchmark/legacy_many_get_fixes_and_get_assists_requests.dart:14:38     - Unknown word (meassure)   -- fast, being able to meassure that we "debounce" them
 pkg/analysis_server/tool/benchmark_tools/big_chain_benchmark/legacy_many_get_fixes_and_get_assists_requests.dart:22:29     - Unknown word (Assisst)    -- LegacyManyGetFixesAndGetAssisstRequestsBenchmark.new
 pkg/analysis_server/tool/benchmark_tools/big_chain_benchmark/legacy_typing_temporary_missing_end_brace.dart:77:50     - Unknown word (consistant) -- seems to make it more consistant..?
@@ -373,7 +373,7 @@ pkg/analysis_server/tool/benchmark_tools/io_utils.dart:30:27     - Unknown word 
 pkg/analysis_server/tool/benchmark_tools/single_benchmarks/lsp_assist_other_file_could_add_late.dart:11:56     - Unknown word (possitions) -- Asking for assists in possitions in the small
 pkg/analysis_server/tool/benchmark_tools/single_benchmarks/lsp_many_prefer_single_quotes_violations_benchmark.dart:12:31     - Unknown word (quites)     -- violate the prefer_single_quites lint. Pretend to be
 pkg/analysis_server/tool/benchmark_tools/single_benchmarks/lsp_many_prefer_single_quotes_violations_benchmark.dart:131:19    - Unknown word (seelects)   -- // The user seelects all (or, at lest a big
-pkg/analysis_server/tool/benchmark_tools/single_benchmarks/warm_startup_multi_package_with_ide_excludes.dart:207:20    - Unknown word (pkgs)       -- var relPath = 'pkgs/$pkgName';
+pkg/analysis_server/tool/benchmark_tools/single_benchmarks/warm_startup_multi_package_with_ide_excludes.dart:214:20    - Unknown word (pkgs)       -- var relPath = 'pkgs/$pkgName';
 pkg/analysis_server/tool/code_completion/corpus.dart:111:13    - Unknown word (longpaths)    -- 'core.longpaths=true', // Allow long
 pkg/analysis_server/tool/code_completion/corpus.dart:76:29     - Unknown word (LOCALAPPDATA) -- Platform.environment['LOCALAPPDATA']!
 pkg/analysis_server/tool/instrumentation/log/log.dart:508:6     - Unknown word (Noti)       -- 'Noti': 'Notification',
@@ -424,9 +424,9 @@ pkg/analyzer/lib/src/dart/analysis/performance_logger.dart:11:54     - Unknown w
 pkg/analyzer/lib/src/dart/analysis/single_file_byte_store.dart:1654:42   - Unknown word (DARTBSTR)   -- contain the magic `DARTBSTR`; byte 8 is the active
 pkg/analyzer/lib/src/dart/analysis/single_file_byte_store.dart:584:28    - Unknown word (commited)   -- // Lookup in the commited table.
 pkg/analyzer/lib/src/dart/analysis/single_file_byte_store.md:77:11     - Unknown word (bucketized) -- We use "**bucketized open addressing** with
-pkg/analyzer/lib/src/dart/ast/ast.dart:26429:25  - Unknown word (thie)         -- / Returns `null` is thie expression is a closure
-pkg/analyzer/lib/src/dart/ast/ast.dart:34152:11  - Unknown word (unnegated)    -- /// The unnegated value represented by
-pkg/analyzer/lib/src/dart/ast/ast.dart:3951:25   - Unknown word (overloadable) -- An invocation of an overloadable binary operator.
+pkg/analyzer/lib/src/dart/ast/ast.dart:26430:25  - Unknown word (thie)         -- / Returns `null` is thie expression is a closure
+pkg/analyzer/lib/src/dart/ast/ast.dart:34153:11  - Unknown word (unnegated)    -- /// The unnegated value represented by
+pkg/analyzer/lib/src/dart/ast/ast.dart:3952:25   - Unknown word (overloadable) -- An invocation of an overloadable binary operator.
 pkg/analyzer/lib/src/dart/constant/evaluation.dart:279:26    - Unknown word (superconstructor) -- // No explicit superconstructor invocation found, so
 pkg/analyzer/lib/src/dart/constant/evaluation.dart:3157:26   - Unknown word (superinitializer) -- / If we encounter a superinitializer, store the name of the
 pkg/analyzer/lib/src/dart/element/generic_inferrer.dart:445:17    - Unknown word (jmesserly)  -- // TODO(jmesserly): improve this error
@@ -438,9 +438,9 @@ pkg/analyzer/lib/src/dart/resolver/invocation_inferrer.dart:387:17    - Unknown 
 pkg/analyzer/lib/src/dart/resolver/invocation_inferrer.dart:949:22    - Unknown word (undeferred) -- List<_ParamInfo> undeferredParamInfo,
 pkg/analyzer/lib/src/dartdoc/dartdoc_directive_info.dart:103:64    - Unknown word (Endtemplate) -- ocDirectiveSearchHelper.nextAtEndtemplate(
 pkg/analyzer/lib/src/diagnostic/diagnostic.dart:339:12    - Unknown word (subspan)    -- return subspan(0, end);
-pkg/analyzer/lib/src/diagnostic/diagnostic.g.dart:19567:25  - Unknown word (contravariantly) -- error if `X` occurs contravariantly or invariantly in `T
-pkg/analyzer/lib/src/diagnostic/diagnostic.g.dart:4002:20   - Unknown word (Subclassing) -- problemMessage: "Subclassing '{0}' is deprecated
-pkg/analyzer/lib/src/diagnostic/diagnostic.g.dart:8727:73   - Unknown word (subclassable) -- can only be applied to subclassable "
+pkg/analyzer/lib/src/diagnostic/diagnostic.g.dart:19651:25  - Unknown word (contravariantly) -- error if `X` occurs contravariantly or invariantly in `T
+pkg/analyzer/lib/src/diagnostic/diagnostic.g.dart:4031:20   - Unknown word (Subclassing) -- problemMessage: "Subclassing '{0}' is deprecated
+pkg/analyzer/lib/src/diagnostic/diagnostic.g.dart:8756:73   - Unknown word (subclassable) -- can only be applied to subclassable "
 pkg/analyzer/lib/src/error/base_or_final_type_verifier.dart:17:31     - Unknown word (subelements) -- Helper for verifying that subelements of a base or final element
 pkg/analyzer/lib/src/error/base_or_final_type_verifier.dart:32:27     - Unknown word (subelement)  -- Check to ensure the subelement of a base or final element
 pkg/analyzer/lib/src/error/const_argument_verifier.dart:208:17    - Unknown word (mosum)      -- // TODO(mosum): Expand the logic to
@@ -450,7 +450,7 @@ pkg/analyzer/lib/src/error/deprecated_functionality_verifier.dart:43:14     - Un
 pkg/analyzer/lib/src/error/immutable_verifier.dart:52:39     - Unknown word (ihherited)  -- of the declared and ihherited non-final instance fields
 pkg/analyzer/lib/src/error/language_version_override_verifier.dart:76:46     - Unknown word (dartisans)  -- dart is great", "// dartisans are great",
 pkg/analyzer/lib/src/error/todo_finder.dart:110:33    - Unknown word (Dartdocs)   -- // Don't consider Dartdocs that follow.
-pkg/analyzer/lib/src/fasta/ast_builder.dart:2546:35   - Unknown word (keywordless) -- interprets like the same keywordless expression.
+pkg/analyzer/lib/src/fasta/ast_builder.dart:2548:35   - Unknown word (keywordless) -- interprets like the same keywordless expression.
 pkg/analyzer/lib/src/fasta/doc_comment_builder.dart:1112:51   - Unknown word (directve)   -- after the end of this directve.
 pkg/analyzer/lib/src/fasta/doc_comment_builder.dart:494:57    - Unknown word (postioned)  -- characterSequence] is postioned at the closing
 pkg/analyzer/lib/src/generated/exhaustiveness.dart:473:7     - Unknown word (unreachability) -- /// unreachability.
@@ -471,8 +471,8 @@ pkg/analyzer/lib/src/summary/idl.dart:36:35     - Unknown word (prelinked)  -- e
 pkg/analyzer/lib/src/summary2/binary_format_doc.dart:117:26    - Unknown word (Enclosings) -- List<Uint30>? referenceEnclosings;
 pkg/analyzer/lib/src/summary2/binary_format_doc.dart:188:19    - Unknown word (witten)     -- /// Any string is witten as [Uint30] and is an
 pkg/analyzer/lib/src/summary2/element_builder.dart:433:11    - Unknown word (implicits)  -- var implicitsMap = libraryBuilder
-pkg/analyzer/lib/src/test_utilities/mock_sdk.dart:464:45    - Unknown word (gettesr)    -- the SDK has abstract gettesr. The real implementations
-pkg/analyzer/lib/src/test_utilities/mock_sdk.dart:695:17    - Unknown word (uninstantiable) -- factory Null._uninstantiable() => throw 0;
+pkg/analyzer/lib/src/test_utilities/mock_sdk.dart:471:45    - Unknown word (gettesr)    -- the SDK has abstract gettesr. The real implementations
+pkg/analyzer/lib/src/test_utilities/mock_sdk.dart:702:17    - Unknown word (uninstantiable) -- factory Null._uninstantiable() => throw 0;
 pkg/analyzer/lib/src/test_utilities/platform.dart:11:30     - Unknown word (overridding) -- TODO(dantup): Support overridding this with an env var
 pkg/analyzer/lib/src/util/file_paths.dart:94:7      - Unknown word (pbenum)     -- '.pbenum.dart',
 pkg/analyzer/lib/src/util/file_paths.dart:95:7      - Unknown word (pbserver)   -- '.pbserver.dart',
@@ -501,8 +501,8 @@ pkg/analyzer_cli/lib/src/options.dart:138:78    - Unknown word (Dfoo)       -- t
 pkg/analyzer_plugin/doc/tutorial/debugging.md:41:4      - Unknown word (Println)    -- ## Println Debugging
 pkg/analyzer_plugin/lib/src/utilities/change_builder/change_builder_core.dart:956:23    - Unknown word (identiy)    -- // safely use a non-identiy set, though leaving
 pkg/analyzer_plugin/lib/src/utilities/change_builder/change_builder_dart.dart:28:47     - Unknown word (charcodes)  -- plugin/src/utilities/charcodes.dart';
-pkg/analyzer_plugin/lib/src/utilities/change_builder/change_builder_dart.dart:3753:55   - Unknown word (Orbegin)    -- firstOrNull?.precedingCommentOrbeginToken ??
-pkg/analyzer_plugin/lib/src/utilities/client_uri_converter.dart:44:14     - Unknown word (capbilities) -- /// client capbilities) into a file path/reference
+pkg/analyzer_plugin/lib/src/utilities/change_builder/change_builder_dart.dart:3988:55   - Unknown word (Orbegin)    -- firstOrNull?.precedingCommentOrbeginToken ??
+pkg/analyzer_plugin/lib/src/utilities/client_uri_converter.dart:48:14     - Unknown word (capbilities) -- /// client capbilities) into a file path/reference
 pkg/analyzer_plugin/lib/src/utilities/navigation/document_links.dart:189:51    - Unknown word (replacable) -- to this (or, may be replacable by code used by
 pkg/analyzer_plugin/lib/src/utilities/navigation/document_links.dart:321:16    - Unknown word (Sssh)       -- final _gitHubSsshUrlPrefixRegExp = RegExp
 pkg/analyzer_plugin/lib/src/utilities/navigation/document_links.dart:366:16    - Unknown word (substitions) -- // Perform substitions for SSH URLs that we
@@ -538,11 +538,11 @@ pkg/cfg/lib/ir/dominators.dart:44:18     - Unknown word (Postorder)  -- _getDomP
 pkg/cfg/lib/ir/flow_graph.dart:179:58    - Unknown word (Preds)      -- block, List<Block> oldPreds) {
 pkg/cfg/lib/ir/functions.dart:148:27    - Unknown word (closurization) -- Function representing closurization of an instance method
 pkg/cfg/lib/ir/instructions.dart:43:30     - Unknown word (deoptimization) -- g. for debugging and deoptimization.
-pkg/cfg/lib/ir/instructions.dart:712:57    - Unknown word (succesor)       -- block body (the first succesor of this
+pkg/cfg/lib/ir/instructions.dart:725:57    - Unknown word (succesor)       -- block body (the first succesor of this
 pkg/cfg/lib/ir/source_position.dart:8:5       - Unknown word (Idenifies)  -- /// Idenifies a call stack of inlined
-pkg/cfg/lib/passes/constant_propagation.dart:16:35     - Unknown word (Wegman)     -- algorithm is described in Wegman, Mark N. and Zadeck
-pkg/cfg/lib/passes/constant_propagation.dart:16:55     - Unknown word (Zadeck)     -- Wegman, Mark N. and Zadeck, F. Kenneth.
-pkg/cfg/lib/passes/constant_propagation.dart:229:11    - Unknown word (preds)      -- final preds = instr.block!.predecessors
+pkg/cfg/lib/passes/constant_propagation.dart:17:35     - Unknown word (Wegman)     -- algorithm is described in Wegman, Mark N. and Zadeck
+pkg/cfg/lib/passes/constant_propagation.dart:17:55     - Unknown word (Zadeck)     -- Wegman, Mark N. and Zadeck, F. Kenneth.
+pkg/cfg/lib/passes/constant_propagation.dart:231:11    - Unknown word (preds)      -- final preds = instr.block!.predecessors
 pkg/cfg/testcases/constant_propagation.dart:92:5      - Unknown word (multibyte)  -- multibyte:
 pkg/cfg/testcases/loops.dart:58:50     - Unknown word (backedge)   -- without reaching a loop backedge,
 pkg/cfg/testcases/simplification.dart:134:18    - Unknown word (looooooooooooooooooooooooooooong) -- 'A very very looooooooooooooooooooooooooooong prefix: '
@@ -750,11 +750,11 @@ pkg/compiler/tool/modular_dart2js.dart:159:4     - Unknown word (Prefixer)   -- 
 pkg/compiler/tool/modular_dart2js.dart:160:19    - Unknown word (Outputter)  -- _Prefixer stderrOutputter = _Prefixer(outputPrefix
 pkg/dap_adapters/lib/src/adapters/dart.dart:543:61    - Unknown word (debuggee)   -- termination when the debuggee terminates
 pkg/dap_adapters/lib/src/adapters/dart.dart:993:21    - Unknown word (Arears)     -- final stringArears = areas?.whereType<String
-pkg/dap_adapters/lib/src/isolate_manager.dart:158:12    - Unknown word (changable)   -- // changable options.
-pkg/dap_adapters/lib/src/isolate_manager.dart:1787:26   - Unknown word (msimatched)  -- / We need to handle msimatched drive letters, and also
-pkg/dap_adapters/lib/src/isolate_manager.dart:55:27     - Unknown word (Debuggables) -- Calling `sendLibraryDebuggables` is required after changing
-pkg/dap_adapters/lib/src/isolate_manager.dart:72:18     - Unknown word (logpoints)   -- /// conditions/logpoints when hitting breakpoints
-pkg/dap_adapters/lib/src/isolate_manager.dart:746:40    - Unknown word (logpoint)    -- if there are no (non-logpoint) breakpoints, of any
+pkg/dap_adapters/lib/src/isolate_manager.dart:1872:26   - Unknown word (msimatched)  -- / We need to handle msimatched drive letters, and also
+pkg/dap_adapters/lib/src/isolate_manager.dart:192:12    - Unknown word (changable)   -- // changable options.
+pkg/dap_adapters/lib/src/isolate_manager.dart:71:27     - Unknown word (Debuggables) -- Calling `sendLibraryDebuggables` is required after changing
+pkg/dap_adapters/lib/src/isolate_manager.dart:780:40    - Unknown word (logpoint)    -- if there are no (non-logpoint) breakpoints, of any
+pkg/dap_adapters/lib/src/isolate_manager.dart:88:18     - Unknown word (logpoints)   -- /// conditions/logpoints when hitting breakpoints
 pkg/dap_adapters/lib/src/protocol_stream.dart:17:53     - Unknown word (decores)    -- StreamSink that encodes/decores DAP/LSP
 pkg/dap_adapters/lib/src/variables.dart:83:18     - Unknown word (supress)    -- /// Whether to supress quotes around [String
 pkg/dart2bytecode/docs/bytecode.md:1036:35   - Unknown word (Suspendable)  -- EntryOptional` or `EntrySuspendable` instruction.
@@ -793,6 +793,13 @@ pkg/dart2js_info/lib/src/proto/info.pbjson.dart:326:29    - Unknown word (Wxkcm)
 pkg/dart2js_info/lib/src/proto/info.pbjson.dart:326:6     - Unknown word (Jlbl)       -- 'Jlbl9pZHMYAiADKAlSC2NoaWxkcmVuSWRz
 pkg/dart2js_info/lib/src/proto/info.pbjson.dart:486:13    - Unknown word (Wxlcw)      -- 'gJUgVmaWxlcw==');
 pkg/dart2js_runtime_metrics/README.md:13:70     - Unknown word (dartdevc)   -- returned on the VM and dartdevc.
+pkg/dart2native/lib/dart2native_elf.dart:211:13    - Unknown word (Ehdr)       -- /// (`Elf32_Ehdr` / `Elf64_Ehdr`) needed
+pkg/dart2native/lib/dart2native_elf.dart:315:48    - Unknown word (Phdr)       -- header table (`Elf32_Phdr` / `Elf64_Phdr`) described
+pkg/dart2native/lib/dart2native_elf.dart:389:18    - Unknown word (Nhdr)       -- /// Scans `Elf32_Nhdr` / `Elf64_Nhdr` records
+pkg/dart2native/lib/dart2native_elf.dart:392:59    - Unknown word (namesz)     -- three 32-bit words (`namesz`, `descsz`,
+pkg/dart2native/lib/dart2native_elf.dart:392:69    - Unknown word (descsz)     -- bit words (`namesz`, `descsz`,
+pkg/dart2native/lib/dart2native_elf.dart:44:44     - Unknown word (DCLI)       -- dleNoteType = 0x44434c49; // 'DCLI'
+pkg/dart2native/lib/dart2native_elf.dart:97:27     - Unknown word (libdartaot) -- snapshot from `../lib/libdartaot<name>.so` instead of
 pkg/dart2native/lib/dart2native_macho.dart:87:36     - Unknown word (LINKEDIT)   -- const FormatException('__LINKEDIT segment not found')
 pkg/dart2native/lib/macho.dart:1107:17   - Unknown word (dataoff)        -- /// `uint32_t dataoff` in the C headers.
 pkg/dart2native/lib/macho.dart:1112:17   - Unknown word (datasize)       -- /// `uint32_t datasize` in the C headers.
@@ -834,7 +841,6 @@ pkg/dart2native/lib/macho.dart:970:17    - Unknown word (nextrel)        -- /// 
 pkg/dart2native/lib/macho.dart:975:17    - Unknown word (locreloff)      -- /// `uint32_t locreloff` in the C headers.
 pkg/dart2native/lib/macho.dart:980:17    - Unknown word (nlocrel)        -- /// `uint32_t nlocrel` in the C headers.
 pkg/dart2native/lib/sdk.dart:37:14     - Unknown word (dartvm)     -- String get dartvm => _executablePathFor
-pkg/dart2native/lib/sdk.dart:59:12     - Unknown word (dartcliruntime) -- ? 'dartcliruntime_$sanitizer'
 pkg/dart2wasm/benchmark/filesystem_js.dart:58:6      - Unknown word (readbuffer) -- @JS('readbuffer')
 pkg/dart2wasm/bin/wasm2wat.dart:150:20    - Unknown word (wami)       -- defaultsTo: /* wami equivalent is false
 pkg/dart2wasm/docs/flutter_hhh_builds.md:125:26    - Unknown word (keymap)     -- "dart:_web_locale_keymap",
@@ -860,7 +866,7 @@ pkg/dart2wasm/lib/class_info.dart:900:23    - Unknown word (inheritence) -- // T
 pkg/dart2wasm/lib/closures.dart:177:71    - Unknown word (vtables)    -- arguments will appear in vtables.
 pkg/dart2wasm/lib/closures.dart:207:61    - Unknown word (extry)      -- vtable layout with en extry point for each
 pkg/dart2wasm/lib/code_generator.dart:4631:16   - Unknown word (supersupertype) -- Supertype? supersupertype = node.target.enclosingClass
-pkg/dart2wasm/lib/code_generator.dart:5237:66   - Unknown word (indicies)       -- and enums (using their indicies). We
+pkg/dart2wasm/lib/code_generator.dart:5241:66   - Unknown word (indicies)       -- and enums (using their indicies). We
 pkg/dart2wasm/lib/code_generator.dart:814:62    - Unknown word (intead)     -- to the initial value, intead of reusing
 pkg/dart2wasm/lib/compile.dart:162:13    - Unknown word (multivalue) -- '--enable-multivalue',
 pkg/dart2wasm/lib/compile.dart:164:13    - Unknown word (nontrapping) -- '--enable-nontrapping-float-to-int',
@@ -868,9 +874,9 @@ pkg/dart2wasm/lib/compile.dart:173:11    - Unknown word (unfinalizing) -- '--typ
 pkg/dart2wasm/lib/compile.dart:176:6     - Unknown word (gufa)         -- '--gufa',
 pkg/dart2wasm/lib/compile.dart:771:17    - Unknown word (multimemory)  -- '--enable-multimemory',
 pkg/dart2wasm/lib/compiler_options.dart:60:12     - Unknown word (Unopt)      -- bool saveUnopt = false;
-pkg/dart2wasm/lib/constants.dart:1321:27   - Unknown word (cinfo)      -- forceLazyConstant: (cinfo, m) {
-pkg/dart2wasm/lib/constants.dart:1872:40   - Unknown word (invidiual)  -- This avoids having many invidiual globals of the same
-pkg/dart2wasm/lib/constants.dart:1949:8    - Unknown word (initailizer) -- // initailizer.
+pkg/dart2wasm/lib/constants.dart:1329:27   - Unknown word (cinfo)      -- forceLazyConstant: (cinfo, m) {
+pkg/dart2wasm/lib/constants.dart:1880:40   - Unknown word (invidiual)  -- This avoids having many invidiual globals of the same
+pkg/dart2wasm/lib/constants.dart:1957:8    - Unknown word (initailizer) -- // initailizer.
 pkg/dart2wasm/lib/constants.dart:313:50    - Unknown word (immediatly) -- eager then it'll be immediatly placed in the main
 pkg/dart2wasm/lib/dart2wasm.dart:155:13    - Unknown word (tostring)   -- "delete-tostring-package-uri",
 pkg/dart2wasm/lib/dart2wasm.dart:216:14    - Unknown word (unopt)      -- Flag("save-unopt", (o, value) => o.saveUnopt
@@ -884,7 +890,7 @@ pkg/dart2wasm/lib/deferred_load/partition.dart:26:23     - Unknown word (Appplic
 pkg/dart2wasm/lib/deferred_load/partition.dart:455:10    - Unknown word (appliable)    -- // appliable methods down the tree
 pkg/dart2wasm/lib/deferred_loading.dart:104:35    - Unknown word (varity)     -- procedure. This can have a varity of reasons:
 pkg/dart2wasm/lib/dev/DESIGN.md:9:5       - Unknown word (Bootstrapper) -- - **Bootstrapper** (`pkg/dart2wasm/bin
-pkg/dart2wasm/lib/dry_run.dart:96:13     - Unknown word (dryrun)     -- /// package:dryrun/test.dart 6:7 - JS interop
+pkg/dart2wasm/lib/dry_run.dart:98:13     - Unknown word (dryrun)     -- /// package:dryrun/test.dart 6:7 - JS interop
 pkg/dart2wasm/lib/dynamic_dispatch_table.dart:119:23    - Unknown word (selctor)    -- // require unique selctor offsets. This allows
 pkg/dart2wasm/lib/dynamic_dispatch_table.dart:145:18    - Unknown word (dyanmically) -- // We do not dyanmically dispatch on wasm objects
 pkg/dart2wasm/lib/dynamic_dispatchers.dart:14:48     - Unknown word (dispachers) -- dispatchers per-module.dispachers
@@ -914,34 +920,36 @@ pkg/dart2wasm/lib/reference_extensions.dart:43:8      - Unknown word (Expandos) 
 pkg/dart2wasm/lib/source_map_utils.dart:28:46     - Unknown word (Unminified) -- minifiedClassNamesToUnminified = {};
 pkg/dart2wasm/lib/state_machine.dart:1290:23   - Unknown word (overriddenin) -- // This should be overriddenin `sync*` code generator
 pkg/dart2wasm/lib/target.dart:712:11    - Unknown word (kustermann) -- // TODO(kustermann): Enable this once the
-pkg/dart2wasm/lib/translator.dart:187:27    - Unknown word (superlass)  -- have class info for superlass/superinterface at <I
-pkg/dart2wasm/lib/translator.dart:1953:47   - Unknown word (devirtualizing) -- `Null` class, avoid devirtualizing to `Null` members.
-pkg/dart2wasm/lib/translator.dart:2281:37   - Unknown word (exectued)       -- field initializers are exectued at most once, so if
-pkg/dart2wasm/lib/translator.dart:314:59    - Unknown word (Instantiators) -- PartialInstantiator> _partialInstantiators = {};
-pkg/dart2wasm/lib/translator.dart:3767:9    - Unknown word (callsites)      -- /// the callsites can instead call a forwarder
-pkg/dart2wasm/lib/translator.dart:721:27    - Unknown word (ULEB)          -- moduleIdsEncoded.writeULEB128(moduleList.length
+pkg/dart2wasm/lib/translator.dart:1959:47   - Unknown word (devirtualizing) -- `Null` class, avoid devirtualizing to `Null` members.
+pkg/dart2wasm/lib/translator.dart:196:27    - Unknown word (superlass)  -- have class info for superlass/superinterface at <I
+pkg/dart2wasm/lib/translator.dart:2287:37   - Unknown word (exectued)       -- field initializers are exectued at most once, so if
+pkg/dart2wasm/lib/translator.dart:320:59    - Unknown word (Instantiators) -- PartialInstantiator> _partialInstantiators = {};
+pkg/dart2wasm/lib/translator.dart:3773:9    - Unknown word (callsites)      -- /// the callsites can instead call a forwarder
+pkg/dart2wasm/lib/translator.dart:727:27    - Unknown word (ULEB)          -- moduleIdsEncoded.writeULEB128(moduleList.length
 pkg/dart2wasm/lib/types.dart:1251:28   - Unknown word (clss)       -- subclass to a super clss.
 pkg/dart_internal/README.md:15:24     - Unknown word (leafpetersen) -- out to @munificent or @leafpetersen and let us know.
 pkg/dart_runtime_service/README.md:18:123    - Unknown word (dwds)       -- vmservice` and `package:dwds`:
 pkg/dart_runtime_service/README.md:18:99     - Unknown word (vmservice)  -- on replacing `dart:_vmservice` and `package:dwds`
 pkg/dart_runtime_service/lib/src/dart_runtime_service.dart:121:74    - Unknown word (sses)       -- https') || uri.isScheme('sses'))
 pkg/dart_runtime_service/lib/src/io/devtools/handler.dart:10:42     - Unknown word (deeplink)   -- devtools_shared/devtools_deeplink_io.dart';
-pkg/dart_runtime_service/lib/src/io/devtools/handler.dart:202:26    - Unknown word (Deeplink)   -- deeplinkManager: DeeplinkManager(),
+pkg/dart_runtime_service/lib/src/io/devtools/handler.dart:205:26    - Unknown word (Deeplink)   -- deeplinkManager: DeeplinkManager(),
 pkg/dart_runtime_service_dds/lib/devtools_server.dart:156:29    - Unknown word (headlessly) -- 'Start devtools headlessly and write memory profiling
 pkg/dart_runtime_service_dds/lib/devtools_server.dart:381:64    - Unknown word (SAMEORIGIN) -- 'x-frame-options', 'SAMEORIGIN');
 pkg/dart_runtime_service_dds/lib/devtools_server.dart:405:46    - Unknown word (credentialless) -- Origin-Embedder-Policy', 'credentialless')
 pkg/dart_runtime_service_dds/lib/devtools_server.dart:69:40     - Unknown word (cros)       -- isChromeOS = File('/dev/.cros_milestone').existsSync
 pkg/dart_runtime_service_vm/bin/vm_service_entrypoint.dart:45:34     - Unknown word (devmode)    -- the HTTP server run in devmode?
-pkg/dart_runtime_service_vm/lib/dart_runtime_service_vm.dart:334:52    - Unknown word (arugments)  -- otherwise assume there's no arugments.
-pkg/dart_runtime_service_vm/lib/dart_runtime_service_vm.dart:358:19    - Unknown word (Loggable)   -- if (_logger.isLoggable(Level.FINE)) {
+pkg/dart_runtime_service_vm/lib/dart_runtime_service_vm.dart:329:52    - Unknown word (arugments)  -- otherwise assume there's no arugments.
+pkg/dart_runtime_service_vm/lib/dart_runtime_service_vm.dart:353:19    - Unknown word (Loggable)   -- if (_logger.isLoggable(Level.FINE)) {
 pkg/dart_service_protocol_shared/lib/src/client.dart:215:7     - Unknown word (Unsets)     -- /// Unsets a client's name by setting
-pkg/dartdev/lib/dartdev.dart:283:32    - Unknown word (Subtools)   -- see `shouldSuppressSubtools`.
+pkg/dartdev/lib/dartdev.dart:286:32    - Unknown word (Subtools)   -- see `shouldSuppressSubtools`.
 pkg/dartdev/lib/src/commands/analyze.dart:733:20    - Unknown word (aling)      -- /// A [Diagnostic] aling with the [filePath]
-pkg/dartdev/lib/src/commands/build.dart:339:12    - Unknown word (libdartaot) -- /// `lib/libdartaot<name>.so`, instead of
-pkg/dartdev/lib/src/commands/install.dart:506:9     - Unknown word (uniinstall) -- void _uniinstallAllPackageVersions(String
-pkg/dartdev/lib/src/commands/install.dart:663:28    - Unknown word (binstubs)   -- Checks to see if the binstubs are on the user's PATH
+pkg/dartdev/lib/src/commands/build.dart:348:41    - Unknown word (Authenticode) -- SIGNATURE`) or Windows (Authenticode) would invalidate its
+pkg/dartdev/lib/src/commands/install.dart:504:9     - Unknown word (uniinstall) -- void _uniinstallAllPackageVersions(String
+pkg/dartdev/lib/src/commands/install.dart:661:20    - Unknown word (Binstub)    -- static final _pubBinstubHeaderPattern = RegExp
+pkg/dartdev/lib/src/commands/install.dart:731:30    - Unknown word (binstub)    -- '`dart pub global` binstub at $displayFoundPath
+pkg/dartdev/lib/src/commands/install.dart:791:56    - Unknown word (PATHEXT)    -- not CWD), applying `PATHEXT` automatically.
 pkg/dartdev/lib/src/commands/run.dart:245:40    - Unknown word (perfettofile) -- systrace, file, callback, perfettofile.\n'
-pkg/dartdev/lib/src/commands/run.dart:643:49    - Unknown word (Dbar)         -- dart -Dfoo=bar run -Dbar=baz file.dart` will
+pkg/dartdev/lib/src/commands/run.dart:648:49    - Unknown word (Dbar)         -- dart -Dfoo=bar run -Dbar=baz file.dart` will
 pkg/dartdev/lib/src/commands/run.dart:92:42     - Unknown word (pubviz)     -- run the latest stable `pubviz` package from pub.dev
 pkg/dartdev/lib/src/install/file_system.dart:164:10    - Unknown word (ERRORLEVEL) -- EXIT /B %ERRORLEVEL%
 pkg/dartdev/lib/src/install/file_system.dart:66:22     - Unknown word (Appbundles) -- final dartInstallAppbundlesDir = _appBundles;
@@ -962,12 +970,13 @@ pkg/dartdev/lib/src/sdk_cache.dart:316:30    - Unknown word (fdor)       -- Defa
 pkg/dartdev/lib/src/telemetry/pubspec_scanner.dart:20:5      - Unknown word (Statelessly) -- /// Statelessly scans for a `pubspec
 pkg/dartdev/lib/src/templates/web.dart:33:35     - Unknown word (webdev)     -- pub global activate webdev\n'
 pkg/dartdev/lib/src/vm_interop_handler.dart:36:7      - Unknown word (execing)    -- /// execing it (On Linux/Mac the
+pkg/dartdev/lib/src/web/serve/handler.dart:146:57    - Unknown word (subresource) -- headers and cross-site subresource loads, and
 pkg/dartpad/doc/worker-protocol.md:143:13    - Unknown word (occured)    -- If an error occured when handling a _request
 pkg/dartpad/doc/worker-protocol.md:780:38    - Unknown word (unconfigured) -- pubConfig` | Something was unconfigured or mis-configured.
 pkg/dartpad/example/hello_world.dart:32:14     - Unknown word (dependenices) -- // Resolve dependenices
 pkg/dartpad/example/hello_world.dart:42:27     - Unknown word (sanboxed)     -- Run main.dart in the sanboxed iframe
 pkg/dartpad/lib/dartpad.dart:126:55    - Unknown word (pagehide)   -- the window fires the `pagehide` event so that
-pkg/dartpad/lib/dartpad.dart:256:9     - Unknown word (HTMLI)      -- web.HTMLIFrameElement iframe,
+pkg/dartpad/lib/dartpad.dart:257:9     - Unknown word (HTMLI)      -- web.HTMLIFrameElement iframe,
 pkg/dartpad/lib/src/message_port/message_port_js.dart:119:9     - Unknown word (onmessageerror) -- ..onmessageerror = null
 pkg/dartpad/lib/src/message_port/message_port_js.dart:295:17    - Unknown word (transferables)  -- final transferables = <JSObject>[];
 pkg/dartpad/lib/src/setup/flutter.dart:171:13    - Unknown word (myapp)      -- final myappDir = p.join(tempDir
@@ -978,7 +987,7 @@ pkg/dartpad/lib/src/worker_client.dart:427:56    - Unknown word (garenteed)  -- 
 pkg/dartpad/lib/src/worker_client.dart:557:51    - Unknown word (unhandledrejection) -- error`][1], includes `unhandledrejection` and
 pkg/dartpad_worker/README.md:26:4      - Unknown word (convinient) -- an convinient asynchronous API for
 pkg/dartpad_worker/README.md:4:41      - Unknown word (dartpad)    -- browser by `package:dartpad`. This worker environment
-pkg/dartpad_worker/lib/src/tools/vm_service/isolate_manager.dart:316:31    - Unknown word (unresolve)  -- if (uri is String) _unresolvePackageUri(uri, loaded
+pkg/dartpad_worker/lib/src/tools/vm_service/isolate_manager.dart:318:31    - Unknown word (unresolve)  -- if (uri is String) _unresolvePackageUri(uri, loaded
 pkg/dds/lib/src/client.dart:109:9     - Unknown word (jrpc)       -- /// jrpc endpoint for cancelling
 pkg/dds/lib/src/dds_impl.dart:407:58    - Unknown word (restofpath) -- url from '$authToken/restofpath/' to
 pkg/dds/lib/src/devtools/memory_profile.dart:172:23    - Unknown word (dumpsys)    -- // > adb shell dumpsys meminfo -d <package
@@ -1013,7 +1022,7 @@ pkg/dtd/example/dtd_file_system_service_example.dart:15:78     - Unknown word (S
 pkg/dtd/lib/src/dart_tooling_daemon.dart:19:31     - Unknown word (servicemethods) -- stream that announces servicemethods getting registered and
 pkg/dtd/lib/src/dart_tooling_daemon.dart:61:54     - Unknown word (Zgeq)           -- /127.0.0.1:59247/em6ZgeqMpvV8tOKg');
 pkg/dtd/lib/src/services/connected_app_service.dart:109:73    - Unknown word (dropeed)    -- reamListen` is called will be dropeed.
-pkg/dtd_impl/lib/src/dart_tooling_daemon.dart:621:9     - Unknown word (danchevalier) -- // TODO(danchevalier): clean up these exceptions
+pkg/dtd_impl/lib/src/dart_tooling_daemon.dart:622:9     - Unknown word (danchevalier) -- // TODO(danchevalier): clean up these exceptions
 pkg/dtd_impl/lib/src/dtd_client.dart:388:24    - Unknown word (servicemethod) -- // [dtd_protocol.md#servicemethod](https://github.com
 pkg/dtd_impl/lib/src/service/connected_app_service.dart:39:25     - Unknown word (priveleged) -- This service allows priveleged clients like an IDE
 pkg/dtd_impl/lib/src/service/unified_analytics_service.dart:156:27    - Unknown word (verison)    -- a cleaned dart sdk verison
@@ -1021,7 +1030,7 @@ pkg/dtd_impl/lib/src/service/unified_analytics_service.dart:196:15    - Unknown 
 pkg/dwds/CONTRIBUTING.md:136:27    - Unknown word (Webdev’s)   -- minor version, DWDS and Webdev’s min Dart SDK constraint
 pkg/dwds/CONTRIBUTING.md:143:4     - Unknown word (Hotfixes)   -- ## Hotfixes
 pkg/dwds/CONTRIBUTING.md:79:13     - Unknown word (Webdev)     -- - If DWDS / Webdev was just released, then
-pkg/dwds/lib/dart_web_debug_service.dart:150:29    - Unknown word (unmigrated) -- // this won't break unmigrated tools.
+pkg/dwds/lib/dart_web_debug_service.dart:154:29    - Unknown word (unmigrated) -- // this won't break unmigrated tools.
 pkg/dwds/lib/src/debugging/chrome_inspector.dart:162:13    - Unknown word (alanknight) -- // TODO(alanknight): Support named arguments
 pkg/dwds/lib/src/debugging/classes.dart:94:30     - Unknown word (mapify)     -- final classDescriptor = _mapify(result.value);
 pkg/dwds/lib/src/debugging/dart_scope.dart:39:9      - Unknown word (chromedevtools) -- /// See chromedevtools.github.io/devtools-protocol
@@ -1029,33 +1038,33 @@ pkg/dwds/lib/src/debugging/debugger.dart:414:17    - Unknown word (grouma)     -
 pkg/dwds/lib/src/debugging/inspector.dart:24:19     - Unknown word (Memoizer)   -- var _scriptCacheMemoizer = AsyncMemoizer<List
 pkg/dwds/lib/src/debugging/location.dart:316:11    - Unknown word (memoizer)   -- final memoizer = _locationMemoizer
 pkg/dwds/lib/src/dwds_vm_client.dart:495:27    - Unknown word (Srcs)       -- final computedReloadedSrcs = Completer<void>()
-pkg/dwds/lib/src/handlers/injected_client_js.dart:1206:62   - Unknown word (subarray)   -- apply(null, charCodes.subarray(i, chunkEnd));\n"
-pkg/dwds/lib/src/handlers/injected_client_js.dart:1410:42   - Unknown word (nsme)       -- number, ieErrorCode, nsme, notClosure, nullCall
-pkg/dwds/lib/src/handlers/injected_client_js.dart:15334:35  - Unknown word (ufffd)       -- (result.indexOf(\"\\ufffd\") < 0)\n"
-pkg/dwds/lib/src/handlers/injected_client_js.dart:15360:21  - Unknown word (AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFFFFFFFFFFFFFFFFGGGGGGGGGGGGGGGGHHHHHHHHHHHHHHHHHHHHHHHHHHHIHHHJEEBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKCCCCCCCCCCCCDCLONNNMEEEEEEEEEEE) -- " _s256_ = \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFFFFFFFFFFFFFFFFGGGGGGGGGGGGGGGGHHHHHHHHHHHHHHHHHHHHHHHHHHHIHHHJEEBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKCCCCCCCCCCCCDCLONNNMEEEEEEEEEEE\",\n"
-pkg/dwds/lib/src/handlers/injected_client_js.dart:15361:132  - Unknown word (AAAAAGG)                                                                                                                                                                                                                                                          -- AAAAA00000AAAAA:::::AAAAAGG000AAAAA00KKKAAAAAG:
-pkg/dwds/lib/src/handlers/injected_client_js.dart:15361:149  - Unknown word (KKKAAAAAG)                                                                                                                                                                                                                                                       -- :::AAAAAGG000AAAAA00KKKAAAAAG::::AAAAA:IIIIAAAAA0
-pkg/dwds/lib/src/handlers/injected_client_js.dart:15361:168  - Unknown word (IIIIAAAAA)                                                                                                                                                                                                                                                       -- 0KKKAAAAAG::::AAAAA:IIIIAAAAA000\\x800AAAAA\\x00\
-pkg/dwds/lib/src/handlers/injected_client_js.dart:15361:29  - Unknown word (XECCCCCN)                                                                                                                                                                                                                                                         -- _s144_ = \" \\x000:XECCCCCN:lDb \\x000:XECCCCCNvlDb
-pkg/dwds/lib/src/handlers/injected_client_js.dart:15361:49  - Unknown word (XECCCCC)                                                                                                                                                                                                                                                          -- XECCCCCN:lDb \\x000:XECCCCCNvlDb \\x000:XECCCCCN
-pkg/dwds/lib/src/handlers/injected_client_js.dart:16114:62  - Unknown word (Cannotfq)                                                                                                                                                                                                                                                        -- UnsupportedError\$(string\$.Cannotfq));\n"
-pkg/dwds/lib/src/handlers/injected_client_js.dart:16117:62  - Unknown word (Cannotff)                                                                                                                                                                                                                                                        -- UnsupportedError\$(string\$.Cannotff));\n"
-pkg/dwds/lib/src/handlers/injected_client_js.dart:16119:58  - Unknown word (Cannotn)                                                                                                                                                                                                                                                        -- UnsupportedError\$(string\$.Cannotn));\n"
-pkg/dwds/lib/src/handlers/injected_client_js.dart:1912:28   - Unknown word (rttc)       -- \$function = init.rttc[\"\" + \$length + \
-pkg/dwds/lib/src/handlers/injected_client_js.dart:20219:15  - Unknown word (unlisten)                                                                                                                                                                                                                                                       -- " _this._unlisten\$0();\n"
-pkg/dwds/lib/src/handlers/injected_client_js.dart:22282:8   - Unknown word (HTMLDD)                                                                                                                                                                                                                                                         -- " \"HTMLDDElement\": \"HTMLElement
-pkg/dwds/lib/src/handlers/injected_client_js.dart:22283:8   - Unknown word (HTMLDT)                                                                                                                                                                                                                                                         -- " \"HTMLDTElement\": \"HTMLElement
-pkg/dwds/lib/src/handlers/injected_client_js.dart:22348:142  - Unknown word (csisolatin)                                                                                                                                                                                                                                                    -- ibm819: 6, cp819: 7, csisolatin1: 8, \"iso-ir-6\":
-pkg/dwds/lib/src/handlers/injected_client_js.dart:22348:317  - Unknown word (csascii)                                                                                                                                                                                                                                                       -- ibm367: 16, cp367: 17, csascii: 18, ascii: 19, csutf
-pkg/dwds/lib/src/handlers/injected_client_js.dart:22348:341  - Unknown word (csutf)                                                                                                                                                                                                                                                         -- csascii: 18, ascii: 19, csutf8: 20, \"utf-8\": 21
-pkg/dwds/lib/src/handlers/injected_client_js.dart:8263:41   - Unknown word (arraybuffer) -- webSocket.binaryType = \"arraybuffer\";\n"
-pkg/dwds/lib/src/handlers/injected_client_js.dart:8534:46   - Unknown word (restarter)   -- asyncAwait(manager._restarter.hotReloadStart\$1(path
-pkg/dwds/lib/src/handlers/injected_client_js.dart:8591:80   - Unknown word (Restarter)   -- instanceof A.DdcLibraryBundleRestarter ? 6 : 8;\n"
-pkg/dwds/lib/src/handlers/injected_client_js.dart:9228:8    - Unknown word (isbool)      -- " \$isbool: 1\n"
-pkg/dwds/lib/src/handlers/injected_client_js.dart:9475:23   - Unknown word (undefineds)  -- var len, a, b, undefineds, i,\n"
-pkg/dwds/lib/src/handlers/injected_client_js.dart:9766:8    - Unknown word (isdouble)    -- " \$isdouble: 1,\n"
-pkg/dwds/lib/src/handlers/injected_client_js.dart:9767:8    - Unknown word (isnum)       -- " \$isnum: 1\n"
-pkg/dwds/lib/src/handlers/injected_client_js.dart:9774:8    - Unknown word (isint)       -- " \$isint: 1\n"
+pkg/dwds/lib/src/handlers/injected_client_js.dart:10026:8   - Unknown word (isdouble)    -- " \$isdouble: 1,\n"
+pkg/dwds/lib/src/handlers/injected_client_js.dart:10027:8   - Unknown word (isnum)       -- " \$isnum: 1\n"
+pkg/dwds/lib/src/handlers/injected_client_js.dart:10034:8   - Unknown word (isint)       -- " \$isint: 1\n"
+pkg/dwds/lib/src/handlers/injected_client_js.dart:1198:62   - Unknown word (subarray)   -- apply(null, charCodes.subarray(i, chunkEnd));\n"
+pkg/dwds/lib/src/handlers/injected_client_js.dart:1402:42   - Unknown word (nsme)       -- number, ieErrorCode, nsme, notClosure, nullCall
+pkg/dwds/lib/src/handlers/injected_client_js.dart:15586:35  - Unknown word (ufffd)       -- (result.indexOf(\"\\ufffd\") < 0)\n"
+pkg/dwds/lib/src/handlers/injected_client_js.dart:15612:21  - Unknown word (AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFFFFFFFFFFFFFFFFGGGGGGGGGGGGGGGGHHHHHHHHHHHHHHHHHHHHHHHHHHHIHHHJEEBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKCCCCCCCCCCCCDCLONNNMEEEEEEEEEEE) -- " _s256_ = \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFFFFFFFFFFFFFFFFGGGGGGGGGGGGGGGGHHHHHHHHHHHHHHHHHHHHHHHHHHHIHHHJEEBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKCCCCCCCCCCCCDCLONNNMEEEEEEEEEEE\",\n"
+pkg/dwds/lib/src/handlers/injected_client_js.dart:15613:132  - Unknown word (AAAAAGG)                                                                                                                                                                                                                                                          -- AAAAA00000AAAAA:::::AAAAAGG000AAAAA00KKKAAAAAG:
+pkg/dwds/lib/src/handlers/injected_client_js.dart:15613:149  - Unknown word (KKKAAAAAG)                                                                                                                                                                                                                                                       -- :::AAAAAGG000AAAAA00KKKAAAAAG::::AAAAA:IIIIAAAAA0
+pkg/dwds/lib/src/handlers/injected_client_js.dart:15613:168  - Unknown word (IIIIAAAAA)                                                                                                                                                                                                                                                       -- 0KKKAAAAAG::::AAAAA:IIIIAAAAA000\\x800AAAAA\\x00\
+pkg/dwds/lib/src/handlers/injected_client_js.dart:15613:29  - Unknown word (XECCCCCN)                                                                                                                                                                                                                                                         -- _s144_ = \" \\x000:XECCCCCN:lDb \\x000:XECCCCCNvlDb
+pkg/dwds/lib/src/handlers/injected_client_js.dart:15613:49  - Unknown word (XECCCCC)                                                                                                                                                                                                                                                          -- XECCCCCN:lDb \\x000:XECCCCCNvlDb \\x000:XECCCCCN
+pkg/dwds/lib/src/handlers/injected_client_js.dart:16366:62  - Unknown word (Cannotfq)                                                                                                                                                                                                                                                        -- UnsupportedError\$(string\$.Cannotfq));\n"
+pkg/dwds/lib/src/handlers/injected_client_js.dart:16369:62  - Unknown word (Cannotff)                                                                                                                                                                                                                                                        -- UnsupportedError\$(string\$.Cannotff));\n"
+pkg/dwds/lib/src/handlers/injected_client_js.dart:16371:58  - Unknown word (Cannotn)                                                                                                                                                                                                                                                        -- UnsupportedError\$(string\$.Cannotn));\n"
+pkg/dwds/lib/src/handlers/injected_client_js.dart:1904:28   - Unknown word (rttc)       -- \$function = init.rttc[\"\" + \$length + \
+pkg/dwds/lib/src/handlers/injected_client_js.dart:20467:15  - Unknown word (unlisten)                                                                                                                                                                                                                                                       -- " _this._unlisten\$0();\n"
+pkg/dwds/lib/src/handlers/injected_client_js.dart:22534:8   - Unknown word (HTMLDD)                                                                                                                                                                                                                                                         -- " \"HTMLDDElement\": \"HTMLElement
+pkg/dwds/lib/src/handlers/injected_client_js.dart:22535:8   - Unknown word (HTMLDT)                                                                                                                                                                                                                                                         -- " \"HTMLDTElement\": \"HTMLElement
+pkg/dwds/lib/src/handlers/injected_client_js.dart:22599:142  - Unknown word (csisolatin)                                                                                                                                                                                                                                                    -- ibm819: 6, cp819: 7, csisolatin1: 8, \"iso-ir-6\":
+pkg/dwds/lib/src/handlers/injected_client_js.dart:22599:317  - Unknown word (csascii)                                                                                                                                                                                                                                                       -- ibm367: 16, cp367: 17, csascii: 18, ascii: 19, csutf
+pkg/dwds/lib/src/handlers/injected_client_js.dart:22599:341  - Unknown word (csutf)                                                                                                                                                                                                                                                         -- csascii: 18, ascii: 19, csutf8: 20, \"utf-8\": 21
+pkg/dwds/lib/src/handlers/injected_client_js.dart:8407:41   - Unknown word (arraybuffer) -- webSocket.binaryType = \"arraybuffer\";\n"
+pkg/dwds/lib/src/handlers/injected_client_js.dart:8678:46   - Unknown word (restarter)   -- asyncAwait(manager._restarter.hotReloadStart\$1(path
+pkg/dwds/lib/src/handlers/injected_client_js.dart:8735:80   - Unknown word (Restarter)   -- instanceof A.DdcLibraryBundleRestarter ? 6 : 8;\n"
+pkg/dwds/lib/src/handlers/injected_client_js.dart:9476:8    - Unknown word (isbool)      -- " \$isbool: 1\n"
+pkg/dwds/lib/src/handlers/injected_client_js.dart:9723:23   - Unknown word (undefineds)  -- var len, a, b, undefineds, i,\n"
 pkg/dwds/lib/src/loaders/build_runner_strategy_provider.dart:87:48     - Unknown word (Nified)     -- file that contains a JSONified list of maps which follows
 pkg/dwds/lib/src/loaders/require.dart:197:1     - Unknown word (requirejs)  -- requirejs.onResourceLoad = function
 pkg/dwds/lib/src/services/chrome/chrome_proxy_service.dart:1356:11   - Unknown word (jsonified)  -- final jsonified = <String, Object?>
@@ -1099,7 +1108,7 @@ pkg/front_end/lib/src/source/source_loader.dart:1741:25   - Unknown word (export
 pkg/front_end/lib/src/source/source_loader.dart:1788:25   - Unknown word (exportee)   -- for (LibraryBuilder exportee in exportees) {
 pkg/front_end/lib/src/type_inference/element_inference.dart:380:15    - Unknown word (unfutured)  -- DartType? unfuturedTypeContext = visitor
 pkg/front_end/lib/src/type_inference/inference_visitor.dart:481:59    - Unknown word (subterms)   -- type context for the subterms.
-pkg/front_end/lib/src/type_inference/inference_visitor_base.dart:5088:15   - Unknown word (recursor)   -- recursor,
+pkg/front_end/lib/src/type_inference/inference_visitor_base.dart:5120:15   - Unknown word (recursor)   -- recursor,
 pkg/front_end/lib/src/type_inference/matching_cache.dart:1280:21   - Unknown word (closurizing) -- // To avoid closurizing initializers we always
 pkg/front_end/lib/src/util/outline_extractor.dart:233:17    - Unknown word (premark)    -- Future<void> _premarkTopLevel(
 pkg/front_end/lib/src/util/outline_extractor.dart:236:14    - Unknown word (entrypointish) -- TopLevel entrypointish,
@@ -1109,7 +1118,7 @@ pkg/front_end/lib/src/util/textual_outline.dart:518:18    - Unknown word (textua
 pkg/front_end/outline_extraction_testcases/metadata_02/main.dart:2:9       - Unknown word (nottest)    -- import "nottest15.dart";
 pkg/front_end/outline_extraction_testcases/part_01/main.dart:4:6       - Unknown word (secondtest) -- void secondtest12part1usage(SecondTest
 pkg/front_end/outline_extraction_testcases/part_01/test13.dart:1:15      - Unknown word (andahalf)   -- import "test13andahalf.dart";
-pkg/front_end/outline_extraction_testcases/part_and_library_name/main.dart:3:14      - Unknown word (partfoo)    -- var x = test3partfoo();
+pkg/front_end/outline_extraction_testcases/part_and_library_name/main.dart:4:14      - Unknown word (partfoo)    -- var x = test3partfoo();
 pkg/front_end/outline_extraction_testcases/split_import_export_part/main.dart:2:6       - Unknown word (oobar)      -- "oobar"
 pkg/front_end/parser_testcases/also-nnbd/issue_40288_prime.dart:1:7       - Unknown word (Xlate)      -- class Xlate {
 pkg/front_end/parser_testcases/also-nnbd/issue_40288_prime.dart:5:7       - Unknown word (Xrequired)  -- class Xrequired {
@@ -1584,7 +1593,7 @@ pkg/smith/lib/configuration.dart:1055:3    - Unknown word (hwasan)     -- hwasan
 pkg/smith/lib/configuration.dart:413:11    - Unknown word (whesse)     -- // TODO(whesse): Remove these when
 pkg/smith/lib/configuration.dart:882:47    - Unknown word (pecoff)     -- snapshotType: 'app-aot-pecoff-obj');
 pkg/smith/lib/configuration.dart:975:13    - Unknown word (modaot)     -- modAot._('modaot', supportedRuntimes
-pkg/sourcemap_testing/lib/src/stepping_helper.dart:271:19    - Unknown word (Ddebug)     -- return ' (pass -Ddebug=1 to the test runner
+pkg/sourcemap_testing/lib/src/stepping_helper.dart:607:19    - Unknown word (Ddebug)     -- return ' (pass -Ddebug=1 to the test runner
 pkg/status_file/bin/remove_non_essential_entries.dart:90:16     - Unknown word (ssue)       -- RegExp(r"[Ii]ssue (\d+)"),
 pkg/status_file/lib/src/expression.dart:373:13    - Unknown word (mkroghj)    -- // TODO(mkroghj,rnystrom) If DNF is
 pkg/telemetry/lib/crash_reporting.dart:152:15    - Unknown word (ptime)      -- fields['ptime'] = _processStopwatch
@@ -1609,12 +1618,12 @@ pkg/test_runner/lib/src/command_output.dart:82:32     - Unknown word (Crashpad) 
 pkg/test_runner/lib/src/command_output.dart:99:48     - Unknown word (crashdumps) -- exceptions don't produce crashdumps.
 pkg/test_runner/lib/src/compiler_configuration.dart:1016:17   - Unknown word (XARM)       -- // DebugXARM --> DebugSIMARM_X64
 pkg/test_runner/lib/src/compiler_configuration.dart:1055:66   - Unknown word (hardfp)     -- ) ...['--no-sim-use-hardfp'],
-pkg/test_runner/lib/src/compiler_configuration.dart:1106:20   - Unknown word (androideabi) -- ? "arm-linux-androideabi"
-pkg/test_runner/lib/src/compiler_configuration.dart:1141:21   - Unknown word (nostdlib)    -- ldFlags.add('-nostdlib');
-pkg/test_runner/lib/src/compiler_configuration.dart:1160:18   - Unknown word (dynamiclib)  -- shared = '-dynamiclib';
-pkg/test_runner/lib/src/compiler_configuration.dart:1219:25   - Unknown word (NOENTRY)     -- ldFlags.add('-Wl,/NOENTRY');
-pkg/test_runner/lib/src/compiler_configuration.dart:1441:34   - Unknown word (jitsnapshot) -- snapshot = "$tempDir/out.jitsnapshot";
-pkg/test_runner/lib/src/compiler_configuration.dart:1660:33   - Unknown word (libout)      -- return Path('$tempDir/libout.so').toNativePath()
+pkg/test_runner/lib/src/compiler_configuration.dart:1107:20   - Unknown word (androideabi) -- ? "arm-linux-androideabi"
+pkg/test_runner/lib/src/compiler_configuration.dart:1142:21   - Unknown word (nostdlib)    -- ldFlags.add('-nostdlib');
+pkg/test_runner/lib/src/compiler_configuration.dart:1161:18   - Unknown word (dynamiclib)  -- shared = '-dynamiclib';
+pkg/test_runner/lib/src/compiler_configuration.dart:1220:25   - Unknown word (NOENTRY)     -- ldFlags.add('-Wl,/NOENTRY');
+pkg/test_runner/lib/src/compiler_configuration.dart:1444:34   - Unknown word (jitsnapshot) -- snapshot = "$tempDir/out.jitsnapshot";
+pkg/test_runner/lib/src/compiler_configuration.dart:1663:33   - Unknown word (libout)      -- return Path('$tempDir/libout.so').toNativePath()
 pkg/test_runner/lib/src/compiler_configuration.dart:426:13    - Unknown word (athom)      -- // TODO(athom): input filename extraction
 pkg/test_runner/lib/src/configuration.dart:334:14    - Unknown word (Hostx)      -- 'bin/Hostx64/${targetFolderName
 pkg/test_runner/lib/src/configuration.dart:353:11    - Unknown word (objdump)    -- const objdumpKey = 'DART_HOOK_TESTING
@@ -1719,11 +1728,11 @@ pkg/vm/lib/transformations/mixin_deduplication.dart:375:24    - Unknown word (re
 pkg/vm/lib/transformations/mixin_deduplication.dart:38:33     - Unknown word (Relocator)  -- relocator = _DeduplicateRelocator(
 pkg/vm/lib/transformations/mixin_deduplication.dart:38:9      - Unknown word (relocator)  -- final relocator = _DeduplicateRelocator
 pkg/vm/lib/transformations/no_dynamic_invocations_annotator.dart:11:69     - Unknown word (riched)     -- procedure can not be riched
-pkg/vm/lib/transformations/type_flow/analysis.dart:1584:26   - Unknown word (intf)         -- for (final Supertype intf in hierarchy.genericSupertype
-pkg/vm/lib/transformations/type_flow/analysis.dart:1595:52   - Unknown word (iface)        -- eOffsetFor(Class klass, Class iface) {
+pkg/vm/lib/transformations/type_flow/analysis.dart:1641:26   - Unknown word (intf)         -- for (final Supertype intf in hierarchy.genericSupertype
+pkg/vm/lib/transformations/type_flow/analysis.dart:1652:52   - Unknown word (iface)        -- eOffsetFor(Class klass, Class iface) {
 pkg/vm/lib/transformations/type_flow/analysis.dart:271:13    - Unknown word (sjindel)    -- // TODO(sjindel): Use [TypeCheck] to
 pkg/vm/lib/transformations/type_flow/analysis.dart:490:14    - Unknown word (Dispatchable) -- final class _DispatchableInvocation extends _Invocation
-pkg/vm/lib/transformations/type_flow/analysis.dart:931:57    - Unknown word (checkedness)  -- changes in polymorphism or checkedness of this
+pkg/vm/lib/transformations/type_flow/analysis.dart:971:57    - Unknown word (checkedness)  -- changes in polymorphism or checkedness of this
 pkg/vm/lib/transformations/type_flow/config.dart:31:30     - Unknown word (synchronuously) -- Avoid processing calls synchronuously in the analysis
 pkg/vm/lib/transformations/type_flow/config.dart:5:5       - Unknown word (Heuristical) -- /// Heuristical thresholds used in the
 pkg/vm/lib/transformations/type_flow/summary.dart:1308:15   - Unknown word (cval)       -- final cval = condition.getComputedType
@@ -1772,27 +1781,27 @@ pkg/vm_snapshot_analysis/README.md:239:4     - Unknown word (Precompiler) -- ## 
 pkg/vm_snapshot_analysis/README.md:7:10      - Unknown word (precompiler) -- `--trace-precompiler-to` VM flags.
 pkg/vm_snapshot_analysis/lib/program_info.dart:289:7     - Unknown word (Rebuckets)  -- /// Rebuckets the histogram given
 pkg/wasm_builder/lib/debug_info.dart:19:5      - Unknown word (andvanced)  -- /// andvanced until the corresponding
-pkg/wasm_builder/lib/src/builder/instructions.dart:5170:14   - Unknown word (extmul)       -- void i16x8_extmul_low_i8x16_s() {
-pkg/wasm_builder/lib/src/builder/instructions.dart:5214:14   - Unknown word (extadd)       -- void i32x4_extadd_pairwise_i16x8_s()
+pkg/wasm_builder/lib/src/builder/instructions.dart:5174:14   - Unknown word (extmul)       -- void i16x8_extmul_low_i8x16_s() {
+pkg/wasm_builder/lib/src/builder/instructions.dart:5218:14   - Unknown word (extadd)       -- void i32x4_extadd_pairwise_i16x8_s()
 pkg/wasm_builder/lib/src/builder/instructions.dart:564:10    - Unknown word (Underflowing) -- "Underflowing base stack of innermost
-pkg/wasm_builder/lib/src/builder/instructions.dart:5763:41   - Unknown word (Madd)         -- Instruction.f32x4RelaxedMadd);
-pkg/wasm_builder/lib/src/builder/instructions.dart:5766:22   - Unknown word (nmadd)        -- void f32x4_relaxed_nmadd() {
-pkg/wasm_builder/lib/src/builder/instructions.dart:5778:41   - Unknown word (Nmadd)        -- Instruction.f32x4RelaxedNmadd);
-pkg/wasm_builder/lib/src/builder/instructions.dart:5811:22   - Unknown word (laneselect)   -- void i8x16_relaxed_laneselect() {
+pkg/wasm_builder/lib/src/builder/instructions.dart:5767:41   - Unknown word (Madd)         -- Instruction.f32x4RelaxedMadd);
+pkg/wasm_builder/lib/src/builder/instructions.dart:5770:22   - Unknown word (nmadd)        -- void f32x4_relaxed_nmadd() {
+pkg/wasm_builder/lib/src/builder/instructions.dart:5782:41   - Unknown word (Nmadd)        -- Instruction.f32x4RelaxedNmadd);
+pkg/wasm_builder/lib/src/builder/instructions.dart:5815:22   - Unknown word (laneselect)   -- void i8x16_relaxed_laneselect() {
 pkg/wasm_builder/lib/src/builder/types.dart:75:5      - Unknown word (structually) -- /// structually equivalent.
-pkg/wasm_builder/lib/src/builder/types.dart:85:27     - Unknown word (edgesfor)    -- static Set<ir.DefType> _edgesforType(ir.DefType type
+pkg/wasm_builder/lib/src/builder/types.dart:84:27     - Unknown word (edgesfor)    -- static Set<ir.DefType> _edgesforType(ir.DefType type
 pkg/wasm_builder/lib/src/builder/util.dart:7:14      - Unknown word (Indexables) -- int _finalizeIndexables(int index, Iterable
-pkg/wasm_builder/lib/src/ir/element.dart:176:11    - Unknown word (elemkind)   -- final elemkind = d.readByte();
+pkg/wasm_builder/lib/src/ir/element.dart:195:11    - Unknown word (elemkind)   -- final elemkind = d.readByte();
 pkg/wasm_builder/lib/src/ir/global.dart:96:11     - Unknown word (deindent)   -- p.deindent();
 pkg/wasm_builder/lib/src/ir/module.dart:22:42     - Unknown word (constitutents) -- form, then create the constitutents and finally initialize
-pkg/wasm_builder/lib/src/ir/type.dart:1102:13   - Unknown word (deftype)    -- /// A named deftype, i.e. `struct` or `array
+pkg/wasm_builder/lib/src/ir/type.dart:1110:13   - Unknown word (deftype)    -- /// A named deftype, i.e. `struct` or `array
 pkg/wasm_builder/lib/src/ir/type.dart:338:12    - Unknown word (noexn)      -- /// The `noexn` heap type.
 pkg/wasm_builder/lib/src/ir/type.dart:675:32    - Unknown word (nullextern) -- get shorthandName => "nullextern";
 pkg/wasm_builder/lib/src/ir/type.dart:704:32    - Unknown word (nullfunc)   -- get shorthandName => "nullfunc";
 pkg/wasm_builder/lib/src/serialize/printer.dart:912:20    - Unknown word (scub)       -- TableNamer(super.scubUris, super.module, super
 pkg/wasm_builder/lib/src/serialize/printer.dart:922:49    - Unknown word (itable)     -- ir.ImportedTable ? 'itable' : 'dtable';
 pkg/wasm_builder/lib/src/serialize/printer.dart:922:60    - Unknown word (dtable)     -- ImportedTable ? 'itable' : 'dtable';
-pkg/wasm_builder/lib/src/serialize/sections.dart:972:38    - Unknown word (substion)   -- writeByte(2); // Local names substion
+pkg/wasm_builder/lib/src/serialize/sections.dart:975:38    - Unknown word (substion)   -- writeByte(2); // Local names substion
 runtime/docs/README.md:259:67    - Unknown word (unoptimizing) -- time this is done by *unoptimizing compiler*.
 runtime/docs/README.md:267:51    - Unknown word (retq)         -- Return │      │ retq │
 runtime/docs/README.md:271:1     - Unknown word (Unoptimizing) -- Unoptimizing compiler produces machine
@@ -1883,6 +1892,7 @@ runtime/tests/vm/dart/isolates/reload_utils.dart:271:22    - Unknown word (Until
 runtime/tests/vm/dart/isolates/shared_primitives_test_body.dart:19:12     - Unknown word (Condvar)    -- final mutexCondvar = Mutex();
 runtime/tests/vm/dart/isolates/shared_primitives_test_body.dart:77:10     - Unknown word (condvar)    -- group('condvar', () {
 runtime/tests/vm/dart/isolates/shared_test_body.dart:74:7      - Unknown word (switharrays) -- final switharrays = Struct.create<StructWithArr
+runtime/tests/vm/dart/job_helpers.dart:54:26     - Unknown word (Taskset)    -- Future<ProcessResult> runTaskset(List<String> args) async
 runtime/tests/vm/dart/random_walk_fuzzer.dart:176:16    - Unknown word (blåbærgrød) -- addInstance("blåbærgrød"); // Latin1 string
 runtime/tests/vm/dart/random_walk_fuzzer.dart:177:16    - Unknown word (Îñţérñåţîöñåļîžåţîờñ) -- addInstance("Îñţérñåţîöñåļîžåţîờñ"); // Unicode string
 runtime/tests/vm/dart/random_walk_fuzzer.dart:184:16    - Unknown word (blåbæ)                -- addInstance("blåbæ\u{0}rgrød"); // Internal
@@ -2031,28 +2041,30 @@ samples/ffi/sqlite/lib/src/bindings/constants.dart:94:27     - Unknown word (NOT
 samples/ffi/sqlite/lib/src/bindings/types.dart:60:20     - Unknown word (SINGLETHREAD) -- /// [SQLITE_CONFIG_SINGLETHREAD] or [SQLITE_CONFIG_MULTITHREA
 samples/ffi/sqlite/lib/src/database.dart:219:26    - Unknown word (Decltype)   -- _statement.columnDecltype(columnIndex).toDartString
 samples/ffi/sqlite/lib/src/database.dart:367:22    - Unknown word (stdlib)     -- final DynamicLibrary stdlib = DynamicLibrary.process
-sdk/lib/_http/http.dart:1708:8    - Unknown word (Wireshark)  -- /// [Wireshark](https://gitlab.com
-sdk/lib/_http/http.dart:1713:29   - Unknown word (keylog)     -- final log = File('keylog.txt');
+sdk/lib/_http/http.dart:1713:8    - Unknown word (Wireshark)  -- /// [Wireshark](https://gitlab.com
+sdk/lib/_http/http.dart:1718:29   - Unknown word (keylog)     -- final log = File('keylog.txt');
 sdk/lib/_http/http.dart:98:41     - Unknown word (dartdart)   -- usePrivateKey(key, password: 'dartdart');
 sdk/lib/_http/http_date.dart:13:50     - Unknown word (asctime)    -- date | rfc850-date | asctime-date
 sdk/lib/_http/http_date.dart:145:21    - Unknown word (Asctime)    -- const int formatAsctime = 0;
 sdk/lib/_http/http_date.dart:14:21     - Unknown word (wkday)      -- // rfc1123-date = wkday "," SP date1 SP time
 sdk/lib/_http/http_headers.dart:1106:49   - Unknown word (httponly)   -- path-av / secure-av / httponly-av /
 sdk/lib/_http/http_headers.dart:17:15     - Unknown word (bodyless)   -- final bool _bodylessRequest;
-sdk/lib/_http/http_impl.dart:1571:44   - Unknown word (TTFB)       -- requestEvent('Waiting (TTFB)');
-sdk/lib/_http/http_impl.dart:2364:29   - Unknown word (Creds)      -- ProxyCredentials? proxyCreds; // Credentials used
-sdk/lib/_http/http_impl.dart:2465:21   - Unknown word (nextnonce)  -- var nextnonce = header.parameters
+sdk/lib/_http/http_impl.dart:1326:48   - Unknown word (HTAB)       -- reason-phrase = 1*( HTAB / SP / VCHAR / obs-text
+sdk/lib/_http/http_impl.dart:1326:60   - Unknown word (VCHAR)      -- phrase = 1*( HTAB / SP / VCHAR / obs-text )
+sdk/lib/_http/http_impl.dart:1589:44   - Unknown word (TTFB)       -- requestEvent('Waiting (TTFB)');
+sdk/lib/_http/http_impl.dart:2382:29   - Unknown word (Creds)      -- ProxyCredentials? proxyCreds; // Credentials used
+sdk/lib/_http/http_impl.dart:2483:21   - Unknown word (nextnonce)  -- var nextnonce = header.parameters
 sdk/lib/_http/http_impl.dart:280:9     - Unknown word (ajohnsen)   -- // TODO(ajohnsen): Use other way of getting
-sdk/lib/_http/http_impl.dart:3086:15   - Unknown word (sgjesse)    -- // TODO(sgjesse): Keep a map of these
-sdk/lib/_http/http_impl.dart:3598:59   - Unknown word (nosniff)    -- Content-Type-Options', 'nosniff');
-sdk/lib/_http/http_impl.dart:3784:20   - Unknown word (userinfo)   -- String userinfo = proxy.substring(0
-sdk/lib/_http/http_impl.dart:4136:12   - Unknown word (cnonce)     -- String cnonce = "";
+sdk/lib/_http/http_impl.dart:3104:15   - Unknown word (sgjesse)    -- // TODO(sgjesse): Keep a map of these
+sdk/lib/_http/http_impl.dart:3616:59   - Unknown word (nosniff)    -- Content-Type-Options', 'nosniff');
+sdk/lib/_http/http_impl.dart:3802:20   - Unknown word (userinfo)   -- String userinfo = proxy.substring(0
+sdk/lib/_http/http_impl.dart:4154:12   - Unknown word (cnonce)     -- String cnonce = "";
 sdk/lib/_http/http_impl.dart:938:55    - Unknown word (creds)      -- scheme, realm).then((credsAvailable) {
 sdk/lib/_http/http_parser.dart:20:6      - Unknown word (Loopup)     -- // Loopup-map for the following
 sdk/lib/_http/http_session.dart:7:34      - Unknown word (DARTSESSID) -- _DART_SESSION_ID = "DARTSESSID";
-sdk/lib/_http/websocket_impl.dart:916:25    - Unknown word (permessage) -- "Decompressed permessage-deflate frame exceeds
-sdk/lib/_http/websocket_impl.dart:969:27    - Unknown word (BFINAL)     -- 0x00 block has the BFINAL header bit set to 0
-sdk/lib/_http/websocket_impl.dart:969:62    - Unknown word (BTYPE)      -- bit set to 0 and the BTYPE header set to
+sdk/lib/_http/websocket_impl.dart:918:25    - Unknown word (permessage) -- "Decompressed permessage-deflate frame exceeds
+sdk/lib/_http/websocket_impl.dart:971:27    - Unknown word (BFINAL)     -- 0x00 block has the BFINAL header bit set to 0
+sdk/lib/_http/websocket_impl.dart:971:62    - Unknown word (BTYPE)      -- bit set to 0 and the BTYPE header set to
 sdk/lib/_internal/js_dev_runtime/patch/async_patch.dart:360:11    - Unknown word (hausner)    -- // TODO(hausner): Per spec, the generator
 sdk/lib/_internal/js_dev_runtime/patch/async_patch.dart:930:34    - Unknown word (assgned)    -- The state-machine has assgned the value to _current
 sdk/lib/_internal/js_dev_runtime/patch/bigint_patch.dart:1464:19   - Unknown word (Bitlen)     -- final exponentBitlen = exponent.bitLength
@@ -2117,7 +2129,7 @@ sdk/lib/_internal/vm/lib/mirrors_impl.dart:1350:16   - Unknown word (unmirrored)
 sdk/lib/_internal/vm/lib/mirrors_impl.dart:76:41     - Unknown word (reflectees) -- _wrapMetadata(List reflectees) {
 sdk/lib/_internal/vm/lib/string_patch.dart:142:13    - Unknown word (srdjan)     -- // TODO(srdjan): Also skip copying
 sdk/lib/_internal/vm/lib/string_patch.dart:143:11    - Unknown word (ccid)       -- final ccid = ClassID.getID(charCodes
-sdk/lib/_internal/vm/lib/typed_data_patch.dart:3175:6    - Unknown word (conv)       -- _convU32[0] = _byteSwap32
+sdk/lib/_internal/vm/lib/typed_data_patch.dart:3176:6    - Unknown word (conv)       -- _convU32[0] = _byteSwap32
 sdk/lib/_internal/vm_shared/lib/bigint_patch.dart:152:53    - Unknown word (intrinsification) -- trinsified] is still false if intrinsification occurs,
 sdk/lib/_internal/vm_shared/lib/bigint_patch.dart:183:53    - Unknown word (highermost)       -- must ensure that the highermost pair of digits
 sdk/lib/_internal/vm_shared/lib/bigint_patch.dart:2839:9    - Unknown word (rhol)             -- var rhol = args[_rhoDigit] &
