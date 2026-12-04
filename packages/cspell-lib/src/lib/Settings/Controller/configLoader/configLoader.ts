@@ -16,8 +16,7 @@ import { getVirtualFS } from '../../../fileSystem.js';
 import { srcDirectory } from '../../../pkg-info.mjs';
 import { getEnv } from '../../../util/env.js';
 import { logError, logWarning } from '../../../util/logger.js';
-import type { EnvVariableProblem } from '../../../util/resolveFile.js';
-import { FileResolver, findEnvVariableProblem } from '../../../util/resolveFile.js';
+import { FileResolver } from '../../../util/resolveFile.js';
 import {
     addTrailingSlash,
     cwdURL,
@@ -45,8 +44,6 @@ import type { StopAtLocation } from './configSearch.js';
 import { ConfigSearch } from './configSearch.js';
 import { configErrorToRawSettings, configToRawSettings } from './configToRawSettings.js';
 import { defaultSettings } from './defaultSettings.js';
-import type { SettingsWithPaths } from './envVariableProblems.js';
-import { findSettingsEnvVariableProblem, reportersWithoutEnvVariableProblems } from './envVariableProblems.js';
 import {
     normalizeCacheSettings,
     normalizeDictionaryDefs,
@@ -562,6 +559,7 @@ export class ConfigLoader implements IConfigLoader {
         const rawSettings = configToRawSettings(cfgFile);
 
         const url = cfgFile.url;
+        const fileRef = rawSettings.__importRef;
         const source = rawSettings.source;
 
         assert(source);
@@ -573,8 +571,6 @@ export class ConfigLoader implements IConfigLoader {
             globRoot: resolveGlobRoot(rawSettings, cfgFile.url),
             languageSettings: normalizeLanguageSettings(rawSettings.languageSettings),
         };
-        recordEnvVariableProblem(settings, url);
-        const fileRef = settings.__importRef;
 
         const normalizedDictionaryDefs = normalizeDictionaryDefs(settings, url);
         const normalizedSettingsGlobs = normalizeSettingsGlobs(settings, url);
@@ -666,9 +662,6 @@ export class ConfigLoader implements IConfigLoader {
     private async resolveFilename(filename: string | URL, relativeTo: string | URL): Promise<ImportFileRef> {
         if (filename instanceof URL) return { filename: toFilePathOrHref(filename) };
         if (isUrlLike(filename)) return { filename: toFilePathOrHref(filename) };
-
-        const envProblem = findEnvVariableProblem(filename);
-        if (envProblem) return { filename, error: new ConfigurationLoaderEnvVariableError(envProblem, relativeTo) };
 
         const r = await this.fileResolver.resolveFile(filename, relativeTo);
 
@@ -788,25 +781,6 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL): str
           : addTrailingSlash(globRoot).href;
 }
 
-/**
- * Record a `${env:NAME}` in the dictionary paths or reporters that can't be filled in as an error of the config file.
- */
-function recordEnvVariableProblem(
-    settings: SettingsWithPaths & Pick<CSpellSettingsWST, '__importRef'>,
-    url: URL,
-): void {
-    const problem = findSettingsEnvVariableProblem(settings);
-    if (!problem) return;
-    // A virtual config file has no import reference of its own, so it gets one for the error.
-    settings.__importRef = {
-        filename: toFilePathOrHref(url),
-        error: new ConfigurationLoaderEnvVariableError(problem, url),
-    };
-    if (settings.reporters) {
-        settings.reporters = reportersWithoutEnvVariableProblems(settings.reporters);
-    }
-}
-
 function validationMessage(msg: string, url: URL) {
     return msg + `\n  File: "${toFilePathOrHref(url)}"`;
 }
@@ -894,19 +868,6 @@ export class ConfigurationLoaderFailedToResolveError extends ConfigurationLoader
         const message = `Failed to resolve configuration file: "${filename}" referenced from "${relSource}"`;
         super(message, configurationFile, relativeTo, cause);
         // this.name = 'Configuration Loader Error';
-    }
-}
-
-export class ConfigurationLoaderEnvVariableError extends ConfigurationLoaderError {
-    constructor(
-        public readonly problem: EnvVariableProblem,
-        relativeTo: string | URL,
-    ) {
-        const relSource = relativeToCwd(relativeTo);
-        const message = problem.hasAccess
-            ? `Environment variable "${problem.name}" is not set, referenced from "${relSource}"`
-            : `No access to environment variable "${problem.name}", referenced from "${relSource}". Grant access with --allow-env=${problem.name}`;
-        super(message, undefined, relativeTo);
     }
 }
 

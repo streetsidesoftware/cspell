@@ -921,88 +921,6 @@ describe('mergeConfigFilesWithImports', () => {
     });
 });
 
-describe('environment variables in config paths', () => {
-    const configURL = new URL('env/cspell.json', import.meta.url);
-    const configName = relativeToCwd(configURL);
-    const dictPath = '${env:CSPELL_TEST_DIR}/words.txt';
-
-    afterEach(() => {
-        vi.unstubAllEnvs();
-        vi.unstubAllGlobals();
-    });
-
-    test.each`
-        settings
-        ${{ import: ['${env:CSPELL_TEST_DIR}/cspell.json'] }}
-        ${{ dictionaryDefinitions: [{ name: 'words', path: dictPath }] }}
-        ${{ languageSettings: [{ languageId: 'markdown', dictionaryDefinitions: [{ name: 'words', path: dictPath }] }] }}
-        ${{ overrides: [{ filename: '*.md', dictionaryDefinitions: [{ name: 'words', path: dictPath }] }] }}
-        ${{ reporters: ['${env:CSPELL_TEST_DIR}/reporter.js'] }}
-        ${{ reporters: [['${env:CSPELL_TEST_DIR}/reporter.js', {}]] }}
-    `('an unset variable is an error $settings', async ({ settings }) => {
-        vi.stubEnv('CSPELL_TEST_DIR', undefined);
-        const loader = createConfigLoader();
-        const configFile = loader.createCSpellConfigFile(configURL, settings);
-
-        const config = await loader.mergeConfigFileWithImports(configFile);
-
-        expect(extractImportErrors(config)).toEqual([
-            oc({
-                error: expectError(
-                    `Environment variable "CSPELL_TEST_DIR" is not set, referenced from "${configName}"`,
-                ),
-            }),
-        ]);
-    });
-
-    test.each`
-        settings
-        ${{ import: ['${env:CSPELL_TEST_DIR}/cspell.json'] }}
-        ${{ dictionaryDefinitions: [{ name: 'words', path: dictPath }] }}
-        ${{ reporters: ['${env:CSPELL_TEST_DIR}/reporter.js'] }}
-    `('a variable Deno does not allow reading is an error $settings', async ({ settings }) => {
-        vi.stubEnv('CSPELL_TEST_DIR', 'dir');
-        vi.stubGlobal('Deno', { permissions: { querySync: () => ({ state: 'prompt' }) } });
-        const loader = createConfigLoader();
-        const configFile = loader.createCSpellConfigFile(configURL, settings);
-
-        const config = await loader.mergeConfigFileWithImports(configFile);
-
-        expect(extractImportErrors(config)).toEqual([
-            oc({
-                error: expectError(
-                    `No access to environment variable "CSPELL_TEST_DIR", referenced from "${configName}". Grant access with --allow-env=CSPELL_TEST_DIR`,
-                ),
-            }),
-        ]);
-    });
-
-    test('a variable set to an empty string is replaced by nothing', async () => {
-        vi.stubEnv('CSPELL_TEST_DIR', '');
-        const loader = createConfigLoader();
-        const configFile = loader.createCSpellConfigFile(configURL, {
-            dictionaryDefinitions: [{ name: 'words', path: './words${env:CSPELL_TEST_DIR}.txt' }],
-        });
-
-        const config = await loader.mergeConfigFileWithImports(configFile);
-
-        expect(extractImportErrors(config)).toEqual([]);
-        expect(config.dictionaryDefinitions).toEqual([oc({ path: fileURLToPath(new URL('words.txt', configURL)) })]);
-    });
-
-    test('a reporter with an unset variable is left out', async () => {
-        vi.stubEnv('CSPELL_TEST_DIR', undefined);
-        const loader = createConfigLoader();
-        const configFile = loader.createCSpellConfigFile(configURL, {
-            reporters: ['default', '${env:CSPELL_TEST_DIR}/reporter.js'],
-        });
-
-        const config = await loader.mergeConfigFileWithImports(configFile);
-
-        expect(config.reporters).toEqual(['default']);
-    });
-});
-
 function u(url: string | URL, ref?: string | URL): URL {
     return new URL(url, ref);
 }
@@ -1225,5 +1143,3 @@ function iRef(filenameOrRef: string | ImportFileRef | ImportFileRefWithError | U
     filenameOrRef = filenameOrRef instanceof URL ? toFilePathOrHref(filenameOrRef) : filenameOrRef;
     return typeof filenameOrRef === 'string' ? { filename: filenameOrRef } : filenameOrRef;
 }
-
-// cspell:ignore unstub

@@ -10,7 +10,7 @@ import resolveFrom from 'resolve-from';
 
 import { getFileSystem } from '../fileSystem.js';
 import { srcDirectory } from '../pkg-info.mjs';
-import { canReadEnv, getEnv } from './env.js';
+import { getEnv } from './env.js';
 import { replaceTemplate } from './templates.js';
 import {
     fileURLOrPathToPath,
@@ -305,34 +305,6 @@ export class FileResolver {
 export function patchFilename(filename: string): string {
     filename = filename.replace(/^~(?=[/\\])/, () => os.homedir());
     return replaceTemplate(filename, templateValue);
-}
-
-/**
- * A `${env:NAME}` that can't be filled in.
- */
-export interface EnvVariableProblem {
-    /** The name of the environment variable. */
-    name: string;
-    /** `false` when Deno refuses access, otherwise the variable is not set. */
-    hasAccess: boolean;
-}
-
-/**
- * Find the first `${env:NAME}` in a filename that can't be filled in.
- */
-export function findEnvVariableProblem(filename: string): EnvVariableProblem | undefined {
-    let problem: EnvVariableProblem | undefined;
-    replaceTemplate(filename, (name) => {
-        if (problem || !name.startsWith('env:')) return undefined;
-        const variable = name.slice(4);
-        if (!canReadEnv(variable)) {
-            problem = { name: variable, hasAccess: false };
-        } else if (process.env[variable] === undefined) {
-            problem = { name: variable, hasAccess: true };
-        }
-        return undefined;
-    });
-    return problem;
 }
 
 function templateValue(name: string): string | undefined {

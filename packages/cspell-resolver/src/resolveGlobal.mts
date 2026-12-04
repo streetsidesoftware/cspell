@@ -1,9 +1,8 @@
-import { findGlobalPaths } from './globalPaths.js';
+import globalDirectory from 'global-directory';
+
 import { requireResolve } from './requireResolve.js';
 
-let globalPaths: string[] | undefined;
-
 export function resolveGlobal(modulesName: string): string | undefined {
-    globalPaths ??= findGlobalPaths();
-    return requireResolve(modulesName, globalPaths);
+    const paths = [globalDirectory.npm.packages, globalDirectory.yarn.packages];
+    return requireResolve(modulesName, paths);
 }

@@ -12,7 +12,7 @@ import { createRedirectProvider, createVirtualFS } from 'cspell-io';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { pathRepoTestFixturesURL } from '../../test-util/index.mjs';
-import { FileResolver, findEnvVariableProblem, resolveRelativeTo } from './resolveFile.js';
+import { FileResolver, resolveRelativeTo } from './resolveFile.js';
 import { isFileURL, toFilePathOrHref, toURL } from './url.js';
 
 const require = createRequire(import.meta.url);
@@ -260,38 +260,6 @@ describe('resolveRelativeTo', () => {
         const result = resolveRelativeTo(filename, relativeTo);
         const absFilename = fileURLToPath(result);
         expect(absFilename).toBe(path.resolve(process.cwd(), 'file.txt'));
-    });
-});
-
-describe('findEnvVariableProblem', () => {
-    afterEach(() => {
-        vi.unstubAllEnvs();
-        vi.unstubAllGlobals();
-    });
-
-    test.each`
-        filename                                                                      | expected
-        ${'/path/file.txt'}                                                           | ${undefined}
-        ${'${cwd}/file.txt'}                                                          | ${undefined}
-        ${'${env:CSPELL_TEST_SET}/file.txt'}                                          | ${undefined}
-        ${'${env:CSPELL_TEST_EMPTY}file.txt'}                                         | ${undefined}
-        ${'${env:CSPELL_TEST_UNSET}/file.txt'}                                        | ${{ name: 'CSPELL_TEST_UNSET', hasAccess: true }}
-        ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_UNSET}/${env:CSPELL_TEST_OTHER}'} | ${{ name: 'CSPELL_TEST_UNSET', hasAccess: true }}
-    `('$filename', ({ filename, expected }) => {
-        vi.stubEnv('CSPELL_TEST_SET', 'set');
-        vi.stubEnv('CSPELL_TEST_EMPTY', '');
-        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
-        vi.stubEnv('CSPELL_TEST_OTHER', undefined);
-        expect(findEnvVariableProblem(filename)).toEqual(expected);
-    });
-
-    test('a variable Deno does not allow reading', () => {
-        vi.stubEnv('CSPELL_TEST_SET', 'set');
-        vi.stubGlobal('Deno', { permissions: { querySync: () => ({ state: 'prompt' }) } });
-        expect(findEnvVariableProblem('${env:CSPELL_TEST_SET}/file.txt')).toEqual({
-            name: 'CSPELL_TEST_SET',
-            hasAccess: false,
-        });
     });
 });
 
