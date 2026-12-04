@@ -41,6 +41,7 @@ export function commandCheck(prog: Command): Command {
         .action(async (files: string[], options: CheckCommandOptions) => {
             const useExitCode = options.exitCode ?? true;
             App.parseApplicationFeatureFlags(options.flag);
+            await App.reportConfigErrors(options.config);
             const issueCount = options.json
                 ? await processRequestJSON(files, options)
                 : await processRequestAnsi(files, options);
