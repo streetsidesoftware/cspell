@@ -12,7 +12,10 @@ type GlobalWithDeno = typeof globalThis & { Deno?: DenoRuntime };
  * Under Deno, a variable the run is not allowed to read is `undefined`.
  */
 export function getEnv(name: string): string | undefined {
-    return canReadEnv(name) ? process.env[name] : undefined;
+    if (!canReadEnv(name)) return undefined;
+    // A name such as `constructor` reads a property of `Object.prototype`, not a variable.
+    const value = process.env[name];
+    return typeof value === 'string' ? value : undefined;
 }
 
 /**
