@@ -16,7 +16,7 @@ import { getVirtualFS } from '../../../fileSystem.js';
 import { srcDirectory } from '../../../pkg-info.mjs';
 import { getEnv } from '../../../util/env.js';
 import { logError, logWarning } from '../../../util/logger.js';
-import type { EnvVariableIssue } from '../../../util/resolveFile.js';
+import type { ResolveFileError } from '../../../util/resolveFile.js';
 import { FileResolver } from '../../../util/resolveFile.js';
 import { ucFirst } from '../../../util/text.js';
 import {
@@ -47,7 +47,7 @@ import { ConfigSearch } from './configSearch.js';
 import { configErrorToRawSettings, configToRawSettings } from './configToRawSettings.js';
 import { defaultSettings } from './defaultSettings.js';
 import {
-    dictionaryEnvIssues,
+    dictionaryPathErrors,
     normalizeCacheSettings,
     normalizeDictionaryDefs,
     normalizeGitignoreRoot,
@@ -577,20 +577,20 @@ export class ConfigLoader implements IConfigLoader {
         const normalizedDictionaryDefs = normalizeDictionaryDefs(settings, url);
         const normalizedSettingsGlobs = normalizeSettingsGlobs(settings, url);
         const normalizedOverrides = normalizeOverrides(settings, url);
-        const { envIssues: reporterEnvIssues = [], ...normalizedReporters } = await normalizeReporters(settings, url);
+        const { errors: reporterErrors = [], ...normalizedReporters } = await normalizeReporters(settings, url);
         const normalizedGitignoreRoot = normalizeGitignoreRoot(settings, url);
         const normalizedCacheSettings = normalizeCacheSettings(settings, url);
 
-        const envIssues = [
-            ...dictionaryEnvIssues(normalizedDictionaryDefs),
-            ...dictionaryEnvIssues(normalizedOverrides),
-            ...reporterEnvIssues,
+        const pathErrors = [
+            ...dictionaryPathErrors(normalizedDictionaryDefs),
+            ...dictionaryPathErrors(normalizedOverrides),
+            ...reporterErrors,
         ];
-        if (envIssues.length) {
+        if (pathErrors.length) {
             // A virtual config file has no import reference of its own, so it gets one for the error.
             settings.__importRef = {
                 filename: toFilePathOrHref(url),
-                error: new ConfigurationLoaderEnvVariableError(envIssues, url),
+                error: new ConfigurationLoaderPathError(pathErrors, url),
             };
         }
         const fileRef = settings.__importRef;
@@ -685,7 +685,7 @@ export class ConfigLoader implements IConfigLoader {
             logWarning(r.warning);
         }
 
-        if (r.envIssues) return { filename, error: new ConfigurationLoaderEnvVariableError(r.envIssues, relativeTo) };
+        if (r.errors) return { filename, error: new ConfigurationLoaderPathError(r.errors, relativeTo) };
 
         return {
             filename: r.filename.startsWith('file:/') ? fileURLToPath(r.filename) : r.filename,
@@ -889,33 +889,33 @@ export class ConfigurationLoaderFailedToResolveError extends ConfigurationLoader
     }
 }
 
-export class ConfigurationLoaderEnvVariableError extends ConfigurationLoaderError {
+export class ConfigurationLoaderPathError extends ConfigurationLoaderError {
     constructor(
-        public readonly envIssues: EnvVariableIssue[],
+        public readonly errors: ResolveFileError[],
         relativeTo: string | URL,
     ) {
-        super(envIssuesMessage(envIssues, relativeToCwd(relativeTo)), undefined, relativeTo);
+        super(pathErrorsMessage(errors, relativeToCwd(relativeTo)), undefined, relativeTo);
     }
 }
 
-const envIssuePhrases: Record<EnvVariableIssue['reason'], (names: string[]) => string> = {
-    notSet: (names) => `${listEnvVariables(names)} ${names.length === 1 ? 'is' : 'are'} not set`,
-    noAccess: (names) => `no access to ${listEnvVariables(names)}`,
+const pathErrorPhrases: Record<ResolveFileError['reason'], (names: string[]) => string> = {
+    envNotSet: (names) => `${listEnvVariables(names)} ${names.length === 1 ? 'is' : 'are'} not set`,
+    envNoAccess: (names) => `no access to ${listEnvVariables(names)}`,
 };
 
 /**
- * One phrase per reason, each naming its variables once.
+ * One phrase per reason, each listing its names once.
  */
-function envIssuesMessage(issues: EnvVariableIssue[], source: string): string {
-    const namesByReason = new Map<EnvVariableIssue['reason'], Set<string>>();
-    for (const issue of issues) {
-        const names = namesByReason.get(issue.reason) ?? new Set<string>();
-        names.add(issue.name);
-        namesByReason.set(issue.reason, names);
+function pathErrorsMessage(errors: ResolveFileError[], source: string): string {
+    const namesByReason = new Map<ResolveFileError['reason'], Set<string>>();
+    for (const error of errors) {
+        const names = namesByReason.get(error.reason) ?? new Set<string>();
+        names.add(error.name);
+        namesByReason.set(error.reason, names);
     }
-    const phrases = [...namesByReason].map(([reason, names]) => envIssuePhrases[reason]([...names]));
+    const phrases = [...namesByReason].map(([reason, names]) => pathErrorPhrases[reason]([...names]));
     const message = `${ucFirst(phrases.join('; '))}, referenced from "${source}"`;
-    const noAccess = namesByReason.get('noAccess');
+    const noAccess = namesByReason.get('envNoAccess');
     return noAccess ? `${message}. Grant access with --allow-env=${[...noAccess].join(',')}` : message;
 }
 

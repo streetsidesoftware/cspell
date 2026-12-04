@@ -40,25 +40,25 @@ export interface ResolveFileResult {
      */
     method: string;
     /**
-     * The `${env:NAME}` references in the filename that could not be filled in. Each one stays in the filename as written.
+     * What went wrong while resolving the filename.
      */
-    envIssues?: EnvVariableIssue[];
+    errors?: ResolveFileError[];
 }
 
 /**
- * A `${env:NAME}` reference that could not be filled in.
+ * A problem found while resolving a filename.
  */
-export interface EnvVariableIssue {
+export interface ResolveFileError {
     /**
-     * The name of the environment variable.
+     * What went wrong. For both `env` reasons, the `${env:NAME}` reference stays in the filename as written.
+     * - `envNotSet`: the variable is not set.
+     * - `envNoAccess`: the runtime does not allow reading the variable. Deno can refuse.
+     */
+    reason: 'envNotSet' | 'envNoAccess';
+    /**
+     * What the reason is about. For the `env` reasons, the variable's name.
      */
     name: string;
-    /**
-     * Why it could not be filled in:
-     * - `notSet`: the variable is not set.
-     * - `noAccess`: the runtime does not allow reading it. Deno can refuse.
-     */
-    reason: 'notSet' | 'noAccess';
 }
 
 const regExpStartsWidthNodeModules = /^node_modules[/\\]/;
@@ -100,7 +100,7 @@ export class FileResolver {
     async _resolveFile(filename: string, relativeTo: string | URL): Promise<ResolveFileResult> {
         const patched = patchFilename(filename);
         const result = await this.findFile(patched.filename, relativeTo);
-        if (patched.envIssues.length) result.envIssues = patched.envIssues;
+        if (patched.errors.length) result.errors = patched.errors;
         return result;
     }
 
@@ -330,27 +330,27 @@ export class FileResolver {
 
 interface PatchedFilename {
     filename: string;
-    envIssues: EnvVariableIssue[];
+    errors: ResolveFileError[];
 }
 
 /**
  * Fill in a leading `~` and the `${name}` placeholders of a filename.
  */
 export function patchFilename(filename: string): PatchedFilename {
-    const envIssues: EnvVariableIssue[] = [];
+    const errors: ResolveFileError[] = [];
     const withHome = filename.replace(/^~(?=[/\\])/, () => os.homedir());
     const patched = replaceTemplate(withHome, (name) =>
         name.startsWith('env:') ? envValue(name.slice(4)) : templateValue(name),
     );
-    return { filename: patched, envIssues };
+    return { filename: patched, errors };
 
     function envValue(variable: string): string | undefined {
         if (!canReadEnv(variable)) {
-            envIssues.push({ name: variable, reason: 'noAccess' });
+            errors.push({ name: variable, reason: 'envNoAccess' });
             return undefined;
         }
         const value = getEnv(variable);
-        if (value === undefined) envIssues.push({ name: variable, reason: 'notSet' });
+        if (value === undefined) errors.push({ name: variable, reason: 'envNotSet' });
         return value;
     }
 }
@@ -372,7 +372,7 @@ function templateValue(name: string): string | undefined {
 
 interface ResolvedURL {
     url: URL;
-    envIssues: EnvVariableIssue[];
+    errors: ResolveFileError[];
 }
 
 /**
@@ -382,13 +382,13 @@ interface ResolvedURL {
  * It will not resolve Node modules.
  * @param filename - a filename, path, relative path, or URL.
  * @param relativeTo - a path, or URL.
- * @returns the URL, and the `${env:NAME}` references left as written.
+ * @returns the URL, and what went wrong while filling in the filename.
  */
 export function resolveRelativeTo(filename: string | URL, relativeTo: string | URL): ResolvedURL {
-    if (filename instanceof URL) return { url: filename, envIssues: [] };
+    if (filename instanceof URL) return { url: filename, errors: [] };
     const patched = patchFilename(filename);
     const relativeToUrl = toFileUrl(relativeTo);
-    return { url: resolveFileWithURL(patched.filename, relativeToUrl), envIssues: patched.envIssues };
+    return { url: resolveFileWithURL(patched.filename, relativeToUrl), errors: patched.errors };
 }
 
 function isRelative(filename: string | URL): boolean {

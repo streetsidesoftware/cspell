@@ -9,12 +9,12 @@ import type {
     ReporterSettings,
 } from '@cspell/cspell-types';
 
-import type { EnvVariableIssue } from '../../../util/resolveFile.js';
+import type { ResolveFileError } from '../../../util/resolveFile.js';
 import { resolveFile } from '../../../util/resolveFile.js';
 import type { OptionalOrUndefined, RemoveUndefined } from '../../../util/types.js';
 import { resolveFileWithURL, toFilePathOrHref } from '../../../util/url.js';
 import * as util from '../../../util/util.js';
-import { dictionaryDefEnvIssues, mapDictDefsToInternal } from '../../internal/index.js';
+import { dictionaryDefPathErrors, mapDictDefsToInternal } from '../../internal/index.js';
 import { toGlobDef } from './toGlobDef.js';
 
 interface NormalizableFields {
@@ -60,18 +60,18 @@ interface SettingsWithDictionaryDefs {
 }
 
 /**
- * The `${env:NAME}` references that normalized dictionary definitions could not fill in, including the definitions
+ * The errors from resolving the paths of normalized dictionary definitions, including the definitions
  * in `languageSettings` and `overrides`.
  */
-export function* dictionaryEnvIssues(settings: SettingsWithDictionaryDefs): Iterable<EnvVariableIssue> {
+export function* dictionaryPathErrors(settings: SettingsWithDictionaryDefs): Iterable<ResolveFileError> {
     for (const def of settings.dictionaryDefinitions ?? []) {
-        yield* dictionaryDefEnvIssues(def);
+        yield* dictionaryDefPathErrors(def);
     }
     for (const languageSetting of settings.languageSettings ?? []) {
-        yield* dictionaryEnvIssues(languageSetting);
+        yield* dictionaryPathErrors(languageSetting);
     }
     for (const override of settings.overrides ?? []) {
-        yield* dictionaryEnvIssues(override);
+        yield* dictionaryPathErrors(override);
     }
 }
 
@@ -95,9 +95,9 @@ export function normalizeOverrides(settings: NormalizeOverrides, pathToSettingsF
 type NormalizeReporters = Pick<CSpellUserSettings, 'reporters'>;
 interface NormalizedReporters extends NormalizeReporters {
     /**
-     * The `${env:NAME}` references in reporter names that could not be filled in. Those reporters are left out.
+     * The errors from resolving reporter names. Those reporters are left out.
      */
-    envIssues?: EnvVariableIssue[];
+    errors?: ResolveFileError[];
 }
 export async function normalizeReporters(
     settings: NormalizeReporters,
@@ -105,14 +105,14 @@ export async function normalizeReporters(
 ): Promise<NormalizedReporters> {
     if (settings.reporters === undefined) return {};
 
-    // Indexed by reporter, so the issues keep the order of the reporters.
-    const envIssuesByReporter: EnvVariableIssue[][] = [];
+    // Indexed by reporter, so the errors keep the order of the reporters.
+    const errorsByReporter: ResolveFileError[][] = [];
 
     async function resolve(s: string, index: number): Promise<string | undefined> {
         if (s === 'default') return s;
         const r = await resolveFile(s, pathToSettingsFile);
-        if (r.envIssues) {
-            envIssuesByReporter[index] = r.envIssues;
+        if (r.errors) {
+            errorsByReporter[index] = r.errors;
             return undefined;
         }
         if (!r.found) {
@@ -135,8 +135,8 @@ export async function normalizeReporters(
 
     const resolved = await Promise.all(settings.reporters.map((s, index) => resolveReporter(s, index)));
     const reporters = resolved.filter((r) => r !== undefined);
-    const envIssues = envIssuesByReporter.flat();
-    return envIssues.length ? { reporters, envIssues } : { reporters };
+    const errors = errorsByReporter.flat();
+    return errors.length ? { reporters, errors } : { reporters };
 }
 export function normalizeLanguageSettings(
     languageSettings: LanguageSetting[] | undefined,

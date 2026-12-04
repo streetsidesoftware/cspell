@@ -240,24 +240,24 @@ interface ResolveFileResult {
    */
   method: string;
   /**
-   * The `${env:NAME}` references in the filename that could not be filled in. Each one stays in the filename as written.
+   * What went wrong while resolving the filename.
    */
-  envIssues?: EnvVariableIssue[];
+  errors?: ResolveFileError[];
 }
 /**
- * A `${env:NAME}` reference that could not be filled in.
+ * A problem found while resolving a filename.
  */
-interface EnvVariableIssue {
+interface ResolveFileError {
   /**
-   * The name of the environment variable.
+   * What went wrong. For both `env` reasons, the `${env:NAME}` reference stays in the filename as written.
+   * - `envNotSet`: the variable is not set.
+   * - `envNoAccess`: the runtime does not allow reading the variable. Deno can refuse.
+   */
+  reason: "envNotSet" | "envNoAccess";
+  /**
+   * What the reason is about. For the `env` reasons, the variable's name.
    */
   name: string;
-  /**
-   * Why it could not be filled in:
-   * - `notSet`: the variable is not set.
-   * - `noAccess`: the runtime does not allow reading it. Deno can refuse.
-   */
-  reason: "notSet" | "noAccess";
 }
 export declare function resolveFile(filename: string | URL, relativeTo: string | URL, fs?: VFileSystem$1): Promise<ResolveFileResult>;
 /**

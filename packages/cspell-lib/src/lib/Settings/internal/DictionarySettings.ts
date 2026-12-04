@@ -13,7 +13,7 @@ import { WeakWeakMap } from '@streetsidesoftware/auto-resolve-map';
 import type { WeightMap } from 'cspell-trie-lib';
 import { mapDictionaryInformationToWeightMap } from 'cspell-trie-lib';
 
-import type { EnvVariableIssue } from '../../util/resolveFile.js';
+import type { ResolveFileError } from '../../util/resolveFile.js';
 import { resolveRelativeTo } from '../../util/resolveFile.js';
 import type { RequireOptional, UnionFields } from '../../util/types.js';
 import { toFilePathOrHref } from '../../util/url.js';
@@ -165,10 +165,10 @@ export function isDictionaryDefinitionInlineInternalWithSource(
 }
 
 /**
- * The `${env:NAME}` references in a dictionary definition's paths that could not be filled in.
+ * The errors from resolving a dictionary definition's `path` and `btrie`.
  */
-export function dictionaryDefEnvIssues(def: DictionaryDefinition | DictionaryDefinitionInternal): EnvVariableIssue[] {
-    return def instanceof _DictionaryDefinitionInternalWithSource ? def.envIssues : [];
+export function dictionaryDefPathErrors(def: DictionaryDefinition | DictionaryDefinitionInternal): ResolveFileError[] {
+    return def instanceof _DictionaryDefinitionInternalWithSource ? def.pathErrors : [];
 }
 
 type DDI = Omit<RequireOptional<DictionaryFileDefinitionInternalWithSource>, '__source' | 'weightMap' | 'toJSON'>;
@@ -190,7 +190,7 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
     readonly __source: string;
     #ddi: DDI;
     #def: DictionaryDefinition;
-    #envIssues: EnvVariableIssue[];
+    #pathErrors: ResolveFileError[];
 
     constructor(
         def: DictionaryDefinition,
@@ -224,7 +224,7 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
         const resolvedPath = toFilePathOrHref(resolved.url);
         const resolvedBTrie = btrie ? resolveRelativeTo(fixDicPath(btrie, file), defaultPath) : undefined;
         const bTriePath = resolvedBTrie && toFilePathOrHref(resolvedBTrie.url);
-        this.#envIssues = resolvedBTrie ? [...resolved.envIssues, ...resolvedBTrie.envIssues] : resolved.envIssues;
+        this.#pathErrors = resolvedBTrie ? [...resolved.errors, ...resolvedBTrie.errors] : resolved.errors;
 
         const ddi: DDI = {
             name,
@@ -258,8 +258,8 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
         return this._weightMap;
     }
 
-    get envIssues(): EnvVariableIssue[] {
-        return this.#envIssues;
+    get pathErrors(): ResolveFileError[] {
+        return this.#pathErrors;
     }
 
     toJSON() {
