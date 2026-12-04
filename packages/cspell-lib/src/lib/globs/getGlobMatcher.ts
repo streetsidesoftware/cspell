@@ -1,4 +1,5 @@
 import type { Glob } from '@cspell/cspell-types';
+import { AutoResolveMap, AutoResolveWeakMap } from '@streetsidesoftware/auto-resolve-map';
 import type { GlobMatchOptions } from 'cspell-glob';
 import { GlobMatcher } from 'cspell-glob';
 
@@ -40,31 +41,20 @@ interface MatcherCache {
 
 interface RootMatcherCache {
     readonly options: GlobMatchOptions | undefined;
-    readonly simpleGlobCache: Map<string, GlobMatcher>;
-    readonly globCache: WeakMap<GlobObj, GlobMatcher>;
+    readonly simpleGlobCache: AutoResolveMap<string, GlobMatcher>;
+    readonly globCache: AutoResolveWeakMap<GlobObj, GlobMatcher>;
 }
 
 function createMatcherCache(options: GlobMatchOptions | undefined): MatcherCache {
     // One cache per root, keyed by its href. The empty key is for no root.
-    const rootCaches = new Map<string, RootMatcherCache>();
+    const rootCaches = new AutoResolveMap<string, RootMatcherCache>();
 
     function get(glob: Glob | Glob[] | undefined, root: URL | undefined): GlobMatcher {
-        const cache = getRootCache(root);
-        if (!glob || (Array.isArray(glob) && !glob.length)) return getGlobMatcherGlobGlob(cache, emptyIgnorePaths);
-        return typeof glob === 'string' ? getGlobMatcherGlobString(cache, glob) : getGlobMatcherGlobGlob(cache, glob);
-    }
-
-    function getRootCache(root: URL | undefined): RootMatcherCache {
-        const key = root?.href ?? '';
-        const found = rootCaches.get(key);
-        if (found) return found;
-        const cache: RootMatcherCache = {
-            options: root ? { ...options, root: toFilePathOrHref(root) } : options,
-            simpleGlobCache: new Map(),
-            globCache: new WeakMap(),
-        };
-        rootCaches.set(key, cache);
-        return cache;
+        const cache = rootCaches.getOrInsertComputed(root?.href ?? '', () => createRootCache(options, root));
+        const globs = !glob || (Array.isArray(glob) && !glob.length) ? emptyIgnorePaths : glob;
+        return typeof globs === 'string'
+            ? cache.simpleGlobCache.getOrInsertComputed(globs, (g) => new GlobMatcher(g, cache.options))
+            : cache.globCache.getOrInsertComputed(globs, (g) => new GlobMatcher(g, cache.options));
     }
 
     function clear(): void {
@@ -74,18 +64,10 @@ function createMatcherCache(options: GlobMatchOptions | undefined): MatcherCache
     return { get, clear };
 }
 
-function getGlobMatcherGlobString(cache: RootMatcherCache, glob: string): GlobMatcher {
-    const cached = cache.simpleGlobCache.get(glob);
-    if (cached) return cached;
-    const m = new GlobMatcher(glob, cache.options);
-    cache.simpleGlobCache.set(glob, m);
-    return m;
-}
-
-function getGlobMatcherGlobGlob(cache: RootMatcherCache, glob: GlobObj): GlobMatcher {
-    const cached = cache.globCache.get(glob);
-    if (cached) return cached;
-    const m = new GlobMatcher(glob, cache.options);
-    cache.globCache.set(glob, m);
-    return m;
+function createRootCache(options: GlobMatchOptions | undefined, root: URL | undefined): RootMatcherCache {
+    return {
+        options: root ? { ...options, root: toFilePathOrHref(root) } : options,
+        simpleGlobCache: new AutoResolveMap(),
+        globCache: new AutoResolveWeakMap(),
+    };
 }
