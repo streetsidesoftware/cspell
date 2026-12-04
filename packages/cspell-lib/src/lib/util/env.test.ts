@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-import { getEnv } from './env.js';
+import { canReadEnv, getEnv } from './env.js';
 
 describe('getEnv', () => {
     afterEach(() => {
@@ -11,6 +11,7 @@ describe('getEnv', () => {
     test('reads the variable without Deno', () => {
         vi.stubEnv('CSPELL_TEST_ENV', 'value');
         expect(getEnv('CSPELL_TEST_ENV')).toBe('value');
+        expect(canReadEnv('CSPELL_TEST_ENV')).toBe(true);
     });
 
     test.each`
@@ -23,6 +24,7 @@ describe('getEnv', () => {
         const querySync = vi.fn(() => ({ state }));
         vi.stubGlobal('Deno', { permissions: { querySync } });
         expect(getEnv('CSPELL_TEST_ENV')).toBe(expected);
+        expect(canReadEnv('CSPELL_TEST_ENV')).toBe(state === 'granted');
         expect(querySync).toHaveBeenCalledWith({ name: 'env', variable: 'CSPELL_TEST_ENV' });
     });
 });
