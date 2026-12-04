@@ -14,6 +14,7 @@ import type {
 import { autoResolve, AutoResolveWeakMap } from '@streetsidesoftware/auto-resolve-map';
 
 import { onClearCache } from '../events/index.js';
+import { getEnv } from '../util/env.js';
 import type { OptionalOrUndefined } from '../util/types.js';
 import { toFileUrl } from '../util/url.js';
 import * as util from '../util/util.js';
@@ -54,7 +55,7 @@ const parserCache = new AutoResolveWeakMap<
 >();
 const emptyParserMap = new Map<string, Parser | DocumentParser>();
 const cwdResolver = new CwdUrlResolver();
-let envCSpellGlobRoot = process.env[ENV_CSPELL_GLOB_ROOT];
+let envCSpellGlobRoot = getEnv(ENV_CSPELL_GLOB_ROOT);
 
 onClearCache(() => {
     parserCache.clear();
@@ -63,7 +64,7 @@ onClearCache(() => {
     mergeCache.clear();
     cacheInternalSettings.clear();
     cwdResolver.reset();
-    envCSpellGlobRoot = process.env[ENV_CSPELL_GLOB_ROOT];
+    envCSpellGlobRoot = getEnv(ENV_CSPELL_GLOB_ROOT);
 });
 
 function _mergeWordsCached(left: string[], right: string[]): string[] {
