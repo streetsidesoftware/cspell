@@ -15,5 +15,7 @@ type GlobalWithDeno = typeof globalThis & { Deno?: DenoRuntime };
 export function getEnv(name: string): string | undefined {
     const deno = (globalThis as GlobalWithDeno).Deno;
     if (deno && deno.permissions.querySync({ name: 'env', variable: name }).state !== 'granted') return undefined;
-    return process.env[name];
+    // A name such as `constructor` reads a property of `Object.prototype`, not a variable.
+    const value = process.env[name];
+    return typeof value === 'string' ? value : undefined;
 }

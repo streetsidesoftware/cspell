@@ -14,6 +14,15 @@ describe('getEnv', () => {
     });
 
     test.each`
+        name
+        ${'constructor'}
+        ${'toString'}
+        ${'__proto__'}
+    `('a name on Object.prototype is not a variable: $name', ({ name }) => {
+        expect(getEnv(name)).toBeUndefined();
+    });
+
+    test.each`
         state        | expected
         ${'granted'} | ${'value'}
         ${'prompt'}  | ${undefined}

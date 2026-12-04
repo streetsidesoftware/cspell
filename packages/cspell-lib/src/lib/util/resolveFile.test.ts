@@ -237,6 +237,13 @@ describe('resolveRelativeTo', () => {
         expect(result.toString()).toBe('https://example.com/$%7Benv:PROJECTS%7D/file.txt');
     });
 
+    test('keeps a name on Object.prototype', () => {
+        const filename = '/${env:constructor}/file.txt';
+        const relativeTo = 'https://example.com';
+        const result = resolveRelativeTo(filename, relativeTo);
+        expect(result.toString()).toBe('https://example.com/$%7Benv:constructor%7D/file.txt');
+    });
+
     test('resolve a filename with a nested environment variable', () => {
         vi.stubEnv('OUTSIDE', '${env: INSIDE}');
         vi.stubEnv('INSIDE', '${env:HOME}');
