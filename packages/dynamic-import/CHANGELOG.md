@@ -154,6 +154,22 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 </details>
 
+## v10.8.0 (2026-12-04)
+
+### Features
+
+- feat: Add `${root}` to globs and a `CSPELL_ROOT` environment variable (<a href="https://github.com/streetsidesoftware/cspell/pull/9791">#9791</a>)
+
+### Fixes
+
+- fix: Find a config file in the top folder of a disk or virtual file system (<a href="https://github.com/streetsidesoftware/cspell/pull/9797">#9797</a>)
+
+---
+
+</details>
+
+- fix: Export `urlRemoveFilename` from `@cspell/url` (<a href="https://github.com/streetsidesoftware/cspell/pull/9788">#9788</a>)
+
 ## v10.7.0 (2026-12-02)
 
 ### Features

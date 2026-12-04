@@ -936,6 +936,119 @@ Related: #8975, streetsidesoftware/vscode-spell-checker#3099, streetsidesoftware
 
 </details>
 
+## v10.8.0 (2026-12-04)
+
+### Features
+
+<details>
+<summary>feat: Add `${root}` to globs and a `CSPELL_ROOT` environment variable (<a href="https://github.com/streetsidesoftware/cspell/pull/9791">#9791</a>)</summary>
+
+### feat: Add `${root}` to globs and a `CSPELL_ROOT` environment variable ([#9791](https://github.com/streetsidesoftware/cspell/pull/9791))
+
+## Summary
+
+Globs in a configuration file can now start with `${root}`, and `globRoot` can be set to `${root}`. `${root}` is the root folder. A new `CSPELL_ROOT` environment variable sets the root folder when `--root` is not given. Together, they let a configuration file that is kept outside the folder it checks point at the top of that folder.
+
+## Feature
+
+### `${root}`
+
+- Start a glob with `${root}` to make that glob relative to the root folder.
+- Set `"globRoot": "${root}"` to make all the globs in a configuration file relative to the root folder.
+- The root folder is the folder given with `--root` or `CSPELL_ROOT`, or else the current folder.
+
+Use `${root}` rather than `${cwd}` in most cases. `${cwd}` stays the current folder, even when `--root` gives another root folder.
+
+Example: a shared configuration file checks a folder next to it.
+
+**`shared/cspell.json`**
+
+```json
+{
+  "version": "0.2",
+  "ignorePaths": ["${root}/dist/**"]
+}
+```
+
+```sh
+cspell lint --root project --config shared/cspell.json "**"
+```
+
+This skips `project/dist`. Without `${root}`, `/dist/**` points at `shared/dist`, so `project/dist` is checked.
+
+To make every glob in the file relative to the root folder:
+
+```json
+{
+  "version": "0.2",
+  "globRoot": "${root}",
+  "ignorePaths": ["/dist/**", "vendor"]
+}
+```
+
+This skips `project/dist` and the `vendor` folders in `project`.
+
+### `CSPELL_ROOT`
+
+Set `CSPELL_ROOT` to choose the root folder without `--root`. `--root` overrides it.
+
+```sh
+CSPELL_ROOT=project cspell lint --config shared/cspell.json "**"
+```
+
+This checks the files in `project`.
+
+`cspell check` also uses `CSPELL_ROOT` as the folder `${root}` stands for.
+
+## Technical Details
+
+- cspell-lib: the document check options and `calcOverrideSettings` take an optional `root` URL. It is the folder `${root}` stands for, and the root of a glob that has none. Without it, `${root}` is the current folder. The check options are shared by `spellCheckDocument`, `spellCheckFile`, `DocumentValidator`, `shouldCheckDocument` and `checkTextDocument`.
+
+---
+
+</details>
+
+### Fixes
+
+<details>
+<summary>fix: Find a config file in the top folder of a disk or virtual file system (<a href="https://github.com/streetsidesoftware/cspell/pull/9797">#9797</a>)</summary>
+
+### fix: Find a config file in the top folder of a disk or virtual file system ([#9797](https://github.com/streetsidesoftware/cspell/pull/9797))
+
+## Summary
+
+cspell now finds a config file, such as `.cspell.json`, placed directly in the top folder of a file system. Before, it only found `package.json` there.
+
+This affected:
+
+- the top folder of a disk, such as `/.cspell.json` or `C:\cspell.json`
+- a folder that a `cspell-lib` virtual file system maps to the root of a URL, such as `virtual-fs://github/`
+
+<details>
+<summary>Technical Details</summary>
+
+- To check a config file name, the search lists the folder's files, and for a name in a subfolder, such as `.vscode/cspell.json`, it first checks that the subfolder exists in its parent's listing.
+- A top folder is its own parent. Once its listing was read, the search looked for the folder's own name in that listing, found nothing, and skipped every later name directly in the folder.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>fix: Export `urlRemoveFilename` from `@cspell/url` (<a href="https://github.com/streetsidesoftware/cspell/pull/9788">#9788</a>)</summary>
+
+### fix: Export `urlRemoveFilename` from `@cspell/url` ([#9788](https://github.com/streetsidesoftware/cspell/pull/9788))
+
+## Summary
+
+`@cspell/url` now exports `urlRemoveFilename`. Given the URL of a file, it returns the URL of the directory that holds it. A URL that already ends in `/` is returned as is.
+
+---
+
+</details>
+
 ## v10.7.0 (2026-12-02)
 
 ### Features
