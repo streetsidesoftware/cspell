@@ -406,6 +406,30 @@ describe('Validate cli', () => {
         expect(parsed[1]).toEqual({ filename: pathRoot('missing-file.txt'), error: 'File not found' });
     });
 
+    test('check reports a config file that cannot be read', async () => {
+        const commander = getCommander();
+        const args = argv('check', '--config', pathSamples('missing-config.json'), pathRoot('LICENSE'));
+        await expect(app.run(commander, args)).rejects.toThrow(app.CheckFailed);
+
+        expect(error).toHaveBeenCalledWith(expect.stringContaining('Configuration Error: Failed to read config file'));
+    });
+
+    test('check --json reports a config file that cannot be read', async () => {
+        const commander = getCommander();
+        const args = argv('check', '--json', '--config', pathSamples('missing-config.json'), pathRoot('LICENSE'));
+        await expect(app.run(commander, args)).rejects.toThrow(app.CheckFailed);
+
+        const parsed = parseCheckJsonOutput();
+        expect(parsed).toHaveLength(1);
+        expect(parsed[0].error).toContain('Configuration Error: Failed to read config file');
+    });
+
+    test('dictionaries reports a config file that cannot be read', async () => {
+        const commander = getCommander();
+        const args = argv('dictionaries', '--config', pathSamples('missing-config.json'));
+        await expect(app.run(commander, args)).rejects.toThrow(/Configuration Error: Failed to read config file/);
+    });
+
     test('check --json --no-exit-code sets exitCode 0 while still emitting JSON', async () => {
         chalk.level = 1;
         const commander = getCommander();
