@@ -19,6 +19,6 @@ describe('normalize settings', () => {
         ${{ files: ['**/*.md'] }}                   | ${defaultSettingsUrl}                    | ${{ files: [{ glob: '**/*.md', source: defaultSettingsPath }] }}
         ${{ ignorePaths: ['**/*.md'] }}             | ${defaultSettingsUrl}                    | ${{ ignorePaths: [{ glob: '**/*.md', source: defaultSettingsPath }] }}
     `('normalizeSettingsGlobs $settings $settingsUrl', ({ settings, settingsUrl, expected }) => {
-        expect(normalizeSettingsGlobs(settings, new URL(settingsUrl), undefined)).toEqual(expected);
+        expect(normalizeSettingsGlobs(settings, new URL(settingsUrl))).toEqual(expected);
     });
 });

@@ -15,9 +15,9 @@ import { autoResolve, AutoResolveWeakMap } from '@streetsidesoftware/auto-resolv
 
 import { onClearCache } from '../events/index.js';
 import type { OptionalOrUndefined } from '../util/types.js';
-import { toFileDirURL, toFileUrl } from '../util/url.js';
+import { toFileUrl } from '../util/url.js';
 import * as util from '../util/util.js';
-import { configSettingsFileVersion0_1 } from './constants.js';
+import { configSettingsFileVersion0_1, ENV_CSPELL_GLOB_ROOT } from './constants.js';
 import type { CSpellSettingsInternal, CSpellSettingsInternalFinalized } from './internal/index.js';
 import {
     calcDictionaryDefsToLoad,
@@ -27,6 +27,7 @@ import {
 } from './internal/index.js';
 import { mergeList, mergeListUnique } from './mergeList.js';
 import { resolvePatterns } from './patterns.js';
+import { CwdUrlResolver } from './resolveCwd.js';
 import { walkToJSONObj } from './util/settingsToJson.js';
 
 type CSpellSettingsWST = AdvancedCSpellSettingsWithSourceTrace;
@@ -52,7 +53,8 @@ const parserCache = new AutoResolveWeakMap<
     Map<string, Parser | DocumentParser>
 >();
 const emptyParserMap = new Map<string, Parser | DocumentParser>();
-let cwdUrl = toFileDirURL(process.cwd());
+const cwdResolver = new CwdUrlResolver();
+let envCSpellGlobRoot = process.env[ENV_CSPELL_GLOB_ROOT];
 
 onClearCache(() => {
     parserCache.clear();
@@ -60,7 +62,8 @@ onClearCache(() => {
     cachedMerges.clear();
     mergeCache.clear();
     cacheInternalSettings.clear();
-    cwdUrl = toFileDirURL(process.cwd());
+    cwdResolver.reset();
+    envCSpellGlobRoot = process.env[ENV_CSPELL_GLOB_ROOT];
 });
 
 function _mergeWordsCached(left: string[], right: string[]): string[] {
@@ -306,7 +309,10 @@ function _toInternalSettings(settings: CSpellSettingsI | CSpellSettingsWSTO): CS
 
     const dictionaryDefinitions =
         defs &&
-        mapDictDefsToInternal(defs, (settings.source?.filename && toFileUrl(settings.source?.filename)) || cwdUrl);
+        mapDictDefsToInternal(
+            defs,
+            (settings.source?.filename && toFileUrl(settings.source?.filename)) || resolveCwd(),
+        );
     const setting = dictionaryDefinitions ? { ...rest, dictionaryDefinitions } : rest;
     return csi(setting);
 }
@@ -388,6 +394,10 @@ export function extractDependencies(settings: CSpellSettingsWSTO | CSpellSetting
         configFiles,
         dictionaryFiles,
     };
+}
+
+function resolveCwd(): URL {
+    return cwdResolver.resolveUrl(envCSpellGlobRoot);
 }
 
 function resolveParser(settings: CSpellSettingsI): DocumentParser | Parser | undefined {

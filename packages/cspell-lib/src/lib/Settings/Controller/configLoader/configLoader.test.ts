@@ -20,7 +20,7 @@ import {
 } from '../../../../test-util/test.locations.js';
 import { logError, logWarning } from '../../../util/logger.js';
 import { cwdURL, resolveFileWithURL, toFileDirURL, toFilePathOrHref, toFileUrl } from '../../../util/url.js';
-import { currentSettingsFileVersion, defaultConfigFileModuleRef } from '../../constants.js';
+import { currentSettingsFileVersion, defaultConfigFileModuleRef, ENV_CSPELL_GLOB_ROOT } from '../../constants.js';
 import type { ImportFileRefWithError } from '../../CSpellSettingsServer.js';
 import { extractDependencies, getSources, mergeSettings } from '../../CSpellSettingsServer.js';
 import { _defaultSettings, getDefaultBundledSettingsAsync } from '../../DefaultSettings.js';
@@ -223,6 +223,10 @@ describe('Validate CSpellSettingsServer loadConfig', () => {
 });
 
 describe('Validate Glob resolution', () => {
+    beforeEach(() => {
+        delete process.env[ENV_CSPELL_GLOB_ROOT];
+    });
+
     test('normalized settings', () => {
         expect(sampleSettings).not.toEqual(sampleSettingsV1);
         expect(sampleSettings.globRoot).not.toEqual(sampleSettingsV1.globRoot);
@@ -240,10 +244,10 @@ describe('Validate Glob resolution', () => {
         );
     });
 
-    test('Using a root', async () => {
-        const root = path.dirname(srcSampleSettingsFilename);
-        const settingsV = await createConfigWithRoot(srcSampleSettingsFilename, rawSampleSettings, root);
-        const settingsV1 = await createConfigWithRoot(srcSampleSettingsFilename, rawSampleSettingsV1, root);
+    test('Using ENV_CSPELL_GLOB_ROOT', async () => {
+        process.env[ENV_CSPELL_GLOB_ROOT] = path.dirname(srcSampleSettingsFilename);
+        const settingsV = await cc(rawSampleSettings, srcSampleSettingsFilename);
+        const settingsV1 = await cc(rawSampleSettingsV1, srcSampleSettingsFilename);
 
         expect(settingsV).toEqual(sampleSettings);
         expect(settingsV1).not.toEqual(sampleSettingsV1);
@@ -253,10 +257,10 @@ describe('Validate Glob resolution', () => {
         expect(settingsV1).toEqual(sample);
     });
 
-    test('Using a root without shared hierarchy', async () => {
-        const root = rp('samples');
-        const settingsV = await createConfigWithRoot(srcSampleSettingsFilename, rawSampleSettings, root);
-        const settingsV1 = await createConfigWithRoot(srcSampleSettingsFilename, rawSampleSettingsV1, root);
+    test('Using ENV_CSPELL_GLOB_ROOT as without shared hierarchy', async () => {
+        process.env[ENV_CSPELL_GLOB_ROOT] = rp('samples');
+        const settingsV = await cc(rawSampleSettings, srcSampleSettingsFilename);
+        const settingsV1 = await cc(rawSampleSettingsV1, srcSampleSettingsFilename);
 
         expect(settingsV.version).toEqual(currentSettingsFileVersion);
 
@@ -936,73 +940,13 @@ describe('Validate resolveGlobRoot', () => {
         ${undefined}                    | ${uh('vscode-vfs://github/streetsidesoftware/cspell-dicts/README.md')} | ${'vscode-vfs://github/streetsidesoftware/cspell-dicts/'}
         ${'..'}                         | ${uh('vscode-vfs://github/streetsidesoftware/cspell-dicts/README.md')} | ${'vscode-vfs://github/streetsidesoftware/'}
         ${'..' + path.sep + 'frontend'} | ${uh('vscode-vfs://github/streetsidesoftware/cspell-dicts/README.md')} | ${'vscode-vfs://github/streetsidesoftware/frontend/'}
-        ${'${cwd}'}                     | ${import.meta.url}                                                     | ${'${cwd}'}
         ${'${root}'}                    | ${import.meta.url}                                                     | ${'${root}'}
         ${'${root}/docs'}               | ${import.meta.url}                                                     | ${'${root}/docs'}
+        ${'${cwd}/docs'}                | ${import.meta.url}                                                     | ${'${cwd}/docs'}
     `('resolveGlobRoot $globRoot, $cfgUrl', ({ globRoot, cfgUrl, expected }) => {
         const url = toFileUrl(cfgUrl);
-        const r = resolveGlobRoot({ globRoot }, url, undefined);
+        const r = resolveGlobRoot({ globRoot }, url);
         expect(r).toEqual(expected);
-    });
-
-    test.each`
-        globRoot             | version      | expected
-        ${'${root}'}         | ${'0.2'}     | ${rp('samples')}
-        ${'${root}/docs'}    | ${'0.2'}     | ${rp('samples/docs')}
-        ${'${root}/../docs'} | ${'0.2'}     | ${rp('docs')}
-        ${'${cwd}'}          | ${'0.2'}     | ${'${cwd}'}
-        ${undefined}         | ${'0.2'}     | ${rp(fileURLToPath(u('.', import.meta.url)))}
-        ${undefined}         | ${'0.1'}     | ${rp('samples')}
-        ${undefined}         | ${undefined} | ${rp('samples')}
-    `('resolveGlobRoot with a root $globRoot, version: $version', ({ globRoot, version, expected }) => {
-        const r = resolveGlobRoot({ globRoot, version }, toFileUrl(import.meta.url), toFileDirURL(rp('samples')));
-        expect(r).toEqual(expected);
-    });
-});
-
-describe('setRoot', () => {
-    const settings: CSpellUserSettings = {
-        version: '0.2',
-        globRoot: '${root}/docs',
-        ignorePaths: ['${root}/dist/**', 'vendor'],
-        overrides: [{ filename: '${root}/src/**', words: ['override'] }],
-    };
-
-    test('replaces ${root} in globRoot and in globs', async () => {
-        const root = toFilePathOrHref(toFileDirURL(rp('samples')));
-        const globRoot = rp('samples/docs');
-        const source = srcSampleSettingsFilename;
-        const config = await createConfigWithRoot(srcSampleSettingsFilename, settings, rp('samples'));
-        expect(config.globRoot).toBe(globRoot);
-        expect(config.ignorePaths).toEqual([
-            { glob: '/dist/**', root, source },
-            { glob: 'vendor', root: globRoot, source },
-        ]);
-        expect(config.overrides?.[0].filename).toEqual({ glob: '/src/**', root, source });
-    });
-
-    test('leaves ${root} when there is no root', async () => {
-        const source = srcSampleSettingsFilename;
-        const config = await createConfigWithRoot(srcSampleSettingsFilename, settings, undefined);
-        expect(config.globRoot).toBe('${root}/docs');
-        expect(config.ignorePaths).toEqual([
-            { glob: '${root}/dist/**', root: '${root}/docs', source },
-            { glob: 'vendor', root: '${root}/docs', source },
-        ]);
-    });
-
-    test('a change reads the configuration files again', async () => {
-        const loader = createConfigLoader();
-        const file = loader.createCSpellConfigFile(toFileUrl(srcSampleSettingsFilename), { globRoot: '${root}' });
-        loader.setRoot(toFileDirURL(rp('samples')));
-        const config = await loader.mergeConfigFileWithImports(file, undefined);
-        expect(config.globRoot).toBe(rp('samples'));
-        loader.setRoot(toFileUrl(rp('samples')));
-        expect(await loader.mergeConfigFileWithImports(file, undefined)).toBe(config);
-        loader.setRoot(toFileDirURL(rp('src')));
-        expect((await loader.mergeConfigFileWithImports(file, undefined)).globRoot).toBe(rp('src'));
-        loader.setRoot(undefined);
-        expect((await loader.mergeConfigFileWithImports(file, undefined)).globRoot).toBe('${root}');
     });
 });
 
@@ -1153,16 +1097,6 @@ function cf(filename: string | URL, settings: CSpellUserSettings): CSpellConfigF
 function createConfig(filename: string, settings: CSpellUserSettings): Promise<CSpellUserSettings> {
     const loader = getDefaultConfigLoader();
     return loader.mergeConfigFileWithImports(cf(toFileUrl(filename), settings), {});
-}
-
-function createConfigWithRoot(
-    filename: string,
-    settings: CSpellUserSettings,
-    root: string | undefined,
-): Promise<CSpellUserSettings> {
-    const loader = createConfigLoader();
-    loader.setRoot(root === undefined ? undefined : toFileDirURL(root));
-    return loader.mergeConfigFileWithImports(loader.createCSpellConfigFile(toFileUrl(filename), settings), undefined);
 }
 
 function cc(settings: CSpellUserSettings, filename: string) {

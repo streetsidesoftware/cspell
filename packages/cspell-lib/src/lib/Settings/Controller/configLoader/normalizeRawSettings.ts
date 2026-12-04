@@ -48,17 +48,10 @@ export function normalizeDictionaryDefs(
 }
 type NormalizeOverrides = Pick<CSpellUserSettings, 'globRoot' | 'overrides'>;
 type NormalizeOverridesResult = Pick<CSpellUserSettings, 'overrides'>;
-/**
- * @param root - the root folder, which replaces `${root}` in globs.
- */
-export function normalizeOverrides(
-    settings: NormalizeOverrides,
-    pathToSettingsFile: URL,
-    root: URL | undefined,
-): NormalizeOverridesResult {
+export function normalizeOverrides(settings: NormalizeOverrides, pathToSettingsFile: URL): NormalizeOverridesResult {
     const { globRoot = toFilePathOrHref(new URL('.', pathToSettingsFile)) } = settings;
     const overrides = settings.overrides?.map((override) => {
-        const filename = toGlobDef(override.filename, globRoot, toFilePathOrHref(pathToSettingsFile), root);
+        const filename = toGlobDef(override.filename, globRoot, toFilePathOrHref(pathToSettingsFile));
         const { dictionaryDefinitions, languageSettings } = normalizeDictionaryDefs(override, pathToSettingsFile);
         return util.clean({
             ...override,
@@ -137,24 +130,20 @@ interface NormalizeSettingsGlobsResult {
     ignorePaths?: GlobDef[];
     files?: GlobDef[];
 }
-/**
- * @param root - the root folder, which replaces `${root}` in globs.
- */
 export function normalizeSettingsGlobs(
     settings: NormalizeSettingsGlobs,
     pathToSettingsFile: URL,
-    root: URL | undefined,
 ): NormalizeSettingsGlobsResult {
     const { globRoot } = settings;
 
     const normalized: NormalizeSettingsGlobsResult = {};
 
     if (settings.ignorePaths) {
-        normalized.ignorePaths = toGlobDef(settings.ignorePaths, globRoot, toFilePathOrHref(pathToSettingsFile), root);
+        normalized.ignorePaths = toGlobDef(settings.ignorePaths, globRoot, toFilePathOrHref(pathToSettingsFile));
     }
 
     if (settings.files) {
-        normalized.files = toGlobDef(settings.files, globRoot, toFilePathOrHref(pathToSettingsFile), root);
+        normalized.files = toGlobDef(settings.files, globRoot, toFilePathOrHref(pathToSettingsFile));
     }
 
     return normalized;

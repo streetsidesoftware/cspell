@@ -265,18 +265,35 @@ interface ConfigurationDependencies {
   dictionaryFiles: string[];
 }
 export declare function extractDependencies(settings: CSpellSettingsWSTO | CSpellSettingsI$1): ConfigurationDependencies;
-export declare function calcOverrideSettings(settings: CSpellSettingsWSTO, filename: string): CSpellSettingsI$1;
+/**
+ * Options that set the root folder used by globs.
+ */
+interface RootFolderOptions {
+  /**
+   * The folder that `${root}` stands for in globs. It is also the root of a glob that has none.
+   *
+   * @defaultValue the current working directory
+   */
+  root?: URL | undefined;
+}
+/**
+ * Apply the `overrides` whose `filename` globs match a file.
+ * @param settings - the settings with the overrides.
+ * @param filename - the file to match.
+ * @param options - the root folder used by the globs.
+ * @returns the settings with the matching overrides merged in.
+ */
+export declare function calcOverrideSettings(settings: CSpellSettingsWSTO, filename: string, options?: RootFolderOptions): CSpellSettingsI$1;
 /**
  * @param filename - filename
  * @param globs - globs
  * @returns true if it matches
+ * @deprecated true
+ * @deprecationMessage No longer actively supported. Use package: `cspell-glob`.
  */
-declare function checkFilenameMatchesExcludeGlob(filename: string, globs: Glob | Glob[]): boolean;
+export declare function checkFilenameMatchesGlob(filename: string, globs: Glob | Glob[]): boolean;
 declare const configSettingsFileVersion0_2 = "0.2";
 export declare const currentSettingsFileVersion: typeof configSettingsFileVersion0_2;
-/**
- * @deprecated Not used.
- */
 export declare const ENV_CSPELL_GLOB_ROOT = "CSPELL_GLOB_ROOT";
 interface ResolveFileResult {
   /**
@@ -385,12 +402,6 @@ interface IConfigLoader {
   readonly isTrusted: boolean;
   setIsTrusted(isTrusted: boolean): void;
   isTrustedUrl(url: URL): boolean;
-  /**
-   * Set the root folder. It replaces `${root}` in `globRoot` and in globs, and it is the glob root of configuration
-   * files without a `version`. Changing it clears the cached configuration files.
-   * @param root - the root folder, or `undefined` when there is none. `${root}` is then the current folder.
-   */
-  setRoot(root: URL | undefined): void;
 }
 export declare function loadPnP(pnpSettings: PnPSettingsOptional, searchFrom: URL): Promise<LoaderResult>;
 export declare function createConfigLoader(fs?: VFileSystem): IConfigLoader;
@@ -806,7 +817,7 @@ interface ValidateTextOptions {
 /**
  * Options for checking a document, shared by `spellCheckDocument` and `DocumentValidator`.
  */
-interface ValidateDocumentOptions extends ValidateTextOptions {
+interface ValidateDocumentOptions extends ValidateTextOptions, RootFolderOptions {
   /**
    * Optional path to a configuration file.
    * If given, it will be used instead of searching for a configuration file.
@@ -1026,7 +1037,7 @@ interface SpellCheckFileOptions extends ValidateDocumentOptions, Pick<CSpellUser
    */
   encoding?: BufferEncoding;
 }
-interface SpellCheckFileOptionsRPC extends Omit<SpellCheckFileOptions, "stopConfigSearchAt"> {
+interface SpellCheckFileOptionsRPC extends Omit<SpellCheckFileOptions, "stopConfigSearchAt" | "root"> {
   measurePerf?: boolean;
 }
 interface SpellCheckFilePerf extends Record<string, number | undefined> {
@@ -1189,4 +1200,4 @@ declare function removeAccents(text: string): string;
 declare namespace textApi_d_exports {
   export { calculateTextDocumentOffsets, camelToSnake, cleanText, cleanTextOffset, extractLinesOfText, extractPossibleWordsFromTextOffset, extractText, extractWordsFromCode, extractWordsFromCodeTextOffset, extractWordsFromText, extractWordsFromTextOffset, isFirstCharacterLower, isFirstCharacterUpper, isLowerCase, isUpperCase, lcFirst, match, matchCase, matchStringToTextOffset, matchToTextOffset, removeAccents, snakeToCamel, splitCamelCaseWord, splitCamelCaseWordWithOffset, stringToRegExpOrUndefined as stringToRegExp, textOffset, ucFirst };
 }
-export { type CSpellConfigFile, type CheckTextInfo, CompoundWordsMethod, type ConfigurationDependencies, type CreateTextDocumentParams, type DetermineFinalDocumentSettingsResult, type DictionaryReferenceCollection, type Document, type DocumentValidatorOptions, type ExcludeFilesGlobMap, type ExclusionFunction, exclusionHelper_d_exports as ExclusionHelper, FSCapabilityFlags, type FeatureFlag, type ICSpellConfigFile, type ImportFileRefWithError, type IncludeExcludeOptions, index_link_d_exports as Link, type Logger, type PerfTimer, type SpellCheckFileOptions, type SpellCheckFilePerf, type SpellCheckFileResult, type SpellingDictionary, type SpellingDictionaryCollection, type StopAtLocation, type SuggestOptions, type SuggestedWord, type SuggestionCollector, type SuggestionOptions, type SuggestionResult, type SuggestionsForWordResult, textApi_d_exports as Text, type TextDocument, type TextDocumentLine, type TextDocumentRef, type TextInfoItem, type TraceOptions, type TraceResult, type TraceWordResult, type VFileSystemProvider, type ValidationIssue, type VirtualFS, asyncIterableToArray, checkFilenameMatchesExcludeGlob as checkFilenameMatchesGlob, combineTextAndLanguageSettings as constructSettingsForText, createSpellingDictionary, createCollection as createSpellingDictionaryCollection, defaultFileName as defaultSettingsFilename, getLanguageIdsForBaseFilename, getLanguagesForExt, readFile, readFileSync, writeToFile, writeToFileIterable, writeToFileIterableP };
+export { type CSpellConfigFile, type CheckTextInfo, CompoundWordsMethod, type ConfigurationDependencies, type CreateTextDocumentParams, type DetermineFinalDocumentSettingsResult, type DictionaryReferenceCollection, type Document, type DocumentValidatorOptions, type ExcludeFilesGlobMap, type ExclusionFunction, exclusionHelper_d_exports as ExclusionHelper, FSCapabilityFlags, type FeatureFlag, type ICSpellConfigFile, type ImportFileRefWithError, type IncludeExcludeOptions, index_link_d_exports as Link, type Logger, type PerfTimer, type RootFolderOptions, type SpellCheckFileOptions, type SpellCheckFilePerf, type SpellCheckFileResult, type SpellingDictionary, type SpellingDictionaryCollection, type StopAtLocation, type SuggestOptions, type SuggestedWord, type SuggestionCollector, type SuggestionOptions, type SuggestionResult, type SuggestionsForWordResult, textApi_d_exports as Text, type TextDocument, type TextDocumentLine, type TextDocumentRef, type TextInfoItem, type TraceOptions, type TraceResult, type TraceWordResult, type VFileSystemProvider, type ValidationIssue, type VirtualFS, asyncIterableToArray, combineTextAndLanguageSettings as constructSettingsForText, createSpellingDictionary, createCollection as createSpellingDictionaryCollection, defaultFileName as defaultSettingsFilename, getLanguageIdsForBaseFilename, getLanguagesForExt, readFile, readFileSync, writeToFile, writeToFileIterable, writeToFileIterableP };

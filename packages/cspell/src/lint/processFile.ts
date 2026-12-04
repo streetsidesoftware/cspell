@@ -1,5 +1,6 @@
 import { formatWithOptions } from 'node:util';
 
+import { toFileDirURL } from '@cspell/url';
 import { indent, unindent } from '@streetsidesoftware/unindent';
 import type { ChalkInstance } from 'chalk';
 import type {
@@ -106,6 +107,7 @@ export async function processFile(
             skipValidation,
             forceCheck,
             stopConfigSearchAt: configInfo.stopConfigSearchAt,
+            root: toFileDirURL(cfg.root),
         });
         const r = await spellCheckDocument(doc, validateOptions, userSettings);
         // console.warn('filename: %o %o', path.relative(process.cwd(), filename), r.perf);

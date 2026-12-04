@@ -4,7 +4,6 @@ import { toFileDirURL } from '@cspell/url';
 import type { CheckTextInfo, FeatureFlags, SuggestionsForWordResult, TraceWordResult } from 'cspell-lib';
 import {
     checkTextDocument,
-    getDefaultConfigLoader,
     getDefaultSettings,
     getGlobalSettingsAsync,
     mergeSettings,
@@ -53,14 +52,17 @@ export async function lint(
 ): Promise<RunResult> {
     options = fixLegacy(options);
     const unknownWordsConfig = extractUnknownWordsConfig(options);
+    const useOptions = { ...options, ...unknownWordsConfig };
+    // `CSPELL_ROOT` stays out of `options.root`: only `--root` sets `CSPELL_GLOB_ROOT`.
     const root = options.root || getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
-    const useOptions = { ...options, ...unknownWordsConfig, ...(root ? { root } : {}) };
+    const rootOption = root ? { root } : undefined;
 
-    const reporterOptions: CSpellReporterConfiguration = { ...useOptions, console };
+    const reporterOptions: CSpellReporterConfiguration = { ...useOptions, ...rootOption, console };
     const cfg = await createLintRequest(
         fileGlobs,
         useOptions,
-        finalizeReporter(reporter) ?? getReporter({ ...useOptions, fileGlobs }, reporterOptions),
+        finalizeReporter(reporter) ?? getReporter({ ...useOptions, ...rootOption, fileGlobs }, reporterOptions),
+        root,
     );
     return runLint(cfg);
 }
@@ -97,13 +99,13 @@ export async function checkText(filename: string, options: BaseOptions & LegacyO
         language: locale,
         loadDefaultConfiguration: options.defaultConfiguration,
     });
-    const root = getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
-    getDefaultConfigLoader().setRoot(root ? toFileDirURL(root) : undefined);
     // Find the config the way `lint` does, from the current folder.
     const configInfo = await readConfig(options.config, process.cwd());
     const settings = mergeSettings(configInfo.config, settingsFromCommandLine);
     const { stopConfigSearchAt } = configInfo;
-    return checkTextDocument(doc, util.clean({ validateDirectives, stopConfigSearchAt }), settings);
+    const envRoot = getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
+    const root = envRoot ? toFileDirURL(envRoot) : undefined;
+    return checkTextDocument(doc, util.clean({ validateDirectives, stopConfigSearchAt, root }), settings);
 }
 
 export async function* suggestions(

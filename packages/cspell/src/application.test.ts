@@ -6,8 +6,9 @@ import streamConsumers from 'node:stream/consumers';
 import { pathToFileURL } from 'node:url';
 
 import type { Issue, RunResult } from '@cspell/cspell-types';
+import type { CheckTextInfo } from 'cspell-lib';
 import { clearCachedFiles } from 'cspell-lib';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import * as App from './application.mjs';
 import { console } from './console.js';
@@ -180,7 +181,7 @@ describe('Validate the Application', () => {
     });
 
     describe('CSPELL_ROOT', () => {
-        // cspell:ignore zqxsrc zqxvendor
+        // cspell:ignore zqxsrc zqxvendor zqxoverride
         const globRoot = j(featuresRoot, 'glob-root');
         const config = j(globRoot, 'configs', 'cspell.json');
 
@@ -212,6 +213,25 @@ describe('Validate the Application', () => {
                 'The root, given with --root or CSPELL_ROOT, must be an existing folder.',
             );
         });
+
+        test('is the root of check', testOptions, async () => {
+            vi.stubEnv('CSPELL_ROOT', j(globRoot, 'project'));
+            const checked = await App.checkText(j(globRoot, 'project', 'src', 'sample.md'), { config });
+            // The override for `${root}/src/**` allows `zqxoverride`.
+            expect(checkedWords(checked)).toEqual(['zqxsrc']);
+        });
+
+        test('check without it uses the current folder', testOptions, async () => {
+            const checked = await App.checkText(j(globRoot, 'project', 'src', 'sample.md'), { config });
+            expect(checkedWords(checked)).toEqual(['zqxoverride', 'zqxsrc']);
+        });
+
+        function checkedWords(checked: CheckTextInfo): string[] {
+            return checked.items
+                .filter((item) => item.isError)
+                .map((item) => item.text)
+                .sort();
+        }
     });
 
     describe('a configuration file without a version', () => {
@@ -219,8 +239,15 @@ describe('Validate the Application', () => {
         const globRoot = j(featuresRoot, 'glob-root');
         const config = j(globRoot, 'configs', 'cspell.no-version.json');
 
+        beforeEach(async () => {
+            // `--root` sets `CSPELL_GLOB_ROOT`, and the configuration file is cached with the glob root it read.
+            delete process.env['CSPELL_GLOB_ROOT'];
+            await clearCachedFiles();
+        });
+
         afterEach(() => {
             vi.unstubAllEnvs(); // cspell:ignore unstub
+            delete process.env['CSPELL_GLOB_ROOT'];
         });
 
         function reportedWords(reporter: InMemoryReporter): string[] {
@@ -234,13 +261,12 @@ describe('Validate the Application', () => {
             expect(reportedWords(reporter)).not.toContain('zqxgenerated');
         });
 
-        test('CSPELL_GLOB_ROOT is not used', testOptions, async () => {
-            vi.stubEnv('CSPELL_GLOB_ROOT', j(globRoot, 'configs', 'project'));
-            // Read the configuration file again, with the variable set.
-            await clearCachedFiles();
+        test('keeps its own glob root with CSPELL_ROOT', testOptions, async () => {
+            vi.stubEnv('CSPELL_ROOT', j(globRoot, 'project'));
             const reporter = new InMemoryReporter();
-            await App.lint(['**'], { root: j(globRoot, 'project'), config }, reporter);
-            expect(reportedWords(reporter)).not.toContain('zqxgenerated');
+            await App.lint(['**'], { config }, reporter);
+            // `/generated/**` is relative to the configuration file.
+            expect(reportedWords(reporter)).toContain('zqxgenerated');
         });
     });
 

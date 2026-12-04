@@ -1,4 +1,4 @@
-import type { StopAtLocation } from '../Settings/index.js';
+import type { RootFolderOptions, StopAtLocation } from '../Settings/index.js';
 
 export interface ValidateTextOptions {
     /**
@@ -25,7 +25,7 @@ export interface ValidateTextOptions {
 /**
  * Options for checking a document, shared by `spellCheckDocument` and `DocumentValidator`.
  */
-export interface ValidateDocumentOptions extends ValidateTextOptions {
+export interface ValidateDocumentOptions extends ValidateTextOptions, RootFolderOptions {
     /**
      * Optional path to a configuration file.
      * If given, it will be used instead of searching for a configuration file.

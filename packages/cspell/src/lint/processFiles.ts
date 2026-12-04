@@ -85,7 +85,7 @@ function prefetch(fileToProcess: FileToProcess, cfg: PrefetchConfig): PrefetchFi
         const { languageId, locale } = cfg;
         const checkResult = await shouldCheckDocument(
             { uri: url.href, languageId, locale },
-            { forceCheck: cfg.forceCheck, stopConfigSearchAt: cfg.stopConfigSearchAt },
+            { forceCheck: cfg.forceCheck, stopConfigSearchAt: cfg.stopConfigSearchAt, root: cfg.rootUrl },
             cfg.config,
         );
         if (!checkResult.shouldCheck) {
