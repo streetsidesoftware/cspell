@@ -61,16 +61,32 @@ export const environmentKeys: EnvironmentKeyNames = {
     CSPELL_GLOB_SYMLINKS: 'CSPELL_GLOB_SYMLINKS',
 };
 
-export function getEnvironmentVariables(): CSpellEnvironmentVariables {
-    return process.env as CSpellEnvironmentVariables;
-}
-
 export function setEnvironmentVariable<K extends EnvironmentKeys>(key: K, value: CSpellEnvironmentVariables[K]): void {
     process.env[key] = value;
 }
 
 export function getEnvironmentVariable<K extends EnvironmentKeys>(key: K): CSpellEnvironmentVariables[K] | undefined {
-    return process.env[key];
+    return getEnv(key);
+}
+
+interface DenoRuntime {
+    permissions: {
+        querySync(descriptor: { name: 'env'; variable: string }): { state: string };
+    };
+}
+
+type GlobalWithDeno = typeof globalThis & { Deno?: DenoRuntime };
+
+/**
+ * Get the value of an environment variable.
+ *
+ * Under Deno, a variable the run is not allowed to read is `undefined`. Asking Deno first keeps the read from
+ * prompting the user or throwing.
+ */
+export function getEnv(name: string): string | undefined {
+    const deno = (globalThis as GlobalWithDeno).Deno;
+    if (deno && deno.permissions.querySync({ name: 'env', variable: name }).state !== 'granted') return undefined;
+    return process.env[name];
 }
 
 export function truthy(value: string | undefined): boolean {

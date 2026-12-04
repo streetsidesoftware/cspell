@@ -1,8 +1,12 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { getOutputWidth } from './outputWidth.js';
 
 describe('getOutputWidth', () => {
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
     test.each`
         columns      | streamColumns | expected
         ${undefined} | ${undefined}  | ${undefined}
@@ -15,6 +19,9 @@ describe('getOutputWidth', () => {
         ${'7.5'}     | ${100}        | ${100}
         ${'wide'}    | ${100}        | ${100}
     `('COLUMNS=$columns stream.columns=$streamColumns', ({ columns, streamColumns, expected }) => {
-        expect(getOutputWidth({ columns: streamColumns }, { COLUMNS: columns })).toBe(expected);
+        vi.stubEnv('COLUMNS', columns);
+        expect(getOutputWidth({ columns: streamColumns })).toBe(expected);
     });
 });
+
+// cspell:ignore unstub
