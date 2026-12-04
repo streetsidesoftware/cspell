@@ -13,8 +13,7 @@ Spell checking is a two step process:
 
 ## Step 1: Determine Which Files to Check
 
-This is based on the command line together with the configuration file loaded at start up (the file nearest
-the current directory, or the one given with `--config` or `CSPELL_CONFIG_PATH`).
+This is based on the command line together with the [configuration loaded at start up](#loading-configuration).
 
 - If globs are given on the command line, they are used to search for matching files. (If none are given, the
   configuration's `files` setting is used as the globs instead.) The results are filtered against the
@@ -46,12 +45,13 @@ CSpell merges settings from the following sources, in order. Later sources overr
 settings (see [Merge Rules](#merge-rules) below for how array-like settings are combined instead of overwritten).
 
 1. **Default Configuration** -- the settings built into `cspell` (disable with `--no-default-configuration`).
-1. **The configuration loaded at start up** -- the same configuration file used in Step 1, found by searching
-   upward from the current directory (or `--root`), or given explicitly with `--config <path>` or the
-   `CSPELL_CONFIG_PATH` environment variable. Any files it `import`s are merged in first, with the file's own
-   settings merged in last, so they override the settings it imports. A few CLI flags adjust these settings
-   directly: `--dictionary <name>` / `--disable-dictionary <name>` (enable/disable dictionaries) and
-   `--report <level>` (which categories of unknown words to report).
+1. **The configuration loaded at start up** -- the same configuration used in Step 1. Repeat `--config <path>`
+   to [specify multiple files](./index.mdx#use-multiple-configuration-files). CSpell merges those files in the
+   order given. For each file, CSpell merges its imports first, then the file's own settings. Without `--config`,
+   CSpell uses the single file specified by `CSPELL_CONFIG_PATH` or searches upward from the current directory
+   (or `--root`). A few CLI flags adjust these settings directly. Use `--dictionary <name>` and
+   `--disable-dictionary <name>` to enable or disable dictionaries, and `--report <level>` to choose which
+   categories of unknown words to report.
 1. **The configuration nearest the document** -- found by a second, independent search that starts at the
    document's own directory and walks upward. Its settings override the configuration loaded at start up. The
    search is skipped when `--no-config-search` is used, or when the configuration loaded at start up sets
@@ -59,9 +59,9 @@ settings (see [Merge Rules](#merge-rules) below for how array-like settings are 
 
 Where the search for the nearest configuration stops:
 
-- With `--config <path>` or `CSPELL_CONFIG_PATH`, the search stops at the root (the current directory, or `--root`)
-  without looking in it. The configuration files in the root and the folders above it aren't loaded. Configuration
-  files deeper in the project still apply.
+- With one or more `--config` paths or with `CSPELL_CONFIG_PATH`, the search stops at the root (the current
+  directory, or `--root`) before looking in it. The search only finds configuration files in folders below the
+  root. A configuration file in the root can still be named explicitly.
 - With `--stop-config-search-at <dir>`, the search stops at `<dir>`, after looking in it. With `--config`, a `<dir>`
   at or above the root takes the place of the root, so the search looks in the root and the folders above it, up to
   `<dir>`.
@@ -77,9 +77,11 @@ cspell.custom.json
 i18n/de/cspell.json
 ```
 
-`cspell lint --config cspell.custom.json "**/*.md"` doesn't load `cspell.json`, and `i18n/de/cspell.json` still
-applies to the files in `i18n/de/`. To use `cspell.json` as well, import it from `cspell.custom.json`. The named file
-is merged after its imports, so its own settings override theirs.
+`cspell lint --config cspell.custom.json "**/*.md"` loads `cspell.custom.json` at start up. The configuration in
+`i18n/de/cspell.json` still applies to files in `i18n/de/`. To load both root files at start up, run
+`cspell lint --config cspell.json --config cspell.custom.json "**/*.md"`.
+
+The custom configuration can also import `cspell.json`. Its own settings override those it imports.
 
 **`cspell.custom.json`**
 

@@ -14,7 +14,7 @@ By default it looks for any of the following files:
 
 <ConfigFileList />
 
-Or you can specify a path to a config file with the `--config <path>` argument on the command line.
+Use `--config <path>` to specify a configuration file on the command line.
 
 ## How Configuration Is Resolved
 
@@ -24,6 +24,54 @@ settings for each document by merging the default configuration, the configurati
 configuration nearest the document, before applying `overrides`, `languageSettings`, and any in-document
 directives, in that order. See [Configuration Resolution & Overrides](./overrides.md) for the full precedence
 order.
+
+## Use Multiple Configuration Files
+
+In CSpell 10.7.0 and later, `lint`, `check`, `trace`, `suggest`, and `dictionaries` accept `--config` more than once.
+CSpell merges the files in the given order. A setting in a later file overrides the same setting in an earlier file.
+Settings such as word lists are combined according to the [merge rules](./overrides.md#merge-rules).
+
+**`cspell.us.json`**
+
+```json
+{
+  "language": "en-US"
+}
+```
+
+**`cspell.uk.json`**
+
+```json
+{
+  "language": "en-GB"
+}
+```
+
+**`README.md`**
+
+```text
+The colour of the sky.
+```
+
+With these files in the current directory, the first command uses British English and accepts `colour` in `README.md`.
+Reversing the order uses US English and reports `colour` as a spelling issue.
+
+```sh
+cspell lint --config cspell.us.json --config cspell.uk.json README.md
+cspell lint --config cspell.uk.json --config cspell.us.json README.md
+```
+
+An empty path, such as `--config ''`, reports a configuration error.
+
+The `lint` API from the `cspell` package takes the same ordered list in its `config` option. This example uses British English.
+
+```js
+import { lint } from 'cspell';
+
+await lint(['README.md'], { config: ['cspell.us.json', 'cspell.uk.json'] });
+```
+
+{/* cspell:ignore colour */}
 
 ## `cspell.json`
 
