@@ -283,6 +283,7 @@ describe('findEnvVariableProblem', () => {
         ${'${env:CSPELL_TEST_SET}/file.txt'}                                          | ${undefined}
         ${'${env:CSPELL_TEST_EMPTY}file.txt'}                                         | ${undefined}
         ${'${env:CSPELL_TEST_UNSET}/file.txt'}                                        | ${{ name: 'CSPELL_TEST_UNSET', hasAccess: true }}
+        ${'${env:constructor}/file.txt'}                                              | ${{ name: 'constructor', hasAccess: true }}
         ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_UNSET}/${env:CSPELL_TEST_OTHER}'} | ${{ name: 'CSPELL_TEST_UNSET', hasAccess: true }}
     `('$filename', ({ filename, expected }) => {
         vi.stubEnv('CSPELL_TEST_SET', 'set');

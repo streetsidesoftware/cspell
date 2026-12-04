@@ -327,7 +327,7 @@ export function findEnvVariableProblem(filename: string): EnvVariableProblem | u
         const variable = name.slice(4);
         if (!canReadEnv(variable)) {
             problem = { name: variable, hasAccess: false };
-        } else if (process.env[variable] === undefined) {
+        } else if (getEnv(variable) === undefined) {
             problem = { name: variable, hasAccess: true };
         }
         return undefined;
