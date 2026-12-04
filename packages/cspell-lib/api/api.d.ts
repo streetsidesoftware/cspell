@@ -240,7 +240,7 @@ interface ResolveFileResult {
    */
   method: string;
   /**
-   * What went wrong while resolving the filename.
+   * The problems found while resolving the filename. A file that is not found is reported by `found`, not here.
    */
   errors?: ResolveFileError[];
 }
