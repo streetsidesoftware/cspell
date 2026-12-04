@@ -6,6 +6,7 @@ export {
 } from './CSpellSettingsInternalDef.js';
 export {
     calcDictionaryDefsToLoad,
+    dictionaryDefEnvIssues,
     filterDictDefsToLoad,
     mapDictDefsToInternal,
     mapDictDefToInternal,

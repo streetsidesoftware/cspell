@@ -224,6 +224,42 @@ interface CSpellSettingsInternalFinalized extends CSpellSettingsInternal {
   ignoreRegExpList: RegExp[];
   includeRegExpList: RegExp[];
 }
+interface ResolveFileResult {
+  /**
+   * Absolute path or URL to the file.
+   */
+  filename: string;
+  relativeTo: string | undefined;
+  found: boolean;
+  /**
+   * A warning message if the file was found, but there was a problem.
+   */
+  warning?: string;
+  /**
+   * The method used to resolve the file.
+   */
+  method: string;
+  /**
+   * The `${env:NAME}` references in the filename that could not be filled in. Each one stays in the filename as written.
+   */
+  envIssues?: EnvVariableIssue[];
+}
+/**
+ * A `${env:NAME}` reference that could not be filled in.
+ */
+interface EnvVariableIssue {
+  /**
+   * The name of the environment variable.
+   */
+  name: string;
+  /**
+   * Why it could not be filled in:
+   * - `notSet`: the variable is not set.
+   * - `noAccess`: the runtime does not allow reading it. Deno can refuse.
+   */
+  reason: "notSet" | "noAccess";
+}
+export declare function resolveFile(filename: string | URL, relativeTo: string | URL, fs?: VFileSystem$1): Promise<ResolveFileResult>;
 /**
  * A collection of dictionary references to determine if a dictionary is enabled or blocked.
  */
@@ -295,23 +331,6 @@ export declare function checkFilenameMatchesGlob(filename: string, globs: Glob |
 declare const configSettingsFileVersion0_2 = "0.2";
 export declare const currentSettingsFileVersion: typeof configSettingsFileVersion0_2;
 export declare const ENV_CSPELL_GLOB_ROOT = "CSPELL_GLOB_ROOT";
-interface ResolveFileResult {
-  /**
-   * Absolute path or URL to the file.
-   */
-  filename: string;
-  relativeTo: string | undefined;
-  found: boolean;
-  /**
-   * A warning message if the file was found, but there was a problem.
-   */
-  warning?: string;
-  /**
-   * The method used to resolve the file.
-   */
-  method: string;
-}
-export declare function resolveFile(filename: string | URL, relativeTo: string | URL, fs?: VFileSystem$1): Promise<ResolveFileResult>;
 type LoaderResult = URL | undefined;
 /**
  * A directory where the search for a configuration file stops.

@@ -39,6 +39,26 @@ export interface ResolveFileResult {
      * The method used to resolve the file.
      */
     method: string;
+    /**
+     * The `${env:NAME}` references in the filename that could not be filled in. Each one stays in the filename as written.
+     */
+    envIssues?: EnvVariableIssue[];
+}
+
+/**
+ * A `${env:NAME}` reference that could not be filled in.
+ */
+export interface EnvVariableIssue {
+    /**
+     * The name of the environment variable.
+     */
+    name: string;
+    /**
+     * Why it could not be filled in:
+     * - `notSet`: the variable is not set.
+     * - `noAccess`: the runtime does not allow reading it. Deno can refuse.
+     */
+    reason: 'notSet' | 'noAccess';
 }
 
 const regExpStartsWidthNodeModules = /^node_modules[/\\]/;
@@ -78,7 +98,13 @@ export class FileResolver {
     }
 
     async _resolveFile(filename: string, relativeTo: string | URL): Promise<ResolveFileResult> {
-        filename = patchFilename(filename);
+        const patched = patchFilename(filename);
+        const result = await this.findFile(patched.filename, relativeTo);
+        if (patched.envIssues.length) result.envIssues = patched.envIssues;
+        return result;
+    }
+
+    private async findFile(filename: string, relativeTo: string | URL): Promise<ResolveFileResult> {
         const steps: {
             filename: string;
             fn: (f: string, r: string | URL) => Promise<ResolveFileResult | undefined> | ResolveFileResult | undefined;
@@ -302,41 +328,34 @@ export class FileResolver {
     };
 }
 
-export function patchFilename(filename: string): string {
-    filename = filename.replace(/^~(?=[/\\])/, () => os.homedir());
-    return replaceTemplate(filename, templateValue);
+interface PatchedFilename {
+    filename: string;
+    envIssues: EnvVariableIssue[];
 }
 
 /**
- * A `${env:NAME}` that can't be filled in.
+ * Fill in a leading `~` and the `${name}` placeholders of a filename.
  */
-export interface EnvVariableProblem {
-    /** The name of the environment variable. */
-    name: string;
-    /** `false` when Deno refuses access, otherwise the variable is not set. */
-    hasAccess: boolean;
-}
+export function patchFilename(filename: string): PatchedFilename {
+    const envIssues: EnvVariableIssue[] = [];
+    const withHome = filename.replace(/^~(?=[/\\])/, () => os.homedir());
+    const patched = replaceTemplate(withHome, (name) =>
+        name.startsWith('env:') ? envValue(name.slice(4)) : templateValue(name),
+    );
+    return { filename: patched, envIssues };
 
-/**
- * Find the first `${env:NAME}` in a filename that can't be filled in.
- */
-export function findEnvVariableProblem(filename: string): EnvVariableProblem | undefined {
-    let problem: EnvVariableProblem | undefined;
-    replaceTemplate(filename, (name) => {
-        if (problem || !name.startsWith('env:')) return undefined;
-        const variable = name.slice(4);
+    function envValue(variable: string): string | undefined {
         if (!canReadEnv(variable)) {
-            problem = { name: variable, hasAccess: false };
-        } else if (getEnv(variable) === undefined) {
-            problem = { name: variable, hasAccess: true };
+            envIssues.push({ name: variable, reason: 'noAccess' });
+            return undefined;
         }
-        return undefined;
-    });
-    return problem;
+        const value = getEnv(variable);
+        if (value === undefined) envIssues.push({ name: variable, reason: 'notSet' });
+        return value;
+    }
 }
 
 function templateValue(name: string): string | undefined {
-    if (name.startsWith('env:')) return getEnv(name.slice(4));
     switch (name) {
         case 'cwd': {
             return process.cwd();
@@ -351,6 +370,11 @@ function templateValue(name: string): string | undefined {
     return undefined;
 }
 
+interface ResolvedURL {
+    url: URL;
+    envIssues: EnvVariableIssue[];
+}
+
 /**
  * Resolve filename to a URL
  * - Replaces `${env:NAME}` with the value of the environment variable `NAME`.
@@ -358,13 +382,13 @@ function templateValue(name: string): string | undefined {
  * It will not resolve Node modules.
  * @param filename - a filename, path, relative path, or URL.
  * @param relativeTo - a path, or URL.
- * @returns a URL
+ * @returns the URL, and the `${env:NAME}` references left as written.
  */
-export function resolveRelativeTo(filename: string | URL, relativeTo: string | URL): URL {
-    if (filename instanceof URL) return filename;
-    filename = patchFilename(filename);
+export function resolveRelativeTo(filename: string | URL, relativeTo: string | URL): ResolvedURL {
+    if (filename instanceof URL) return { url: filename, envIssues: [] };
+    const patched = patchFilename(filename);
     const relativeToUrl = toFileUrl(relativeTo);
-    return resolveFileWithURL(filename, relativeToUrl);
+    return { url: resolveFileWithURL(patched.filename, relativeToUrl), envIssues: patched.envIssues };
 }
 
 function isRelative(filename: string | URL): boolean {

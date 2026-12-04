@@ -977,6 +977,52 @@ describe('environment variables in config paths', () => {
         ]);
     });
 
+    test.each`
+        settings
+        ${{ import: ['${env:CSPELL_TEST_A}/${env:CSPELL_TEST_B}/cspell.json'] }}
+        ${{ dictionaryDefinitions: [{ name: 'words', path: '${env:CSPELL_TEST_A}/words.txt', btrie: '${env:CSPELL_TEST_B}/words.btrie' }] }}
+        ${{ dictionaryDefinitions: [{ name: 'a', path: '${env:CSPELL_TEST_A}/a.txt' }], overrides: [{ filename: '*.md', dictionaryDefinitions: [{ name: 'b', path: '${env:CSPELL_TEST_B}/b.txt' }] }] }}
+        ${{ dictionaryDefinitions: [{ name: 'a', path: '${env:CSPELL_TEST_A}/a.txt' }], reporters: ['${env:CSPELL_TEST_B}/reporter.js', '${env:CSPELL_TEST_A}/reporter.js'] }}
+    `('names every unset variable once $settings', async ({ settings }) => {
+        vi.stubEnv('CSPELL_TEST_A', undefined);
+        vi.stubEnv('CSPELL_TEST_B', undefined);
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, settings);
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([
+            oc({
+                error: expectError(
+                    `Environment variables "CSPELL_TEST_A" and "CSPELL_TEST_B" are not set, referenced from "${configName}"`,
+                ),
+            }),
+        ]);
+    });
+
+    test('names each reason in one error', async () => {
+        vi.stubEnv('CSPELL_TEST_A', undefined);
+        vi.stubEnv('CSPELL_TEST_B', 'dir');
+        const querySync = (descriptor: { variable: string }) => ({
+            state: descriptor.variable === 'CSPELL_TEST_B' ? 'prompt' : 'granted',
+        });
+        vi.stubGlobal('Deno', { permissions: { querySync } });
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [{ name: 'words', path: '${env:CSPELL_TEST_A}/${env:CSPELL_TEST_B}/words.txt' }],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([
+            oc({
+                error: expectError(
+                    `Environment variable "CSPELL_TEST_A" is not set; no access to environment variable "CSPELL_TEST_B", referenced from "${configName}". Grant access with --allow-env=CSPELL_TEST_B`,
+                ),
+            }),
+        ]);
+    });
+
     test('a variable set to an empty string is replaced by nothing', async () => {
         vi.stubEnv('CSPELL_TEST_DIR', '');
         const loader = createConfigLoader();

@@ -13,6 +13,7 @@ import { WeakWeakMap } from '@streetsidesoftware/auto-resolve-map';
 import type { WeightMap } from 'cspell-trie-lib';
 import { mapDictionaryInformationToWeightMap } from 'cspell-trie-lib';
 
+import type { EnvVariableIssue } from '../../util/resolveFile.js';
 import { resolveRelativeTo } from '../../util/resolveFile.js';
 import type { RequireOptional, UnionFields } from '../../util/types.js';
 import { toFilePathOrHref } from '../../util/url.js';
@@ -163,6 +164,13 @@ export function isDictionaryDefinitionInlineInternalWithSource(
     return isDictionaryDefinitionInlineInternal(def) && !!def.__source;
 }
 
+/**
+ * The `${env:NAME}` references in a dictionary definition's paths that could not be filled in.
+ */
+export function dictionaryDefEnvIssues(def: DictionaryDefinition | DictionaryDefinitionInternal): EnvVariableIssue[] {
+    return def instanceof _DictionaryDefinitionInternalWithSource ? def.envIssues : [];
+}
+
 type DDI = Omit<RequireOptional<DictionaryFileDefinitionInternalWithSource>, '__source' | 'weightMap' | 'toJSON'>;
 
 class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitionInternalWithSource {
@@ -182,6 +190,7 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
     readonly __source: string;
     #ddi: DDI;
     #def: DictionaryDefinition;
+    #envIssues: EnvVariableIssue[];
 
     constructor(
         def: DictionaryDefinition,
@@ -211,9 +220,11 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
         const filePath = fixDicPath(relPath, file);
         const name = determineName(filePath, def);
 
-        const resolvedPath = toFilePathOrHref(resolveRelativeTo(filePath, defaultPath));
-        let bTriePath = btrie ? fixDicPath(btrie, file) : undefined;
-        bTriePath = bTriePath ? toFilePathOrHref(resolveRelativeTo(bTriePath, defaultPath)) : undefined;
+        const resolved = resolveRelativeTo(filePath, defaultPath);
+        const resolvedPath = toFilePathOrHref(resolved.url);
+        const resolvedBTrie = btrie ? resolveRelativeTo(fixDicPath(btrie, file), defaultPath) : undefined;
+        const bTriePath = resolvedBTrie && toFilePathOrHref(resolvedBTrie.url);
+        this.#envIssues = resolvedBTrie ? [...resolved.envIssues, ...resolvedBTrie.envIssues] : resolved.envIssues;
 
         const ddi: DDI = {
             name,
@@ -245,6 +256,10 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
 
     get weightMap() {
         return this._weightMap;
+    }
+
+    get envIssues(): EnvVariableIssue[] {
+        return this.#envIssues;
     }
 
     toJSON() {
