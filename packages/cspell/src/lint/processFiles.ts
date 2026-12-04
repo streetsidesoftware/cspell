@@ -1,7 +1,6 @@
 import { isAsyncIterable } from '@cspell/cspell-pipe';
 import { opMap, pipe } from '@cspell/cspell-pipe/sync';
 import type { CSpellSettings, CSpellSettingsWithSourceTrace, RunResult } from '@cspell/cspell-types';
-import { toFileDirURL } from '@cspell/url';
 import type { ChalkInstance } from 'chalk';
 import type { StopAtLocation } from 'cspell-lib';
 import { isIgnoredByPresets, shouldCheckDocument } from 'cspell-lib';
@@ -136,7 +135,7 @@ export async function processFiles(
     const reporter: LintFileReporter = options.lintReporter;
     const prefetchConfig: PrefetchConfig = {
         root: options.cfg.root,
-        rootUrl: toFileDirURL(options.cfg.root),
+        rootUrl: options.cfg.rootUrl,
         maxFileSize: options.cfg.maxFileSize,
         forceCheck: !!options.cfg.options.forceCheck,
         stopConfigSearchAt: options.configInfo.stopConfigSearchAt,

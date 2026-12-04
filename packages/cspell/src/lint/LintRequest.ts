@@ -1,5 +1,6 @@
 import type { CSpellUserSettings, UnknownWordsConfiguration } from '@cspell/cspell-types';
 import { unknownWordsChoices } from '@cspell/cspell-types';
+import { toFileDirURL } from '@cspell/url';
 
 import type { LinterCliOptions, LinterOptions } from '../options.js';
 import type { FinalizedReporter } from '../reporters/LintFileResult.js';
@@ -48,6 +49,7 @@ export class LintRequest {
     readonly configFile: LinterOptions['config'];
     readonly excludes: GlobSrcInfo[];
     readonly root: string;
+    readonly rootUrl: URL;
     readonly stopConfigSearchAt: URL[] | undefined;
     readonly showContext: number;
     readonly enableGlobDot: boolean | undefined;
@@ -63,6 +65,7 @@ export class LintRequest {
         folders: LintFolders,
     ) {
         this.root = folders.root;
+        this.rootUrl = toFileDirURL(folders.root);
         this.stopConfigSearchAt = folders.stopConfigSearchAt;
         this.configFile = options.config;
         this.excludes = calcExcludeGlobInfo(this.root, options.exclude);
