@@ -255,7 +255,7 @@ function checkGlobs(globs: string[], reporter: FinalizedReporter): void {
 async function determineGlobs(configInfo: ConfigInfo, cfg: LintRequest): Promise<AppGlobInfo> {
     const useGitignore = cfg.options.gitignore ?? configInfo.config.useGitignore ?? false;
     const gitignoreRoots = cfg.options.gitignoreRoot ?? configInfo.config.gitignoreRoot;
-    const gitIgnore = useGitignore ? await generateGitIgnore(gitignoreRoots) : undefined;
+    const gitIgnore = useGitignore ? await generateGitIgnore(gitignoreRoots, cfg.root) : undefined;
 
     const cliGlobs: string[] = cfg.fileGlobs;
     const allGlobs: Glob[] =
@@ -537,14 +537,14 @@ function getLoggerFromReporter(reporter: Pick<FinalizedReporter, 'info' | 'error
     };
 }
 
-async function generateGitIgnore(roots: string | string[] | undefined): Promise<GitIgnore> {
-    const root = (typeof roots === 'string' ? [roots].filter((r) => !!r) : roots) || [];
-    if (!root?.length) {
-        const cwd = process.cwd();
-        const repo = (await findRepoRoot(cwd)) || cwd;
-        root.push(repo);
-    }
-    return new GitIgnore(root?.map((p) => path.resolve(p)));
+/**
+ * @param root - the root of the run. With no `roots`, the default comes from it, so `--root X` skips the same files as
+ *   a run in `X`.
+ */
+async function generateGitIgnore(roots: string | string[] | undefined, root: string): Promise<GitIgnore> {
+    const given = (typeof roots === 'string' ? [roots].filter((r) => !!r) : roots) || [];
+    const gitignoreRoots = given.length ? given : [(await findRepoRoot(root)) || root];
+    return new GitIgnore(gitignoreRoots.map((p) => path.resolve(p)));
 }
 
 async function useFileLists(

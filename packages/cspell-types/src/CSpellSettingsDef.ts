@@ -160,6 +160,10 @@ export interface FileSettings extends ExtendableSettings, CommandLineSettings {
 
     /**
      * Tells the spell checker to stop searching for `.gitignore` files when it reaches a matching root.
+     *
+     * Default: the git repository that holds the root folder, or the root folder itself when it is not in a
+     * repository. The root folder is the folder given with `--root` or the `CSPELL_ROOT` environment variable, or else
+     * the current working directory.
      */
     gitignoreRoot?: FsPath | FsPath[];
 
