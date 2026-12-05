@@ -14,7 +14,7 @@ import { resolveFile } from '../../../util/resolveFile.js';
 import type { OptionalOrUndefined, RemoveUndefined } from '../../../util/types.js';
 import { resolveFileWithURL, toFilePathOrHref } from '../../../util/url.js';
 import * as util from '../../../util/util.js';
-import { dictionaryDefPathErrors, mapDictDefsToInternal } from '../../internal/index.js';
+import { dictionaryDefFileErrors, mapDictDefsToInternal } from '../../internal/index.js';
 import { toGlobDef } from './toGlobDef.js';
 
 interface NormalizableFields {
@@ -65,7 +65,9 @@ interface SettingsWithDictionaryDefs {
  */
 export function* dictionaryPathErrors(settings: SettingsWithDictionaryDefs): Iterable<ResolveFileError> {
     for (const def of settings.dictionaryDefinitions ?? []) {
-        yield* dictionaryDefPathErrors(def);
+        const fileErrors = dictionaryDefFileErrors(def);
+        yield* fileErrors.path;
+        yield* fileErrors.btrie;
     }
     for (const languageSetting of settings.languageSettings ?? []) {
         yield* dictionaryPathErrors(languageSetting);

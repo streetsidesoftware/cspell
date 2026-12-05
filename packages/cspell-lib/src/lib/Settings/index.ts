@@ -50,7 +50,7 @@ export type {
 export {
     calcDictionaryDefsToLoad,
     createCSpellSettingsInternal,
-    dictionaryDefPathErrors,
+    dictionaryDefFileErrors,
     filterDictDefsToLoad,
     isDictionaryDefinitionInlineInternal,
     isDictionaryFileDefinitionInternal,

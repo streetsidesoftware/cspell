@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import type { DictionaryDefinition, DictionaryDefinitionLegacy } from '@cspell/cspell-types';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { isDefined } from '../../util/util.js';
 import { getDefaultBundledSettingsAsync } from '../DefaultSettings.js';
@@ -199,3 +199,30 @@ describe('Validate DictionarySettings', () => {
         expect(dictionaryDefinitions[0].noSuggest).toBeUndefined();
     });
 });
+
+describe('dictionaryDefFileErrors', () => {
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
+    test('a noSuggest copy has the errors of its definition', () => {
+        vi.stubEnv('CSPELL_TEST_DIR', undefined);
+        const configURL = pathToFileURL(path.join(path.dirname(__filename), 'cspell.json'));
+        const def = DictSettings.mapDictDefToInternal(
+            { name: 'env-words', path: '${env:CSPELL_TEST_DIR}/words.txt' },
+            configURL,
+        );
+        const settings = csi({ dictionaryDefinitions: [def], noSuggestDictionaries: ['env-words'] });
+
+        const [copy] = DictSettings.calcDictionaryDefsToLoad(settings);
+
+        expect(copy).not.toBe(def);
+        expect(copy.noSuggest).toBe(true);
+        expect(DictSettings.dictionaryDefFileErrors(copy)).toEqual({
+            path: [{ name: 'CSPELL_TEST_DIR', reason: 'envNotSet' }],
+            btrie: [],
+        });
+    });
+});
+
+// cspell:ignore unstub

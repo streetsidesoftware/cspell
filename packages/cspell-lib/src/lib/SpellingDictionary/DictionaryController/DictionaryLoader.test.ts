@@ -86,6 +86,16 @@ describe('Validate DictionaryLoader', () => {
             const message = `Environment variable "CSPELL_TEST_DIR" is not set, referenced from "${relativeToCwd(configURL)}"`;
             expect(dictionary.getErrors?.()).toEqual([oc({ message: 'failed to load', cause: oc({ message }) })]);
         });
+
+        test('loads from the btrie when only the path has an unset variable', async () => {
+            vi.stubEnv('CSPELL_TEST_DIR', undefined);
+            const configURL = pathToFileURL(path.join(samples, 'cspell.json'));
+            const btrie = path.join(root, 'fixtures/dictionaries/btrie/btrie-words.btrie.gz');
+            const def = di({ name: 'env-path-only', path: '${env:CSPELL_TEST_DIR}/words.txt', btrie }, configURL);
+            const dictionary = await dictionaryLoader.loadDictionary(def);
+            expect(dictionary.getErrors?.() ?? []).toEqual([]);
+            expect(dictionary.has('Amsterdam')).toBe(true);
+        });
     });
 
     function nfd(s: string): string {

@@ -113,6 +113,8 @@ function determineName(filename: string, options: DictionaryDefinition): string 
 }
 
 const noSuggestDefs = new WeakMap<DictionaryDefinitionInternal, DictionaryDefinitionInternal>();
+/** Maps a `noSuggest` copy back to the definition it was made from. */
+const noSuggestOriginals = new WeakMap<object, DictionaryDefinitionInternal>();
 
 /**
  * Set `noSuggest` on a copy of the definition. The copy is reused until `noSuggest` changes.
@@ -122,6 +124,7 @@ function withNoSuggest(def: DictionaryDefinitionInternal, noSuggest: boolean): D
     if (found?.noSuggest === noSuggest) return found;
     const copy = { ...def, noSuggest };
     noSuggestDefs.set(def, copy);
+    noSuggestOriginals.set(copy, def);
     return copy;
 }
 
@@ -165,10 +168,23 @@ export function isDictionaryDefinitionInlineInternalWithSource(
 }
 
 /**
- * The errors from resolving a dictionary definition's `path` and `btrie`.
+ * The errors from resolving each file of a dictionary definition.
  */
-export function dictionaryDefPathErrors(def: DictionaryDefinition | DictionaryDefinitionInternal): ResolveFileError[] {
-    return def instanceof _DictionaryDefinitionInternalWithSource ? def.pathErrors : [];
+export interface DictionaryDefFileErrors {
+    readonly path: ResolveFileError[];
+    readonly btrie: ResolveFileError[];
+}
+
+const noFileErrors: DictionaryDefFileErrors = { path: [], btrie: [] };
+
+/**
+ * A `noSuggest` copy has the errors of the definition it was made from.
+ */
+export function dictionaryDefFileErrors(
+    def: DictionaryDefinition | DictionaryDefinitionInternal,
+): DictionaryDefFileErrors {
+    const original = noSuggestOriginals.get(def) ?? def;
+    return original instanceof _DictionaryDefinitionInternalWithSource ? original.fileErrors : noFileErrors;
 }
 
 type DDI = Omit<RequireOptional<DictionaryFileDefinitionInternalWithSource>, '__source' | 'weightMap' | 'toJSON'>;
@@ -190,7 +206,7 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
     readonly __source: string;
     #ddi: DDI;
     #def: DictionaryDefinition;
-    #pathErrors: ResolveFileError[];
+    #fileErrors: DictionaryDefFileErrors;
 
     constructor(
         def: DictionaryDefinition,
@@ -224,7 +240,7 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
         const resolvedPath = toFilePathOrHref(resolved.url);
         const resolvedBTrie = btrie ? resolveRelativeTo(fixDicPath(btrie, file), defaultPath) : undefined;
         const bTriePath = resolvedBTrie && toFilePathOrHref(resolvedBTrie.url);
-        this.#pathErrors = resolvedBTrie ? [...resolved.errors, ...resolvedBTrie.errors] : resolved.errors;
+        this.#fileErrors = { path: resolved.errors, btrie: resolvedBTrie?.errors ?? [] };
 
         const ddi: DDI = {
             name,
@@ -258,8 +274,8 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
         return this._weightMap;
     }
 
-    get pathErrors(): ResolveFileError[] {
-        return this.#pathErrors;
+    get fileErrors(): DictionaryDefFileErrors {
+        return this.#fileErrors;
     }
 
     toJSON() {

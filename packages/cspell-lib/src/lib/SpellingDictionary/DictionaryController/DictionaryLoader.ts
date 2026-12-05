@@ -23,7 +23,7 @@ import type {
     DictionaryFileDefinitionInternal,
 } from '../../Settings/index.js';
 import {
-    dictionaryDefPathErrors,
+    dictionaryDefFileErrors,
     isDictionaryDefinitionInlineInternal,
     isDictionaryFileDefinitionInternal,
 } from '../../Settings/index.js';
@@ -168,7 +168,9 @@ export class DictionaryLoader {
     private loadEntry(fileOrUri: string | URL, options: LoadFileOptions, now = Date.now()): CacheEntry {
         const url = toFileURL(fileOrUri);
         options = this.normalizeOptions(url, options);
-        const pathErrors = dictionaryDefPathErrors(options);
+        // The btrie is read when there is one, so only the errors of that file apply.
+        const fileErrors = dictionaryDefFileErrors(options);
+        const pathErrors = options.btrie ? fileErrors.btrie : fileErrors.path;
         // The path still holds the `${env:NAME}` that could not be filled in, so reading it would only report ENOENT.
         const pLoad = pathErrors.length
             ? Promise.reject(new Error(pathErrorsMessage(pathErrors, options.__source ?? url)))
