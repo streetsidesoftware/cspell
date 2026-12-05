@@ -1,13 +1,20 @@
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-import type { CSpellUserSettings, GlobDef, LanguageSetting, ReporterSettings } from '@cspell/cspell-types';
+import type {
+    CSpellUserSettings,
+    DictionaryDefinition,
+    GlobDef,
+    LanguageSetting,
+    ReporterSettings,
+} from '@cspell/cspell-types';
 
+import type { ResolveFileError } from '../../../util/resolveFile.js';
 import { resolveFile } from '../../../util/resolveFile.js';
 import type { OptionalOrUndefined, RemoveUndefined } from '../../../util/types.js';
 import { resolveFileWithURL, toFilePathOrHref } from '../../../util/url.js';
 import * as util from '../../../util/util.js';
-import { mapDictDefsToInternal } from '../../internal/index.js';
+import { isDictionaryFileDefinitionInternal, mapDictDefsToInternal } from '../../internal/index.js';
 import { toGlobDef } from './toGlobDef.js';
 
 interface NormalizableFields {
@@ -46,6 +53,28 @@ export function normalizeDictionaryDefs(
         languageSettings,
     });
 }
+interface SettingsWithDictionaryDefs {
+    dictionaryDefinitions?: DictionaryDefinition[] | undefined;
+    languageSettings?: SettingsWithDictionaryDefs[] | undefined;
+    overrides?: SettingsWithDictionaryDefs[] | undefined;
+}
+
+/**
+ * The errors from resolving the paths of normalized dictionary definitions, including the definitions
+ * in `languageSettings` and `overrides`.
+ */
+export function* dictionaryPathErrors(settings: SettingsWithDictionaryDefs): Iterable<ResolveFileError> {
+    for (const def of settings.dictionaryDefinitions ?? []) {
+        if (isDictionaryFileDefinitionInternal(def)) yield* def.__errors ?? [];
+    }
+    for (const languageSetting of settings.languageSettings ?? []) {
+        yield* dictionaryPathErrors(languageSetting);
+    }
+    for (const override of settings.overrides ?? []) {
+        yield* dictionaryPathErrors(override);
+    }
+}
+
 type NormalizeOverrides = Pick<CSpellUserSettings, 'globRoot' | 'overrides'>;
 type NormalizeOverridesResult = Pick<CSpellUserSettings, 'overrides'>;
 export function normalizeOverrides(settings: NormalizeOverrides, pathToSettingsFile: URL): NormalizeOverridesResult {
@@ -64,15 +93,28 @@ export function normalizeOverrides(settings: NormalizeOverrides, pathToSettingsF
     return overrides ? { overrides } : {};
 }
 type NormalizeReporters = Pick<CSpellUserSettings, 'reporters'>;
+interface NormalizedReporters extends NormalizeReporters {
+    /**
+     * The errors from resolving reporter names. Those reporters are left out.
+     */
+    errors?: ResolveFileError[];
+}
 export async function normalizeReporters(
     settings: NormalizeReporters,
     pathToSettingsFile: URL,
-): Promise<NormalizeReporters> {
+): Promise<NormalizedReporters> {
     if (settings.reporters === undefined) return {};
 
-    async function resolve(s: string): Promise<string> {
+    // Indexed by reporter, so the errors keep the order of the reporters.
+    const errorsByReporter: ResolveFileError[][] = [];
+
+    async function resolve(s: string, index: number): Promise<string | undefined> {
         if (s === 'default') return s;
         const r = await resolveFile(s, pathToSettingsFile);
+        if (r.errors) {
+            errorsByReporter[index] = r.errors;
+            return undefined;
+        }
         if (!r.found) {
             // console.warn('Not found: %o', { filename: s, relativeTo: pathToSettingsFile.href });
             throw new Error(`Not found: "${s}"`);
@@ -80,19 +122,21 @@ export async function normalizeReporters(
         return r.filename;
     }
 
-    async function resolveReporter(s: ReporterSettings): Promise<ReporterSettings> {
+    async function resolveReporter(s: ReporterSettings, index: number): Promise<ReporterSettings | undefined> {
         if (typeof s === 'string') {
-            return resolve(s);
+            return resolve(s, index);
         }
         if (!Array.isArray(s) || typeof s[0] !== 'string') throw new TypeError('Invalid Reporter');
         // Preserve the shape of Reporter Setting while resolving the reporter file.
         const [r, ...rest] = s;
-        return [await resolve(r), ...rest];
+        const filename = await resolve(r, index);
+        return filename === undefined ? undefined : [filename, ...rest];
     }
 
-    return {
-        reporters: await Promise.all(settings.reporters.map(resolveReporter)),
-    };
+    const resolved = await Promise.all(settings.reporters.map((s, index) => resolveReporter(s, index)));
+    const reporters = resolved.filter((r) => r !== undefined);
+    const errors = errorsByReporter.flat();
+    return errors.length ? { reporters, errors } : { reporters };
 }
 export function normalizeLanguageSettings(
     languageSettings: LanguageSetting[] | undefined,

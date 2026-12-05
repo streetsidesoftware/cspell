@@ -13,6 +13,7 @@ import { WeakWeakMap } from '@streetsidesoftware/auto-resolve-map';
 import type { WeightMap } from 'cspell-trie-lib';
 import { mapDictionaryInformationToWeightMap } from 'cspell-trie-lib';
 
+import type { ResolveFileError } from '../../util/resolveFile.js';
 import { resolveRelativeTo } from '../../util/resolveFile.js';
 import type { RequireOptional, UnionFields } from '../../util/types.js';
 import { toFilePathOrHref } from '../../util/url.js';
@@ -180,6 +181,7 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
     readonly ignoreForbiddenWords?: boolean;
     readonly scope?: CustomDictionaryScope | CustomDictionaryScope[];
     readonly __source: string;
+    readonly __errors?: ResolveFileError[] | undefined;
     #ddi: DDI;
     #def: DictionaryDefinition;
 
@@ -211,15 +213,15 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
         const filePath = fixDicPath(relPath, file);
         const name = determineName(filePath, def);
 
-        const resolvedPath = toFilePathOrHref(resolveRelativeTo(filePath, defaultPath));
-        let bTriePath = btrie ? fixDicPath(btrie, file) : undefined;
-        bTriePath = bTriePath ? toFilePathOrHref(resolveRelativeTo(bTriePath, defaultPath)) : undefined;
+        const resolved = resolveRelativeTo(filePath, defaultPath);
+        const resolvedBTrie = btrie ? resolveRelativeTo(fixDicPath(btrie, file), defaultPath) : undefined;
+        const errors = [...resolved.errors, ...(resolvedBTrie?.errors ?? [])];
 
         const ddi: DDI = {
             name,
             file: undefined,
-            path: resolvedPath,
-            btrie: bTriePath,
+            path: toFilePathOrHref(resolved.url),
+            btrie: resolvedBTrie && toFilePathOrHref(resolvedBTrie.url),
             addWords,
             description,
             dictionaryInformation,
@@ -231,6 +233,7 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
             supportNonStrictSearches,
             scope,
             useCompounds,
+            __errors: errors.length ? errors : undefined,
         };
 
         Object.assign(this, clean(ddi));

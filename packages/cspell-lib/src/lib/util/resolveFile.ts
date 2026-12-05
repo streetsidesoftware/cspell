@@ -10,7 +10,7 @@ import resolveFrom from 'resolve-from';
 
 import { getFileSystem } from '../fileSystem.js';
 import { srcDirectory } from '../pkg-info.mjs';
-import { getEnv } from './env.js';
+import { canReadEnv, getEnv } from './env.js';
 import { replaceTemplate } from './templates.js';
 import {
     fileURLOrPathToPath,
@@ -39,6 +39,30 @@ export interface ResolveFileResult {
      * The method used to resolve the file.
      */
     method: string;
+    /**
+     * The problems found while resolving the filename. A file that is not found is reported by `found`, not here.
+     */
+    errors?: ResolveFileError[];
+}
+
+/**
+ * A problem found while resolving a filename.
+ */
+export interface ResolveFileError {
+    /**
+     * What went wrong. For both `env` reasons, the `${env:NAME}` reference stays in the filename as written.
+     * - `envNotSet`: the variable is not set.
+     * - `envNoAccess`: the runtime does not allow reading the variable. Deno can refuse.
+     */
+    reason: 'envNotSet' | 'envNoAccess';
+    /**
+     * What the reason is about. For the `env` reasons, the variable's name.
+     */
+    name: string;
+    /**
+     * The resolved filename the problem is in. For the `env` reasons, the `${env:NAME}` stays in it as written.
+     */
+    filename: string;
 }
 
 const regExpStartsWidthNodeModules = /^node_modules[/\\]/;
@@ -78,7 +102,13 @@ export class FileResolver {
     }
 
     async _resolveFile(filename: string, relativeTo: string | URL): Promise<ResolveFileResult> {
-        filename = patchFilename(filename);
+        const patched = patchFilename(filename);
+        const result = await this.findFile(patched.filename, relativeTo);
+        if (patched.errors.length) result.errors = toResolveFileErrors(patched.errors, result.filename);
+        return result;
+    }
+
+    private async findFile(filename: string, relativeTo: string | URL): Promise<ResolveFileResult> {
         const steps: {
             filename: string;
             fn: (f: string, r: string | URL) => Promise<ResolveFileResult | undefined> | ResolveFileResult | undefined;
@@ -302,13 +332,37 @@ export class FileResolver {
     };
 }
 
-export function patchFilename(filename: string): string {
-    filename = filename.replace(/^~(?=[/\\])/, () => os.homedir());
-    return replaceTemplate(filename, templateValue);
+/** A problem found while filling in a filename, before it is resolved. */
+type PatchError = Omit<ResolveFileError, 'filename'>;
+
+interface PatchedFilename {
+    filename: string;
+    errors: PatchError[];
+}
+
+/**
+ * Fill in a leading `~` and the `${name}` placeholders of a filename.
+ */
+export function patchFilename(filename: string): PatchedFilename {
+    const errors: PatchError[] = [];
+    const withHome = filename.replace(/^~(?=[/\\])/, () => os.homedir());
+    const patched = replaceTemplate(withHome, (name) =>
+        name.startsWith('env:') ? envValue(name.slice(4)) : templateValue(name),
+    );
+    return { filename: patched, errors };
+
+    function envValue(variable: string): string | undefined {
+        if (!canReadEnv(variable)) {
+            errors.push({ name: variable, reason: 'envNoAccess' });
+            return undefined;
+        }
+        const value = getEnv(variable);
+        if (value === undefined) errors.push({ name: variable, reason: 'envNotSet' });
+        return value;
+    }
 }
 
 function templateValue(name: string): string | undefined {
-    if (name.startsWith('env:')) return getEnv(name.slice(4));
     switch (name) {
         case 'cwd': {
             return process.cwd();
@@ -323,6 +377,11 @@ function templateValue(name: string): string | undefined {
     return undefined;
 }
 
+interface ResolvedURL {
+    url: URL;
+    errors: ResolveFileError[];
+}
+
 /**
  * Resolve filename to a URL
  * - Replaces `${env:NAME}` with the value of the environment variable `NAME`.
@@ -330,13 +389,17 @@ function templateValue(name: string): string | undefined {
  * It will not resolve Node modules.
  * @param filename - a filename, path, relative path, or URL.
  * @param relativeTo - a path, or URL.
- * @returns a URL
+ * @returns the URL, and what went wrong while filling in the filename.
  */
-export function resolveRelativeTo(filename: string | URL, relativeTo: string | URL): URL {
-    if (filename instanceof URL) return filename;
-    filename = patchFilename(filename);
-    const relativeToUrl = toFileUrl(relativeTo);
-    return resolveFileWithURL(filename, relativeToUrl);
+export function resolveRelativeTo(filename: string | URL, relativeTo: string | URL): ResolvedURL {
+    if (filename instanceof URL) return { url: filename, errors: [] };
+    const patched = patchFilename(filename);
+    const url = resolveFileWithURL(patched.filename, toFileUrl(relativeTo));
+    return { url, errors: toResolveFileErrors(patched.errors, toFilePathOrHref(url)) };
+}
+
+function toResolveFileErrors(errors: PatchError[], filename: string): ResolveFileError[] {
+    return errors.map((error) => ({ ...error, filename }));
 }
 
 function isRelative(filename: string | URL): boolean {

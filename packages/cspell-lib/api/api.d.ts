@@ -195,6 +195,46 @@ type OptionalKeys<T> = Exclude<{ [P in keyof T]: T[P] extends Exclude<T[P], unde
  * Allow undefined in optional fields
  */
 type OptionalOrUndefined<T> = { [P in keyof T]: P extends OptionalKeys<T> ? T[P] | undefined : T[P]; };
+interface ResolveFileResult {
+  /**
+   * Absolute path or URL to the file.
+   */
+  filename: string;
+  relativeTo: string | undefined;
+  found: boolean;
+  /**
+   * A warning message if the file was found, but there was a problem.
+   */
+  warning?: string;
+  /**
+   * The method used to resolve the file.
+   */
+  method: string;
+  /**
+   * The problems found while resolving the filename. A file that is not found is reported by `found`, not here.
+   */
+  errors?: ResolveFileError[];
+}
+/**
+ * A problem found while resolving a filename.
+ */
+interface ResolveFileError {
+  /**
+   * What went wrong. For both `env` reasons, the `${env:NAME}` reference stays in the filename as written.
+   * - `envNotSet`: the variable is not set.
+   * - `envNoAccess`: the runtime does not allow reading the variable. Deno can refuse.
+   */
+  reason: "envNotSet" | "envNoAccess";
+  /**
+   * What the reason is about. For the `env` reasons, the variable's name.
+   */
+  name: string;
+  /**
+   * The resolved filename the problem is in. For the `env` reasons, the `${env:NAME}` stays in it as written.
+   */
+  filename: string;
+}
+export declare function resolveFile(filename: string | URL, relativeTo: string | URL, fs?: VFileSystem$1): Promise<ResolveFileResult>;
 type DictionaryDefinitionCustomUniqueFields = Omit<DictionaryDefinitionCustom, keyof DictionaryDefinitionPreferred>;
 type DictionaryDefinitionInternal = DictionaryFileDefinitionInternal | DictionaryDefinitionInlineInternal | DictionaryDefinitionSimpleInternal;
 type DictionaryDefinitionInlineInternal = DictionaryDefinitionInline & {
@@ -212,6 +252,8 @@ interface DictionaryFileDefinitionInternal extends Readonly<DictionaryDefinition
   readonly weightMap?: WeightMap | undefined;
   /** The path to the config file that contains this dictionary definition */
   readonly __source?: string | undefined;
+  /** The problems found while resolving `path` and `btrie`. */
+  readonly __errors?: ResolveFileError[] | undefined;
 }
 declare const SymbolCSpellSettingsInternal: unique symbol;
 interface CSpellSettingsInternal extends Omit<AdvancedCSpellSettingsWithSourceTrace, "dictionaryDefinitions"> {
@@ -295,23 +337,6 @@ export declare function checkFilenameMatchesGlob(filename: string, globs: Glob |
 declare const configSettingsFileVersion0_2 = "0.2";
 export declare const currentSettingsFileVersion: typeof configSettingsFileVersion0_2;
 export declare const ENV_CSPELL_GLOB_ROOT = "CSPELL_GLOB_ROOT";
-interface ResolveFileResult {
-  /**
-   * Absolute path or URL to the file.
-   */
-  filename: string;
-  relativeTo: string | undefined;
-  found: boolean;
-  /**
-   * A warning message if the file was found, but there was a problem.
-   */
-  warning?: string;
-  /**
-   * The method used to resolve the file.
-   */
-  method: string;
-}
-export declare function resolveFile(filename: string | URL, relativeTo: string | URL, fs?: VFileSystem$1): Promise<ResolveFileResult>;
 type LoaderResult = URL | undefined;
 /**
  * A directory where the search for a configuration file stops.

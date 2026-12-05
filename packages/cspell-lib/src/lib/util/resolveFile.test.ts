@@ -12,7 +12,7 @@ import { createRedirectProvider, createVirtualFS } from 'cspell-io';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { pathRepoTestFixturesURL } from '../../test-util/index.mjs';
-import { FileResolver, resolveRelativeTo } from './resolveFile.js';
+import { FileResolver, patchFilename, resolveRelativeTo } from './resolveFile.js';
 import { isFileURL, toFilePathOrHref, toURL } from './url.js';
 
 const require = createRequire(import.meta.url);
@@ -70,6 +70,14 @@ describe('Validate resolveFile', () => {
     afterEach(() => {
         vfs = createVirtualFS();
         resolver = new FileResolver(vfs.fs);
+        vi.unstubAllEnvs();
+    });
+
+    test('an error names the resolved filename', async () => {
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        const r = await resolver.resolveFile('./${env:CSPELL_TEST_UNSET}/file.txt', __dirname);
+        expect(r.filename).toBe(path.join(__dirname, '${env:CSPELL_TEST_UNSET}', 'file.txt'));
+        expect(r.errors).toEqual([{ name: 'CSPELL_TEST_UNSET', reason: 'envNotSet', filename: r.filename }]);
     });
 
     interface ResolveFileTest {
@@ -193,21 +201,21 @@ describe('resolveRelativeTo', () => {
     test('should resolve a filename to a URL', () => {
         const filename = '/path/to/file.txt';
         const relativeTo = 'https://example.com';
-        const result = resolveRelativeTo(filename, relativeTo);
+        const result = resolveRelativeTo(filename, relativeTo).url;
         expect(result.toString()).toBe('https://example.com/path/to/file.txt');
     });
 
     test('should resolve a relative path to a URL', () => {
         const filename = '../file.txt';
         const relativeTo = 'https://example.com/path/to/';
-        const result = resolveRelativeTo(filename, relativeTo);
+        const result = resolveRelativeTo(filename, relativeTo).url;
         expect(result.toString()).toBe('https://example.com/path/file.txt');
     });
 
     test('should resolve a URL to a URL', () => {
         const filename = 'https://example.com/file.txt';
         const relativeTo = 'https://example.com/path/to/';
-        const result = resolveRelativeTo(filename, relativeTo);
+        const result = resolveRelativeTo(filename, relativeTo).url;
         expect(result.toString()).toBe('https://example.com/file.txt');
     });
 
@@ -217,7 +225,8 @@ describe('resolveRelativeTo', () => {
         const filename = '${env:HOME}/${env:PROJECTS}/cspell/file.txt';
         const relativeTo = 'https://example.com';
         const result = resolveRelativeTo(filename, relativeTo);
-        expect(result.toString()).toBe('https://example.com/user/projects/cspell/file.txt');
+        expect(result.url.toString()).toBe('https://example.com/user/projects/cspell/file.txt');
+        expect(result.errors).toEqual([]);
     });
 
     test('keeps an environment variable that is not set', () => {
@@ -225,7 +234,9 @@ describe('resolveRelativeTo', () => {
         const filename = '/${env:PROJECTS}/file.txt';
         const relativeTo = 'https://example.com';
         const result = resolveRelativeTo(filename, relativeTo);
-        expect(result.toString()).toBe('https://example.com/$%7Benv:PROJECTS%7D/file.txt');
+        const resolved = 'https://example.com/$%7Benv:PROJECTS%7D/file.txt';
+        expect(result.url.toString()).toBe(resolved);
+        expect(result.errors).toEqual([{ name: 'PROJECTS', reason: 'envNotSet', filename: resolved }]);
     });
 
     test('keeps an environment variable Deno does not allow reading', () => {
@@ -234,14 +245,18 @@ describe('resolveRelativeTo', () => {
         const filename = '/${env:PROJECTS}/file.txt';
         const relativeTo = 'https://example.com';
         const result = resolveRelativeTo(filename, relativeTo);
-        expect(result.toString()).toBe('https://example.com/$%7Benv:PROJECTS%7D/file.txt');
+        const resolved = 'https://example.com/$%7Benv:PROJECTS%7D/file.txt';
+        expect(result.url.toString()).toBe(resolved);
+        expect(result.errors).toEqual([{ name: 'PROJECTS', reason: 'envNoAccess', filename: resolved }]);
     });
 
     test('keeps a name on Object.prototype', () => {
         const filename = '/${env:constructor}/file.txt';
         const relativeTo = 'https://example.com';
         const result = resolveRelativeTo(filename, relativeTo);
-        expect(result.toString()).toBe('https://example.com/$%7Benv:constructor%7D/file.txt');
+        const resolved = 'https://example.com/$%7Benv:constructor%7D/file.txt';
+        expect(result.url.toString()).toBe(resolved);
+        expect(result.errors).toEqual([{ name: 'constructor', reason: 'envNotSet', filename: resolved }]);
     });
 
     test('resolve a filename with a nested environment variable', () => {
@@ -249,14 +264,14 @@ describe('resolveRelativeTo', () => {
         vi.stubEnv('INSIDE', '${env:HOME}');
         const filename = '/${env:OUTSIDE}/cspell/file.txt';
         const relativeTo = 'https://example.com';
-        const result = resolveRelativeTo(filename, relativeTo);
+        const result = resolveRelativeTo(filename, relativeTo).url;
         expect(result.toString()).toBe('https://example.com/$%7Benv:%20INSIDE%7D/cspell/file.txt');
     });
 
     test('should resolve a filename with tilde (~)', () => {
         const filename = '~/file.txt';
         const relativeTo = pathToFileURL(import.meta.url);
-        const result = resolveRelativeTo(filename, relativeTo);
+        const result = resolveRelativeTo(filename, relativeTo).url;
         const absFilename = fileURLToPath(result);
         expect(absFilename).toBe(path.resolve(os.homedir(), 'file.txt'));
     });
@@ -264,9 +279,51 @@ describe('resolveRelativeTo', () => {
     test('should resolve a filename `${cwd}`', () => {
         const filename = '${cwd}/file.txt';
         const relativeTo = pathToFileURL(import.meta.url);
-        const result = resolveRelativeTo(filename, relativeTo);
+        const result = resolveRelativeTo(filename, relativeTo).url;
         const absFilename = fileURLToPath(result);
         expect(absFilename).toBe(path.resolve(process.cwd(), 'file.txt'));
+    });
+});
+
+describe('patchFilename', () => {
+    afterEach(() => {
+        vi.unstubAllEnvs();
+        vi.unstubAllGlobals();
+    });
+
+    const unset = (name: string) => ({ name, reason: 'envNotSet' });
+
+    test.each`
+        filename                                                                      | expectedFilename                                           | errors
+        ${'/path/file.txt'}                                                           | ${'/path/file.txt'}                                        | ${[]}
+        ${'${unknown}/file.txt'}                                                      | ${'${unknown}/file.txt'}                                   | ${[]}
+        ${'${env:CSPELL_TEST_SET}/file.txt'}                                          | ${'set/file.txt'}                                          | ${[]}
+        ${'${env:CSPELL_TEST_EMPTY}file.txt'}                                         | ${'file.txt'}                                              | ${[]}
+        ${'${env:CSPELL_TEST_UNSET}/file.txt'}                                        | ${'${env:CSPELL_TEST_UNSET}/file.txt'}                     | ${[unset('CSPELL_TEST_UNSET')]}
+        ${'${env:constructor}/file.txt'}                                              | ${'${env:constructor}/file.txt'}                           | ${[unset('constructor')]}
+        ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_UNSET}/${env:CSPELL_TEST_OTHER}'} | ${'set/${env:CSPELL_TEST_UNSET}/${env:CSPELL_TEST_OTHER}'} | ${[unset('CSPELL_TEST_UNSET'), unset('CSPELL_TEST_OTHER')]}
+    `('$filename', ({ filename, expectedFilename, errors }) => {
+        vi.stubEnv('CSPELL_TEST_SET', 'set');
+        vi.stubEnv('CSPELL_TEST_EMPTY', '');
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        vi.stubEnv('CSPELL_TEST_OTHER', undefined);
+        expect(patchFilename(filename)).toEqual({ filename: expectedFilename, errors });
+    });
+
+    test('lists each variable with its reason', () => {
+        vi.stubEnv('CSPELL_TEST_SET', 'set');
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        const querySync = (descriptor: { variable: string }) => ({
+            state: descriptor.variable === 'CSPELL_TEST_SET' ? 'prompt' : 'granted',
+        });
+        vi.stubGlobal('Deno', { permissions: { querySync } });
+        expect(patchFilename('${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_UNSET}/file.txt')).toEqual({
+            filename: '${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_UNSET}/file.txt',
+            errors: [
+                { name: 'CSPELL_TEST_SET', reason: 'envNoAccess' },
+                { name: 'CSPELL_TEST_UNSET', reason: 'envNotSet' },
+            ],
+        });
     });
 });
 

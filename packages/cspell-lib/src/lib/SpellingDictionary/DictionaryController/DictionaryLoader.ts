@@ -25,6 +25,7 @@ import type {
 import { isDictionaryDefinitionInlineInternal, isDictionaryFileDefinitionInternal } from '../../Settings/index.js';
 import { normalizeLocaleForIntl } from '../../Settings/LanguageSettings.js';
 import { toError } from '../../util/errors.js';
+import { pathErrorsMessage } from '../../util/pathErrorsMessage.js';
 import { SimpleCache } from '../../util/simpleCache.js';
 import { SpellingDictionaryLoadError } from '../SpellingDictionaryError.js';
 
@@ -163,7 +164,13 @@ export class DictionaryLoader {
     private loadEntry(fileOrUri: string | URL, options: LoadFileOptions, now = Date.now()): CacheEntry {
         const url = toFileURL(fileOrUri);
         options = this.normalizeOptions(url, options);
-        const pDictionary = load(this.reader, url, options).catch((e) =>
+        // A definition can have errors for both its `path` and its `btrie`. Only those of the file being read apply.
+        const errors = options.__errors?.filter((error) => toFileURL(error.filename).href === url.href) ?? [];
+        // The path still holds the `${env:NAME}` that could not be filled in, so reading it would only report ENOENT.
+        const pLoad = errors.length
+            ? Promise.reject(new Error(pathErrorsMessage(errors, options.__source ?? url)))
+            : load(this.reader, url, options);
+        const pDictionary = pLoad.catch((e) =>
             createFailedToLoadDictionary(
                 options.name,
                 fileOrUri,

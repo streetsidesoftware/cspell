@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import type { DictionaryDefinition, DictionaryDefinitionLegacy } from '@cspell/cspell-types';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { isDefined } from '../../util/util.js';
 import { getDefaultBundledSettingsAsync } from '../DefaultSettings.js';
@@ -199,3 +199,60 @@ describe('Validate DictionarySettings', () => {
         expect(dictionaryDefinitions[0].noSuggest).toBeUndefined();
     });
 });
+
+describe('errors in dictionary paths', () => {
+    const dir = path.dirname(__filename);
+    const configURL = pathToFileURL(path.join(dir, 'cspell.json'));
+
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
+    test('each error names the file it is in', () => {
+        vi.stubEnv('CSPELL_TEST_DIR', undefined);
+        vi.stubEnv('CSPELL_TEST_TRIE', undefined);
+        const def = DictSettings.mapDictDefToInternal(
+            {
+                name: 'env-words',
+                path: '${env:CSPELL_TEST_DIR}/words.txt',
+                btrie: '${env:CSPELL_TEST_TRIE}/words.btrie',
+            },
+            configURL,
+        );
+        expect(def).toHaveProperty('__errors', [
+            {
+                name: 'CSPELL_TEST_DIR',
+                reason: 'envNotSet',
+                filename: path.join(dir, '${env:CSPELL_TEST_DIR}', 'words.txt'),
+            },
+            {
+                name: 'CSPELL_TEST_TRIE',
+                reason: 'envNotSet',
+                filename: path.join(dir, '${env:CSPELL_TEST_TRIE}', 'words.btrie'),
+            },
+        ]);
+    });
+
+    test('a noSuggest copy keeps the errors of its definition', () => {
+        vi.stubEnv('CSPELL_TEST_DIR', undefined);
+        const def = DictSettings.mapDictDefToInternal(
+            { name: 'env-words', path: '${env:CSPELL_TEST_DIR}/words.txt' },
+            configURL,
+        );
+        const settings = csi({ dictionaryDefinitions: [def], noSuggestDictionaries: ['env-words'] });
+
+        const [copy] = DictSettings.calcDictionaryDefsToLoad(settings);
+
+        expect(copy).not.toBe(def);
+        expect(copy.noSuggest).toBe(true);
+        expect(copy).toHaveProperty('__errors', [
+            {
+                name: 'CSPELL_TEST_DIR',
+                reason: 'envNotSet',
+                filename: path.join(dir, '${env:CSPELL_TEST_DIR}', 'words.txt'),
+            },
+        ]);
+    });
+});
+
+// cspell:ignore unstub

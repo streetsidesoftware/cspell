@@ -11,6 +11,7 @@ import {
     isFileURL,
     isURLLike,
     relativeTo,
+    relativeToCwd,
     resolveFileWithURL,
     toFileDirURL,
     toFilePathOrHref,
@@ -184,3 +185,19 @@ function u(url: string) {
 function f(url: URL) {
     return fileURLToPath(url);
 }
+
+describe('relativeToCwd', () => {
+    test.each`
+        filename                                      | expected
+        ${cwdURL()}                                   | ${'./'}
+        ${'../../cspell.json'}                        | ${'../../cspell.json'}
+        ${'../../cspell.json'}                        | ${'../../cspell.json'}
+        ${'../../../cspell.json'}                     | ${'../../../cspell.json'}
+        ${pathToFileURL('../../../../cspell.json')}   | ${path.resolve('../../../../cspell.json')}
+        ${pathToFileURL('./samples/cspell.json')}     | ${'./samples/cspell.json'}
+        ${pathToFileURL('../samples/cspell.json')}    | ${'../samples/cspell.json'}
+        ${new URL('https://example.com/cspell.json')} | ${'https://example.com/cspell.json'}
+    `('relativeToCwd', ({ filename, expected }) => {
+        expect(relativeToCwd(filename)).toEqual(expected);
+    });
+});

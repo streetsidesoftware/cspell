@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { pathPackageRoot } from '../../../test-util/test.locations.js';
 import { getFileSystem } from '../../fileSystem.js';
@@ -11,6 +11,7 @@ import type {
     DictionaryFileDefinitionInternal,
 } from '../../Settings/index.js';
 import { mapDictDefToInternal } from '../../Settings/index.js';
+import { relativeToCwd } from '../../util/url.js';
 import { clean } from '../../util/util.js';
 import type { LoadOptions } from './DictionaryLoader.js';
 import { DictionaryLoader } from './DictionaryLoader.js';
@@ -67,6 +68,34 @@ describe('Validate DictionaryLoader', () => {
         });
         const dict = await dictionaryLoader.loadDictionary(def);
         expect(dict.getErrors?.()).toHaveLength(1);
+    });
+
+    describe('a path with an unset environment variable', () => {
+        afterEach(() => {
+            vi.unstubAllEnvs();
+        });
+
+        test.each`
+            def
+            ${{ name: 'env-path', path: '${env:CSPELL_TEST_DIR}/words.txt' }}
+            ${{ name: 'env-btrie', path: './env-words.txt', btrie: '${env:CSPELL_TEST_DIR}/words.btrie' }}
+        `('names the variable, not ENOENT $def', async ({ def }) => {
+            vi.stubEnv('CSPELL_TEST_DIR', undefined);
+            const configURL = pathToFileURL(path.join(samples, 'cspell.json'));
+            const dictionary = await dictionaryLoader.loadDictionary(di(def, configURL));
+            const message = `Environment variable "CSPELL_TEST_DIR" is not set, referenced from "${relativeToCwd(configURL)}"`;
+            expect(dictionary.getErrors?.()).toEqual([oc({ message: 'failed to load', cause: oc({ message }) })]);
+        });
+
+        test('loads from the btrie when only the path has an unset variable', async () => {
+            vi.stubEnv('CSPELL_TEST_DIR', undefined);
+            const configURL = pathToFileURL(path.join(samples, 'cspell.json'));
+            const btrie = path.join(root, 'fixtures/dictionaries/btrie/btrie-words.btrie.gz');
+            const def = di({ name: 'env-path-only', path: '${env:CSPELL_TEST_DIR}/words.txt', btrie }, configURL);
+            const dictionary = await dictionaryLoader.loadDictionary(def);
+            expect(dictionary.getErrors?.() ?? []).toEqual([]);
+            expect(dictionary.has('Amsterdam')).toBe(true);
+        });
     });
 
     function nfd(s: string): string {
@@ -304,3 +333,5 @@ function dDef(opts: DDef): DictionaryDefinitionInternal {
     const def = di(opts, pathToFileURL(__filename));
     return def;
 }
+
+// cspell:ignore unstub
