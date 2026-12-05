@@ -685,10 +685,13 @@ export class ConfigLoader implements IConfigLoader {
             logWarning(r.warning);
         }
 
-        if (r.errors) return { filename, error: new ConfigurationLoaderPathError(r.errors, relativeTo) };
+        const resolvedFilename = r.filename.startsWith('file:/') ? fileURLToPath(r.filename) : r.filename;
+        if (r.errors) {
+            return { filename: resolvedFilename, error: new ConfigurationLoaderPathError(r.errors, relativeTo) };
+        }
 
         return {
-            filename: r.filename.startsWith('file:/') ? fileURLToPath(r.filename) : r.filename,
+            filename: resolvedFilename,
             error: r.found ? undefined : new ConfigurationLoaderFailedToResolveError(filename, relativeTo),
         };
     }

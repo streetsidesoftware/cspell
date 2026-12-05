@@ -1023,6 +1023,24 @@ describe('environment variables in config paths', () => {
         ]);
     });
 
+    test('each config that imports the same path is named in its own error', async () => {
+        vi.stubEnv('CSPELL_TEST_DIR', undefined);
+        const loader = createConfigLoader();
+        const settings = { import: ['${env:CSPELL_TEST_DIR}/cspell.json'] };
+        const urlA = new URL('env/a/cspell.json', import.meta.url);
+        const urlB = new URL('env/b/cspell.json', import.meta.url);
+
+        const configA = await loader.mergeConfigFileWithImports(loader.createCSpellConfigFile(urlA, settings));
+        const configB = await loader.mergeConfigFileWithImports(loader.createCSpellConfigFile(urlB, settings));
+
+        expect(extractImportErrors(configA)).toEqual([oc({ error: expectError(unsetMessage(urlA)) })]);
+        expect(extractImportErrors(configB)).toEqual([oc({ error: expectError(unsetMessage(urlB)) })]);
+
+        function unsetMessage(url: URL): string {
+            return `Environment variable "CSPELL_TEST_DIR" is not set, referenced from "${relativeToCwd(url)}"`;
+        }
+    });
+
     test('a variable set to an empty string is replaced by nothing', async () => {
         vi.stubEnv('CSPELL_TEST_DIR', '');
         const loader = createConfigLoader();
