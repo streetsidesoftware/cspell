@@ -3,7 +3,7 @@ Repository: googleapis/google-cloud-cpp
 Url: "https://github.com/googleapis/google-cloud-cpp.git"
 Args: ["--config=../../../../config/repositories/googleapis/google-cloud-cpp/cspell.json","--stop-config-search-at=../../../../repositories","**/*","-e","{*.BUILD,BUILD,CHANGELOG.md,*.sh,*.cfg,*.ps1,Dockerfile.*,*.Dockerfile,*.{yaml,xml,json,cmake}}"]
 Lines:
- CSpell: Files checked: 22224, skipped: 29, Issues found: 50881 in 8435 files.
+ CSpell: Files checked: 22237, skipped: 29, Issues found: 50900 in 8438 files.
  exit code: 1
 AGENTS.md:111:28    - Unknown word (nullopt)    -- absl::optional`, `absl::nullopt`, `absl::make_optional
 AGENTS.md:112:27    - Unknown word (monostate)  -- absl::variant`, `absl::monostate`, `absl::visit`, `absl
@@ -532,7 +532,7 @@ google/cloud/bigtable/benchmarks/random_mutation.cc:31:8      - Unknown word (AB
 google/cloud/bigtable/benchmarks/scan_async_throughput_benchmark.cc:105:34    - Unknown word (lprofiler)  -- copt=-g --linkopt='-lprofiler' \
 google/cloud/bigtable/bigtable_client_unit_tests.bzl:57:15     - Unknown word (directpath) -- "internal/directpath_diagnostics_test.cc
 google/cloud/bigtable/column_family.h:155:43    - Unknown word (Differencer) -- protobuf::util::MessageDifferencer::Equivalent(a.gc_rule
-google/cloud/bigtable/data_connection.cc:230:41    - Unknown word (cloudpath)  -- directpath_options, Options cloudpath_options) {
+google/cloud/bigtable/data_connection.cc:208:41    - Unknown word (cloudpath)  -- directpath_options, Options cloudpath_options) {
 google/cloud/bigtable/doc/bigtable-samples-grpc-credentials.dox:41:33     - Unknown word (googleusercontent) -- client_id": "XXXXXX.apps.googleusercontent.com",
 google/cloud/bigtable/doc/bigtable-samples-grpc-credentials.dox:57:71     - Unknown word (endl)              -- < ex.what() << std::endl;
 google/cloud/bigtable/examples/bigtable_hello_app_profile.cc:146:40    - Unknown word (abcdefghilklmnopqrstuvwxyz) -- generator, 8, "abcdefghilklmnopqrstuvwxyz0123456789");
@@ -912,6 +912,9 @@ google/cloud/storage/internal/grpc/default_options_test.cc:145:30    - Unknown w
 google/cloud/storage/internal/grpc/object_request_parser_test.cc:63:33     - Unknown word (Cuakt)      -- md5) : StEvo2V/qoDCuaktZSw3IQ==
 google/cloud/storage/internal/grpc/stub.cc:372:10    - Unknown word (wopts)      -- auto wopts = grpc::WriteOptions
 google/cloud/storage/internal/hedged_object_read_source_test.cc:496:63    - Unknown word (unblocker)  -- failure and notify the unblocker thread.
+google/cloud/storage/internal/metrics_attributes.cc:134:35    - Unknown word (aabb)       -- mapped IPv6 (::ffff:aabb:ccdd) against 34.12
+google/cloud/storage/internal/metrics_attributes.cc:134:40    - Unknown word (ccdd)       -- mapped IPv6 (::ffff:aabb:ccdd) against 34.126.0.0
+google/cloud/storage/internal/metrics_attributes.cc:82:21     - Unknown word (dcolon)     -- std::size_t const dcolon = ip.find("::");
 google/cloud/storage/internal/object_requests_test.cc:261:61    - Unknown word (NEFCQ)      -- encryption-key: MTIzNEFCQ0Q="));
 google/cloud/storage/internal/object_requests_test.cc:281:61    - Unknown word (QUJDRD)     -- source-encryption-key: QUJDRDEyMzQ="));
 google/cloud/storage/internal/object_requests_test.cc:606:27    - Unknown word (sdlkj)      -- "&upload_id=xa298sd_sdlkj2";

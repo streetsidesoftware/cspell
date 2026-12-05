@@ -1,5 +1,6 @@
 import { opMap, opTap, pipeAsync, toAsyncIterable } from '@cspell/cspell-pipe';
 import type { CSpellReporter, CSpellSettings, RunResult } from '@cspell/cspell-types';
+import { toFileDirURL } from '@cspell/url';
 import type { CheckTextInfo, FeatureFlags, SuggestionsForWordResult, TraceWordResult } from 'cspell-lib';
 import {
     checkTextDocument,
@@ -16,6 +17,7 @@ import type { InitOptions } from './config/index.js';
 import { configInit } from './config/index.js';
 import { console } from './console.js';
 import type { TimedSuggestionsForWordResult } from './emitters/suggestionsEmitter.js';
+import { environmentKeys, getEnvironmentVariable } from './environment.js';
 import { getFeatureFlags, parseFeatureFlags } from './featureFlags/index.js';
 import { createLintRequest, extractUnknownWordsConfig, runLint } from './lint/index.js';
 import type { CSpellReporterConfiguration } from './models.js';
@@ -51,12 +53,16 @@ export async function lint(
     options = fixLegacy(options);
     const unknownWordsConfig = extractUnknownWordsConfig(options);
     const useOptions = { ...options, ...unknownWordsConfig };
+    // `CSPELL_ROOT` stays out of `options.root`: only `--root` sets `CSPELL_GLOB_ROOT`.
+    const root = options.root || getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
+    const rootOption = root ? { root } : undefined;
 
-    const reporterOptions: CSpellReporterConfiguration = { ...useOptions, console };
+    const reporterOptions: CSpellReporterConfiguration = { ...useOptions, ...rootOption, console };
     const cfg = await createLintRequest(
         fileGlobs,
         useOptions,
-        finalizeReporter(reporter) ?? getReporter({ ...useOptions, fileGlobs }, reporterOptions),
+        finalizeReporter(reporter) ?? getReporter({ ...useOptions, ...rootOption, fileGlobs }, reporterOptions),
+        root,
     );
     return runLint(cfg);
 }
@@ -97,7 +103,9 @@ export async function checkText(filename: string, options: BaseOptions & LegacyO
     const configInfo = await readConfig(options.config, process.cwd());
     const settings = mergeSettings(configInfo.config, settingsFromCommandLine);
     const { stopConfigSearchAt } = configInfo;
-    return checkTextDocument(doc, util.clean({ validateDirectives, stopConfigSearchAt }), settings);
+    const envRoot = getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
+    const root = envRoot ? toFileDirURL(envRoot) : undefined;
+    return checkTextDocument(doc, util.clean({ validateDirectives, stopConfigSearchAt, root }), settings);
 }
 
 export async function* suggestions(

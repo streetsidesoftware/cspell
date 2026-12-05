@@ -3,9 +3,9 @@ Repository: googleapis/google-cloud-cpp
 Url: https://github.com/googleapis/google-cloud-cpp.git
 Args: '["--config=${repoConfig}/cspell.json","--stop-config-search-at=${commonRoot}","**/*","-e","{*.BUILD,BUILD,CHANGELOG.md,*.sh,*.cfg,*.ps1,Dockerfile.*,*.Dockerfile,*.{yaml,xml,json,cmake}}"]'
 Summary:
-  files: 22253
-  filesWithIssues: 8435
-  issues: 50881
+  files: 22266
+  filesWithIssues: 8438
+  issues: 50900
   errors: 0
 Errors: []
 
@@ -534,7 +534,7 @@ issues:
   - "google/cloud/bigtable/bigtable_client_unit_tests.bzl:57:15          directpath      U       \"internal/directpath_diagnostics_test.cc"
   - "google/cloud/bigtable/CMakeLists.txt:32:6           testproxy       U       \"testproxy\""
   - "google/cloud/bigtable/column_family.h:155:43        Differencer     U       protobuf::util::MessageDifferencer::Equivalent(a.gc_rule"
-  - "google/cloud/bigtable/data_connection.cc:230:41         cloudpath       U       directpath_options, Options cloudpath_options) {"
+  - "google/cloud/bigtable/data_connection.cc:208:41         cloudpath       U       directpath_options, Options cloudpath_options) {"
   - "google/cloud/bigtable/doc/bigtable-samples-grpc-credentials.dox:41:33       googleusercontent       U       client_id\": \"XXXXXX.apps.googleusercontent.com\","
   - "google/cloud/bigtable/doc/bigtable-samples-grpc-credentials.dox:57:71       endl                    U       < ex.what() << std::endl;"
   - "google/cloud/bigtable/examples/bigtable_hello_app_profile.cc:146:40         abcdefghilklmnopqrstuvwxyz      U       generator, 8, \"abcdefghilklmnopqrstuvwxyz0123456789\");"
@@ -914,6 +914,9 @@ issues:
   - "google/cloud/storage/internal/grpc/object_request_parser_test.cc:63:33          Cuakt       U       md5) : StEvo2V/qoDCuaktZSw3IQ=="
   - "google/cloud/storage/internal/grpc/stub.cc:372:10       wopts       U       auto wopts = grpc::WriteOptions"
   - "google/cloud/storage/internal/hedged_object_read_source_test.cc:496:63      unblocker       U       failure and notify the unblocker thread."
+  - "google/cloud/storage/internal/metrics_attributes.cc:82:21       dcolon      U       std::size_t const dcolon = ip.find(\"::\");"
+  - "google/cloud/storage/internal/metrics_attributes.cc:134:35      aabb        U       mapped IPv6 (::ffff:aabb:ccdd) against 34.12"
+  - "google/cloud/storage/internal/metrics_attributes.cc:134:40      ccdd        U       mapped IPv6 (::ffff:aabb:ccdd) against 34.126.0.0"
   - "google/cloud/storage/internal/object_requests_test.cc:261:61        NEFCQ       U       encryption-key: MTIzNEFCQ0Q=\"));"
   - "google/cloud/storage/internal/object_requests_test.cc:281:61        QUJDRD      U       source-encryption-key: QUJDRDEyMzQ=\"));"
   - "google/cloud/storage/internal/object_requests_test.cc:606:27        sdlkj       U       \"&upload_id=xa298sd_sdlkj2\";"

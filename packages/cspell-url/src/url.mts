@@ -129,11 +129,13 @@ export function addTrailingSlash(url: URL): URL {
 }
 
 /**
- * Remove the filename at the end of the URL pathname.
- * If the URL pathname ends with a `/`, it is considered a directory and the URL is returned as is.
- * If the URL pathname does not start with a `/`, it is considered an non-regular URL and the URL is returned as is.
- * @param url
- * @returns
+ * Remove the filename at the end of a URL's pathname, giving the URL of its directory.
+ *
+ * The URL is returned as is when its pathname:
+ * - ends with `/`: it already names a directory.
+ * - doesn't start with `/`, such as in a `data:` URL: it has no directory.
+ *
+ * To get the parent of a directory, use {@link urlParent}.
  */
 export function urlRemoveFilename(url: URL): URL {
     // Test if it is already a directory or it is not possible to remove the filename.

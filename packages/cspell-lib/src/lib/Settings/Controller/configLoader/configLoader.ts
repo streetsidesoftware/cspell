@@ -14,9 +14,9 @@ import { onClearCache } from '../../../events/index.js';
 import type { VFileSystem } from '../../../fileSystem.js';
 import { getVirtualFS } from '../../../fileSystem.js';
 import { srcDirectory } from '../../../pkg-info.mjs';
+import { getEnv } from '../../../util/env.js';
 import { logError, logWarning } from '../../../util/logger.js';
 import { FileResolver } from '../../../util/resolveFile.js';
-import { envToTemplateVars } from '../../../util/templates.js';
 import {
     addTrailingSlash,
     cwdURL,
@@ -215,13 +215,10 @@ export class ConfigLoader implements IConfigLoader {
      * Use `createConfigLoader`
      * @param virtualFs - virtual file system to use.
      */
-    protected constructor(
-        readonly fs: VFileSystem,
-        readonly templateVariables: Record<string, string> = envToTemplateVars(process.env),
-    ) {
+    protected constructor(readonly fs: VFileSystem) {
         this.configSearch = new ConfigSearch(searchPlaces, trustedSearch, fs);
         this.cspellConfigFileReaderWriter = createReaderWriter(undefined, undefined, createIO(fs));
-        this.fileResolver = new FileResolver(fs, this.templateVariables);
+        this.fileResolver = new FileResolver(fs);
         this.onReady = this.init();
         this.subscribeToEvents();
     }
@@ -762,7 +759,7 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL): str
     const isNestedConfig = settingsFileDirName in nestedConfigDirectories;
     const isVSCode = settingsFileDirName === '.vscode';
     const settingsFileDir = (isNestedConfig ? UriUtils.dirname(uriSettingsFileDir) : uriSettingsFileDir).toString();
-    const envGlobRoot = process.env[ENV_CSPELL_GLOB_ROOT];
+    const envGlobRoot = getEnv(ENV_CSPELL_GLOB_ROOT);
     const defaultGlobRoot = envGlobRoot ?? '${cwd}';
     const rawRoot =
         settings.globRoot ??
@@ -772,7 +769,10 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL): str
             ? defaultGlobRoot
             : settingsFileDir);
 
-    const globRoot = rawRoot.startsWith('${cwd}') ? rawRoot : resolveFileWithURL(rawRoot, new URL(settingsFileDir));
+    const globRoot =
+        rawRoot.startsWith('${cwd}') || rawRoot.startsWith('${root}')
+            ? rawRoot
+            : resolveFileWithURL(rawRoot, new URL(settingsFileDir));
 
     return typeof globRoot === 'string'
         ? globRoot

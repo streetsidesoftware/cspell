@@ -9,11 +9,10 @@ import util from 'node:util';
 import { parse } from 'comment-json';
 import type { VFileSystemProvider } from 'cspell-io';
 import { createRedirectProvider, createVirtualFS } from 'cspell-io';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { pathRepoTestFixturesURL } from '../../test-util/index.mjs';
 import { FileResolver, resolveRelativeTo } from './resolveFile.js';
-import { envToTemplateVars } from './templates.js';
 import { isFileURL, toFilePathOrHref, toURL } from './url.js';
 
 const require = createRequire(import.meta.url);
@@ -66,11 +65,11 @@ describe('Validate resolveFile', () => {
     ];
     let vfs = createVirtualFS();
     vfs.registerFileSystemProvider(...redirects);
-    let resolver = new FileResolver(vfs.fs, envToTemplateVars(process.env));
+    let resolver = new FileResolver(vfs.fs);
 
     afterEach(() => {
         vfs = createVirtualFS();
-        resolver = new FileResolver(vfs.fs, envToTemplateVars(process.env));
+        resolver = new FileResolver(vfs.fs);
     });
 
     interface ResolveFileTest {
@@ -186,6 +185,11 @@ describe('Validate resolveFile', () => {
 });
 
 describe('resolveRelativeTo', () => {
+    afterEach(() => {
+        vi.unstubAllEnvs();
+        vi.unstubAllGlobals();
+    });
+
     test('should resolve a filename to a URL', () => {
         const filename = '/path/to/file.txt';
         const relativeTo = 'https://example.com';
@@ -208,24 +212,44 @@ describe('resolveRelativeTo', () => {
     });
 
     test('should resolve a filename with environment variables', () => {
+        vi.stubEnv('HOME', '/user');
+        vi.stubEnv('PROJECTS', 'projects');
         const filename = '${env:HOME}/${env:PROJECTS}/cspell/file.txt';
         const relativeTo = 'https://example.com';
-        const result = resolveRelativeTo(
-            filename,
-            relativeTo,
-            envToTemplateVars({ HOME: '/user', PROJECTS: 'projects' }),
-        );
+        const result = resolveRelativeTo(filename, relativeTo);
         expect(result.toString()).toBe('https://example.com/user/projects/cspell/file.txt');
     });
 
+    test('keeps an environment variable that is not set', () => {
+        vi.stubEnv('PROJECTS', undefined);
+        const filename = '/${env:PROJECTS}/file.txt';
+        const relativeTo = 'https://example.com';
+        const result = resolveRelativeTo(filename, relativeTo);
+        expect(result.toString()).toBe('https://example.com/$%7Benv:PROJECTS%7D/file.txt');
+    });
+
+    test('keeps an environment variable Deno does not allow reading', () => {
+        vi.stubEnv('PROJECTS', 'projects');
+        vi.stubGlobal('Deno', { permissions: { querySync: () => ({ state: 'prompt' }) } });
+        const filename = '/${env:PROJECTS}/file.txt';
+        const relativeTo = 'https://example.com';
+        const result = resolveRelativeTo(filename, relativeTo);
+        expect(result.toString()).toBe('https://example.com/$%7Benv:PROJECTS%7D/file.txt');
+    });
+
+    test('keeps a name on Object.prototype', () => {
+        const filename = '/${env:constructor}/file.txt';
+        const relativeTo = 'https://example.com';
+        const result = resolveRelativeTo(filename, relativeTo);
+        expect(result.toString()).toBe('https://example.com/$%7Benv:constructor%7D/file.txt');
+    });
+
     test('resolve a filename with a nested environment variable', () => {
+        vi.stubEnv('OUTSIDE', '${env: INSIDE}');
+        vi.stubEnv('INSIDE', '${env:HOME}');
         const filename = '/${env:OUTSIDE}/cspell/file.txt';
         const relativeTo = 'https://example.com';
-        const result = resolveRelativeTo(
-            filename,
-            relativeTo,
-            envToTemplateVars({ OUTSIDE: '${env: INSIDE}', INSIDE: '${env:HOME}' }),
-        );
+        const result = resolveRelativeTo(filename, relativeTo);
         expect(result.toString()).toBe('https://example.com/$%7Benv:%20INSIDE%7D/cspell/file.txt');
     });
 
@@ -265,3 +289,5 @@ function uh(url: string) {
 function r(filename: string): string {
     return path.resolve(fileURLToPath(import.meta.url), filename);
 }
+
+// cspell:ignore unstub
