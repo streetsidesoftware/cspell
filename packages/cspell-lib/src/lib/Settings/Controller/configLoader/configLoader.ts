@@ -901,13 +901,22 @@ export class ConfigurationLoaderPathError extends ConfigurationLoaderError {
     }
 }
 
-const pathErrorPhrases: Record<ResolveFileError['reason'], (names: string[]) => string> = {
-    envNotSet: (names) => `${listEnvVariables(names)} ${names.length === 1 ? 'is' : 'are'} not set`,
-    envNoAccess: (names) => `no access to ${listEnvVariables(names)}`,
+interface PathErrorText {
+    phrase: (names: string[]) => string;
+    /** What the user can do about it. It follows the message as a sentence of its own. */
+    hint?: (names: string[]) => string;
+}
+
+const pathErrorTexts: Record<ResolveFileError['reason'], PathErrorText> = {
+    envNotSet: { phrase: (names) => `${listEnvVariables(names)} ${names.length === 1 ? 'is' : 'are'} not set` },
+    envNoAccess: {
+        phrase: (names) => `no access to ${listEnvVariables(names)}`,
+        hint: (names) => `Grant access with --allow-env=${names.join(',')}`,
+    },
 };
 
 /**
- * One phrase per reason, each listing its names once.
+ * One phrase per reason, each listing its names once, then the hints.
  */
 function pathErrorsMessage(errors: ResolveFileError[], source: string): string {
     const namesByReason = new Map<ResolveFileError['reason'], Set<string>>();
@@ -916,10 +925,10 @@ function pathErrorsMessage(errors: ResolveFileError[], source: string): string {
         names.add(error.name);
         namesByReason.set(error.reason, names);
     }
-    const phrases = [...namesByReason].map(([reason, names]) => pathErrorPhrases[reason]([...names]));
-    const message = `${ucFirst(phrases.join('; '))}, referenced from "${source}"`;
-    const noAccess = namesByReason.get('envNoAccess');
-    return noAccess ? `${message}. Grant access with --allow-env=${[...noAccess].join(',')}` : message;
+    const reasons = [...namesByReason].map(([reason, names]) => ({ text: pathErrorTexts[reason], names: [...names] }));
+    const phrases = reasons.map((r) => r.text.phrase(r.names));
+    const hints = reasons.flatMap((r) => (r.text.hint ? [r.text.hint(r.names)] : []));
+    return [`${ucFirst(phrases.join('; '))}, referenced from "${source}"`, ...hints].join('. ');
 }
 
 function listEnvVariables(names: string[]): string {
