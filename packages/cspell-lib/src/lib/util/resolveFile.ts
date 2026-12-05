@@ -59,6 +59,10 @@ export interface ResolveFileError {
      * What the reason is about. For the `env` reasons, the variable's name.
      */
     name: string;
+    /**
+     * The resolved filename the problem is in. For the `env` reasons, the `${env:NAME}` stays in it as written.
+     */
+    filename: string;
 }
 
 const regExpStartsWidthNodeModules = /^node_modules[/\\]/;
@@ -100,7 +104,7 @@ export class FileResolver {
     async _resolveFile(filename: string, relativeTo: string | URL): Promise<ResolveFileResult> {
         const patched = patchFilename(filename);
         const result = await this.findFile(patched.filename, relativeTo);
-        if (patched.errors.length) result.errors = patched.errors;
+        if (patched.errors.length) result.errors = toResolveFileErrors(patched.errors, result.filename);
         return result;
     }
 
@@ -328,16 +332,19 @@ export class FileResolver {
     };
 }
 
+/** A problem found while filling in a filename, before it is resolved. */
+type PatchError = Omit<ResolveFileError, 'filename'>;
+
 interface PatchedFilename {
     filename: string;
-    errors: ResolveFileError[];
+    errors: PatchError[];
 }
 
 /**
  * Fill in a leading `~` and the `${name}` placeholders of a filename.
  */
 export function patchFilename(filename: string): PatchedFilename {
-    const errors: ResolveFileError[] = [];
+    const errors: PatchError[] = [];
     const withHome = filename.replace(/^~(?=[/\\])/, () => os.homedir());
     const patched = replaceTemplate(withHome, (name) =>
         name.startsWith('env:') ? envValue(name.slice(4)) : templateValue(name),
@@ -387,8 +394,12 @@ interface ResolvedURL {
 export function resolveRelativeTo(filename: string | URL, relativeTo: string | URL): ResolvedURL {
     if (filename instanceof URL) return { url: filename, errors: [] };
     const patched = patchFilename(filename);
-    const relativeToUrl = toFileUrl(relativeTo);
-    return { url: resolveFileWithURL(patched.filename, relativeToUrl), errors: patched.errors };
+    const url = resolveFileWithURL(patched.filename, toFileUrl(relativeTo));
+    return { url, errors: toResolveFileErrors(patched.errors, toFilePathOrHref(url)) };
+}
+
+function toResolveFileErrors(errors: PatchError[], filename: string): ResolveFileError[] {
+    return errors.map((error) => ({ ...error, filename }));
 }
 
 function isRelative(filename: string | URL): boolean {

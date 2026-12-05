@@ -200,14 +200,41 @@ describe('Validate DictionarySettings', () => {
     });
 });
 
-describe('dictionaryDefFileErrors', () => {
+describe('errors in dictionary paths', () => {
+    const dir = path.dirname(__filename);
+    const configURL = pathToFileURL(path.join(dir, 'cspell.json'));
+
     afterEach(() => {
         vi.unstubAllEnvs();
     });
 
-    test('a noSuggest copy has the errors of its definition', () => {
+    test('each error names the file it is in', () => {
         vi.stubEnv('CSPELL_TEST_DIR', undefined);
-        const configURL = pathToFileURL(path.join(path.dirname(__filename), 'cspell.json'));
+        vi.stubEnv('CSPELL_TEST_TRIE', undefined);
+        const def = DictSettings.mapDictDefToInternal(
+            {
+                name: 'env-words',
+                path: '${env:CSPELL_TEST_DIR}/words.txt',
+                btrie: '${env:CSPELL_TEST_TRIE}/words.btrie',
+            },
+            configURL,
+        );
+        expect(def).toHaveProperty('__errors', [
+            {
+                name: 'CSPELL_TEST_DIR',
+                reason: 'envNotSet',
+                filename: path.join(dir, '${env:CSPELL_TEST_DIR}', 'words.txt'),
+            },
+            {
+                name: 'CSPELL_TEST_TRIE',
+                reason: 'envNotSet',
+                filename: path.join(dir, '${env:CSPELL_TEST_TRIE}', 'words.btrie'),
+            },
+        ]);
+    });
+
+    test('a noSuggest copy keeps the errors of its definition', () => {
+        vi.stubEnv('CSPELL_TEST_DIR', undefined);
         const def = DictSettings.mapDictDefToInternal(
             { name: 'env-words', path: '${env:CSPELL_TEST_DIR}/words.txt' },
             configURL,
@@ -218,10 +245,13 @@ describe('dictionaryDefFileErrors', () => {
 
         expect(copy).not.toBe(def);
         expect(copy.noSuggest).toBe(true);
-        expect(DictSettings.dictionaryDefFileErrors(copy)).toEqual({
-            path: [{ name: 'CSPELL_TEST_DIR', reason: 'envNotSet' }],
-            btrie: [],
-        });
+        expect(copy).toHaveProperty('__errors', [
+            {
+                name: 'CSPELL_TEST_DIR',
+                reason: 'envNotSet',
+                filename: path.join(dir, '${env:CSPELL_TEST_DIR}', 'words.txt'),
+            },
+        ]);
     });
 });
 

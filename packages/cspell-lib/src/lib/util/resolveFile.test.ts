@@ -70,6 +70,14 @@ describe('Validate resolveFile', () => {
     afterEach(() => {
         vfs = createVirtualFS();
         resolver = new FileResolver(vfs.fs);
+        vi.unstubAllEnvs();
+    });
+
+    test('an error names the resolved filename', async () => {
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        const r = await resolver.resolveFile('./${env:CSPELL_TEST_UNSET}/file.txt', __dirname);
+        expect(r.filename).toBe(path.join(__dirname, '${env:CSPELL_TEST_UNSET}', 'file.txt'));
+        expect(r.errors).toEqual([{ name: 'CSPELL_TEST_UNSET', reason: 'envNotSet', filename: r.filename }]);
     });
 
     interface ResolveFileTest {
@@ -226,8 +234,9 @@ describe('resolveRelativeTo', () => {
         const filename = '/${env:PROJECTS}/file.txt';
         const relativeTo = 'https://example.com';
         const result = resolveRelativeTo(filename, relativeTo);
-        expect(result.url.toString()).toBe('https://example.com/$%7Benv:PROJECTS%7D/file.txt');
-        expect(result.errors).toEqual([{ name: 'PROJECTS', reason: 'envNotSet' }]);
+        const resolved = 'https://example.com/$%7Benv:PROJECTS%7D/file.txt';
+        expect(result.url.toString()).toBe(resolved);
+        expect(result.errors).toEqual([{ name: 'PROJECTS', reason: 'envNotSet', filename: resolved }]);
     });
 
     test('keeps an environment variable Deno does not allow reading', () => {
@@ -236,16 +245,18 @@ describe('resolveRelativeTo', () => {
         const filename = '/${env:PROJECTS}/file.txt';
         const relativeTo = 'https://example.com';
         const result = resolveRelativeTo(filename, relativeTo);
-        expect(result.url.toString()).toBe('https://example.com/$%7Benv:PROJECTS%7D/file.txt');
-        expect(result.errors).toEqual([{ name: 'PROJECTS', reason: 'envNoAccess' }]);
+        const resolved = 'https://example.com/$%7Benv:PROJECTS%7D/file.txt';
+        expect(result.url.toString()).toBe(resolved);
+        expect(result.errors).toEqual([{ name: 'PROJECTS', reason: 'envNoAccess', filename: resolved }]);
     });
 
     test('keeps a name on Object.prototype', () => {
         const filename = '/${env:constructor}/file.txt';
         const relativeTo = 'https://example.com';
         const result = resolveRelativeTo(filename, relativeTo);
-        expect(result.url.toString()).toBe('https://example.com/$%7Benv:constructor%7D/file.txt');
-        expect(result.errors).toEqual([{ name: 'constructor', reason: 'envNotSet' }]);
+        const resolved = 'https://example.com/$%7Benv:constructor%7D/file.txt';
+        expect(result.url.toString()).toBe(resolved);
+        expect(result.errors).toEqual([{ name: 'constructor', reason: 'envNotSet', filename: resolved }]);
     });
 
     test('resolve a filename with a nested environment variable', () => {

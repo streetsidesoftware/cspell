@@ -195,35 +195,6 @@ type OptionalKeys<T> = Exclude<{ [P in keyof T]: T[P] extends Exclude<T[P], unde
  * Allow undefined in optional fields
  */
 type OptionalOrUndefined<T> = { [P in keyof T]: P extends OptionalKeys<T> ? T[P] | undefined : T[P]; };
-type DictionaryDefinitionCustomUniqueFields = Omit<DictionaryDefinitionCustom, keyof DictionaryDefinitionPreferred>;
-type DictionaryDefinitionInternal = DictionaryFileDefinitionInternal | DictionaryDefinitionInlineInternal | DictionaryDefinitionSimpleInternal;
-type DictionaryDefinitionInlineInternal = DictionaryDefinitionInline & {
-  /** The path to the config file that contains this dictionary definition */
-  readonly __source?: string | undefined;
-};
-type DictionaryDefinitionSimpleInternal = DictionaryDefinitionSimple & {
-  /** The path to the config file that contains this dictionary definition */
-  readonly __source?: string | undefined;
-};
-interface DictionaryFileDefinitionInternal extends Readonly<DictionaryDefinitionPreferred>, Readonly<Partial<DictionaryDefinitionCustomUniqueFields>>, Readonly<DictionaryDefinitionAugmented> {
-  /**
-   * Optional weight map used to improve suggestions.
-   */
-  readonly weightMap?: WeightMap | undefined;
-  /** The path to the config file that contains this dictionary definition */
-  readonly __source?: string | undefined;
-}
-declare const SymbolCSpellSettingsInternal: unique symbol;
-interface CSpellSettingsInternal extends Omit<AdvancedCSpellSettingsWithSourceTrace, "dictionaryDefinitions"> {
-  [SymbolCSpellSettingsInternal]: true;
-  dictionaryDefinitions?: DictionaryDefinitionInternal[];
-}
-interface CSpellSettingsInternalFinalized extends CSpellSettingsInternal {
-  parserFn: Parser | DocumentParser | undefined;
-  finalized: true;
-  ignoreRegExpList: RegExp[];
-  includeRegExpList: RegExp[];
-}
 interface ResolveFileResult {
   /**
    * Absolute path or URL to the file.
@@ -258,8 +229,43 @@ interface ResolveFileError {
    * What the reason is about. For the `env` reasons, the variable's name.
    */
   name: string;
+  /**
+   * The resolved filename the problem is in. For the `env` reasons, the `${env:NAME}` stays in it as written.
+   */
+  filename: string;
 }
 export declare function resolveFile(filename: string | URL, relativeTo: string | URL, fs?: VFileSystem$1): Promise<ResolveFileResult>;
+type DictionaryDefinitionCustomUniqueFields = Omit<DictionaryDefinitionCustom, keyof DictionaryDefinitionPreferred>;
+type DictionaryDefinitionInternal = DictionaryFileDefinitionInternal | DictionaryDefinitionInlineInternal | DictionaryDefinitionSimpleInternal;
+type DictionaryDefinitionInlineInternal = DictionaryDefinitionInline & {
+  /** The path to the config file that contains this dictionary definition */
+  readonly __source?: string | undefined;
+};
+type DictionaryDefinitionSimpleInternal = DictionaryDefinitionSimple & {
+  /** The path to the config file that contains this dictionary definition */
+  readonly __source?: string | undefined;
+};
+interface DictionaryFileDefinitionInternal extends Readonly<DictionaryDefinitionPreferred>, Readonly<Partial<DictionaryDefinitionCustomUniqueFields>>, Readonly<DictionaryDefinitionAugmented> {
+  /**
+   * Optional weight map used to improve suggestions.
+   */
+  readonly weightMap?: WeightMap | undefined;
+  /** The path to the config file that contains this dictionary definition */
+  readonly __source?: string | undefined;
+  /** The problems found while resolving `path` and `btrie`. */
+  readonly __errors?: ResolveFileError[] | undefined;
+}
+declare const SymbolCSpellSettingsInternal: unique symbol;
+interface CSpellSettingsInternal extends Omit<AdvancedCSpellSettingsWithSourceTrace, "dictionaryDefinitions"> {
+  [SymbolCSpellSettingsInternal]: true;
+  dictionaryDefinitions?: DictionaryDefinitionInternal[];
+}
+interface CSpellSettingsInternalFinalized extends CSpellSettingsInternal {
+  parserFn: Parser | DocumentParser | undefined;
+  finalized: true;
+  ignoreRegExpList: RegExp[];
+  includeRegExpList: RegExp[];
+}
 /**
  * A collection of dictionary references to determine if a dictionary is enabled or blocked.
  */
