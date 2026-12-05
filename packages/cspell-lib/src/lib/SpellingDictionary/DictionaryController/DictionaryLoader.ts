@@ -22,9 +22,14 @@ import type {
     DictionaryDefinitionSimpleInternal,
     DictionaryFileDefinitionInternal,
 } from '../../Settings/index.js';
-import { isDictionaryDefinitionInlineInternal, isDictionaryFileDefinitionInternal } from '../../Settings/index.js';
+import {
+    dictionaryDefPathErrors,
+    isDictionaryDefinitionInlineInternal,
+    isDictionaryFileDefinitionInternal,
+} from '../../Settings/index.js';
 import { normalizeLocaleForIntl } from '../../Settings/LanguageSettings.js';
 import { toError } from '../../util/errors.js';
+import { pathErrorsMessage } from '../../util/pathErrorsMessage.js';
 import { SimpleCache } from '../../util/simpleCache.js';
 import { SpellingDictionaryLoadError } from '../SpellingDictionaryError.js';
 
@@ -163,7 +168,12 @@ export class DictionaryLoader {
     private loadEntry(fileOrUri: string | URL, options: LoadFileOptions, now = Date.now()): CacheEntry {
         const url = toFileURL(fileOrUri);
         options = this.normalizeOptions(url, options);
-        const pDictionary = load(this.reader, url, options).catch((e) =>
+        const pathErrors = dictionaryDefPathErrors(options);
+        // The path still holds the `${env:NAME}` that could not be filled in, so reading it would only report ENOENT.
+        const pLoad = pathErrors.length
+            ? Promise.reject(new Error(pathErrorsMessage(pathErrors, options.__source ?? url)))
+            : load(this.reader, url, options);
+        const pDictionary = pLoad.catch((e) =>
             createFailedToLoadDictionary(
                 options.name,
                 fileOrUri,

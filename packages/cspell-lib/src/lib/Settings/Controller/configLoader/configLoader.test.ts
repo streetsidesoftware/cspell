@@ -19,7 +19,14 @@ import {
     pathRepoTestFixturesURL,
 } from '../../../../test-util/test.locations.js';
 import { logError, logWarning } from '../../../util/logger.js';
-import { cwdURL, resolveFileWithURL, toFileDirURL, toFilePathOrHref, toFileUrl } from '../../../util/url.js';
+import {
+    cwdURL,
+    relativeToCwd,
+    resolveFileWithURL,
+    toFileDirURL,
+    toFilePathOrHref,
+    toFileUrl,
+} from '../../../util/url.js';
 import { currentSettingsFileVersion, defaultConfigFileModuleRef, ENV_CSPELL_GLOB_ROOT } from '../../constants.js';
 import type { ImportFileRefWithError } from '../../CSpellSettingsServer.js';
 import { extractDependencies, getSources, mergeSettings } from '../../CSpellSettingsServer.js';
@@ -48,7 +55,7 @@ import { extractImportErrors, extractImports } from './extractImportErrors.js';
 import { readSettings } from './readSettings.js';
 import { readSettingsFiles } from './readSettingsFiles.js';
 
-const { validateRawConfigVersion, resolveGlobRoot, relativeToCwd } = __configLoader_testing__;
+const { validateRawConfigVersion, resolveGlobRoot } = __configLoader_testing__;
 
 const rootCspellLib = path.join(pathPackageRoot, '.');
 const root = pathRepoRoot;
@@ -926,6 +933,10 @@ describe('environment variables in config paths', () => {
     const configName = relativeToCwd(configURL);
     const dictPath = '${env:CSPELL_TEST_DIR}/words.txt';
 
+    beforeEach(() => {
+        mockedLogWarning.mockClear();
+    });
+
     afterEach(() => {
         vi.unstubAllEnvs();
         vi.unstubAllGlobals();
@@ -934,9 +945,6 @@ describe('environment variables in config paths', () => {
     test.each`
         settings
         ${{ import: ['${env:CSPELL_TEST_DIR}/cspell.json'] }}
-        ${{ dictionaryDefinitions: [{ name: 'words', path: dictPath }] }}
-        ${{ languageSettings: [{ languageId: 'markdown', dictionaryDefinitions: [{ name: 'words', path: dictPath }] }] }}
-        ${{ overrides: [{ filename: '*.md', dictionaryDefinitions: [{ name: 'words', path: dictPath }] }] }}
         ${{ reporters: ['${env:CSPELL_TEST_DIR}/reporter.js'] }}
         ${{ reporters: [['${env:CSPELL_TEST_DIR}/reporter.js', {}]] }}
     `('an unset variable is an error $settings', async ({ settings }) => {
@@ -957,8 +965,28 @@ describe('environment variables in config paths', () => {
 
     test.each`
         settings
-        ${{ import: ['${env:CSPELL_TEST_DIR}/cspell.json'] }}
         ${{ dictionaryDefinitions: [{ name: 'words', path: dictPath }] }}
+        ${{ languageSettings: [{ languageId: 'markdown', dictionaryDefinitions: [{ name: 'words', path: dictPath }] }] }}
+        ${{ overrides: [{ filename: '*.md', dictionaryDefinitions: [{ name: 'words', path: dictPath }] }] }}
+    `('an unset variable in a dictionary path is a warning $settings', async ({ settings }) => {
+        vi.stubEnv('CSPELL_TEST_DIR', undefined);
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, settings);
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([]);
+        expect(mockedLogWarning.mock.calls).toEqual([
+            [`Environment variable "CSPELL_TEST_DIR" is not set, referenced from "${configName}"`],
+        ]);
+        expect(config.dictionaryDefinitions?.map((def) => def.name)).toEqual(
+            settings.dictionaryDefinitions ? ['words'] : undefined,
+        );
+    });
+
+    test.each`
+        settings
+        ${{ import: ['${env:CSPELL_TEST_DIR}/cspell.json'] }}
         ${{ reporters: ['${env:CSPELL_TEST_DIR}/reporter.js'] }}
     `('a variable Deno does not allow reading is an error $settings', async ({ settings }) => {
         vi.stubEnv('CSPELL_TEST_DIR', 'dir');
@@ -980,10 +1008,8 @@ describe('environment variables in config paths', () => {
     test.each`
         settings
         ${{ import: ['${env:CSPELL_TEST_A}/${env:CSPELL_TEST_B}/cspell.json'] }}
-        ${{ dictionaryDefinitions: [{ name: 'words', path: '${env:CSPELL_TEST_A}/words.txt', btrie: '${env:CSPELL_TEST_B}/words.btrie' }] }}
-        ${{ dictionaryDefinitions: [{ name: 'a', path: '${env:CSPELL_TEST_A}/a.txt' }], overrides: [{ filename: '*.md', dictionaryDefinitions: [{ name: 'b', path: '${env:CSPELL_TEST_B}/b.txt' }] }] }}
-        ${{ dictionaryDefinitions: [{ name: 'a', path: '${env:CSPELL_TEST_A}/a.txt' }], reporters: ['${env:CSPELL_TEST_B}/reporter.js', '${env:CSPELL_TEST_A}/reporter.js'] }}
-    `('names every unset variable once $settings', async ({ settings }) => {
+        ${{ reporters: ['${env:CSPELL_TEST_A}/reporter.js', '${env:CSPELL_TEST_B}/reporter.js', '${env:CSPELL_TEST_A}/other.js'] }}
+    `('an error names every unset variable once $settings', async ({ settings }) => {
         vi.stubEnv('CSPELL_TEST_A', undefined);
         vi.stubEnv('CSPELL_TEST_B', undefined);
         const loader = createConfigLoader();
@@ -1000,6 +1026,58 @@ describe('environment variables in config paths', () => {
         ]);
     });
 
+    test.each`
+        settings
+        ${{ dictionaryDefinitions: [{ name: 'words', path: '${env:CSPELL_TEST_A}/words.txt', btrie: '${env:CSPELL_TEST_B}/words.btrie' }] }}
+        ${{ dictionaryDefinitions: [{ name: 'a', path: '${env:CSPELL_TEST_A}/a.txt' }], overrides: [{ filename: '*.md', dictionaryDefinitions: [{ name: 'b', path: '${env:CSPELL_TEST_B}/b.txt' }, { name: 'c', path: '${env:CSPELL_TEST_A}/c.txt' }] }] }}
+    `('a warning names every unset variable once $settings', async ({ settings }) => {
+        vi.stubEnv('CSPELL_TEST_A', undefined);
+        vi.stubEnv('CSPELL_TEST_B', undefined);
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, settings);
+
+        await loader.mergeConfigFileWithImports(configFile);
+
+        expect(mockedLogWarning.mock.calls).toEqual([
+            [`Environment variables "CSPELL_TEST_A" and "CSPELL_TEST_B" are not set, referenced from "${configName}"`],
+        ]);
+    });
+
+    test('dictionary paths warn and reporters fail, each naming only its own variables', async () => {
+        vi.stubEnv('CSPELL_TEST_A', undefined);
+        vi.stubEnv('CSPELL_TEST_B', undefined);
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [{ name: 'a', path: '${env:CSPELL_TEST_A}/a.txt' }],
+            reporters: ['${env:CSPELL_TEST_B}/reporter.js'],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([
+            oc({
+                error: expectError(`Environment variable "CSPELL_TEST_B" is not set, referenced from "${configName}"`),
+            }),
+        ]);
+        expect(mockedLogWarning.mock.calls).toEqual([
+            [`Environment variable "CSPELL_TEST_A" is not set, referenced from "${configName}"`],
+        ]);
+    });
+
+    test('a config that is merged twice warns once', async () => {
+        vi.stubEnv('CSPELL_TEST_DIR', undefined);
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [{ name: 'words', path: dictPath }],
+        });
+
+        // Different PnP settings miss the merge cache, so the config is merged again.
+        await loader.mergeConfigFileWithImports(configFile, undefined);
+        await loader.mergeConfigFileWithImports(configFile, {});
+
+        expect(mockedLogWarning).toHaveBeenCalledTimes(1);
+    });
+
     test('names each reason in one error', async () => {
         vi.stubEnv('CSPELL_TEST_A', undefined);
         vi.stubEnv('CSPELL_TEST_B', 'dir');
@@ -1009,7 +1087,7 @@ describe('environment variables in config paths', () => {
         vi.stubGlobal('Deno', { permissions: { querySync } });
         const loader = createConfigLoader();
         const configFile = loader.createCSpellConfigFile(configURL, {
-            dictionaryDefinitions: [{ name: 'words', path: '${env:CSPELL_TEST_A}/${env:CSPELL_TEST_B}/words.txt' }],
+            import: ['${env:CSPELL_TEST_A}/${env:CSPELL_TEST_B}/cspell.json'],
         });
 
         const config = await loader.mergeConfigFileWithImports(configFile);
@@ -1051,6 +1129,7 @@ describe('environment variables in config paths', () => {
         const config = await loader.mergeConfigFileWithImports(configFile);
 
         expect(extractImportErrors(config)).toEqual([]);
+        expect(mockedLogWarning).not.toHaveBeenCalled();
         expect(config.dictionaryDefinitions).toEqual([oc({ path: fileURLToPath(new URL('words.txt', configURL)) })]);
     });
 
@@ -1104,22 +1183,6 @@ describe('Validate Dependencies', () => {
         const settings = await readSettings(filename, relativeTo);
         const dependencies = extractDependencies(settings);
         expect(dependencies).toEqual(expected);
-    });
-});
-
-describe('relativeToCwd', () => {
-    test.each`
-        filename                                      | expected
-        ${cwdURL()}                                   | ${'./'}
-        ${'../../cspell.json'}                        | ${'../../cspell.json'}
-        ${'../../cspell.json'}                        | ${'../../cspell.json'}
-        ${'../../../cspell.json'}                     | ${'../../../cspell.json'}
-        ${pathToFileURL('../../../../cspell.json')}   | ${path.resolve('../../../../cspell.json')}
-        ${pathToFileURL('./samples/cspell.json')}     | ${'./samples/cspell.json'}
-        ${pathToFileURL('../samples/cspell.json')}    | ${'../samples/cspell.json'}
-        ${new URL('https://example.com/cspell.json')} | ${'https://example.com/cspell.json'}
-    `('relativeToCwd', ({ filename, expected }) => {
-        expect(relativeToCwd(filename)).toEqual(expected);
     });
 });
 

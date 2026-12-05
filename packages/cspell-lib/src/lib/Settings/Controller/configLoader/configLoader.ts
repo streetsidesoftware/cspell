@@ -16,16 +16,16 @@ import { getVirtualFS } from '../../../fileSystem.js';
 import { srcDirectory } from '../../../pkg-info.mjs';
 import { getEnv } from '../../../util/env.js';
 import { logError, logWarning } from '../../../util/logger.js';
+import { pathErrorsMessage } from '../../../util/pathErrorsMessage.js';
 import type { ResolveFileError } from '../../../util/resolveFile.js';
 import { FileResolver } from '../../../util/resolveFile.js';
-import { ucFirst } from '../../../util/text.js';
 import {
     addTrailingSlash,
     cwdURL,
+    relativeToCwd,
     resolveFileWithURL,
     toFileDirURL,
     toFilePathOrHref,
-    toFileUrl,
     windowsDriveLetterToUpper,
 } from '../../../util/url.js';
 import {
@@ -235,6 +235,8 @@ export class ConfigLoader implements IConfigLoader {
     protected cachedPendingConfigFile: AutoResolveMap<string, Promise<Error | CSpellConfigFile>> = new AutoResolveMap();
     protected cachedMergedConfig: WeakMap<CSpellConfigFile, CacheMergeConfigFileWithImports> = new WeakMap();
     protected cachedCSpellConfigFileInMemory: WeakMap<CSpellSettings, Map<string, CSpellConfigFile>> = new WeakMap();
+    /** A config file can be merged more than once, so this keeps it from warning about its dictionary paths twice. */
+    protected warnedDictionaryPaths: Set<string> = new Set();
     protected globalSettings: CSpellSettingsI | undefined;
     protected cspellConfigFileReaderWriter: CSpellConfigFileReaderWriter;
     protected configSearch: ConfigSearch;
@@ -353,6 +355,7 @@ export class ConfigLoader implements IConfigLoader {
         this.cspellConfigFileReaderWriter.clearCachedFiles();
         this.cachedMergedConfig = new WeakMap();
         this.cachedCSpellConfigFileInMemory = new WeakMap();
+        this.warnedDictionaryPaths.clear();
         this.stopSearchAtCache = new WeakMap();
         this.prefetchGlobalSettingsAsync();
         this.#knownVirtualFiles.clear();
@@ -581,16 +584,20 @@ export class ConfigLoader implements IConfigLoader {
         const normalizedGitignoreRoot = normalizeGitignoreRoot(settings, url);
         const normalizedCacheSettings = normalizeCacheSettings(settings, url);
 
-        const pathErrors = [
+        const dictionaryErrors = [
             ...dictionaryPathErrors(normalizedDictionaryDefs),
             ...dictionaryPathErrors(normalizedOverrides),
-            ...reporterErrors,
         ];
-        if (pathErrors.length) {
+        // A dictionary reports these errors when it is used. A warning here also reports the unused ones.
+        if (dictionaryErrors.length && !this.warnedDictionaryPaths.has(url.href)) {
+            this.warnedDictionaryPaths.add(url.href);
+            logWarning(pathErrorsMessage(dictionaryErrors, url));
+        }
+        if (reporterErrors.length) {
             // A virtual config file has no import reference of its own, so it gets one for the error.
             settings.__importRef = {
                 filename: toFilePathOrHref(url),
-                error: new ConfigurationLoaderPathError(pathErrors, url),
+                error: new ConfigurationLoaderPathError(reporterErrors, url),
             };
         }
         const fileRef = settings.__importRef;
@@ -897,58 +904,8 @@ export class ConfigurationLoaderPathError extends ConfigurationLoaderError {
         public readonly errors: ResolveFileError[],
         relativeTo: string | URL,
     ) {
-        super(pathErrorsMessage(errors, relativeToCwd(relativeTo)), undefined, relativeTo);
+        super(pathErrorsMessage(errors, relativeTo), undefined, relativeTo);
     }
-}
-
-interface PathErrorText {
-    phrase: (names: string[]) => string;
-    /** What the user can do about it. It follows the message as a sentence of its own. */
-    hint?: (names: string[]) => string;
-}
-
-const pathErrorTexts: Record<ResolveFileError['reason'], PathErrorText> = {
-    envNotSet: { phrase: (names) => `${listEnvVariables(names)} ${names.length === 1 ? 'is' : 'are'} not set` },
-    envNoAccess: {
-        phrase: (names) => `no access to ${listEnvVariables(names)}`,
-        hint: (names) => `Grant access with --allow-env=${names.join(',')}`,
-    },
-};
-
-/**
- * One phrase per reason, each listing its names once, then the hints.
- */
-function pathErrorsMessage(errors: ResolveFileError[], source: string): string {
-    const namesByReason = new Map<ResolveFileError['reason'], Set<string>>();
-    for (const error of errors) {
-        const names = namesByReason.get(error.reason) ?? new Set<string>();
-        names.add(error.name);
-        namesByReason.set(error.reason, names);
-    }
-    const reasons = [...namesByReason].map(([reason, names]) => ({ text: pathErrorTexts[reason], names: [...names] }));
-    const phrases = reasons.map((r) => r.text.phrase(r.names));
-    const hints = reasons.flatMap((r) => (r.text.hint ? [r.text.hint(r.names)] : []));
-    return [`${ucFirst(phrases.join('; '))}, referenced from "${source}"`, ...hints].join('. ');
-}
-
-function listEnvVariables(names: string[]): string {
-    const list = new Intl.ListFormat('en', { type: 'conjunction' }).format(names.map((name) => `"${name}"`));
-    return `environment variable${names.length === 1 ? '' : 's'} ${list}`;
-}
-
-function relativeToCwd(file: string | URL): string {
-    const url = toFileUrl(file);
-    const cwdPath = cwdURL().pathname.split('/').slice(0, -1);
-    const urlPath = url.pathname.split('/');
-    if (urlPath[0] !== cwdPath[0]) return toFilePathOrHref(file);
-    let i = 0;
-    for (; i < cwdPath.length; ++i) {
-        if (cwdPath[i] !== urlPath[i]) break;
-    }
-    const segments = cwdPath.length - i;
-    if (segments > 3) return toFilePathOrHref(file);
-    const prefix = [...'.'.repeat(segments)].map(() => '..').join('/');
-    return [prefix || '.', ...urlPath.slice(i)].join('/');
 }
 
 export const __testing__: {
@@ -956,11 +913,9 @@ export const __testing__: {
     normalizeCacheSettings: typeof normalizeCacheSettings;
     validateRawConfigVersion: typeof validateRawConfigVersion;
     resolveGlobRoot: typeof resolveGlobRoot;
-    relativeToCwd: typeof relativeToCwd;
 } = {
     getDefaultConfigLoaderInternal,
     normalizeCacheSettings,
     validateRawConfigVersion,
     resolveGlobRoot,
-    relativeToCwd,
 };
