@@ -900,10 +900,7 @@ export class ConfigurationLoaderFailedToResolveError extends ConfigurationLoader
 }
 
 export class ConfigurationLoaderPathError extends ConfigurationLoaderError {
-    constructor(
-        public readonly errors: ResolveFileError[],
-        relativeTo: string | URL,
-    ) {
+    constructor(errors: ResolveFileError[], relativeTo: string | URL) {
         super(pathErrorsMessage(errors, relativeTo), undefined, relativeTo);
     }
 }
