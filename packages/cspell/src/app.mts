@@ -11,7 +11,7 @@ import { commandSuggestion } from './commandSuggestion.js';
 import { commandTrace } from './commandTrace.js';
 import { addGlobalOptionsAndHooks, addGlobalOptionsToAction } from './globalOptions.js';
 import { npmPackage } from './pkgInfo.js';
-import { ApplicationError } from './util/errors.js';
+import { applicationAssert } from './util/errors.js';
 import { getOutputWidth } from './util/outputWidth.js';
 
 export type { LinterCliOptions as Options } from './options.js';
@@ -31,11 +31,10 @@ export async function run(command?: Command, argv?: string[]): Promise<void> {
 
     prog.version(npmPackage.version).description('Spelling Checker for Code').name('cspell');
 
-    if (!semverSatisfies(process.versions.node, npmPackage.engines.node)) {
-        throw new ApplicationError(
-            `Unsupported NodeJS version (${process.versions.node}); ${npmPackage.engines.node} is required`,
-        );
-    }
+    applicationAssert(
+        semverSatisfies(process.versions.node, npmPackage.engines.node),
+        `Unsupported NodeJS version (${process.versions.node}); ${npmPackage.engines.node} is required`,
+    );
 
     const lintCommand = addGlobalOptionsToAction(commandLint(prog, { isDefault: true }));
     prog.addHelpText(
