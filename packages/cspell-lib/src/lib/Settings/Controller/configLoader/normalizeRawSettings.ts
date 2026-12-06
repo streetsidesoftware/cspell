@@ -13,7 +13,7 @@ import type {
 import type { ResolveFileError } from '../../../util/filePathErrors.js';
 import { FileNotFoundError } from '../../../util/filePathErrors.js';
 import { pathErrorsMessage } from '../../../util/pathErrorsMessage.js';
-import { resolveFile } from '../../../util/resolveFile.js';
+import { patchFilename, resolveFile } from '../../../util/resolveFile.js';
 import type { OptionalOrUndefined, RemoveUndefined } from '../../../util/types.js';
 import { isURLLike, relativeToCwd, resolveFileWithURL, toFilePathOrHref } from '../../../util/url.js';
 import * as util from '../../../util/util.js';
@@ -141,7 +141,8 @@ export async function normalizeReporters(
             return undefined;
         }
         if (!r.found) {
-            errorsByReporter[index] = [new FileNotFoundError(isPackageName(s) ? s : r.filename)];
+            const name = patchFilename(s).filename;
+            errorsByReporter[index] = [new FileNotFoundError(isPackageName(name) ? name : r.filename)];
             return undefined;
         }
         return r.filename;
@@ -184,9 +185,10 @@ export function reporterErrorsMessage(errors: ReporterError[], source: URL): str
 
 /**
  * Node reads a name that is not a path or a URL as a package name.
+ * @param name - a name with its placeholders filled in.
  */
 function isPackageName(name: string): boolean {
-    return !/^(?:\.\.?|~)?[/\\]/.test(name) && !path.isAbsolute(name) && !isURLLike(name);
+    return !/^\.{0,2}[/\\]/.test(name) && !path.isAbsolute(name) && !isURLLike(name);
 }
 
 export function normalizeLanguageSettings(

@@ -1251,6 +1251,20 @@ describe('environment variables in config paths', () => {
         ]);
     });
 
+    test('a reporter path that is not found is shown with its variables filled in', async () => {
+        vi.stubEnv('CSPELL_TEST_DIR', path.dirname(fileURLToPath(configURL)));
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            reporters: ['${env:CSPELL_TEST_DIR}/reporter.js'],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([
+            oc({ error: expectError(pathMessage('Reporter', 'reporter.js', 'not found')) }),
+        ]);
+    });
+
     test('a reporter with an unset variable is left out', async () => {
         vi.stubEnv('CSPELL_TEST_DIR', undefined);
         const loader = createConfigLoader();
