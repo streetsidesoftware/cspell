@@ -76,7 +76,5 @@ pnpm run check-spelling
 - **Description:** a `## Summary`, and for `feat:` a `## Feature` section with an example command line. Name the flag
   in the main text. How it works can go in an optional closing `Technical Details` block. No tool attribution or HTML
   comments. Follow `docs/pull-requests.md`.
-- Remind the user: after merge, run the Build Docs workflow (`gh workflow run update-docs.yml`) so the website's
-  `cspell lint --help` page updates. It only runs on its own for `cspell-types` changes.
 
 Show the drafts to the user. Don't commit, push, or open a PR until they say so.
