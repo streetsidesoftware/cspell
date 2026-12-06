@@ -1,18 +1,9 @@
 import type { ResolveFileError } from './resolveFile.js';
 import { relativeToCwd } from './url.js';
 
-interface PathErrorText {
-    phrase: (names: string[]) => string;
-    /** What the user can do about it. It follows the message as a sentence of its own. */
-    hint?: (names: string[]) => string;
-}
-
-const pathErrorTexts: Record<ResolveFileError['reason'], PathErrorText> = {
-    envNotSet: { phrase: (names) => `${listEnvVariables(names)} ${names.length === 1 ? 'is' : 'are'} not set` },
-    envNoAccess: {
-        phrase: (names) => `no access to ${listEnvVariables(names)}`,
-        hint: (names) => `Grant access with --allow-env=${names.join(',')}`,
-    },
+const pathErrorPhrases: Record<ResolveFileError['reason'], (names: string[]) => string> = {
+    envNotSet: (names) => `${listEnvVariables(names)} ${names.length === 1 ? 'is' : 'are'} not set`,
+    envNoAccess: (names) => `no access to ${listEnvVariables(names)}`,
 };
 
 /**
@@ -32,17 +23,14 @@ export function pathErrorsMessage(label: string, errors: ResolveFileError[], sou
 }
 
 /**
- * One phrase per reason, each listing its names once, then the hints.
+ * One phrase per reason, each listing its names once.
  */
 function describeErrors(errors: ResolveFileError[]): string {
     const errorsByReason = groupBy(errors, (error) => error.reason);
-    const reasons = [...errorsByReason].map(([reason, reasonErrors]) => ({
-        text: pathErrorTexts[reason],
-        names: [...new Set(reasonErrors.map((error) => error.name))],
-    }));
-    const phrases = reasons.map((r) => r.text.phrase(r.names));
-    const hints = reasons.flatMap((r) => (r.text.hint ? [r.text.hint(r.names)] : []));
-    return [phrases.join('; '), ...hints].join('. ');
+    const phrases = [...errorsByReason].map(([reason, reasonErrors]) =>
+        pathErrorPhrases[reason]([...new Set(reasonErrors.map((error) => error.name))]),
+    );
+    return phrases.join('; ');
 }
 
 function listEnvVariables(names: string[]): string {

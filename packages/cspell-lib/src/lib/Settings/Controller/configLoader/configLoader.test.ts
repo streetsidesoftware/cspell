@@ -994,13 +994,7 @@ describe('environment variables in config paths', () => {
 
         expect(extractImportErrors(config)).toEqual([
             oc({
-                error: expectError(
-                    pathMessage(
-                        label,
-                        file,
-                        'no access to environment variable "CSPELL_TEST_DIR". Grant access with --allow-env=CSPELL_TEST_DIR',
-                    ),
-                ),
+                error: expectError(pathMessage(label, file, 'no access to environment variable "CSPELL_TEST_DIR"')),
             }),
         ]);
     });
@@ -1184,7 +1178,7 @@ describe('environment variables in config paths', () => {
                     pathMessage(
                         'Configuration file',
                         file,
-                        'environment variable "CSPELL_TEST_A" is not set; no access to environment variable "CSPELL_TEST_B". Grant access with --allow-env=CSPELL_TEST_B',
+                        'environment variable "CSPELL_TEST_A" is not set; no access to environment variable "CSPELL_TEST_B"',
                     ),
                 ),
             }),
