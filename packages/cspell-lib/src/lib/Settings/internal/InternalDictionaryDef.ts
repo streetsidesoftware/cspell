@@ -8,7 +8,7 @@ import type {
 } from '@cspell/cspell-types';
 import type { WeightMap } from 'cspell-trie-lib';
 
-import type { ResolveFileError } from '../../util/resolveFile.js';
+import type { ResolveFileError } from '../../util/filePathErrors.js';
 
 type DictionaryDefinitionCustomUniqueFields = Omit<DictionaryDefinitionCustom, keyof DictionaryDefinitionPreferred>;
 

@@ -11,6 +11,8 @@ import resolveFrom from 'resolve-from';
 import { getFileSystem } from '../fileSystem.js';
 import { srcDirectory } from '../pkg-info.mjs';
 import { canReadEnv, getEnv } from './env.js';
+import type { ResolveFileError } from './filePathErrors.js';
+import { EnvNoAccessError, EnvNotSetError } from './filePathErrors.js';
 import { replaceTemplate } from './templates.js';
 import {
     fileURLOrPathToPath,
@@ -43,26 +45,6 @@ export interface ResolveFileResult {
      * The problems found while resolving the filename. A file that is not found is reported by `found`, not here.
      */
     errors?: ResolveFileError[];
-}
-
-/**
- * A problem found while resolving a filename.
- */
-export interface ResolveFileError {
-    /**
-     * What went wrong. For both `env` reasons, the `${env:NAME}` reference stays in the filename as written.
-     * - `envNotSet`: the variable is not set.
-     * - `envNoAccess`: the runtime does not allow reading the variable. Deno can refuse.
-     */
-    reason: 'envNotSet' | 'envNoAccess';
-    /**
-     * What the reason is about. For the `env` reasons, the variable's name.
-     */
-    name: string;
-    /**
-     * The resolved filename the problem is in. For the `env` reasons, the `${env:NAME}` stays in it as written.
-     */
-    filename: string;
 }
 
 const regExpStartsWidthNodeModules = /^node_modules[/\\]/;
@@ -104,7 +86,8 @@ export class FileResolver {
     async _resolveFile(filename: string, relativeTo: string | URL): Promise<ResolveFileResult> {
         const patched = patchFilename(filename);
         const result = await this.findFile(patched.filename, relativeTo);
-        if (patched.errors.length) result.errors = toResolveFileErrors(patched.errors, result.filename);
+        const errors = toResolveFileErrors(patched, result.filename);
+        if (errors.length) result.errors = errors;
         return result;
     }
 
@@ -332,32 +315,32 @@ export class FileResolver {
     };
 }
 
-/** A problem found while filling in a filename, before it is resolved. */
-type PatchError = Omit<ResolveFileError, 'filename'>;
-
+/** The variables that could not be filled in are found before the filename is resolved. */
 interface PatchedFilename {
     filename: string;
-    errors: PatchError[];
+    notSet: string[];
+    noAccess: string[];
 }
 
 /**
  * Fill in a leading `~` and the `${name}` placeholders of a filename.
  */
 export function patchFilename(filename: string): PatchedFilename {
-    const errors: PatchError[] = [];
+    const notSet = new Set<string>();
+    const noAccess = new Set<string>();
     const withHome = filename.replace(/^~(?=[/\\])/, () => os.homedir());
     const patched = replaceTemplate(withHome, (name) =>
         name.startsWith('env:') ? envValue(name.slice(4)) : templateValue(name),
     );
-    return { filename: patched, errors };
+    return { filename: patched, notSet: [...notSet], noAccess: [...noAccess] };
 
     function envValue(variable: string): string | undefined {
         if (!canReadEnv(variable)) {
-            errors.push({ name: variable, reason: 'envNoAccess' });
+            noAccess.add(variable);
             return undefined;
         }
         const value = getEnv(variable);
-        if (value === undefined) errors.push({ name: variable, reason: 'envNotSet' });
+        if (value === undefined) notSet.add(variable);
         return value;
     }
 }
@@ -395,11 +378,17 @@ export function resolveRelativeTo(filename: string | URL, relativeTo: string | U
     if (filename instanceof URL) return { url: filename, errors: [] };
     const patched = patchFilename(filename);
     const url = resolveFileWithURL(patched.filename, toFileUrl(relativeTo));
-    return { url, errors: toResolveFileErrors(patched.errors, toFilePathOrHref(url)) };
+    return { url, errors: toResolveFileErrors(patched, toFilePathOrHref(url)) };
 }
 
-function toResolveFileErrors(errors: PatchError[], filename: string): ResolveFileError[] {
-    return errors.map((error) => ({ ...error, filename }));
+/**
+ * One error per reason, each listing its variables.
+ */
+function toResolveFileErrors(patched: PatchedFilename, filename: string): ResolveFileError[] {
+    const errors: ResolveFileError[] = [];
+    if (patched.notSet.length) errors.push(new EnvNotSetError(patched.notSet, filename));
+    if (patched.noAccess.length) errors.push(new EnvNoAccessError(patched.noAccess, filename));
+    return errors;
 }
 
 function isRelative(filename: string | URL): boolean {

@@ -13,7 +13,7 @@ import { WeakWeakMap } from '@streetsidesoftware/auto-resolve-map';
 import type { WeightMap } from 'cspell-trie-lib';
 import { mapDictionaryInformationToWeightMap } from 'cspell-trie-lib';
 
-import type { ResolveFileError } from '../../util/resolveFile.js';
+import type { ResolveFileError } from '../../util/filePathErrors.js';
 import { resolveRelativeTo } from '../../util/resolveFile.js';
 import type { RequireOptional, UnionFields } from '../../util/types.js';
 import { toFilePathOrHref } from '../../util/url.js';

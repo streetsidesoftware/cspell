@@ -15,9 +15,9 @@ import type { VFileSystem } from '../../../fileSystem.js';
 import { getVirtualFS } from '../../../fileSystem.js';
 import { srcDirectory } from '../../../pkg-info.mjs';
 import { getEnv } from '../../../util/env.js';
+import type { ResolveFileError } from '../../../util/filePathErrors.js';
 import { logError, logWarning } from '../../../util/logger.js';
 import { pathErrorsMessage } from '../../../util/pathErrorsMessage.js';
-import type { ResolveFileError } from '../../../util/resolveFile.js';
 import { FileResolver } from '../../../util/resolveFile.js';
 import {
     addTrailingSlash,
@@ -56,6 +56,7 @@ import {
     normalizeOverrides,
     normalizeReporters,
     normalizeSettingsGlobs,
+    reporterErrorsMessage,
 } from './normalizeRawSettings.js';
 import type { PnPSettingsOptional } from './PnPSettings.js';
 import { defaultPnPSettings, normalizePnPSettings } from './PnPSettings.js';
@@ -601,7 +602,11 @@ export class ConfigLoader implements IConfigLoader {
             // A virtual config file has no import reference of its own, so it gets one for the error.
             settings.__importRef = {
                 filename: toFilePathOrHref(url),
-                error: new ConfigurationLoaderPathError('Reporter', normalizedReporters.errors, url),
+                error: new ConfigurationLoaderError(
+                    reporterErrorsMessage(normalizedReporters.errors, url),
+                    undefined,
+                    url,
+                ),
             };
         }
 

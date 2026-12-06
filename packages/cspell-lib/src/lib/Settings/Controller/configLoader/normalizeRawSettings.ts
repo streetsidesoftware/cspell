@@ -9,10 +9,12 @@ import type {
     ReporterSettings,
 } from '@cspell/cspell-types';
 
-import type { ResolveFileError } from '../../../util/resolveFile.js';
+import type { ResolveFileError } from '../../../util/filePathErrors.js';
+import { FileNotFoundError } from '../../../util/filePathErrors.js';
+import { pathErrorsMessage } from '../../../util/pathErrorsMessage.js';
 import { resolveFile } from '../../../util/resolveFile.js';
 import type { OptionalOrUndefined, RemoveUndefined } from '../../../util/types.js';
-import { resolveFileWithURL, toFilePathOrHref } from '../../../util/url.js';
+import { relativeToCwd, resolveFileWithURL, toFilePathOrHref } from '../../../util/url.js';
 import * as util from '../../../util/util.js';
 import { isDictionaryFileDefinitionInternal, mapDictDefsToInternal } from '../../internal/index.js';
 import { toGlobDef } from './toGlobDef.js';
@@ -100,11 +102,24 @@ export function normalizeOverrides(settings: NormalizeOverrides, pathToSettingsF
 
 type NormalizeReporters = Pick<CSpellUserSettings, 'reporters'>;
 
+class ReporterEntryError extends Error {
+    override name = 'ReporterEntryError';
+
+    /**
+     * @param entry - the entry's position in the list of reporters, counted from 1.
+     */
+    constructor(readonly entry: number) {
+        super('must be a string, or an array whose first item is a string');
+    }
+}
+
+type ReporterError = ResolveFileError | ReporterEntryError;
+
 interface NormalizedReporters {
     /**
-     * The errors from resolving reporter names. Those reporters are left out.
+     * The problems with the reporters that were left out.
      */
-    errors?: ResolveFileError[] | undefined;
+    errors?: ReporterError[] | undefined;
     reporters?: CSpellUserSettings['reporters'];
 }
 
@@ -115,7 +130,7 @@ export async function normalizeReporters(
     if (settings.reporters === undefined) return {};
 
     // Indexed by reporter, so the errors keep the order of the reporters.
-    const errorsByReporter: ResolveFileError[][] = [];
+    const errorsByReporter: ReporterError[][] = [];
 
     async function resolve(s: string, index: number): Promise<string | undefined> {
         if (s === 'default') return s;
@@ -125,8 +140,8 @@ export async function normalizeReporters(
             return undefined;
         }
         if (!r.found) {
-            // console.warn('Not found: %o', { filename: s, relativeTo: pathToSettingsFile.href });
-            throw new Error(`Not found: "${s}"`);
+            errorsByReporter[index] = [new FileNotFoundError(s)];
+            return undefined;
         }
         return r.filename;
     }
@@ -135,7 +150,10 @@ export async function normalizeReporters(
         if (typeof s === 'string') {
             return resolve(s, index);
         }
-        if (!Array.isArray(s) || typeof s[0] !== 'string') throw new TypeError('Invalid Reporter');
+        if (!Array.isArray(s) || typeof s[0] !== 'string') {
+            errorsByReporter[index] = [new ReporterEntryError(index + 1)];
+            return undefined;
+        }
         // Preserve the shape of Reporter Setting while resolving the reporter file.
         const [r, ...rest] = s;
         const filename = await resolve(r, index);
@@ -147,6 +165,25 @@ export async function normalizeReporters(
     const errors = errorsByReporter.flat();
     return errors.length ? { reporters, errors } : { reporters };
 }
+
+/**
+ * One line per reporter that was left out.
+ */
+export function reporterErrorsMessage(errors: ReporterError[], source: URL): string {
+    const relSource = relativeToCwd(source);
+    const fileErrors: ResolveFileError[] = [];
+    const entryLines: string[] = [];
+    for (const error of errors) {
+        if (error instanceof ReporterEntryError) {
+            entryLines.push(`Reporter entry ${error.entry} in "${relSource}": ${error.message}`);
+        } else {
+            fileErrors.push(error);
+        }
+    }
+    const lines = fileErrors.length ? [pathErrorsMessage('Reporter', fileErrors, source), ...entryLines] : entryLines;
+    return lines.join('\n');
+}
+
 export function normalizeLanguageSettings(
     languageSettings: LanguageSetting[] | undefined,
 ): LanguageSetting[] | undefined {

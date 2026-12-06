@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { DictionaryDefinition, DictionaryDefinitionLegacy } from '@cspell/cspell-types';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
+import { EnvNotSetError } from '../../util/filePathErrors.js';
 import { isDefined } from '../../util/util.js';
 import { getDefaultBundledSettingsAsync } from '../DefaultSettings.js';
 import { createDictionaryReferenceCollection as createRefCol } from '../DictionaryReferenceCollection.js';
@@ -220,16 +221,8 @@ describe('errors in dictionary paths', () => {
             configURL,
         );
         expect(def).toHaveProperty('__errors', [
-            {
-                name: 'CSPELL_TEST_DIR',
-                reason: 'envNotSet',
-                filename: path.join(dir, '${env:CSPELL_TEST_DIR}', 'words.txt'),
-            },
-            {
-                name: 'CSPELL_TEST_TRIE',
-                reason: 'envNotSet',
-                filename: path.join(dir, '${env:CSPELL_TEST_TRIE}', 'words.btrie'),
-            },
+            new EnvNotSetError(['CSPELL_TEST_DIR'], path.join(dir, '${env:CSPELL_TEST_DIR}', 'words.txt')),
+            new EnvNotSetError(['CSPELL_TEST_TRIE'], path.join(dir, '${env:CSPELL_TEST_TRIE}', 'words.btrie')),
         ]);
     });
 
@@ -246,11 +239,7 @@ describe('errors in dictionary paths', () => {
         expect(copy).not.toBe(def);
         expect(copy.noSuggest).toBe(true);
         expect(copy).toHaveProperty('__errors', [
-            {
-                name: 'CSPELL_TEST_DIR',
-                reason: 'envNotSet',
-                filename: path.join(dir, '${env:CSPELL_TEST_DIR}', 'words.txt'),
-            },
+            new EnvNotSetError(['CSPELL_TEST_DIR'], path.join(dir, '${env:CSPELL_TEST_DIR}', 'words.txt')),
         ]);
     });
 });
