@@ -16,6 +16,7 @@ describe('index', () => {
             isUrlLike: expect.any(Function),
             toURL: expect.any(Function),
             urlParent: expect.any(Function),
+            urlRemoveFilename: expect.any(Function),
         });
     });
 });

@@ -602,6 +602,37 @@ describe('Validate cli', () => {
         });
     });
 
+    describe('${root}', () => {
+        // cspell:ignore zqxgenerated zqxvendor zqxsrc zqxoverride
+        const pathGlobRoot = (...parts: string[]) => pathFeat('glob-root', ...parts);
+
+        test.each`
+            layout                      | root                 | config                     | generated | vendor
+            ${'config above the root'}  | ${'configs/project'} | ${'cspell.json'}           | ${false}  | ${false}
+            ${'config above the root'}  | ${'configs/project'} | ${'cspell.glob-root.json'} | ${false}  | ${false}
+            ${'config beside the root'} | ${'project'}         | ${'cspell.json'}           | ${false}  | ${true}
+            ${'config beside the root'} | ${'project'}         | ${'cspell.glob-root.json'} | ${false}  | ${false}
+        `('lint --root with the $layout: $config', async ({ root, config, generated, vendor }) => {
+            const cmd = argv(
+                'lint',
+                '--root',
+                pathGlobRoot(root),
+                '--config',
+                pathGlobRoot('configs', config),
+                '--no-progress',
+                '**',
+            );
+            const result = app.run(getCommander(), cmd);
+            await expect(result).rejects.toThrow(app.CheckFailed);
+            const output = JSON.stringify(logger.normalizedHistory());
+            expect(output.includes('zqxgenerated')).toBe(generated);
+            expect(output.includes('zqxvendor')).toBe(vendor);
+            expect(output.includes('zqxsrc')).toBe(true);
+            // The override applies to the root's `src` folder.
+            expect(output.includes('zqxoverride')).toBe(false);
+        });
+    });
+
     test.each`
         cmdArgs
         ${['--help']}

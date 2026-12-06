@@ -186,14 +186,14 @@ export class DocumentValidator {
         const docSettings = await timePromise(
             this.perfTiming,
             '_determineTextDocumentSettings',
-            determineTextDocumentSettings(this._document, config),
+            determineTextDocumentSettings(this._document, config, options),
         );
         const dict = await timePromise(this.perfTiming, '_getDictionaryInternal', getDictionaryInternal(docSettings));
 
         const stopMeasure = measurePerf('DocumentValidator._prepareAsync');
 
         const recGlobMatcherTime = recordPerfTime(this.perfTiming, '_GlobMatcher');
-        const matcher = getGlobMatcherForExcluding(localConfig?.ignorePaths);
+        const matcher = getGlobMatcherForExcluding(localConfig?.ignorePaths, options.root);
         const uri = this._document.uri;
         recGlobMatcherTime();
         const recShouldCheckTime = recordPerfTime(this.perfTiming, '_shouldCheck');
@@ -240,7 +240,7 @@ export class DocumentValidator {
         assert(this._preparations, ERROR_NOT_PREPARED);
         const timer = createPerfTimer('_updatePrep');
         const prep = this._preparations;
-        const docSettings = await determineTextDocumentSettings(this._document, prep.config);
+        const docSettings = await determineTextDocumentSettings(this._document, prep.config, this.options);
         const dict = await getDictionaryInternal(docSettings);
         const stopMeasure = measurePerf('DocumentValidator._updatePrep');
         const shouldCheck = docSettings.enabled ?? true;
@@ -726,12 +726,12 @@ export async function shouldCheckDocument(
         extractImportErrors(localConfig).forEach((e) => addPossibleError(e.error));
 
         const config = mergeSettings(settings, localConfig);
-        const matcher = getGlobMatcherForExcluding(localConfig?.ignorePaths);
+        const matcher = getGlobMatcherForExcluding(localConfig?.ignorePaths, options.root);
         // eslint-disable-next-line unicorn/prefer-regexp-test
         if (!options.forceCheck && matcher.match(uriToFilePath(doc.uri))) {
             return { errors, shouldCheck: false, settings: localConfig, reason: 'Excluded by ignorePaths.' };
         }
-        const docSettings = await determineTextDocumentSettings(doc, config);
+        const docSettings = await determineTextDocumentSettings(doc, config, options);
         const shouldCheck = options.forceCheck || (docSettings.enabled ?? true);
         const reason = shouldCheck ? undefined : 'Excluded by overrides or languageSettings.';
         return { errors, shouldCheck, settings: docSettings, reason };

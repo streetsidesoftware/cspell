@@ -15,6 +15,7 @@ export type {
     IncludeExcludeOptions,
     Logger,
     PerfTimer,
+    RootFolderOptions,
     SpellCheckFileOptions,
     SpellCheckFilePerf,
     SpellCheckFileResult,

@@ -766,6 +766,16 @@ function tests(): TestCase[] {
         [['tests/*.test.ts'], '${cwd}', 'tests/code.test.ts', true, 'Relative file with Root'],
         [['tests/**/*.test.ts'], '${cwd}', 'tests/nested/code.test.ts', true, 'Relative file with Root'],
 
+        // `${root}` is the root of the matcher, not the root of the glob.
+        [{ glob: '${root}/dist/**', root: '/User/code/base' }, '/User/code/clone', '/User/code/clone/dist/a.md', true, '${root}/dist/**'],
+        [{ glob: '${root}/dist/**', root: '/User/code/base' }, '/User/code/clone', '/User/code/base/dist/a.md', false, '${root}/dist/**'],
+        [['${root}/dist/'], '/User/code/clone', '/User/code/clone/dist/a.md', true, '${root}/dist/'],
+        [['${root}/dist/'], '/User/code/clone', '/User/code/clone/src/dist/a.md', false, '${root}/dist/'],
+        [{ glob: 'vendor', root: '${root}' }, '/User/code/clone', '/User/code/clone/src/vendor/a.md', true, 'root: ${root}'],
+        [{ glob: 'vendor', root: '${root}' }, '/User/code/clone', '/User/code/base/vendor/a.md', false, 'root: ${root}'],
+        [{ glob: 'dist/**', root: '${root}/packages' }, '/User/code/clone', '/User/code/clone/packages/dist/a.md', true, 'root: ${root}/packages'],
+        [{ glob: 'dist/**', root: '${root}/packages' }, '/User/code/clone', '/User/code/clone/dist/a.md', false, 'root: ${root}/packages'],
+
         // With non matching Root
         [['*.json'], '/User/lib/src', '/User/code/src/settings.json', false, 'With non matching Root *.json'],
         [['.vscode'], '/User/lib/src', '/User/code/src/.vscode/settings.json', false, 'With non matching Root .vscode'],

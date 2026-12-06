@@ -48,10 +48,10 @@ settings (see [Merge Rules](#merge-rules) below for how array-like settings are 
 1. **The configuration loaded at start up** -- the same configuration used in Step 1. Repeat `--config <path>`
    to [specify multiple files](./index.mdx#use-multiple-configuration-files). CSpell merges those files in the
    order given. For each file, CSpell merges its imports first, then the file's own settings. Without `--config`,
-   CSpell uses the single file specified by `CSPELL_CONFIG_PATH` or searches upward from the current directory
-   (or `--root`). A few CLI flags adjust these settings directly. Use `--dictionary <name>` and
-   `--disable-dictionary <name>` to enable or disable dictionaries, and `--report <level>` to choose which
-   categories of unknown words to report.
+   CSpell uses the single file specified by `CSPELL_CONFIG_PATH` or searches upward from the root. By default, the
+   root is the current directory. Use `CSPELL_ROOT` to set the root, or override it with `--root`. Use
+   `--dictionary <name>` and `--disable-dictionary <name>` to enable or disable dictionaries, and `--report <level>`
+   to choose which categories of unknown words to report.
 1. **The configuration nearest the document** -- found by a second, independent search that starts at the
    document's own directory and walks upward. Its settings override the configuration loaded at start up. The
    search is skipped when `--no-config-search` is used, or when the configuration loaded at start up sets
@@ -59,9 +59,9 @@ settings (see [Merge Rules](#merge-rules) below for how array-like settings are 
 
 Where the search for the nearest configuration stops:
 
-- With one or more `--config` paths or with `CSPELL_CONFIG_PATH`, the search stops at the root (the current
-  directory, or `--root`) before looking in it. The search only finds configuration files in folders below the
-  root. A configuration file in the root can still be named explicitly.
+- With one or more `--config` paths or with `CSPELL_CONFIG_PATH`, the search stops before looking in the root
+  directory set by `--root` or `CSPELL_ROOT`, or the current directory by default. The search only finds
+  configuration files in folders below the root. A configuration file in the root can still be named explicitly.
 - With `--stop-config-search-at <dir>`, the search stops at `<dir>`, after looking in it. With `--config`, a `<dir>`
   at or above the root takes the place of the root, so the search looks in the root and the folders above it, up to
   `<dir>`.

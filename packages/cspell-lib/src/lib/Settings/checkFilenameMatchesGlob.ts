@@ -1,3 +1,7 @@
+import type { Glob } from '@cspell/cspell-types';
+
+import { checkFilenameMatchesExcludeGlob } from '../globs/checkFilenameMatchesGlob.js';
+
 /**
  * @param filename - filename
  * @param globs - globs
@@ -5,5 +9,6 @@
  * @deprecated true
  * @deprecationMessage No longer actively supported. Use package: `cspell-glob`.
  */
-
-export { checkFilenameMatchesExcludeGlob as checkFilenameMatchesGlob } from '../globs/checkFilenameMatchesGlob.js';
+export function checkFilenameMatchesGlob(filename: string, globs: Glob | Glob[]): boolean {
+    return checkFilenameMatchesExcludeGlob(filename, globs);
+}

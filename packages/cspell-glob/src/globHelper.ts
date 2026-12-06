@@ -22,7 +22,10 @@ export const defaultPath: PathInterface = fileUrlBuilder.path;
 
 export const GlobPlaceHolders = {
     cwd: '${cwd}',
+    root: '${root}',
 };
+
+const globPlaceHolders: readonly string[] = Object.values(GlobPlaceHolders);
 
 export const GlobPatterns = {
     suffixAny: '/**',
@@ -111,9 +114,10 @@ function toGlobPatternWithRoot(glob: GlobPattern, root: string, builder: FileUrl
     }
     const pattern = toPattern();
 
-    if (pattern.glob.startsWith(GlobPlaceHolders.cwd)) {
-        pattern.root = GlobPlaceHolders.cwd;
-        pattern.glob = pattern.glob.replace(GlobPlaceHolders.cwd, '');
+    const placeHolder = leadingPlaceHolder(pattern.glob);
+    if (placeHolder) {
+        pattern.root = placeHolder;
+        pattern.glob = pattern.glob.slice(placeHolder.length);
     }
 
     return pattern;
@@ -209,6 +213,7 @@ export interface NormalizeOptions {
     extendNested?: boolean | undefined;
     /**
      * This is the root to use for the glob if the glob does not already contain one.
+     * It is also the replacement for `${root}` in either the root or in the glob.
      */
     root: string;
 
@@ -260,13 +265,15 @@ export function normalizeGlobPattern(g: GlobPattern, options: NormalizeOptions):
     const rawGlob = g.glob;
 
     gr.glob = trimGlob(g.glob);
-    if (gr.glob.startsWith(GlobPlaceHolders.cwd)) {
-        gr.glob = gr.glob.replace(GlobPlaceHolders.cwd, '');
-        gr.root = GlobPlaceHolders.cwd;
+    const globPlaceHolder = leadingPlaceHolder(gr.glob);
+    if (globPlaceHolder) {
+        gr.glob = gr.glob.slice(globPlaceHolder.length);
+        gr.root = globPlaceHolder;
     }
-    if (gr.root.startsWith(GlobPlaceHolders.cwd)) {
-        const relRoot = gr.root.replace(GlobPlaceHolders.cwd, './');
-        const r = builder.toFileDirURL(relRoot, cwdUrl);
+    const rootPlaceHolder = leadingPlaceHolder(gr.root);
+    if (rootPlaceHolder) {
+        const relRoot = './' + gr.root.slice(rootPlaceHolder.length);
+        const r = builder.toFileDirURL(relRoot, rootPlaceHolder === GlobPlaceHolders.root ? rootUrl : cwdUrl);
         // `${cwd}/dir` becomes `.//dir`. The URL has already resolved `.` and `..`.
         r.pathname = r.pathname.replaceAll(/\/{2,}/g, '/');
         gr.root = builder.urlToFilePathOrHref(r);
@@ -481,8 +488,15 @@ interface SplitGlob {
 }
 
 function isGlobPart(part: string): boolean {
-    if (part === GlobPlaceHolders.cwd) return false;
+    if (globPlaceHolders.includes(part)) return false;
     return hasGlobCharacters(part);
+}
+
+/**
+ * @returns the placeholder that `value` starts with, if any.
+ */
+function leadingPlaceHolder(value: string): string | undefined {
+    return globPlaceHolders.find((placeHolder) => value.startsWith(placeHolder));
 }
 
 /**
@@ -537,7 +551,7 @@ function rootToUrl(root: string, builder: FileUrlBuilder): URL {
 
 function fixPatternRoot(glob: GlobPatternWithRoot, builder: FileUrlBuilder): GlobPatternWithRoot {
     // Gets resolved later.
-    if (glob.root.startsWith(GlobPlaceHolders.cwd)) {
+    if (leadingPlaceHolder(glob.root)) {
         return glob;
     }
 
@@ -564,7 +578,7 @@ function fixPatternGlob(glob: GlobPatternWithRoot, builder: FileUrlBuilder): voi
 }
 
 function fixPatternRelativeToRoot(glob: GlobPatternWithRoot, root: URL, builder: FileUrlBuilder): void {
-    if (glob.root.startsWith(GlobPlaceHolders.cwd)) return;
+    if (leadingPlaceHolder(glob.root)) return;
 
     const rel = builder.relative(root, builder.toFileDirURL(glob.root));
     if (rel.startsWith('/') || rel.startsWith('../')) return;
