@@ -83,8 +83,8 @@ Each rule is written for people in the linked section. Read it before working in
 - **Writing for users:** READMEs, the website, doc comments, published PRs, and the errors and warnings cspell
   reports. See [Writing for users](docs/writing-for-users.md).
 - **Word choice:** for settings and features, "enable" and "disable", not "on" and "off". For precedence, say what
-  happens, such as "overrides" or "replaces", not "wins". This applies to comments and `docs/` too. See
-  [Word choice](docs/writing-for-users.md#word-choice).
+  happens, such as "overrides" or "replaces", not "wins". This also applies to comments, `docs/`, and the errors and
+  warnings cspell reports. See [Word choice](docs/writing-for-users.md#word-choice).
 - **Workflows:** give a new or changed workflow `workflow_dispatch` when possible. Add `workflow_call` only to a new
   workflow without a `concurrency` section. See
   [CI](docs/build-and-packaging.md#ci).

@@ -30,7 +30,8 @@ Those readers are [users](./glossary.md#users): people who run cspell, write its
 
 ## Word choice
 
-These also apply to comments, internal ones included, and to the docs in `docs/`.
+These also apply to comments, internal ones included, to the docs in `docs/`, and to the errors and warnings cspell
+reports.
 
 - For settings and features, write "enable" and "disable", and "enabled" and "disabled". Not "turn on" or "turn off",
   and not "on" or "off".
