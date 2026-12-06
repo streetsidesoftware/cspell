@@ -40,3 +40,11 @@ These also apply to comments, internal ones included, and to the docs in `docs/`
   "settings file".
 - Name the exact file, folder, or setting a sentence is about: "In `ignorePaths`, `/fixtures` matches
   `fixtures/sample.md`", not "the glob matches the file in that folder".
+
+## Messages
+
+These apply to the errors and warnings cspell reports.
+
+- Don't tell the reader how to use a product that cspell doesn't control, such as another tool's command-line flags.
+  That product's options can change in any release, so the advice goes stale. The message also can't know how that
+  product is run.
