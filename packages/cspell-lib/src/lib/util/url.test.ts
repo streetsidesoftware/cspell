@@ -198,6 +198,7 @@ describe('relativeToCwd', () => {
         ${pathToFileURL('../samples/cspell.json')}    | ${'../samples/cspell.json'}
         ${pathToFileURL('./my samples/cspell.json')}  | ${'./my samples/cspell.json'}
         ${'./${env:DIR}/cspell.json'}                 | ${'./${env:DIR}/cspell.json'}
+        ${cwdURL().href + '100%zz/cspell.json'}       | ${'./100%zz/cspell.json'}
         ${new URL('https://example.com/cspell.json')} | ${'https://example.com/cspell.json'}
     `('relativeToCwd', ({ filename, expected }) => {
         expect(relativeToCwd(filename)).toEqual(expected);
