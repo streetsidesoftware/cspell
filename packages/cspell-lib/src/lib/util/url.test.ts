@@ -187,6 +187,8 @@ function f(url: URL) {
 }
 
 describe('relativeToCwd', () => {
+    const remoteURL = new URL('x.json', cwdURL().href.replace('file://', 'https://example.com'));
+
     test.each`
         filename                                      | expected
         ${cwdURL()}                                   | ${'./'}
@@ -200,6 +202,7 @@ describe('relativeToCwd', () => {
         ${'./${env:DIR}/cspell.json'}                 | ${'./${env:DIR}/cspell.json'}
         ${cwdURL().href + '100%zz/cspell.json'}       | ${'./100%zz/cspell.json'}
         ${new URL('https://example.com/cspell.json')} | ${'https://example.com/cspell.json'}
+        ${remoteURL}                                  | ${remoteURL.href}
     `('relativeToCwd', ({ filename, expected }) => {
         expect(relativeToCwd(filename)).toEqual(expected);
     });

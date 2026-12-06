@@ -41,6 +41,7 @@ export function toFileUrl(file: string | URL): URL {
 
 export function relativeToCwd(file: string | URL): string {
     const url = toFileUrl(file);
+    if (url.protocol !== 'file:') return toFilePathOrHref(file);
     const cwdPath = cwdURL().pathname.split('/').slice(0, -1);
     const urlPath = url.pathname.split('/');
     if (urlPath[0] !== cwdPath[0]) return toFilePathOrHref(file);
