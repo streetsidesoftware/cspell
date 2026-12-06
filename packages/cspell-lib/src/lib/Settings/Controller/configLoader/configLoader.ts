@@ -580,7 +580,7 @@ export class ConfigLoader implements IConfigLoader {
         const normalizedDictionaryDefs = normalizeDictionaryDefs(settings, url);
         const normalizedSettingsGlobs = normalizeSettingsGlobs(settings, url);
         const normalizedOverrides = normalizeOverrides(settings, url);
-        const { errors: reporterErrors = [], ...normalizedReporters } = await normalizeReporters(settings, url);
+        const normalizedReporters = await normalizeReporters(settings, url);
         const normalizedGitignoreRoot = normalizeGitignoreRoot(settings, url);
         const normalizedCacheSettings = normalizeCacheSettings(settings, url);
 
@@ -588,6 +588,7 @@ export class ConfigLoader implements IConfigLoader {
             ...dictionaryPathErrors(normalizedDictionaryDefs),
             ...dictionaryPathErrors(normalizedOverrides),
         ];
+
         // A dictionary reports these errors when it is used. A warning here also reports the unused ones.
         if (dictionaryErrors.length && !this.warnedDictionaryPaths.has(url.href)) {
             this.warnedDictionaryPaths.add(url.href);
@@ -595,13 +596,15 @@ export class ConfigLoader implements IConfigLoader {
                 logWarning(pathErrorsMessage(`Dictionary "${dict.name}" file`, dict.errors, url));
             }
         }
-        if (reporterErrors.length) {
+
+        if (normalizedReporters.errors?.length) {
             // A virtual config file has no import reference of its own, so it gets one for the error.
             settings.__importRef = {
                 filename: toFilePathOrHref(url),
-                error: new ConfigurationLoaderPathError('Reporter', reporterErrors, url),
+                error: new ConfigurationLoaderPathError('Reporter', normalizedReporters.errors, url),
             };
         }
+
         const fileRef = settings.__importRef;
 
         const fileSettings: CSpellSettingsI = csi({
@@ -610,7 +613,7 @@ export class ConfigLoader implements IConfigLoader {
             ...normalizedDictionaryDefs,
             ...normalizedSettingsGlobs,
             ...normalizedOverrides,
-            ...normalizedReporters,
+            reporters: normalizedReporters.reporters,
             ...normalizedGitignoreRoot,
             ...normalizedCacheSettings,
         } as Partial<CSpellSettingsI>);

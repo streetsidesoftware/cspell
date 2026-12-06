@@ -97,13 +97,17 @@ export function normalizeOverrides(settings: NormalizeOverrides, pathToSettingsF
 
     return overrides ? { overrides } : {};
 }
+
 type NormalizeReporters = Pick<CSpellUserSettings, 'reporters'>;
-interface NormalizedReporters extends NormalizeReporters {
+
+interface NormalizedReporters {
     /**
      * The errors from resolving reporter names. Those reporters are left out.
      */
-    errors?: ResolveFileError[];
+    errors?: ResolveFileError[] | undefined;
+    reporters?: CSpellUserSettings['reporters'];
 }
+
 export async function normalizeReporters(
     settings: NormalizeReporters,
     pathToSettingsFile: URL,
