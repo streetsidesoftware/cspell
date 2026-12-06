@@ -10,7 +10,7 @@ describe('filePathErrors', () => {
         ${new EnvNotSetError(['A', 'B', 'C'], '/f')}        | ${'environment variables "A", "B", and "C" are not set'}
         ${new EnvNoAccessError(['A'], '/f')}                | ${'no access to environment variable "A"'}
         ${new EnvNoAccessError(['A', 'B'], '/f')}           | ${'no access to environment variables "A" and "B"'}
-        ${new FileNotFoundError('cspell-missing-reporter')} | ${'file not found'}
+        ${new FileNotFoundError('cspell-missing-reporter')} | ${'not found'}
     `('$error.name $message', ({ error, message }) => {
         expect(error.message).toBe(message);
     });

@@ -1,4 +1,5 @@
 import { homedir } from 'node:os';
+import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type {
@@ -14,7 +15,7 @@ import { FileNotFoundError } from '../../../util/filePathErrors.js';
 import { pathErrorsMessage } from '../../../util/pathErrorsMessage.js';
 import { resolveFile } from '../../../util/resolveFile.js';
 import type { OptionalOrUndefined, RemoveUndefined } from '../../../util/types.js';
-import { relativeToCwd, resolveFileWithURL, toFilePathOrHref } from '../../../util/url.js';
+import { isURLLike, relativeToCwd, resolveFileWithURL, toFilePathOrHref } from '../../../util/url.js';
 import * as util from '../../../util/util.js';
 import { isDictionaryFileDefinitionInternal, mapDictDefsToInternal } from '../../internal/index.js';
 import { toGlobDef } from './toGlobDef.js';
@@ -140,7 +141,7 @@ export async function normalizeReporters(
             return undefined;
         }
         if (!r.found) {
-            errorsByReporter[index] = [new FileNotFoundError(s)];
+            errorsByReporter[index] = [new FileNotFoundError(isPackageName(s) ? s : r.filename)];
             return undefined;
         }
         return r.filename;
@@ -171,17 +172,21 @@ export async function normalizeReporters(
  */
 export function reporterErrorsMessage(errors: ReporterError[], source: URL): string {
     const relSource = relativeToCwd(source);
-    const fileErrors: ResolveFileError[] = [];
-    const entryLines: string[] = [];
-    for (const error of errors) {
-        if (error instanceof ReporterEntryError) {
-            entryLines.push(`Reporter entry ${error.entry} in "${relSource}": ${error.message}`);
-        } else {
-            fileErrors.push(error);
-        }
-    }
-    const lines = fileErrors.length ? [pathErrorsMessage('Reporter', fileErrors, source), ...entryLines] : entryLines;
-    return lines.join('\n');
+    const fileErrors = errors.filter((error): error is ResolveFileError => !(error instanceof ReporterEntryError));
+    const errorsByFile = util.groupBy(fileErrors, (error) => error.filename);
+    const lines = errors.map((error) =>
+        error instanceof ReporterEntryError
+            ? `Reporter entry ${error.entry} in "${relSource}": ${error.message}`
+            : pathErrorsMessage('Reporter', errorsByFile.get(error.filename) ?? [error], source),
+    );
+    return util.unique(lines).join('\n');
+}
+
+/**
+ * Node reads a name that is not a path or a URL as a package name.
+ */
+function isPackageName(name: string): boolean {
+    return !/^(?:\.\.?|~)?[/\\]/.test(name) && !path.isAbsolute(name) && !isURLLike(name);
 }
 
 export function normalizeLanguageSettings(

@@ -343,17 +343,18 @@ describe('Validate Glob resolution', () => {
     });
 
     test.each`
-        reporters                      | line
-        ${['./reporter.js']}           | ${'Reporter "./reporter.js", referenced by "{config}": file not found'}
-        ${['cspell-missing-reporter']} | ${'Reporter "cspell-missing-reporter", referenced by "{config}": file not found'}
-        ${[{}]}                        | ${'Reporter entry 1 in "{config}": must be a string, or an array whose first item is a string'}
-        ${['default', [{}]]}           | ${'Reporter entry 2 in "{config}": must be a string, or an array whose first item is a string'}
+        reporters                             | line
+        ${['./reporter.js']}                  | ${'Reporter "{dir}/reporter.js", referenced by "{dir}/cspell.json": not found'}
+        ${['./reporter.js', './reporter.js']} | ${'Reporter "{dir}/reporter.js", referenced by "{dir}/cspell.json": not found'}
+        ${['cspell-missing-reporter']}        | ${'Reporter "cspell-missing-reporter", referenced by "{dir}/cspell.json": not found'}
+        ${[{}]}                               | ${'Reporter entry 1 in "{dir}/cspell.json": must be a string, or an array whose first item is a string'}
+        ${['default', [{}]]}                  | ${'Reporter entry 2 in "{dir}/cspell.json": must be a string, or an array whose first item is a string'}
     `('a reporter that cannot be used is an error $reporters', async ({ reporters, line }) => {
         const file = rSrcLib('cspell.json');
 
         const config = await cc({ reporters }, file);
 
-        const message = line.replace('{config}', relativeToCwd(toFileUrl(file)));
+        const message = line.replaceAll('{dir}', relativeToCwd(rSrcLib('.')));
         expect(extractImportErrors(config)).toEqual([oc({ error: expectError(message) })]);
         expect(config.reporters).toEqual(reporters.filter((reporter: unknown) => reporter === 'default'));
     });
@@ -1225,11 +1226,13 @@ describe('environment variables in config paths', () => {
         expect(config.dictionaryDefinitions).toEqual([oc({ path: fileURLToPath(new URL('words.txt', configURL)) })]);
     });
 
-    test('an error lists each reporter that is left out', async () => {
+    test('an error lists each reporter that is left out, in order', async () => {
         vi.stubEnv('CSPELL_TEST_A', undefined);
         const loader = createConfigLoader();
         const envReporter = '${env:CSPELL_TEST_A}/reporter.js';
-        const settings = { reporters: ['default', './missing.js', envReporter, {}] } as CSpellUserSettings;
+        const settings = {
+            reporters: ['default', {}, './missing.js', envReporter, './missing.js'],
+        } as CSpellUserSettings;
         const configFile = loader.createCSpellConfigFile(configURL, settings);
 
         const config = await loader.mergeConfigFileWithImports(configFile);
@@ -1239,9 +1242,9 @@ describe('environment variables in config paths', () => {
             oc({
                 error: expectError(
                     [
-                        `Reporter "./missing.js", referenced by "${configName}": file not found`,
+                        `Reporter entry 2 in "${configName}": must be a string, or an array whose first item is a string`,
+                        pathMessage('Reporter', './missing.js', 'not found'),
                         pathMessage('Reporter', envReporter, 'environment variable "CSPELL_TEST_A" is not set'),
-                        `Reporter entry 4 in "${configName}": must be a string, or an array whose first item is a string`,
                     ].join('\n'),
                 ),
             }),
