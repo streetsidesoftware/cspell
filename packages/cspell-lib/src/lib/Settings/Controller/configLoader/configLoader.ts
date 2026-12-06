@@ -591,13 +591,15 @@ export class ConfigLoader implements IConfigLoader {
         // A dictionary reports these errors when it is used. A warning here also reports the unused ones.
         if (dictionaryErrors.length && !this.warnedDictionaryPaths.has(url.href)) {
             this.warnedDictionaryPaths.add(url.href);
-            logWarning(pathErrorsMessage(dictionaryErrors, url));
+            for (const dict of dictionaryErrors) {
+                logWarning(pathErrorsMessage(`Dictionary "${dict.name}" file`, dict.errors, url));
+            }
         }
         if (reporterErrors.length) {
             // A virtual config file has no import reference of its own, so it gets one for the error.
             settings.__importRef = {
                 filename: toFilePathOrHref(url),
-                error: new ConfigurationLoaderPathError(reporterErrors, url),
+                error: new ConfigurationLoaderPathError('Reporter', reporterErrors, url),
             };
         }
         const fileRef = settings.__importRef;
@@ -694,7 +696,10 @@ export class ConfigLoader implements IConfigLoader {
 
         const resolvedFilename = r.filename.startsWith('file:/') ? fileURLToPath(r.filename) : r.filename;
         if (r.errors) {
-            return { filename: resolvedFilename, error: new ConfigurationLoaderPathError(r.errors, relativeTo) };
+            return {
+                filename: resolvedFilename,
+                error: new ConfigurationLoaderPathError('Configuration file', r.errors, relativeTo),
+            };
         }
 
         return {
@@ -893,15 +898,15 @@ export class ConfigurationLoaderFailedToResolveError extends ConfigurationLoader
         const filename = configurationFile.startsWith('file:/') ? fileURLToPath(configurationFile) : configurationFile;
         const relSource = relativeToCwd(relativeTo);
 
-        const message = `Failed to resolve configuration file: "${filename}" referenced from "${relSource}"`;
+        const message = `Failed to resolve configuration file: "${filename}" referenced by "${relSource}"`;
         super(message, configurationFile, relativeTo, cause);
         // this.name = 'Configuration Loader Error';
     }
 }
 
 export class ConfigurationLoaderPathError extends ConfigurationLoaderError {
-    constructor(errors: ResolveFileError[], relativeTo: string | URL) {
-        super(pathErrorsMessage(errors, relativeTo), undefined, relativeTo);
+    constructor(label: string, errors: ResolveFileError[], relativeTo: string | URL) {
+        super(pathErrorsMessage(label, errors, relativeTo), undefined, relativeTo);
     }
 }
 

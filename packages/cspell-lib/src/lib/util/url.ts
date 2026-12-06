@@ -51,7 +51,7 @@ export function relativeToCwd(file: string | URL): string {
     const segments = cwdPath.length - i;
     if (segments > 3) return toFilePathOrHref(file);
     const prefix = [...'.'.repeat(segments)].map(() => '..').join('/');
-    return [prefix || '.', ...urlPath.slice(i)].join('/');
+    return [prefix || '.', ...urlPath.slice(i)].map(decodeURIComponent).join('/');
 }
 
 export function fileURLOrPathToPath(filenameOrURL: string | URL): string {

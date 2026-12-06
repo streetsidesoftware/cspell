@@ -168,7 +168,7 @@ export class DictionaryLoader {
         const errors = options.__errors?.filter((error) => toFileURL(error.filename).href === url.href) ?? [];
         // The path still holds the `${env:NAME}` that could not be filled in, so reading it would only report ENOENT.
         const pLoad = errors.length
-            ? Promise.reject(new Error(pathErrorsMessage(errors, options.__source ?? url)))
+            ? Promise.reject(new Error(pathErrorsMessage('Dictionary file', errors, options.__source ?? url)))
             : load(this.reader, url, options);
         const pDictionary = pLoad.catch((e) =>
             createFailedToLoadDictionary(

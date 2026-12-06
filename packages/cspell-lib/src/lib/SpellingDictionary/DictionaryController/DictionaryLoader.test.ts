@@ -76,14 +76,15 @@ describe('Validate DictionaryLoader', () => {
         });
 
         test.each`
-            def
-            ${{ name: 'env-path', path: '${env:CSPELL_TEST_DIR}/words.txt' }}
-            ${{ name: 'env-btrie', path: './env-words.txt', btrie: '${env:CSPELL_TEST_DIR}/words.btrie' }}
-        `('names the variable, not ENOENT $def', async ({ def }) => {
+            def                                                                                            | file
+            ${{ name: 'env-path', path: '${env:CSPELL_TEST_DIR}/words.txt' }}                              | ${'${env:CSPELL_TEST_DIR}/words.txt'}
+            ${{ name: 'env-btrie', path: './env-words.txt', btrie: '${env:CSPELL_TEST_DIR}/words.btrie' }} | ${'${env:CSPELL_TEST_DIR}/words.btrie'}
+        `('names the file and the variable, not ENOENT $def', async ({ def, file }) => {
             vi.stubEnv('CSPELL_TEST_DIR', undefined);
             const configURL = pathToFileURL(path.join(samples, 'cspell.json'));
             const dictionary = await dictionaryLoader.loadDictionary(di(def, configURL));
-            const message = `Environment variable "CSPELL_TEST_DIR" is not set, referenced from "${relativeToCwd(configURL)}"`;
+            const shownFile = relativeToCwd(new URL(file, configURL));
+            const message = `Dictionary file "${shownFile}", referenced by "${relativeToCwd(configURL)}": environment variable "CSPELL_TEST_DIR" is not set`;
             expect(dictionary.getErrors?.()).toEqual([oc({ message: 'failed to load', cause: oc({ message }) })]);
         });
 

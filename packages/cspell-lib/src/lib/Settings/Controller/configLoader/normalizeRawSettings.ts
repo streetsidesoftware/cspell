@@ -59,13 +59,18 @@ interface SettingsWithDictionaryDefs {
     overrides?: SettingsWithDictionaryDefs[] | undefined;
 }
 
+interface DictionaryPathErrors {
+    name: string;
+    errors: ResolveFileError[];
+}
+
 /**
- * The errors from resolving the paths of normalized dictionary definitions, including the definitions
- * in `languageSettings` and `overrides`.
+ * The errors from resolving the paths of normalized dictionary definitions, one entry per definition with errors,
+ * including the definitions in `languageSettings` and `overrides`.
  */
-export function* dictionaryPathErrors(settings: SettingsWithDictionaryDefs): Iterable<ResolveFileError> {
+export function* dictionaryPathErrors(settings: SettingsWithDictionaryDefs): Iterable<DictionaryPathErrors> {
     for (const def of settings.dictionaryDefinitions ?? []) {
-        if (isDictionaryFileDefinitionInternal(def)) yield* def.__errors ?? [];
+        if (isDictionaryFileDefinitionInternal(def) && def.__errors) yield { name: def.name, errors: def.__errors };
     }
     for (const languageSetting of settings.languageSettings ?? []) {
         yield* dictionaryPathErrors(languageSetting);
