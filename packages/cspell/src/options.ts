@@ -54,10 +54,7 @@ export interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfig
     gitignore?: boolean;
 
     /**
-     * Stop searching for `.gitignore` files when a root is reached.
-     *
-     * Default: the git repository that holds the root directory, or the root directory itself when it is not in a
-     * repository.
+     * Stop searching for a `.gitignore`s when a root is reached.
      */
     gitignoreRoot?: string | string[];
 
