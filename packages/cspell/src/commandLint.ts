@@ -194,12 +194,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         )
         .option('--gitignore', 'Ignore files matching glob patterns found in .gitignore files.')
         .option('--no-gitignore', 'Do NOT use .gitignore files.')
-        .option(
-            '--gitignore-root <path>',
-            'Prevent searching for .gitignore files past <path>. ' +
-                'Default: the git repository that holds the root, or the root itself.',
-            collect,
-        )
+        .option('--gitignore-root <path>', 'Prevent searching for .gitignore files past <path>.', collect)
         .option('--validate-directives', 'Validate in-document CSpell directives.')
         .addOption(crOpt('--no-validate-directives', 'Do not validate in-document CSpell directives.').hideHelp())
         .option('--max-file-size <size>', 'Prevent checking large files. i.e 1MB, 50KB, 1GB')
