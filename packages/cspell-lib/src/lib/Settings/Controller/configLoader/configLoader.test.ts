@@ -1262,7 +1262,7 @@ describe('environment variables in config paths', () => {
         ]);
     });
 
-    test('an unset variable in the host of a reporter URL names the variable and the URL', async () => {
+    test('an unset variable in the host of a reporter URL names only the variable', async () => {
         vi.stubEnv('CSPELL_TEST_DIR', undefined);
         const loader = createConfigLoader();
         const file = 'https://${env:CSPELL_TEST_DIR}/reporter.js';
@@ -1272,34 +1272,25 @@ describe('environment variables in config paths', () => {
 
         expect(extractImportErrors(config)).toEqual([
             oc({
-                error: expectError(
-                    [
-                        pathMessage('Reporter', file, 'environment variable "CSPELL_TEST_DIR" is not set'),
-                        pathMessage('Reporter', file, 'not a valid URL'),
-                    ].join('\n'),
-                ),
+                error: expectError(pathMessage('Reporter', file, 'environment variable "CSPELL_TEST_DIR" is not set')),
             }),
         ]);
     });
 
-    test('an unset variable in the host of a dictionary URL is a warning', async () => {
+    test.each`
+        file                                          | problem
+        ${'https://bad host/words.txt'}               | ${'not a valid URL'}
+        ${'https://${env:CSPELL_TEST_DIR}/words.txt'} | ${'environment variable "CSPELL_TEST_DIR" is not set'}
+    `('a dictionary URL that is not valid is a warning $file', async ({ file, problem }) => {
         vi.stubEnv('CSPELL_TEST_DIR', undefined);
         const loader = createConfigLoader();
-        const file = 'https://${env:CSPELL_TEST_DIR}/words.txt';
         const configFile = loader.createCSpellConfigFile(configURL, {
             dictionaryDefinitions: [{ name: 'words', path: file }],
         });
 
         await loader.mergeConfigFileWithImports(configFile);
 
-        expect(mockedLogWarning.mock.calls).toEqual([
-            [
-                [
-                    pathMessage('Dictionary "words" file', file, 'environment variable "CSPELL_TEST_DIR" is not set'),
-                    pathMessage('Dictionary "words" file', file, 'not a valid URL'),
-                ].join('\n'),
-            ],
-        ]);
+        expect(mockedLogWarning.mock.calls).toEqual([[pathMessage('Dictionary "words" file', file, problem)]]);
     });
 
     test.each`

@@ -305,17 +305,11 @@ describe('resolveRelativeTo', () => {
         expect(result).toEqual({ filename, errors: [new InvalidUrlError(filename, filename)] });
     });
 
-    test('reports an unset variable that leaves a URL that is not valid', () => {
+    test('reports only the unset variable when it leaves a URL that is not valid', () => {
         vi.stubEnv('CSPELL_TEST_HOST', undefined);
         const filename = 'https://${env:CSPELL_TEST_HOST}/words.txt';
         const result = resolveRelativeTo(filename, 'https://example.com');
-        expect(result).toEqual({
-            filename,
-            errors: [
-                new EnvNotSetError(['CSPELL_TEST_HOST'], filename, filename),
-                new InvalidUrlError(filename, filename),
-            ],
-        });
+        expect(result).toEqual({ filename, errors: [new EnvNotSetError(['CSPELL_TEST_HOST'], filename, filename)] });
     });
 });
 

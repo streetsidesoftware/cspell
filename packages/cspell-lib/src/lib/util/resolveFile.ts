@@ -410,12 +410,12 @@ function toResolveFileErrors(patched: PatchedFilename, filename: string, rawFile
 }
 
 /**
- * The errors for a filename that is not a valid URL once filled in.
+ * The errors for a filename that is not a valid URL once filled in. A variable that could not be filled in is
+ * reported instead: the URL as written may be valid.
  */
 function toInvalidUrlErrors(patched: PatchedFilename, rawFilename: string): ResolveFileError[] {
     const errors = toResolveFileErrors(patched, patched.filename, rawFilename);
-    errors.push(new InvalidUrlError(patched.filename, rawFilename));
-    return errors;
+    return errors.length ? errors : [new InvalidUrlError(patched.filename, rawFilename)];
 }
 
 function isRelative(filename: string | URL): boolean {

@@ -104,18 +104,15 @@ describe('Validate DictionaryLoader', () => {
         });
 
         test.each`
-            def                                                                                                | file
-            ${{ name: 'url-path', path: 'https://${env:CSPELL_TEST_DIR}/words.txt' }}                          | ${'https://${env:CSPELL_TEST_DIR}/words.txt'}
-            ${{ name: 'url-btrie', path: './env-words.txt', btrie: 'https://${env:CSPELL_TEST_DIR}/w.btrie' }} | ${'https://${env:CSPELL_TEST_DIR}/w.btrie'}
-        `('names the variable and the URL $def', async ({ def, file }) => {
+            def                                                                                  | file                                          | problem
+            ${{ name: 'url-path', path: 'https://bad host/words.txt' }}                          | ${'https://bad host/words.txt'}               | ${'not a valid URL'}
+            ${{ name: 'url-btrie', path: './env-words.txt', btrie: 'https://bad host/w.btrie' }} | ${'https://bad host/w.btrie'}                 | ${'not a valid URL'}
+            ${{ name: 'url-env-host', path: 'https://${env:CSPELL_TEST_DIR}/words.txt' }}        | ${'https://${env:CSPELL_TEST_DIR}/words.txt'} | ${'environment variable "CSPELL_TEST_DIR" is not set'}
+        `('reports the problem instead of reading the file $def', async ({ def, file, problem }) => {
             vi.stubEnv('CSPELL_TEST_DIR', undefined);
             const configURL = pathToFileURL(path.join(samples, 'cspell.json'));
             const dictionary = await dictionaryLoader.loadDictionary(di(def, configURL));
-            const prefix = `Dictionary file "${file}", referenced by "${relativeToCwd(configURL)}"`;
-            const message = [
-                `${prefix}: environment variable "CSPELL_TEST_DIR" is not set`,
-                `${prefix}: not a valid URL`,
-            ].join('\n');
+            const message = `Dictionary file "${file}", referenced by "${relativeToCwd(configURL)}": ${problem}`;
             expect(dictionary.getErrors?.()).toEqual([oc({ message: 'failed to load', cause: oc({ message }) })]);
         });
 
