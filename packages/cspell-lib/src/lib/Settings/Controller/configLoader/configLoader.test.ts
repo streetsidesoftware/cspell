@@ -359,6 +359,30 @@ describe('Validate Glob resolution', () => {
         expect(extractImportErrors(config)).toEqual([oc({ error: expectError(message) })]);
         expect(config.reporters).toEqual(reporters.filter((reporter: unknown) => reporter === 'default'));
     });
+
+    test.each`
+        reporters
+        ${'default'}
+        ${{}}
+    `('reporters that is not an array is an error $reporters', async ({ reporters }) => {
+        const config = await cc({ reporters }, rSrcLib('cspell.json'));
+
+        const configName = `${relativeToCwd(rSrcLib('.'))}/cspell.json`;
+        const message = `Invalid reporters configuration in "${configName}": Expected an array of reporters`;
+        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(message) })]);
+        expect(config.reporters).toBeUndefined();
+    });
+
+    test.each`
+        reporters            | expected
+        ${null}              | ${undefined}
+        ${[['default', {}]]} | ${[['default', {}]]}
+    `('reporters $reporters is not an error', async ({ reporters, expected }) => {
+        const config = await cc({ reporters }, rSrcLib('cspell.json'));
+
+        expect(extractImportErrors(config)).toEqual([]);
+        expect(config.reporters).toEqual(expected);
+    });
 });
 
 describe('Validate search/load config files', () => {
