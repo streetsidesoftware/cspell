@@ -2,7 +2,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { describe, expect, test } from 'vitest';
 
-import { normalizeSettingsGlobs } from './normalizeRawSettings.js';
+import { normalizeGitignoreRoot, normalizeSettingsGlobs } from './normalizeRawSettings.js';
 
 const pathToSettings = '/path/to/settings.json';
 const defaultSettingsUrl = pathToFileURL(pathToSettings);
@@ -20,5 +20,26 @@ describe('normalize settings', () => {
         ${{ ignorePaths: ['**/*.md'] }}             | ${defaultSettingsUrl}                    | ${{ ignorePaths: [{ glob: '**/*.md', source: defaultSettingsPath }] }}
     `('normalizeSettingsGlobs $settings $settingsUrl', ({ settings, settingsUrl, expected }) => {
         expect(normalizeSettingsGlobs(settings, new URL(settingsUrl))).toEqual(expected);
+    });
+});
+
+describe('normalizeGitignoreRoot', () => {
+    test.each`
+        gitignoreRoot
+        ${''}
+        ${['']}
+        ${['', '']}
+    `('empty roots leave the setting unset: $gitignoreRoot', ({ gitignoreRoot }) => {
+        expect(normalizeGitignoreRoot({ gitignoreRoot }, defaultSettingsUrl)).toEqual({});
+    });
+
+    test('an empty list is kept', () => {
+        expect(normalizeGitignoreRoot({ gitignoreRoot: [] }, defaultSettingsUrl)).toEqual({ gitignoreRoot: [] });
+    });
+
+    test('an empty root next to another root is dropped', () => {
+        const result = normalizeGitignoreRoot({ gitignoreRoot: ['', '.'] }, defaultSettingsUrl);
+        expect(result.gitignoreRoot).toHaveLength(1);
+        expect(result).toEqual(normalizeGitignoreRoot({ gitignoreRoot: ['.'] }, defaultSettingsUrl));
     });
 });
