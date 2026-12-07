@@ -106,7 +106,7 @@ class ReporterEntryError extends Error {
     override name = 'ReporterEntryError';
 
     constructor(public entry: ReporterSettings) {
-        super('must be a string, or an array whose first item is a string');
+        super('must name "default" or a reporter\'s package name or path');
     }
 }
 

@@ -347,9 +347,9 @@ describe('Validate Glob resolution', () => {
         ${['./reporter.js']}                  | ${'Reporter "./reporter.js", referenced by "{dir}/cspell.json": not found'}
         ${['./reporter.js', './reporter.js']} | ${'Reporter "./reporter.js", referenced by "{dir}/cspell.json": not found'}
         ${['cspell-missing-reporter']}        | ${'Reporter "cspell-missing-reporter", referenced by "{dir}/cspell.json": not found'}
-        ${[{}]}                               | ${'Reporter entry {} in "{dir}/cspell.json": must be a string, or an array whose first item is a string'}
-        ${['default', [{}]]}                  | ${'Reporter entry [{}] in "{dir}/cspell.json": must be a string, or an array whose first item is a string'}
-        ${[null]}                             | ${'Reporter entry null in "{dir}/cspell.json": must be a string, or an array whose first item is a string'}
+        ${[{}]}                               | ${'Reporter entry {} in "{dir}/cspell.json": must name "default" or a reporter\'s package name or path'}
+        ${['default', [{}]]}                  | ${'Reporter entry [{}] in "{dir}/cspell.json": must name "default" or a reporter\'s package name or path'}
+        ${[null]}                             | ${'Reporter entry null in "{dir}/cspell.json": must name "default" or a reporter\'s package name or path'}
     `('a reporter that cannot be used is an error $reporters', async ({ reporters, line }) => {
         const file = rSrcLib('cspell.json');
 
@@ -1286,7 +1286,7 @@ describe('environment variables in config paths', () => {
             oc({
                 error: expectError(
                     [
-                        `Reporter entry {} in "${configName}": must be a string, or an array whose first item is a string`,
+                        `Reporter entry {} in "${configName}": must name "default" or a reporter's package name or path`,
                         `Reporter "./missing.js", referenced by "${configName}": not found`,
                         pathMessage('Reporter', envReporter, 'environment variable "CSPELL_TEST_A" is not set'),
                     ].join('\n'),
