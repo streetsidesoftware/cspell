@@ -313,12 +313,12 @@ describe('patchFilename', () => {
     });
 
     test.each`
-        filename                                         | expected
-        ${'/path/file.txt'}                              | ${'/path/file.txt'}
-        ${'${unknown}/file.txt'}                         | ${'${unknown}/file.txt'}
-        ${'${env:CSPELL_TEST_SET}/file.txt'}             | ${'set/file.txt'}
-        ${'${env:CSPELL_TEST_EMPTY}file.txt'}            | ${'file.txt'}
-        ${'${env:CSPELL_TEST_SET}/${unknown}/file.txt'}  | ${'set/${unknown}/file.txt'}
+        filename                                        | expected
+        ${'/path/file.txt'}                             | ${'/path/file.txt'}
+        ${'${unknown}/file.txt'}                        | ${'${unknown}/file.txt'}
+        ${'${env:CSPELL_TEST_SET}/file.txt'}            | ${'set/file.txt'}
+        ${'${env:CSPELL_TEST_EMPTY}file.txt'}           | ${'file.txt'}
+        ${'${env:CSPELL_TEST_SET}/${unknown}/file.txt'} | ${'set/${unknown}/file.txt'}
     `('fills in $filename', ({ filename, expected }) => {
         vi.stubEnv('CSPELL_TEST_SET', 'set');
         vi.stubEnv('CSPELL_TEST_EMPTY', '');
