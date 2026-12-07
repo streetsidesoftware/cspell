@@ -91,6 +91,8 @@ export type CheckTextResult = CheckTextInfo;
 
 export async function checkText(filename: string, options: BaseOptions & LegacyOptions): Promise<CheckTextResult> {
     options = fixLegacy(options);
+    // Find the config the way `lint` does, from the current folder.
+    const configInfo = await readConfigOrThrow(options.config, process.cwd());
     const fileInfo = await readFileInfo(filename);
     const { locale, languageId, validateDirectives } = options;
     const doc = fileInfoToDocument(fileInfo, languageId, locale);
@@ -99,8 +101,6 @@ export async function checkText(filename: string, options: BaseOptions & LegacyO
         language: locale,
         loadDefaultConfiguration: options.defaultConfiguration,
     });
-    // Find the config the way `lint` does, from the current folder.
-    const configInfo = await readConfigOrThrow(options.config, process.cwd());
     const settings = mergeSettings(configInfo.config, settingsFromCommandLine);
     const { stopConfigSearchAt } = configInfo;
     const envRoot = getEnvironmentVariable(environmentKeys.CSPELL_ROOT);

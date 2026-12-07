@@ -514,6 +514,11 @@ describe('named config files that cannot be read', () => {
     test.each(Object.keys(apiCalls) as (keyof typeof apiCalls)[])('%s reads a good --config', async (name) => {
         await expect(apiCalls[name]({ config: [goodConfig] })).resolves.toBeDefined();
     });
+
+    test('checkText reads the config before the file', async () => {
+        const result = App.checkText(r(samplesRoot, 'missing.txt'), { config: [missingConfig] });
+        await expect(result).rejects.toBeInstanceOf(ConfigReadError);
+    });
 });
 
 describe('Application, Validate Samples', () => {
