@@ -5,6 +5,7 @@ import * as cspell from 'cspell-lib';
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
 import type { BaseOptions, CSpellConfigFile } from '../options.js';
 import { calcFileConfigSearchStops } from './configSearchStops.js';
+import { ConfigReadError } from './errors.js';
 import { filenameToUrl } from './fileHelper.js';
 
 export interface ConfigInfo {
@@ -36,10 +37,7 @@ export async function readConfig(
     root: string | undefined,
     givenStops?: URL[] | undefined,
 ): Promise<ConfigInfo> {
-    const envConfigFile = getEnvironmentVariable(environmentKeys.CSPELL_CONFIG_PATH);
-    const given = toConfigList(configFile);
-    // An empty environment variable counts as unset.
-    const named = given.length ? given : envConfigFile ? [envConfigFile] : [];
+    const named = namedConfigs(configFile);
     const rootUrl = root === undefined ? undefined : toFileDirURL(root);
 
     if (named.length) {
@@ -64,6 +62,33 @@ export async function readConfig(
         urls: filename ? [filenameToUrl(filename)] : [],
         stopConfigSearchAt: rootUrl && calcFileConfigSearchStops(givenStops, rootUrl, !!config),
     };
+}
+
+/**
+ * Read the config for a command that has no reporter to report config errors.
+ *
+ * @throws ConfigReadError if a named config file, or a file it imports, cannot be read.
+ */
+export async function readConfigOrThrow(
+    configFile: BaseOptions['config'],
+    root: string | undefined,
+): Promise<ConfigInfo> {
+    const configInfo = await readConfig(configFile, root);
+    if (!namedConfigs(configFile).length) return configInfo;
+    const errors = cspell.extractImportErrors(configInfo.config);
+    if (errors.length) throw new ConfigReadError(errors.map((ref) => ref.error));
+    return configInfo;
+}
+
+/**
+ * The config files named by `--config` or, without one, by `CSPELL_CONFIG_PATH`.
+ */
+function namedConfigs(configFile: BaseOptions['config']): (string | CSpellConfigFile)[] {
+    const given = toConfigList(configFile);
+    if (given.length) return given;
+    const envConfigFile = getEnvironmentVariable(environmentKeys.CSPELL_CONFIG_PATH);
+    // An empty environment variable counts as unset.
+    return envConfigFile ? [envConfigFile] : [];
 }
 
 async function configFilesToConfigInfo(

@@ -26,7 +26,9 @@ export interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfig
      */
     unique?: boolean;
     /**
-     * root directory, defaults to `cwd`
+     * The root directory.
+     *
+     * When not set, the `CSPELL_ROOT` environment variable is used, and then the current directory.
      */
     root?: string;
     /**
@@ -52,7 +54,7 @@ export interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfig
     gitignore?: boolean;
 
     /**
-     * Stop searching for a `.gitignore`s when a root is reached.
+     * Stop searching for `.gitignore` files when a root is reached.
      */
     gitignoreRoot?: string | string[];
 

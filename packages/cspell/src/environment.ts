@@ -18,6 +18,10 @@ export interface CSpellEnvironmentVariables {
     CSPELL_ENABLE_DICTIONARY_LOG_FIELDS?: string;
     CSPELL_GLOB_ROOT?: string;
     /**
+     * The root folder, used when `--root` is not given.
+     */
+    CSPELL_ROOT?: string;
+    /**
      * Path to a specific CSpell config file.
      */
     CSPELL_CONFIG_PATH?: string;
@@ -50,6 +54,7 @@ export const environmentKeys: EnvironmentKeyNames = {
     CSPELL_ENABLE_DICTIONARY_LOG_FILE: 'CSPELL_ENABLE_DICTIONARY_LOG_FILE',
     CSPELL_ENABLE_DICTIONARY_LOG_FIELDS: 'CSPELL_ENABLE_DICTIONARY_LOG_FIELDS',
     CSPELL_GLOB_ROOT: 'CSPELL_GLOB_ROOT',
+    CSPELL_ROOT: 'CSPELL_ROOT',
     CSPELL_CONFIG_PATH: 'CSPELL_CONFIG_PATH',
     CSPELL_DEFAULT_CONFIG_PATH: 'CSPELL_DEFAULT_CONFIG_PATH',
     CSPELL_FOLLOW_SYMLINKS: 'CSPELL_FOLLOW_SYMLINKS',

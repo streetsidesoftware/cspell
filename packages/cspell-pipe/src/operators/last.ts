@@ -25,7 +25,7 @@ export function opLastAsync<T>(lastFn: (v: Awaited<T>) => boolean | Promise<bool
     }
 
     return fn;
-}
+};
 
 export function opLastSync<T, S extends T>(lastFn: (v: T) => v is S): (iter: Iterable<T>) => Iterable<S>;
 export function opLastSync<T>(lastFn: (v: T) => boolean): (iter: Iterable<T>) => Iterable<T>;

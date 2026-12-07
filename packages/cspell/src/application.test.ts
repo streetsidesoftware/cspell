@@ -6,13 +6,16 @@ import streamConsumers from 'node:stream/consumers';
 import { pathToFileURL } from 'node:url';
 
 import type { Issue, RunResult } from '@cspell/cspell-types';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import type { CheckTextInfo } from 'cspell-lib';
+import { clearCachedFiles } from 'cspell-lib';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import * as App from './application.mjs';
 import { console } from './console.js';
 import type { CSpellConfigFile, LinterCliOptions, LinterOptions, TraceOptions } from './options.js';
 import { pathPackageRoot, pathSamples } from './test/test.helper.js';
 import { asyncIterableToArray } from './util/async.js';
+import { ConfigReadError } from './util/errors.js';
 import { InMemoryReporter } from './util/InMemoryReporter.js';
 
 const packageRoot = pathPackageRoot;
@@ -174,8 +177,98 @@ describe('Validate the Application', () => {
     test('a root that is not an existing folder is an error', testOptions, async () => {
         const options: LinterCliOptions = { root: j(searchRoot, 'missing-folder') };
         await expect(App.lint(['*.md'], options, new InMemoryReporter())).rejects.toThrow(
-            'The --root path must be an existing folder.',
+            'The root, given with --root or CSPELL_ROOT, must be an existing folder.',
         );
+    });
+
+    describe('CSPELL_ROOT', () => {
+        // cspell:ignore zqxsrc zqxvendor zqxoverride
+        const globRoot = j(featuresRoot, 'glob-root');
+        const config = j(globRoot, 'configs', 'cspell.json');
+
+        afterEach(() => {
+            vi.unstubAllEnvs(); // cspell:ignore unstub
+        });
+
+        function reportedWords(reporter: InMemoryReporter): string[] {
+            return reporter.issues.map((issue) => issue.text).sort();
+        }
+
+        test('is the root when no root is given', testOptions, async () => {
+            vi.stubEnv('CSPELL_ROOT', j(globRoot, 'project'));
+            const reporter = new InMemoryReporter();
+            await App.lint(['**'], { config }, reporter);
+            expect(reportedWords(reporter)).toEqual(['zqxsrc', 'zqxvendor']);
+        });
+
+        test('is overridden by root', testOptions, async () => {
+            vi.stubEnv('CSPELL_ROOT', j(globRoot, 'project'));
+            const reporter = new InMemoryReporter();
+            await App.lint(['**'], { root: j(globRoot, 'configs', 'project'), config }, reporter);
+            expect(reportedWords(reporter)).toEqual(['zqxsrc']);
+        });
+
+        test('must be an existing folder', testOptions, async () => {
+            vi.stubEnv('CSPELL_ROOT', j(searchRoot, 'missing-folder'));
+            await expect(App.lint(['*.md'], {}, new InMemoryReporter())).rejects.toThrow(
+                'The root, given with --root or CSPELL_ROOT, must be an existing folder.',
+            );
+        });
+
+        test('is the root of check', testOptions, async () => {
+            vi.stubEnv('CSPELL_ROOT', j(globRoot, 'project'));
+            const checked = await App.checkText(j(globRoot, 'project', 'src', 'sample.md'), { config });
+            // The override for `${root}/src/**` allows `zqxoverride`.
+            expect(checkedWords(checked)).toEqual(['zqxsrc']);
+        });
+
+        test('check without it uses the current folder', testOptions, async () => {
+            const checked = await App.checkText(j(globRoot, 'project', 'src', 'sample.md'), { config });
+            expect(checkedWords(checked)).toEqual(['zqxoverride', 'zqxsrc']);
+        });
+
+        function checkedWords(checked: CheckTextInfo): string[] {
+            return checked.items
+                .filter((item) => item.isError)
+                .map((item) => item.text)
+                .sort();
+        }
+    });
+
+    describe('a configuration file without a version', () => {
+        // cspell:ignore zqxgenerated
+        const globRoot = j(featuresRoot, 'glob-root');
+        const config = j(globRoot, 'configs', 'cspell.no-version.json');
+
+        beforeEach(async () => {
+            // `--root` sets `CSPELL_GLOB_ROOT`, and the configuration file is cached with the glob root it read.
+            delete process.env['CSPELL_GLOB_ROOT'];
+            await clearCachedFiles();
+        });
+
+        afterEach(() => {
+            vi.unstubAllEnvs(); // cspell:ignore unstub
+            delete process.env['CSPELL_GLOB_ROOT'];
+        });
+
+        function reportedWords(reporter: InMemoryReporter): string[] {
+            return reporter.issues.map((issue) => issue.text);
+        }
+
+        test('has the root as its glob root', testOptions, async () => {
+            const reporter = new InMemoryReporter();
+            await App.lint(['**'], { root: j(globRoot, 'project'), config }, reporter);
+            // `/generated/**` is relative to the root.
+            expect(reportedWords(reporter)).not.toContain('zqxgenerated');
+        });
+
+        test('keeps its own glob root with CSPELL_ROOT', testOptions, async () => {
+            vi.stubEnv('CSPELL_ROOT', j(globRoot, 'project'));
+            const reporter = new InMemoryReporter();
+            await App.lint(['**'], { config }, reporter);
+            // `/generated/**` is relative to the configuration file.
+            expect(reportedWords(reporter)).toContain('zqxgenerated');
+        });
     });
 
     test('a stop that is not an existing folder is an error', testOptions, async () => {
@@ -379,6 +472,52 @@ describe('checkText finds its config the way lint does', () => {
             .sort();
         expect(lintWords).toEqual(expected);
         expect(checkWords).toEqual(expected);
+    });
+});
+
+describe('named config files that cannot be read', () => {
+    const missingConfig = r(samplesRoot, 'missing.json');
+    const importErrorConfig = r(fixturesRoot, 'import/import-errors/missing-import.yaml');
+    const goodConfig = r(searchRoot, 'multiple-configs/cspell.base.json');
+    const textFile = r(samplesRoot, 'text.txt');
+
+    const apiCalls = {
+        checkText: (options: TraceOptions) => App.checkText(textFile, options),
+        trace: (options: TraceOptions) => asyncIterableToArray(App.trace(['hello'], options)),
+        suggestions: (options: TraceOptions) => asyncIterableToArray(App.suggestions(['hello'], options)),
+        listDictionaries: (options: TraceOptions) => App.listDictionaries(options),
+    };
+
+    afterEach(() => {
+        vi.unstubAllEnvs(); // cspell:ignore unstub
+    });
+
+    test.each(Object.keys(apiCalls) as (keyof typeof apiCalls)[])(
+        '%s reports each config file it cannot read',
+        async (name) => {
+            const config = [missingConfig, goodConfig, importErrorConfig];
+            const result = apiCalls[name]({ config });
+            await expect(result).rejects.toBeInstanceOf(ConfigReadError);
+            await expect(result).rejects.toHaveProperty('errors', [
+                oc({ message: expect.stringContaining(missingConfig) }),
+                oc({ message: expect.stringContaining('missing.config.yaml') }),
+            ]);
+        },
+    );
+
+    test.each(Object.keys(apiCalls) as (keyof typeof apiCalls)[])('%s reports CSPELL_CONFIG_PATH', async (name) => {
+        vi.stubEnv('CSPELL_CONFIG_PATH', missingConfig);
+        const result = apiCalls[name]({});
+        await expect(result).rejects.toThrow(`Failed to read config file: "${missingConfig}"`);
+    });
+
+    test.each(Object.keys(apiCalls) as (keyof typeof apiCalls)[])('%s reads a good --config', async (name) => {
+        await expect(apiCalls[name]({ config: [goodConfig] })).resolves.toBeDefined();
+    });
+
+    test('checkText reads the config before the file', async () => {
+        const result = App.checkText(r(samplesRoot, 'missing.txt'), { config: [missingConfig] });
+        await expect(result).rejects.toBeInstanceOf(ConfigReadError);
     });
 });
 
