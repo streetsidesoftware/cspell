@@ -1055,6 +1055,23 @@ describe('environment variables in config paths', () => {
         ]);
     });
 
+    test.each`
+        file                                                       | value
+        ${'${env:CSPELL_TEST_A}/cspell.json'}                      | ${'file://secret host'}
+        ${'${env:CSPELL_TEST_A}/${env:CSPELL_TEST_B}/cspell.json'} | ${'secret-value'}
+        ${'${env:CSPELL_TEST_A}/missing.json'}                     | ${'secret-value'}
+    `('readConfigFile names the file as given, not the values filled in $file', async ({ file, value }) => {
+        vi.stubEnv('CSPELL_TEST_A', value);
+        vi.stubEnv('CSPELL_TEST_B', undefined);
+        const loader = createConfigLoader();
+
+        const error = await loader.readConfigFile(file, configURL);
+
+        assert(error instanceof Error);
+        expect(error.message.split('\n')[0]).toBe(`Failed to read config file: "${file}"`);
+        expect(error.message).not.toContain('secret');
+    });
+
     test('an error names every unset variable in a file once', async () => {
         vi.stubEnv('CSPELL_TEST_A', undefined);
         vi.stubEnv('CSPELL_TEST_B', undefined);

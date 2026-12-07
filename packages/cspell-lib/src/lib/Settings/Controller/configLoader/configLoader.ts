@@ -261,8 +261,10 @@ export class ConfigLoader implements IConfigLoader {
         filenameOrURL: string | URL,
         relativeTo?: string | URL,
     ): Promise<CSpellConfigFile | Error> {
-        const ref = await this.resolveFilename(filenameOrURL.toString(), relativeTo || toFileDirURL('./'));
-        if (ref.error) return new ImportError(`Failed to read config file: "${ref.filename}"`, ref.error);
+        const filename = filenameOrURL.toString();
+        const ref = await this.resolveFilename(filename, relativeTo || toFileDirURL('./'));
+        // The name as given: the resolved name can hold the value of an environment variable.
+        if (ref.error) return new ImportError(`Failed to read config file: "${filename}"`, ref.error);
         const url = toFileURL(ref.filename);
         const href = url.href;
         const cached = this.cachedConfigFiles.get(href);
