@@ -200,9 +200,15 @@ type OptionalOrUndefined<T> = { [P in keyof T]: P extends OptionalKeys<T> ? T[P]
  */
 interface ResolveFileError extends Error {
   /**
-   * The filename the problem is in. A `${env:NAME}` that could not be filled in stays in it as written.
+   * The filename the problem is in, with `~` and each `${env:NAME}` filled in. A `${env:NAME}` that could not be
+   * filled in stays as written.
    */
   readonly filename: string;
+  /**
+   * The filename as written in the config file. Show this form to people: it never holds the value of an
+   * environment variable.
+   */
+  readonly rawFilename: string;
 }
 type DictionaryDefinitionCustomUniqueFields = Omit<DictionaryDefinitionCustom, keyof DictionaryDefinitionPreferred>;
 type DictionaryDefinitionInternal = DictionaryFileDefinitionInternal | DictionaryDefinitionInlineInternal | DictionaryDefinitionSimpleInternal;

@@ -83,8 +83,7 @@ describe('Validate DictionaryLoader', () => {
             vi.stubEnv('CSPELL_TEST_DIR', undefined);
             const configURL = pathToFileURL(path.join(samples, 'cspell.json'));
             const dictionary = await dictionaryLoader.loadDictionary(di(def, configURL));
-            const shownFile = relativeToCwd(new URL(file, configURL));
-            const message = `Dictionary file "${shownFile}", referenced by "${relativeToCwd(configURL)}": environment variable "CSPELL_TEST_DIR" is not set`;
+            const message = `Dictionary file "${file}", referenced by "${relativeToCwd(configURL)}": environment variable "CSPELL_TEST_DIR" is not set`;
             expect(dictionary.getErrors?.()).toEqual([oc({ message: 'failed to load', cause: oc({ message }) })]);
         });
 

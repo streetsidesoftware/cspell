@@ -74,11 +74,12 @@ describe('Validate resolveFile', () => {
         vi.unstubAllEnvs();
     });
 
-    test('an error names the resolved filename', async () => {
+    test('an error names the resolved filename and the filename as written', async () => {
         vi.stubEnv('CSPELL_TEST_UNSET', undefined);
-        const r = await resolver.resolveFile('./${env:CSPELL_TEST_UNSET}/file.txt', __dirname);
+        const filename = './${env:CSPELL_TEST_UNSET}/file.txt';
+        const r = await resolver.resolveFile(filename, __dirname);
         expect(r.filename).toBe(path.join(__dirname, '${env:CSPELL_TEST_UNSET}', 'file.txt'));
-        expect(r.errors).toEqual([new EnvNotSetError(['CSPELL_TEST_UNSET'], r.filename)]);
+        expect(r.errors).toEqual([new EnvNotSetError(['CSPELL_TEST_UNSET'], r.filename, filename)]);
     });
 
     interface ResolveFileTest {
@@ -237,7 +238,7 @@ describe('resolveRelativeTo', () => {
         const result = resolveRelativeTo(filename, relativeTo);
         const resolved = 'https://example.com/$%7Benv:PROJECTS%7D/file.txt';
         expect(result.url.toString()).toBe(resolved);
-        expect(result.errors).toEqual([new EnvNotSetError(['PROJECTS'], resolved)]);
+        expect(result.errors).toEqual([new EnvNotSetError(['PROJECTS'], resolved, filename)]);
     });
 
     test('one error lists every unset variable', () => {
@@ -257,7 +258,7 @@ describe('resolveRelativeTo', () => {
         const result = resolveRelativeTo(filename, relativeTo);
         const resolved = 'https://example.com/$%7Benv:PROJECTS%7D/file.txt';
         expect(result.url.toString()).toBe(resolved);
-        expect(result.errors).toEqual([new EnvNoAccessError(['PROJECTS'], resolved)]);
+        expect(result.errors).toEqual([new EnvNoAccessError(['PROJECTS'], resolved, filename)]);
     });
 
     test('keeps a name on Object.prototype', () => {
@@ -266,7 +267,7 @@ describe('resolveRelativeTo', () => {
         const result = resolveRelativeTo(filename, relativeTo);
         const resolved = 'https://example.com/$%7Benv:constructor%7D/file.txt';
         expect(result.url.toString()).toBe(resolved);
-        expect(result.errors).toEqual([new EnvNotSetError(['constructor'], resolved)]);
+        expect(result.errors).toEqual([new EnvNotSetError(['constructor'], resolved, filename)]);
     });
 
     test('resolve a filename with a nested environment variable', () => {

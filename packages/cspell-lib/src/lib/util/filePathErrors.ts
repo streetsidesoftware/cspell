@@ -3,9 +3,15 @@
  */
 export interface ResolveFileError extends Error {
     /**
-     * The filename the problem is in. A `${env:NAME}` that could not be filled in stays in it as written.
+     * The filename the problem is in, with `~` and each `${env:NAME}` filled in. A `${env:NAME}` that could not be
+     * filled in stays as written.
      */
     readonly filename: string;
+    /**
+     * The filename as written in the config file. Show this form to people: it never holds the value of an
+     * environment variable.
+     */
+    readonly rawFilename: string;
 }
 
 /**
@@ -15,6 +21,7 @@ export abstract class FilePathError extends Error implements ResolveFileError {
     constructor(
         message: string,
         readonly filename: string,
+        readonly rawFilename: string,
     ) {
         super(message);
     }
@@ -31,8 +38,9 @@ export class EnvNotSetError extends FilePathError {
     constructor(
         readonly variables: string[],
         filename: string,
+        rawFilename: string,
     ) {
-        super(`${listEnvVariables(variables)} ${variables.length === 1 ? 'is' : 'are'} not set`, filename);
+        super(`${listEnvVariables(variables)} ${variables.length === 1 ? 'is' : 'are'} not set`, filename, rawFilename);
     }
 }
 
@@ -43,19 +51,17 @@ export class EnvNoAccessError extends FilePathError {
     constructor(
         readonly variables: string[],
         filename: string,
+        rawFilename: string,
     ) {
-        super(`no access to ${listEnvVariables(variables)}`, filename);
+        super(`no access to ${listEnvVariables(variables)}`, filename, rawFilename);
     }
 }
 
 export class FileNotFoundError extends FilePathError {
     override name = 'FileNotFoundError';
 
-    /**
-     * @param filename - the name as written in the config file.
-     */
-    constructor(filename: string) {
-        super('not found', filename);
+    constructor(filename: string, rawFilename: string) {
+        super('not found', filename, rawFilename);
     }
 }
 

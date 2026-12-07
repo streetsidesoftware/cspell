@@ -1032,6 +1032,27 @@ describe('environment variables in config paths', () => {
         ]);
     });
 
+    test.each`
+        file
+        ${'${env:CSPELL_TEST_A}/${env:CSPELL_TEST_B}/cspell.json'}
+        ${'~/${env:CSPELL_TEST_B}/cspell.json'}
+    `('an error shows the path as written, not the values filled in $file', async ({ file }) => {
+        vi.stubEnv('CSPELL_TEST_A', 'secret-value');
+        vi.stubEnv('CSPELL_TEST_B', undefined);
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, { import: [file] });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([
+            oc({
+                error: expectError(
+                    pathMessage('Configuration file', file, 'environment variable "CSPELL_TEST_B" is not set'),
+                ),
+            }),
+        ]);
+    });
+
     test('an error names every unset variable in a file once', async () => {
         vi.stubEnv('CSPELL_TEST_A', undefined);
         vi.stubEnv('CSPELL_TEST_B', undefined);
@@ -1232,8 +1253,7 @@ describe('environment variables in config paths', () => {
         expect(extractImportErrors(configB)).toEqual([oc({ error: expectError(unsetMessage(urlB)) })]);
 
         function unsetMessage(url: URL): string {
-            const file = relativeToCwd(new URL(settings.import[0], url));
-            return `Configuration file "${file}", referenced by "${relativeToCwd(url)}": environment variable "CSPELL_TEST_DIR" is not set`;
+            return `Configuration file "${settings.import[0]}", referenced by "${relativeToCwd(url)}": environment variable "CSPELL_TEST_DIR" is not set`;
         }
     });
 
@@ -1303,7 +1323,7 @@ describe('environment variables in config paths', () => {
 
     /** A message line for a file that the config at `configURL` refers to. */
     function pathMessage(label: string, file: string, problem: string): string {
-        return `${label} "${relativeToCwd(new URL(file, configURL))}", referenced by "${configName}": ${problem}`;
+        return `${label} "${file}", referenced by "${configName}": ${problem}`;
     }
 });
 

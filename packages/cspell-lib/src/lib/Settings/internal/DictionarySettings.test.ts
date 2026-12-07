@@ -221,8 +221,16 @@ describe('errors in dictionary paths', () => {
             configURL,
         );
         expect(def).toHaveProperty('__errors', [
-            new EnvNotSetError(['CSPELL_TEST_DIR'], path.join(dir, '${env:CSPELL_TEST_DIR}', 'words.txt')),
-            new EnvNotSetError(['CSPELL_TEST_TRIE'], path.join(dir, '${env:CSPELL_TEST_TRIE}', 'words.btrie')),
+            new EnvNotSetError(
+                ['CSPELL_TEST_DIR'],
+                path.join(dir, '${env:CSPELL_TEST_DIR}', 'words.txt'),
+                '${env:CSPELL_TEST_DIR}/words.txt',
+            ),
+            new EnvNotSetError(
+                ['CSPELL_TEST_TRIE'],
+                path.join(dir, '${env:CSPELL_TEST_TRIE}', 'words.btrie'),
+                '${env:CSPELL_TEST_TRIE}/words.btrie',
+            ),
         ]);
     });
 
@@ -239,7 +247,11 @@ describe('errors in dictionary paths', () => {
         expect(copy).not.toBe(def);
         expect(copy.noSuggest).toBe(true);
         expect(copy).toHaveProperty('__errors', [
-            new EnvNotSetError(['CSPELL_TEST_DIR'], path.join(dir, '${env:CSPELL_TEST_DIR}', 'words.txt')),
+            new EnvNotSetError(
+                ['CSPELL_TEST_DIR'],
+                path.join(dir, '${env:CSPELL_TEST_DIR}', 'words.txt'),
+                '${env:CSPELL_TEST_DIR}/words.txt',
+            ),
         ]);
     });
 });

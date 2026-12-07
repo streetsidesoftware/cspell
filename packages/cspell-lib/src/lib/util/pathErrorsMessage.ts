@@ -13,9 +13,9 @@ import { groupBy, unique } from './util.js';
 export function pathErrorsMessage(label: string, errors: ResolveFileError[], source: string | URL): string {
     const relSource = relativeToCwd(source);
     const errorsByFile = groupBy(errors, (error) => error.filename);
-    const lines = [...errorsByFile].map(
-        ([filename, fileErrors]) =>
-            `${label} "${displayFilename(filename)}", referenced by "${relSource}": ${unique(fileErrors.map((error) => error.message)).join('; ')}`,
+    const lines = [...errorsByFile.values()].map(
+        (fileErrors) =>
+            `${label} "${displayFilename(fileErrors[0].rawFilename)}", referenced by "${relSource}": ${unique(fileErrors.map((error) => error.message)).join('; ')}`,
     );
     return lines.join('\n');
 }

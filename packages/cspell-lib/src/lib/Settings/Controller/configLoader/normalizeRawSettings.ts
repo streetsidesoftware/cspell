@@ -159,7 +159,7 @@ export async function normalizeReporters(
             return result;
         }
         if (!r.found) {
-            result.errors = [new FileNotFoundError(name)];
+            result.errors = [new FileNotFoundError(r.filename, name)];
             return result;
         }
         if (Array.isArray(s)) {
@@ -182,7 +182,10 @@ export async function normalizeReporters(
  */
 export function reporterErrorsMessage(errors: ReporterError[], source: URL): string {
     const relSource = relativeToCwd(source);
-    const fileErrors = errors.filter((error): error is ResolveFileError => !(error instanceof ReporterEntryError));
+    const fileErrors = errors.filter(
+        (error): error is ResolveFileError =>
+            !(error instanceof ReporterEntryError) && !(error instanceof ReporterTypeError),
+    );
     const errorsByFile = util.groupBy(fileErrors, (error) => error.filename);
     const lines = errors.map(mapReporterError);
     return util.unique(lines).join('\n');

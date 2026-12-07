@@ -86,7 +86,7 @@ export class FileResolver {
     async _resolveFile(filename: string, relativeTo: string | URL): Promise<ResolveFileResult> {
         const patched = patchFilename(filename);
         const result = await this.findFile(patched.filename, relativeTo);
-        const errors = toResolveFileErrors(patched, result.filename);
+        const errors = toResolveFileErrors(patched, result.filename, filename);
         if (errors.length) result.errors = errors;
         return result;
     }
@@ -378,16 +378,16 @@ export function resolveRelativeTo(filename: string | URL, relativeTo: string | U
     if (filename instanceof URL) return { url: filename, errors: [] };
     const patched = patchFilename(filename);
     const url = resolveFileWithURL(patched.filename, toFileUrl(relativeTo));
-    return { url, errors: toResolveFileErrors(patched, toFilePathOrHref(url)) };
+    return { url, errors: toResolveFileErrors(patched, toFilePathOrHref(url), filename) };
 }
 
 /**
  * One error per reason, each listing its variables.
  */
-function toResolveFileErrors(patched: PatchedFilename, filename: string): ResolveFileError[] {
+function toResolveFileErrors(patched: PatchedFilename, filename: string, rawFilename: string): ResolveFileError[] {
     const errors: ResolveFileError[] = [];
-    if (patched.notSet.length) errors.push(new EnvNotSetError(patched.notSet, filename));
-    if (patched.noAccess.length) errors.push(new EnvNoAccessError(patched.noAccess, filename));
+    if (patched.notSet.length) errors.push(new EnvNotSetError(patched.notSet, filename, rawFilename));
+    if (patched.noAccess.length) errors.push(new EnvNoAccessError(patched.noAccess, filename, rawFilename));
     return errors;
 }
 
