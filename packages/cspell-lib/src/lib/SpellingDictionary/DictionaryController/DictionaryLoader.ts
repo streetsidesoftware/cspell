@@ -229,11 +229,11 @@ export class DictionaryLoader {
     }
 
     private calcKey(def: DictionaryFileDefinitionInternal) {
-        const path = def.path;
-        // The type of the file that is read: when it is the `btrie`, the path might not be a valid URL.
-        const loaderType = determineType(toFileURL(def.btrie || path), def);
+        // The file that is read: when there is a `btrie`, the path is not read and might not even be a valid URL.
+        const file = def.btrie || def.path;
+        const loaderType = determineType(toFileURL(file), def);
         const optValues = importantOptionKeys.map((k) => def[k]?.toString() || '');
-        const parts = [path, loaderType, ...optValues];
+        const parts = [file, loaderType, ...optValues];
 
         return parts.join('|');
     }

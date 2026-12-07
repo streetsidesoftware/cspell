@@ -96,6 +96,22 @@ describe('Validate DictionaryLoader', () => {
             expect(dictionary.getErrors?.() ?? []).toEqual([]);
             expect(dictionary.has('Amsterdam')).toBe(true);
         });
+
+        test('each definition reads its own btrie, though their paths are the same', async () => {
+            vi.stubEnv('CSPELL_TEST_DIR', undefined);
+            const loader = new DictionaryLoader(getFileSystem());
+            const configURL = pathToFileURL(path.join(samples, 'cspell.json'));
+            const dictPath = '${env:CSPELL_TEST_DIR}/words.txt';
+            const btrie = path.join(root, 'fixtures/dictionaries/btrie/btrie-words.btrie.gz');
+            const found = di({ name: 'env-shared', path: dictPath, btrie }, configURL);
+            const missing = di({ name: 'env-shared', path: dictPath, btrie: './missing.btrie.gz' }, configURL);
+
+            const dictFound = await loader.loadDictionary(found);
+            const dictMissing = await loader.loadDictionary(missing);
+
+            expect(dictFound.has('Amsterdam')).toBe(true);
+            expect(dictMissing.getErrors?.()).toEqual([oc({ message: 'failed to load', cause: oc(errorENOENT) })]);
+        });
     });
 
     describe('a path that is not a valid URL', () => {
