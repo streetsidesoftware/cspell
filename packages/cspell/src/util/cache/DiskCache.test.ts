@@ -31,14 +31,6 @@ const DATA: TestData = { count: 0 };
 const urlCSpellReadme =
     'https://raw.githubusercontent.com/streetsidesoftware/vscode-spell-checker/refs/heads/main/README.md';
 
-/** Dependencies that can't be read: a name that isn't a valid URL, and file URLs that aren't converted to a path. */
-const unreadable = [
-    'https://bad host/words.txt',
-    'file://bad host/words.txt',
-    'file://server/words.txt',
-    'file:///x/%zz.txt',
-];
-
 describe('DiskCache', () => {
     let diskCache: DiskCache<TestData>;
     let _fileEntryCache: Promise<{
@@ -86,16 +78,6 @@ describe('DiskCache', () => {
             fileEntryCache.getFileDescriptor.mockReturnValue(entry(data));
 
             expect(await diskCache.get('file')).toEqual(data);
-        });
-
-        test.each(unreadable)('a dependency that cannot be read leaves the data valid: %s', async (dependency) => {
-            const fileEntryCache = await getFileEntryCache();
-            const descriptor = {
-                meta: { size: 100, data: { r: DATA, d: [{ f: dependency }], v: calcVersion('version') } },
-            };
-            fileEntryCache.getFileDescriptor.mockReturnValue(descriptor);
-
-            expect(await diskCache.get('file')).toEqual(DATA);
         });
 
         test('with failed dependencies', async () => {
@@ -185,16 +167,6 @@ describe('DiskCache', () => {
                 normalizePath(fileURLToPath(import.meta.url)),
                 urlCSpellReadme,
             ]);
-        });
-
-        test.each(unreadable)('keeps a dependency that cannot be read without a hash: %s', async (dependency) => {
-            const descriptor: { meta: DiskCacheMeta<TestData> } = { meta: { size: 0 } };
-            const fileEntryCache = await getFileEntryCache();
-            fileEntryCache.getFileDescriptor.mockReturnValue(descriptor);
-
-            await diskCache.set('some-file', DATA, [dependency]);
-
-            expect(descriptor.meta?.data?.d).toEqual([{ f: dependency }]);
         });
     });
 

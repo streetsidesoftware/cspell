@@ -202,14 +202,10 @@ export class DiskCache<T extends object> implements FileDataCache<T> {
 
     private async getFileDep(file: string): Promise<Dependency> {
         if (isUrlLike(file)) {
-            // A name that isn't a valid URL, or a file URL that isn't converted to a path, such as one with a host,
-            // can't be read. It is kept without a hash, like a file that doesn't exist.
-            if (!URL.canParse(file)) return { f: file };
             if (!file.startsWith('file://')) {
                 return getDependencyForUrl(file);
             }
             file = toFilePathOrHref(file);
-            if (isUrlLike(file)) return { f: file };
         }
         assert(isAbsolutePath(file), `Dependency must be absolute "${file}"`);
         const f = this.toRelFile(file);
