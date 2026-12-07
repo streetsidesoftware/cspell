@@ -25,16 +25,13 @@ describe('normalize settings', () => {
 
 describe('normalizeGitignoreRoot', () => {
     test.each`
-        gitignoreRoot
-        ${''}
-        ${['']}
-        ${['', '']}
-    `('empty roots leave the setting unset: $gitignoreRoot', ({ gitignoreRoot }) => {
-        expect(normalizeGitignoreRoot({ gitignoreRoot }, defaultSettingsUrl)).toEqual({});
-    });
-
-    test('an empty list is kept', () => {
-        expect(normalizeGitignoreRoot({ gitignoreRoot: [] }, defaultSettingsUrl)).toEqual({ gitignoreRoot: [] });
+        gitignoreRoot | expected
+        ${''}         | ${{}}
+        ${[]}         | ${{ gitignoreRoot: [] }}
+        ${['']}       | ${{ gitignoreRoot: [] }}
+        ${['', '']}   | ${{ gitignoreRoot: [] }}
+    `('empty roots are not resolved: $gitignoreRoot', ({ gitignoreRoot, expected }) => {
+        expect(normalizeGitignoreRoot({ gitignoreRoot }, defaultSettingsUrl)).toEqual(expected);
     });
 
     test('an empty root next to another root is dropped', () => {
