@@ -2,7 +2,7 @@ import type { Command } from 'commander';
 import { Option as CommanderOption } from 'commander';
 
 import * as App from './application.mjs';
-import { collect as collectValues } from './commandHelpers.js';
+import { collect as collectValues, reportUnreadableConfigFiles } from './commandHelpers.js';
 import { emitSuggestionResult } from './emitters/suggestionsEmitter.js';
 import type { SuggestionOptions } from './options.js';
 import { CheckFailed } from './util/errors.js';
@@ -78,6 +78,10 @@ export function commandSuggestion(prog: Command): Command {
         .option('--color', 'Force color')
         .arguments('[words...]')
         .action(async (words: string[], options: SuggestionCommandOptions) => {
+            if (!reportUnreadableConfigFiles(options.config)) {
+                process.exitCode = 1;
+                return;
+            }
             App.parseApplicationFeatureFlags(options.flag);
             options.useStdin = options.stdin;
             options.dictionaries = mergeArrays(options.dictionaries, options.dictionary);

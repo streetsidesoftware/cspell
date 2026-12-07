@@ -1,7 +1,7 @@
 import type { Command } from 'commander';
 
 import * as App from './application.mjs';
-import { collect, crOpt } from './commandHelpers.js';
+import { collect, crOpt, reportUnreadableConfigFiles } from './commandHelpers.js';
 import { emitListDictionariesResults } from './emitters/dictionaryListEmitter.js';
 import { isDictionaryPathFormat } from './emitters/DictionaryPathFormat.js';
 import type { DictionariesOptions } from './options.js';
@@ -40,6 +40,10 @@ export function commandDictionaries(prog: Command): Command {
         .addOption(crOpt('--default-configuration', 'Load the default configuration and dictionaries.').hideHelp())
         .addOption(crOpt('--no-default-configuration', 'Do not load the default configuration and dictionaries.'))
         .action(async (options: DictionariesOptions) => {
+            if (!reportUnreadableConfigFiles(options.config)) {
+                process.exitCode = 1;
+                return;
+            }
             const dictionaryPathFormat = isDictionaryPathFormat(options.pathFormat) ? options.pathFormat : 'long';
 
             const useColor = canUseColor(options.color);

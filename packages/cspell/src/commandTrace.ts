@@ -2,7 +2,7 @@ import type { Command } from 'commander';
 import { Option as CommanderOption } from 'commander';
 
 import * as App from './application.mjs';
-import { collect, prefixCollect } from './commandHelpers.js';
+import { collect, prefixCollect, reportUnreadableConfigFiles } from './commandHelpers.js';
 import { console } from './console.js';
 import { isDictionaryPathFormat } from './emitters/DictionaryPathFormat.js';
 import { emitTraceResults } from './emitters/traceEmitter.js';
@@ -69,6 +69,10 @@ export function commandTrace(prog: Command): Command {
         )
         .arguments('[words...]')
         .action(async (words: string[], options: TraceCommandOptions) => {
+            if (!reportUnreadableConfigFiles(options.config)) {
+                process.exitCode = 1;
+                return;
+            }
             App.parseApplicationFeatureFlags(options.flag);
             let numFound = 0;
             const dictionaryPathFormat = isDictionaryPathFormat(options.dictionaryPath)

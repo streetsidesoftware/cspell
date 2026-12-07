@@ -1,5 +1,30 @@
+import * as fs from 'node:fs';
+
 import type { Command } from 'commander';
 import { Option as CommanderOption } from 'commander';
+
+/**
+ * Report every `--config` file that cannot be read, the same way `cspell lint` does.
+ * Commands that loaded their configuration lazily used to carry on as if no config
+ * had been given, so a typo in `--config` silently checked everything with the
+ * default configuration.
+ * @param configFiles the `--config` values given on the command line.
+ * @returns false when at least one file could not be read.
+ */
+export function reportUnreadableConfigFiles(configFiles: unknown): boolean {
+    let readable = true;
+    const files = Array.isArray(configFiles) ? configFiles : [configFiles];
+    for (const file of files) {
+        if (typeof file !== 'string') continue;
+        try {
+            fs.readFileSync(file);
+        } catch {
+            console.error(`Configuration Error: Failed to read config file: "${file}"`);
+            readable = false;
+        }
+    }
+    return readable;
+}
 
 /**
  * Collects string values into an array.

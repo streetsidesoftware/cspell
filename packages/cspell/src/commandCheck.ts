@@ -4,7 +4,7 @@ import { Option as CommanderOption } from 'commander';
 
 import * as App from './application.mjs';
 import { checkText } from './application.mjs';
-import { collect } from './commandHelpers.js';
+import { collect, reportUnreadableConfigFiles } from './commandHelpers.js';
 import { console } from './console.js';
 import type { BaseOptions } from './options.js';
 import { CheckFailed } from './util/errors.js';
@@ -39,6 +39,10 @@ export function commandCheck(prog: Command): Command {
             ),
         )
         .action(async (files: string[], options: CheckCommandOptions) => {
+            if (!reportUnreadableConfigFiles(options.config)) {
+                process.exitCode = 1;
+                return;
+            }
             const useExitCode = options.exitCode ?? true;
             App.parseApplicationFeatureFlags(options.flag);
             const issueCount = options.json
