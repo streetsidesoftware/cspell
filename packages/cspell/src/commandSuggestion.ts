@@ -79,6 +79,7 @@ export function commandSuggestion(prog: Command): Command {
         .arguments('[words...]')
         .action(async (words: string[], options: SuggestionCommandOptions) => {
             App.parseApplicationFeatureFlags(options.flag);
+            await App.reportConfigErrors(options.config);
             options.useStdin = options.stdin;
             options.dictionaries = mergeArrays(options.dictionaries, options.dictionary);
 

@@ -4,6 +4,7 @@ import { toFileDirURL } from '@cspell/url';
 import type { CheckTextInfo, FeatureFlags, SuggestionsForWordResult, TraceWordResult } from 'cspell-lib';
 import {
     checkTextDocument,
+    extractImportErrors,
     getDefaultSettings,
     getGlobalSettingsAsync,
     mergeSettings,
@@ -26,6 +27,7 @@ import { fixLegacy } from './options.js';
 import { simpleRepl } from './repl/index.js';
 import { finalizeReporter } from './reporters/index.js';
 import { readConfig } from './util/configFileHelper.js';
+import { CheckFailed } from './util/errors.js';
 import { fileInfoToDocument, readFileInfo } from './util/fileHelper.js';
 import { readStdin } from './util/stdin.js';
 import { getTimeMeasurer } from './util/timer.js';
@@ -106,6 +108,21 @@ export async function checkText(filename: string, options: BaseOptions & LegacyO
     const envRoot = getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
     const root = envRoot ? toFileDirURL(envRoot) : undefined;
     return checkTextDocument(doc, util.clean({ validateDirectives, stopConfigSearchAt, root }), settings);
+}
+
+/**
+ * Report an error for each named configuration file that cannot be read.
+ * The commands that do not use a reporter use this to fail on an unreadable `--config`.
+ * @param configFile - the configuration files given on the command line.
+ * @throws `CheckFailed` if any of the configuration files cannot be read.
+ */
+export async function reportConfigErrors(configFile: BaseOptions['config']): Promise<void> {
+    if (configFile === undefined || (Array.isArray(configFile) && configFile.length === 0)) return;
+    const { config } = await readConfig(configFile, undefined);
+    const errors = extractImportErrors(config);
+    if (!errors.length) return;
+    errors.forEach((ref) => console.error('Configuration', ref.error.toString()));
+    throw new CheckFailed('Configuration Error', 1);
 }
 
 export async function* suggestions(
