@@ -3,9 +3,9 @@ Repository: gitbucket/gitbucket
 Url: https://github.com/gitbucket/gitbucket.git
 Args: '["**"]'
 Summary:
-  files: 442
-  filesWithIssues: 426
-  issues: 2293
+  files: 445
+  filesWithIssues: 429
+  issues: 2321
   errors: 0
 Errors: []
 
@@ -207,9 +207,9 @@ issues:
   - "src/main/scala/gitbucket/core/controller/api/ApiGitReferenceControllerBase.scala:43:9           revstr      U       val revstr = multiParams(\"splat"
   - "src/main/scala/gitbucket/core/controller/api/ApiRepositoryCommitControllerBase.scala:48:13          revfilters      U       val revfilters = new ListBuffer[(RevFilter"
   - "src/main/scala/gitbucket/core/controller/api/ApiRepositoryContentsControllerBase.scala:8:39         Renderable      U       core.view.helpers.{isRenderable, renderMarkup}"
-  - "src/main/scala/gitbucket/core/controller/ControllerBase.scala:180:68        mobilephone     U       smartphone\" || category == \"mobilephone\""
-  - "src/main/scala/gitbucket/core/controller/ControllerBase.scala:263:51        nosniff         U       Content-Type-Options\", \"nosniff\")"
-  - "src/main/scala/gitbucket/core/controller/ControllerBase.scala:337:51        Charsets        U       toString(in, StandardCharsets.UTF_8)"
+  - "src/main/scala/gitbucket/core/controller/ControllerBase.scala:181:68        mobilephone     U       smartphone\" || category == \"mobilephone\""
+  - "src/main/scala/gitbucket/core/controller/ControllerBase.scala:264:51        nosniff         U       Content-Type-Options\", \"nosniff\")"
+  - "src/main/scala/gitbucket/core/controller/ControllerBase.scala:338:51        Charsets        U       toString(in, StandardCharsets.UTF_8)"
   - "src/main/scala/gitbucket/core/controller/IndexController.scala:95:13        renderable      U       get(\"/_is_renderable\") {"
   - "src/main/scala/gitbucket/core/controller/IssuesController.scala:387:40      customfield     U       owner/:repository/issues/customfield_validation/:fieldId"
   - "src/main/scala/gitbucket/core/controller/IssuesController.scala:416:36      batchedit       U       owner/:repository/issues/batchedit/state\")(writableUsersOnly"
@@ -234,7 +234,7 @@ issues:
   - "src/main/scala/gitbucket/core/model/Profile.scala:48:2          nowarn      U       @nowarn(\"cat=deprecation\")"
   - "src/main/scala/gitbucket/core/model/WebHook.scala:34:37         gollum      U       Gollum extends Event(\"gollum\")"
   - "src/main/scala/gitbucket/core/scalatra/CsrfTokenSupport.scala:20:106        behaviour       U       true` restores the old behaviour."
-  - "src/main/scala/gitbucket/core/service/AccountService.scala:266:35       devnull     U       mailAddress = groupName + \"@devnull\","
+  - "src/main/scala/gitbucket/core/service/AccountService.scala:269:35       devnull     U       mailAddress = groupName + \"@devnull\","
   - "src/main/scala/gitbucket/core/service/IssuesService.scala:681:31        unassignment    U       TODO Notify plugins of unassignment as doing in registerIssueAssi"
   - "src/main/scala/gitbucket/core/service/OpenIDConnectService.scala:217:6          HMAC    U       \"HMAC\" -> Family.HMAC_SHA"
   - "src/main/scala/gitbucket/core/service/ProtectedBranchService.scala:186:15       Successed (Succeeded, Success, Successful)      U       unSuccessedContexts(command.getNewId"
@@ -243,7 +243,8 @@ issues:
   - "src/main/scala/gitbucket/core/service/RepositoryCreationService.scala:307:76        acacac      U       Some(\"Default.\"), \"acacac\")"
   - "src/main/scala/gitbucket/core/service/SystemSettingsService.scala:53:58         Starttls    U       props.setProperty(SmtpStarttls, x.toString))"
   - "src/main/scala/gitbucket/core/service/WebHookService.scala:60:23        informations (information)      U       /** get All WebHook informations of repository */"
-  - "src/main/scala/gitbucket/core/service/WebHookService.scala:314:15       itcp                            U       val itcp = new org.apache.http"
+  - "src/main/scala/gitbucket/core/service/WebHookService.scala:315:15       itcp                            U       val itcp = new org.apache.http"
+  - "src/main/scala/gitbucket/core/servlet/GitLfsTransferServlet.scala:70:67         doesn       U       content of object ''{0}'' doesn''t match its ID\", oid"
   - "src/main/scala/gitbucket/core/ssh/PublicKeyAuthenticator.scala:44:13        Publickey       U       extends PublickeyAuthenticator"
   - "src/main/scala/gitbucket/core/util/DatabaseConfig.scala:59:12       liqui       U       lazy val liquiDriver: AbstractJdbcDatabase"
   - "src/main/scala/gitbucket/core/util/FileUtil.scala:11:20         Tika    U       val tika = new Tika()"
@@ -252,8 +253,8 @@ issues:
   - "src/main/scala/gitbucket/core/util/JDBCUtil.scala:218:21        tsort                       U       val ordered = tsort(edges).toSeq"
   - "src/main/scala/gitbucket/core/util/JDBCUtil.scala:226:19        Preds                       U       def tsort(toPreds: Map[A, Set[A]], done"
   - "src/main/scala/gitbucket/core/util/JGitUtil.scala:1017:38       receivepack     U       setBoolean(\"http\", null, \"receivepack\", true)"
-  - "src/main/scala/gitbucket/core/util/LDAPUtil.scala:144:46        JSSE        U       set the property that JSSE uses to identify"
-  - "src/main/scala/gitbucket/core/util/LDAPUtil.scala:152:32        LDAPJSSE    U       new LDAPConnection(new LDAPJSSESecureSocketFactory("
+  - "src/main/scala/gitbucket/core/util/LDAPUtil.scala:151:46        JSSE        U       set the property that JSSE uses to identify"
+  - "src/main/scala/gitbucket/core/util/LDAPUtil.scala:159:32        LDAPJSSE    U       new LDAPConnection(new LDAPJSSESecureSocketFactory("
   - "src/main/scala/gitbucket/core/util/StringUtil.scala:30:62       Hmac    U       getInstance(\"PBKDF2WithHmacSHA256\")"
   - "src/main/scala/gitbucket/core/util/TextAvatarUtil.scala:16:17       Blightness      U       private val bgBlightness = 0.73f"
   - "src/main/scala/gitbucket/core/view/helpers.scala:531:36         inlinediff      U       <table class=\\\"diff inlinediff\\\">\")"
@@ -317,7 +318,7 @@ issues:
   - "src/main/twirl/gitbucket/core/issues/list.scala.html:44:33          listparts       U       gitbucket.core.issues.html.listparts(target, issues, page"
   - "src/main/twirl/gitbucket/core/main.scala.html:33:43         facebox     U       helpers.assets(\"/vendors/facebox/facebox.css\")\" rel="
   - "src/main/twirl/gitbucket/core/main.scala.html:61:62         adminlte    U       vendors/AdminLTE-2.4.2/js/adminlte.min.js\")\" type=\"text"
-  - "src/main/twirl/gitbucket/core/menu.scala.html:114:54        closelabel      U       assets(\"/vendors/facebox/closelabel.png\")'"
+  - "src/main/twirl/gitbucket/core/menu.scala.html:110:54        closelabel      U       assets(\"/vendors/facebox/closelabel.png\")'"
   - "src/main/twirl/gitbucket/core/pulls/compare.scala.html:217:11       Mergecheck      U       var autoMergecheck ="
   - "src/main/twirl/gitbucket/core/repo/blob.scala.html:41:35        branchcontrol       U       gitbucket.core.helper.html.branchcontrol(branch, repository,"
   - "src/main/twirl/gitbucket/core/repo/editor.scala.html:32:35          acenavbar       U       gitbucket.core.helper.html.acenavbar()"
@@ -336,7 +337,7 @@ issues:
   - "src/test/scala/gitbucket/core/api/ApiSpecModels.scala:104:21        myboss      U       managers = Seq(\"myboss\")"
   - "src/test/scala/gitbucket/core/api/ApiSpecModels.scala:469:32        Njpy        U       id = \"MDM6UmVmOTM1MDc0NjpyZWZzL3RhZ3MvMS4w\","
   - "src/test/scala/gitbucket/core/api/ApiSpecModels.scala:785:22        VBRE        U       |\"content\":\"UkVBRE1F\","
-  - "src/test/scala/gitbucket/core/controller/CsrfControllerSpec.scala:184:98        JSESSIONID      U       old\"), \"Cookie\" -> \"JSESSIONID=stale\")"
+  - "src/test/scala/gitbucket/core/controller/AnonymousSessionControllerSpec.scala:36:96         JSESSIONID      U       filter(_.startsWith(\"JSESSIONID=\"))"
   - "src/test/scala/gitbucket/core/GitBucketCoreModuleSpec.scala:3:18        Clob            U       import java.sql.{Clob, Connection, DriverManager"
   - "src/test/scala/gitbucket/core/GitBucketCoreModuleSpec.scala:258:43      ccddee          U       => \"ccddee\""
   - "src/test/scala/gitbucket/core/GitBucketCoreModuleSpec.scala:463:48      COMMITISH       U       RELEASE_TAG\", Map(\"TARGET_COMMITISH\" -> schemaPreservationDefault"
@@ -347,6 +348,8 @@ issues:
   - "src/test/scala/gitbucket/core/service/ProtectedBranchServiceSpec.scala:75:80        fuga    U       false, false, Seq(\"fuga\"), false, Nil)"
   - "src/test/scala/gitbucket/core/service/ServiceSpecBase.scala:174:49      baes    U       baseRepositoryName, baesBranch) = base.split"
   - "src/test/scala/gitbucket/core/servlet/RequestPathSpec.scala:56:46       Falice      U       public_repo.git/.%2e/..%2Falice/private_repo.git/$upload"
+  - "src/test/scala/gitbucket/core/util/HttpClientUtilSpec.scala:32:45       fdff    U       pClientUtil.isPrivateAddress(\"fdff:ffff:ffff:ffff:ffff"
+  - "src/test/scala/gitbucket/core/util/HttpClientUtilSpec.scala:33:45       fbff    U       pClientUtil.isPrivateAddress(\"fbff:ffff:ffff:ffff:ffff"
   - "src/test/scala/gitbucket/core/util/JDBCUtilExportSpec.scala:12:29       TINYINT     U       exportAsSQL exports TINYINT and SMALLINT columns"
   - "src/test/scala/gitbucket/core/util/JDBCUtilExportSpec.scala:14:68       tinyint     U       \"jdbc:h2:mem:export-tinyint\")) { conn =>"
   - "src/test/scala/gitbucket/core/util/JGitUtilSpec.scala:345:53        finfo       U       git, branch, path).map(finfo => (finfo.name, finfo"

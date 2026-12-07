@@ -3,7 +3,7 @@ Repository: googleapis/google-cloud-cpp
 Url: "https://github.com/googleapis/google-cloud-cpp.git"
 Args: ["--config=../../../../config/repositories/googleapis/google-cloud-cpp/cspell.json","--stop-config-search-at=../../../../repositories","**/*","-e","{*.BUILD,BUILD,CHANGELOG.md,*.sh,*.cfg,*.ps1,Dockerfile.*,*.Dockerfile,*.{yaml,xml,json,cmake}}"]
 Lines:
- CSpell: Files checked: 22237, skipped: 29, Issues found: 50900 in 8438 files.
+ CSpell: Files checked: 22145, skipped: 29, Issues found: 50407 in 8366 files.
  exit code: 1
 AGENTS.md:111:28    - Unknown word (nullopt)    -- absl::optional`, `absl::nullopt`, `absl::make_optional
 AGENTS.md:112:27    - Unknown word (monostate)  -- absl::variant`, `absl::monostate`, `absl::visit`, `absl
@@ -77,109 +77,106 @@ ci/cloudbuild/notifiers/logs/function/generate_svg_badge.cc:58:66     - Unknown 
 ci/cloudbuild/notifiers/logs/function/generate_svg_badge.h:15:29     - Unknown word (CLOUDBUILD) -- GOOGLE_CLOUD_CPP_CI_CLOUDBUILD_NOTIFIERS_LOGS_FUNCTION
 ci/etc/README.md:13:40     - Unknown word (createinstance) -- GOOGLE_CLOUD_PROJECT}" createinstance \
 ci/etc/README.md:22:5      - Unknown word (createtable)    -- createtable quickstart families
-ci/etc/expected_install_directories:1015:24   - Unknown word (migrationcenter)         -- include/google/cloud/migrationcenter
-ci/etc/expected_install_directories:1024:35   - Unknown word (metricsscope)            -- google/cloud/monitoring/metricsscope
-ci/etc/expected_install_directories:1039:24   - Unknown word (networkmanagement)       -- include/google/cloud/networkmanagement
-ci/etc/expected_install_directories:1043:24   - Unknown word (networksecurity)         -- include/google/cloud/networksecurity
-ci/etc/expected_install_directories:1047:24   - Unknown word (networkservices)         -- include/google/cloud/networkservices
-ci/etc/expected_install_directories:104:35    - Unknown word (appconnections)        -- google/cloud/beyondcorp/appconnections
-ci/etc/expected_install_directories:1066:24   - Unknown word (oracledatabase)          -- include/google/cloud/oracledatabase
-ci/etc/expected_install_directories:1074:24   - Unknown word (orgpolicy)               -- include/google/cloud/orgpolicy
-ci/etc/expected_install_directories:1078:24   - Unknown word (osconfig)                -- include/google/cloud/osconfig
-ci/etc/expected_install_directories:1079:33   - Unknown word (agentendpoint)           -- google/cloud/osconfig/agentendpoint
-ci/etc/expected_install_directories:1086:24   - Unknown word (oslogin)                 -- include/google/cloud/oslogin
-ci/etc/expected_install_directories:108:35    - Unknown word (appconnectors)         -- google/cloud/beyondcorp/appconnectors
-ci/etc/expected_install_directories:1090:24   - Unknown word (parametermanager)        -- include/google/cloud/parametermanager
-ci/etc/expected_install_directories:1094:24   - Unknown word (policysimulator)         -- include/google/cloud/policysimulator
-ci/etc/expected_install_directories:1098:24   - Unknown word (policytroubleshooter)   -- include/google/cloud/policytroubleshooter
-ci/etc/expected_install_directories:1106:24   - Unknown word (privateca)              -- include/google/cloud/privateca
-ci/etc/expected_install_directories:1110:24   - Unknown word (privilegedaccessmanager) -- include/google/cloud/privilegedaccessmanager
-ci/etc/expected_install_directories:1118:24   - Unknown word (publicca)                -- include/google/cloud/publicca
-ci/etc/expected_install_directories:1128:24   - Unknown word (rapidmigrationassessment) -- include/google/cloud/rapidmigrationassessment
-ci/etc/expected_install_directories:112:35    - Unknown word (appgateways)           -- google/cloud/beyondcorp/appgateways
-ci/etc/expected_install_directories:1132:24   - Unknown word (recaptchaenterprise)      -- include/google/cloud/recaptchaenterprise
-ci/etc/expected_install_directories:1148:24   - Unknown word (resourcemanager)          -- include/google/cloud/resourcemanager
-ci/etc/expected_install_directories:1160:24   - Unknown word (saasplatform)             -- include/google/cloud/saasplatform
-ci/etc/expected_install_directories:1161:37   - Unknown word (saasservicemgmt)          -- google/cloud/saasplatform/saasservicemgmt
-ci/etc/expected_install_directories:1171:24   - Unknown word (secretmanager)            -- include/google/cloud/secretmanager
-ci/etc/expected_install_directories:1175:24   - Unknown word (securesourcemanager)      -- include/google/cloud/securesourcemanager
-ci/etc/expected_install_directories:1184:24   - Unknown word (securitycenter)           -- include/google/cloud/securitycenter
-ci/etc/expected_install_directories:1191:24   - Unknown word (securitycentermanagement) -- include/google/cloud/securitycentermanagement
-ci/etc/expected_install_directories:1202:24   - Unknown word (servicedirectory)         -- include/google/cloud/servicedirectory
-ci/etc/expected_install_directories:1206:24   - Unknown word (servicehealth)            -- include/google/cloud/servicehealth
-ci/etc/expected_install_directories:122:33    - Unknown word (analyticshub)          -- google/cloud/bigquery/analyticshub
-ci/etc/expected_install_directories:1240:24   - Unknown word (storagebatchoperations)   -- include/google/cloud/storagebatchoperations
-ci/etc/expected_install_directories:1244:24   - Unknown word (storagecontrol)           -- include/google/cloud/storagecontrol
-ci/etc/expected_install_directories:1248:24   - Unknown word (storageinsights)          -- include/google/cloud/storageinsights
-ci/etc/expected_install_directories:1268:24   - Unknown word (telcoautomation)          -- include/google/cloud/telcoautomation
-ci/etc/expected_install_directories:1272:24   - Unknown word (texttospeech)             -- include/google/cloud/texttospeech
-ci/etc/expected_install_directories:1294:24   - Unknown word (vectorsearch)             -- include/google/cloud/vectorsearch
+ci/etc/expected_install_directories:1002:24   - Unknown word (migrationcenter)         -- include/google/cloud/migrationcenter
+ci/etc/expected_install_directories:1011:35   - Unknown word (metricsscope)            -- google/cloud/monitoring/metricsscope
+ci/etc/expected_install_directories:1026:24   - Unknown word (networkmanagement)       -- include/google/cloud/networkmanagement
+ci/etc/expected_install_directories:1030:24   - Unknown word (networksecurity)         -- include/google/cloud/networksecurity
+ci/etc/expected_install_directories:1034:24   - Unknown word (networkservices)         -- include/google/cloud/networkservices
+ci/etc/expected_install_directories:1053:24   - Unknown word (oracledatabase)          -- include/google/cloud/oracledatabase
+ci/etc/expected_install_directories:1061:24   - Unknown word (orgpolicy)               -- include/google/cloud/orgpolicy
+ci/etc/expected_install_directories:1065:24   - Unknown word (osconfig)                -- include/google/cloud/osconfig
+ci/etc/expected_install_directories:1066:33   - Unknown word (agentendpoint)           -- google/cloud/osconfig/agentendpoint
+ci/etc/expected_install_directories:1073:24   - Unknown word (oslogin)                 -- include/google/cloud/oslogin
+ci/etc/expected_install_directories:1077:24   - Unknown word (parametermanager)        -- include/google/cloud/parametermanager
+ci/etc/expected_install_directories:1081:24   - Unknown word (policysimulator)         -- include/google/cloud/policysimulator
+ci/etc/expected_install_directories:1085:24   - Unknown word (policytroubleshooter)   -- include/google/cloud/policytroubleshooter
+ci/etc/expected_install_directories:1093:24   - Unknown word (privateca)              -- include/google/cloud/privateca
+ci/etc/expected_install_directories:1097:24   - Unknown word (privilegedaccessmanager) -- include/google/cloud/privilegedaccessmanager
+ci/etc/expected_install_directories:109:33    - Unknown word (analyticshub)          -- google/cloud/bigquery/analyticshub
+ci/etc/expected_install_directories:1105:24   - Unknown word (publicca)                -- include/google/cloud/publicca
+ci/etc/expected_install_directories:1115:24   - Unknown word (rapidmigrationassessment) -- include/google/cloud/rapidmigrationassessment
+ci/etc/expected_install_directories:1119:24   - Unknown word (recaptchaenterprise)      -- include/google/cloud/recaptchaenterprise
+ci/etc/expected_install_directories:1135:24   - Unknown word (resourcemanager)          -- include/google/cloud/resourcemanager
+ci/etc/expected_install_directories:1147:24   - Unknown word (saasplatform)             -- include/google/cloud/saasplatform
+ci/etc/expected_install_directories:1148:37   - Unknown word (saasservicemgmt)          -- google/cloud/saasplatform/saasservicemgmt
+ci/etc/expected_install_directories:1158:24   - Unknown word (secretmanager)            -- include/google/cloud/secretmanager
+ci/etc/expected_install_directories:1162:24   - Unknown word (securesourcemanager)      -- include/google/cloud/securesourcemanager
+ci/etc/expected_install_directories:1171:24   - Unknown word (securitycenter)           -- include/google/cloud/securitycenter
+ci/etc/expected_install_directories:1178:24   - Unknown word (securitycentermanagement) -- include/google/cloud/securitycentermanagement
+ci/etc/expected_install_directories:1189:24   - Unknown word (servicedirectory)         -- include/google/cloud/servicedirectory
+ci/etc/expected_install_directories:1193:24   - Unknown word (servicehealth)            -- include/google/cloud/servicehealth
+ci/etc/expected_install_directories:121:33    - Unknown word (datapolicies)          -- google/cloud/bigquery/datapolicies
+ci/etc/expected_install_directories:1227:24   - Unknown word (storagebatchoperations)   -- include/google/cloud/storagebatchoperations
+ci/etc/expected_install_directories:1231:24   - Unknown word (storagecontrol)           -- include/google/cloud/storagecontrol
+ci/etc/expected_install_directories:1235:24   - Unknown word (storageinsights)          -- include/google/cloud/storageinsights
+ci/etc/expected_install_directories:1255:24   - Unknown word (telcoautomation)          -- include/google/cloud/telcoautomation
+ci/etc/expected_install_directories:1259:24   - Unknown word (texttospeech)             -- include/google/cloud/texttospeech
+ci/etc/expected_install_directories:1281:24   - Unknown word (vectorsearch)             -- include/google/cloud/vectorsearch
+ci/etc/expected_install_directories:1298:24   - Unknown word (videointelligence)        -- include/google/cloud/videointelligence
 ci/etc/expected_install_directories:12:22     - Unknown word (servicemanagement) -- /include/google/api/servicemanagement
-ci/etc/expected_install_directories:1311:24   - Unknown word (videointelligence)        -- include/google/cloud/videointelligence
-ci/etc/expected_install_directories:1319:24   - Unknown word (visionai)                 -- include/google/cloud/visionai
-ci/etc/expected_install_directories:1323:24   - Unknown word (vmmigration)              -- include/google/cloud/vmmigration
-ci/etc/expected_install_directories:1327:24   - Unknown word (vmwareengine)             -- include/google/cloud/vmwareengine
-ci/etc/expected_install_directories:1331:24   - Unknown word (vpcaccess)                -- include/google/cloud/vpcaccess
-ci/etc/expected_install_directories:1335:24   - Unknown word (webrisk)                  -- include/google/cloud/webrisk
-ci/etc/expected_install_directories:1339:24   - Unknown word (websecurityscanner)       -- include/google/cloud/websecurityscanner
-ci/etc/expected_install_directories:134:33    - Unknown word (datapolicies)          -- google/cloud/bigquery/datapolicies
-ci/etc/expected_install_directories:1351:24   - Unknown word (workloadidentity)         -- include/google/cloud/workloadidentity
-ci/etc/expected_install_directories:1355:24   - Unknown word (workloadmanager)          -- include/google/cloud/workloadmanager
-ci/etc/expected_install_directories:1375:27   - Unknown word (cloudprofiler)            -- include/google/devtools/cloudprofiler
-ci/etc/expected_install_directories:1377:27   - Unknown word (cloudtrace)               -- include/google/devtools/cloudtrace
+ci/etc/expected_install_directories:1306:24   - Unknown word (visionai)                 -- include/google/cloud/visionai
+ci/etc/expected_install_directories:1310:24   - Unknown word (vmmigration)              -- include/google/cloud/vmmigration
+ci/etc/expected_install_directories:1314:24   - Unknown word (vmwareengine)             -- include/google/cloud/vmwareengine
+ci/etc/expected_install_directories:1318:24   - Unknown word (vpcaccess)                -- include/google/cloud/vpcaccess
+ci/etc/expected_install_directories:1322:24   - Unknown word (webrisk)                  -- include/google/cloud/webrisk
+ci/etc/expected_install_directories:1326:24   - Unknown word (websecurityscanner)       -- include/google/cloud/websecurityscanner
+ci/etc/expected_install_directories:1338:24   - Unknown word (workloadidentity)         -- include/google/cloud/workloadidentity
+ci/etc/expected_install_directories:1342:24   - Unknown word (workloadmanager)          -- include/google/cloud/workloadmanager
+ci/etc/expected_install_directories:1362:27   - Unknown word (cloudprofiler)            -- include/google/devtools/cloudprofiler
+ci/etc/expected_install_directories:1364:27   - Unknown word (cloudtrace)               -- include/google/devtools/cloudtrace
+ci/etc/expected_install_directories:145:24    - Unknown word (bigquerycontrol)       -- include/google/cloud/bigquerycontrol
 ci/etc/expected_install_directories:14:22     - Unknown word (serviceusage)      -- /include/google/api/serviceusage
-ci/etc/expected_install_directories:158:24    - Unknown word (bigquerycontrol)       -- include/google/cloud/bigquerycontrol
-ci/etc/expected_install_directories:175:24    - Unknown word (binaryauthorization)   -- include/google/cloud/binaryauthorization
-ci/etc/expected_install_directories:179:24    - Unknown word (certificatemanager)    -- include/google/cloud/certificatemanager
-ci/etc/expected_install_directories:202:24    - Unknown word (cloudcontrolspartner)  -- include/google/cloud/cloudcontrolspartner
-ci/etc/expected_install_directories:206:24    - Unknown word (clouddms)              -- include/google/cloud/clouddms
-ci/etc/expected_install_directories:212:24    - Unknown word (cloudsecuritycompliance) -- include/google/cloud/cloudsecuritycompliance
-ci/etc/expected_install_directories:239:32    - Unknown word (autoscalers)             -- google/cloud/compute/autoscalers
+ci/etc/expected_install_directories:162:24    - Unknown word (binaryauthorization)   -- include/google/cloud/binaryauthorization
+ci/etc/expected_install_directories:166:24    - Unknown word (certificatemanager)    -- include/google/cloud/certificatemanager
+ci/etc/expected_install_directories:189:24    - Unknown word (cloudcontrolspartner)  -- include/google/cloud/cloudcontrolspartner
+ci/etc/expected_install_directories:193:24    - Unknown word (clouddms)              -- include/google/cloud/clouddms
+ci/etc/expected_install_directories:199:24    - Unknown word (cloudsecuritycompliance) -- include/google/cloud/cloudsecuritycompliance
+ci/etc/expected_install_directories:226:32    - Unknown word (autoscalers)             -- google/cloud/compute/autoscalers
 ci/etc/expected_install_directories:27:24     - Unknown word (accesscontextmanager) -- include/google/cloud/accesscontextmanager
 ci/etc/expected_install_directories:31:24     - Unknown word (advisorynotifications) -- include/google/cloud/advisorynotifications
 ci/etc/expected_install_directories:35:24     - Unknown word (agentidentity)         -- include/google/cloud/agentidentity
 ci/etc/expected_install_directories:39:24     - Unknown word (agentregistry)         -- include/google/cloud/agentregistry
 ci/etc/expected_install_directories:43:24     - Unknown word (aiplatform)            -- include/google/cloud/aiplatform
-ci/etc/expected_install_directories:455:39    - Unknown word (mirrorings)              -- cloud/compute/packet_mirrorings
+ci/etc/expected_install_directories:442:39    - Unknown word (mirrorings)              -- cloud/compute/packet_mirrorings
 ci/etc/expected_install_directories:55:24     - Unknown word (apigeeconnect)         -- include/google/cloud/apigeeconnect
-ci/etc/expected_install_directories:639:32    - Unknown word (rollouts)                -- google/cloud/compute/rollouts
+ci/etc/expected_install_directories:626:32    - Unknown word (rollouts)                -- google/cloud/compute/rollouts
 ci/etc/expected_install_directories:63:24     - Unknown word (apiregistry)           -- include/google/cloud/apiregistry
-ci/etc/expected_install_directories:683:32    - Unknown word (subnetworks)             -- google/cloud/compute/subnetworks
+ci/etc/expected_install_directories:670:32    - Unknown word (subnetworks)             -- google/cloud/compute/subnetworks
 ci/etc/expected_install_directories:71:24     - Unknown word (apphub)                -- include/google/cloud/apphub
-ci/etc/expected_install_directories:747:24    - Unknown word (confidentialcomputing)   -- include/google/cloud/confidentialcomputing
-ci/etc/expected_install_directories:755:24    - Unknown word (configdelivery)          -- include/google/cloud/configdelivery
+ci/etc/expected_install_directories:734:24    - Unknown word (confidentialcomputing)   -- include/google/cloud/confidentialcomputing
+ci/etc/expected_install_directories:742:24    - Unknown word (configdelivery)          -- include/google/cloud/configdelivery
+ci/etc/expected_install_directories:750:24    - Unknown word (contactcenterinsights)   -- include/google/cloud/contactcenterinsights
+ci/etc/expected_install_directories:758:24    - Unknown word (containeranalysis)       -- include/google/cloud/containeranalysis
 ci/etc/expected_install_directories:75:24     - Unknown word (artifactregistry)      -- include/google/cloud/artifactregistry
-ci/etc/expected_install_directories:763:24    - Unknown word (contactcenterinsights)   -- include/google/cloud/contactcenterinsights
-ci/etc/expected_install_directories:771:24    - Unknown word (containeranalysis)       -- include/google/cloud/containeranalysis
-ci/etc/expected_install_directories:775:24    - Unknown word (contentwarehouse)        -- include/google/cloud/contentwarehouse
-ci/etc/expected_install_directories:779:24    - Unknown word (datacatalog)             -- include/google/cloud/datacatalog
-ci/etc/expected_install_directories:781:44    - Unknown word (configmanagement)        -- datacatalog/lineage/configmanagement
-ci/etc/expected_install_directories:795:24    - Unknown word (datafusion)              -- include/google/cloud/datafusion
+ci/etc/expected_install_directories:762:24    - Unknown word (contentwarehouse)        -- include/google/cloud/contentwarehouse
+ci/etc/expected_install_directories:766:24    - Unknown word (datacatalog)             -- include/google/cloud/datacatalog
+ci/etc/expected_install_directories:768:44    - Unknown word (configmanagement)        -- datacatalog/lineage/configmanagement
+ci/etc/expected_install_directories:782:24    - Unknown word (datafusion)              -- include/google/cloud/datafusion
 ci/etc/expected_install_directories:7:22      - Unknown word (cloudquotas) -- /include/google/api/cloudquotas
-ci/etc/expected_install_directories:827:24    - Unknown word (designcenter)            -- include/google/cloud/designcenter
-ci/etc/expected_install_directories:831:24    - Unknown word (developerconnect)        -- include/google/cloud/developerconnect
-ci/etc/expected_install_directories:835:24    - Unknown word (devicestreaming)         -- include/google/cloud/devicestreaming
+ci/etc/expected_install_directories:814:24    - Unknown word (designcenter)            -- include/google/cloud/designcenter
+ci/etc/expected_install_directories:818:24    - Unknown word (developerconnect)        -- include/google/cloud/developerconnect
+ci/etc/expected_install_directories:822:24    - Unknown word (devicestreaming)         -- include/google/cloud/devicestreaming
+ci/etc/expected_install_directories:836:24    - Unknown word (discoveryengine)         -- include/google/cloud/discoveryengine
 ci/etc/expected_install_directories:83:24     - Unknown word (assuredworkloads)      -- include/google/cloud/assuredworkloads
-ci/etc/expected_install_directories:849:24    - Unknown word (discoveryengine)         -- include/google/cloud/discoveryengine
-ci/etc/expected_install_directories:857:24    - Unknown word (documentai)              -- include/google/cloud/documentai
-ci/etc/expected_install_directories:865:24    - Unknown word (edgecontainer)           -- include/google/cloud/edgecontainer
-ci/etc/expected_install_directories:869:24    - Unknown word (edgenetwork)             -- include/google/cloud/edgenetwork
-ci/etc/expected_install_directories:873:24    - Unknown word (essentialcontacts)       -- include/google/cloud/essentialcontacts
+ci/etc/expected_install_directories:844:24    - Unknown word (documentai)              -- include/google/cloud/documentai
+ci/etc/expected_install_directories:852:24    - Unknown word (edgecontainer)           -- include/google/cloud/edgecontainer
+ci/etc/expected_install_directories:856:24    - Unknown word (edgenetwork)             -- include/google/cloud/edgenetwork
+ci/etc/expected_install_directories:860:24    - Unknown word (essentialcontacts)       -- include/google/cloud/essentialcontacts
+ci/etc/expected_install_directories:876:24    - Unknown word (financialservices)       -- include/google/cloud/financialservices
 ci/etc/expected_install_directories:87:24     - Unknown word (auditmanager)          -- include/google/cloud/auditmanager
-ci/etc/expected_install_directories:889:24    - Unknown word (financialservices)       -- include/google/cloud/financialservices
-ci/etc/expected_install_directories:904:24    - Unknown word (geminidataanalytics)     -- include/google/cloud/geminidataanalytics
-ci/etc/expected_install_directories:908:24    - Unknown word (gkebackup)               -- include/google/cloud/gkebackup
-ci/etc/expected_install_directories:912:24    - Unknown word (gkeconnect)              -- include/google/cloud/gkeconnect
-ci/etc/expected_install_directories:917:24    - Unknown word (gkehub)                  -- include/google/cloud/gkehub
+ci/etc/expected_install_directories:891:24    - Unknown word (geminidataanalytics)     -- include/google/cloud/geminidataanalytics
+ci/etc/expected_install_directories:895:24    - Unknown word (gkebackup)               -- include/google/cloud/gkebackup
+ci/etc/expected_install_directories:899:24    - Unknown word (gkeconnect)              -- include/google/cloud/gkeconnect
+ci/etc/expected_install_directories:904:24    - Unknown word (gkehub)                  -- include/google/cloud/gkehub
+ci/etc/expected_install_directories:908:24    - Unknown word (gkemulticloud)           -- include/google/cloud/gkemulticloud
+ci/etc/expected_install_directories:912:24    - Unknown word (gkerecommender)          -- include/google/cloud/gkerecommender
+ci/etc/expected_install_directories:916:24    - Unknown word (hypercomputecluster)     -- include/google/cloud/hypercomputecluster
 ci/etc/expected_install_directories:91:24     - Unknown word (backupdr)              -- include/google/cloud/backupdr
-ci/etc/expected_install_directories:921:24    - Unknown word (gkemulticloud)           -- include/google/cloud/gkemulticloud
-ci/etc/expected_install_directories:925:24    - Unknown word (gkerecommender)          -- include/google/cloud/gkerecommender
-ci/etc/expected_install_directories:929:24    - Unknown word (hypercomputecluster)     -- include/google/cloud/hypercomputecluster
 ci/etc/expected_install_directories:95:24     - Unknown word (baremetalsolution)     -- include/google/cloud/baremetalsolution
-ci/etc/expected_install_directories:974:24    - Unknown word (licensemanager)          -- include/google/cloud/licensemanager
-ci/etc/expected_install_directories:991:24    - Unknown word (managedidentities)       -- include/google/cloud/managedidentities
-ci/etc/expected_install_directories:995:24    - Unknown word (managedkafka)            -- include/google/cloud/managedkafka
-ci/etc/expected_install_directories:996:37    - Unknown word (schemaregistry)          -- google/cloud/managedkafka/schemaregistry
+ci/etc/expected_install_directories:961:24    - Unknown word (licensemanager)          -- include/google/cloud/licensemanager
+ci/etc/expected_install_directories:978:24    - Unknown word (managedidentities)       -- include/google/cloud/managedidentities
+ci/etc/expected_install_directories:982:24    - Unknown word (managedkafka)            -- include/google/cloud/managedkafka
+ci/etc/expected_install_directories:983:37    - Unknown word (schemaregistry)          -- google/cloud/managedkafka/schemaregistry
 ci/etc/expected_install_directories:9:22      - Unknown word (servicecontrol) -- /include/google/api/servicecontrol
 ci/etc/oldest-deps/overlay-ports/opentelemetry-cpp/fix-target_link.patch:1:20      - Unknown word (opentracing) -- diff --git a/cmake/opentracing-cpp.cmake b/cmake/opentracing
 ci/kokoro/README.md:32:2      - Unknown word (PRESUBMIT)  -- *PRESUBMIT* thus the duplication
@@ -386,10 +383,10 @@ generator/CMakeLists.txt:152:22    - Unknown word (libprotoc)  -- protobuf::libp
 generator/CMakeLists.txt:180:44    - Unknown word (HDRS)       -- cpp(PROTO_SRCS PROTO_HDRS generator_config.proto
 generator/CMakeLists.txt:186:40    - Unknown word (libprotobuf) -- PUBLIC protobuf::libprotobuf)
 generator/CMakeLists.txt:282:26    - Unknown word (everytime)   -- build all the tests everytime they create a new package
-generator/generator_config.textproto:2081:15   - Unknown word (Abac)       -- "SetLegacyAbac(std::string const&,
-generator/generator_config.textproto:2933:7    - Unknown word (Multicloud) -- # GKE Multicloud
-generator/generator_config.textproto:2976:3    - Unknown word (Hypercompute) -- # Hypercompute Cluster
-generator/generator_config.textproto:4204:12   - Unknown word (Hmac)         -- "CreateHmacKey",
+generator/generator_config.textproto:2060:15   - Unknown word (Abac)       -- "SetLegacyAbac(std::string const&,
+generator/generator_config.textproto:2912:7    - Unknown word (Multicloud) -- # GKE Multicloud
+generator/generator_config.textproto:2955:3    - Unknown word (Hypercompute) -- # Hypercompute Cluster
+generator/generator_config.textproto:4183:12   - Unknown word (Hmac)         -- "CreateHmacKey",
 generator/integration_tests/backup.proto:27:40     - Unknown word (genproto)   -- "google.golang.org/genproto/googleapis/test/admin
 generator/integration_tests/golden/doc/options.dox:2:2       - Unknown word (defgroup)   -- @defgroup generator-integration
 generator/integration_tests/golden/v1/golden_kitchen_sink_client.h:288:43    - Unknown word (cloudresourcemanager) -- organizations/1234567890/logs/cloudresourcemanager.googleapis.com%2Factivity
@@ -466,8 +463,6 @@ google/cloud/backupdr/v1/backup_dr_client.h:19:39     - Unknown word (BACKUPDR) 
 google/cloud/backupdr/v1/backup_dr_client.h:4131:64   - Unknown word (CCFE)       -- binding read from the CCFE tables.
 google/cloud/baremetalsolution/v2/bare_metal_solution_client.h:19:39     - Unknown word (BAREMETALSOLUTION) -- CLOUD_CPP_GOOGLE_CLOUD_BAREMETALSOLUTION_V2_BARE_METAL_SOLUTION
 google/cloud/baremetalsolution/v2/bare_metal_solution_client.h:3416:16   - Unknown word (provisiong)        -- /// Submit a provisiong configuration for a
-google/cloud/beyondcorp/appconnectors/v1/app_connectors_client.h:19:50     - Unknown word (APPCONNECTORS) -- GOOGLE_CLOUD_BEYONDCORP_APPCONNECTORS_V1_APP_CONNECTORS_CLIENT
-google/cloud/beyondcorp/appgateways/v1/app_gateways_client.h:19:50     - Unknown word (APPGATEWAYS) -- GOOGLE_CLOUD_BEYONDCORP_APPGATEWAYS_V1_APP_GATEWAYS_CLIENT
 google/cloud/biglake/CMakeLists.txt:19:45     - Unknown word (Lakehouse)  -- gapic_library(biglake "Lakehouse API"
 google/cloud/biglake/doc/main.dox:10:69     - Unknown word (Trino)      -- Spark, Apache Flink, Trino
 google/cloud/biglake/doc/main.dox:9:31      - Unknown word (lakehouse)  -- truth for your data lakehouse. It lets multiple
@@ -530,16 +525,18 @@ google/cloud/bigtable/benchmarks/bigtable_benchmark_test.cc:30:30     - Unknown 
 google/cloud/bigtable/benchmarks/random_mutation.cc:31:33     - Unknown word (Zabcdefghijlkmnopqrstuvwxyz) -- ABCDEFGHIJLKMNOPQRSTUVWXYZabcdefghijlkmnopqrstuvwxyz0123456789-/_");
 google/cloud/bigtable/benchmarks/random_mutation.cc:31:8      - Unknown word (ABCDEFGHIJLKMNOPQRSTUVWXY) -- "ABCDEFGHIJLKMNOPQRSTUVWXYZabcdefghijlkmnopqrstuvwxyz
 google/cloud/bigtable/benchmarks/scan_async_throughput_benchmark.cc:105:34    - Unknown word (lprofiler)  -- copt=-g --linkopt='-lprofiler' \
-google/cloud/bigtable/bigtable_client_unit_tests.bzl:57:15     - Unknown word (directpath) -- "internal/directpath_diagnostics_test.cc
+google/cloud/bigtable/bigtable_client_unit_tests.bzl:58:15     - Unknown word (directpath) -- "internal/directpath_diagnostics_test.cc
 google/cloud/bigtable/column_family.h:155:43    - Unknown word (Differencer) -- protobuf::util::MessageDifferencer::Equivalent(a.gc_rule
-google/cloud/bigtable/data_connection.cc:208:41    - Unknown word (cloudpath)  -- directpath_options, Options cloudpath_options) {
+google/cloud/bigtable/data_connection.cc:225:41    - Unknown word (cloudpath)  -- directpath_options, Options cloudpath_options) {
 google/cloud/bigtable/doc/bigtable-samples-grpc-credentials.dox:41:33     - Unknown word (googleusercontent) -- client_id": "XXXXXX.apps.googleusercontent.com",
 google/cloud/bigtable/doc/bigtable-samples-grpc-credentials.dox:57:71     - Unknown word (endl)              -- < ex.what() << std::endl;
 google/cloud/bigtable/examples/bigtable_hello_app_profile.cc:146:40    - Unknown word (abcdefghilklmnopqrstuvwxyz) -- generator, 8, "abcdefghilklmnopqrstuvwxyz0123456789");
 google/cloud/bigtable/examples/howto_mock_data_api.cc:32:11     - Unknown word (cbtm)       -- namespace cbtm = ::google::cloud::bigtable
 google/cloud/bigtable/internal/async_row_reader.cc:111:31    - Unknown word (cntr)       -- explicit CountFrames(int& cntr) : cntr(++cntr) {}
 google/cloud/bigtable/internal/async_row_reader_test.cc:462:37    - Unknown word (Doesnt)     -- AsyncRowReaderTest, ParserEofDoesntFailOnUnfinishedRowIfRowLimit
-google/cloud/bigtable/internal/data_connection_impl.h:44:49     - Unknown word (addind)     -- this option in favor of addind a member variable to
+google/cloud/bigtable/internal/client_configuration_manager_test.cc:523:15    - Unknown word (entrantly)  -- // Re-entrantly query manager state
+google/cloud/bigtable/internal/data_connection_impl.h:53:49     - Unknown word (addind)     -- this option in favor of addind a member variable to
+google/cloud/bigtable/internal/defaults_test.cc:1293:22   - Unknown word (notgoogleapis) -- "bigtable.notgoogleapis.com",
 google/cloud/bigtable/internal/logging_result_set_reader.cc:35:43     - Unknown word (unresumable) -- __func__ << "() << (unresumable)";
 google/cloud/bigtable/internal/partial_result_set_source_test.cc:275:41    - Unknown word (AAAAAW)     -- resume_token: "AAAAAWVyZXN1bWVfdG9rZW4=",
 google/cloud/bigtable/internal/readrowsparser.h:15:57     - Unknown word (READROWSPARSER) -- CLOUD_BIGTABLE_INTERNAL_READROWSPARSER_H
@@ -616,7 +613,7 @@ google/cloud/containeranalysis/v1/container_analysis_client.h:19:39     - Unknow
 google/cloud/contentwarehouse/CMakeLists.txt:35:30     - Unknown word (CONTENTWAREHOUSE) -- GOOGLE_CLOUD_CPP_CONTENTWAREHOUSE_TEST_LOCATION_ID)
 google/cloud/contentwarehouse/v1/synonym_set_client.h:157:43    - Unknown word (Synonymset) -- FOUND exception if the Synonymset
 google/cloud/credentials.h:163:33    - Unknown word (unvalidated) -- library. Providing an unvalidated credential configuration
-google/cloud/credentials.h:276:28    - Unknown word (cryptographical) -- account, as well as the cryptographical materials (a RSA private
+google/cloud/credentials.h:284:28    - Unknown word (cryptographical) -- account, as well as the cryptographical materials (a RSA private
 google/cloud/datacatalog/doc/environment-variables.dox:13:40     - Unknown word (datalineage) -- (which defaults to "datalineage.googleapis.com")
 google/cloud/datacatalog/lineage/configmanagement/v1/config_management_client.h:20:59     - Unknown word (CONFIGMANAGEMENT) -- DATACATALOG_LINEAGE_CONFIGMANAGEMENT_V1_CONFIG_MANAGEMENT
 google/cloud/datacatalog/v1/data_catalog_client.cc:579:42    - Unknown word (Unstar)     -- cloud::datacatalog::v1::UnstarEntryResponse>
@@ -680,13 +677,14 @@ google/cloud/internal/build_info.cc.in:25:4      - Unknown word (NOLINTNEXTLINE)
 google/cloud/internal/compute_engine_util.h:26:49     - Unknown word (sevrre)     -- query a GCE metadata sevrre.
 google/cloud/internal/curl_rest_client_integration_test.cc:114:21    - Unknown word (httbin)     -- // TODO(#8396): httbin.org doesn't send back
 google/cloud/internal/curl_rest_client_integration_test.cc:284:66    - Unknown word (valu)       -- authorization: other-valu")),
-google/cloud/internal/curl_wrappers_test.cc:53:14     - Unknown word (Casse)      -- struct TestCasse {
+google/cloud/internal/curl_wrappers_test.cc:55:14     - Unknown word (Casse)      -- struct TestCasse {
 google/cloud/internal/debug_string_protobuf_test.cc:159:43    - Unknown word (unredacted) -- FieldDescriptorProto* unredacted_field =
 google/cloud/internal/detect_gcp_test.cc:43:43     - Unknown word (Loogle)     -- testing::Values("Loogle", "Test", "Google K
 google/cloud/internal/external_account_token_source_aws_test.cc:936:46    - Unknown word (dgst)       -- 215" | openssl  dgst -sha256 -mac HMAC -macopt
 google/cloud/internal/future_impl.h:182:34    - Unknown word (Wmaybe)     -- diagnostic ignored "-Wmaybe-uninitialized"
 google/cloud/internal/http_header_test.cc:145:33    - Unknown word (valuelongerthantruncatelength) -- HttpHeader long_value("key", "valuelongerthantruncatelength");
 google/cloud/internal/http_header_test.cc:146:50    - Unknown word (valuelonge)                    -- DebugString(), Eq("key: valuelonge"));
+google/cloud/internal/http_header_test.cc:181:51    - Unknown word (customvalu)                    -- goog-encryption-key: customvalu"));
 google/cloud/internal/oauth2_gdch_service_account_credentials_test.cc:336:45    - Unknown word (GDCHJWT)    -- ceAccountCredentialsTest, MakeGDCHJWTAssertion) {
 google/cloud/internal/oauth2_refreshing_credentials_wrapper.h:40:16     - Unknown word (refreshable) -- * Wrapper for refreshable parts of a Credentials
 google/cloud/internal/oauth2_service_account_credentials_test.cc:112:33    - Unknown word (Cerl)       -- constexpr kAuthProviderX509CerlUrl =
@@ -694,7 +692,7 @@ google/cloud/internal/oauth2_service_account_credentials_test.cc:642:5     - Unk
 google/cloud/internal/oauth2_service_account_credentials_test.cc:662:13    - Unknown word (SCCV)       -- "hRW9bSCCV8w1Ex+"
 google/cloud/internal/opentelemetry_context.h:36:8      - Unknown word (GAPICs)     -- * For GAPICs, the size never exceeds
 google/cloud/internal/populate_common_options_test.cc:98:11     - Unknown word (optionses)  -- Options optionses[] = {
-google/cloud/internal/rest_opentelemetry_test.cc:53:8      - Unknown word (aaabbbbb)   -- "aaabbbbb";
+google/cloud/internal/rest_opentelemetry_test.cc:55:8      - Unknown word (aaabbbbb)   -- "aaabbbbb";
 google/cloud/internal/ssl_ec_curves_test.cc:50:54     - Unknown word (mlkem)      -- groups = {"P-256", "x25519mlkem768", "P-384"};
 google/cloud/internal/unified_grpc_credentials_test.cc:950:47    - Unknown word (paramgen)   -- newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes
 google/cloud/internal/win32/parse_service_account_p12_file.cc:135:10    - Unknown word (HCRYPTPROV) -- StatusOr<HCRYPTPROV> GetCertificatePrivateKey
@@ -781,8 +779,8 @@ google/cloud/spanner/benchmarks/README.md:133:29    - Unknown word (srtp)       
 google/cloud/spanner/benchmarks/README.md:52:45     - Unknown word (principa)   -- these benchmarks. The principa should have (at least
 google/cloud/spanner/benchmarks/README.md:71:49     - Unknown word (mrcb)       -- experiment=read-string | tee mrcb-read-string.csv
 google/cloud/spanner/benchmarks/README.md:97:9      - Unknown word (ggplot)     -- require(ggplot2) # may require install
-google/cloud/spanner/client_test.cc:390:68    - Unknown word (epdp)       -- tePartitionedDmlParams const& epdp) {
-google/cloud/spanner/client_test.cc:630:12    - Unknown word (STREQ)      -- EXPECT_STREQ(e, "Read() error");
+google/cloud/spanner/client_test.cc:407:68    - Unknown word (epdp)       -- tePartitionedDmlParams const& epdp) {
+google/cloud/spanner/client_test.cc:647:12    - Unknown word (STREQ)      -- EXPECT_STREQ(e, "Read() error");
 google/cloud/spanner/integration_tests/client_integration_test.cc:1498:8    - Unknown word (reconflict) -- auto reconflict_commit = client_->Commit
 google/cloud/spanner/integration_tests/client_integration_test.cc:1599:50   - Unknown word (fkshoppingcartscustomerid) -- AllOf(HasSubstr("fkshoppingcartscustomerid"),
 google/cloud/spanner/integration_tests/client_integration_test.cc:1600:50   - Unknown word (shoppingcarts)             -- HasSubstr("shoppingcarts"))));
@@ -898,7 +896,7 @@ google/cloud/storage/examples/storage_object_file_transfer_samples.cc:148:11    
 google/cloud/storage/examples/storage_object_file_transfer_samples.cc:148:19    - Unknown word (deserunt)      -- culpa qui officia deserunt mollit anim id est laborum
 google/cloud/storage/examples/storage_object_file_transfer_samples.cc:148:28    - Unknown word (mollit)        -- qui officia deserunt mollit anim id est laborum
 google/cloud/storage/examples/storage_object_file_transfer_samples.cc:148:47    - Unknown word (laborum)       -- deserunt mollit anim id est laborum.
-google/cloud/storage/grpc_plugin.h:169:65    - Unknown word (preprod)    -- same applies to the preprod
+google/cloud/storage/grpc_plugin.h:196:65    - Unknown word (preprod)    -- same applies to the preprod
 google/cloud/storage/hashing_options_test.cc:41:19     - Unknown word (Tcrto)      -- EXPECT_EQ("nhB9nTcrtoJr2B01QqQZ1g==", actual
 google/cloud/storage/hashing_options_test.cc:57:16     - Unknown word (IEBA)       -- EXPECT_EQ("ImIEBA==", actual);
 google/cloud/storage/internal/async/connection_impl_appendable_upload_test.cc:135:40    - Unknown word (wopt)       -- grpc::WriteOptions wopt) {
@@ -908,16 +906,19 @@ google/cloud/storage/internal/async/insert_object.cc:50:21     - Unknown word (S
 google/cloud/storage/internal/async/writer_connection_buffered.cc:817:39    - Unknown word (unsatisified) -- call that returns an unsatisified future until the buffer
 google/cloud/storage/internal/grpc/channel_telemetry_test.cc:52:17     - Unknown word (Preprod)    -- auto constexpr kPreprodInterconnectEndpoint
 google/cloud/storage/internal/grpc/configure_client_context_test.cc:102:65    - Unknown word (AAAAAQ)     -- Pair(kFeaturesHeader, "AAAAAQ==")));
-google/cloud/storage/internal/grpc/default_options_test.cc:145:30    - Unknown word (Testbench)  -- DefaultOptionsGrpc, GrpcTestbenchStillInsecureWithRestEmulator
+google/cloud/storage/internal/grpc/default_options_test.cc:149:30    - Unknown word (Testbench)  -- DefaultOptionsGrpc, GrpcTestbenchStillInsecureWithRestEmulator
+google/cloud/storage/internal/grpc/metrics_exporter_impl_test.cc:888:75    - Unknown word (Doma)       -- vateServiceConnectWithUniverseDoma"
+google/cloud/storage/internal/grpc/metrics_exporter_impl_test.cc:894:49    - Unknown word (examplegoogleapis) -- SuffixWithoutLabel", "examplegoogleapis.com",
 google/cloud/storage/internal/grpc/object_request_parser_test.cc:63:33     - Unknown word (Cuakt)      -- md5) : StEvo2V/qoDCuaktZSw3IQ==
 google/cloud/storage/internal/grpc/stub.cc:372:10    - Unknown word (wopts)      -- auto wopts = grpc::WriteOptions
 google/cloud/storage/internal/hedged_object_read_source_test.cc:496:63    - Unknown word (unblocker)  -- failure and notify the unblocker thread.
-google/cloud/storage/internal/metrics_attributes.cc:134:35    - Unknown word (aabb)       -- mapped IPv6 (::ffff:aabb:ccdd) against 34.12
-google/cloud/storage/internal/metrics_attributes.cc:134:40    - Unknown word (ccdd)       -- mapped IPv6 (::ffff:aabb:ccdd) against 34.126.0.0
-google/cloud/storage/internal/metrics_attributes.cc:82:21     - Unknown word (dcolon)     -- std::size_t const dcolon = ip.find("::");
-google/cloud/storage/internal/object_requests_test.cc:261:61    - Unknown word (NEFCQ)      -- encryption-key: MTIzNEFCQ0Q="));
-google/cloud/storage/internal/object_requests_test.cc:281:61    - Unknown word (QUJDRD)     -- source-encryption-key: QUJDRDEyMzQ="));
-google/cloud/storage/internal/object_requests_test.cc:606:27    - Unknown word (sdlkj)      -- "&upload_id=xa298sd_sdlkj2";
+google/cloud/storage/internal/logging_stub_test.cc:307:31    - Unknown word (JIHGFEDCBA) -- echo -n "9876543210-JIHGFEDCBA-9876543210" | openssl
+google/cloud/storage/internal/metrics_attributes.cc:135:35    - Unknown word (aabb)       -- mapped IPv6 (::ffff:aabb:ccdd) against 34.12
+google/cloud/storage/internal/metrics_attributes.cc:135:40    - Unknown word (ccdd)       -- mapped IPv6 (::ffff:aabb:ccdd) against 34.126.0.0
+google/cloud/storage/internal/metrics_attributes.cc:83:21     - Unknown word (dcolon)     -- std::size_t const dcolon = ip.find("::");
+google/cloud/storage/internal/object_requests_test.cc:262:42    - Unknown word (NEFCQ)      -- Not(HasSubstr("MTIzNEFCQ0Q=")));
+google/cloud/storage/internal/object_requests_test.cc:283:38    - Unknown word (QUJDRD)     -- actual, Not(HasSubstr("QUJDRDEyMzQ=")));
+google/cloud/storage/internal/object_requests_test.cc:609:27    - Unknown word (sdlkj)      -- "&upload_id=xa298sd_sdlkj2";
 google/cloud/storage/internal/object_write_streambuf_test.cc:368:39    - Unknown word (Putn)       -- ectWriteStreambufTest, MixPutcPutn) {
 google/cloud/storage/internal/retry_logging.cc:33:14     - Unknown word (greppable)  -- // A stable, greppable prefix. Applications
 google/cloud/storage/internal/retry_logging_test.cc:166:35    - Unknown word (recognisable) -- opaque token with no recognisable structure is still redacted
@@ -956,6 +957,9 @@ google/cloud/tpu/v1/internal/tpu_auth_decorator.cc:107:64    - Unknown word (Rei
 google/cloud/tpu/v1/tpu_client.h:449:7     - Unknown word (Reimages)   -- /// Reimages a node's OS.
 google/cloud/tracing_options_test.cc:65:14     - Unknown word (unparseable) -- // Unknown/unparseable options are ignored
 google/cloud/translate/v3/translation_client.h:169:24    - Unknown word (regionalized) -- // For global (non-regionalized) requests, use `location
+google/cloud/universe_domain_test.cc:232:188   - Unknown word (Yomo)       -- uGUtox/U8/sQQ\nX3IM7YomoAWiNKWwBVskpXWj7L9dLkqhyQ
+google/cloud/universe_domain_test.cc:232:200   - Unknown word (Vskp)       -- sQQ\nX3IM7YomoAWiNKWwBVskpXWj7L9dLkqhyQ==\n---
+google/cloud/universe_domain_test.cc:232:211   - Unknown word (Lkqhy)      -- YomoAWiNKWwBVskpXWj7L9dLkqhyQ==\n-----END EC PRIVATE
 google/cloud/video/doc/environment-variables.dox:21:40     - Unknown word (videostitcher) -- (which defaults to "videostitcher.googleapis.com")
 google/cloud/videointelligence/v1/internal/video_intelligence_auth_decorator.h:19:39     - Unknown word (VIDEOINTELLIGENCE) -- CLOUD_CPP_GOOGLE_CLOUD_VIDEOINTELLIGENCE_V1_INTERNAL_VIDEO_INTELLIGENC
 google/cloud/vision/README.md:29:45     - Unknown word (wakeupcat)  -- samples-data/vision/label/wakeupcat.jpg";
