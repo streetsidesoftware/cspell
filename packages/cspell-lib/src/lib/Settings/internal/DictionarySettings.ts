@@ -16,7 +16,6 @@ import { mapDictionaryInformationToWeightMap } from 'cspell-trie-lib';
 import type { ResolveFileError } from '../../util/filePathErrors.js';
 import { resolveRelativeTo } from '../../util/resolveFile.js';
 import type { RequireOptional, UnionFields } from '../../util/types.js';
-import { toFilePathOrHref } from '../../util/url.js';
 import { clean } from '../../util/util.js';
 import type { DictionaryReferenceCollection } from '../DictionaryReferenceCollection.js';
 import { createDictionaryReferenceCollection } from '../DictionaryReferenceCollection.js';
@@ -220,8 +219,8 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
         const ddi: DDI = {
             name,
             file: undefined,
-            path: toFilePathOrHref(resolved.url),
-            btrie: resolvedBTrie && toFilePathOrHref(resolvedBTrie.url),
+            path: resolved.filename,
+            btrie: resolvedBTrie?.filename,
             addWords,
             description,
             dictionaryInformation,

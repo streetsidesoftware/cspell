@@ -16,6 +16,7 @@ import { getVirtualFS } from '../../../fileSystem.js';
 import { srcDirectory } from '../../../pkg-info.mjs';
 import { getEnv } from '../../../util/env.js';
 import type { ResolveFileError } from '../../../util/filePathErrors.js';
+import { InvalidUrlError } from '../../../util/filePathErrors.js';
 import { logError, logWarning } from '../../../util/logger.js';
 import { pathErrorsMessage } from '../../../util/pathErrorsMessage.js';
 import { FileResolver } from '../../../util/resolveFile.js';
@@ -74,7 +75,7 @@ export const sectionCSpell = 'cSpell';
 export const defaultFileName = 'cspell.json';
 
 interface ImportedConfigEntry {
-    /** href of the configFile URL, this is the key to the cache. */
+    /** href of the configFile URL, this is the key to the cache. An import with an error holds its filename. */
     href: string;
     /** The fileRef used. */
     fileRef: ImportFileRef;
@@ -261,9 +262,9 @@ export class ConfigLoader implements IConfigLoader {
         relativeTo?: string | URL,
     ): Promise<CSpellConfigFile | Error> {
         const ref = await this.resolveFilename(filenameOrURL.toString(), relativeTo || toFileDirURL('./'));
+        if (ref.error) return new ImportError(`Failed to read config file: "${ref.filename}"`, ref.error);
         const url = toFileURL(ref.filename);
         const href = url.href;
-        if (ref.error) return new ImportError(`Failed to read config file: "${ref.filename}"`, ref.error);
         const cached = this.cachedConfigFiles.get(href);
         if (cached) return cached;
         return this.cachedPendingConfigFile.getOrInsertComputed(href, async () => {
@@ -396,21 +397,14 @@ export class ConfigLoader implements IConfigLoader {
         pnpSettings: PnPSettingsOptional | undefined,
         backReferences: string[],
     ): ImportedConfigEntry {
-        const url = toFileURL(fileRef.filename);
-        const cacheKey = url.href;
-        const cachedImport = this.cachedConfig.get(cacheKey);
-        if (cachedImport) {
-            backReferences.forEach((ref) => cachedImport.referencedSet.add(ref));
-            return cachedImport;
-        }
-
         if (fileRef.error) {
+            // The error belongs to this import, not to the file it names, so it is not cached.
             const settings = csi({
                 __importRef: fileRef,
                 source: { name: fileRef.filename, filename: fileRef.filename },
             });
-            const importedConfig: ImportedConfigEntry = {
-                href: cacheKey,
+            return {
+                href: fileRef.filename,
                 fileRef,
                 configFile: undefined,
                 settings,
@@ -419,8 +413,14 @@ export class ConfigLoader implements IConfigLoader {
                 onConfigFileReady: Promise.resolve(fileRef.error),
                 referencedSet: new Set(backReferences),
             };
-            this.cachedConfig.set(cacheKey, importedConfig);
-            return importedConfig;
+        }
+
+        const url = toFileURL(fileRef.filename);
+        const cacheKey = url.href;
+        const cachedImport = this.cachedConfig.get(cacheKey);
+        if (cachedImport) {
+            backReferences.forEach((ref) => cachedImport.referencedSet.add(ref));
+            return cachedImport;
         }
 
         const source: Source = {
@@ -694,7 +694,11 @@ export class ConfigLoader implements IConfigLoader {
 
     private async resolveFilename(filename: string | URL, relativeTo: string | URL): Promise<ImportFileRef> {
         if (filename instanceof URL) return { filename: toFilePathOrHref(filename) };
-        if (isUrlLike(filename)) return { filename: toFilePathOrHref(filename) };
+        if (isUrlLike(filename)) {
+            if (URL.canParse(filename)) return { filename: toFilePathOrHref(filename) };
+            const errors = [new InvalidUrlError(filename, filename)];
+            return { filename, error: new ConfigurationLoaderPathError('Configuration file', errors, relativeTo) };
+        }
 
         const r = await this.fileResolver.resolveFile(filename, relativeTo);
 

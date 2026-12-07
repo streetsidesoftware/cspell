@@ -200,8 +200,7 @@ type OptionalOrUndefined<T> = { [P in keyof T]: P extends OptionalKeys<T> ? T[P]
  */
 interface ResolveFileError extends Error {
   /**
-   * The filename the problem is in, with `~` and each `${env:NAME}` filled in. A `${env:NAME}` that could not be
-   * filled in stays as written.
+   * The filename the problem is in, as resolved. A `${env:NAME}` that could not be filled in stays as written.
    */
   readonly filename: string;
   /**

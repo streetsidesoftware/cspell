@@ -98,6 +98,37 @@ describe('Validate DictionaryLoader', () => {
         });
     });
 
+    describe('a path that is not a valid URL', () => {
+        afterEach(() => {
+            vi.unstubAllEnvs();
+        });
+
+        test.each`
+            def                                                                                                | file
+            ${{ name: 'url-path', path: 'https://${env:CSPELL_TEST_DIR}/words.txt' }}                          | ${'https://${env:CSPELL_TEST_DIR}/words.txt'}
+            ${{ name: 'url-btrie', path: './env-words.txt', btrie: 'https://${env:CSPELL_TEST_DIR}/w.btrie' }} | ${'https://${env:CSPELL_TEST_DIR}/w.btrie'}
+        `('names the variable and the URL $def', async ({ def, file }) => {
+            vi.stubEnv('CSPELL_TEST_DIR', undefined);
+            const configURL = pathToFileURL(path.join(samples, 'cspell.json'));
+            const dictionary = await dictionaryLoader.loadDictionary(di(def, configURL));
+            const prefix = `Dictionary file "${file}", referenced by "${relativeToCwd(configURL)}"`;
+            const message = [
+                `${prefix}: environment variable "CSPELL_TEST_DIR" is not set`,
+                `${prefix}: not a valid URL`,
+            ].join('\n');
+            expect(dictionary.getErrors?.()).toEqual([oc({ message: 'failed to load', cause: oc({ message }) })]);
+        });
+
+        test('loads from the btrie when only the path is not a valid URL', async () => {
+            const configURL = pathToFileURL(path.join(samples, 'cspell.json'));
+            const btrie = path.join(root, 'fixtures/dictionaries/btrie/btrie-words.btrie.gz');
+            const def = di({ name: 'url-path-only', path: 'https://bad host/words.txt', btrie }, configURL);
+            const dictionary = await dictionaryLoader.loadDictionary(def);
+            expect(dictionary.getErrors?.() ?? []).toEqual([]);
+            expect(dictionary.has('Amsterdam')).toBe(true);
+        });
+    });
+
     function nfd(s: string): string {
         return s.normalize('NFD');
     }

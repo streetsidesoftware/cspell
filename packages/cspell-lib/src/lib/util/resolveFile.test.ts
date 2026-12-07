@@ -12,7 +12,7 @@ import { createRedirectProvider, createVirtualFS } from 'cspell-io';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { pathRepoTestFixturesURL } from '../../test-util/index.mjs';
-import { EnvNoAccessError, EnvNotSetError } from './filePathErrors.js';
+import { EnvNoAccessError, EnvNotSetError, InvalidUrlError } from './filePathErrors.js';
 import { FileResolver, patchFilename, resolveRelativeTo } from './resolveFile.js';
 import { isFileURL, toFilePathOrHref, toURL } from './url.js';
 
@@ -80,6 +80,12 @@ describe('Validate resolveFile', () => {
         const r = await resolver.resolveFile(filename, __dirname);
         expect(r.filename).toBe(path.join(__dirname, '${env:CSPELL_TEST_UNSET}', 'file.txt'));
         expect(r.errors).toEqual([new EnvNotSetError(['CSPELL_TEST_UNSET'], r.filename, filename)]);
+    });
+
+    test('a filename that is not a valid URL is reported, not thrown', async () => {
+        const filename = 'https://bad host/reporter.js';
+        const r = await resolver.resolveFile(filename, __dirname);
+        expect(r).toEqual(oc({ filename, found: false, errors: [new InvalidUrlError(filename, filename)] }));
     });
 
     interface ResolveFileTest {
@@ -203,22 +209,22 @@ describe('resolveRelativeTo', () => {
     test('should resolve a filename to a URL', () => {
         const filename = '/path/to/file.txt';
         const relativeTo = 'https://example.com';
-        const result = resolveRelativeTo(filename, relativeTo).url;
-        expect(result.toString()).toBe('https://example.com/path/to/file.txt');
+        const result = resolveRelativeTo(filename, relativeTo).filename;
+        expect(result).toBe('https://example.com/path/to/file.txt');
     });
 
     test('should resolve a relative path to a URL', () => {
         const filename = '../file.txt';
         const relativeTo = 'https://example.com/path/to/';
-        const result = resolveRelativeTo(filename, relativeTo).url;
-        expect(result.toString()).toBe('https://example.com/path/file.txt');
+        const result = resolveRelativeTo(filename, relativeTo).filename;
+        expect(result).toBe('https://example.com/path/file.txt');
     });
 
     test('should resolve a URL to a URL', () => {
         const filename = 'https://example.com/file.txt';
         const relativeTo = 'https://example.com/path/to/';
-        const result = resolveRelativeTo(filename, relativeTo).url;
-        expect(result.toString()).toBe('https://example.com/file.txt');
+        const result = resolveRelativeTo(filename, relativeTo).filename;
+        expect(result).toBe('https://example.com/file.txt');
     });
 
     test('should resolve a filename with environment variables', () => {
@@ -227,7 +233,7 @@ describe('resolveRelativeTo', () => {
         const filename = '${env:HOME}/${env:PROJECTS}/cspell/file.txt';
         const relativeTo = 'https://example.com';
         const result = resolveRelativeTo(filename, relativeTo);
-        expect(result.url.toString()).toBe('https://example.com/user/projects/cspell/file.txt');
+        expect(result.filename).toBe('https://example.com/user/projects/cspell/file.txt');
         expect(result.errors).toEqual([]);
     });
 
@@ -237,7 +243,7 @@ describe('resolveRelativeTo', () => {
         const relativeTo = 'https://example.com';
         const result = resolveRelativeTo(filename, relativeTo);
         const resolved = 'https://example.com/$%7Benv:PROJECTS%7D/file.txt';
-        expect(result.url.toString()).toBe(resolved);
+        expect(result.filename).toBe(resolved);
         expect(result.errors).toEqual([new EnvNotSetError(['PROJECTS'], resolved, filename)]);
     });
 
@@ -257,7 +263,7 @@ describe('resolveRelativeTo', () => {
         const relativeTo = 'https://example.com';
         const result = resolveRelativeTo(filename, relativeTo);
         const resolved = 'https://example.com/$%7Benv:PROJECTS%7D/file.txt';
-        expect(result.url.toString()).toBe(resolved);
+        expect(result.filename).toBe(resolved);
         expect(result.errors).toEqual([new EnvNoAccessError(['PROJECTS'], resolved, filename)]);
     });
 
@@ -266,7 +272,7 @@ describe('resolveRelativeTo', () => {
         const relativeTo = 'https://example.com';
         const result = resolveRelativeTo(filename, relativeTo);
         const resolved = 'https://example.com/$%7Benv:constructor%7D/file.txt';
-        expect(result.url.toString()).toBe(resolved);
+        expect(result.filename).toBe(resolved);
         expect(result.errors).toEqual([new EnvNotSetError(['constructor'], resolved, filename)]);
     });
 
@@ -275,24 +281,41 @@ describe('resolveRelativeTo', () => {
         vi.stubEnv('INSIDE', '${env:HOME}');
         const filename = '/${env:OUTSIDE}/cspell/file.txt';
         const relativeTo = 'https://example.com';
-        const result = resolveRelativeTo(filename, relativeTo).url;
-        expect(result.toString()).toBe('https://example.com/$%7Benv:%20INSIDE%7D/cspell/file.txt');
+        const result = resolveRelativeTo(filename, relativeTo).filename;
+        expect(result).toBe('https://example.com/$%7Benv:%20INSIDE%7D/cspell/file.txt');
     });
 
     test('should resolve a filename with tilde (~)', () => {
         const filename = '~/file.txt';
         const relativeTo = pathToFileURL(import.meta.url);
-        const result = resolveRelativeTo(filename, relativeTo).url;
-        const absFilename = fileURLToPath(result);
-        expect(absFilename).toBe(path.resolve(os.homedir(), 'file.txt'));
+        const result = resolveRelativeTo(filename, relativeTo).filename;
+        expect(result).toBe(path.resolve(os.homedir(), 'file.txt'));
     });
 
     test('should resolve a filename `${cwd}`', () => {
         const filename = '${cwd}/file.txt';
         const relativeTo = pathToFileURL(import.meta.url);
-        const result = resolveRelativeTo(filename, relativeTo).url;
-        const absFilename = fileURLToPath(result);
-        expect(absFilename).toBe(path.resolve(process.cwd(), 'file.txt'));
+        const result = resolveRelativeTo(filename, relativeTo).filename;
+        expect(result).toBe(path.resolve(process.cwd(), 'file.txt'));
+    });
+
+    test('reports a URL that is not valid', () => {
+        const filename = 'https://bad host/words.txt';
+        const result = resolveRelativeTo(filename, 'https://example.com');
+        expect(result).toEqual({ filename, errors: [new InvalidUrlError(filename, filename)] });
+    });
+
+    test('reports an unset variable that leaves a URL that is not valid', () => {
+        vi.stubEnv('CSPELL_TEST_HOST', undefined);
+        const filename = 'https://${env:CSPELL_TEST_HOST}/words.txt';
+        const result = resolveRelativeTo(filename, 'https://example.com');
+        expect(result).toEqual({
+            filename,
+            errors: [
+                new EnvNotSetError(['CSPELL_TEST_HOST'], filename, filename),
+                new InvalidUrlError(filename, filename),
+            ],
+        });
     });
 });
 

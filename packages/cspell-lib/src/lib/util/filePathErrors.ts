@@ -3,8 +3,7 @@
  */
 export interface ResolveFileError extends Error {
     /**
-     * The filename the problem is in, with `~` and each `${env:NAME}` filled in. A `${env:NAME}` that could not be
-     * filled in stays as written.
+     * The filename the problem is in, as resolved. A `${env:NAME}` that could not be filled in stays as written.
      */
     readonly filename: string;
     /**
@@ -54,6 +53,14 @@ export class EnvNoAccessError extends FilePathError {
         rawFilename: string,
     ) {
         super(`no access to ${listEnvVariables(variables)}`, filename, rawFilename);
+    }
+}
+
+export class InvalidUrlError extends FilePathError {
+    override name = 'InvalidUrlError';
+
+    constructor(filename: string, rawFilename: string) {
+        super('not a valid URL', filename, rawFilename);
     }
 }
 

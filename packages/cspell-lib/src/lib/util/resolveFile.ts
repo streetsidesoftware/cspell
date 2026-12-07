@@ -12,7 +12,7 @@ import { getFileSystem } from '../fileSystem.js';
 import { srcDirectory } from '../pkg-info.mjs';
 import { canReadEnv, getEnv } from './env.js';
 import type { ResolveFileError } from './filePathErrors.js';
-import { EnvNoAccessError, EnvNotSetError } from './filePathErrors.js';
+import { EnvNoAccessError, EnvNotSetError, InvalidUrlError } from './filePathErrors.js';
 import { replaceTemplate } from './templates.js';
 import {
     fileURLOrPathToPath,
@@ -85,7 +85,19 @@ export class FileResolver {
 
     async _resolveFile(filename: string, relativeTo: string | URL): Promise<ResolveFileResult> {
         const patched = patchFilename(filename);
-        const result = await this.findFile(patched.filename, relativeTo);
+        let result: ResolveFileResult;
+        try {
+            result = await this.findFile(patched.filename, relativeTo);
+        } catch {
+            // Finding the file throws when the filename is not a valid URL.
+            return {
+                filename: patched.filename,
+                relativeTo: relativeTo.toString(),
+                found: false,
+                method: 'invalid URL',
+                errors: toInvalidUrlErrors(patched, filename),
+            };
+        }
         const errors = toResolveFileErrors(patched, result.filename, filename);
         if (errors.length) result.errors = errors;
         return result;
@@ -360,25 +372,31 @@ function templateValue(name: string): string | undefined {
     return undefined;
 }
 
-interface ResolvedURL {
-    url: URL;
+interface ResolvedFilename {
+    filename: string;
     errors: ResolveFileError[];
 }
 
 /**
- * Resolve filename to a URL
+ * Resolve filename to a path, or to the href of a URL that is not a file.
  * - Replaces `${env:NAME}` with the value of the environment variable `NAME`.
  * - Replaces `~` with the user's home directory.
  * It will not resolve Node modules.
  * @param filename - a filename, path, relative path, or URL.
  * @param relativeTo - a path, or URL.
- * @returns the URL, and what went wrong while filling in the filename.
+ * @returns the resolved filename, and what went wrong while resolving it. A filename that is not a valid URL is
+ *   returned as filled in.
  */
-export function resolveRelativeTo(filename: string | URL, relativeTo: string | URL): ResolvedURL {
-    if (filename instanceof URL) return { url: filename, errors: [] };
+export function resolveRelativeTo(filename: string | URL, relativeTo: string | URL): ResolvedFilename {
+    if (filename instanceof URL) return { filename: toFilePathOrHref(filename), errors: [] };
     const patched = patchFilename(filename);
-    const url = resolveFileWithURL(patched.filename, toFileUrl(relativeTo));
-    return { url, errors: toResolveFileErrors(patched, toFilePathOrHref(url), filename) };
+    let resolved: string;
+    try {
+        resolved = toFilePathOrHref(resolveFileWithURL(patched.filename, toFileUrl(relativeTo)));
+    } catch {
+        return { filename: patched.filename, errors: toInvalidUrlErrors(patched, filename) };
+    }
+    return { filename: resolved, errors: toResolveFileErrors(patched, resolved, filename) };
 }
 
 /**
@@ -388,6 +406,15 @@ function toResolveFileErrors(patched: PatchedFilename, filename: string, rawFile
     const errors: ResolveFileError[] = [];
     if (patched.notSet.length) errors.push(new EnvNotSetError(patched.notSet, filename, rawFilename));
     if (patched.noAccess.length) errors.push(new EnvNoAccessError(patched.noAccess, filename, rawFilename));
+    return errors;
+}
+
+/**
+ * The errors for a filename that is not a valid URL once filled in.
+ */
+function toInvalidUrlErrors(patched: PatchedFilename, rawFilename: string): ResolveFileError[] {
+    const errors = toResolveFileErrors(patched, patched.filename, rawFilename);
+    errors.push(new InvalidUrlError(patched.filename, rawFilename));
     return errors;
 }
 

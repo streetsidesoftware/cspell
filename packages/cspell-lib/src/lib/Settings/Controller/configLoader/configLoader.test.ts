@@ -1247,6 +1247,97 @@ describe('environment variables in config paths', () => {
         ]);
     });
 
+    test.each`
+        settings                                           | label                   | file
+        ${{ import: ['https://bad host/cspell.json'] }}    | ${'Configuration file'} | ${'https://bad host/cspell.json'}
+        ${{ reporters: ['https://bad host/reporter.js'] }} | ${'Reporter'}           | ${'https://bad host/reporter.js'}
+    `('a URL that is not valid is an error $settings', async ({ settings, label, file }) => {
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, settings);
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([
+            oc({ error: expectError(pathMessage(label, file, 'not a valid URL')) }),
+        ]);
+    });
+
+    test('an unset variable in the host of a reporter URL names the variable and the URL', async () => {
+        vi.stubEnv('CSPELL_TEST_DIR', undefined);
+        const loader = createConfigLoader();
+        const file = 'https://${env:CSPELL_TEST_DIR}/reporter.js';
+        const configFile = loader.createCSpellConfigFile(configURL, { reporters: [file] });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([
+            oc({
+                error: expectError(
+                    [
+                        pathMessage('Reporter', file, 'environment variable "CSPELL_TEST_DIR" is not set'),
+                        pathMessage('Reporter', file, 'not a valid URL'),
+                    ].join('\n'),
+                ),
+            }),
+        ]);
+    });
+
+    test('an unset variable in the host of a dictionary URL is a warning', async () => {
+        vi.stubEnv('CSPELL_TEST_DIR', undefined);
+        const loader = createConfigLoader();
+        const file = 'https://${env:CSPELL_TEST_DIR}/words.txt';
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [{ name: 'words', path: file }],
+        });
+
+        await loader.mergeConfigFileWithImports(configFile);
+
+        expect(mockedLogWarning.mock.calls).toEqual([
+            [
+                [
+                    pathMessage('Dictionary "words" file', file, 'environment variable "CSPELL_TEST_DIR" is not set'),
+                    pathMessage('Dictionary "words" file', file, 'not a valid URL'),
+                ].join('\n'),
+            ],
+        ]);
+    });
+
+    test.each`
+        badFirst
+        ${true}
+        ${false}
+    `(
+        'an import with an error leaves another import of the same file alone, bad first: $badFirst',
+        async ({ badFirst }) => {
+            vi.stubEnv('CSPELL_TEST_DIR', undefined);
+            const loader = createConfigLoader();
+            const target = 'cspell.relative-glob-root.json';
+            // A `..` after the unset variable leads back to a real file.
+            const badImport = samplesDir + '/${env:CSPELL_TEST_DIR}/../' + target;
+            const bad = loader.createCSpellConfigFile(configURL, { import: [badImport] });
+            const valid = loader.createCSpellConfigFile(new URL('valid/cspell.json', configURL), {
+                import: [path.join(samplesDir, target)],
+            });
+
+            const first = await loader.mergeConfigFileWithImports(badFirst ? bad : valid);
+            const second = await loader.mergeConfigFileWithImports(badFirst ? valid : bad);
+            const [badConfig, validConfig] = badFirst ? [first, second] : [second, first];
+
+            expect(extractImportErrors(badConfig)).toEqual([
+                oc({
+                    error: expectError(
+                        pathMessage(
+                            'Configuration file',
+                            badImport,
+                            'environment variable "CSPELL_TEST_DIR" is not set',
+                        ),
+                    ),
+                }),
+            ]);
+            expect(extractImportErrors(validConfig)).toEqual([]);
+        },
+    );
+
     test('names each reason on a line of its own', async () => {
         vi.stubEnv('CSPELL_TEST_A', undefined);
         vi.stubEnv('CSPELL_TEST_B', 'dir');
