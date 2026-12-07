@@ -350,6 +350,8 @@ describe('Validate Glob resolution', () => {
         ${[{}]}                               | ${'Reporter entry {} in "{dir}/cspell.json": must name "default" or a reporter\'s package name or path'}
         ${['default', [{}]]}                  | ${'Reporter entry [{}] in "{dir}/cspell.json": must name "default" or a reporter\'s package name or path'}
         ${[null]}                             | ${'Reporter entry null in "{dir}/cspell.json": must name "default" or a reporter\'s package name or path'}
+        ${['']}                               | ${'Reporter entry "" in "{dir}/cspell.json": must name "default" or a reporter\'s package name or path'}
+        ${[['']]}                             | ${'Reporter entry [""] in "{dir}/cspell.json": must name "default" or a reporter\'s package name or path'}
     `('a reporter that cannot be used is an error $reporters', async ({ reporters, line }) => {
         const file = rSrcLib('cspell.json');
 
