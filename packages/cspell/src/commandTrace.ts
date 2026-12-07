@@ -70,7 +70,6 @@ export function commandTrace(prog: Command): Command {
         .arguments('[words...]')
         .action(async (words: string[], options: TraceCommandOptions) => {
             App.parseApplicationFeatureFlags(options.flag);
-            await App.reportConfigErrors(options.config);
             let numFound = 0;
             const dictionaryPathFormat = isDictionaryPathFormat(options.dictionaryPath)
                 ? options.dictionaryPath

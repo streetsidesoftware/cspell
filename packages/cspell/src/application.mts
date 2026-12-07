@@ -4,7 +4,6 @@ import { toFileDirURL } from '@cspell/url';
 import type { CheckTextInfo, FeatureFlags, SuggestionsForWordResult, TraceWordResult } from 'cspell-lib';
 import {
     checkTextDocument,
-    extractImportErrors,
     getDefaultSettings,
     getGlobalSettingsAsync,
     mergeSettings,
@@ -26,8 +25,7 @@ import type { BaseOptions, LegacyOptions, LinterCliOptions, SuggestionOptions, T
 import { fixLegacy } from './options.js';
 import { simpleRepl } from './repl/index.js';
 import { finalizeReporter } from './reporters/index.js';
-import { readConfig } from './util/configFileHelper.js';
-import { CheckFailed } from './util/errors.js';
+import { readConfigOrThrow } from './util/configFileHelper.js';
 import { fileInfoToDocument, readFileInfo } from './util/fileHelper.js';
 import { readStdin } from './util/stdin.js';
 import { getTimeMeasurer } from './util/timer.js';
@@ -73,7 +71,7 @@ export async function* trace(words: string[], options: TraceOptions): AsyncItera
     options = fixLegacy(options);
     const iWords = options.stdin ? toAsyncIterable(words, readStdin()) : words;
     const { languageId, locale, allowCompoundWords, ignoreCase } = options;
-    const configFile = await readConfig(options.config, undefined);
+    const configFile = await readConfigOrThrow(options.config, undefined);
     const loadDefault = options.defaultConfiguration ?? configFile.config.loadDefaultConfiguration ?? true;
     const additionalSettings: CSpellSettings = {};
     if (options.dictionary) {
@@ -102,7 +100,7 @@ export async function checkText(filename: string, options: BaseOptions & LegacyO
         loadDefaultConfiguration: options.defaultConfiguration,
     });
     // Find the config the way `lint` does, from the current folder.
-    const configInfo = await readConfig(options.config, process.cwd());
+    const configInfo = await readConfigOrThrow(options.config, process.cwd());
     const settings = mergeSettings(configInfo.config, settingsFromCommandLine);
     const { stopConfigSearchAt } = configInfo;
     const envRoot = getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
@@ -110,27 +108,12 @@ export async function checkText(filename: string, options: BaseOptions & LegacyO
     return checkTextDocument(doc, util.clean({ validateDirectives, stopConfigSearchAt, root }), settings);
 }
 
-/**
- * Report an error for each named configuration file that cannot be read.
- * The commands that do not use a reporter use this to fail on an unreadable `--config`.
- * @param configFile - the configuration files given on the command line.
- * @throws `CheckFailed` if any of the configuration files cannot be read.
- */
-export async function reportConfigErrors(configFile: BaseOptions['config']): Promise<void> {
-    if (configFile === undefined || (Array.isArray(configFile) && configFile.length === 0)) return;
-    const { config } = await readConfig(configFile, undefined);
-    const errors = extractImportErrors(config);
-    if (!errors.length) return;
-    errors.forEach((ref) => console.error('Configuration', ref.error.toString()));
-    throw new CheckFailed('Configuration Error', 1);
-}
-
 export async function* suggestions(
     words: string[],
     options: SuggestionOptions,
 ): AsyncIterable<TimedSuggestionsForWordResult> {
     options = fixLegacy(options);
-    const configFile = await readConfig(options.config, undefined);
+    const configFile = await readConfigOrThrow(options.config, undefined);
     let timer: undefined | (() => number);
     function tapStart() {
         timer = getTimeMeasurer();
