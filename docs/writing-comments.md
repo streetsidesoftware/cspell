@@ -100,7 +100,7 @@ Leave out:
 A comment never takes longer to read than the code it describes. Give a reason once, not in every place it applies.
 
 Most internal code needs no doc comment. Add one only when it carries something from the list above. Internal terms are
-fine here, and so is a `@param` when one argument needs explaining.
+fine here. When one argument needs explaining, say it in the comment's text, not in a lone `@param`.
 
 A name and its comment don't restate what the file and the code around them make clear. A comment that's hard to write
 can mean the name is wrong. Fix the name first.
@@ -166,7 +166,7 @@ throws, and what to use instead.
 ### Tags
 
 - `@default` on a line of its own for a default: `@default true`. Quote a string: `@default "utf-8"`.
-- `@param` only where the name and type don't say enough. `@returns` only when it adds something.
+- `@param` for every parameter, or for none. `@returns` only when it adds something.
 - No `@throws`. It goes stale and misleads.
 - Name another exported function or type with `{@link name}`, so the hover links to it.
 - `@example` when the summary and the types don't show how to call it. An example shows the call, then its result as
