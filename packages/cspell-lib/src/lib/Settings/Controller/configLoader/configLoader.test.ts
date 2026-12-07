@@ -1213,7 +1213,7 @@ describe('environment variables in config paths', () => {
         expect(mockedLogWarning).toHaveBeenCalledTimes(1);
     });
 
-    test('names each reason in one error', async () => {
+    test('names each reason on a line of its own', async () => {
         vi.stubEnv('CSPELL_TEST_A', undefined);
         vi.stubEnv('CSPELL_TEST_B', 'dir');
         const querySync = (descriptor: { variable: string }) => ({
@@ -1229,11 +1229,10 @@ describe('environment variables in config paths', () => {
         expect(extractImportErrors(config)).toEqual([
             oc({
                 error: expectError(
-                    pathMessage(
-                        'Configuration file',
-                        file,
-                        'environment variable "CSPELL_TEST_A" is not set; no access to environment variable "CSPELL_TEST_B"',
-                    ),
+                    [
+                        pathMessage('Configuration file', file, 'environment variable "CSPELL_TEST_A" is not set'),
+                        pathMessage('Configuration file', file, 'no access to environment variable "CSPELL_TEST_B"'),
+                    ].join('\n'),
                 ),
             }),
         ]);

@@ -20,17 +20,6 @@ export function unique<T>(src: T[]): T[] {
     return [...new Set(src)];
 }
 
-export function groupBy<T, K>(items: T[], keyOf: (item: T) => K): Map<K, T[]> {
-    const groups = new Map<K, T[]>();
-    for (const item of items) {
-        const key = keyOf(item);
-        const group = groups.get(key) ?? [];
-        group.push(item);
-        groups.set(key, group);
-    }
-    return groups;
-}
-
 /**
  * Delete all `undefined` and `null` fields from an object.
  * @param src - object to be cleaned

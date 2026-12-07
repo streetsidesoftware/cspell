@@ -178,15 +178,10 @@ export async function normalizeReporters(
 }
 
 /**
- * One line per reporter that was left out.
+ * One line per error, in the order of the reporters. A repeated line is left out.
  */
 export function reporterErrorsMessage(errors: ReporterError[], source: URL): string {
     const relSource = relativeToCwd(source);
-    const fileErrors = errors.filter(
-        (error): error is ResolveFileError =>
-            !(error instanceof ReporterEntryError) && !(error instanceof ReporterTypeError),
-    );
-    const errorsByFile = util.groupBy(fileErrors, (error) => error.filename);
     const lines = errors.map(mapReporterError);
     return util.unique(lines).join('\n');
 
@@ -195,7 +190,7 @@ export function reporterErrorsMessage(errors: ReporterError[], source: URL): str
             return `Invalid reporters configuration in "${relSource}": ${error.message}`;
         }
         if (!(error instanceof ReporterEntryError)) {
-            return pathErrorsMessage('Reporter', errorsByFile.get(error.filename) ?? [error], source);
+            return pathErrorsMessage('Reporter', [error], source);
         }
         return `Reporter entry ${toJSON(error.entry)} in "${relSource}": ${error.message}`;
     }
