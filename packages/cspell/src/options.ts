@@ -54,7 +54,7 @@ export interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfig
     gitignore?: boolean;
 
     /**
-     * Stop searching for a `.gitignore`s when a root is reached.
+     * Stop searching for `.gitignore` files when a root is reached.
      */
     gitignoreRoot?: string | string[];
 
