@@ -706,18 +706,18 @@ export class ConfigLoader implements IConfigLoader {
             logWarning(r.warning);
         }
 
-        const resolvedFilename = r.filename.startsWith('file:/') ? fileURLToPath(r.filename) : r.filename;
         if (r.errors) {
             return {
-                filename: resolvedFilename,
+                filename: r.filename,
                 error: new ConfigurationLoaderPathError('Configuration file', r.errors, relativeTo),
             };
         }
+        if (!r.found) {
+            return { filename: r.filename, error: new ConfigurationLoaderFailedToResolveError(filename, relativeTo) };
+        }
 
-        return {
-            filename: resolvedFilename,
-            error: r.found ? undefined : new ConfigurationLoaderFailedToResolveError(filename, relativeTo),
-        };
+        // Only a file that was found is a valid file URL.
+        return { filename: r.filename.startsWith('file:/') ? fileURLToPath(r.filename) : r.filename };
     }
 
     get isTrusted(): boolean {

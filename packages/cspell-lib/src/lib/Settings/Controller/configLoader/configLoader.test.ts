@@ -1248,10 +1248,13 @@ describe('environment variables in config paths', () => {
     });
 
     test.each`
-        settings                                           | label                   | file
-        ${{ import: ['https://bad host/cspell.json'] }}    | ${'Configuration file'} | ${'https://bad host/cspell.json'}
-        ${{ reporters: ['https://bad host/reporter.js'] }} | ${'Reporter'}           | ${'https://bad host/reporter.js'}
+        settings                                                 | label                   | file
+        ${{ import: ['https://bad host/cspell.json'] }}          | ${'Configuration file'} | ${'https://bad host/cspell.json'}
+        ${{ import: ['${env:CSPELL_TEST_DIR}/cspell.json'] }}    | ${'Configuration file'} | ${'${env:CSPELL_TEST_DIR}/cspell.json'}
+        ${{ reporters: ['https://bad host/reporter.js'] }}       | ${'Reporter'}           | ${'https://bad host/reporter.js'}
+        ${{ reporters: ['${env:CSPELL_TEST_DIR}/reporter.js'] }} | ${'Reporter'}           | ${'${env:CSPELL_TEST_DIR}/reporter.js'}
     `('a URL that is not valid is an error $settings', async ({ settings, label, file }) => {
+        vi.stubEnv('CSPELL_TEST_DIR', 'file://bad host');
         const loader = createConfigLoader();
         const configFile = loader.createCSpellConfigFile(configURL, settings);
 

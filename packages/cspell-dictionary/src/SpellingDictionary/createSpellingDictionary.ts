@@ -98,7 +98,7 @@ export function createFailedToLoadDictionary(
     options?: SpellingDictionaryOptions | undefined,
 ): SpellingDictionary {
     const sourceHref = typeof sourceUrl === 'string' ? sourceUrl : sourceUrl.href;
-    const source = sourceHref.startsWith('file:') ? fileURLToPath(sourceUrl) : sourceHref;
+    const source = sourceHref.startsWith('file:') ? toFilePathOrHref(sourceUrl, sourceHref) : sourceHref;
     options = options || {};
     return {
         name,
@@ -119,4 +119,15 @@ export function createFailedToLoadDictionary(
         isDictionaryCaseSensitive: false,
         getErrors: () => [error],
     };
+}
+
+/**
+ * A file URL that is not a valid path on this platform, such as one with a host, is kept as written.
+ */
+function toFilePathOrHref(url: URL | string, href: string): string {
+    try {
+        return fileURLToPath(url);
+    } catch {
+        return href;
+    }
 }

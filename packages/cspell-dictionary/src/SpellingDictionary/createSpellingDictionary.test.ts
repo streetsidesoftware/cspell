@@ -28,6 +28,15 @@ describe('Validate createSpellingDictionary', () => {
         expect(d.isNoSuggestWord('hello', {})).toBe(false);
     });
 
+    test.each`
+        source
+        ${'file://bad host/words.txt'}
+        ${'file:///x/%zz.txt'}
+    `('createFailedToLoadDictionary keeps a file URL that is not a path $source', ({ source }) => {
+        const d = createFailedToLoadDictionary('failed dict', source, new Error('error'), {});
+        expect(d.source).toBe(source);
+    });
+
     test('createSpellingDictionary', () => {
         const words = ['one', 'two', 'three', 'left-right'];
         const d = createSpellingDictionary(words, 'test create', __filename, opts());

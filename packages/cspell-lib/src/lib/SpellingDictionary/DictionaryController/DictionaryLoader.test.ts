@@ -106,6 +106,7 @@ describe('Validate DictionaryLoader', () => {
         test.each`
             def                                                                                  | file                                          | problem
             ${{ name: 'url-path', path: 'https://bad host/words.txt' }}                          | ${'https://bad host/words.txt'}               | ${'not a valid URL'}
+            ${{ name: 'file-url-path', path: 'file://bad host/words.txt' }}                      | ${'file://bad host/words.txt'}                | ${'not a valid URL'}
             ${{ name: 'url-btrie', path: './env-words.txt', btrie: 'https://bad host/w.btrie' }} | ${'https://bad host/w.btrie'}                 | ${'not a valid URL'}
             ${{ name: 'url-env-host', path: 'https://${env:CSPELL_TEST_DIR}/words.txt' }}        | ${'https://${env:CSPELL_TEST_DIR}/words.txt'} | ${'environment variable "CSPELL_TEST_DIR" is not set'}
         `('reports the problem instead of reading the file $def', async ({ def, file, problem }) => {
