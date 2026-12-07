@@ -114,7 +114,7 @@ class ReporterTypeError extends TypeError {
     override name = 'ReporterTypeError';
 
     constructor(public reporters: unknown) {
-        super('Expected an array of reporters');
+        super('expected an array of reporters');
     }
 }
 

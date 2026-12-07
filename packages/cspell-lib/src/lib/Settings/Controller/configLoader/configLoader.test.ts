@@ -370,7 +370,7 @@ describe('Validate Glob resolution', () => {
         const config = await cc({ reporters }, rSrcLib('cspell.json'));
 
         const configName = `${relativeToCwd(rSrcLib('.'))}/cspell.json`;
-        const message = `Invalid reporters configuration in "${configName}": Expected an array of reporters`;
+        const message = `Invalid reporters configuration in "${configName}": expected an array of reporters`;
         expect(extractImportErrors(config)).toEqual([oc({ error: expectError(message) })]);
         expect(config.reporters).toBeUndefined();
     });
