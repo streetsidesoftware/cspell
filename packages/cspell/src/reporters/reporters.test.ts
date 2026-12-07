@@ -24,6 +24,18 @@ describe('mergeReporters', () => {
     });
 
     test.each`
+        reporter
+        ${'default'}
+        ${['default']}
+        ${['default', { verbose: true }]}
+    `('loadReporters default $reporter', async ({ reporter }) => {
+        const reporters: ReporterSettings[] = [reporter];
+        const loaded = await loadReporters(reporters, defaultReporter, {});
+        expect(loaded).toHaveLength(1);
+        expect(loaded[0]).toBe(defaultReporter);
+    });
+
+    test.each`
         reporter                                   | expected
         ${['@cspell/cspell-json-reporter', false]} | ${new ApplicationError('Failed to load reporter @cspell/cspell-json-reporter: cspell-json-reporter settings must be an object')}
         ${['@cspell/cspell-unknown-reporter']}     | ${oc({ message: sc("Failed to load reporter @cspell/cspell-unknown-reporter: Cannot find package '@cspell/cspell-unknown-reporter' imported from") })}
