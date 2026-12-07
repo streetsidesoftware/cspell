@@ -85,9 +85,17 @@ export class FileResolver {
 
     async _resolveFile(filename: string, relativeTo: string | URL): Promise<ResolveFileResult> {
         const patched = patchFilename(filename);
-        let result: ResolveFileResult;
+        if (patched.errors.length) {
+            return {
+                filename,
+                relativeTo: relativeTo.toString(),
+                found: false,
+                method: 'not filled in',
+                errors: patched.errors,
+            };
+        }
         try {
-            result = await this.findFile(patched.filename, relativeTo);
+            return await this.findFile(patched.filename, relativeTo);
         } catch {
             // Finding the file throws when the filename is not a valid URL.
             return {
@@ -95,12 +103,9 @@ export class FileResolver {
                 relativeTo: relativeTo.toString(),
                 found: false,
                 method: 'invalid URL',
-                errors: toInvalidUrlErrors(patched, filename),
+                errors: [new InvalidUrlError(patched.filename, filename)],
             };
         }
-        const errors = toResolveFileErrors(patched, result.filename, filename);
-        if (errors.length) result.errors = errors;
-        return result;
     }
 
     private async findFile(filename: string, relativeTo: string | URL): Promise<ResolveFileResult> {
@@ -327,15 +332,15 @@ export class FileResolver {
     };
 }
 
-/** The variables that could not be filled in are found before the filename is resolved. */
 interface PatchedFilename {
     filename: string;
-    notSet: string[];
-    noAccess: string[];
+    /** Why the placeholders could not be filled in. */
+    errors: ResolveFileError[];
 }
 
 /**
- * Fill in a leading `~` and the `${name}` placeholders of a filename.
+ * Fill in a leading `~` and the `${name}` placeholders of a filename: all of them, or none when an environment
+ * variable in it can't be read. A filename that is not filled in names no file, so it is never looked up.
  */
 export function patchFilename(filename: string): PatchedFilename {
     const notSet = new Set<string>();
@@ -344,7 +349,10 @@ export function patchFilename(filename: string): PatchedFilename {
     const patched = replaceTemplate(withHome, (name) =>
         name.startsWith('env:') ? envValue(name.slice(4)) : templateValue(name),
     );
-    return { filename: patched, notSet: [...notSet], noAccess: [...noAccess] };
+    const errors: ResolveFileError[] = [];
+    if (notSet.size) errors.push(new EnvNotSetError([...notSet], filename, filename));
+    if (noAccess.size) errors.push(new EnvNoAccessError([...noAccess], filename, filename));
+    return errors.length ? { filename, errors } : { filename: patched, errors };
 
     function envValue(variable: string): string | undefined {
         if (!canReadEnv(variable)) {
@@ -384,38 +392,25 @@ interface ResolvedFilename {
  * It will not resolve Node modules.
  * @param filename - a filename, path, relative path, or URL.
  * @param relativeTo - a path, or URL.
- * @returns the resolved filename, and what went wrong while resolving it. A filename that is not a valid URL is
- *   returned as filled in.
+ * @returns the resolved filename, and what went wrong while resolving it. A filename that could not be filled in is
+ *   returned as written, and one that is not a valid URL as filled in.
  */
 export function resolveRelativeTo(filename: string | URL, relativeTo: string | URL): ResolvedFilename {
     if (filename instanceof URL) return { filename: toFilePathOrHref(filename), errors: [] };
     const patched = patchFilename(filename);
-    let resolved: string;
+    if (patched.errors.length) return patched;
     try {
-        resolved = toFilePathOrHref(resolveFileWithURL(patched.filename, toFileUrl(relativeTo)));
+        return { filename: toFilePathOrHref(resolveFileWithURL(patched.filename, toFileUrl(relativeTo))), errors: [] };
     } catch {
-        return { filename: patched.filename, errors: toInvalidUrlErrors(patched, filename) };
+        return { filename: patched.filename, errors: [new InvalidUrlError(patched.filename, filename)] };
     }
-    return { filename: resolved, errors: toResolveFileErrors(patched, resolved, filename) };
 }
 
 /**
- * One error per reason, each listing its variables.
+ * A filename that could not be filled in is kept as written, so it still holds a `${env:` placeholder.
  */
-function toResolveFileErrors(patched: PatchedFilename, filename: string, rawFilename: string): ResolveFileError[] {
-    const errors: ResolveFileError[] = [];
-    if (patched.notSet.length) errors.push(new EnvNotSetError(patched.notSet, filename, rawFilename));
-    if (patched.noAccess.length) errors.push(new EnvNoAccessError(patched.noAccess, filename, rawFilename));
-    return errors;
-}
-
-/**
- * The errors for a filename that is not a valid URL once filled in. A variable that could not be filled in is
- * reported instead: the URL as written may be valid.
- */
-function toInvalidUrlErrors(patched: PatchedFilename, rawFilename: string): ResolveFileError[] {
-    const errors = toResolveFileErrors(patched, patched.filename, rawFilename);
-    return errors.length ? errors : [new InvalidUrlError(patched.filename, rawFilename)];
+export function isFilledIn(filename: string): boolean {
+    return !filename.includes('${env:');
 }
 
 function isRelative(filename: string | URL): boolean {

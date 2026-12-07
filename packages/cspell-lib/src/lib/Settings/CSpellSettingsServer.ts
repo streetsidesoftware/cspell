@@ -15,6 +15,7 @@ import { autoResolve, AutoResolveWeakMap } from '@streetsidesoftware/auto-resolv
 
 import { onClearCache } from '../events/index.js';
 import { getEnv } from '../util/env.js';
+import { isFilledIn } from '../util/resolveFile.js';
 import type { OptionalOrUndefined } from '../util/types.js';
 import { toFileUrl } from '../util/url.js';
 import * as util from '../util/util.js';
@@ -386,10 +387,11 @@ export interface ConfigurationDependencies {
 
 export function extractDependencies(settings: CSpellSettingsWSTO | CSpellSettingsI): ConfigurationDependencies {
     const settingsI = toInternalSettings(settings);
-    const configFiles = [...(mergeImportRefs(settingsI) || [])].map(([filename]) => filename);
+    // A filename that could not be filled in names no file, so nothing depends on it.
+    const configFiles = [...(mergeImportRefs(settingsI) || [])].map(([filename]) => filename).filter(isFilledIn);
     const dictionaryFiles = calcDictionaryDefsToLoad(settingsI)
         .map((dict) => dict.path)
-        .filter((file): file is string => !!file);
+        .filter((file): file is string => !!file && isFilledIn(file));
 
     return {
         configFiles,

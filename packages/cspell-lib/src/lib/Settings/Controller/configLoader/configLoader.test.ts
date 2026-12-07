@@ -1015,6 +1015,20 @@ describe('environment variables in config paths', () => {
         );
     });
 
+    test('a path with an unset variable is not a dependency', async () => {
+        vi.stubEnv('CSPELL_TEST_DIR', undefined);
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            import: ['${env:CSPELL_TEST_DIR}/cspell.json'],
+            dictionaries: ['words'],
+            dictionaryDefinitions: [{ name: 'words', path: dictPath }],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractDependencies(config)).toEqual({ configFiles: [], dictionaryFiles: [] });
+    });
+
     test.each`
         settings                                                 | label                   | file
         ${{ import: ['${env:CSPELL_TEST_DIR}/cspell.json'] }}    | ${'Configuration file'} | ${'${env:CSPELL_TEST_DIR}/cspell.json'}
@@ -1323,7 +1337,7 @@ describe('environment variables in config paths', () => {
             vi.stubEnv('CSPELL_TEST_DIR', undefined);
             const loader = createConfigLoader();
             const target = 'cspell.relative-glob-root.json';
-            // A `..` after the unset variable leads back to a real file.
+            // Filled in without the unset variable, the `..` would lead back to the target.
             const badImport = samplesDir + '/${env:CSPELL_TEST_DIR}/../' + target;
             const bad = loader.createCSpellConfigFile(configURL, { import: [badImport] });
             const valid = loader.createCSpellConfigFile(new URL('valid/cspell.json', configURL), {

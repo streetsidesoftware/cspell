@@ -209,7 +209,7 @@ describe('errors in dictionary paths', () => {
         vi.unstubAllEnvs();
     });
 
-    test('each error names the file it is in', () => {
+    test('a path that is not filled in is kept as written, and its error names it', () => {
         vi.stubEnv('CSPELL_TEST_DIR', undefined);
         vi.stubEnv('CSPELL_TEST_TRIE', undefined);
         const def = DictSettings.mapDictDefToInternal(
@@ -220,17 +220,12 @@ describe('errors in dictionary paths', () => {
             },
             configURL,
         );
+        const wordsPath = '${env:CSPELL_TEST_DIR}/words.txt';
+        const btrie = '${env:CSPELL_TEST_TRIE}/words.btrie';
+        expect(def).toEqual(expect.objectContaining({ path: wordsPath, btrie }));
         expect(def).toHaveProperty('__errors', [
-            new EnvNotSetError(
-                ['CSPELL_TEST_DIR'],
-                path.join(dir, '${env:CSPELL_TEST_DIR}', 'words.txt'),
-                '${env:CSPELL_TEST_DIR}/words.txt',
-            ),
-            new EnvNotSetError(
-                ['CSPELL_TEST_TRIE'],
-                path.join(dir, '${env:CSPELL_TEST_TRIE}', 'words.btrie'),
-                '${env:CSPELL_TEST_TRIE}/words.btrie',
-            ),
+            new EnvNotSetError(['CSPELL_TEST_DIR'], wordsPath, wordsPath),
+            new EnvNotSetError(['CSPELL_TEST_TRIE'], btrie, btrie),
         ]);
     });
 
@@ -246,13 +241,8 @@ describe('errors in dictionary paths', () => {
 
         expect(copy).not.toBe(def);
         expect(copy.noSuggest).toBe(true);
-        expect(copy).toHaveProperty('__errors', [
-            new EnvNotSetError(
-                ['CSPELL_TEST_DIR'],
-                path.join(dir, '${env:CSPELL_TEST_DIR}', 'words.txt'),
-                '${env:CSPELL_TEST_DIR}/words.txt',
-            ),
-        ]);
+        const wordsPath = '${env:CSPELL_TEST_DIR}/words.txt';
+        expect(copy).toHaveProperty('__errors', [new EnvNotSetError(['CSPELL_TEST_DIR'], wordsPath, wordsPath)]);
     });
 });
 

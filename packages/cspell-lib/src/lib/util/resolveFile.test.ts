@@ -74,12 +74,14 @@ describe('Validate resolveFile', () => {
         vi.unstubAllEnvs();
     });
 
-    test('an error names the resolved filename and the filename as written', async () => {
+    test('a filename that is not filled in is kept as written and not looked up', async () => {
         vi.stubEnv('CSPELL_TEST_UNSET', undefined);
-        const filename = './${env:CSPELL_TEST_UNSET}/file.txt';
+        // Looked up, it would be this test file.
+        const filename = './${env:CSPELL_TEST_UNSET}/../resolveFile.test.ts';
         const r = await resolver.resolveFile(filename, __dirname);
-        expect(r.filename).toBe(path.join(__dirname, '${env:CSPELL_TEST_UNSET}', 'file.txt'));
-        expect(r.errors).toEqual([new EnvNotSetError(['CSPELL_TEST_UNSET'], r.filename, filename)]);
+        expect(r).toEqual(
+            oc({ filename, found: false, errors: [new EnvNotSetError(['CSPELL_TEST_UNSET'], filename, filename)] }),
+        );
     });
 
     test('a filename that is not a valid URL is reported, not thrown', async () => {
@@ -237,14 +239,11 @@ describe('resolveRelativeTo', () => {
         expect(result.errors).toEqual([]);
     });
 
-    test('keeps an environment variable that is not set', () => {
+    test('keeps a filename with a variable that is not set as written', () => {
         vi.stubEnv('PROJECTS', undefined);
         const filename = '/${env:PROJECTS}/file.txt';
-        const relativeTo = 'https://example.com';
-        const result = resolveRelativeTo(filename, relativeTo);
-        const resolved = 'https://example.com/$%7Benv:PROJECTS%7D/file.txt';
-        expect(result.filename).toBe(resolved);
-        expect(result.errors).toEqual([new EnvNotSetError(['PROJECTS'], resolved, filename)]);
+        const result = resolveRelativeTo(filename, 'https://example.com');
+        expect(result).toEqual({ filename, errors: [new EnvNotSetError(['PROJECTS'], filename, filename)] });
     });
 
     test('one error lists every unset variable', () => {
@@ -256,24 +255,18 @@ describe('resolveRelativeTo', () => {
         ]);
     });
 
-    test('keeps an environment variable Deno does not allow reading', () => {
+    test('keeps a filename with a variable Deno does not allow reading as written', () => {
         vi.stubEnv('PROJECTS', 'projects');
         vi.stubGlobal('Deno', { permissions: { querySync: () => ({ state: 'prompt' }) } });
         const filename = '/${env:PROJECTS}/file.txt';
-        const relativeTo = 'https://example.com';
-        const result = resolveRelativeTo(filename, relativeTo);
-        const resolved = 'https://example.com/$%7Benv:PROJECTS%7D/file.txt';
-        expect(result.filename).toBe(resolved);
-        expect(result.errors).toEqual([new EnvNoAccessError(['PROJECTS'], resolved, filename)]);
+        const result = resolveRelativeTo(filename, 'https://example.com');
+        expect(result).toEqual({ filename, errors: [new EnvNoAccessError(['PROJECTS'], filename, filename)] });
     });
 
-    test('keeps a name on Object.prototype', () => {
+    test('keeps a filename with a name on Object.prototype as written', () => {
         const filename = '/${env:constructor}/file.txt';
-        const relativeTo = 'https://example.com';
-        const result = resolveRelativeTo(filename, relativeTo);
-        const resolved = 'https://example.com/$%7Benv:constructor%7D/file.txt';
-        expect(result.filename).toBe(resolved);
-        expect(result.errors).toEqual([new EnvNotSetError(['constructor'], resolved, filename)]);
+        const result = resolveRelativeTo(filename, 'https://example.com');
+        expect(result).toEqual({ filename, errors: [new EnvNotSetError(['constructor'], filename, filename)] });
     });
 
     test('resolve a filename with a nested environment variable', () => {
@@ -320,21 +313,30 @@ describe('patchFilename', () => {
     });
 
     test.each`
-        filename                                                                      | expectedFilename                                           | notSet
-        ${'/path/file.txt'}                                                           | ${'/path/file.txt'}                                        | ${[]}
-        ${'${unknown}/file.txt'}                                                      | ${'${unknown}/file.txt'}                                   | ${[]}
-        ${'${env:CSPELL_TEST_SET}/file.txt'}                                          | ${'set/file.txt'}                                          | ${[]}
-        ${'${env:CSPELL_TEST_EMPTY}file.txt'}                                         | ${'file.txt'}                                              | ${[]}
-        ${'${env:CSPELL_TEST_UNSET}/file.txt'}                                        | ${'${env:CSPELL_TEST_UNSET}/file.txt'}                     | ${['CSPELL_TEST_UNSET']}
-        ${'${env:CSPELL_TEST_UNSET}/${env:CSPELL_TEST_UNSET}'}                        | ${'${env:CSPELL_TEST_UNSET}/${env:CSPELL_TEST_UNSET}'}     | ${['CSPELL_TEST_UNSET']}
-        ${'${env:constructor}/file.txt'}                                              | ${'${env:constructor}/file.txt'}                           | ${['constructor']}
-        ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_UNSET}/${env:CSPELL_TEST_OTHER}'} | ${'set/${env:CSPELL_TEST_UNSET}/${env:CSPELL_TEST_OTHER}'} | ${['CSPELL_TEST_UNSET', 'CSPELL_TEST_OTHER']}
-    `('$filename', ({ filename, expectedFilename, notSet }) => {
+        filename                                         | expected
+        ${'/path/file.txt'}                              | ${'/path/file.txt'}
+        ${'${unknown}/file.txt'}                         | ${'${unknown}/file.txt'}
+        ${'${env:CSPELL_TEST_SET}/file.txt'}             | ${'set/file.txt'}
+        ${'${env:CSPELL_TEST_EMPTY}file.txt'}            | ${'file.txt'}
+        ${'${env:CSPELL_TEST_SET}/${unknown}/file.txt'}  | ${'set/${unknown}/file.txt'}
+    `('fills in $filename', ({ filename, expected }) => {
         vi.stubEnv('CSPELL_TEST_SET', 'set');
         vi.stubEnv('CSPELL_TEST_EMPTY', '');
+        expect(patchFilename(filename)).toEqual({ filename: expected, errors: [] });
+    });
+
+    test.each`
+        filename                                                                      | notSet
+        ${'${env:CSPELL_TEST_UNSET}/file.txt'}                                        | ${['CSPELL_TEST_UNSET']}
+        ${'${env:CSPELL_TEST_UNSET}/${env:CSPELL_TEST_UNSET}'}                        | ${['CSPELL_TEST_UNSET']}
+        ${'${env:constructor}/file.txt'}                                              | ${['constructor']}
+        ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_UNSET}/${env:CSPELL_TEST_OTHER}'} | ${['CSPELL_TEST_UNSET', 'CSPELL_TEST_OTHER']}
+        ${'~/${env:CSPELL_TEST_UNSET}/file.txt'}                                      | ${['CSPELL_TEST_UNSET']}
+    `('fills in nothing when a variable is not set $filename', ({ filename, notSet }) => {
+        vi.stubEnv('CSPELL_TEST_SET', 'set');
         vi.stubEnv('CSPELL_TEST_UNSET', undefined);
         vi.stubEnv('CSPELL_TEST_OTHER', undefined);
-        expect(patchFilename(filename)).toEqual({ filename: expectedFilename, notSet, noAccess: [] });
+        expect(patchFilename(filename)).toEqual({ filename, errors: [new EnvNotSetError(notSet, filename, filename)] });
     });
 
     test('lists each variable under its reason', () => {
@@ -344,10 +346,13 @@ describe('patchFilename', () => {
             state: descriptor.variable === 'CSPELL_TEST_SET' ? 'prompt' : 'granted',
         });
         vi.stubGlobal('Deno', { permissions: { querySync } });
-        expect(patchFilename('${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_UNSET}/file.txt')).toEqual({
-            filename: '${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_UNSET}/file.txt',
-            notSet: ['CSPELL_TEST_UNSET'],
-            noAccess: ['CSPELL_TEST_SET'],
+        const filename = '${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_UNSET}/file.txt';
+        expect(patchFilename(filename)).toEqual({
+            filename,
+            errors: [
+                new EnvNotSetError(['CSPELL_TEST_UNSET'], filename, filename),
+                new EnvNoAccessError(['CSPELL_TEST_SET'], filename, filename),
+            ],
         });
     });
 });

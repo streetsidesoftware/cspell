@@ -3,7 +3,7 @@
  */
 export interface ResolveFileError extends Error {
     /**
-     * The filename the problem is in, as resolved. A `${env:NAME}` that could not be filled in stays as written.
+     * The filename the problem is in, as resolved. A filename that could not be filled in stays as written.
      */
     readonly filename: string;
     /**
