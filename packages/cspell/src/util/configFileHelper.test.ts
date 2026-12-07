@@ -1,13 +1,12 @@
-import { writeFile } from 'node:fs/promises';
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { toFileDirURL } from '@cspell/url';
-import { extractImportErrors, searchForConfig } from 'cspell-lib';
+import { searchForConfig } from 'cspell-lib';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { environmentKeys } from '../environment.js';
-import { createTempFolder, pathPackageRoot } from '../test/test.helper.js';
+import { pathPackageRoot } from '../test/test.helper.js';
 import { readConfig, readConfigOrThrow } from '../util/configFileHelper.js';
 
 const root = pathPackageRoot;
@@ -154,6 +153,7 @@ describe('Config File Helper', () => {
 
 describe('readConfigOrThrow', () => {
     afterEach(() => {
+        vi.restoreAllMocks();
         delete process.env[environmentKeys.CSPELL_CONFIG_PATH];
     });
 
@@ -161,16 +161,13 @@ describe('readConfigOrThrow', () => {
         const missing = j(environmentSamples, 'missing.json');
         process.env[environmentKeys.CSPELL_CONFIG_PATH] = missing;
 
-        await expect(readConfigOrThrow(undefined, undefined)).rejects.toThrow(`"${missing}"`);
+        await expect(readConfigOrThrow(undefined)).rejects.toThrow(`"${missing}"`);
     });
 
-    test('errors in a config found by searching are left to the caller', async () => {
-        const folder = await createTempFolder(import.meta.url, 'searched-import-error');
-        await writeFile(j(folder, 'cspell.json'), JSON.stringify({ import: ['./missing.json'] }));
+    test('a config found by searching from the current folder that imports a missing file', async () => {
+        vi.spyOn(process, 'cwd').mockReturnValue(j(root, 'fixtures/import/searched-import-error'));
 
-        const result = await readConfigOrThrow(undefined, folder);
-
-        expect(extractImportErrors(result.config)).toHaveLength(1);
+        await expect(readConfigOrThrow(undefined)).rejects.toThrow('"./missing.json"');
     });
 });
 

@@ -66,15 +66,12 @@ export async function readConfig(
 
 /**
  * Read the config for a command that has no reporter to report config errors.
+ * Without a named config, search from the current folder, as `lint` does.
  *
- * @throws ConfigReadError if a named config file, or a file it imports, cannot be read.
+ * @throws ConfigReadError if the config file, or a file it imports, cannot be read.
  */
-export async function readConfigOrThrow(
-    configFile: BaseOptions['config'],
-    root: string | undefined,
-): Promise<ConfigInfo> {
-    const configInfo = await readConfig(configFile, root);
-    if (!namedConfigs(configFile).length) return configInfo;
+export async function readConfigOrThrow(configFile: BaseOptions['config']): Promise<ConfigInfo> {
+    const configInfo = await readConfig(configFile, process.cwd());
     const errors = cspell.extractImportErrors(configInfo.config);
     if (errors.length) throw new ConfigReadError(errors.map((ref) => ref.error));
     return configInfo;

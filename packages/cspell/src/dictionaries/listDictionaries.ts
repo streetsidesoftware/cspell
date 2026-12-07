@@ -164,7 +164,7 @@ function extractSpecialDictionaries(config: CSpellSettingsWithSourceTrace): List
 }
 
 export async function listDictionaries(options: DictionariesOptions): Promise<ListDictionariesResult[]> {
-    const configFile = await readConfigOrThrow(options.config, undefined);
+    const configFile = await readConfigOrThrow(options.config);
     const loadDefault = options.defaultConfiguration ?? configFile.config.loadDefaultConfiguration ?? true;
 
     const configBase = mergeSettings(

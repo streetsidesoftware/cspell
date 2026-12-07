@@ -71,7 +71,7 @@ export async function* trace(words: string[], options: TraceOptions): AsyncItera
     options = fixLegacy(options);
     const iWords = options.stdin ? toAsyncIterable(words, readStdin()) : words;
     const { languageId, locale, allowCompoundWords, ignoreCase } = options;
-    const configFile = await readConfigOrThrow(options.config, undefined);
+    const configFile = await readConfigOrThrow(options.config);
     const loadDefault = options.defaultConfiguration ?? configFile.config.loadDefaultConfiguration ?? true;
     const additionalSettings: CSpellSettings = {};
     if (options.dictionary) {
@@ -91,8 +91,7 @@ export type CheckTextResult = CheckTextInfo;
 
 export async function checkText(filename: string, options: BaseOptions & LegacyOptions): Promise<CheckTextResult> {
     options = fixLegacy(options);
-    // Find the config the way `lint` does, from the current folder.
-    const configInfo = await readConfigOrThrow(options.config, process.cwd());
+    const configInfo = await readConfigOrThrow(options.config);
     const fileInfo = await readFileInfo(filename);
     const { locale, languageId, validateDirectives } = options;
     const doc = fileInfoToDocument(fileInfo, languageId, locale);
@@ -113,7 +112,7 @@ export async function* suggestions(
     options: SuggestionOptions,
 ): AsyncIterable<TimedSuggestionsForWordResult> {
     options = fixLegacy(options);
-    const configFile = await readConfigOrThrow(options.config, undefined);
+    const configFile = await readConfigOrThrow(options.config);
     let timer: undefined | (() => number);
     function tapStart() {
         timer = getTimeMeasurer();
