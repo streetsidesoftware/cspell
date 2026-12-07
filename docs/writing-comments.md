@@ -228,12 +228,13 @@ export function spellCheckFile(
 ): Promise<SpellCheckFileResult>;
 ```
 
-After: one paragraph each for the settings, the result, and the alternative. The `@param` lines that said nothing are
-gone.
+After: one paragraph each for the file, the settings, the result, and the alternative. The `@param` lines are gone.
 
 ```ts
 /**
  * Read a file and check its spelling.
+ *
+ * The file can be an absolute path, a `file:` URL, or a URI.
  *
  * The config file for the file is found by searching up from its folder, and merged over the settings passed in. To
  * use a given config file, set `configFile` in the options. To skip the search, set `noConfigSearch`.
@@ -243,7 +244,6 @@ gone.
  *
  * For text already in memory, use {@link spellCheckDocument}.
  *
- * @param file - an absolute path, a `file:` URL, or a URI.
  * @example
  * const result = await spellCheckFile('/repo/README.md', {}, {});
  * result.issues.map((issue) => issue.text);
@@ -359,7 +359,8 @@ After: the contract, with the cases that return the glob unchanged, and why they
  * Turn a glob that names an existing folder into one that matches every file in it.
  * - A pattern with glob characters, or a URL, is returned as is, without asking the file system.
  * - A path that can't be read is returned as is, so the file search can still report it.
- * @param root - the folder a relative glob starts from, unless the glob has a root of its own.
+ *
+ * A relative glob starts from `root`, unless the glob has a root of its own.
  */
 async function adjustPossibleDirectory(glob: Glob, root: string): Promise<Glob>;
 ```
