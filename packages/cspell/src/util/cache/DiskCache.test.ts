@@ -31,12 +31,12 @@ const DATA: TestData = { count: 0 };
 const urlCSpellReadme =
     'https://raw.githubusercontent.com/streetsidesoftware/vscode-spell-checker/refs/heads/main/README.md';
 
-/** Dependencies that can't be read: a name that isn't a valid URL, and file URLs that aren't paths on this system. */
+/** Dependencies that can't be read: a name that isn't a valid URL, and file URLs that aren't converted to a path. */
 const unreadable = [
     'https://bad host/words.txt',
     'file://bad host/words.txt',
-    // On Windows, a file URL with a host is a UNC path.
-    ...(process.platform === 'win32' ? [] : ['file://server/words.txt']),
+    'file://server/words.txt',
+    'file:///x/%zz.txt',
 ];
 
 describe('DiskCache', () => {
