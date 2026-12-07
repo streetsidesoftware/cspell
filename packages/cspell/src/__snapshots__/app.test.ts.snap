@@ -3612,6 +3612,16 @@ exports[`Validate cli > app 'check --json missing' Expect Error: [Function Check
 
 exports[`Validate cli > app 'check --json missing' Expect Error: [Function CheckFailed] 3`] = `""`;
 
+exports[`Validate cli > app 'check --json with a missing config' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'check --json with a missing config' Expect Error: [Function CheckFailed] 2`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error"
+`;
+
+exports[`Validate cli > app 'check --json with a missing config' Expect Error: [Function CheckFailed] 3`] = `""`;
+
 exports[`Validate cli > app 'check --json with spelling errors' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app 'check --json with spelling errors' Expect Error: [Function CheckFailed] 2`] = `
@@ -6615,6 +6625,25 @@ log"
 
 exports[`Validate cli > app 'check with two configs' Expect Error: [Function CheckFailed] 3`] = `""`;
 
+exports[`Validate cli > app 'check with two missing configs' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'check with two missing configs' Expect Error: [Function CheckFailed] 2`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error
+error	Configuration Error: Failed to read config file: "./missing2.json"
+error	  Failed to resolve configuration file: "./missing2.json" referenced from "./"
+error"
+`;
+
+exports[`Validate cli > app 'check with two missing configs' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'check' reports a missing CSPELL_CONFIG_PATH 1`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error"
+`;
+
 exports[`Validate cli > app 'cspell-bad.json' Expect Error: undefined 1`] = `[]`;
 
 exports[`Validate cli > app 'cspell-bad.json' Expect Error: undefined 2`] = `
@@ -6798,6 +6827,25 @@ error"
 `;
 
 exports[`Validate cli > app 'dictionaries with a missing config' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'dictionaries with two missing configs' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'dictionaries with two missing configs' Expect Error: [Function CheckFailed] 2`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error
+error	Configuration Error: Failed to read config file: "./missing2.json"
+error	  Failed to resolve configuration file: "./missing2.json" referenced from "./"
+error"
+`;
+
+exports[`Validate cli > app 'dictionaries with two missing configs' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'dictionaries' reports a missing CSPELL_CONFIG_PATH 1`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error"
+`;
 
 exports[`Validate cli > app 'globs filter --file' Expect Error: undefined 1`] = `[]`;
 
@@ -8311,6 +8359,25 @@ error"
 
 exports[`Validate cli > app 'suggest with a missing config' Expect Error: [Function CheckFailed] 3`] = `""`;
 
+exports[`Validate cli > app 'suggest with two missing configs' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'suggest with two missing configs' Expect Error: [Function CheckFailed] 2`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error
+error	Configuration Error: Failed to read config file: "./missing2.json"
+error	  Failed to resolve configuration file: "./missing2.json" referenced from "./"
+error"
+`;
+
+exports[`Validate cli > app 'suggest with two missing configs' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'suggest' reports a missing CSPELL_CONFIG_PATH 1`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error"
+`;
+
 exports[`Validate cli > app 'trace café' Expect Error: undefined 1`] = `[]`;
 
 exports[`Validate cli > app 'trace café' Expect Error: undefined 2`] = `
@@ -8630,6 +8697,25 @@ colour * cpp-compound-words  node_modules/…/dict/cpp-compound-words.txt.gz
 colour * en-gb*              node_modules/@cspell/dict-en-gb-mit/en_GB.trie.gz
 colour * python              node_modules/@cspell/dict-python/dict/python.txt
 "
+`;
+
+exports[`Validate cli > app 'trace with two missing configs' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'trace with two missing configs' Expect Error: [Function CheckFailed] 2`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error
+error	Configuration Error: Failed to read config file: "./missing2.json"
+error	  Failed to resolve configuration file: "./missing2.json" referenced from "./"
+error"
+`;
+
+exports[`Validate cli > app 'trace with two missing configs' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'trace' reports a missing CSPELL_CONFIG_PATH 1`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error"
 `;
 
 exports[`Validate cli > app 'typos --color' Expect Error: [Function CheckFailed] 1`] = `[]`;
