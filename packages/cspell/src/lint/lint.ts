@@ -538,8 +538,7 @@ function getLoggerFromReporter(reporter: Pick<FinalizedReporter, 'info' | 'error
 }
 
 /**
- * With no `roots`, the default comes from `root`, so `--root .worktrees/feature` skips the same files as a run in
- * `.worktrees/feature`.
+ * With no `roots`, the default comes from `root`, so `--root <path>` skips the same files as running from `<path>`.
  */
 async function generateGitIgnore(roots: string | string[] | undefined, root: string): Promise<GitIgnore> {
     const given = (typeof roots === 'string' ? [roots].filter((r) => !!r) : roots) || [];
