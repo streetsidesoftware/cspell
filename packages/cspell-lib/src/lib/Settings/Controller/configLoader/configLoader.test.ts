@@ -344,11 +344,12 @@ describe('Validate Glob resolution', () => {
 
     test.each`
         reporters                             | line
-        ${['./reporter.js']}                  | ${'Reporter "{dir}/reporter.js", referenced by "{dir}/cspell.json": not found'}
-        ${['./reporter.js', './reporter.js']} | ${'Reporter "{dir}/reporter.js", referenced by "{dir}/cspell.json": not found'}
+        ${['./reporter.js']}                  | ${'Reporter "./reporter.js", referenced by "{dir}/cspell.json": not found'}
+        ${['./reporter.js', './reporter.js']} | ${'Reporter "./reporter.js", referenced by "{dir}/cspell.json": not found'}
         ${['cspell-missing-reporter']}        | ${'Reporter "cspell-missing-reporter", referenced by "{dir}/cspell.json": not found'}
-        ${[{}]}                               | ${'Reporter entry 1 in "{dir}/cspell.json": must be a string, or an array whose first item is a string'}
-        ${['default', [{}]]}                  | ${'Reporter entry 2 in "{dir}/cspell.json": must be a string, or an array whose first item is a string'}
+        ${[{}]}                               | ${'Reporter entry {} in "{dir}/cspell.json": must be a string, or an array whose first item is a string'}
+        ${['default', [{}]]}                  | ${'Reporter entry [{}] in "{dir}/cspell.json": must be a string, or an array whose first item is a string'}
+        ${[null]}                             | ${'Reporter entry null in "{dir}/cspell.json": must be a string, or an array whose first item is a string'}
     `('a reporter that cannot be used is an error $reporters', async ({ reporters, line }) => {
         const file = rSrcLib('cspell.json');
 
@@ -1242,8 +1243,8 @@ describe('environment variables in config paths', () => {
             oc({
                 error: expectError(
                     [
-                        `Reporter entry 2 in "${configName}": must be a string, or an array whose first item is a string`,
-                        pathMessage('Reporter', './missing.js', 'not found'),
+                        `Reporter entry {} in "${configName}": must be a string, or an array whose first item is a string`,
+                        `Reporter "./missing.js", referenced by "${configName}": not found`,
                         pathMessage('Reporter', envReporter, 'environment variable "CSPELL_TEST_A" is not set'),
                     ].join('\n'),
                 ),
@@ -1251,17 +1252,16 @@ describe('environment variables in config paths', () => {
         ]);
     });
 
-    test('a reporter path that is not found is shown with its variables filled in', async () => {
+    test('a reporter that is not found is shown as written', async () => {
         vi.stubEnv('CSPELL_TEST_DIR', path.dirname(fileURLToPath(configURL)));
         const loader = createConfigLoader();
-        const configFile = loader.createCSpellConfigFile(configURL, {
-            reporters: ['${env:CSPELL_TEST_DIR}/reporter.js'],
-        });
+        const reporter = '${env:CSPELL_TEST_DIR}/reporter.js';
+        const configFile = loader.createCSpellConfigFile(configURL, { reporters: [reporter] });
 
         const config = await loader.mergeConfigFileWithImports(configFile);
 
         expect(extractImportErrors(config)).toEqual([
-            oc({ error: expectError(pathMessage('Reporter', 'reporter.js', 'not found')) }),
+            oc({ error: expectError(`Reporter "${reporter}", referenced by "${configName}": not found`) }),
         ]);
     });
 

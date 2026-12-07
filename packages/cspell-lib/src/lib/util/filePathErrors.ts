@@ -52,7 +52,7 @@ export class FileNotFoundError extends FilePathError {
     override name = 'FileNotFoundError';
 
     /**
-     * @param filename - the resolved filename, or a package name as written.
+     * @param filename - the name as written in the config file.
      */
     constructor(filename: string) {
         super('not found', filename);

@@ -21,7 +21,7 @@ export function pathErrorsMessage(label: string, errors: ResolveFileError[], sou
 }
 
 /**
- * A package name that is not found is shown as written.
+ * A name that is not an absolute path or a URL is shown as written.
  */
 function displayFilename(filename: string): string {
     return path.isAbsolute(filename) || isURLLike(filename) ? relativeToCwd(filename) : filename;

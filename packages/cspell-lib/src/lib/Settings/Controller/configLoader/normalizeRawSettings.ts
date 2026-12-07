@@ -1,5 +1,4 @@
 import { homedir } from 'node:os';
-import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type {
@@ -13,9 +12,9 @@ import type {
 import type { ResolveFileError } from '../../../util/filePathErrors.js';
 import { FileNotFoundError } from '../../../util/filePathErrors.js';
 import { pathErrorsMessage } from '../../../util/pathErrorsMessage.js';
-import { patchFilename, resolveFile } from '../../../util/resolveFile.js';
+import { resolveFile } from '../../../util/resolveFile.js';
 import type { OptionalOrUndefined, RemoveUndefined } from '../../../util/types.js';
-import { isURLLike, relativeToCwd, resolveFileWithURL, toFilePathOrHref } from '../../../util/url.js';
+import { relativeToCwd, resolveFileWithURL, toFilePathOrHref } from '../../../util/url.js';
 import * as util from '../../../util/util.js';
 import { isDictionaryFileDefinitionInternal, mapDictDefsToInternal } from '../../internal/index.js';
 import { toGlobDef } from './toGlobDef.js';
@@ -106,10 +105,7 @@ type NormalizeReporters = Pick<CSpellUserSettings, 'reporters'>;
 class ReporterEntryError extends Error {
     override name = 'ReporterEntryError';
 
-    /**
-     * @param entry - the entry's position in the list of reporters, counted from 1.
-     */
-    constructor(readonly entry: number) {
+    constructor(public entry: ReporterSettings) {
         super('must be a string, or an array whose first item is a string');
     }
 }
@@ -130,41 +126,41 @@ export async function normalizeReporters(
 ): Promise<NormalizedReporters> {
     if (settings.reporters === undefined) return {};
 
-    // Indexed by reporter, so the errors keep the order of the reporters.
-    const errorsByReporter: ReporterError[][] = [];
+    interface ResolvedReporter {
+        reporter: ReporterSettings;
+        errors?: ReporterError[] | undefined;
+    }
 
-    async function resolve(s: string, index: number): Promise<string | undefined> {
-        if (s === 'default') return s;
-        const r = await resolveFile(s, pathToSettingsFile);
+    async function resolveReporter(s: ReporterSettings): Promise<ResolvedReporter> {
+        const result: ResolvedReporter = { reporter: s };
+        if (s === 'default') return result;
+        const name = typeof s === 'string' ? s : Array.isArray(s) && typeof s[0] === 'string' ? s[0] : undefined;
+        if (!name) {
+            result.errors = [new ReporterEntryError(s)];
+            return result;
+        }
+
+        const r = await resolveFile(name, pathToSettingsFile);
         if (r.errors) {
-            errorsByReporter[index] = r.errors;
-            return undefined;
+            result.errors = r.errors;
+            return result;
         }
         if (!r.found) {
-            const name = patchFilename(s).filename;
-            errorsByReporter[index] = [new FileNotFoundError(isPackageName(name) ? name : r.filename)];
-            return undefined;
+            result.errors = [new FileNotFoundError(name)];
+            return result;
         }
-        return r.filename;
+        if (Array.isArray(s)) {
+            result.reporter = [...s];
+            result.reporter[0] = r.filename;
+        } else {
+            result.reporter = r.filename;
+        }
+        return result;
     }
 
-    async function resolveReporter(s: ReporterSettings, index: number): Promise<ReporterSettings | undefined> {
-        if (typeof s === 'string') {
-            return resolve(s, index);
-        }
-        if (!Array.isArray(s) || typeof s[0] !== 'string') {
-            errorsByReporter[index] = [new ReporterEntryError(index + 1)];
-            return undefined;
-        }
-        // Preserve the shape of Reporter Setting while resolving the reporter file.
-        const [r, ...rest] = s;
-        const filename = await resolve(r, index);
-        return filename === undefined ? undefined : [filename, ...rest];
-    }
-
-    const resolved = await Promise.all(settings.reporters.map((s, index) => resolveReporter(s, index)));
-    const reporters = resolved.filter((r) => r !== undefined);
-    const errors = errorsByReporter.flat();
+    const resolved = await Promise.all(settings.reporters.map((s) => resolveReporter(s)));
+    const reporters = resolved.filter((r) => !r.errors).map((r) => r.reporter);
+    const errors = resolved.filter((r) => r.errors).flatMap((r) => r.errors ?? []);
     return errors.length ? { reporters, errors } : { reporters };
 }
 
@@ -175,20 +171,23 @@ export function reporterErrorsMessage(errors: ReporterError[], source: URL): str
     const relSource = relativeToCwd(source);
     const fileErrors = errors.filter((error): error is ResolveFileError => !(error instanceof ReporterEntryError));
     const errorsByFile = util.groupBy(fileErrors, (error) => error.filename);
-    const lines = errors.map((error) =>
-        error instanceof ReporterEntryError
-            ? `Reporter entry ${error.entry} in "${relSource}": ${error.message}`
-            : pathErrorsMessage('Reporter', errorsByFile.get(error.filename) ?? [error], source),
-    );
+    const lines = errors.map(mapReporterError);
     return util.unique(lines).join('\n');
-}
 
-/**
- * Node reads a name that is not a path or a URL as a package name.
- * @param name - a name with its placeholders filled in.
- */
-function isPackageName(name: string): boolean {
-    return !/^\.{0,2}[/\\]/.test(name) && !path.isAbsolute(name) && !isURLLike(name);
+    function mapReporterError(error: ReporterError): string {
+        if (!(error instanceof ReporterEntryError)) {
+            return pathErrorsMessage('Reporter', errorsByFile.get(error.filename) ?? [error], source);
+        }
+        return `Reporter entry ${toJSON(error.entry)} in "${relSource}": ${error.message}`;
+    }
+
+    function toJSON(value: unknown): string {
+        try {
+            return JSON.stringify(value);
+        } catch {
+            return String(value);
+        }
+    }
 }
 
 export function normalizeLanguageSettings(
