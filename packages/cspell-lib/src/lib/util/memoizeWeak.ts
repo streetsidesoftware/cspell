@@ -47,7 +47,7 @@ export function memoizeWeak<T, K extends object>(fn: (...p: [...K[]]) => T): (..
         set(p, v);
         return v;
     };
-}
+};
 
 interface WeakM<T, K extends object> {
     v?: T;
