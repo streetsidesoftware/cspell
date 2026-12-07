@@ -83,6 +83,14 @@ describe('the default .gitignore root follows the root', () => {
         expect(await checkedFiles({})).toEqual(['outer/cache/clone/ignored-by-outer.md', 'outer/cache/clone/ok.md']);
     });
 
+    test('an empty gitignoreRoot entry is ignored, so the default applies', async () => {
+        const root = path.join(tmp, 'outer/cache/clone');
+        expect(await checkedFiles({ root, gitignoreRoot: [''] })).toEqual([
+            'outer/cache/clone/ignored-by-outer.md',
+            'outer/cache/clone/ok.md',
+        ]);
+    });
+
     test("a repository below the root, in a folder the root's repository ignores, is skipped", async () => {
         expect(await checkedFiles({ root: path.join(tmp, 'outer') })).toEqual(['outer/ok.md']);
     });
