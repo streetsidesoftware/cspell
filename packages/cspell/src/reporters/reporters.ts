@@ -82,11 +82,12 @@ export async function loadReporters(
     config: ReporterConfiguration,
 ): Promise<ReadonlyArray<CSpellReporter>> {
     async function loadReporter(reporterSettings: ReporterSettings): Promise<CSpellReporter | undefined> {
-        if (reporterSettings === 'default') return defaultReporter;
         if (!Array.isArray(reporterSettings)) {
             reporterSettings = [reporterSettings];
         }
         const [moduleName, settings] = reporterSettings;
+        // The settings of a `default` entry are not used.
+        if (moduleName === 'default') return defaultReporter;
 
         try {
             const { getReporter }: CSpellReporterModule = await dynamicImport(moduleName, [process.cwd(), pkgDir]);

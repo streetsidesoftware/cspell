@@ -57,7 +57,7 @@ ruleTester.run('cspell', Rule.rules.spellchecker, {
             [
                 ce(
                     'Configuration Error: \n' +
-                        '  Failed to resolve configuration file: "bad-import" referenced from ' +
+                        '  Failed to resolve configuration file: "bad-import" referenced by ' +
                         `"./eslint-configuration-file"`,
                 ),
             ],
@@ -73,7 +73,7 @@ ruleTester.run('cspell', Rule.rules.spellchecker, {
             [
                 ce(
                     'Configuration Error: \n' +
-                        '  Failed to resolve configuration file: "missing-import" referenced from ' +
+                        '  Failed to resolve configuration file: "missing-import" referenced by ' +
                         `"./eslint-test-configuration-file"`,
                 ),
             ],

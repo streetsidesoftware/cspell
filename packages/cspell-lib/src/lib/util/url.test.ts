@@ -11,6 +11,7 @@ import {
     isFileURL,
     isURLLike,
     relativeTo,
+    relativeToCwd,
     resolveFileWithURL,
     toFileDirURL,
     toFilePathOrHref,
@@ -184,3 +185,25 @@ function u(url: string) {
 function f(url: URL) {
     return fileURLToPath(url);
 }
+
+describe('relativeToCwd', () => {
+    const remoteURL = new URL('x.json', cwdURL().href.replace('file://', 'https://example.com'));
+
+    test.each`
+        filename                                      | expected
+        ${cwdURL()}                                   | ${'./'}
+        ${'../../cspell.json'}                        | ${'../../cspell.json'}
+        ${'../../cspell.json'}                        | ${'../../cspell.json'}
+        ${'../../../cspell.json'}                     | ${'../../../cspell.json'}
+        ${pathToFileURL('../../../../cspell.json')}   | ${path.resolve('../../../../cspell.json')}
+        ${pathToFileURL('./samples/cspell.json')}     | ${'./samples/cspell.json'}
+        ${pathToFileURL('../samples/cspell.json')}    | ${'../samples/cspell.json'}
+        ${pathToFileURL('./my samples/cspell.json')}  | ${'./my samples/cspell.json'}
+        ${'./${env:DIR}/cspell.json'}                 | ${'./${env:DIR}/cspell.json'}
+        ${cwdURL().href + '100%zz/cspell.json'}       | ${'./100%zz/cspell.json'}
+        ${new URL('https://example.com/cspell.json')} | ${'https://example.com/cspell.json'}
+        ${remoteURL}                                  | ${remoteURL.href}
+    `('relativeToCwd', ({ filename, expected }) => {
+        expect(relativeToCwd(filename)).toEqual(expected);
+    });
+});

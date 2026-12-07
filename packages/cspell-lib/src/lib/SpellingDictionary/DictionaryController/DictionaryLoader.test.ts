@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { pathPackageRoot } from '../../../test-util/test.locations.js';
 import { getFileSystem } from '../../fileSystem.js';
@@ -11,6 +11,7 @@ import type {
     DictionaryFileDefinitionInternal,
 } from '../../Settings/index.js';
 import { mapDictDefToInternal } from '../../Settings/index.js';
+import { relativeToCwd } from '../../util/url.js';
 import { clean } from '../../util/util.js';
 import type { LoadOptions } from './DictionaryLoader.js';
 import { DictionaryLoader } from './DictionaryLoader.js';
@@ -67,6 +68,79 @@ describe('Validate DictionaryLoader', () => {
         });
         const dict = await dictionaryLoader.loadDictionary(def);
         expect(dict.getErrors?.()).toHaveLength(1);
+    });
+
+    describe('a path with an unset environment variable', () => {
+        afterEach(() => {
+            vi.unstubAllEnvs();
+        });
+
+        test.each`
+            def                                                                                            | file
+            ${{ name: 'env-path', path: '${env:CSPELL_TEST_DIR}/words.txt' }}                              | ${'${env:CSPELL_TEST_DIR}/words.txt'}
+            ${{ name: 'env-btrie', path: './env-words.txt', btrie: '${env:CSPELL_TEST_DIR}/words.btrie' }} | ${'${env:CSPELL_TEST_DIR}/words.btrie'}
+        `('names the file and the variable, not ENOENT $def', async ({ def, file }) => {
+            vi.stubEnv('CSPELL_TEST_DIR', undefined);
+            const configURL = pathToFileURL(path.join(samples, 'cspell.json'));
+            const dictionary = await dictionaryLoader.loadDictionary(di(def, configURL));
+            const message = `Dictionary file "${file}", referenced by "${relativeToCwd(configURL)}": environment variable "CSPELL_TEST_DIR" is not set`;
+            expect(dictionary.getErrors?.()).toEqual([oc({ message: 'failed to load', cause: oc({ message }) })]);
+        });
+
+        test('loads from the btrie when only the path has an unset variable', async () => {
+            vi.stubEnv('CSPELL_TEST_DIR', undefined);
+            const configURL = pathToFileURL(path.join(samples, 'cspell.json'));
+            const btrie = path.join(root, 'fixtures/dictionaries/btrie/btrie-words.btrie.gz');
+            const def = di({ name: 'env-path-only', path: '${env:CSPELL_TEST_DIR}/words.txt', btrie }, configURL);
+            const dictionary = await dictionaryLoader.loadDictionary(def);
+            expect(dictionary.getErrors?.() ?? []).toEqual([]);
+            expect(dictionary.has('Amsterdam')).toBe(true);
+        });
+
+        test('each definition reads its own btrie, though their paths are the same', async () => {
+            vi.stubEnv('CSPELL_TEST_DIR', undefined);
+            const loader = new DictionaryLoader(getFileSystem());
+            const configURL = pathToFileURL(path.join(samples, 'cspell.json'));
+            const dictPath = '${env:CSPELL_TEST_DIR}/words.txt';
+            const btrie = path.join(root, 'fixtures/dictionaries/btrie/btrie-words.btrie.gz');
+            const found = di({ name: 'env-shared', path: dictPath, btrie }, configURL);
+            const missing = di({ name: 'env-shared', path: dictPath, btrie: './missing.btrie.gz' }, configURL);
+
+            const dictFound = await loader.loadDictionary(found);
+            const dictMissing = await loader.loadDictionary(missing);
+
+            expect(dictFound.has('Amsterdam')).toBe(true);
+            expect(dictMissing.getErrors?.()).toEqual([oc({ message: 'failed to load', cause: oc(errorENOENT) })]);
+        });
+    });
+
+    describe('a path that is not a valid URL', () => {
+        afterEach(() => {
+            vi.unstubAllEnvs();
+        });
+
+        test.each`
+            def                                                                                  | file                                          | problem
+            ${{ name: 'url-path', path: 'https://bad host/words.txt' }}                          | ${'https://bad host/words.txt'}               | ${'not a valid URL'}
+            ${{ name: 'file-url-path', path: 'file://bad host/words.txt' }}                      | ${'file://bad host/words.txt'}                | ${'not a valid URL'}
+            ${{ name: 'url-btrie', path: './env-words.txt', btrie: 'https://bad host/w.btrie' }} | ${'https://bad host/w.btrie'}                 | ${'not a valid URL'}
+            ${{ name: 'url-env-host', path: 'https://${env:CSPELL_TEST_DIR}/words.txt' }}        | ${'https://${env:CSPELL_TEST_DIR}/words.txt'} | ${'environment variable "CSPELL_TEST_DIR" is not set'}
+        `('reports the problem instead of reading the file $def', async ({ def, file, problem }) => {
+            vi.stubEnv('CSPELL_TEST_DIR', undefined);
+            const configURL = pathToFileURL(path.join(samples, 'cspell.json'));
+            const dictionary = await dictionaryLoader.loadDictionary(di(def, configURL));
+            const message = `Dictionary file "${file}", referenced by "${relativeToCwd(configURL)}": ${problem}`;
+            expect(dictionary.getErrors?.()).toEqual([oc({ message: 'failed to load', cause: oc({ message }) })]);
+        });
+
+        test('loads from the btrie when only the path is not a valid URL', async () => {
+            const configURL = pathToFileURL(path.join(samples, 'cspell.json'));
+            const btrie = path.join(root, 'fixtures/dictionaries/btrie/btrie-words.btrie.gz');
+            const def = di({ name: 'url-path-only', path: 'https://bad host/words.txt', btrie }, configURL);
+            const dictionary = await dictionaryLoader.loadDictionary(def);
+            expect(dictionary.getErrors?.() ?? []).toEqual([]);
+            expect(dictionary.has('Amsterdam')).toBe(true);
+        });
     });
 
     function nfd(s: string): string {
@@ -304,3 +378,5 @@ function dDef(opts: DDef): DictionaryDefinitionInternal {
     const def = di(opts, pathToFileURL(__filename));
     return def;
 }
+
+// cspell:ignore unstub

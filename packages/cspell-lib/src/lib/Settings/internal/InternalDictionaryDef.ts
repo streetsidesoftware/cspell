@@ -8,6 +8,8 @@ import type {
 } from '@cspell/cspell-types';
 import type { WeightMap } from 'cspell-trie-lib';
 
+import type { ResolveFileError } from '../../util/filePathErrors.js';
+
 type DictionaryDefinitionCustomUniqueFields = Omit<DictionaryDefinitionCustom, keyof DictionaryDefinitionPreferred>;
 
 export type DictionaryDefinitionInternal =
@@ -34,6 +36,8 @@ export interface DictionaryFileDefinitionInternal
     readonly weightMap?: WeightMap | undefined;
     /** The path to the config file that contains this dictionary definition */
     readonly __source?: string | undefined;
+    /** The problems found while resolving `path` and `btrie`. */
+    readonly __errors?: ResolveFileError[] | undefined;
 }
 
 export interface DictionaryFileDefinitionInternalWithSource extends DictionaryFileDefinitionInternal {

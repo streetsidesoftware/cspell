@@ -25,6 +25,8 @@ import type {
 import { isDictionaryDefinitionInlineInternal, isDictionaryFileDefinitionInternal } from '../../Settings/index.js';
 import { normalizeLocaleForIntl } from '../../Settings/LanguageSettings.js';
 import { toError } from '../../util/errors.js';
+import type { ResolveFileError } from '../../util/filePathErrors.js';
+import { pathErrorsMessage } from '../../util/pathErrorsMessage.js';
 import { SimpleCache } from '../../util/simpleCache.js';
 import { SpellingDictionaryLoadError } from '../SpellingDictionaryError.js';
 
@@ -98,11 +100,15 @@ export class DictionaryLoader {
             return Promise.resolve(this.loadInlineDict(def));
         }
         if (isDictionaryFileDefinitionInternal(def)) {
+            const file = def.btrie || def.path;
+            // A definition can have errors for both its `path` and its `btrie`. Only those of the file being read apply.
+            const errors = def.__errors?.filter((error) => error.filename === file);
+            if (errors?.length) return Promise.resolve(failedToResolve(def, file, errors));
             const { key, entry } = this.getCacheEntry(def);
             if (entry) {
                 return entry.pending.then(([dictionary]) => dictionary);
             }
-            const loadedEntry = this.loadEntry(def.btrie || def.path, def);
+            const loadedEntry = this.loadEntry(file, def);
             this.setCacheEntry(key, loadedEntry, def);
             this.keepAliveCache.set(def, loadedEntry);
             return loadedEntry.pending.then(([dictionary]) => dictionary);
@@ -223,13 +229,31 @@ export class DictionaryLoader {
     }
 
     private calcKey(def: DictionaryFileDefinitionInternal) {
-        const path = def.path;
-        const loaderType = determineType(toFileURL(path), def);
+        // The file that is read: when there is a `btrie`, the path is not read and might not even be a valid URL.
+        const file = def.btrie || def.path;
+        const loaderType = determineType(toFileURL(file), def);
         const optValues = importantOptionKeys.map((k) => def[k]?.toString() || '');
-        const parts = [path, loaderType, ...optValues];
+        const parts = [file, loaderType, ...optValues];
 
         return parts.join('|');
     }
+}
+
+/**
+ * A file that could not be resolved is not read: it might not even be a valid URL.
+ */
+function failedToResolve(
+    def: DictionaryFileDefinitionInternal,
+    file: string,
+    errors: ResolveFileError[],
+): SpellingDictionary {
+    const error = new Error(pathErrorsMessage('Dictionary file', errors, def.__source ?? file));
+    return createFailedToLoadDictionary(
+        def.name,
+        file,
+        new SpellingDictionaryLoadError(file, def, error, 'failed to load'),
+        def,
+    );
 }
 
 function toReader(fs: VFileSystem): Reader {

@@ -1,5 +1,4 @@
-import { fileURLToPath } from 'node:url';
-
+import { toFilePathOrHref } from '@cspell/url';
 import { buildITrieFromWords, parseDictionaryLines } from 'cspell-trie-lib';
 import { deepEqual } from 'fast-equals';
 
@@ -97,8 +96,7 @@ export function createFailedToLoadDictionary(
     error: Error,
     options?: SpellingDictionaryOptions | undefined,
 ): SpellingDictionary {
-    const sourceHref = typeof sourceUrl === 'string' ? sourceUrl : sourceUrl.href;
-    const source = sourceHref.startsWith('file:') ? fileURLToPath(sourceUrl) : sourceHref;
+    const source = toFilePathOrHref(sourceUrl);
     options = options || {};
     return {
         name,

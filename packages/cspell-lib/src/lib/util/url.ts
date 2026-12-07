@@ -39,6 +39,31 @@ export function toFileUrl(file: string | URL): URL {
     return toFileURL(file, cwdURL());
 }
 
+export function relativeToCwd(file: string | URL): string {
+    const url = toFileUrl(file);
+    if (url.protocol !== 'file:') return toFilePathOrHref(file);
+    const cwdPath = cwdURL().pathname.split('/').slice(0, -1);
+    const urlPath = url.pathname.split('/');
+    if (urlPath[0] !== cwdPath[0]) return toFilePathOrHref(file);
+    let i = 0;
+    for (; i < cwdPath.length; ++i) {
+        if (cwdPath[i] !== urlPath[i]) break;
+    }
+    const segments = cwdPath.length - i;
+    if (segments > 3) return toFilePathOrHref(file);
+    const prefix = [...'.'.repeat(segments)].map(() => '..').join('/');
+    return [prefix || '.', ...urlPath.slice(i)].map(decodeSegment).join('/');
+}
+
+/** A file URL can hold a `%` that does not start an escape. Such a segment is shown as written. */
+function decodeSegment(segment: string): string {
+    try {
+        return decodeURIComponent(segment);
+    } catch {
+        return segment;
+    }
+}
+
 export function fileURLOrPathToPath(filenameOrURL: string | URL): string {
     return toFilePathOrHref(filenameOrURL);
 }

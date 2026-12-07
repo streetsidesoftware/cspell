@@ -1,13 +1,22 @@
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-import type { CSpellUserSettings, GlobDef, LanguageSetting, ReporterSettings } from '@cspell/cspell-types';
+import type {
+    CSpellUserSettings,
+    DictionaryDefinition,
+    GlobDef,
+    LanguageSetting,
+    ReporterSettings,
+} from '@cspell/cspell-types';
 
+import type { ResolveFileError } from '../../../util/filePathErrors.js';
+import { FileNotFoundError } from '../../../util/filePathErrors.js';
+import { pathErrorsMessage } from '../../../util/pathErrorsMessage.js';
 import { resolveFile } from '../../../util/resolveFile.js';
 import type { OptionalOrUndefined, RemoveUndefined } from '../../../util/types.js';
-import { resolveFileWithURL, toFilePathOrHref } from '../../../util/url.js';
+import { relativeToCwd, resolveFileWithURL, toFilePathOrHref } from '../../../util/url.js';
 import * as util from '../../../util/util.js';
-import { mapDictDefsToInternal } from '../../internal/index.js';
+import { isDictionaryFileDefinitionInternal, mapDictDefsToInternal } from '../../internal/index.js';
 import { toGlobDef } from './toGlobDef.js';
 
 interface NormalizableFields {
@@ -46,6 +55,33 @@ export function normalizeDictionaryDefs(
         languageSettings,
     });
 }
+interface SettingsWithDictionaryDefs {
+    dictionaryDefinitions?: DictionaryDefinition[] | undefined;
+    languageSettings?: SettingsWithDictionaryDefs[] | undefined;
+    overrides?: SettingsWithDictionaryDefs[] | undefined;
+}
+
+interface DictionaryPathErrors {
+    name: string;
+    errors: ResolveFileError[];
+}
+
+/**
+ * The errors from resolving the paths of normalized dictionary definitions, one entry per definition with errors,
+ * including the definitions in `languageSettings` and `overrides`.
+ */
+export function* dictionaryPathErrors(settings: SettingsWithDictionaryDefs): Iterable<DictionaryPathErrors> {
+    for (const def of settings.dictionaryDefinitions ?? []) {
+        if (isDictionaryFileDefinitionInternal(def) && def.__errors) yield { name: def.name, errors: def.__errors };
+    }
+    for (const languageSetting of settings.languageSettings ?? []) {
+        yield* dictionaryPathErrors(languageSetting);
+    }
+    for (const override of settings.overrides ?? []) {
+        yield* dictionaryPathErrors(override);
+    }
+}
+
 type NormalizeOverrides = Pick<CSpellUserSettings, 'globRoot' | 'overrides'>;
 type NormalizeOverridesResult = Pick<CSpellUserSettings, 'overrides'>;
 export function normalizeOverrides(settings: NormalizeOverrides, pathToSettingsFile: URL): NormalizeOverridesResult {
@@ -63,37 +99,111 @@ export function normalizeOverrides(settings: NormalizeOverrides, pathToSettingsF
 
     return overrides ? { overrides } : {};
 }
+
 type NormalizeReporters = Pick<CSpellUserSettings, 'reporters'>;
+
+class ReporterEntryError extends Error {
+    override name = 'ReporterEntryError';
+
+    constructor(public entry: ReporterSettings) {
+        super('must name "default" or a reporter\'s package name or path');
+    }
+}
+
+class ReporterTypeError extends TypeError {
+    override name = 'ReporterTypeError';
+
+    constructor(public reporters: unknown) {
+        super('expected an array of reporters');
+    }
+}
+
+type ReporterError = ResolveFileError | ReporterEntryError | ReporterTypeError;
+
+interface NormalizedReporters {
+    /**
+     * The problems with the reporters that were left out.
+     */
+    errors?: ReporterError[] | undefined;
+    reporters?: CSpellUserSettings['reporters'];
+}
+
 export async function normalizeReporters(
     settings: NormalizeReporters,
     pathToSettingsFile: URL,
-): Promise<NormalizeReporters> {
-    if (settings.reporters === undefined) return {};
+): Promise<NormalizedReporters> {
+    const sReporters = settings.reporters;
+    // Empty reporters is treated as no reporters specified.
+    if (sReporters === undefined || sReporters === null) return {};
+    if (!Array.isArray(sReporters)) {
+        return { errors: [new ReporterTypeError(settings.reporters)] };
+    }
 
-    async function resolve(s: string): Promise<string> {
-        if (s === 'default') return s;
-        const r = await resolveFile(s, pathToSettingsFile);
+    interface ResolvedReporter {
+        reporter: ReporterSettings;
+        errors?: ReporterError[] | undefined;
+    }
+
+    async function resolveReporter(s: ReporterSettings): Promise<ResolvedReporter> {
+        const result: ResolvedReporter = { reporter: s };
+        const name = typeof s === 'string' ? s : Array.isArray(s) && typeof s[0] === 'string' ? s[0] : undefined;
+        if (!name) {
+            result.errors = [new ReporterEntryError(s)];
+            return result;
+        }
+        if (name === 'default') return result;
+
+        const r = await resolveFile(name, pathToSettingsFile);
+        if (r.errors) {
+            result.errors = r.errors;
+            return result;
+        }
         if (!r.found) {
-            // console.warn('Not found: %o', { filename: s, relativeTo: pathToSettingsFile.href });
-            throw new Error(`Not found: "${s}"`);
+            result.errors = [new FileNotFoundError(r.filename, name)];
+            return result;
         }
-        return r.filename;
+        if (Array.isArray(s)) {
+            result.reporter = [...s];
+            result.reporter[0] = r.filename;
+        } else {
+            result.reporter = r.filename;
+        }
+        return result;
     }
 
-    async function resolveReporter(s: ReporterSettings): Promise<ReporterSettings> {
-        if (typeof s === 'string') {
-            return resolve(s);
-        }
-        if (!Array.isArray(s) || typeof s[0] !== 'string') throw new TypeError('Invalid Reporter');
-        // Preserve the shape of Reporter Setting while resolving the reporter file.
-        const [r, ...rest] = s;
-        return [await resolve(r), ...rest];
-    }
-
-    return {
-        reporters: await Promise.all(settings.reporters.map(resolveReporter)),
-    };
+    const resolved = await Promise.all(sReporters.map((s) => resolveReporter(s)));
+    const reporters = resolved.filter((r) => !r.errors).map((r) => r.reporter);
+    const errors = resolved.filter((r) => r.errors).flatMap((r) => r.errors ?? []);
+    return errors.length ? { reporters, errors } : { reporters };
 }
+
+/**
+ * One line per error, in the order of the reporters. A repeated line is left out.
+ */
+export function reporterErrorsMessage(errors: ReporterError[], source: URL): string {
+    const relSource = relativeToCwd(source);
+    const lines = errors.map(mapReporterError);
+    return util.unique(lines).join('\n');
+
+    function mapReporterError(error: ReporterError): string {
+        if (error instanceof ReporterTypeError) {
+            return `Invalid reporters configuration in "${relSource}": ${error.message}`;
+        }
+        if (!(error instanceof ReporterEntryError)) {
+            return pathErrorsMessage('Reporter', [error], source);
+        }
+        return `Reporter entry ${toJSON(error.entry)} in "${relSource}": ${error.message}`;
+    }
+
+    function toJSON(value: unknown): string {
+        try {
+            return JSON.stringify(value);
+        } catch {
+            return String(value);
+        }
+    }
+}
+
 export function normalizeLanguageSettings(
     languageSettings: LanguageSetting[] | undefined,
 ): LanguageSetting[] | undefined {

@@ -195,6 +195,20 @@ type OptionalKeys<T> = Exclude<{ [P in keyof T]: T[P] extends Exclude<T[P], unde
  * Allow undefined in optional fields
  */
 type OptionalOrUndefined<T> = { [P in keyof T]: P extends OptionalKeys<T> ? T[P] | undefined : T[P]; };
+/**
+ * A problem found with a filename, such as an environment variable in it that is not set.
+ */
+interface ResolveFileError extends Error {
+  /**
+   * The filename the problem is in, as resolved. A filename that could not be filled in stays as written.
+   */
+  readonly filename: string;
+  /**
+   * The filename as written in the config file. Show this form to people: it never holds the value of an
+   * environment variable.
+   */
+  readonly rawFilename: string;
+}
 type DictionaryDefinitionCustomUniqueFields = Omit<DictionaryDefinitionCustom, keyof DictionaryDefinitionPreferred>;
 type DictionaryDefinitionInternal = DictionaryFileDefinitionInternal | DictionaryDefinitionInlineInternal | DictionaryDefinitionSimpleInternal;
 type DictionaryDefinitionInlineInternal = DictionaryDefinitionInline & {
@@ -212,6 +226,8 @@ interface DictionaryFileDefinitionInternal extends Readonly<DictionaryDefinition
   readonly weightMap?: WeightMap | undefined;
   /** The path to the config file that contains this dictionary definition */
   readonly __source?: string | undefined;
+  /** The problems found while resolving `path` and `btrie`. */
+  readonly __errors?: ResolveFileError[] | undefined;
 }
 declare const SymbolCSpellSettingsInternal: unique symbol;
 interface CSpellSettingsInternal extends Omit<AdvancedCSpellSettingsWithSourceTrace, "dictionaryDefinitions"> {
@@ -310,6 +326,10 @@ interface ResolveFileResult {
    * The method used to resolve the file.
    */
   method: string;
+  /**
+   * The problems found while resolving the filename. A file that is not found is reported by `found`, not here.
+   */
+  errors?: ResolveFileError[];
 }
 export declare function resolveFile(filename: string | URL, relativeTo: string | URL, fs?: VFileSystem$1): Promise<ResolveFileResult>;
 type LoaderResult = URL | undefined;
