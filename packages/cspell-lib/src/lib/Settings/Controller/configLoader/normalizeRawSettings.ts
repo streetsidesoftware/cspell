@@ -110,7 +110,15 @@ class ReporterEntryError extends Error {
     }
 }
 
-type ReporterError = ResolveFileError | ReporterEntryError;
+class ReporterTypeError extends TypeError {
+    override name = 'ReporterTypeError';
+
+    constructor(public reporters: unknown) {
+        super('Expected an array of reporters');
+    }
+}
+
+type ReporterError = ResolveFileError | ReporterEntryError | ReporterTypeError;
 
 interface NormalizedReporters {
     /**
@@ -124,7 +132,12 @@ export async function normalizeReporters(
     settings: NormalizeReporters,
     pathToSettingsFile: URL,
 ): Promise<NormalizedReporters> {
-    if (settings.reporters === undefined) return {};
+    const sReporters = settings.reporters;
+    // Empty reporters is treated as no reporters specified.
+    if (sReporters === undefined || sReporters === null) return {};
+    if (!Array.isArray(sReporters)) {
+        return { errors: [new ReporterTypeError(settings.reporters)] };
+    }
 
     interface ResolvedReporter {
         reporter: ReporterSettings;
@@ -133,12 +146,12 @@ export async function normalizeReporters(
 
     async function resolveReporter(s: ReporterSettings): Promise<ResolvedReporter> {
         const result: ResolvedReporter = { reporter: s };
-        if (s === 'default') return result;
         const name = typeof s === 'string' ? s : Array.isArray(s) && typeof s[0] === 'string' ? s[0] : undefined;
         if (!name) {
             result.errors = [new ReporterEntryError(s)];
             return result;
         }
+        if (name === 'default') return result;
 
         const r = await resolveFile(name, pathToSettingsFile);
         if (r.errors) {
@@ -158,7 +171,7 @@ export async function normalizeReporters(
         return result;
     }
 
-    const resolved = await Promise.all(settings.reporters.map((s) => resolveReporter(s)));
+    const resolved = await Promise.all(sReporters.map((s) => resolveReporter(s)));
     const reporters = resolved.filter((r) => !r.errors).map((r) => r.reporter);
     const errors = resolved.filter((r) => r.errors).flatMap((r) => r.errors ?? []);
     return errors.length ? { reporters, errors } : { reporters };
@@ -175,6 +188,9 @@ export function reporterErrorsMessage(errors: ReporterError[], source: URL): str
     return util.unique(lines).join('\n');
 
     function mapReporterError(error: ReporterError): string {
+        if (error instanceof ReporterTypeError) {
+            return `Invalid reporters configuration in "${relSource}": ${error.message}`;
+        }
         if (!(error instanceof ReporterEntryError)) {
             return pathErrorsMessage('Reporter', errorsByFile.get(error.filename) ?? [error], source);
         }
