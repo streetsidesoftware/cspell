@@ -1215,6 +1215,38 @@ describe('environment variables in config paths', () => {
         expect(mockedLogWarning).toHaveBeenCalledTimes(1);
     });
 
+    test('another config at the same location warns about its own dictionary paths', async () => {
+        vi.stubEnv('CSPELL_TEST_A', undefined);
+        vi.stubEnv('CSPELL_TEST_B', undefined);
+        const loader = createConfigLoader();
+        const configA = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [{ name: 'words', path: '${env:CSPELL_TEST_A}/words.txt' }],
+        });
+        const configB = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [{ name: 'words', path: '${env:CSPELL_TEST_B}/words.txt' }],
+        });
+
+        await loader.mergeConfigFileWithImports(configA);
+        await loader.mergeConfigFileWithImports(configB);
+
+        expect(mockedLogWarning.mock.calls).toEqual([
+            [
+                pathMessage(
+                    'Dictionary "words" file',
+                    '${env:CSPELL_TEST_A}/words.txt',
+                    'environment variable "CSPELL_TEST_A" is not set',
+                ),
+            ],
+            [
+                pathMessage(
+                    'Dictionary "words" file',
+                    '${env:CSPELL_TEST_B}/words.txt',
+                    'environment variable "CSPELL_TEST_B" is not set',
+                ),
+            ],
+        ]);
+    });
+
     test('names each reason on a line of its own', async () => {
         vi.stubEnv('CSPELL_TEST_A', undefined);
         vi.stubEnv('CSPELL_TEST_B', 'dir');

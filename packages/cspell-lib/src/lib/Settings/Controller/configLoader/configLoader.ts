@@ -236,8 +236,8 @@ export class ConfigLoader implements IConfigLoader {
     protected cachedPendingConfigFile: AutoResolveMap<string, Promise<Error | CSpellConfigFile>> = new AutoResolveMap();
     protected cachedMergedConfig: WeakMap<CSpellConfigFile, CacheMergeConfigFileWithImports> = new WeakMap();
     protected cachedCSpellConfigFileInMemory: WeakMap<CSpellSettings, Map<string, CSpellConfigFile>> = new WeakMap();
-    /** A config file can be merged more than once, so this keeps it from warning about its dictionary paths twice. */
-    protected warnedDictionaryPaths: Set<string> = new Set();
+    /** The dictionary path warnings already logged: a config file can be merged more than once. */
+    protected loggedDictionaryWarnings: Set<string> = new Set();
     protected globalSettings: CSpellSettingsI | undefined;
     protected cspellConfigFileReaderWriter: CSpellConfigFileReaderWriter;
     protected configSearch: ConfigSearch;
@@ -356,7 +356,7 @@ export class ConfigLoader implements IConfigLoader {
         this.cspellConfigFileReaderWriter.clearCachedFiles();
         this.cachedMergedConfig = new WeakMap();
         this.cachedCSpellConfigFileInMemory = new WeakMap();
-        this.warnedDictionaryPaths.clear();
+        this.loggedDictionaryWarnings.clear();
         this.stopSearchAtCache = new WeakMap();
         this.prefetchGlobalSettingsAsync();
         this.#knownVirtualFiles.clear();
@@ -591,11 +591,11 @@ export class ConfigLoader implements IConfigLoader {
         ];
 
         // A dictionary reports these errors when it is used. A warning here also reports the unused ones.
-        if (dictionaryErrors.length && !this.warnedDictionaryPaths.has(url.href)) {
-            this.warnedDictionaryPaths.add(url.href);
-            for (const dict of dictionaryErrors) {
-                logWarning(pathErrorsMessage(`Dictionary "${dict.name}" file`, dict.errors, url));
-            }
+        for (const dict of dictionaryErrors) {
+            const message = pathErrorsMessage(`Dictionary "${dict.name}" file`, dict.errors, url);
+            if (this.loggedDictionaryWarnings.has(message)) continue;
+            this.loggedDictionaryWarnings.add(message);
+            logWarning(message);
         }
 
         if (normalizedReporters.errors?.length) {
