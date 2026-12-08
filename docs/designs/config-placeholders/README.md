@@ -2,9 +2,9 @@
 
 ## Why
 
-A config file can write a path with placeholders in it. cspell replaces `${env:NAME}` with the value of an environment
-variable, so one config works on machines and in CI runs that keep a file in different places. Anchors such as `~` and
-`${cwd}` say where a path starts.
+A config file can contain paths with placeholders in them. cspell replaces `${env:NAME}` with the value of an
+environment variable, so one config works on machines and in CI runs that keep a file in different places. Anchors such
+as `~` and `${cwd}` say where a path starts.
 
 Today cspell replaces placeholders while it resolves a path. That goes wrong for people who use environment variables in
 their config:
