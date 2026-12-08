@@ -222,11 +222,10 @@ interface DictionaryFileDefinitionInternal extends Readonly<DictionaryDefinition
    * a local file.
    */
   readonly __rawBTrie?: string | undefined;
-  /** A path of the dictionary that can't be used, by its raw path, and why. Its file is never read. */
-  readonly __pathError?: {
-    readonly filename: string;
-    readonly message: string;
-  } | undefined;
+  /** Why a path of the dictionary can't be used. Its file is never read. */
+  readonly __pathError?: (Error & {
+    readonly rawPath: string;
+  }) | undefined;
 }
 declare const SymbolCSpellSettingsInternal: unique symbol;
 interface CSpellSettingsInternal extends Omit<AdvancedCSpellSettingsWithSourceTrace, "dictionaryDefinitions"> {

@@ -15,9 +15,8 @@ import type { VFileSystem } from '../../../fileSystem.js';
 import { getVirtualFS } from '../../../fileSystem.js';
 import { srcDirectory } from '../../../pkg-info.mjs';
 import { getEnv } from '../../../util/env.js';
+import type { FilePathError } from '../../../util/FilePathError.js';
 import { logError, logWarning } from '../../../util/logger.js';
-import type { PlaceholderError } from '../../../util/PlaceholderError.js';
-import { toConfigError } from '../../../util/PlaceholderError.js';
 import { FileResolver } from '../../../util/resolveFile.js';
 import { EnvSubstitution } from '../../../util/substituteEnv.js';
 import {
@@ -913,8 +912,8 @@ async function isMissingLocalFile(fs: VFileSystem, url: URL): Promise<boolean> {
 /**
  * A substitution that failed in any path of a config file rejects the config file.
  */
-function rejectConfigFile(errors: PlaceholderError[], url: URL): CSpellSettingsI {
-    return toInternalSettings(configErrorToRawSettings(toConfigError(errors, url), url));
+function rejectConfigFile(errors: FilePathError[], url: URL): CSpellSettingsI {
+    return toInternalSettings(configErrorToRawSettings(new ConfigurationLoaderPathError(url, errors), url));
 }
 
 export class ConfigurationLoaderError extends Error {
@@ -944,6 +943,26 @@ export class ConfigurationLoaderFailedToResolveError extends ConfigurationLoader
         const message = `Failed to resolve configuration file: "${filename}" referenced from "${relSource}"`;
         super(message, configurationFile, relativeTo, cause);
         // this.name = 'Configuration Loader Error';
+    }
+}
+
+/**
+ * A config file rejected because of the paths in it. Its message has a line for each path.
+ */
+export class ConfigurationLoaderPathError extends ConfigurationLoaderError {
+    /**
+     * @param configFile - the config file.
+     * @param errors - the problem with each path, in the order they were found.
+     */
+    constructor(
+        configFile: URL,
+        readonly errors: readonly FilePathError[],
+    ) {
+        const source = relativeToCwd(configFile);
+        const lines = errors.map(
+            (error) => `Failed to resolve file: "${error.rawPath}" referenced from "${source}": ${error.message}`,
+        );
+        super(lines.join('\n'), toFilePathOrHref(configFile));
     }
 }
 

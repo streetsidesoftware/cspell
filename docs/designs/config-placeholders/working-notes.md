@@ -65,8 +65,13 @@ None.
 - A changed path is checked against the config file's URL in the same step, so "not a valid URL" is found there.
 - A dictionary's raw `path` and `btrie` are each joined with the raw legacy `file` field, without normalizing, then
   replaced as one path. The URL rules apply to the joined path, and a `..` after a placeholder can't remove it.
-- The failures of one config file are collected while it's read, and reported together in one `AggregateError`.
-  `extractImportErrors` lists each of them.
+- The failures of one config file are collected while it's read, and reject it as one `ConfigurationLoaderPathError`,
+  under `ConfigurationLoaderError`. It holds the config file and the failure for each path, and its message has a line
+  for each path. `extractImportErrors` returns it as the config file's error.
+- Each failure is a `FilePathError`, and its class names the kind: `EnvNotSetError`, `EnvNoAccessError`,
+  `EnvInUrlError`, `EnvOutsideLocalConfigError`, `PlaceholderInUrlError`, `InvalidUrlError` and `FileNotFoundError`.
+  It holds the raw path, and the variable names for the first two. It never holds a value. Shaped after cspell#9796.
+- A path with a variable that isn't set and one that can't be read gets one failure for each.
 - The local files that substituted dictionary paths name are recorded while the definitions are made, and checked once
   after the dictionary definitions and overrides are normalized, before the reporters. A missing one adds
   `Failed to resolve file: "<raw path>" referenced from "<config file>": not found`.
@@ -81,7 +86,7 @@ None.
   - the eslint plugin's `configFile`, which becomes an `import`.
 - Settings without `import` go through `_toInternalSettings`. A dictionary path with `${env:NAME}` there fails to load
   without being read, and is reported with the other dictionary errors by its raw path. The definition records the
-  error when it's made, and the loader turns it into a failed dictionary.
+  error when it's made, and the loader turns it into a failed dictionary with that error as its cause.
 - A path written as a URL: `isUrlLike` (`/^(\w[\w-]{1,63}:\/|data:|stdin:)/i`), so `file:` URLs count. Imports
   already skip these (`resolveFilename`); dictionary and reporter paths written as URLs had their variables replaced
   before.
@@ -98,4 +103,4 @@ None.
   change adds the reason. Common uses: `${env:XDG_CONFIG_HOME}/vscode/cspell.config.json` as an import, and a single
   leading variable in an import path.
 - Pieces to carry over from cspell#9817 (branch `claude/placeholder-rewrite-1737d5`): `canReadEnv` in `util/env.ts`, the
-  all-or-nothing substitution and its reasons, `toConfigError`, and the config rejection tests.
+  all-or-nothing substitution and its reasons, and the config rejection tests.

@@ -13,7 +13,7 @@ import { WeakWeakMap } from '@streetsidesoftware/auto-resolve-map';
 import type { WeightMap } from 'cspell-trie-lib';
 import { mapDictionaryInformationToWeightMap } from 'cspell-trie-lib';
 
-import type { PlaceholderError } from '../../util/PlaceholderError.js';
+import type { FilePathError } from '../../util/FilePathError.js';
 import { resolveRelativeTo } from '../../util/resolveFile.js';
 import type { EnvSubstitution } from '../../util/substituteEnv.js';
 import { checkNoEnv } from '../../util/substituteEnv.js';
@@ -200,7 +200,7 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
     readonly __source: string;
     readonly __rawPath?: string | undefined;
     readonly __rawBTrie?: string | undefined;
-    readonly __pathError?: PlaceholderError | undefined;
+    readonly __pathError?: FilePathError | undefined;
     #ddi: DDI;
     #def: DictionaryDefinition;
 
@@ -295,7 +295,7 @@ function substituteDictPath(
     dir: string,
     file: string,
     env: EnvSubstitution | undefined,
-): { path: string; raw?: string | undefined; error?: PlaceholderError | undefined } {
+): { path: string; raw?: string | undefined; error?: FilePathError | undefined } {
     const raw = joinRaw(dir, file);
     if (!env) {
         const error = checkNoEnv(raw);

@@ -2,21 +2,26 @@ import { fileURLToPath } from 'node:url';
 
 import type { VFileSystem } from '../fileSystem.js';
 import { canReadEnv, getEnv } from './env.js';
-import { PlaceholderError } from './PlaceholderError.js';
+import type { FilePathError } from './FilePathError.js';
+import {
+    EnvInUrlError,
+    EnvNoAccessError,
+    EnvNotSetError,
+    EnvOutsideLocalConfigError,
+    FileNotFoundError,
+    InvalidUrlError,
+    PlaceholderInUrlError,
+} from './FilePathError.js';
 import { isResolverPlaceholder, resolveRelativeTo } from './resolveFile.js';
 import { replaceTemplate } from './templates.js';
 import { isURLLike } from './url.js';
-
-const onlyInLocalConfig = 'environment variables are only allowed in a local config file';
-const notInURL = 'environment variables are not allowed in a path written as a URL';
-const notInsideURL = 'placeholders are not allowed inside a URL';
 
 /**
  * Replaces `${env:NAME}` in the paths of one config file while it is read, and keeps each failure.
  */
 export class EnvSubstitution {
     /** The paths that failed, in the order they were replaced. */
-    readonly errors: PlaceholderError[] = [];
+    readonly errors: FilePathError[] = [];
     /** The local files that replaced paths name, by raw path. */
     readonly #files = new Map<string, URL>();
 
@@ -32,7 +37,7 @@ export class EnvSubstitution {
     substitute(raw: string): string | undefined {
         const result = substituteEnv(raw, this.configUrl);
         if (typeof result === 'string') return result;
-        this.errors.push(result);
+        this.errors.push(...result);
         return undefined;
     }
 
@@ -53,7 +58,7 @@ export class EnvSubstitution {
         const files = [...this.#files];
         const found = await Promise.all(files.map(([, url]) => isFile(fs, url)));
         files.forEach(([raw], i) => {
-            if (!found[i]) this.errors.push(new PlaceholderError(raw, 'not found'));
+            if (!found[i]) this.errors.push(new FileNotFoundError(raw));
         });
     }
 }
@@ -71,8 +76,8 @@ async function isFile(fs: VFileSystem, url: URL): Promise<boolean> {
  * @param raw - the path.
  * @returns why the path can't be used, if it holds `${env:NAME}`.
  */
-export function checkNoEnv(raw: string): PlaceholderError | undefined {
-    return raw.includes('${env:') ? new PlaceholderError(raw, onlyInLocalConfig) : undefined;
+export function checkNoEnv(raw: string): FilePathError | undefined {
+    return raw.includes('${env:') ? new EnvOutsideLocalConfigError(raw) : undefined;
 }
 
 /**
@@ -82,21 +87,21 @@ export function checkNoEnv(raw: string): PlaceholderError | undefined {
  * @param configUrl - where the config file is.
  * @returns the path with its variables replaced, or why that failed.
  */
-function substituteEnv(raw: string, configUrl: URL): string | PlaceholderError {
+function substituteEnv(raw: string, configUrl: URL): string | FilePathError[] {
     if (!raw.includes('${env:')) return raw;
-    if (configUrl.protocol !== 'file:') return new PlaceholderError(raw, onlyInLocalConfig);
-    if (isURLLike(raw)) return new PlaceholderError(raw, notInURL);
+    if (configUrl.protocol !== 'file:') return [new EnvOutsideLocalConfigError(raw)];
+    if (isURLLike(raw)) return [new EnvInUrlError(raw)];
 
     const notSet = new Set<string>();
     const noAccess = new Set<string>();
     let placeholders = 0;
     const substituted = replaceTemplate(raw, envValue);
 
-    if (notSet.size || noAccess.size) return new PlaceholderError(raw, envReason(notSet, noAccess));
+    if (notSet.size || noAccess.size) return envErrors(raw, notSet, noAccess);
     if (isURLLike(substituted) && (placeholders > 1 || !raw.startsWith('${env:'))) {
-        return new PlaceholderError(raw, notInsideURL);
+        return [new PlaceholderInUrlError(raw)];
     }
-    if (!isValidPath(substituted, configUrl)) return new PlaceholderError(raw, 'not a valid URL');
+    if (!isValidPath(substituted, configUrl)) return [new InvalidUrlError(raw)];
     return substituted;
 
     function envValue(name: string): string | undefined {
@@ -129,14 +134,9 @@ function isValidPath(path: string, configUrl: URL): boolean {
     }
 }
 
-function envReason(notSet: Set<string>, noAccess: Set<string>): string {
-    const reasons: string[] = [];
-    if (notSet.size) reasons.push(`${listEnvVariables(notSet)} ${notSet.size === 1 ? 'is' : 'are'} not set`);
-    if (noAccess.size) reasons.push(`no access to ${listEnvVariables(noAccess)}`);
-    return reasons.join('; ');
-}
-
-function listEnvVariables(names: Set<string>): string {
-    const list = new Intl.ListFormat('en', { type: 'conjunction' }).format([...names].map((name) => `"${name}"`));
-    return `environment variable${names.size === 1 ? '' : 's'} ${list}`;
+function envErrors(raw: string, notSet: Set<string>, noAccess: Set<string>): FilePathError[] {
+    const errors: FilePathError[] = [];
+    if (notSet.size) errors.push(new EnvNotSetError(raw, [...notSet]));
+    if (noAccess.size) errors.push(new EnvNoAccessError(raw, [...noAccess]));
+    return errors;
 }

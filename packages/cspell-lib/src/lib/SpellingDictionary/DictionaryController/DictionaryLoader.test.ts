@@ -13,6 +13,7 @@ import type {
     DictionaryFileDefinitionInternal,
 } from '../../Settings/index.js';
 import { mapDictDefToInternal } from '../../Settings/index.js';
+import { EnvOutsideLocalConfigError } from '../../util/FilePathError.js';
 import { EnvSubstitution } from '../../util/substituteEnv.js';
 import { clean } from '../../util/util.js';
 import type { LoadOptions } from './DictionaryLoader.js';
@@ -77,15 +78,10 @@ describe('Validate DictionaryLoader', () => {
         const internalDef = dDef({ name: 'words', ...def }) as DictionaryFileDefinitionInternal;
         const dictionary = await loader.loadDictionary(internalDef);
 
-        const reason = 'environment variables are only allowed in a local config file';
         const errors = dictionary.getErrors?.();
-        expect(errors).toEqual([
-            oc({
-                message: 'failed to load',
-                uri: raw,
-                cause: oc({ message: `Failed to resolve file: "${raw}": ${reason}` }),
-            }),
-        ]);
+        expect(errors).toEqual([oc({ message: 'failed to load', uri: raw })]);
+        expect(errors?.[0].cause).toBeInstanceOf(EnvOutsideLocalConfigError);
+        expect(errors?.[0].cause).toEqual(oc({ rawPath: raw }));
         expect(dictionary.source).toBe(raw);
         expect(loader.getRawSource(dictionary)).toBe(raw);
         expect([internalDef.path, internalDef.btrie]).toContain(raw);

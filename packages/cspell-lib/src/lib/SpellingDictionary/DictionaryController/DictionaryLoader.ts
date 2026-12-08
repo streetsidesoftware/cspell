@@ -244,10 +244,8 @@ export class DictionaryLoader {
         error: NonNullable<LoadFileOptions['__pathError']>,
     ): SpellingDictionary {
         return this.pathErrorDictionaryCache.getOrInsertComputed(def, (def) => {
-            const raw = error.filename;
-            const cause = new Error(`Failed to resolve file: "${raw}": ${error.message}`);
-            const dictionary = failedRawDictionary(def, raw, cause);
-            this.rawSources.set(dictionary, raw);
+            const dictionary = failedRawDictionary(def, error.rawPath, error);
+            this.rawSources.set(dictionary, error.rawPath);
             return dictionary;
         });
     }
