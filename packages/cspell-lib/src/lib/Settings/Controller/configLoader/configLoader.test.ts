@@ -1174,6 +1174,29 @@ describe('placeholders in config paths', () => {
         }
     });
 
+    test.each`
+        file                                          | config
+        ${'https://${env:CSPELL_TEST_SET}/words.txt'} | ${configURL}
+        ${'https://${env:CSPELL_TEST_SET}/words.txt'} | ${new URL('https://example.com/cspell.json')}
+    `('a path written as a URL that is not valid is rejected $file $config', async ({ file, config }) => {
+        vi.stubEnv('CSPELL_TEST_SET', 'secret.example');
+        const loader = createConfigLoader();
+        const settingsList: CSpellUserSettings[] = [
+            { import: [file] },
+            { reporters: [file] },
+            { dictionaryDefinitions: [{ name: 'words', path: file }] },
+        ];
+
+        for (const settings of settingsList) {
+            const configFile = loader.createCSpellConfigFile(config, settings);
+            const result = await loader.mergeConfigFileWithImports(configFile);
+            expect(extractImportErrors(result)).toEqual([
+                oc({ error: expectError(message(file, 'not a valid URL', config)) }),
+            ]);
+            loader.clearCachedSettingsFiles();
+        }
+    });
+
     test.skipIf(process.platform === 'win32')('a value that names a file on another host is rejected', async () => {
         const file = '${env:CSPELL_TEST_SET}/cspell.json';
         vi.stubEnv('CSPELL_TEST_SET', '//secret-host/share');

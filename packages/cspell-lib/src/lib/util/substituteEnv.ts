@@ -26,7 +26,6 @@ export class EnvSubstitution {
      * @returns the path with its variables replaced, or `undefined` if that failed.
      */
     substitute(raw: string): string | undefined {
-        if (this.configUrl.protocol !== 'file:') return raw;
         const result = substituteEnv(raw, this.configUrl);
         if (typeof result === 'string') return result;
         this.errors.push(result);
@@ -65,13 +64,16 @@ async function isFile(fs: VFileSystem, url: URL): Promise<boolean> {
 
 /**
  * Replace each `${env:NAME}` in a path from a config file: all of them, or none.
- * A path written as a URL is returned as is.
+ * A path written as a URL, or in a config file that isn't local, is returned as is if it's valid.
  * @param raw - the path from the config file.
  * @param configUrl - where the config file is.
  * @returns the path with its variables replaced, or why that failed.
  */
 function substituteEnv(raw: string, configUrl: URL): string | PlaceholderError {
-    if (isURLLike(raw) || !raw.includes('${env:')) return raw;
+    if (!raw.includes('${env:')) return raw;
+    if (isURLLike(raw) || configUrl.protocol !== 'file:') {
+        return isValidPath(raw, configUrl) ? raw : new PlaceholderError(raw, 'not a valid URL');
+    }
 
     const notSet = new Set<string>();
     const noAccess = new Set<string>();
@@ -82,12 +84,7 @@ function substituteEnv(raw: string, configUrl: URL): string | PlaceholderError {
     if (isURLLike(substituted) && (placeholders > 1 || !raw.startsWith('${env:'))) {
         return new PlaceholderError(raw, 'a URL can only come from a single variable at the start of the path');
     }
-    try {
-        const url = resolveRelativeTo(substituted, configUrl);
-        if (url.protocol === 'file:') fileURLToPath(url);
-    } catch {
-        return new PlaceholderError(raw, 'not a valid URL');
-    }
+    if (!isValidPath(substituted, configUrl)) return new PlaceholderError(raw, 'not a valid URL');
     return substituted;
 
     function envValue(name: string): string | undefined {
@@ -104,6 +101,19 @@ function substituteEnv(raw: string, configUrl: URL): string | PlaceholderError {
         const value = getEnv(variable);
         if (value === undefined) notSet.add(variable);
         return value;
+    }
+}
+
+/**
+ * @returns `true` if the path resolves to a URL, and a `file:` URL to a local path.
+ */
+function isValidPath(path: string, configUrl: URL): boolean {
+    try {
+        const url = resolveRelativeTo(path, configUrl);
+        if (url.protocol === 'file:') fileURLToPath(url);
+        return true;
+    } catch {
+        return false;
     }
 }
 
