@@ -58,8 +58,8 @@ None.
   `a URL can only come from a single variable at the start of the path`.
 - Message: `Failed to resolve file: "<as written>" referenced from "<config file>": <reason>`.
 - A changed path is checked against the config file's URL in the same step, so "not a valid URL" is found there.
-- A dictionary's `path`, legacy `file` and `btrie` are each replaced before they're joined, so a `..` after a
-  placeholder can't remove it.
+- A dictionary's `path` and `btrie` are each joined with the legacy `file` field as written, without normalizing, then
+  replaced as one path. The URL rules apply to the joined path, and a `..` after a placeholder can't remove it.
 - The failures of one config file are collected while it's read, and reported together in one `AggregateError`.
   `extractImportErrors` lists each of them.
 - For a word in a config file's inline lists, `cspell trace` shows where that config file was read from: the resolved

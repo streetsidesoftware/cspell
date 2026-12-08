@@ -211,9 +211,9 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
         // this bit of assignment is to have the compiler help use if any new fields are added.
         const defAll: DictDef = def;
         const {
-            path: rawPath = '',
-            file: rawFile = '',
-            btrie: rawBTrie,
+            path: relPath = '',
+            file = '',
+            btrie,
             addWords,
             description,
             dictionaryInformation,
@@ -226,21 +226,17 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
             supportNonStrictSearches,
             useCompounds,
         } = defAll;
-        // Each path is substituted before `fixDicPath` joins them, so `..` can't remove a placeholder.
-        const relPath = substitutePath(rawPath, env);
-        const file = substitutePath(rawFile, env);
-        const btrie = rawBTrie && substitutePath(rawBTrie, env);
         const defaultPath = sourceURL;
-        const filePath = fixDicPath(relPath, file);
+        const dictPath = substituteDictPath(relPath, file, env);
+        const filePath = dictPath.path;
         const name = determineName(filePath, def);
 
         const resolvedPath = toFilePathOrHref(resolveRelativeTo(filePath, defaultPath));
-        let bTriePath = btrie ? fixDicPath(btrie, file) : undefined;
-        bTriePath = bTriePath ? toFilePathOrHref(resolveRelativeTo(bTriePath, defaultPath)) : undefined;
+        const bTrie = btrie ? substituteDictPath(btrie, file, env) : undefined;
+        const bTriePath = bTrie?.path ? toFilePathOrHref(resolveRelativeTo(bTrie.path, defaultPath)) : undefined;
 
-        const fileChanged = file !== rawFile;
-        this.__rawPath = fileChanged || relPath !== rawPath ? joinRaw(rawPath, rawFile) : undefined;
-        this.__rawBTrie = rawBTrie && (fileChanged || btrie !== rawBTrie) ? joinRaw(rawBTrie, rawFile) : undefined;
+        this.__rawPath = dictPath.raw;
+        this.__rawBTrie = bTrie?.raw;
 
         const ddi: DDI = {
             name,
@@ -284,15 +280,23 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
 }
 
 /**
- * A path whose substitution fails becomes empty. The config file is rejected, so the path is never used.
+ * Joins a dictionary path with the legacy `file` field, then replaces `${env:NAME}` in the joined path as a whole.
+ * @returns the path to use, and the raw path when a substitution changed it. A path whose substitution fails is empty:
+ *   the config file is rejected, so it is never used.
  */
-function substitutePath(path: string, env: EnvSubstitution | undefined): string {
-    if (!env || !path) return path;
-    return env.substitute(path) ?? '';
+function substituteDictPath(
+    dir: string,
+    file: string,
+    env: EnvSubstitution | undefined,
+): { path: string; raw?: string | undefined } {
+    const raw = joinRaw(dir, file);
+    const substituted = env && raw ? (env.substitute(raw) ?? '') : raw;
+    if (substituted === raw) return { path: fixDicPath(dir, file) };
+    return { path: substituted, raw };
 }
 
 /**
- * Joins the raw `path` and legacy `file` fields without normalizing, so the path stays as written.
+ * Joins without normalizing, so the path stays as written and a `..` can't remove a placeholder.
  */
 function joinRaw(dir: string, file: string): string {
     if (!dir || !file) return dir || file;

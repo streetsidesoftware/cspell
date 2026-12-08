@@ -998,7 +998,7 @@ describe('placeholders in config paths', () => {
         ${{ languageSettings: [{ languageId: 'md', dictionaryDefinitions: [dict()] }] }}                                    | ${'${env:CSPELL_TEST_UNSET}/words.txt'}
         ${{ overrides: [{ filename: '*.md', dictionaryDefinitions: [dict()] }] }}                                           | ${'${env:CSPELL_TEST_UNSET}/words.txt'}
         ${{ overrides: [{ filename: '*.md', languageSettings: [{ languageId: 'md', dictionaryDefinitions: [dict()] }] }] }} | ${'${env:CSPELL_TEST_UNSET}/words.txt'}
-        ${{ dictionaryDefinitions: [{ name: 'words', path: '${env:CSPELL_TEST_UNSET}/../q', file: 'words.txt' }] }}         | ${'${env:CSPELL_TEST_UNSET}/../q'}
+        ${{ dictionaryDefinitions: [{ name: 'words', path: '${env:CSPELL_TEST_UNSET}/../q', file: 'words.txt' }] }}         | ${'${env:CSPELL_TEST_UNSET}/../q/words.txt'}
     `('a substitution that fails rejects the config file $file', async ({ settings, file }) => {
         vi.stubEnv('CSPELL_TEST_UNSET', undefined);
         const loader = createConfigLoader();
@@ -1058,6 +1058,53 @@ describe('placeholders in config paths', () => {
 
         expect(config.dictionaryDefinitions?.[0].path).toBe(fileURLToPath(new URL('dict/missing.txt', configURL)));
         expect(rawPaths(config)).toEqual(['${env:CSPELL_TEST_SET}/../dict/missing.txt']);
+    });
+
+    test.each`
+        dictionary                                                                     | file
+        ${{ path: '${env:CSPELL_TEST_SET}', file: '${env:CSPELL_TEST_OTHER}.txt' }}    | ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_OTHER}.txt'}
+        ${{ btrie: '${env:CSPELL_TEST_SET}', file: '${env:CSPELL_TEST_OTHER}.btrie' }} | ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_OTHER}.btrie'}
+    `('a dictionary path is joined with the file field before substitution $file', async ({ dictionary, file }) => {
+        vi.stubEnv('CSPELL_TEST_SET', 'https://example.com/dicts');
+        vi.stubEnv('CSPELL_TEST_OTHER', 'secret-value');
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [{ name: 'words', ...dictionary }],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(message(file, urlRule)) })]);
+    });
+
+    test('a URL from a variable in the path field is joined with the file field', async () => {
+        vi.stubEnv('CSPELL_TEST_SET', 'https://example.com/dicts');
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [{ name: 'words', path: '${env:CSPELL_TEST_SET}', file: 'words.txt' }],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([]);
+        expect(config.dictionaryDefinitions?.[0].path).toBe('https://example.com/dicts/words.txt');
+        expect(rawPaths(config)).toEqual(['${env:CSPELL_TEST_SET}/words.txt']);
+    });
+
+    test('a path written as a URL gets no substitution in the file field', async () => {
+        vi.stubEnv('CSPELL_TEST_SET', 'secret-value');
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [
+                { name: 'words', path: 'https://example.com/dicts', file: '${env:CSPELL_TEST_SET}.txt' },
+            ],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([]);
+        expect(rawPaths(config)).toEqual([undefined]);
+        expect(config.dictionaryDefinitions?.[0].path).not.toContain('secret');
     });
 
     test('a failed substitution rejects the config file when a reporter is not found', async () => {
