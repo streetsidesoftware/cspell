@@ -8,11 +8,13 @@ source of truth.
 ## To do
 
 - [x] Move `${env:NAME}` out of the path resolvers (`patchFilename`, called by `FileResolver._resolveFile` and
-      `resolveRelativeTo` in `packages/cspell-lib/src/lib/util/resolveFile.ts`) into a step that runs when a config
-      file is read, before its paths are resolved (`ConfigLoader._mergeConfigFileWithImports`).
+      `resolveRelativeTo` in `packages/cspell-lib/src/lib/util/resolveFile.ts`) into the code that resolves each path
+      while a config file is read: the import loop, `normalizeReporters`, and the internal dictionary definition,
+      reached from `normalizeDictionaryDefs`.
 - [x] Replace `${env:NAME}` only in config files with a `file:` URL.
 - [x] Skip substitution in a path written as a URL, using the test import resolution already uses (`isUrlLike`).
-- [x] Reject the config file when a substitution fails (`configErrorToRawSettings`).
+- [x] Reject the config file when a substitution fails (`configErrorToRawSettings`), with an error for every path
+      that failed.
 - [x] Fail the substitution when it produces a URL, unless one variable starts the path and is its only placeholder.
 - [x] Keep the written path for the import and reporter "not found" messages.
 - [x] Record the written path of a dictionary with a substitution, and use it in load errors unless it's a local
@@ -56,6 +58,10 @@ None.
   `a URL can only come from a single variable at the start of the path`.
 - Message: `Failed to resolve file: "<as written>" referenced from "<config file>": <reason>`.
 - A changed path is checked against the config file's URL in the same step, so "not a valid URL" is found there.
+- A dictionary's `path`, legacy `file` and `btrie` are each replaced before they're joined, so a `..` after a
+  placeholder can't remove it.
+- The failures of one config file are collected while it's read, and reported together in one `AggregateError`.
+  `extractImportErrors` lists each of them.
 - In-memory config files go through the same loader:
   - settings with `import` given to `spellCheckDocument` or `DocumentValidator` (`resolveSettingsImports`);
   - an `ICSpellConfigFile` given to `traceWords` or `suggestionsForWord`;

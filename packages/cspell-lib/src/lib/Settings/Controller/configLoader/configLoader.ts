@@ -16,9 +16,11 @@ import { getVirtualFS } from '../../../fileSystem.js';
 import { srcDirectory } from '../../../pkg-info.mjs';
 import { getEnv } from '../../../util/env.js';
 import { logError, logWarning } from '../../../util/logger.js';
-import { PlaceholderError, toConfigError } from '../../../util/PlaceholderError.js';
+import type { PlaceholderError } from '../../../util/PlaceholderError.js';
+import { toConfigError } from '../../../util/PlaceholderError.js';
 import { FileResolver } from '../../../util/resolveFile.js';
 import { shownPath } from '../../../util/shownPath.js';
+import { EnvSubstitution } from '../../../util/substituteEnv.js';
 import {
     addTrailingSlash,
     cwdURL,
@@ -50,6 +52,7 @@ import {
     normalizeCacheSettings,
     normalizeDictionaryDefs,
     normalizeGitignoreRoot,
+    normalizeImport,
     normalizeLanguageSettings,
     normalizeOverrides,
     normalizeReporters,
@@ -57,8 +60,6 @@ import {
 } from './normalizeRawSettings.js';
 import type { PnPSettingsOptional } from './PnPSettings.js';
 import { defaultPnPSettings, normalizePnPSettings } from './PnPSettings.js';
-import type { EnvSubstitution } from './substituteEnv.js';
-import { substituteEnvInSettings } from './substituteEnv.js';
 import type { CSpellSettingsI, CSpellSettingsWST } from './types.js';
 
 export type StopSearchAt = URL | string | (URL | string)[] | undefined;
@@ -510,9 +511,7 @@ export class ConfigLoader implements IConfigLoader {
             pnpFiles: cfg.settings.pnpFiles ?? pnpSettings?.pnpFiles,
         };
 
-        const result = this._mergeConfigFileWithImports(cfgFile, pnp, referencedBy).catch((error) =>
-            rejectConfigFile(error, cfgFile.url),
-        );
+        const result = this._mergeConfigFileWithImports(cfgFile, pnp, referencedBy);
         this.cachedMergedConfig.set(cfgFile, { pnpSettings, referencedBy, result });
         return result;
     }
@@ -537,8 +536,11 @@ export class ConfigLoader implements IConfigLoader {
         const href = cfgFile.url.href;
 
         const referencedSet = new Set(referencedBy);
-        const substitution = substituteEnvInSettings(cfgFile.settings, cfgFile.url);
-        const { imports } = substitution;
+        const env = new EnvSubstitution(cfgFile.url);
+        const imports = normalizeImport(cfgFile.settings.import).flatMap((raw) => {
+            const name = env.substitute(raw);
+            return name === undefined ? [] : [{ name, raw: name === raw ? undefined : raw }];
+        });
 
         const __imports = await Promise.all(
             imports.map(({ name, raw }) => this.resolveFilename(name, cfgFile.url, raw)),
@@ -561,7 +563,8 @@ export class ConfigLoader implements IConfigLoader {
         });
 
         const importSettings = await Promise.all(pendingImports);
-        const cfg = await this.mergeImports(cfgFile, substitution, importSettings);
+        const cfg = await this.mergeImports(cfgFile, env, importSettings);
+        if (env.errors.length) return rejectConfigFile(env.errors, cfgFile.url);
         await this.registerVirtualFiles(cfg);
         return cfg;
     }
@@ -569,15 +572,15 @@ export class ConfigLoader implements IConfigLoader {
     /**
      * normalizeSettings handles correcting all relative paths, anchoring globs, and importing other config files.
      * @param cfgFile - the config file.
-     * @param substitution - the config file's settings after `${env:NAME}` substitution.
+     * @param env - replaces `${env:NAME}` in the paths of the config file.
      * @param importedSettings - the settings of the config files it imports.
      */
     protected async mergeImports(
         cfgFile: CSpellConfigFile,
-        substitution: EnvSubstitution,
+        env: EnvSubstitution,
         importedSettings: CSpellUserSettings[],
     ): Promise<CSpellSettingsI> {
-        const rawSettings = configToRawSettings(cfgFile, substitution.settings);
+        const rawSettings = configToRawSettings(cfgFile);
 
         const url = cfgFile.url;
         const fileRef = rawSettings.__importRef;
@@ -593,10 +596,10 @@ export class ConfigLoader implements IConfigLoader {
             languageSettings: normalizeLanguageSettings(rawSettings.languageSettings),
         };
 
-        const normalizedDictionaryDefs = normalizeDictionaryDefs(settings, url);
+        const normalizedDictionaryDefs = normalizeDictionaryDefs(settings, url, env);
         const normalizedSettingsGlobs = normalizeSettingsGlobs(settings, url);
-        const normalizedOverrides = normalizeOverrides(settings, url);
-        const normalizedReporters = await normalizeReporters(settings, url, substitution.rawReporters);
+        const normalizedOverrides = normalizeOverrides(settings, url, env);
+        const normalizedReporters = await normalizeReporters(settings, url, env);
         const normalizedGitignoreRoot = normalizeGitignoreRoot(settings, url);
         const normalizedCacheSettings = normalizeCacheSettings(settings, url);
 
@@ -885,9 +888,8 @@ async function isDirectory(fs: VFileSystem, path: URL): Promise<boolean> {
 /**
  * A substitution that failed in any path of a config file rejects the config file.
  */
-function rejectConfigFile(error: unknown, url: URL): CSpellSettingsI {
-    if (!(error instanceof PlaceholderError)) throw error;
-    return toInternalSettings(configErrorToRawSettings(toConfigError(error, url), url));
+function rejectConfigFile(errors: PlaceholderError[], url: URL): CSpellSettingsI {
+    return toInternalSettings(configErrorToRawSettings(toConfigError(errors, url), url));
 }
 
 export class ConfigurationLoaderError extends Error {

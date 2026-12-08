@@ -14,6 +14,7 @@ import type { WeightMap } from 'cspell-trie-lib';
 import { mapDictionaryInformationToWeightMap } from 'cspell-trie-lib';
 
 import { resolveRelativeTo } from '../../util/resolveFile.js';
+import type { EnvSubstitution } from '../../util/substituteEnv.js';
 import type { RequireOptional, UnionFields } from '../../util/types.js';
 import { toFilePathOrHref } from '../../util/url.js';
 import { clean } from '../../util/util.js';
@@ -23,7 +24,6 @@ import type { CSpellSettingsInternal } from './CSpellSettingsInternalDef.js';
 import type {
     DictionaryDefinitionInternal,
     DictionaryDefinitionInternalWithSource,
-    DictionaryFileDefinitionInternal,
     DictionaryFileDefinitionInternalWithSource,
 } from './InternalDictionaryDef.js';
 import { isDictionaryDefinitionInlineInternal } from './InternalDictionaryDef.js';
@@ -68,20 +68,28 @@ function fixDicPath(defPath: string | undefined, defFile: string | undefined): s
     return parts.length > 1 ? path.join(...parts) : parts[0] || '';
 }
 
-export function mapDictDefsToInternal(defs: undefined, pathToSettingsFile: URL): undefined;
+export function mapDictDefsToInternal(defs: undefined, pathToSettingsFile: URL, env?: EnvSubstitution): undefined;
 export function mapDictDefsToInternal(
     defs: DictionaryDefinition[],
     pathToSettingsFile: URL,
+    env?: EnvSubstitution,
 ): DictionaryDefinitionInternalWithSource[];
 export function mapDictDefsToInternal(
     defs: DictionaryDefinition[] | undefined,
     pathToSettingsFile: URL,
+    env?: EnvSubstitution,
 ): DictionaryDefinitionInternalWithSource[] | undefined;
+/**
+ * @param defs - the dictionary definitions.
+ * @param pathToSettingsFile - the config file, or where the settings came from.
+ * @param env - replaces `${env:NAME}` in the paths, when the definitions come from reading a config file.
+ */
 export function mapDictDefsToInternal(
     defs: DictionaryDefinition[] | undefined,
     pathToSettingsFile: URL,
+    env?: EnvSubstitution,
 ): DictionaryDefinitionInternalWithSource[] | undefined {
-    return defs?.map((def) => mapDictDefToInternal(def, pathToSettingsFile));
+    return defs?.map((def) => mapDictDefToInternal(def, pathToSettingsFile, env));
 }
 
 const internalDefs = new WeakWeakMap<DictionaryDefinition, DictionaryDefinitionInternalWithSource>();
@@ -89,13 +97,17 @@ const internalDefs = new WeakWeakMap<DictionaryDefinition, DictionaryDefinitionI
 export function mapDictDefToInternal(
     def: DictionaryDefinition,
     pathToSettingsFile: URL,
+    env?: EnvSubstitution,
 ): DictionaryDefinitionInternalWithSource {
+    // Not cached, so each read of a config file records its own failures.
+    if (env) return _mapDictDefToInternal(def, pathToSettingsFile, env);
     return internalDefs.getOrInsertComputed(def, (def) => _mapDictDefToInternal(def, pathToSettingsFile));
 }
 
 function _mapDictDefToInternal(
     def: DictionaryDefinition,
     pathToSettingsFile: URL,
+    env?: EnvSubstitution,
 ): DictionaryDefinitionInternalWithSource {
     if (isDictionaryDefinitionWithSource(def)) {
         return def;
@@ -105,7 +117,7 @@ function _mapDictDefToInternal(
         return { ...def, __source: source };
     }
 
-    return new _DictionaryDefinitionInternalWithSource(def, pathToSettingsFile);
+    return new _DictionaryDefinitionInternalWithSource(def, pathToSettingsFile, env);
 }
 
 function determineName(filename: string, options: DictionaryDefinition): string {
@@ -192,18 +204,16 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
     constructor(
         def: DictionaryDefinition,
         readonly sourceURL: URL,
+        env?: EnvSubstitution,
     ) {
         this.#def = def;
         this.__source = sourceURL.href;
-        const raw = def as Pick<DictionaryFileDefinitionInternal, '__rawPath' | '__rawBTrie'>;
-        this.__rawPath = raw.__rawPath;
-        this.__rawBTrie = raw.__rawBTrie;
         // this bit of assignment is to have the compiler help use if any new fields are added.
         const defAll: DictDef = def;
         const {
-            path: relPath = '',
-            file = '',
-            btrie,
+            path: rawPath = '',
+            file: rawFile = '',
+            btrie: rawBTrie,
             addWords,
             description,
             dictionaryInformation,
@@ -216,13 +226,22 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
             supportNonStrictSearches,
             useCompounds,
         } = defAll;
+        // Each path is substituted before `fixDicPath` joins them, so `..` can't remove a placeholder.
+        const relPath = substitutePath(rawPath, env);
+        const file = substitutePath(rawFile, env);
+        const btrie = rawBTrie && substitutePath(rawBTrie, env);
         const defaultPath = sourceURL;
         const filePath = fixDicPath(relPath, file);
         const name = determineName(filePath, def);
 
         const resolvedPath = toFilePathOrHref(resolveRelativeTo(filePath, defaultPath));
-        let bTriePath = btrie ? fixDicPath(btrie, file) : undefined;
-        bTriePath = bTriePath ? toFilePathOrHref(resolveRelativeTo(bTriePath, defaultPath)) : undefined;
+        const bTrieFilePath = btrie ? fixDicPath(btrie, file) : undefined;
+        const bTriePath = bTrieFilePath ? toFilePathOrHref(resolveRelativeTo(bTrieFilePath, defaultPath)) : undefined;
+
+        const rawFilePath = fixDicPath(rawPath, rawFile);
+        const rawBTriePath = rawBTrie ? fixDicPath(rawBTrie, rawFile) : undefined;
+        this.__rawPath = rawFilePath !== filePath ? rawFilePath : undefined;
+        this.__rawBTrie = rawBTriePath !== bTrieFilePath ? rawBTriePath : undefined;
 
         const ddi: DDI = {
             name,
@@ -263,4 +282,12 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
     __getOriginalDefinition() {
         return this.#def;
     }
+}
+
+/**
+ * A path whose substitution fails becomes empty. The config file is rejected, so the path is never used.
+ */
+function substitutePath(path: string, env: EnvSubstitution | undefined): string {
+    if (!env || !path) return path;
+    return env.substitute(path) ?? '';
 }

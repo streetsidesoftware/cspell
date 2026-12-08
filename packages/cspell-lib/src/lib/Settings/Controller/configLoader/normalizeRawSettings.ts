@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import type { CSpellUserSettings, GlobDef, LanguageSetting, ReporterSettings } from '@cspell/cspell-types';
 
 import { resolveFile } from '../../../util/resolveFile.js';
+import type { EnvSubstitution } from '../../../util/substituteEnv.js';
 import type { OptionalOrUndefined, RemoveUndefined } from '../../../util/types.js';
 import { resolveFileWithURL, toFilePathOrHref } from '../../../util/url.js';
 import * as util from '../../../util/util.js';
@@ -32,12 +33,13 @@ type NormalizeDictionaryDefsParams = OptionalOrUndefined<
 export function normalizeDictionaryDefs(
     settings: NormalizeDictionaryDefsParams,
     settingsFileUrl: URL,
+    env: EnvSubstitution,
 ): RemoveUndefined<NormalizeDictionaryDefsParams> {
-    const dictionaryDefinitions = mapDictDefsToInternal(settings.dictionaryDefinitions, settingsFileUrl);
+    const dictionaryDefinitions = mapDictDefsToInternal(settings.dictionaryDefinitions, settingsFileUrl, env);
     const languageSettings = settings.languageSettings?.map((langSetting) =>
         util.clean({
             ...langSetting,
-            dictionaryDefinitions: mapDictDefsToInternal(langSetting.dictionaryDefinitions, settingsFileUrl),
+            dictionaryDefinitions: mapDictDefsToInternal(langSetting.dictionaryDefinitions, settingsFileUrl, env),
         }),
     );
 
@@ -48,11 +50,15 @@ export function normalizeDictionaryDefs(
 }
 type NormalizeOverrides = Pick<CSpellUserSettings, 'globRoot' | 'overrides'>;
 type NormalizeOverridesResult = Pick<CSpellUserSettings, 'overrides'>;
-export function normalizeOverrides(settings: NormalizeOverrides, pathToSettingsFile: URL): NormalizeOverridesResult {
+export function normalizeOverrides(
+    settings: NormalizeOverrides,
+    pathToSettingsFile: URL,
+    env: EnvSubstitution,
+): NormalizeOverridesResult {
     const { globRoot = toFilePathOrHref(new URL('.', pathToSettingsFile)) } = settings;
     const overrides = settings.overrides?.map((override) => {
         const filename = toGlobDef(override.filename, globRoot, toFilePathOrHref(pathToSettingsFile));
-        const { dictionaryDefinitions, languageSettings } = normalizeDictionaryDefs(override, pathToSettingsFile);
+        const { dictionaryDefinitions, languageSettings } = normalizeDictionaryDefs(override, pathToSettingsFile, env);
         return util.clean({
             ...override,
             filename,
@@ -64,37 +70,34 @@ export function normalizeOverrides(settings: NormalizeOverrides, pathToSettingsF
     return overrides ? { overrides } : {};
 }
 type NormalizeReporters = Pick<CSpellUserSettings, 'reporters'>;
-/**
- * @param settings - settings with the reporters to resolve.
- * @param pathToSettingsFile - the config file.
- * @param rawReporters - the raw names, by position, for those with an `${env:NAME}` substitution.
- */
 export async function normalizeReporters(
     settings: NormalizeReporters,
     pathToSettingsFile: URL,
-    rawReporters: (string | undefined)[] = [],
+    env: EnvSubstitution,
 ): Promise<NormalizeReporters> {
     if (settings.reporters === undefined) return {};
 
-    async function resolve(s: string, raw: string | undefined): Promise<string> {
+    async function resolve(s: string): Promise<string> {
         if (s === 'default') return s;
-        const r = await resolveFile(s, pathToSettingsFile);
+        const name = env.substitute(s);
+        // The config file is rejected, so the name is never used.
+        if (name === undefined) return s;
+        const r = await resolveFile(name, pathToSettingsFile);
         if (!r.found) {
             // console.warn('Not found: %o', { filename: s, relativeTo: pathToSettingsFile.href });
-            throw new Error(`Not found: "${raw ?? s}"`);
+            throw new Error(`Not found: "${s}"`);
         }
         return r.filename;
     }
 
-    async function resolveReporter(s: ReporterSettings, index: number): Promise<ReporterSettings> {
-        const raw = rawReporters[index];
+    async function resolveReporter(s: ReporterSettings): Promise<ReporterSettings> {
         if (typeof s === 'string') {
-            return resolve(s, raw);
+            return resolve(s);
         }
         if (!Array.isArray(s) || typeof s[0] !== 'string') throw new TypeError('Invalid Reporter');
         // Preserve the shape of Reporter Setting while resolving the reporter file.
         const [r, ...rest] = s;
-        return [await resolve(r, raw), ...rest];
+        return [await resolve(r), ...rest];
     }
 
     return {

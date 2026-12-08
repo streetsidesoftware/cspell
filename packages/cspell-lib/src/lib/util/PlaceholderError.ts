@@ -19,11 +19,15 @@ export class PlaceholderError extends Error {
 }
 
 /**
- * The error that rejects a config file, or settings, because of a path in it.
- * @param error - the problem with the path.
- * @param config - the config file, or where the settings came from.
+ * The error that rejects a config file because of the paths in it. It holds one error for each path.
+ * @param errors - the problem with each path.
+ * @param config - the config file.
  */
-export function toConfigError(error: PlaceholderError, config: URL): Error {
+export function toConfigError(errors: PlaceholderError[], config: URL): AggregateError {
     const source = relativeToCwd(config);
-    return new Error(`Failed to resolve file: "${error.filename}" referenced from "${source}": ${error.message}`);
+    const pathErrors = errors.map(
+        (error) =>
+            new Error(`Failed to resolve file: "${error.filename}" referenced from "${source}": ${error.message}`),
+    );
+    return new AggregateError(pathErrors, `Failed to resolve paths in config file: "${source}"`);
 }

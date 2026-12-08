@@ -69,7 +69,8 @@ it couldn't be read. A substitution fails when:
 A partly substituted path names a file the user never meant, so cspell never looks it up. Rejecting the config file
 reports the mistake like any other config error, in every command, and nothing stops with a stack trace.
 
-The error names the path as written, the config file, and the reason.
+Each path that fails is reported, not only the first. Its error names the path as written, the config file, and the
+reason.
 
 ## Paths in output
 

@@ -1,4 +1,4 @@
-import type { CSpellSettings, ImportFileRef, Source } from '@cspell/cspell-types';
+import type { ImportFileRef, Source } from '@cspell/cspell-types';
 import type { CSpellConfigFile } from 'cspell-config-lib';
 
 import { toFilePathOrHref } from '../../../util/url.js';
@@ -12,14 +12,7 @@ export function configErrorToRawSettings(error: Error, url: URL): CSpellSettings
     return { __importRef: fileRef, source };
 }
 
-/**
- * @param cfgFile - the config file.
- * @param settings - the settings to use in place of the config file's own.
- */
-export function configToRawSettings(
-    cfgFile: CSpellConfigFile | undefined,
-    settings: CSpellSettings | undefined = cfgFile?.settings,
-): CSpellSettingsWST {
+export function configToRawSettings(cfgFile: CSpellConfigFile | undefined): CSpellSettingsWST {
     if (!cfgFile) return {};
     const url = cfgFile.url;
     const filename = toFilePathOrHref(url);
@@ -33,7 +26,7 @@ export function configToRawSettings(
         filename: cfgFile.virtual ? undefined : filename,
     };
 
-    const rawSettings: CSpellSettingsWST = { ...settings };
+    const rawSettings: CSpellSettingsWST = { ...cfgFile.settings };
     rawSettings.import = normalizeImport(rawSettings.import);
     normalizeRawConfig(rawSettings);
     rawSettings.source = source;

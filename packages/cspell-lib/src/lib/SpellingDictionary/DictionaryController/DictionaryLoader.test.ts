@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { pathPackageRoot } from '../../../test-util/test.locations.js';
 import { getFileSystem } from '../../fileSystem.js';
@@ -11,6 +11,7 @@ import type {
     DictionaryFileDefinitionInternal,
 } from '../../Settings/index.js';
 import { mapDictDefToInternal } from '../../Settings/index.js';
+import { EnvSubstitution } from '../../util/substituteEnv.js';
 import { clean } from '../../util/util.js';
 import type { LoadOptions } from './DictionaryLoader.js';
 import { DictionaryLoader } from './DictionaryLoader.js';
@@ -54,10 +55,14 @@ describe('Validate DictionaryLoader', () => {
         expect(errors).toEqual([expectedError]);
     });
 
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
     test('a substituted path that fails to load is named by its raw path', async () => {
         const raw = '${env:CSPELL_TEST_DIR}/missing.txt';
-        const file = path.join(root, 'temp', 'DictionaryLoader', 'secret-value', 'missing.txt');
-        const def = dDef({ name: 'substituted', path: file, __rawPath: raw });
+        vi.stubEnv('CSPELL_TEST_DIR', path.join(root, 'temp', 'DictionaryLoader', 'secret-value'));
+        const def = substitutedDef({ name: 'substituted', path: raw });
 
         const dictionary = await dictionaryLoader.loadDictionary(def);
 
@@ -71,8 +76,10 @@ describe('Validate DictionaryLoader', () => {
 
     test('a dictionary at the same location as a substituted one keeps its own path', async () => {
         const raw = '${env:CSPELL_TEST_DIR}/missing.txt';
-        const file = path.join(root, 'temp', 'DictionaryLoader', 'shared', 'missing.txt');
-        const substituted = dDef({ name: 'substituted', path: file, __rawPath: raw });
+        const dir = path.join(root, 'temp', 'DictionaryLoader', 'shared');
+        const file = path.join(dir, 'missing.txt');
+        vi.stubEnv('CSPELL_TEST_DIR', dir);
+        const substituted = substitutedDef({ name: 'substituted', path: raw });
         const plain = dDef({ name: 'plain', path: file });
 
         const [dictSubstituted, dictPlain] = await Promise.all([
@@ -336,3 +343,13 @@ function dDef(opts: DDef): DictionaryDefinitionInternal {
     const def = di(opts, pathToFileURL(__filename));
     return def;
 }
+
+/**
+ * A definition read from a config file, with `${env:NAME}` replaced in its paths.
+ */
+function substitutedDef(opts: DDef): DictionaryDefinitionInternal {
+    const configUrl = pathToFileURL(__filename);
+    return di(opts, configUrl, new EnvSubstitution(configUrl));
+}
+
+// cspell:ignore unstub

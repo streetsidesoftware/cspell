@@ -40,6 +40,7 @@ import { extractDependencies, getSources, mergeSettings } from '../../CSpellSett
 import { _defaultSettings, getDefaultBundledSettingsAsync } from '../../DefaultSettings.js';
 import { getDictionaryInfo } from '../../DictionaryInfo.js';
 import type { CSpellSettingsInternal, DictionaryFileDefinitionInternal } from '../../internal/index.js';
+import { calcDictionaryDefsToLoad } from '../../internal/index.js';
 import {
     __testing__ as __configLoader_testing__,
     ConfigurationLoaderFailedToResolveError,
@@ -997,7 +998,7 @@ describe('placeholders in config paths', () => {
         ${{ languageSettings: [{ languageId: 'md', dictionaryDefinitions: [dict()] }] }}                                    | ${'${env:CSPELL_TEST_UNSET}/words.txt'}
         ${{ overrides: [{ filename: '*.md', dictionaryDefinitions: [dict()] }] }}                                           | ${'${env:CSPELL_TEST_UNSET}/words.txt'}
         ${{ overrides: [{ filename: '*.md', languageSettings: [{ languageId: 'md', dictionaryDefinitions: [dict()] }] }] }} | ${'${env:CSPELL_TEST_UNSET}/words.txt'}
-        ${{ dictionaryDefinitions: [{ name: 'words', path: '${env:CSPELL_TEST_UNSET}/../q', file: 'words.txt' }] }}         | ${'${env:CSPELL_TEST_UNSET}/../q/words.txt'}
+        ${{ dictionaryDefinitions: [{ name: 'words', path: '${env:CSPELL_TEST_UNSET}/../q', file: 'words.txt' }] }}         | ${'${env:CSPELL_TEST_UNSET}/../q'}
     `('a substitution that fails rejects the config file $file', async ({ settings, file }) => {
         vi.stubEnv('CSPELL_TEST_UNSET', undefined);
         const loader = createConfigLoader();
@@ -1010,6 +1011,56 @@ describe('placeholders in config paths', () => {
         ]);
         expect(config.words).toBeUndefined();
         expect(config.dictionaryDefinitions).toBeUndefined();
+    });
+
+    test('every path that fails is reported', async () => {
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        vi.stubEnv('CSPELL_TEST_OTHER', undefined);
+        const other = 'environment variable "CSPELL_TEST_OTHER" is not set';
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            import: ['${env:CSPELL_TEST_UNSET}/cspell.json'],
+            dictionaryDefinitions: [dict({ btrie: '${env:CSPELL_TEST_OTHER}/words.btrie' })],
+            reporters: ['${env:CSPELL_TEST_UNSET}/reporter.js'],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config).map((e) => e.error.message)).toEqual([
+            message('${env:CSPELL_TEST_UNSET}/cspell.json', unset),
+            message('${env:CSPELL_TEST_UNSET}/words.txt', unset),
+            message('${env:CSPELL_TEST_OTHER}/words.btrie', other),
+            message('${env:CSPELL_TEST_UNSET}/reporter.js', unset),
+        ]);
+    });
+
+    test('a placeholder in the legacy file field is replaced', async () => {
+        vi.stubEnv('CSPELL_TEST_SET', 'words');
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [{ name: 'words', path: './dicts', file: '${env:CSPELL_TEST_SET}.txt' }],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(config.dictionaryDefinitions?.[0].path).toBe(fileURLToPath(new URL('dicts/words.txt', configURL)));
+        expect(rawPaths(config)).toEqual([path.join('./dicts', '${env:CSPELL_TEST_SET}.txt')]);
+    });
+
+    test('a dictionary in a config file imported in a circle has its path replaced', async () => {
+        const tempDir = await createTempFolder(import.meta.url, 'placeholders-circular');
+        const fileA = path.join(tempDir, 'a.json');
+        const fileB = path.join(tempDir, 'b.json');
+        const words = { name: 'words', path: '${env:CSPELL_TEST_SET}/words.txt' };
+        await fsp.writeFile(fileA, JSON.stringify({ import: ['./b.json'], dictionaryDefinitions: [words] }));
+        await fsp.writeFile(fileB, JSON.stringify({ import: ['./a.json'] }));
+        vi.stubEnv('CSPELL_TEST_SET', tempDir);
+        const loader = createConfigLoader();
+
+        const config = await loader.readSettingsAsync(fileA);
+
+        const defs = calcDictionaryDefsToLoad({ ...config, dictionaries: ['words'] });
+        expect(defs.map((def) => def.path)).toEqual([path.join(tempDir, 'words.txt')]);
     });
 
     test.each`
