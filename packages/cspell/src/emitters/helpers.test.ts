@@ -22,13 +22,10 @@ describe('helpers', () => {
         dictSource                               | expected
         ${'/work/project/dict/words.txt'}        | ${'dict/words.txt'}
         ${'https://example.com/dicts/words.txt'} | ${'https://example.com/dicts/words.txt'}
-    `(
-        'formatDictionaryLocation shows a path relative to cwd $dictSource',
-        ({ dictSource, expected }) => {
-            const options = { cwd: '/work/project', dictionaryPathFormat: 'long', iPath: posix } as const;
-            expect(formatDictionaryLocation(dictSource, undefined, 80, options)).toBe(expected);
-        },
-    );
+    `('formatDictionaryLocation shows a path relative to cwd $dictSource', ({ dictSource, expected }) => {
+        const options = { cwd: '/work/project', dictionaryPathFormat: 'long', iPath: posix } as const;
+        expect(formatDictionaryLocation(dictSource, undefined, 80, options)).toBe(expected);
+    });
 
     test.each`
         format     | expected
