@@ -15,6 +15,7 @@ import type {
 } from '@cspell/cspell-types';
 import { IssueType, unknownWordsChoices } from '@cspell/cspell-types';
 import { dynamicImport } from '@cspell/dynamic-import';
+import { pathToShow } from 'cspell-lib';
 
 import { pkgDir } from '../pkgInfo.js';
 import { ApplicationError, toError } from '../util/errors.js';
@@ -92,7 +93,10 @@ export async function loadReporters(
             const { getReporter }: CSpellReporterModule = await dynamicImport(moduleName, [process.cwd(), pkgDir]);
             return getReporter(settings, config);
         } catch (e: unknown) {
-            throw new ApplicationError(`Failed to load reporter ${moduleName}: ${toError(e).message}`);
+            const shown = await pathToShow(moduleName);
+            // The cause names the reporter as loaded, so it is left out when the reporter is shown as written.
+            const reason = shown === moduleName ? `: ${toError(e).message}` : '';
+            throw new ApplicationError(`Failed to load reporter ${shown}${reason}`);
         }
     }
 

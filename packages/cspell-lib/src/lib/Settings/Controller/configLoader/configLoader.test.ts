@@ -1216,6 +1216,23 @@ describe('placeholders in config paths', () => {
         );
     });
 
+    test('a substituted reporter path is recorded for output', async () => {
+        const tempDir = await createTempFolder(import.meta.url, 'placeholders-reporter');
+        const reporter = path.join(tempDir, 'reporter.mjs');
+        await fsp.writeFile(reporter, 'export function getReporter() { return {}; }\n');
+        vi.stubEnv('CSPELL_TEST_SET', tempDir);
+        const loader = createConfigLoader();
+        const file = '${env:CSPELL_TEST_SET}/reporter.mjs';
+        const configFile = loader.createCSpellConfigFile(configURL, { reporters: [file] });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(config.reporters).toEqual([reporter]);
+        expect(await pathToShow(reporter)).toBe(reporter);
+        await fsp.rm(reporter);
+        expect(await pathToShow(reporter)).toBe(file);
+    });
+
     test('a dictionary path is shown as written unless it names a local file that exists', async () => {
         const tempDir = await createTempFolder(import.meta.url, 'placeholders-dictionary');
         await fsp.writeFile(path.join(tempDir, 'words.txt'), 'word\n');

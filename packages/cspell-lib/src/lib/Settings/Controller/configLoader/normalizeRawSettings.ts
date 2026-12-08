@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 import type { CSpellUserSettings, GlobDef, LanguageSetting, ReporterSettings } from '@cspell/cspell-types';
 
+import { recordSubstitutedPath } from '../../../util/pathToShow.js';
 import { resolveFile } from '../../../util/resolveFile.js';
 import type { OptionalOrUndefined, RemoveUndefined } from '../../../util/types.js';
 import { resolveFileWithURL, toFilePathOrHref } from '../../../util/url.js';
@@ -79,10 +80,12 @@ export async function normalizeReporters(
     async function resolve(s: string): Promise<string> {
         if (s === 'default') return s;
         const r = await resolveFile(s, pathToSettingsFile);
+        const writtenName = written?.get(s);
         if (!r.found) {
             // console.warn('Not found: %o', { filename: s, relativeTo: pathToSettingsFile.href });
-            throw new Error(`Not found: "${written?.get(s) ?? s}"`);
+            throw new Error(`Not found: "${writtenName ?? s}"`);
         }
+        if (writtenName) recordSubstitutedPath(r.filename, writtenName);
         return r.filename;
     }
 
