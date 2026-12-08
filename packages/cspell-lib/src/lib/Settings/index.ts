@@ -56,5 +56,5 @@ export {
     isDictionaryDefinitionInlineInternal,
     isDictionaryFileDefinitionInternal,
     mapDictDefToInternal,
-    writtenDictionarySource,
+    rawDictionarySource,
 } from './internal/index.js';

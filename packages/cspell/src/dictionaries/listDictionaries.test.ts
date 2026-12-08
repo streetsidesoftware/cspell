@@ -11,7 +11,7 @@ describe('listDictionaries', () => {
         vi.unstubAllEnvs();
     });
 
-    test('a substituted path is shown as written unless it names a local file that exists', async () => {
+    test('a substituted path is shown raw unless it names a local file that exists', async () => {
         const tempDir = await createTempFolder(import.meta.url);
         const config = path.join(tempDir, 'cspell.json');
         await fsp.writeFile(path.join(tempDir, 'words.txt'), 'word\n');

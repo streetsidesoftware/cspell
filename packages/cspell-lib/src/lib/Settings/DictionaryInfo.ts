@@ -1,6 +1,6 @@
 import type { CSpellSettings, DictionaryDefinition } from '@cspell/cspell-types';
 
-import { writtenPathToShow } from '../util/writtenPath.js';
+import { shownPath } from '../util/shownPath.js';
 import type { CSpellSettingsInternal, DictionaryFileDefinitionInternal } from './internal/index.js';
 
 /**
@@ -27,15 +27,11 @@ export function getDictionaryInfo(settings: CSpellSettings | CSpellSettingsInter
 }
 
 async function toDictionaryInfo(definition: DictionaryDefinition): Promise<DictionaryInfo> {
+    const raw = (definition as DictionaryFileDefinitionInternal).__rawPath;
     return {
         name: definition.name,
         description: definition.description,
-        path: await shownPath(definition),
+        path: raw && definition.path ? await shownPath(definition.path, raw) : definition.path,
         definition,
     };
-}
-
-function shownPath(definition: DictionaryDefinition): string | undefined | Promise<string> {
-    const written = (definition as DictionaryFileDefinitionInternal).__writtenPath;
-    return written && definition.path ? writtenPathToShow(definition.path, written) : definition.path;
 }

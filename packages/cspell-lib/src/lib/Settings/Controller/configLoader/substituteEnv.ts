@@ -16,13 +16,13 @@ import { normalizeImport } from './normalizeRawSettings.js';
 export interface EnvSubstitution {
     /**
      * The config file's settings, with `${env:NAME}` replaced in the paths of reporters and dictionaries.
-     * `import` keeps the names as written.
+     * `import` keeps the raw names.
      */
     settings: CSpellSettings;
     /** The names to import. */
     imports: SubstitutedName[];
-    /** The reporter names as written, by position in `reporters`, for those with a substitution. */
-    writtenReporters: (string | undefined)[];
+    /** The raw reporter names, by position in `reporters`, for those with a substitution. */
+    rawReporters: (string | undefined)[];
 }
 
 /**
@@ -31,8 +31,8 @@ export interface EnvSubstitution {
 export interface SubstitutedName {
     /** The name with `${env:NAME}` replaced. */
     name: string;
-    /** The name as written, if it had a substitution. */
-    written?: string | undefined;
+    /** The raw name, if it had a substitution. */
+    raw?: string | undefined;
 }
 
 interface DictionaryPaths {
@@ -50,15 +50,14 @@ interface DictionaryFields {
  * Replace `${env:NAME}` in the paths of a config file: `import`, `reporters`, and the dictionary paths.
  * Only a local config file gets substitution.
  *
- * A dictionary keeps each path that changed as written, in `__writtenPath` and `__writtenBTrie`, so output can name
- * it as written.
+ * A dictionary keeps the raw form of each path that changed, in `__rawPath` and `__rawBTrie`, so output can show it.
  * @param settings - the settings of the config file.
  * @param configUrl - where the config file is.
  */
 export function substituteEnvInSettings(settings: CSpellSettings, configUrl: URL): EnvSubstitution {
     const names = normalizeImport(settings.import);
-    const writtenReporters: (string | undefined)[] = [];
-    if (configUrl.protocol !== 'file:') return { settings, imports: names.map((name) => ({ name })), writtenReporters };
+    const rawReporters: (string | undefined)[] = [];
+    if (configUrl.protocol !== 'file:') return { settings, imports: names.map((name) => ({ name })), rawReporters };
 
     const withDictionaries = substituteInDictionaries(settings);
     const overrides = mapChanged(settings.overrides, substituteInDictionaries);
@@ -68,11 +67,11 @@ export function substituteEnvInSettings(settings: CSpellSettings, configUrl: URL
             ? settings
             : clean({ ...withDictionaries, overrides, reporters });
 
-    return { settings: substituted, imports: names.map(substituteName), writtenReporters };
+    return { settings: substituted, imports: names.map(substituteName), rawReporters };
 
-    function substituteName(written: string): SubstitutedName {
-        const name = substituteEnv(written, configUrl);
-        return name === written ? { name } : { name, written };
+    function substituteName(raw: string): SubstitutedName {
+        const name = substituteEnv(raw, configUrl);
+        return name === raw ? { name } : { name, raw };
     }
 
     function substituteReporter(reporter: ReporterSettings, index: number): ReporterSettings {
@@ -83,9 +82,9 @@ export function substituteEnvInSettings(settings: CSpellSettings, configUrl: URL
         return value === name ? reporter : ([value, ...rest] as ReporterSettings);
     }
 
-    function substituteReporterName(written: string, index: number): string {
-        const name = substituteEnv(written, configUrl);
-        if (name !== written) writtenReporters[index] = written;
+    function substituteReporterName(raw: string, index: number): string {
+        const name = substituteEnv(raw, configUrl);
+        if (name !== raw) rawReporters[index] = raw;
         return name;
     }
 
@@ -106,47 +105,47 @@ export function substituteEnvInSettings(settings: CSpellSettings, configUrl: URL
 
     function substituteDictionary(def: DictionaryDefinition): DictionaryDefinition {
         const { path, file, btrie } = def as DictionaryPaths;
-        const writtenPath = path || file ? joinWritten(path, file) : undefined;
-        const writtenBTrie = btrie ? joinWritten(btrie, file) : undefined;
-        const newPath = writtenPath && substituteEnv(writtenPath, configUrl);
-        const newBTrie = writtenBTrie && substituteEnv(writtenBTrie, configUrl);
-        if (newPath === writtenPath && newBTrie === writtenBTrie) return def;
+        const rawPath = path || file ? joinRaw(path, file) : undefined;
+        const rawBTrie = btrie ? joinRaw(btrie, file) : undefined;
+        const newPath = rawPath && substituteEnv(rawPath, configUrl);
+        const newBTrie = rawBTrie && substituteEnv(rawBTrie, configUrl);
+        if (newPath === rawPath && newBTrie === rawBTrie) return def;
         // `file` is already joined into the paths.
         return clean({
             ...def,
             path: newPath,
             btrie: newBTrie,
             file: undefined,
-            __writtenPath: newPath === writtenPath ? undefined : writtenPath,
-            __writtenBTrie: newBTrie === writtenBTrie ? undefined : writtenBTrie,
+            __rawPath: newPath === rawPath ? undefined : rawPath,
+            __rawBTrie: newBTrie === rawBTrie ? undefined : rawBTrie,
         }) as DictionaryDefinition;
     }
 }
 
 /**
- * Replace each `${env:NAME}` in a path written in a config file: all of them, or none.
+ * Replace each `${env:NAME}` in a path from a config file: all of them, or none.
  * A path written as a URL is returned as is.
- * @param written - the path as written.
+ * @param raw - the path from the config file.
  * @param configUrl - where the config file is.
  * @returns the path with its variables replaced.
  */
-export function substituteEnv(written: string, configUrl: URL): string {
-    if (isURLLike(written) || !written.includes('${env:')) return written;
+export function substituteEnv(raw: string, configUrl: URL): string {
+    if (isURLLike(raw) || !raw.includes('${env:')) return raw;
 
     const notSet = new Set<string>();
     const noAccess = new Set<string>();
     let placeholders = 0;
-    const substituted = replaceTemplate(written, envValue);
+    const substituted = replaceTemplate(raw, envValue);
 
-    if (notSet.size || noAccess.size) throw new PlaceholderError(written, envReason(notSet, noAccess));
-    if (isURLLike(substituted) && (placeholders > 1 || !written.startsWith('${env:'))) {
-        throw new PlaceholderError(written, 'a URL can only come from a single variable at the start of the path');
+    if (notSet.size || noAccess.size) throw new PlaceholderError(raw, envReason(notSet, noAccess));
+    if (isURLLike(substituted) && (placeholders > 1 || !raw.startsWith('${env:'))) {
+        throw new PlaceholderError(raw, 'a URL can only come from a single variable at the start of the path');
     }
     try {
         const url = resolveRelativeTo(substituted, configUrl);
         if (url.protocol === 'file:') fileURLToPath(url);
     } catch {
-        throw new PlaceholderError(written, 'not a valid URL');
+        throw new PlaceholderError(raw, 'not a valid URL');
     }
     return substituted;
 
@@ -180,10 +179,10 @@ function listEnvVariables(names: Set<string>): string {
 }
 
 /**
- * Join a dictionary path with the legacy `file` field as written.
+ * Join a raw dictionary path with the legacy `file` field.
  * A placeholder followed by `..` must stay in the path until it is substituted.
  */
-function joinWritten(dir: string | undefined, file: string | undefined): string {
+function joinRaw(dir: string | undefined, file: string | undefined): string {
     if (!dir || !file) return dir || file || '';
     return /[/\\]$/.test(dir) ? dir + file : `${dir}/${file}`;
 }

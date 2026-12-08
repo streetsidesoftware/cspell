@@ -148,7 +148,7 @@ describe('Verify trace', () => {
         );
     });
 
-    test('a substituted dictionary path that fails to load is shown as written', testOptions, async () => {
+    test('a substituted dictionary path that fails to load is shown raw', testOptions, async () => {
         vi.stubEnv('CSPELL_TEST_DIR', '/secret-value');
         const path = '${env:CSPELL_TEST_DIR}/missing.txt';
         const configFile = {

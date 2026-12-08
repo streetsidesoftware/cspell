@@ -65,7 +65,7 @@ export function formatDictionaryLocation(
         iPath: PathInterface;
     },
 ): string {
-    // A URL, or a path shown as written, is not relative to `cwd`.
+    // A URL, or a raw path, is not relative to `cwd`.
     let relPath = cwd && iPath.isAbsolute(dictSource) ? iPath.relative(cwd, dictSource) : dictSource;
     const idxNodeModule = relPath.lastIndexOf('node_modules');
     const isNodeModule = idxNodeModule >= 0;

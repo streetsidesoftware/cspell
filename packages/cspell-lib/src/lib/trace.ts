@@ -11,17 +11,17 @@ import {
     finalizeSettings,
     isDictionaryFileDefinitionInternal,
     mergeSettings,
+    rawDictionarySource,
     resolveConfigFileImports,
-    writtenDictionarySource,
 } from './Settings/index.js';
 import { calcSettingsForLanguageId } from './Settings/LanguageSettings.js';
 import type { SpellingDictionaryCollection } from './SpellingDictionary/index.js';
 import { getDictionaryInternal, refreshDictionaryCache } from './SpellingDictionary/index.js';
 import type { DictionaryTraceResult, WordSplits } from './textValidation/traceWord.js';
 import { traceWord } from './textValidation/traceWord.js';
+import { shownPath } from './util/shownPath.js';
 import { toFilePathOrHref } from './util/url.js';
 import * as util from './util/util.js';
-import { writtenPathToShow } from './util/writtenPath.js';
 
 export interface TraceResult extends DictionaryTraceResult {
     /** True if the dictionary is currently active. */
@@ -137,11 +137,11 @@ export async function* traceWordsAsync(
 
     function dictSourceToShow(name: string, source: string): string | Promise<string> {
         const def = defsByName.get(name);
-        const written = def && isDictionaryFileDefinitionInternal(def) ? writtenDictionarySource(def) : undefined;
-        if (!written) return toFilePathOrHref(source);
+        const raw = def && isDictionaryFileDefinitionInternal(def) ? rawDictionarySource(def) : undefined;
+        if (!raw) return toFilePathOrHref(source);
         let shown = shownSources.get(name);
         if (!shown) {
-            shown = writtenPathToShow(source, written);
+            shown = shownPath(source, raw);
             shownSources.set(name, shown);
         }
         return shown;

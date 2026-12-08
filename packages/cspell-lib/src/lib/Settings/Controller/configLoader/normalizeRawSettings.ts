@@ -67,34 +67,34 @@ type NormalizeReporters = Pick<CSpellUserSettings, 'reporters'>;
 /**
  * @param settings - settings with the reporters to resolve.
  * @param pathToSettingsFile - the config file.
- * @param writtenReporters - the names as written, by position, for those with an `${env:NAME}` substitution.
+ * @param rawReporters - the raw names, by position, for those with an `${env:NAME}` substitution.
  */
 export async function normalizeReporters(
     settings: NormalizeReporters,
     pathToSettingsFile: URL,
-    writtenReporters: (string | undefined)[] = [],
+    rawReporters: (string | undefined)[] = [],
 ): Promise<NormalizeReporters> {
     if (settings.reporters === undefined) return {};
 
-    async function resolve(s: string, written: string | undefined): Promise<string> {
+    async function resolve(s: string, raw: string | undefined): Promise<string> {
         if (s === 'default') return s;
         const r = await resolveFile(s, pathToSettingsFile);
         if (!r.found) {
             // console.warn('Not found: %o', { filename: s, relativeTo: pathToSettingsFile.href });
-            throw new Error(`Not found: "${written ?? s}"`);
+            throw new Error(`Not found: "${raw ?? s}"`);
         }
         return r.filename;
     }
 
     async function resolveReporter(s: ReporterSettings, index: number): Promise<ReporterSettings> {
-        const written = writtenReporters[index];
+        const raw = rawReporters[index];
         if (typeof s === 'string') {
-            return resolve(s, written);
+            return resolve(s, raw);
         }
         if (!Array.isArray(s) || typeof s[0] !== 'string') throw new TypeError('Invalid Reporter');
         // Preserve the shape of Reporter Setting while resolving the reporter file.
         const [r, ...rest] = s;
-        return [await resolve(r, written), ...rest];
+        return [await resolve(r, raw), ...rest];
     }
 
     return {

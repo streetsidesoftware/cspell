@@ -54,25 +54,25 @@ describe('Validate DictionaryLoader', () => {
         expect(errors).toEqual([expectedError]);
     });
 
-    test('a substituted path that fails to load is named as written', async () => {
-        const written = '${env:CSPELL_TEST_DIR}/missing.txt';
+    test('a substituted path that fails to load is named by its raw path', async () => {
+        const raw = '${env:CSPELL_TEST_DIR}/missing.txt';
         const file = path.join(root, 'temp', 'DictionaryLoader', 'secret-value', 'missing.txt');
-        const def = dDef({ name: 'substituted', path: file, __writtenPath: written });
+        const def = dDef({ name: 'substituted', path: file, __rawPath: raw });
 
         const dictionary = await dictionaryLoader.loadDictionary(def);
 
         const errors = dictionary.getErrors?.();
-        expect(dictionary.source).toBe(written);
+        expect(dictionary.source).toBe(raw);
         expect(errors).toEqual([
-            oc({ message: 'failed to load', uri: written, cause: oc({ message: `Failed to read "${written}"` }) }),
+            oc({ message: 'failed to load', uri: raw, cause: oc({ message: `Failed to read "${raw}"` }) }),
         ]);
         expect(JSON.stringify(errors)).not.toContain('secret-value');
     });
 
     test('a dictionary at the same location as a substituted one keeps its own path', async () => {
-        const written = '${env:CSPELL_TEST_DIR}/missing.txt';
+        const raw = '${env:CSPELL_TEST_DIR}/missing.txt';
         const file = path.join(root, 'temp', 'DictionaryLoader', 'shared', 'missing.txt');
-        const substituted = dDef({ name: 'substituted', path: file, __writtenPath: written });
+        const substituted = dDef({ name: 'substituted', path: file, __rawPath: raw });
         const plain = dDef({ name: 'plain', path: file });
 
         const [dictSubstituted, dictPlain] = await Promise.all([
@@ -80,7 +80,7 @@ describe('Validate DictionaryLoader', () => {
             dictionaryLoader.loadDictionary(plain),
         ]);
 
-        expect(dictSubstituted.source).toBe(written);
+        expect(dictSubstituted.source).toBe(raw);
         expect(dictPlain.getErrors?.()).toEqual([
             oc({ message: 'failed to load', uri: pathToFileURL(file).href, cause: oc(errorENOENT) }),
         ]);

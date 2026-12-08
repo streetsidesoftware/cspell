@@ -18,6 +18,7 @@ import { getEnv } from '../../../util/env.js';
 import { logError, logWarning } from '../../../util/logger.js';
 import { PlaceholderError, toConfigError } from '../../../util/PlaceholderError.js';
 import { FileResolver } from '../../../util/resolveFile.js';
+import { shownPath } from '../../../util/shownPath.js';
 import {
     addTrailingSlash,
     cwdURL,
@@ -27,7 +28,6 @@ import {
     toFilePathOrHref,
     windowsDriveLetterToUpper,
 } from '../../../util/url.js';
-import { writtenPathToShow } from '../../../util/writtenPath.js';
 import {
     configSettingsFileVersion0_1,
     configSettingsFileVersion0_2,
@@ -391,13 +391,13 @@ export class ConfigLoader implements IConfigLoader {
      * @param fileRef - the config file to import.
      * @param pnpSettings - the Plug'n'Play settings.
      * @param backReferences - the config files that import it.
-     * @param written - the name as written, if it had a substitution.
+     * @param raw - the raw name, if it had a substitution.
      */
     protected importSettings(
         fileRef: ImportFileRef,
         pnpSettings: PnPSettingsOptional | undefined,
         backReferences: string[],
-        written?: string,
+        raw?: string,
     ): ImportedConfigEntry {
         const url = toFileURL(fileRef.filename);
         const cacheKey = url.href;
@@ -441,7 +441,7 @@ export class ConfigLoader implements IConfigLoader {
 
         const referencedSet = new Set(backReferences);
         const onConfigFileReady = onConfigFileReadyFixUp(
-            written ? this.#readImport(fileRef.filename, written) : this.readConfigFile(fileRef.filename),
+            raw ? this.#readImport(fileRef.filename, raw) : this.readConfigFile(fileRef.filename),
         );
 
         const importedConfig: ImportedConfigEntry = {
@@ -541,11 +541,11 @@ export class ConfigLoader implements IConfigLoader {
         const { imports } = substitution;
 
         const __imports = await Promise.all(
-            imports.map(({ name, written }) => this.resolveFilename(name, cfgFile.url, written)),
+            imports.map(({ name, raw }) => this.resolveFilename(name, cfgFile.url, raw)),
         );
 
         const toImport = __imports.map((ref, i) =>
-            this.importSettings(ref, pnpSettings, [...referencedBy, href], imports[i].written),
+            this.importSettings(ref, pnpSettings, [...referencedBy, href], imports[i].raw),
         );
 
         // Add ourselves to the import sources.
@@ -596,7 +596,7 @@ export class ConfigLoader implements IConfigLoader {
         const normalizedDictionaryDefs = normalizeDictionaryDefs(settings, url);
         const normalizedSettingsGlobs = normalizeSettingsGlobs(settings, url);
         const normalizedOverrides = normalizeOverrides(settings, url);
-        const normalizedReporters = await normalizeReporters(settings, url, substitution.writtenReporters);
+        const normalizedReporters = await normalizeReporters(settings, url, substitution.rawReporters);
         const normalizedGitignoreRoot = normalizeGitignoreRoot(settings, url);
         const normalizedCacheSettings = normalizeCacheSettings(settings, url);
 
@@ -683,12 +683,12 @@ export class ConfigLoader implements IConfigLoader {
     /**
      * @param filename - the name of the config file.
      * @param relativeTo - where to resolve it from.
-     * @param written - the name as written, if it had a substitution.
+     * @param raw - the raw name, if it had a substitution.
      */
     private async resolveFilename(
         filename: string | URL,
         relativeTo: string | URL,
-        written?: string,
+        raw?: string,
     ): Promise<ImportFileRef> {
         if (filename instanceof URL) return { filename: toFilePathOrHref(filename) };
         if (isUrlLike(filename)) return { filename: toFilePathOrHref(filename) };
@@ -696,24 +696,24 @@ export class ConfigLoader implements IConfigLoader {
         const r = await this.fileResolver.resolveFile(filename, relativeTo);
 
         // The warning shows the name after the substitution.
-        if (r.warning && !written) {
+        if (r.warning && !raw) {
             logWarning(r.warning);
         }
 
         return {
             filename: r.filename.startsWith('file:/') ? fileURLToPath(r.filename) : r.filename,
-            error: r.found ? undefined : new ConfigurationLoaderFailedToResolveError(written ?? filename, relativeTo),
+            error: r.found ? undefined : new ConfigurationLoaderFailedToResolveError(raw ?? filename, relativeTo),
         };
     }
 
     /**
      * Read a config file imported by a name with an `${env:NAME}` substitution.
-     * A read error names it as written, without its cause, unless it is a local file that exists.
+     * A read error names it by its raw name, without its cause, unless it is a local file that exists.
      */
-    async #readImport(filename: string, written: string): Promise<CSpellConfigFile | Error> {
+    async #readImport(filename: string, raw: string): Promise<CSpellConfigFile | Error> {
         const file = await this.readConfigFile(filename);
-        if (!(file instanceof Error) || (await writtenPathToShow(filename, written)) !== written) return file;
-        return new ImportError(`Failed to read config file: "${written}"`);
+        if (!(file instanceof Error) || (await shownPath(filename, raw)) !== raw) return file;
+        return new ImportError(`Failed to read config file: "${raw}"`);
     }
 
     get isTrusted(): boolean {

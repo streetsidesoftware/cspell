@@ -166,7 +166,7 @@ export function isDictionaryDefinitionInlineInternalWithSource(
 
 type DDI = Omit<
     RequireOptional<DictionaryFileDefinitionInternalWithSource>,
-    '__source' | '__writtenPath' | '__writtenBTrie' | 'weightMap' | 'toJSON'
+    '__source' | '__rawPath' | '__rawBTrie' | 'weightMap' | 'toJSON'
 >;
 
 class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitionInternalWithSource {
@@ -184,8 +184,8 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
     readonly ignoreForbiddenWords?: boolean;
     readonly scope?: CustomDictionaryScope | CustomDictionaryScope[];
     readonly __source: string;
-    readonly __writtenPath?: string | undefined;
-    readonly __writtenBTrie?: string | undefined;
+    readonly __rawPath?: string | undefined;
+    readonly __rawBTrie?: string | undefined;
     #ddi: DDI;
     #def: DictionaryDefinition;
 
@@ -195,9 +195,9 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
     ) {
         this.#def = def;
         this.__source = sourceURL.href;
-        const written = def as Pick<DictionaryFileDefinitionInternal, '__writtenPath' | '__writtenBTrie'>;
-        this.__writtenPath = written.__writtenPath;
-        this.__writtenBTrie = written.__writtenBTrie;
+        const raw = def as Pick<DictionaryFileDefinitionInternal, '__rawPath' | '__rawBTrie'>;
+        this.__rawPath = raw.__rawPath;
+        this.__rawBTrie = raw.__rawBTrie;
         // this bit of assignment is to have the compiler help use if any new fields are added.
         const defAll: DictDef = def;
         const {

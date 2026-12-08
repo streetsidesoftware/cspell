@@ -1021,7 +1021,7 @@ describe('placeholders in config paths', () => {
         ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_OTHER}/words.txt'} | ${'https://secret.example'} | ${urlRule}
         ${'${env:CSPELL_TEST_SET}${pathSeparator}words.txt'}           | ${'https://secret.example'} | ${urlRule}
         ${'x${env:CSPELL_TEST_SET}/words.txt'}                         | ${'https://secret.example'} | ${urlRule}
-    `('an error names the path as written $file $value', async ({ file, value, reason }) => {
+    `('an error names the raw path $file $value', async ({ file, value, reason }) => {
         vi.stubEnv('CSPELL_TEST_SET', value);
         vi.stubEnv('CSPELL_TEST_OTHER', 'other');
         vi.stubEnv('CSPELL_TEST_UNSET', undefined);
@@ -1080,7 +1080,7 @@ describe('placeholders in config paths', () => {
 
         expect(extractImportErrors(config)).toEqual([]);
         expect(config.dictionaryDefinitions?.map((def) => def.path)).toEqual([expected]);
-        expect(writtenPaths(config)).toEqual([file]);
+        expect(rawPaths(config)).toEqual([file]);
     });
 
     test.each`
@@ -1221,7 +1221,7 @@ describe('placeholders in config paths', () => {
         expect(config.words).toEqual(['imported']);
     });
 
-    test('an import that is not found is named as written', async () => {
+    test('an import that is not found is named by its raw name', async () => {
         vi.stubEnv('CSPELL_TEST_SET', 'secret-value');
         const loader = createConfigLoader();
         const file = '${env:CSPELL_TEST_SET}/missing.json';
@@ -1234,7 +1234,7 @@ describe('placeholders in config paths', () => {
         expect(errors).toEqual([oc({ error: expectError(expected) })]);
     });
 
-    test('a reporter that is not found is named as written', async () => {
+    test('a reporter that is not found is named by its raw name', async () => {
         vi.stubEnv('CSPELL_TEST_SET', 'secret-value');
         const loader = createConfigLoader();
         const file = '${env:CSPELL_TEST_SET}/reporter.js';
@@ -1274,10 +1274,10 @@ describe('placeholders in config paths', () => {
 
         const config = await loader.mergeConfigFileWithImports(configFile);
 
-        expect(writtenPaths(config)).toEqual([undefined, file]);
+        expect(rawPaths(config)).toEqual([undefined, file]);
     });
 
-    test('an import from a file URL that is not found is named as written, without the cause', async () => {
+    test('an import from a file URL that is not found is named by its raw name, without the cause', async () => {
         const tempDir = await createTempFolder(import.meta.url, 'placeholders-file-url-import');
         vi.stubEnv('CSPELL_TEST_SET', pathToFileURL(path.join(tempDir, 'missing.json')).href);
         const loader = createConfigLoader();
@@ -1290,7 +1290,7 @@ describe('placeholders in config paths', () => {
         expect(errors).toEqual([oc({ error: expectError(`Failed to read config file: "${file}"`) })]);
     });
 
-    test('an import from a remote URL that fails to read is named as written, without the cause', async () => {
+    test('an import from a remote URL that fails to read is named by its raw name, without the cause', async () => {
         const tempDir = await createTempFolder(import.meta.url, 'placeholders-remote-import');
         const remoteURL = new URL('https://secret.example/secret-path/');
         const vfs = createVirtualFS();
@@ -1310,7 +1310,7 @@ describe('placeholders in config paths', () => {
         suffix
         ${'?x=1'}
         ${'#part'}
-    `('a file URL with a query or fragment is shown as written $suffix', async ({ suffix }) => {
+    `('a file URL with a query or fragment is shown raw $suffix', async ({ suffix }) => {
         const tempDir = await createTempFolder(import.meta.url, 'placeholders-file-url-query');
         const missing = path.join(tempDir, 'missing.txt');
         vi.stubEnv('CSPELL_TEST_SET', pathToFileURL(missing).href + suffix);
@@ -1325,7 +1325,7 @@ describe('placeholders in config paths', () => {
         expect((await getDictionaryInfo(config)).map((info) => info.path)).toEqual([file]);
     });
 
-    test('an import from a file URL with a query is named as written', async () => {
+    test('an import from a file URL with a query is named by its raw name', async () => {
         const tempDir = await createTempFolder(import.meta.url, 'placeholders-file-url-query-import');
         vi.stubEnv('CSPELL_TEST_SET', pathToFileURL(path.join(tempDir, 'missing.json')).href + '?x=1');
         const loader = createConfigLoader();
@@ -1352,7 +1352,7 @@ describe('placeholders in config paths', () => {
         ]);
     });
 
-    test('a dictionary path is shown as written unless it names a local file that exists', async () => {
+    test('a dictionary path is shown raw unless it names a local file that exists', async () => {
         const tempDir = await createTempFolder(import.meta.url, 'placeholders-dictionary');
         await fsp.writeFile(path.join(tempDir, 'words.txt'), 'word\n');
         vi.stubEnv('CSPELL_TEST_SET', tempDir);
@@ -1395,8 +1395,8 @@ describe('placeholders in config paths', () => {
         return { name: 'words', path: '${env:CSPELL_TEST_UNSET}/words.txt', ...def };
     }
 
-    function writtenPaths(config: CSpellSettingsInternal): (string | undefined)[] | undefined {
-        return config.dictionaryDefinitions?.map((def) => (def as DictionaryFileDefinitionInternal).__writtenPath);
+    function rawPaths(config: CSpellSettingsInternal): (string | undefined)[] | undefined {
+        return config.dictionaryDefinitions?.map((def) => (def as DictionaryFileDefinitionInternal).__rawPath);
     }
 
     function message(file: string, reason: string, config: URL = configURL): string {

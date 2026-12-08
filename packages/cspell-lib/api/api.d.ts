@@ -212,10 +212,10 @@ interface DictionaryFileDefinitionInternal extends Readonly<DictionaryDefinition
   readonly weightMap?: WeightMap | undefined;
   /** The path to the config file that contains this dictionary definition */
   readonly __source?: string | undefined;
-  /** The `path` as written in the config file, when it differs from `path`. */
-  readonly __writtenPath?: string | undefined;
-  /** The `btrie` path as written in the config file, when it differs from `btrie`. */
-  readonly __writtenBTrie?: string | undefined;
+  /** The raw `path` from the config file, when it differs from `path`. */
+  readonly __rawPath?: string | undefined;
+  /** The raw `btrie` path from the config file, when it differs from `btrie`. */
+  readonly __rawBTrie?: string | undefined;
 }
 declare const SymbolCSpellSettingsInternal: unique symbol;
 interface CSpellSettingsInternal extends Omit<AdvancedCSpellSettingsWithSourceTrace, "dictionaryDefinitions"> {

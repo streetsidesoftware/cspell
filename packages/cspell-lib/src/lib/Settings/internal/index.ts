@@ -19,5 +19,5 @@ export type {
 export {
     isDictionaryDefinitionInlineInternal,
     isDictionaryFileDefinitionInternal,
-    writtenDictionarySource,
+    rawDictionarySource,
 } from './InternalDictionaryDef.js';

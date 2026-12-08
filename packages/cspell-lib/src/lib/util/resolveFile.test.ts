@@ -211,7 +211,7 @@ describe('resolveRelativeTo', () => {
         expect(result.toString()).toBe('https://example.com/file.txt');
     });
 
-    test('keeps an environment variable as written', () => {
+    test('leaves an environment variable unchanged', () => {
         vi.stubEnv('PROJECTS', 'projects');
         const filename = '/${env:PROJECTS}/file.txt';
         const relativeTo = 'https://example.com';

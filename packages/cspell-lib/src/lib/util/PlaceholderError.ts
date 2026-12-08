@@ -7,7 +7,7 @@ export class PlaceholderError extends Error {
     override name = 'PlaceholderError';
 
     /**
-     * @param filename - the path as written. It never holds the value of an environment variable.
+     * @param filename - the raw path. It never holds the value of an environment variable.
      * @param reason - what is wrong with it.
      */
     constructor(
