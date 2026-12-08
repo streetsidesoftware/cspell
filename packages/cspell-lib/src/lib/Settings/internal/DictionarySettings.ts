@@ -13,8 +13,10 @@ import { WeakWeakMap } from '@streetsidesoftware/auto-resolve-map';
 import type { WeightMap } from 'cspell-trie-lib';
 import { mapDictionaryInformationToWeightMap } from 'cspell-trie-lib';
 
+import type { PlaceholderError } from '../../util/PlaceholderError.js';
 import { resolveRelativeTo } from '../../util/resolveFile.js';
 import type { EnvSubstitution } from '../../util/substituteEnv.js';
+import { checkNoEnv } from '../../util/substituteEnv.js';
 import type { RequireOptional, UnionFields } from '../../util/types.js';
 import { toFilePathOrHref } from '../../util/url.js';
 import { clean } from '../../util/util.js';
@@ -178,7 +180,7 @@ export function isDictionaryDefinitionInlineInternalWithSource(
 
 type DDI = Omit<
     RequireOptional<DictionaryFileDefinitionInternalWithSource>,
-    '__source' | '__rawPath' | '__rawBTrie' | 'weightMap' | 'toJSON'
+    '__source' | '__rawPath' | '__rawBTrie' | '__pathError' | 'weightMap' | 'toJSON'
 >;
 
 class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitionInternalWithSource {
@@ -198,6 +200,7 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
     readonly __source: string;
     readonly __rawPath?: string | undefined;
     readonly __rawBTrie?: string | undefined;
+    readonly __pathError?: PlaceholderError | undefined;
     #ddi: DDI;
     #def: DictionaryDefinition;
 
@@ -231,14 +234,16 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
         const filePath = dictPath.path;
         const name = determineName(fixDicPath(relPath, file), def);
 
-        const resolvedURL = resolveRelativeTo(filePath, defaultPath);
-        const resolvedPath = toFilePathOrHref(resolvedURL);
+        // A path that can't be used is kept as it is, and never parsed.
+        const resolvedURL = dictPath.error ? undefined : resolveRelativeTo(filePath, defaultPath);
+        const resolvedPath = resolvedURL ? toFilePathOrHref(resolvedURL) : filePath;
         const bTrie = btrie ? substituteDictPath(btrie, file, env) : undefined;
-        const bTrieURL = bTrie?.path ? resolveRelativeTo(bTrie.path, defaultPath) : undefined;
-        const bTriePath = bTrieURL && toFilePathOrHref(bTrieURL);
+        const bTrieURL = bTrie?.path && !bTrie.error ? resolveRelativeTo(bTrie.path, defaultPath) : undefined;
+        const bTriePath = bTrieURL ? toFilePathOrHref(bTrieURL) : bTrie?.path || undefined;
 
         this.__rawPath = rawPathToShow(dictPath.raw, resolvedURL, env);
-        this.__rawBTrie = bTrieURL && rawPathToShow(bTrie?.raw, bTrieURL, env);
+        this.__rawBTrie = rawPathToShow(bTrie?.raw, bTrieURL, env);
+        this.__pathError = dictPath.error || bTrie?.error;
 
         const ddi: DDI = {
             name,
@@ -283,15 +288,20 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
 
 /**
  * Joins a dictionary path with the legacy `file` field, then replaces `${env:NAME}` in the joined path as a whole.
- * @returns the path to use, and the raw path when a substitution changed it.
+ * Without `env`, the joined path can't hold `${env:NAME}`.
+ * @returns the path to use, and the raw path when a substitution changed it or it can't be used.
  */
 function substituteDictPath(
     dir: string,
     file: string,
     env: EnvSubstitution | undefined,
-): { path: string; raw?: string | undefined } {
+): { path: string; raw?: string | undefined; error?: PlaceholderError | undefined } {
     const raw = joinRaw(dir, file);
-    const substituted = env && raw ? env.substitute(raw) : raw;
+    if (!env) {
+        const error = checkNoEnv(raw);
+        return error ? { path: raw, raw, error } : { path: fixDicPath(dir, file) };
+    }
+    const substituted = raw ? env.substitute(raw) : raw;
     if (substituted === raw) return { path: fixDicPath(dir, file) };
     // The config file is rejected, so the path is never used.
     if (substituted === undefined) return { path: '' };
@@ -299,14 +309,19 @@ function substituteDictPath(
 }
 
 /**
- * How a path that a substitution changed is shown:
- * - a local file is shown as it resolves, so it must exist: it's checked once the config file is read;
+ * How a path that has a raw path is shown:
+ * - a local file from a substitution is shown as it resolves, so it must exist: it's checked once the config file
+ *   is read;
  * - anything else is shown by its raw path.
  * @returns the raw path to show, if any.
  */
-function rawPathToShow(raw: string | undefined, url: URL, env: EnvSubstitution | undefined): string | undefined {
-    if (!raw || !env) return undefined;
-    if (url.protocol !== 'file:') return raw;
+function rawPathToShow(
+    raw: string | undefined,
+    url: URL | undefined,
+    env: EnvSubstitution | undefined,
+): string | undefined {
+    if (!raw) return undefined;
+    if (!env || url?.protocol !== 'file:') return raw;
     env.requireFile(raw, url);
     return undefined;
 }

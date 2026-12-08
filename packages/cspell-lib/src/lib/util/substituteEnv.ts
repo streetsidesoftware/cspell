@@ -7,6 +7,9 @@ import { isResolverPlaceholder, resolveRelativeTo } from './resolveFile.js';
 import { replaceTemplate } from './templates.js';
 import { isURLLike } from './url.js';
 
+const onlyInLocalConfig = 'environment variables are only allowed in a local config file';
+const notInURL = 'environment variables are not allowed in a path written as a URL';
+
 /**
  * Replaces `${env:NAME}` in the paths of one config file while it is read, and keeps each failure.
  */
@@ -63,17 +66,25 @@ async function isFile(fs: VFileSystem, url: URL): Promise<boolean> {
 }
 
 /**
+ * A path that gets no substitution can't hold `${env:NAME}`.
+ * @param raw - the path.
+ * @returns why the path can't be used, if it holds `${env:NAME}`.
+ */
+export function checkNoEnv(raw: string): PlaceholderError | undefined {
+    return raw.includes('${env:') ? new PlaceholderError(raw, onlyInLocalConfig) : undefined;
+}
+
+/**
  * Replace each `${env:NAME}` in a path from a config file: all of them, or none.
- * A path written as a URL, or in a config file that isn't local, is returned as is if it's valid.
+ * A path written as a URL, or in a config file that isn't local, can't hold `${env:NAME}`.
  * @param raw - the path from the config file.
  * @param configUrl - where the config file is.
  * @returns the path with its variables replaced, or why that failed.
  */
 function substituteEnv(raw: string, configUrl: URL): string | PlaceholderError {
     if (!raw.includes('${env:')) return raw;
-    if (isURLLike(raw) || configUrl.protocol !== 'file:') {
-        return isValidPath(raw, configUrl) ? raw : new PlaceholderError(raw, 'not a valid URL');
-    }
+    if (configUrl.protocol !== 'file:') return new PlaceholderError(raw, onlyInLocalConfig);
+    if (isURLLike(raw)) return new PlaceholderError(raw, notInURL);
 
     const notSet = new Set<string>();
     const noAccess = new Set<string>();

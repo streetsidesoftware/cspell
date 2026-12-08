@@ -3,7 +3,7 @@ import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { createRedirectProvider } from 'cspell-io';
-import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, onTestFinished, test, vi } from 'vitest';
 
 import { pathPackageRoot } from '../../../test-util/test.locations.js';
 import { getFileSystem, getVirtualFS } from '../../fileSystem.js';
@@ -55,6 +55,43 @@ describe('Validate DictionaryLoader', () => {
         const dictionary = await dictionaryLoader.loadDictionary(def);
         const errors = dictionary.getErrors?.();
         expect(errors).toEqual([expectedError]);
+    });
+
+    test.each`
+        def                                                                     | raw
+        ${{ path: '${env:CSPELL_TEST_DIR}/words.txt' }}                         | ${'${env:CSPELL_TEST_DIR}/words.txt'}
+        ${{ path: 'https://${env:CSPELL_TEST_DIR}/words.txt' }}                 | ${'https://${env:CSPELL_TEST_DIR}/words.txt'}
+        ${{ path: './dicts', file: '${env:CSPELL_TEST_DIR}.txt' }}              | ${'./dicts/${env:CSPELL_TEST_DIR}.txt'}
+        ${{ path: './words.txt', btrie: '${env:CSPELL_TEST_DIR}/words.btrie' }} | ${'${env:CSPELL_TEST_DIR}/words.btrie'}
+    `('a path with a variable in settings not read from a config file is never read $raw', async ({ def, raw }) => {
+        onTestFinished(() => {
+            vi.restoreAllMocks();
+            vi.unstubAllEnvs();
+        });
+        vi.stubEnv('CSPELL_TEST_DIR', 'secret-value');
+        const vfs = getFileSystem();
+        const readFile = vi.spyOn(vfs, 'readFile');
+        const stat = vi.spyOn(vfs, 'stat');
+        const loader = new DictionaryLoader(vfs);
+
+        const internalDef = dDef({ name: 'words', ...def }) as DictionaryFileDefinitionInternal;
+        const dictionary = await loader.loadDictionary(internalDef);
+
+        const reason = 'environment variables are only allowed in a local config file';
+        const errors = dictionary.getErrors?.();
+        expect(errors).toEqual([
+            oc({
+                message: 'failed to load',
+                uri: raw,
+                cause: oc({ message: `Failed to resolve file: "${raw}": ${reason}` }),
+            }),
+        ]);
+        expect(dictionary.source).toBe(raw);
+        expect(loader.getRawSource(dictionary)).toBe(raw);
+        expect([internalDef.path, internalDef.btrie]).toContain(raw);
+        expect(readFile).not.toHaveBeenCalled();
+        expect(stat).not.toHaveBeenCalled();
+        expect(JSON.stringify(errors)).not.toContain('secret-value');
     });
 
     describe('a remote location from a variable', () => {

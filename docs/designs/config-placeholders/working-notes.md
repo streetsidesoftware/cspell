@@ -13,6 +13,8 @@ source of truth.
       reached from `normalizeDictionaryDefs`.
 - [x] Replace `${env:NAME}` only in config files with a `file:` URL.
 - [x] Skip substitution in a path written as a URL, using the test import resolution already uses (`isUrlLike`).
+- [x] Make `${env:` in a path that gets no substitution an error, without parsing or reading the path: reject the
+      config file, or fail a dictionary from settings passed straight to the API.
 - [x] Reject the config file when a substitution fails (`configErrorToRawSettings`), with an error for every path
       that failed.
 - [x] Fail the substitution when it produces a URL, unless one variable starts the path and is its only placeholder.
@@ -56,7 +58,9 @@ None.
 - Deno: read a variable only when `Deno.permissions.querySync` says `granted`. Otherwise the reason is "no access".
 - Reasons: `environment variable "A" is not set`, `environment variables "A" and "B" are not set`,
   `no access to environment variable "A"`, `not a valid URL`,
-  `a URL can only come from a single variable at the start of the path`.
+  `a URL can only come from a single variable at the start of the path`,
+  `environment variables are not allowed in a path written as a URL`,
+  `environment variables are only allowed in a local config file`.
 - Message: `Failed to resolve file: "<raw path>" referenced from "<config file>": <reason>`.
 - A changed path is checked against the config file's URL in the same step, so "not a valid URL" is found there.
 - A dictionary's raw `path` and `btrie` are each joined with the raw legacy `file` field, without normalizing, then
@@ -75,15 +79,16 @@ None.
   - an `ICSpellConfigFile` given to `traceWords` or `suggestionsForWord`;
   - the VS Code extension (`createCSpellConfigFile` and `mergeConfigFileWithImports`);
   - the eslint plugin's `configFile`, which becomes an `import`.
-- Settings without `import` go through `_toInternalSettings`. A dictionary path with `${env:NAME}` there is plain text,
-  so it fails to load as a missing file and is reported with the other dictionary errors.
+- Settings without `import` go through `_toInternalSettings`. A dictionary path with `${env:NAME}` there fails to load
+  without being read, and is reported with the other dictionary errors by its raw path. The definition records the
+  error when it's made, and the loader turns it into a failed dictionary.
 - A path written as a URL: `isUrlLike` (`/^(\w[\w-]{1,63}:\/|data:|stdin:)/i`), so `file:` URLs count. Imports
   already skip these (`resolveFilename`); dictionary and reporter paths written as URLs had their variables replaced
   before.
 - A config file loaded from a URL: the same test as Plug'n'Play setup, which skips config files that aren't `file:`
   (`setupPnp`).
-- A path that gets no substitution but has `${env:` in it must still be a valid URL, or the config file is rejected
-  with `not a valid URL`. Left as is, `${env:NAME}` in a URL's host makes it invalid.
+- A path in a config file that gets no substitution but has `${env:` in it rejects the config file before it's parsed
+  as a URL.
 - A dictionary's raw path is chosen with the file it's loaded from, in the dictionary loader. A dictionary that loads
   keeps its resolved source. One that fails to load gets the raw path as its source and in its error.
 - The loader keeps each dictionary's raw path in a map keyed by the dictionary, and trace reads it from there.

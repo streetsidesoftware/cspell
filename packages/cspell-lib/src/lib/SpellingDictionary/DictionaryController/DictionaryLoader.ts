@@ -82,6 +82,7 @@ type KvPair = { key: string; entry: CacheEntry };
 export class DictionaryLoader {
     private dictionaryCache = new StrongWeakMap<string, CacheEntry>();
     private inlineDictionaryCache = new AutoResolveWeakMap<DictionaryDefinitionInlineInternal, SpellingDictionary>();
+    private pathErrorDictionaryCache = new AutoResolveWeakMap<LoadFileOptions, SpellingDictionary>();
     private dictionaryCacheByDef = new WeakWeakMap<DictionaryDefinitionInternal, KvPair>();
     private reader: Reader;
     /** The keepAliveCache is to hold onto the most recently loaded dictionaries. */
@@ -101,6 +102,7 @@ export class DictionaryLoader {
             return Promise.resolve(this.loadInlineDict(def));
         }
         if (isDictionaryFileDefinitionInternal(def)) {
+            if (def.__pathError) return Promise.resolve(this.loadPathErrorDict(def, def.__pathError));
             const { key, entry } = this.getCacheEntry(def);
             if (entry) {
                 return entry.pending.then(([dictionary]) => dictionary);
@@ -234,6 +236,22 @@ export class DictionaryLoader {
         );
     }
 
+    /**
+     * A dictionary with a path that can't be used fails without reading its file, and is shown by that path.
+     */
+    private loadPathErrorDict(
+        def: LoadFileOptions,
+        error: NonNullable<LoadFileOptions['__pathError']>,
+    ): SpellingDictionary {
+        return this.pathErrorDictionaryCache.getOrInsertComputed(def, (def) => {
+            const raw = error.filename;
+            const cause = new Error(`Failed to resolve file: "${raw}": ${error.message}`);
+            const dictionary = failedRawDictionary(def, raw, cause);
+            this.rawSources.set(dictionary, raw);
+            return dictionary;
+        });
+    }
+
     private loadSimpleDict(def: DictionaryDefinitionSimpleInternal): SpellingDictionary {
         return createInlineSpellingDictionary({ name: def.name, words: [] }, def.__source || 'memory');
     }
@@ -319,8 +337,14 @@ function failedToLoadDictionary(
         const loadError = new SpellingDictionaryLoadError(url.href, options, error, 'failed to load');
         return createFailedToLoadDictionary(options.name, fileOrUri, loadError, options);
     }
+    return failedRawDictionary(options, raw, new Error(`Failed to read "${raw}"`));
+}
+
+/**
+ * A failed dictionary shown by its raw path.
+ */
+function failedRawDictionary(options: LoadFileOptions, raw: string, cause: Error): SpellingDictionary {
     const shownOptions = { ...options, path: raw, btrie: undefined };
-    const cause = new Error(`Failed to read "${raw}"`);
     const loadError = new SpellingDictionaryLoadError(raw, shownOptions, cause, 'failed to load');
     return createFailedToLoadDictionary(options.name, raw, loadError, shownOptions);
 }

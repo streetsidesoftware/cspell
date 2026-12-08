@@ -53,6 +53,9 @@ The shell or the code that hands over a name can already do the substitution.
 A URL gets no `${env:NAME}` substitution. That covers a config file loaded from a URL and a path written as a URL in a
 local config file, `file:` URLs included.
 
+In a config file, a path that gets no substitution can't hold `${env:NAME}`: the config file is rejected. A dictionary
+path with `${env:NAME}` in settings passed straight to the API fails to load. CSpell never reads such a path.
+
 A variable can supply a URL, as in `${env:BASE}/words.txt` with `BASE` holding a URL. That variable must start the path
 and be its only placeholder. A later version may allow more.
 

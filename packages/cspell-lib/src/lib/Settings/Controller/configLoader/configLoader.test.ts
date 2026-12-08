@@ -983,6 +983,9 @@ describe('placeholders in config paths', () => {
     const configURL = new URL('placeholders/cspell.json', import.meta.url);
     const unset = 'environment variable "CSPELL_TEST_UNSET" is not set';
     const urlRule = 'a URL can only come from a single variable at the start of the path';
+    const notInURL = 'environment variables are not allowed in a path written as a URL';
+    const onlyLocal = 'environment variables are only allowed in a local config file';
+    const remoteURL = new URL('https://example.com/cspell.json');
 
     afterEach(() => {
         vi.unstubAllEnvs();
@@ -1096,7 +1099,7 @@ describe('placeholders in config paths', () => {
         expect(rawPaths(config)).toEqual(['${env:CSPELL_TEST_SET}/words.txt']);
     });
 
-    test('a path written as a URL gets no substitution in the file field', async () => {
+    test('a variable in the file field of a path written as a URL rejects the config file', async () => {
         vi.stubEnv('CSPELL_TEST_SET', 'secret-value');
         const loader = createConfigLoader();
         const configFile = loader.createCSpellConfigFile(configURL, {
@@ -1107,9 +1110,8 @@ describe('placeholders in config paths', () => {
 
         const config = await loader.mergeConfigFileWithImports(configFile);
 
-        expect(extractImportErrors(config)).toEqual([]);
-        expect(rawPaths(config)).toEqual([undefined]);
-        expect(config.dictionaryDefinitions?.[0].path).not.toContain('secret');
+        const file = 'https://example.com/dicts/${env:CSPELL_TEST_SET}.txt';
+        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(message(file, notInURL)) })]);
     });
 
     test('a failed substitution rejects the config file when a reporter is not found', async () => {
@@ -1175,10 +1177,13 @@ describe('placeholders in config paths', () => {
     });
 
     test.each`
-        file                                          | config
-        ${'https://${env:CSPELL_TEST_SET}/words.txt'} | ${configURL}
-        ${'https://${env:CSPELL_TEST_SET}/words.txt'} | ${new URL('https://example.com/cspell.json')}
-    `('a path written as a URL that is not valid is rejected $file $config', async ({ file, config }) => {
+        file                                                      | config       | reason
+        ${'https://${env:CSPELL_TEST_SET}/words.txt'}             | ${configURL} | ${notInURL}
+        ${'https://example.com/${env:CSPELL_TEST_SET}/words.txt'} | ${configURL} | ${notInURL}
+        ${'file:///${env:CSPELL_TEST_SET}/words.txt'}             | ${configURL} | ${notInURL}
+        ${'https://${env:CSPELL_TEST_SET}/words.txt'}             | ${remoteURL} | ${onlyLocal}
+        ${'${env:CSPELL_TEST_SET}/words.txt'}                     | ${remoteURL} | ${onlyLocal}
+    `('a path that gets no substitution cannot hold a variable $file $config', async ({ file, config, reason }) => {
         vi.stubEnv('CSPELL_TEST_SET', 'secret.example');
         const loader = createConfigLoader();
         const settingsList: CSpellUserSettings[] = [
@@ -1190,9 +1195,7 @@ describe('placeholders in config paths', () => {
         for (const settings of settingsList) {
             const configFile = loader.createCSpellConfigFile(config, settings);
             const result = await loader.mergeConfigFileWithImports(configFile);
-            expect(extractImportErrors(result)).toEqual([
-                oc({ error: expectError(message(file, 'not a valid URL', config)) }),
-            ]);
+            expect(extractImportErrors(result)).toEqual([oc({ error: expectError(message(file, reason, config)) })]);
             loader.clearCachedSettingsFiles();
         }
     });
@@ -1236,38 +1239,6 @@ describe('placeholders in config paths', () => {
         expect(extractImportErrors(config)).toEqual([]);
         expect(config.dictionaryDefinitions?.map((def) => def.path)).toEqual([expected]);
         expect(rawPaths(config)).toEqual([file]);
-    });
-
-    test.each`
-        file
-        ${'https://example.com/${env:CSPELL_TEST_SET}/words.txt'}
-        ${'file:///${env:CSPELL_TEST_SET}/words.txt'}
-    `('a path written as a URL gets no substitution $file', async ({ file }) => {
-        vi.stubEnv('CSPELL_TEST_SET', 'value');
-        const loader = createConfigLoader();
-        const configFile = loader.createCSpellConfigFile(configURL, { dictionaryDefinitions: [dict({ path: file })] });
-
-        const config = await loader.mergeConfigFileWithImports(configFile);
-
-        expect(extractImportErrors(config)).toEqual([]);
-        expect(config.dictionaryDefinitions?.map((def) => def.path)).toEqual([
-            toFilePathOrHref(resolveFileWithURL(file, configURL)),
-        ]);
-    });
-
-    test('a config file loaded from a URL gets no substitution', async () => {
-        vi.stubEnv('CSPELL_TEST_SET', 'value');
-        const loader = createConfigLoader();
-        const remoteURL = new URL('https://example.com/cspell.json');
-        const file = '${env:CSPELL_TEST_SET}/words.txt';
-        const configFile = loader.createCSpellConfigFile(remoteURL, { dictionaryDefinitions: [dict({ path: file })] });
-
-        const config = await loader.mergeConfigFileWithImports(configFile);
-
-        expect(extractImportErrors(config)).toEqual([]);
-        expect(config.dictionaryDefinitions?.map((def) => def.path)).toEqual([
-            'https://example.com/$%7Benv:CSPELL_TEST_SET%7D/words.txt',
-        ]);
     });
 
     test('a variable Deno does not allow reading rejects the config file', async () => {
