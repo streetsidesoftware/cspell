@@ -94,7 +94,9 @@ function substituteEnv(raw: string, configUrl: URL): string | FilePathError {
     const substituted = replaceTemplate(raw, envValue);
 
     if (issues.size) return new PlaceholderSubstitutionError(raw, [...issues.values()]);
-    if (isURLLike(substituted) && !isOnlyLeadingVariable(raw)) return new FilePathError(raw, placeholderInUrl);
+    if (isURLLike(substituted) && (!isOnlyLeadingVariable(raw) || substituted.includes('${'))) {
+        return new FilePathError(raw, placeholderInUrl);
+    }
     if (!isValidPath(substituted, configUrl)) return new FilePathError(raw, notValidUrl);
     return substituted;
 

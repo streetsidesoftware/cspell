@@ -57,7 +57,7 @@ In a config file, a path that gets no substitution can't hold `${env:NAME}`: the
 path with `${env:NAME}` in settings passed straight to the API fails to load. CSpell never reads such a path.
 
 A variable can supply a URL, as in `${env:BASE}/words.txt` with `BASE` holding a URL. That variable must start the path,
-and no other `${` can appear in the path. A later version may allow more.
+and no other `${` can appear in the path or in the variable's value. A later version may allow more.
 
 ## When a substitution fails
 
@@ -68,7 +68,7 @@ it couldn't be read. A substitution fails when:
 - cspell isn't allowed to read the variable, in Deno;
 - the substituted path isn't a valid URL;
 - the substituted path is a URL, and the variable that supplies it doesn't start the path, or another `${` appears
-  in the path.
+  in the path or in the value.
 
 A partly substituted path names a file the user never meant, so cspell never looks it up. Rejecting the config file
 reports the mistake like any other config error, in every command, and nothing stops with a stack trace.

@@ -1227,13 +1227,14 @@ describe('placeholders in config paths', () => {
     });
 
     test.each`
-        file                                                           | value                       | reason
-        ${'${env:CSPELL_TEST_SET}/words.txt'}                          | ${'https://secret host'}    | ${'not a valid URL'}
-        ${'${env:CSPELL_TEST_SET}/words.txt'}                          | ${'file:///secret/%zz'}     | ${'not a valid URL'}
-        ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_OTHER}/words.txt'} | ${'https://secret.example'} | ${urlRule}
-        ${'${env:CSPELL_TEST_SET}${pathSeparator}words.txt'}           | ${'https://secret.example'} | ${urlRule}
-        ${'x${env:CSPELL_TEST_SET}/words.txt'}                         | ${'https://secret.example'} | ${urlRule}
-        ${'${env:CSPELL_TEST_SET}/${unknown}/words.txt'}               | ${'https://secret.example'} | ${urlRule}
+        file                                                           | value                              | reason
+        ${'${env:CSPELL_TEST_SET}/words.txt'}                          | ${'https://secret host'}           | ${'not a valid URL'}
+        ${'${env:CSPELL_TEST_SET}/words.txt'}                          | ${'file:///secret/%zz'}            | ${'not a valid URL'}
+        ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_OTHER}/words.txt'} | ${'https://secret.example'}        | ${urlRule}
+        ${'${env:CSPELL_TEST_SET}${pathSeparator}words.txt'}           | ${'https://secret.example'}        | ${urlRule}
+        ${'x${env:CSPELL_TEST_SET}/words.txt'}                         | ${'https://secret.example'}        | ${urlRule}
+        ${'${env:CSPELL_TEST_SET}/${unknown}/words.txt'}               | ${'https://secret.example'}        | ${urlRule}
+        ${'${env:CSPELL_TEST_SET}/words.txt'}                          | ${'https://secret.example/${cwd}'} | ${urlRule}
     `('an error names the raw path $file $value', async ({ file, value, reason }) => {
         await expectRawPathError(file, value, pathMessage(file, reason));
     });
@@ -1368,19 +1369,16 @@ describe('placeholders in config paths', () => {
         expect(config.dictionaryDefinitions?.map((def) => def.path)).toEqual([path.join(tempDir, 'words.txt')]);
     });
 
-    test('a variable value is not substituted again', async () => {
+    test('a variable value that makes a URL cannot hold a placeholder', async () => {
         vi.stubEnv('CSPELL_TEST_OUTSIDE', 'https://example.com/${env:CSPELL_TEST_INSIDE}');
         vi.stubEnv('CSPELL_TEST_INSIDE', 'inside');
         const loader = createConfigLoader();
-        const configFile = loader.createCSpellConfigFile(configURL, {
-            dictionaryDefinitions: [dict({ path: '${env:CSPELL_TEST_OUTSIDE}/words.txt' })],
-        });
+        const file = '${env:CSPELL_TEST_OUTSIDE}/words.txt';
+        const configFile = loader.createCSpellConfigFile(configURL, { dictionaryDefinitions: [dict({ path: file })] });
 
         const config = await loader.mergeConfigFileWithImports(configFile);
 
-        expect(config.dictionaryDefinitions?.map((def) => def.path)).toEqual([
-            'https://example.com/$%7Benv:CSPELL_TEST_INSIDE%7D/words.txt',
-        ]);
+        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(pathMessage(file, urlRule)) })]);
     });
 
     test('each config file that imports the same path names itself', async () => {
