@@ -46,17 +46,20 @@ Names handed to cspell directly get no `${env:NAME}` substitution:
 The shell or the code that hands over a name can already do the substitution.
 
 A URL gets no `${env:NAME}` substitution. That covers a config file loaded from a URL and a path written as a URL in a
-local config file, `file:` URLs included. In a path that starts with a variable, such as `${env:BASE}/words.txt`, the
-variable is still replaced.
+local config file, `file:` URLs included.
+
+A variable can supply a URL, as in `${env:BASE}/words.txt` with `BASE` holding a URL. That variable must start the path
+and be its only placeholder. A later version may allow more.
 
 ## When a substitution fails
 
-If any variable in a path can't be replaced, none of the path's placeholders is, and the config file is rejected, as if
+If a substitution in a path fails, none of the path's placeholders is replaced, and the config file is rejected, as if
 it couldn't be read. A substitution fails when:
 
 - the variable isn't set;
 - cspell isn't allowed to read the variable, in Deno;
-- the substituted path isn't a valid URL.
+- the substituted path isn't a valid URL;
+- the substituted path is a URL, and the variable that supplies it doesn't start the path or isn't its only placeholder.
 
 A partly substituted path names a file the user never meant, so cspell never looks it up. Rejecting the config file
 reports the mistake like any other config error, in every command, and nothing stops with a stack trace.
@@ -66,7 +69,7 @@ The error names the path as written, the config file, and the reason.
 ## Paths in messages
 
 Substitution errors, and a file that isn't found, name the path as written. Once a path resolves to a local file that
-exists, an error can name the resolved path.
+exists, an error can name that file, without a query or fragment.
 
 Dictionaries are still opened only when they're used, so a dictionary file isn't checked when the config file is read.
 Checking it then would add file access for every dictionary in every config, and network access for remote ones, for

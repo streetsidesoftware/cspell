@@ -13,9 +13,12 @@ source of truth.
 - [ ] Replace `${env:NAME}` only in config files with a `file:` URL.
 - [ ] Skip substitution in a path written as a URL, using the test import resolution already uses (`isUrlLike`).
 - [ ] Reject the config file when a substitution fails (`configErrorToRawSettings`).
+- [ ] Fail the substitution when it produces a URL, unless one variable starts the path and is its only placeholder.
 - [ ] Keep the written path for the import and reporter "not found" messages.
 - [ ] Keep the written path on a dictionary definition when it had a substitution, and use it in load errors unless
       it's a local file that exists.
+- [ ] Name a found file without its query or fragment: `new URL(url.pathname, url)`. Resolving already removes `..`
+      segments.
 - [ ] Remove `${env:NAME}` from names handed over directly (`readConfigFile`, `readSettings`, `loadConfig`, the exported
       `resolveFile`) and from settings converted by `_toInternalSettings`.
 - [ ] Update the doc comments in `resolveFile.ts` that say `${env:NAME}` is replaced.
@@ -26,7 +29,6 @@ source of truth.
 
 - Whole-feature decisions: fix or feat, breaking or not, and which docs change. No user docs mention `${env:NAME}`
   today.
-- Whether a substitution that produces a URL fails, such as `${env:BASE}/words.txt` with `BASE` holding a URL.
 - What the listings (`cspell dictionaries`, `cspell trace`) print for a substituted path.
 
 ## Notes
@@ -46,7 +48,8 @@ source of truth.
 - A variable set to an empty string is replaced with nothing. A `${name}` that cspell doesn't know stays as text.
 - Deno: read a variable only when `Deno.permissions.querySync` says `granted`. Otherwise the reason is "no access".
 - Reasons: `environment variable "A" is not set`, `environment variables "A" and "B" are not set`,
-  `no access to environment variable "A"`, `not a valid URL`.
+  `no access to environment variable "A"`, `not a valid URL`,
+  `a URL can only come from a single variable at the start of the path`.
 - Message: `Failed to resolve file: "<as written>" referenced from "<config file>": <reason>`.
 - A changed path is checked against the config file's URL in the same step, so "not a valid URL" is found there.
 - In-memory config files go through the same loader:
@@ -61,5 +64,8 @@ source of truth.
   before.
 - A config file loaded from a URL: the same test as Plug'n'Play setup, which skips config files that aren't `file:`
   (`setupPnp`).
+- An import that can't be resolved already rejects its config file ("Failed to resolve configuration file"). The
+  change adds the reason. Common uses: `${env:XDG_CONFIG_HOME}/vscode/cspell.config.json` as an import, and a single
+  leading variable in an import path.
 - Pieces to carry over from cspell#9817 (branch `claude/placeholder-rewrite-1737d5`): `canReadEnv` in `util/env.ts`, the
   all-or-nothing substitution and its reasons, `toConfigError`, and the config rejection tests.
