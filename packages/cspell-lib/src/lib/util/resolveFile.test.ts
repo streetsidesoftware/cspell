@@ -311,7 +311,7 @@ describe('patchFilename', () => {
         ${'${env:CSPELL_TEST_SET}/file.txt'}            | ${'set/file.txt'}
         ${'${env:CSPELL_TEST_EMPTY}file.txt'}           | ${'file.txt'}
         ${'${env:CSPELL_TEST_SET}/${unknown}/file.txt'} | ${'set/${unknown}/file.txt'}
-        ${'~/file.txt'}                                 | ${path.join(os.homedir(), '/file.txt')}
+        ${'~/file.txt'}                                 | ${os.homedir() + '/file.txt'}
         ${'${userHome}/file.txt'}                       | ${os.homedir() + '/file.txt'}
         ${'${cwd}${pathSeparator}file.txt'}             | ${process.cwd() + path.sep + 'file.txt'}
     `('fills in $filename', ({ filename, expected }) => {

@@ -45,6 +45,7 @@ import type { StopAtLocation } from './configSearch.js';
 import { ConfigSearch } from './configSearch.js';
 import { configErrorToRawSettings, configToRawSettings } from './configToRawSettings.js';
 import { defaultSettings } from './defaultSettings.js';
+import type { ImportFileRefWithError } from './extractImportErrors.js';
 import {
     normalizeCacheSettings,
     normalizeDictionaryDefs,
@@ -246,7 +247,7 @@ export class ConfigLoader implements IConfigLoader {
         pnpSettings?: PnPSettingsOptional,
     ): Promise<CSpellSettingsI> {
         await this.onReady;
-        const ref = await this.resolveFilename(filename, relativeTo || toFileDirURL('./'));
+        const ref = await this.resolveFilename(filename, relativeTo || toFileDirURL('./')).catch(unresolvedRef);
         const entry = this.importSettings(ref, pnpSettings || defaultPnPSettings, []);
         return entry.onReady;
     }
@@ -259,8 +260,7 @@ export class ConfigLoader implements IConfigLoader {
         try {
             ref = await this.resolveFilename(filenameOrURL.toString(), relativeTo || toFileDirURL('./'));
         } catch (error) {
-            if (!(error instanceof PlaceholderError)) throw error;
-            return new ImportError(`Failed to read config file: "${error.filename}"`, error);
+            return unresolvedRef(error).error;
         }
         const url = toFileURL(ref.filename);
         const href = url.href;
@@ -848,6 +848,15 @@ async function isDirectory(fs: VFileSystem, path: URL): Promise<boolean> {
     } catch {
         return false;
     }
+}
+
+/**
+ * A config file whose own name can't be filled in. The ref names it as written.
+ */
+function unresolvedRef(error: unknown): ImportFileRefWithError {
+    if (!(error instanceof PlaceholderError)) throw error;
+    const readError = new ImportError(`Failed to read config file: "${error.filename}"`, error);
+    return { filename: error.filename, error: readError };
 }
 
 /**

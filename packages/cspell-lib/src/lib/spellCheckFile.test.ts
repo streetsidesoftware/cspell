@@ -232,6 +232,18 @@ describe("Validate settings with a path that can't be filled in", () => {
         const message = `Failed to resolve file: "\${env:CSPELL_TEST_UNSET}/words.txt" referenced from "./": ${reason}`;
         expect(result).toEqual(oc({ errors: undefined, configErrors: [oc({ error: oc({ message }) })] }));
     });
+
+    test('a config file name is reported with the name as written', async () => {
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        const doc: Document = { uri: Uri.file(rpS('src/sample.c')).toString(), text: 'sample text' };
+        const configFile = '${env:CSPELL_TEST_UNSET}/cspell.json';
+
+        const result = await spellCheckDocument(doc, { configFile, noConfigSearch: true }, {});
+
+        const reason = 'environment variable "CSPELL_TEST_UNSET" is not set';
+        const error = oc({ message: `Failed to read config file: "${configFile}"\n  ${reason}` });
+        expect(result).toEqual(oc({ errors: [error], configErrors: [{ filename: configFile, error }] }));
+    });
 });
 
 describe('Validate Uri assumptions', () => {

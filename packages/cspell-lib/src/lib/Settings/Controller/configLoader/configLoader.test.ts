@@ -25,7 +25,6 @@ import {
     pathRepoTestFixturesURL,
 } from '../../../../test-util/test.locations.js';
 import { logError, logWarning } from '../../../util/logger.js';
-import { PlaceholderError } from '../../../util/PlaceholderError.js';
 import {
     cwdURL,
     relativeToCwd,
@@ -1114,12 +1113,15 @@ describe('placeholders in config paths', () => {
         expect(error).toEqual(expectError(`Failed to read config file: "${file}"\n  ${reason}`));
     });
 
-    test("readSettings rejects a name that can't be filled in", async () => {
+    test("readSettings reports a name that can't be filled in", async () => {
         vi.stubEnv('CSPELL_TEST_UNSET', undefined);
         const loader = createConfigLoader();
         const file = '${env:CSPELL_TEST_UNSET}/cspell.json';
 
-        await expect(loader.readSettingsAsync(file, configURL)).rejects.toEqual(new PlaceholderError(file, unset));
+        const settings = await loader.readSettingsAsync(file, configURL);
+
+        const error = expectError(`Failed to read config file: "${file}"\n  ${unset}`);
+        expect(extractImportErrors(settings)).toEqual([{ filename: file, error }]);
     });
 
     function dict(def: Partial<DictionaryDefinitionPreferred> = {}): DictionaryDefinition {
