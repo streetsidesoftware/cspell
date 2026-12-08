@@ -46,6 +46,8 @@ source of truth.
 - Order: variables are replaced before anchors resolve, so `${env:DIR}/words.txt` with `DIR=~/dicts` resolves the `~`.
   Before, it didn't.
 - A variable set to an empty string is replaced with nothing. A `${name}` that cspell doesn't know stays as text.
+- For "its only placeholder" in the URL rule: `${pathSeparator}` counts, since it's replaced. A `${name}` that cspell
+  doesn't know doesn't count, since it stays as text.
 - Deno: read a variable only when `Deno.permissions.querySync` says `granted`. Otherwise the reason is "no access".
 - Reasons: `environment variable "A" is not set`, `environment variables "A" and "B" are not set`,
   `no access to environment variable "A"`, `not a valid URL`,
