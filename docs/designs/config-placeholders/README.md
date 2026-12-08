@@ -35,6 +35,8 @@ Resolving a path written in a config file takes two steps:
 This change isn't breaking. The configs it newly rejects have a path that never named a real file. The places that no
 longer get substitution are rare uses that the shell or the calling code can take over.
 
+No user docs change. `${env:NAME}` isn't documented today, and documenting it is a decision of its own.
+
 ## Where `${env:NAME}` is replaced
 
 `${env:NAME}` is replaced when a local config file is read, in the paths written in it: `import`, `reporters`, and a

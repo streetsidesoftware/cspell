@@ -30,7 +30,7 @@ source of truth.
 
 ## Open questions
 
-- Which docs change. No user docs mention `${env:NAME}` today.
+None.
 
 ## Notes
 
