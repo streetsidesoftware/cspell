@@ -17,7 +17,8 @@ source of truth.
       config file, or fail a dictionary from settings passed straight to the API.
 - [x] Reject the config file when a substitution fails (`configErrorToRawSettings`), with an error for every path
       that failed.
-- [x] Fail the substitution when it produces a URL, unless one variable starts the path and is its only placeholder.
+- [x] Fail the substitution when it produces a URL, unless one variable starts the path and no other `${` appears in
+      the path.
 - [x] Keep the written path for the import and reporter "not found" messages.
 - [x] Check a substituted dictionary path that names a local file when the config file is read, and reject the config
       file if the file doesn't exist. Check an import that a variable makes a `file:` URL when it's resolved, like an
@@ -53,8 +54,8 @@ None.
 - Order: variables are replaced before anchors resolve, so `${env:DIR}/words.txt` with `DIR=~/dicts` resolves the `~`.
   Before, it didn't.
 - A variable set to an empty string is replaced with nothing. A `${name}` that cspell doesn't know stays as text.
-- For "its only placeholder" in the URL rule: any `${` after the leading variable rejects the path, whether cspell
-  replaces it or not. A literal `${` in a URL can be percent-encoded.
+- In the URL rule, any other `${` in the path rejects it, whether cspell replaces it or not. A literal `${` in a URL
+  can be percent-encoded.
 - Deno: read a variable only when `Deno.permissions.querySync` says `granted`. Otherwise the reason is "no access".
 - A placeholder that can't be replaced has one of two issues: not set, or no access.
 - A path that can't be used for another reason has one of these:
