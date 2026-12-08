@@ -17,6 +17,9 @@ source of truth.
 - [ ] Keep the written path for the import and reporter "not found" messages.
 - [ ] Keep the written path on a dictionary definition when it had a substitution, and use it in load errors unless
       it's a local file that exists.
+- [ ] Listings (`cspell dictionaries`, `cspell trace`): for a dictionary path with a substitution, show the found local
+      file or the path as written. Decide at code time whether the cspell-lib results (`traceWords`, the dictionary
+      list) or the CLI emitters apply it.
 - [ ] Name a found file without its query or fragment: `new URL(url.pathname, url)`. Resolving already removes `..`
       segments.
 - [ ] Remove `${env:NAME}` from names handed over directly (`readConfigFile`, `readSettings`, `loadConfig`, the exported
@@ -29,7 +32,6 @@ source of truth.
 
 - Whole-feature decisions: fix or feat, breaking or not, and which docs change. No user docs mention `${env:NAME}`
   today.
-- What the listings (`cspell dictionaries`, `cspell trace`) print for a substituted path.
 
 ## Notes
 

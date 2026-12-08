@@ -75,3 +75,7 @@ Dictionaries are still opened only when they're used, so a dictionary file isn't
 Checking it then would add file access for every dictionary in every config, and network access for remote ones, for
 dictionaries that may never be used. When a dictionary path with a substitution fails to load, the error names the path
 as written, unless it's a local file that exists.
+
+`cspell dictionaries` and `cspell trace` follow the same rule when they show a dictionary's location. A path with a
+substitution shows the local file it resolves to, if that file exists, and the path as written otherwise. They check
+whether the file exists only for a path with a substitution.
