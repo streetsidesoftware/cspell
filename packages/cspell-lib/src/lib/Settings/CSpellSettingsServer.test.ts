@@ -7,9 +7,11 @@ import { CSpellConfigFileInMemory } from 'cspell-config-lib';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { pathPackageRoot, pathPackageSamples } from '../../test-util/test.locations.js';
+import { dispatchClearCache } from '../events/events.js';
 import { relativeToCwd, toURL } from '../util/url.js';
 import { calcOverrideSettings } from './calcOverrideSettings.js';
 import { checkFilenameMatchesGlob } from './checkFilenameMatchesGlob.js';
+import { ENV_CSPELL_GLOB_ROOT } from './constants.js';
 import { getDefaultConfigLoader, getGlobalSettingsAsync } from './Controller/configLoader/defaultConfigLoader.js';
 import {
     __testing__ as __configLoader_testing__,
@@ -372,6 +374,7 @@ describe("a dictionary path that can't be filled in, in settings that are not fr
 
     afterEach(() => {
         vi.unstubAllEnvs();
+        dispatchClearCache();
     });
 
     test.each`
@@ -393,6 +396,21 @@ describe("a dictionary path that can't be filled in, in settings that are not fr
             oc({ error: oc({ message: `Failed to resolve file: "${file}" referenced from "${from}": ${reason}` }) }),
         ]);
         expect(merged.words).toEqual(['other']);
+    });
+
+    test('names the glob root that the path is resolved against', () => {
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        vi.stubEnv(ENV_CSPELL_GLOB_ROOT, samplesDir);
+        dispatchClearCache();
+        const settings: CSpellSettingsWST = { dictionaryDefinitions: [{ name: 'words', path: file }] };
+
+        const merged = mergeSettings({}, settings);
+
+        const reason = 'environment variable "CSPELL_TEST_UNSET" is not set';
+        const from = relativeToCwd(samplesDir);
+        expect(extractImportErrors(merged)).toEqual([
+            oc({ error: oc({ message: `Failed to resolve file: "${file}" referenced from "${from}": ${reason}` }) }),
+        ]);
     });
 });
 
