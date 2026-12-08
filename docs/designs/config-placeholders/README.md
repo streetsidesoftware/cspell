@@ -69,16 +69,13 @@ reports the mistake like any other config error, in every command, and nothing s
 
 The error names the path as written, the config file, and the reason.
 
-## Paths in messages
+## Paths in output
 
-Substitution errors, and a file that isn't found, name the path as written. Once a path resolves to a local file that
-exists, an error can name that file, without a query or fragment.
+Wherever cspell shows a path with a substitution, in an error, a listing or any other output, it shows the local file
+the path resolves to, without a query or fragment, if that file exists. Otherwise it shows the path as written. A
+substitution error always names the path as written.
 
 Dictionaries are still opened only when they're used, so a dictionary file isn't checked when the config file is read.
 Checking it then would add file access for every dictionary in every config, and network access for remote ones, for
-dictionaries that may never be used. When a dictionary path with a substitution fails to load, the error names the path
-as written, unless it's a local file that exists.
-
-`cspell dictionaries` and `cspell trace` follow the same rule when they show a dictionary's location. A path with a
-substitution shows the local file it resolves to, without a query or fragment, if that file exists, and the path as
-written otherwise. They check whether the file exists only for a path with a substitution.
+dictionaries that may never be used. So a dictionary path with a substitution is checked when it's shown: when the
+dictionary fails to load, or when `cspell dictionaries` or `cspell trace` lists it.
