@@ -53,8 +53,8 @@ None.
 - Order: variables are replaced before anchors resolve, so `${env:DIR}/words.txt` with `DIR=~/dicts` resolves the `~`.
   Before, it didn't.
 - A variable set to an empty string is replaced with nothing. A `${name}` that cspell doesn't know stays as text.
-- For "its only placeholder" in the URL rule: `${pathSeparator}` counts, since it's replaced. A `${name}` that cspell
-  doesn't know doesn't count, since it stays as text.
+- For "its only placeholder" in the URL rule: any `${` after the leading variable rejects the path, whether cspell
+  replaces it or not. A literal `${` in a URL can be percent-encoded.
 - Deno: read a variable only when `Deno.permissions.querySync` says `granted`. Otherwise the reason is "no access".
 - A placeholder that can't be replaced has one of two issues: not set, or no access.
 - A path that can't be used for another reason has one of these:

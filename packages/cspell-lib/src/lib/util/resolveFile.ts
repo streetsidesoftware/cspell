@@ -306,13 +306,6 @@ export function patchFilename(filename: string): string {
     return replaceTemplate(filename, templateValue);
 }
 
-/**
- * Whether the path resolvers replace `${name}`.
- */
-export function isResolverPlaceholder(name: string): boolean {
-    return templateValue(name) !== undefined;
-}
-
 function templateValue(name: string): string | undefined {
     switch (name) {
         case 'cwd': {

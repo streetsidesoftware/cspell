@@ -1233,6 +1233,7 @@ describe('placeholders in config paths', () => {
         ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_OTHER}/words.txt'} | ${'https://secret.example'} | ${urlRule}
         ${'${env:CSPELL_TEST_SET}${pathSeparator}words.txt'}           | ${'https://secret.example'} | ${urlRule}
         ${'x${env:CSPELL_TEST_SET}/words.txt'}                         | ${'https://secret.example'} | ${urlRule}
+        ${'${env:CSPELL_TEST_SET}/${unknown}/words.txt'}               | ${'https://secret.example'} | ${urlRule}
     `('an error names the raw path $file $value', async ({ file, value, reason }) => {
         await expectRawPathError(file, value, pathMessage(file, reason));
     });
@@ -1312,7 +1313,7 @@ describe('placeholders in config paths', () => {
     test.each`
         file                                                    | expected
         ${'${env:CSPELL_TEST_SET}/words.txt'}                   | ${'https://example.com/dicts/words.txt'}
-        ${'${env:CSPELL_TEST_SET}/${CSPELL_UNKNOWN}/words.txt'} | ${'https://example.com/dicts/$%7BCSPELL_UNKNOWN%7D/words.txt'}
+        ${'${env:CSPELL_TEST_SET}/%24%7B_UNKNOWN%7D/words.txt'} | ${'https://example.com/dicts/%24%7B_UNKNOWN%7D/words.txt'}
     `('a URL can come from a single variable at the start of the path $file', async ({ file, expected }) => {
         vi.stubEnv('CSPELL_TEST_SET', 'https://example.com/dicts');
         const loader = createConfigLoader();

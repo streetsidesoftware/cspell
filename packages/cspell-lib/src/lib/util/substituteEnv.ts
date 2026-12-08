@@ -4,7 +4,7 @@ import type { VFileSystem } from '../fileSystem.js';
 import { canReadEnv, getEnv } from './env.js';
 import type { PlaceholderIssue } from './FilePathError.js';
 import { FilePathError, PlaceholderSubstitutionError } from './FilePathError.js';
-import { isResolverPlaceholder, resolveRelativeTo } from './resolveFile.js';
+import { resolveRelativeTo } from './resolveFile.js';
 import { replaceTemplate } from './templates.js';
 import { isURLLike } from './url.js';
 
@@ -91,22 +91,15 @@ function substituteEnv(raw: string, configUrl: URL): string | FilePathError {
     if (isURLLike(raw)) return new FilePathError(raw, envNotInUrlPath);
 
     const issues = new Map<string, PlaceholderIssue>();
-    let placeholders = 0;
     const substituted = replaceTemplate(raw, envValue);
 
     if (issues.size) return new PlaceholderSubstitutionError(raw, [...issues.values()]);
-    if (isURLLike(substituted) && (placeholders > 1 || !raw.startsWith('${env:'))) {
-        return new FilePathError(raw, placeholderInUrl);
-    }
+    if (isURLLike(substituted) && !isOnlyLeadingVariable(raw)) return new FilePathError(raw, placeholderInUrl);
     if (!isValidPath(substituted, configUrl)) return new FilePathError(raw, notValidUrl);
     return substituted;
 
     function envValue(name: string): string | undefined {
-        if (!name.startsWith('env:')) {
-            if (isResolverPlaceholder(name)) ++placeholders;
-            return undefined;
-        }
-        ++placeholders;
+        if (!name.startsWith('env:')) return undefined;
         const variable = name.slice(4);
         if (!canReadEnv(variable)) {
             issues.set(variable, { name: variable, issue: 'noAccess' });
@@ -116,6 +109,13 @@ function substituteEnv(raw: string, configUrl: URL): string | FilePathError {
         if (value === undefined) issues.set(variable, { name: variable, issue: 'notSet' });
         return value;
     }
+}
+
+/**
+ * @returns `true` if the path starts with `${env:NAME}` and has no other `${` after it.
+ */
+function isOnlyLeadingVariable(raw: string): boolean {
+    return raw.startsWith('${env:') && !raw.includes('${', raw.indexOf('}'));
 }
 
 /**
