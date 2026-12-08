@@ -15,6 +15,7 @@ import { console } from './console.js';
 import type { CSpellConfigFile, LinterCliOptions, LinterOptions, TraceOptions } from './options.js';
 import { pathPackageRoot, pathSamples } from './test/test.helper.js';
 import { asyncIterableToArray } from './util/async.js';
+import { ConfigReadError } from './util/errors.js';
 import { InMemoryReporter } from './util/InMemoryReporter.js';
 
 const packageRoot = pathPackageRoot;
@@ -471,6 +472,52 @@ describe('checkText finds its config the way lint does', () => {
             .sort();
         expect(lintWords).toEqual(expected);
         expect(checkWords).toEqual(expected);
+    });
+});
+
+describe('named config files that cannot be read', () => {
+    const missingConfig = r(samplesRoot, 'missing.json');
+    const importErrorConfig = r(fixturesRoot, 'import/import-errors/missing-import.yaml');
+    const goodConfig = r(searchRoot, 'multiple-configs/cspell.base.json');
+    const textFile = r(samplesRoot, 'text.txt');
+
+    const apiCalls = {
+        checkText: (options: TraceOptions) => App.checkText(textFile, options),
+        trace: (options: TraceOptions) => asyncIterableToArray(App.trace(['hello'], options)),
+        suggestions: (options: TraceOptions) => asyncIterableToArray(App.suggestions(['hello'], options)),
+        listDictionaries: (options: TraceOptions) => App.listDictionaries(options),
+    };
+
+    afterEach(() => {
+        vi.unstubAllEnvs(); // cspell:ignore unstub
+    });
+
+    test.each(Object.keys(apiCalls) as (keyof typeof apiCalls)[])(
+        '%s reports each config file it cannot read',
+        async (name) => {
+            const config = [missingConfig, goodConfig, importErrorConfig];
+            const result = apiCalls[name]({ config });
+            await expect(result).rejects.toBeInstanceOf(ConfigReadError);
+            await expect(result).rejects.toHaveProperty('errors', [
+                oc({ message: expect.stringContaining(missingConfig) }),
+                oc({ message: expect.stringContaining('missing.config.yaml') }),
+            ]);
+        },
+    );
+
+    test.each(Object.keys(apiCalls) as (keyof typeof apiCalls)[])('%s reports CSPELL_CONFIG_PATH', async (name) => {
+        vi.stubEnv('CSPELL_CONFIG_PATH', missingConfig);
+        const result = apiCalls[name]({});
+        await expect(result).rejects.toThrow(`Failed to read config file: "${missingConfig}"`);
+    });
+
+    test.each(Object.keys(apiCalls) as (keyof typeof apiCalls)[])('%s reads a good --config', async (name) => {
+        await expect(apiCalls[name]({ config: [goodConfig] })).resolves.toBeDefined();
+    });
+
+    test('checkText reads the config before the file', async () => {
+        const result = App.checkText(r(samplesRoot, 'missing.txt'), { config: [missingConfig] });
+        await expect(result).rejects.toBeInstanceOf(ConfigReadError);
     });
 });
 

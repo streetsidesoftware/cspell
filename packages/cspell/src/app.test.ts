@@ -245,6 +245,15 @@ describe('Validate cli', () => {
         ${'check LICENSE'}                                   | ${['check', pathRoot('LICENSE')]}                                                                                                                        | ${undefined}                | ${false} | ${true}  | ${false}
         ${'check missing'}                                   | ${['check', pathRoot('missing-file.txt')]}                                                                                                               | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
         ${'check with spelling errors'}                      | ${['check', pathSamples('Dutch.txt')]}                                                                                                                   | ${app.CheckFailed}          | ${false} | ${true}  | ${false}
+        ${'check with a missing config'}                     | ${['check', '-c', pathRoot('missing.json'), pathRoot('LICENSE')]}                                                                                        | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'dictionaries with a missing config'}              | ${['dictionaries', '-c', pathRoot('missing.json')]}                                                                                                      | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'trace with a missing config'}                     | ${['trace', '-c', pathRoot('missing.json'), 'hello']}                                                                                                    | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'suggest with a missing config'}                   | ${['suggest', '-c', pathRoot('missing.json'), 'hello']}                                                                                                  | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'check --json with a missing config'}              | ${['check', '--json', '-c', pathRoot('missing.json'), pathRoot('LICENSE')]}                                                                              | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'check with two missing configs'}                  | ${['check', '-c', pathRoot('missing.json'), '-c', multiBase, '-c', pathRoot('missing2.json'), pathRoot('LICENSE')]}                                      | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'dictionaries with two missing configs'}           | ${['dictionaries', '-c', pathRoot('missing.json'), '-c', multiBase, '-c', pathRoot('missing2.json')]}                                                    | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'trace with two missing configs'}                  | ${['trace', '-c', pathRoot('missing.json'), '-c', multiBase, '-c', pathRoot('missing2.json'), 'hello']}                                                  | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'suggest with two missing configs'}                | ${['suggest', '-c', pathRoot('missing.json'), '-c', multiBase, '-c', pathRoot('missing2.json'), 'hello']}                                                | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
         ${'check with two configs'}                          | ${['check', '-c', multiBase, '-c', multiCi, pathSamples('config-search/multiple-configs/src/text.md')]}                                                  | ${app.CheckFailed}          | ${false} | ${true}  | ${false}
         ${'check with two configs reversed'}                 | ${['check', '-c', multiCi, '-c', multiBase, pathSamples('config-search/multiple-configs/src/text.md')]}                                                  | ${app.CheckFailed}          | ${false} | ${true}  | ${false}
         ${'LICENSE'}                                         | ${[pathRoot('LICENSE')]}                                                                                                                                 | ${undefined}                | ${true}  | ${false} | ${false}
@@ -362,6 +371,20 @@ describe('Validate cli', () => {
 
         expect(jsonData).toMatchSnapshot();
         expect(normalizeOutput(captureStderr.text)).toMatchSnapshot();
+    });
+
+    test.each`
+        command           | testArgs
+        ${'check'}        | ${['check', pathRoot('LICENSE')]}
+        ${'dictionaries'} | ${['dictionaries']}
+        ${'trace'}        | ${['trace', 'hello']}
+        ${'suggest'}      | ${['suggest', 'hello']}
+    `('app $command reports a missing CSPELL_CONFIG_PATH', async ({ testArgs }: { testArgs: string[] }) => {
+        vi.stubEnv('CSPELL_CONFIG_PATH', pathRoot('missing.json'));
+        const result = app.run(getCommander(), argv(...testArgs));
+        await expect(result).rejects.toThrow(app.CheckFailed);
+        expect(log).not.toHaveBeenCalled();
+        expect(logger.normalizedHistory()).toMatchSnapshot();
     });
 
     interface CheckJsonFileResult {

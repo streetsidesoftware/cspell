@@ -114,7 +114,7 @@ export function normalizeGitignoreRoot(
     const { gitignoreRoot } = settings;
     if (!gitignoreRoot) return {};
 
-    const roots = Array.isArray(gitignoreRoot) ? gitignoreRoot : [gitignoreRoot];
+    const roots = (Array.isArray(gitignoreRoot) ? gitignoreRoot : [gitignoreRoot]).filter((r) => !!r);
 
     return {
         gitignoreRoot: roots.map((p) => resolveFilePathToPath(p, pathToSettingsFile)),
