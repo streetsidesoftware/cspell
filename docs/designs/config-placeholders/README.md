@@ -72,7 +72,8 @@ it couldn't be read. A substitution fails when:
 A partly substituted path names a file the user never meant, so cspell never looks it up. Rejecting the config file
 reports the mistake like any other config error, in every command, and nothing stops with a stack trace.
 
-Each path that fails is reported, not only the first. Its error names the raw path, the config file, and the reason.
+Each path that fails is reported, not only the first, in one error for the config file. Each path is listed once by
+its raw path, and each placeholder that can't be replaced is listed once with its reason, however many paths use it.
 
 A substituted dictionary path that names a local file that doesn't exist also rejects the config file, and its error
 names the raw path. Someone writing a config wants to know it works, but may not try every dictionary, so a broken one

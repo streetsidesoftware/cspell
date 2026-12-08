@@ -983,7 +983,7 @@ describe('Validate Dependencies', () => {
 
 describe('placeholders in config paths', () => {
     const configURL = new URL('placeholders/cspell.json', import.meta.url);
-    const unset = 'environment variable "CSPELL_TEST_UNSET" is not set';
+    const unset = '"${env:CSPELL_TEST_UNSET}" - not set';
     const urlRule = 'placeholders are not allowed inside a URL';
     const notInURL = 'environment variables are not allowed in a path written as a URL';
     const onlyLocal = 'environment variables are only allowed in a local config file';
@@ -1013,16 +1013,15 @@ describe('placeholders in config paths', () => {
         const config = await loader.mergeConfigFileWithImports(configFile);
 
         expect(extractImportErrors(config)).toEqual([
-            { filename: toFilePathOrHref(configURL), error: expectError(message(file, unset)) },
+            { filename: toFilePathOrHref(configURL), error: expectError(placeholderMessage([file], [unset])) },
         ]);
         expect(config.words).toBeUndefined();
         expect(config.dictionaryDefinitions).toBeUndefined();
     });
 
-    test('every path that fails is reported', async () => {
+    test('each path and each placeholder that fails is listed once', async () => {
         vi.stubEnv('CSPELL_TEST_UNSET', undefined);
         vi.stubEnv('CSPELL_TEST_OTHER', undefined);
-        const other = 'environment variable "CSPELL_TEST_OTHER" is not set';
         const loader = createConfigLoader();
         const configFile = loader.createCSpellConfigFile(configURL, {
             import: ['${env:CSPELL_TEST_UNSET}/cspell.json'],
@@ -1034,15 +1033,20 @@ describe('placeholders in config paths', () => {
 
         expect(extractImportErrors(config).map((e) => e.error.message)).toEqual([
             [
-                message('${env:CSPELL_TEST_UNSET}/cspell.json', unset),
-                message('${env:CSPELL_TEST_UNSET}/words.txt', unset),
-                message('${env:CSPELL_TEST_OTHER}/words.btrie', other),
-                message('${env:CSPELL_TEST_UNSET}/reporter.js', unset),
+                `Failed to resolve placeholders in "${relativeToCwd(configURL)}", in the following paths:`,
+                '- "${env:CSPELL_TEST_UNSET}/cspell.json"',
+                '- "${env:CSPELL_TEST_UNSET}/words.txt"',
+                '- "${env:CSPELL_TEST_OTHER}/words.btrie"',
+                '- "${env:CSPELL_TEST_UNSET}/reporter.js"',
+                '',
+                'Failed to resolve placeholders:',
+                '- "${env:CSPELL_TEST_UNSET}" - not set',
+                '- "${env:CSPELL_TEST_OTHER}" - not set',
             ].join('\n'),
         ]);
     });
 
-    test('a rejected config file lists each path that failed, by kind', async () => {
+    test('a rejected config file lists its paths and placeholders', async () => {
         vi.stubEnv('CSPELL_TEST_SET', 'secret-value');
         vi.stubEnv('CSPELL_TEST_UNSET', undefined);
         vi.stubGlobal('Deno', {
@@ -1072,20 +1076,37 @@ describe('placeholders in config paths', () => {
         expect(error.errors.every((e) => e instanceof FilePathError)).toBe(true);
         expect(error.errors.map((e) => e.toJSON())).toEqual([
             {
-                name: 'EnvInUrlError',
+                name: 'FilePathError',
                 rawPath: 'https://example.com/${env:CSPELL_TEST_SET}/cspell.json',
-                message: 'environment variables are not allowed in a path written as a URL',
+                message: notInURL,
             },
-            { name: 'EnvNotSetError', rawPath: both, variables: ['CSPELL_TEST_UNSET'], message: unset },
             {
-                name: 'EnvNoAccessError',
+                name: 'PlaceholderSubstitutionError',
                 rawPath: both,
-                variables: ['CSPELL_TEST_DENIED'],
-                message: 'no access to environment variable "CSPELL_TEST_DENIED"',
+                issues: [
+                    { name: 'CSPELL_TEST_UNSET', issue: 'notSet' },
+                    { name: 'CSPELL_TEST_DENIED', issue: 'noAccess' },
+                ],
+                message: '"${env:CSPELL_TEST_UNSET}" - not set, "${env:CSPELL_TEST_DENIED}" - no access',
             },
-            { name: 'FileNotFoundError', rawPath: '${env:CSPELL_TEST_SET}/a.txt', message: 'not found' },
+            { name: 'FilePathError', rawPath: '${env:CSPELL_TEST_SET}/a.txt', message: 'not found' },
         ]);
+        expect(error.message).toBe(
+            [
+                `Failed to resolve placeholders in "${relativeToCwd(configURL)}", in the following paths:`,
+                `- "${both}"`,
+                '',
+                'Failed to resolve placeholders:',
+                '- "${env:CSPELL_TEST_UNSET}" - not set',
+                '- "${env:CSPELL_TEST_DENIED}" - no access',
+                '',
+                `Failed to resolve paths in "${relativeToCwd(configURL)}":`,
+                `- "https://example.com/\${env:CSPELL_TEST_SET}/cspell.json" - ${notInURL}`,
+                '- "${env:CSPELL_TEST_SET}/a.txt" - not found',
+            ].join('\n'),
+        );
         expect(JSON.stringify(error.errors)).not.toContain('secret');
+        expect(error.message).not.toContain('secret');
     });
 
     test('a placeholder in the legacy file field is replaced', async () => {
@@ -1114,7 +1135,7 @@ describe('placeholders in config paths', () => {
         const config = await loader.mergeConfigFileWithImports(configFile);
 
         expect(extractImportErrors(config)).toEqual([
-            oc({ error: expectError(message('${env:CSPELL_TEST_SET}/../dict/missing.txt', 'not found')) }),
+            oc({ error: expectError(pathMessage('${env:CSPELL_TEST_SET}/../dict/missing.txt', 'not found')) }),
         ]);
     });
 
@@ -1133,7 +1154,7 @@ describe('placeholders in config paths', () => {
         const config = await loader.mergeConfigFileWithImports(configFile);
 
         const messages = extractImportErrors(config).flatMap((e) => e.error.message.split('\n'));
-        expect(messages).toContain(message(file, urlRule));
+        expect(messages).toContain(`- "${file}" - ${urlRule}`);
     });
 
     test('a URL from a variable in the path field is joined with the file field', async () => {
@@ -1162,7 +1183,7 @@ describe('placeholders in config paths', () => {
         const config = await loader.mergeConfigFileWithImports(configFile);
 
         const file = 'https://example.com/dicts/${env:CSPELL_TEST_SET}.txt';
-        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(message(file, notInURL)) })]);
+        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(pathMessage(file, notInURL)) })]);
     });
 
     test('a failed substitution rejects the config file when a reporter is not found', async () => {
@@ -1176,7 +1197,7 @@ describe('placeholders in config paths', () => {
         const config = await loader.mergeConfigFileWithImports(configFile);
 
         expect(extractImportErrors(config)).toEqual([
-            oc({ error: expectError(message('${env:CSPELL_TEST_UNSET}/words.txt', unset)) }),
+            oc({ error: expectError(placeholderMessage(['${env:CSPELL_TEST_UNSET}/words.txt'], [unset])) }),
         ]);
     });
 
@@ -1198,15 +1219,25 @@ describe('placeholders in config paths', () => {
     });
 
     test.each`
+        file
+        ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_UNSET}/words.txt'}
+        ${'~/${env:CSPELL_TEST_UNSET}/words.txt'}
+    `('an error names the raw path of a placeholder that is not set $file', async ({ file }) => {
+        await expectRawPathError(file, 'secret-value', placeholderMessage([file], [unset]));
+    });
+
+    test.each`
         file                                                           | value                       | reason
-        ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_UNSET}/words.txt'} | ${'secret-value'}           | ${unset}
-        ${'~/${env:CSPELL_TEST_UNSET}/words.txt'}                      | ${'secret-value'}           | ${unset}
         ${'${env:CSPELL_TEST_SET}/words.txt'}                          | ${'https://secret host'}    | ${'not a valid URL'}
         ${'${env:CSPELL_TEST_SET}/words.txt'}                          | ${'file:///secret/%zz'}     | ${'not a valid URL'}
         ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_OTHER}/words.txt'} | ${'https://secret.example'} | ${urlRule}
         ${'${env:CSPELL_TEST_SET}${pathSeparator}words.txt'}           | ${'https://secret.example'} | ${urlRule}
         ${'x${env:CSPELL_TEST_SET}/words.txt'}                         | ${'https://secret.example'} | ${urlRule}
     `('an error names the raw path $file $value', async ({ file, value, reason }) => {
+        await expectRawPathError(file, value, pathMessage(file, reason));
+    });
+
+    async function expectRawPathError(file: string, value: string, expected: string): Promise<void> {
         vi.stubEnv('CSPELL_TEST_SET', value);
         vi.stubEnv('CSPELL_TEST_OTHER', 'other');
         vi.stubEnv('CSPELL_TEST_UNSET', undefined);
@@ -1221,11 +1252,11 @@ describe('placeholders in config paths', () => {
             const configFile = loader.createCSpellConfigFile(configURL, settings);
             const config = await loader.mergeConfigFileWithImports(configFile);
             const errors = extractImportErrors(config);
-            expect(errors).toEqual([oc({ error: expectError(message(file, reason)) })]);
+            expect(errors).toEqual([oc({ error: expectError(expected) })]);
             expect(errors[0].error.message).not.toContain('secret');
             loader.clearCachedSettingsFiles();
         }
-    });
+    }
 
     test.each`
         file                                                      | config       | reason
@@ -1246,7 +1277,9 @@ describe('placeholders in config paths', () => {
         for (const settings of settingsList) {
             const configFile = loader.createCSpellConfigFile(config, settings);
             const result = await loader.mergeConfigFileWithImports(configFile);
-            expect(extractImportErrors(result)).toEqual([oc({ error: expectError(message(file, reason, config)) })]);
+            expect(extractImportErrors(result)).toEqual([
+                oc({ error: expectError(pathMessage(file, reason, config)) }),
+            ]);
             loader.clearCachedSettingsFiles();
         }
     });
@@ -1259,7 +1292,7 @@ describe('placeholders in config paths', () => {
 
         const config = await loader.mergeConfigFileWithImports(configFile);
 
-        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(message(file, 'not a valid URL')) })]);
+        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(pathMessage(file, 'not a valid URL')) })]);
     });
 
     test('a language setting with a nested languageSettings field is read', async () => {
@@ -1302,11 +1335,11 @@ describe('placeholders in config paths', () => {
         const config = await loader.mergeConfigFileWithImports(configFile);
 
         expect(extractImportErrors(config)).toEqual([
-            oc({ error: expectError(message(file, 'no access to environment variable "CSPELL_TEST_SET"')) }),
+            oc({ error: expectError(placeholderMessage([file], ['"${env:CSPELL_TEST_SET}" - no access'])) }),
         ]);
     });
 
-    test('several variables that are not set are listed together', async () => {
+    test('several variables that are not set are each listed', async () => {
         vi.stubEnv('CSPELL_TEST_UNSET', undefined);
         vi.stubEnv('CSPELL_TEST_UNSET_2', undefined);
         const loader = createConfigLoader();
@@ -1315,8 +1348,8 @@ describe('placeholders in config paths', () => {
 
         const config = await loader.mergeConfigFileWithImports(configFile);
 
-        const reason = 'environment variables "CSPELL_TEST_UNSET" and "CSPELL_TEST_UNSET_2" are not set';
-        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(message(file, reason)) })]);
+        const issues = [unset, '"${env:CSPELL_TEST_UNSET_2}" - not set'];
+        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(placeholderMessage([file], issues)) })]);
     });
 
     test('a variable set to an empty string is replaced with nothing', async () => {
@@ -1362,8 +1395,8 @@ describe('placeholders in config paths', () => {
         ]);
 
         expect(extractImportErrors(config)).toEqual([
-            { filename: toFilePathOrHref(configA), error: expectError(message(file, unset, configA)) },
-            { filename: toFilePathOrHref(configB), error: expectError(message(file, unset, configB)) },
+            { filename: toFilePathOrHref(configA), error: expectError(placeholderMessage([file], [unset], configA)) },
+            { filename: toFilePathOrHref(configB), error: expectError(placeholderMessage([file], [unset], configB)) },
         ]);
     });
 
@@ -1380,7 +1413,7 @@ describe('placeholders in config paths', () => {
         const config = await loader.readSettingsAsync(cspellJson);
 
         expect(extractImportErrors(config)).toEqual([
-            { filename: subJson, error: expectError(message(file, unset, pathToFileURL(subJson))) },
+            { filename: subJson, error: expectError(placeholderMessage([file], [unset], pathToFileURL(subJson))) },
         ]);
         expect(config.words).toEqual(['sample']);
     });
@@ -1576,7 +1609,7 @@ describe('placeholders in config paths', () => {
 
             const config = await loader.mergeConfigFileWithImports(configFile);
 
-            expect(extractImportErrors(config)).toEqual([oc({ error: expectError(message(file, 'not found')) })]);
+            expect(extractImportErrors(config)).toEqual([oc({ error: expectError(pathMessage(file, 'not found')) })]);
             expect(config.words).toBeUndefined();
         },
     );
@@ -1595,7 +1628,10 @@ describe('placeholders in config paths', () => {
 
         const messages = extractImportErrors(config).map((e) => e.error.message);
         expect(messages).toEqual([
-            [message('${env:CSPELL_TEST_UNSET}/words.txt', unset), message(missing, 'not found')].join('\n'),
+            [
+                placeholderMessage(['${env:CSPELL_TEST_UNSET}/words.txt'], [unset]),
+                pathMessage(missing, 'not found'),
+            ].join('\n\n'),
         ]);
         expect(messages.join('\n')).not.toContain('secret');
     });
@@ -1626,8 +1662,18 @@ describe('placeholders in config paths', () => {
         return config.dictionaryDefinitions?.map((def) => (def as DictionaryFileDefinitionInternal).__rawPath);
     }
 
-    function message(file: string, reason: string, config: URL = configURL): string {
-        return `Failed to resolve file: "${file}" referenced from "${relativeToCwd(config)}": ${reason}`;
+    function pathMessage(file: string, reason: string, config: URL = configURL): string {
+        return `Failed to resolve paths in "${relativeToCwd(config)}":\n- "${file}" - ${reason}`;
+    }
+
+    function placeholderMessage(files: string[], issues: string[], config: URL = configURL): string {
+        return [
+            `Failed to resolve placeholders in "${relativeToCwd(config)}", in the following paths:`,
+            ...files.map((file) => `- "${file}"`),
+            '',
+            'Failed to resolve placeholders:',
+            ...issues.map((issue) => `- ${issue}`),
+        ].join('\n');
     }
 });
 

@@ -56,25 +56,32 @@ None.
 - For "its only placeholder" in the URL rule: `${pathSeparator}` counts, since it's replaced. A `${name}` that cspell
   doesn't know doesn't count, since it stays as text.
 - Deno: read a variable only when `Deno.permissions.querySync` says `granted`. Otherwise the reason is "no access".
-- Reasons: `environment variable "A" is not set`, `environment variables "A" and "B" are not set`,
-  `no access to environment variable "A"`, `not a valid URL`,
-  `placeholders are not allowed inside a URL`,
-  `environment variables are not allowed in a path written as a URL`,
-  `environment variables are only allowed in a local config file`.
-- Message: `Failed to resolve file: "<raw path>" referenced from "<config file>": <reason>`.
+- A placeholder that can't be replaced has one of two issues: not set, or no access.
+- A path that can't be used for another reason has one of these:
+  - `environment variables are not allowed in a path written as a URL`;
+  - `environment variables are only allowed in a local config file`;
+  - `placeholders are not allowed inside a URL`;
+  - `not a valid URL`;
+  - `not found`.
 - A changed path is checked against the config file's URL in the same step, so "not a valid URL" is found there.
 - A dictionary's raw `path` and `btrie` are each joined with the raw legacy `file` field, without normalizing, then
   replaced as one path. The URL rules apply to the joined path, and a `..` after a placeholder can't remove it.
 - The failures of one config file are collected while it's read, and reject it as one `ConfigurationLoaderPathError`,
-  under `ConfigurationLoaderError`. It holds the config file and the failure for each path, and its message has a line
-  for each path. `extractImportErrors` returns it as the config file's error.
-- Each failure is a `FilePathError`, and its class names the kind: `EnvNotSetError`, `EnvNoAccessError`,
-  `EnvInUrlError`, `EnvOutsideLocalConfigError`, `PlaceholderInUrlError`, `InvalidUrlError` and `FileNotFoundError`.
-  It holds the raw path, and the variable names for the first two. It never holds a value. Shaped after cspell#9796.
-- A path with a variable that isn't set and one that can't be read gets one failure for each.
+  under `ConfigurationLoaderError`. It holds the config file and the failure for each path. `extractImportErrors`
+  returns it as the config file's error.
+- Each failure is a `FilePathError` with the raw path and a reason. A path whose placeholders couldn't be replaced is a
+  `PlaceholderSubstitutionError`, which holds each of those placeholders once, with its issue. None holds a value.
+- The message is a matrix of paths and placeholders, in up to three lists:
+  - the paths with a placeholder that couldn't be replaced;
+  - each of those placeholders once, with its issue;
+  - the paths that can't be used for another reason, each with its reason.
+
+  A path is listed once, and so is a placeholder. A list with no entries is left out, with its heading. Each path
+  heading names the config file.
+
 - The local files that substituted dictionary paths name are recorded while the definitions are made, and checked once
-  after the dictionary definitions and overrides are normalized, before the reporters. A missing one adds
-  `Failed to resolve file: "<raw path>" referenced from "<config file>": not found`.
+  after the dictionary definitions and overrides are normalized, before the reporters. A missing one adds its raw
+  path with the reason `not found`.
 - Once the config file is read, a local file from a substitution exists, so output needs no disk check: a local file is
   shown as it resolves, and anything else is shown by its raw path.
 - For a word in a config file's inline lists, `cspell trace` shows where that config file was read from: the resolved

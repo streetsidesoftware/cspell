@@ -15,7 +15,8 @@ import type { VFileSystem } from '../../../fileSystem.js';
 import { getVirtualFS } from '../../../fileSystem.js';
 import { srcDirectory } from '../../../pkg-info.mjs';
 import { getEnv } from '../../../util/env.js';
-import type { FilePathError } from '../../../util/FilePathError.js';
+import type { FilePathError, PlaceholderIssue } from '../../../util/FilePathError.js';
+import { formatPlaceholderIssue, PlaceholderSubstitutionError } from '../../../util/FilePathError.js';
 import { logError, logWarning } from '../../../util/logger.js';
 import { FileResolver } from '../../../util/resolveFile.js';
 import { EnvSubstitution } from '../../../util/substituteEnv.js';
@@ -947,7 +948,7 @@ export class ConfigurationLoaderFailedToResolveError extends ConfigurationLoader
 }
 
 /**
- * A config file rejected because of the paths in it. Its message has a line for each path.
+ * A config file rejected because of the paths in it.
  */
 export class ConfigurationLoaderPathError extends ConfigurationLoaderError {
     /**
@@ -958,12 +959,48 @@ export class ConfigurationLoaderPathError extends ConfigurationLoaderError {
         configFile: URL,
         readonly errors: readonly FilePathError[],
     ) {
-        const source = relativeToCwd(configFile);
-        const lines = errors.map(
-            (error) => `Failed to resolve file: "${error.rawPath}" referenced from "${source}": ${error.message}`,
-        );
-        super(lines.join('\n'), toFilePathOrHref(configFile));
+        super(pathErrorsMessage(relativeToCwd(configFile), errors), toFilePathOrHref(configFile));
     }
+}
+
+/**
+ * Each path and each placeholder is listed once. A list with no entries is left out.
+ */
+function pathErrorsMessage(source: string, errors: readonly FilePathError[]): string {
+    const placeholderPaths = new Set<string>();
+    const issues = new Map<string, PlaceholderIssue>();
+    const otherPaths = new Map<string, string>();
+    for (const error of errors) {
+        if (error instanceof PlaceholderSubstitutionError) {
+            placeholderPaths.add(error.rawPath);
+            for (const issue of error.issues) issues.set(issue.name, issue);
+        } else if (!otherPaths.has(error.rawPath)) {
+            otherPaths.set(error.rawPath, error.message);
+        }
+    }
+    const sections: string[] = [];
+    if (placeholderPaths.size) {
+        sections.push(
+            listSection(
+                `Failed to resolve placeholders in "${source}", in the following paths:`,
+                [...placeholderPaths].map((rawPath) => `"${rawPath}"`),
+            ),
+            listSection('Failed to resolve placeholders:', [...issues.values()].map(formatPlaceholderIssue)),
+        );
+    }
+    if (otherPaths.size) {
+        sections.push(
+            listSection(
+                `Failed to resolve paths in "${source}":`,
+                [...otherPaths].map(([rawPath, reason]) => `"${rawPath}" - ${reason}`),
+            ),
+        );
+    }
+    return sections.join('\n\n');
+}
+
+function listSection(heading: string, items: string[]): string {
+    return [heading, ...items.map((item) => `- ${item}`)].join('\n');
 }
 
 export const __testing__: {
