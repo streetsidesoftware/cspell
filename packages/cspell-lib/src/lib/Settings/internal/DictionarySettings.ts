@@ -235,13 +235,12 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
         const name = determineName(filePath, def);
 
         const resolvedPath = toFilePathOrHref(resolveRelativeTo(filePath, defaultPath));
-        const bTrieFilePath = btrie ? fixDicPath(btrie, file) : undefined;
-        const bTriePath = bTrieFilePath ? toFilePathOrHref(resolveRelativeTo(bTrieFilePath, defaultPath)) : undefined;
+        let bTriePath = btrie ? fixDicPath(btrie, file) : undefined;
+        bTriePath = bTriePath ? toFilePathOrHref(resolveRelativeTo(bTriePath, defaultPath)) : undefined;
 
-        const rawFilePath = fixDicPath(rawPath, rawFile);
-        const rawBTriePath = rawBTrie ? fixDicPath(rawBTrie, rawFile) : undefined;
-        this.__rawPath = rawFilePath !== filePath ? rawFilePath : undefined;
-        this.__rawBTrie = rawBTriePath !== bTrieFilePath ? rawBTriePath : undefined;
+        const fileChanged = file !== rawFile;
+        this.__rawPath = fileChanged || relPath !== rawPath ? joinRaw(rawPath, rawFile) : undefined;
+        this.__rawBTrie = rawBTrie && (fileChanged || btrie !== rawBTrie) ? joinRaw(rawBTrie, rawFile) : undefined;
 
         const ddi: DDI = {
             name,
@@ -290,4 +289,12 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
 function substitutePath(path: string, env: EnvSubstitution | undefined): string {
     if (!env || !path) return path;
     return env.substitute(path) ?? '';
+}
+
+/**
+ * Joins the raw `path` and legacy `file` fields without normalizing, so the path stays as written.
+ */
+function joinRaw(dir: string, file: string): string {
+    if (!dir || !file) return dir || file;
+    return /[/\\]$/.test(dir) ? dir + file : `${dir}/${file}`;
 }

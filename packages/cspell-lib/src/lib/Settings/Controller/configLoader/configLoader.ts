@@ -563,8 +563,12 @@ export class ConfigLoader implements IConfigLoader {
         });
 
         const importSettings = await Promise.all(pendingImports);
-        const cfg = await this.mergeImports(cfgFile, env, importSettings);
-        if (env.errors.length) return rejectConfigFile(env.errors, cfgFile.url);
+        const cfg = await this.mergeImports(cfgFile, env, importSettings).catch((error: unknown) => {
+            // A failed substitution rejects the config file, even when another path in it fails to resolve.
+            if (env.errors.length) return undefined;
+            throw error;
+        });
+        if (!cfg || env.errors.length) return rejectConfigFile(env.errors, cfgFile.url);
         await this.registerVirtualFiles(cfg);
         return cfg;
     }

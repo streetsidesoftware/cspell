@@ -1044,7 +1044,35 @@ describe('placeholders in config paths', () => {
         const config = await loader.mergeConfigFileWithImports(configFile);
 
         expect(config.dictionaryDefinitions?.[0].path).toBe(fileURLToPath(new URL('dicts/words.txt', configURL)));
-        expect(rawPaths(config)).toEqual([path.join('./dicts', '${env:CSPELL_TEST_SET}.txt')]);
+        expect(rawPaths(config)).toEqual(['./dicts/${env:CSPELL_TEST_SET}.txt']);
+    });
+
+    test('a placeholder followed by .. stays in the raw path', async () => {
+        vi.stubEnv('CSPELL_TEST_SET', 'sub');
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [{ name: 'words', path: '${env:CSPELL_TEST_SET}/..', file: 'dict/missing.txt' }],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(config.dictionaryDefinitions?.[0].path).toBe(fileURLToPath(new URL('dict/missing.txt', configURL)));
+        expect(rawPaths(config)).toEqual(['${env:CSPELL_TEST_SET}/../dict/missing.txt']);
+    });
+
+    test('a failed substitution rejects the config file when a reporter is not found', async () => {
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [dict()],
+            reporters: ['./nowhere/reporter.mjs'],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([
+            oc({ error: expectError(message('${env:CSPELL_TEST_UNSET}/words.txt', unset)) }),
+        ]);
     });
 
     test('a dictionary in a config file imported in a circle has its path replaced', async () => {
