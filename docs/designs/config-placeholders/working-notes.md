@@ -1,0 +1,65 @@
+# Placeholders in config paths: working notes
+
+Status: in progress
+
+Working notes for [the design](./README.md). They aren't kept current once the feature is finished. The code is the
+source of truth.
+
+## To do
+
+- [ ] Move `${env:NAME}` out of the path resolvers (`patchFilename`, called by `FileResolver._resolveFile` and
+      `resolveRelativeTo` in `packages/cspell-lib/src/lib/util/resolveFile.ts`) into a step that runs when a config
+      file is read, before its paths are resolved (`ConfigLoader._mergeConfigFileWithImports`).
+- [ ] Replace `${env:NAME}` only in config files with a `file:` URL.
+- [ ] Skip substitution in a path written as a URL, using the test import resolution already uses (`isUrlLike`).
+- [ ] Reject the config file when a substitution fails (`configErrorToRawSettings`).
+- [ ] Keep the written path for the import and reporter "not found" messages.
+- [ ] Keep the written path on a dictionary definition when it had a substitution, and use it in load errors unless
+      it's a local file that exists.
+- [ ] Remove `${env:NAME}` from names handed over directly (`readConfigFile`, `readSettings`, `loadConfig`, the exported
+      `resolveFile`) and from settings converted by `_toInternalSettings`.
+- [ ] Update the doc comments in `resolveFile.ts` that say `${env:NAME}` is replaced.
+- [ ] Tests.
+- [ ] PR body.
+
+## Open questions
+
+- Whole-feature decisions: fix or feat, breaking or not, and which docs change. No user docs mention `${env:NAME}`
+  today.
+- Whether a substitution that produces a URL fails, such as `${env:BASE}/words.txt` with `BASE` holding a URL.
+- What the listings (`cspell dictionaries`, `cspell trace`) print for a substituted path.
+
+## Notes
+
+### Anchors
+
+- Path resolvers: a leading `~`, `${cwd}` and `${userHome}`. `${pathSeparator}` fits none of the three kinds and stays
+  with them.
+- `cache.cacheLocation` and `gitignoreRoot`: their own `${cwd}` and `~` (`normalizeRawSettings.ts`).
+- `globRoot` and globs: `${cwd}` and `${root}`, through cspell-glob.
+
+### Environment variables
+
+- `${env:NAME}` was added in cspell#5078, next to the resolver's existing `~` handling.
+- Order: variables are replaced before anchors resolve, so `${env:DIR}/words.txt` with `DIR=~/dicts` resolves the `~`.
+  Before, it didn't.
+- A variable set to an empty string is replaced with nothing. A `${name}` that cspell doesn't know stays as text.
+- Deno: read a variable only when `Deno.permissions.querySync` says `granted`. Otherwise the reason is "no access".
+- Reasons: `environment variable "A" is not set`, `environment variables "A" and "B" are not set`,
+  `no access to environment variable "A"`, `not a valid URL`.
+- Message: `Failed to resolve file: "<as written>" referenced from "<config file>": <reason>`.
+- A changed path is checked against the config file's URL in the same step, so "not a valid URL" is found there.
+- In-memory config files go through the same loader:
+  - settings with `import` given to `spellCheckDocument` or `DocumentValidator` (`resolveSettingsImports`);
+  - an `ICSpellConfigFile` given to `traceWords` or `suggestionsForWord`;
+  - the VS Code extension (`createCSpellConfigFile` and `mergeConfigFileWithImports`);
+  - the eslint plugin's `configFile`, which becomes an `import`.
+- Settings without `import` go through `_toInternalSettings`. A dictionary path with `${env:NAME}` there is plain text,
+  so it fails to load as a missing file and is reported with the other dictionary errors.
+- A path written as a URL: `isUrlLike` (`/^(\w[\w-]{1,63}:\/|data:|stdin:)/i`), so `file:` URLs count. Imports
+  already skip these (`resolveFilename`); dictionary and reporter paths written as URLs had their variables replaced
+  before.
+- A config file loaded from a URL: the same test as Plug'n'Play setup, which skips config files that aren't `file:`
+  (`setupPnp`).
+- Pieces to carry over from cspell#9817 (branch `claude/placeholder-rewrite-1737d5`): `canReadEnv` in `util/env.ts`, the
+  all-or-nothing substitution and its reasons, `toConfigError`, and the config rejection tests.
