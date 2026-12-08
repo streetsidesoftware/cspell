@@ -1,6 +1,7 @@
 import type { DictionaryPathFormat } from './DictionaryPathFormat.js';
 
 export interface PathInterface {
+    isAbsolute(path: string): boolean;
     relative(from: string, to: string): string;
     basename(path: string): string;
     sep: string;
@@ -64,7 +65,8 @@ export function formatDictionaryLocation(
         iPath: PathInterface;
     },
 ): string {
-    let relPath = cwd ? iPath.relative(cwd, dictSource) : dictSource;
+    // A URL, or a path shown as written, is not relative to `cwd`.
+    let relPath = cwd && iPath.isAbsolute(dictSource) ? iPath.relative(cwd, dictSource) : dictSource;
     const idxNodeModule = relPath.lastIndexOf('node_modules');
     const isNodeModule = idxNodeModule >= 0;
     if (format === 'hide') return '';

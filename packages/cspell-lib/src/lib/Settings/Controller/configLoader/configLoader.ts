@@ -260,8 +260,7 @@ export class ConfigLoader implements IConfigLoader {
         const ref = await this.resolveFilename(filenameOrURL.toString(), relativeTo || toFileDirURL('./'));
         const url = toFileURL(ref.filename);
         const href = url.href;
-        if (ref.error)
-            return new ImportError(`Failed to read config file: "${await pathToShow(ref.filename)}"`, ref.error);
+        if (ref.error) return readError(ref.filename, ref.error);
         const cached = this.cachedConfigFiles.get(href);
         if (cached) return cached;
         return this.cachedPendingConfigFile.getOrInsertComputed(href, async () => {
@@ -272,7 +271,7 @@ export class ConfigLoader implements IConfigLoader {
                 return file;
             } catch (error) {
                 // console.warn('Debug: %o', { href, error });
-                return new ImportError(`Failed to read config file: "${await pathToShow(ref.filename)}"`, error);
+                return readError(ref.filename, error);
             } finally {
                 setTimeout(() => this.cachedPendingConfigFile.delete(href), 1);
             }
@@ -866,6 +865,17 @@ async function isDirectory(fs: VFileSystem, path: URL): Promise<boolean> {
     } catch {
         return false;
     }
+}
+
+/**
+ * The cause names the file as read, so it is left out when the file is shown as written.
+ */
+async function readError(filename: string, cause: unknown): Promise<ImportError> {
+    const shown = await pathToShow(filename);
+    return new ImportError(
+        `Failed to read config file: "${shown}"`,
+        shown === toFilePathOrHref(filename) ? cause : undefined,
+    );
 }
 
 /**

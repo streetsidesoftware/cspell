@@ -13,7 +13,7 @@ const writtenPaths = new Map<string, string>();
  * @param written - the path as written in the config file.
  */
 export function recordSubstitutedPath(resolved: string | URL, written: string): void {
-    writtenPaths.set(toFileUrl(resolved).href, written);
+    writtenPaths.set(toKey(toFileUrl(resolved)), written);
 }
 
 /**
@@ -26,11 +26,22 @@ export function recordSubstitutedPath(resolved: string | URL, written: string): 
  */
 export async function pathToShow(path: string | URL): Promise<string> {
     const url = toFileUrl(path);
-    const written = writtenPaths.get(url.href);
+    const written = writtenPaths.get(toKey(url));
     if (written === undefined) return toFilePathOrHref(path);
     if (url.protocol !== 'file:') return written;
-    const file = new URL(url.pathname, url);
+    const file = withoutQuery(url);
     return (await isFile(file)) ? toFilePathOrHref(file) : written;
+}
+
+/**
+ * A `file:` URL is keyed without its query or fragment, since a file path drops them.
+ */
+function toKey(url: URL): string {
+    return url.protocol === 'file:' ? withoutQuery(url).href : url.href;
+}
+
+function withoutQuery(url: URL): URL {
+    return new URL(url.pathname, url);
 }
 
 async function isFile(url: URL): Promise<boolean> {

@@ -1,6 +1,8 @@
+import { posix } from 'node:path';
+
 import { describe, expect, test } from 'vitest';
 
-import { trimMidPath } from './helpers.js';
+import { formatDictionaryLocation, trimMidPath } from './helpers.js';
 
 describe('helpers', () => {
     test.each`
@@ -15,4 +17,17 @@ describe('helpers', () => {
     `('trimMidPath $path $width', ({ path, width, expected }) => {
         expect(trimMidPath(path, width, '/')).toBe(expected);
     });
+
+    test.each`
+        dictSource                                 | expected
+        ${'/work/project/dict/words.txt'}          | ${'dict/words.txt'}
+        ${'./${env:CSPELL_DIR}/../dict/words.txt'} | ${'./${env:CSPELL_DIR}/../dict/words.txt'}
+        ${'https://example.com/dicts/words.txt'}   | ${'https://example.com/dicts/words.txt'}
+    `(
+        'formatDictionaryLocation shows only an absolute path relative to cwd $dictSource',
+        ({ dictSource, expected }) => {
+            const options = { cwd: '/work/project', dictionaryPathFormat: 'long', iPath: posix } as const;
+            expect(formatDictionaryLocation(dictSource, 80, options)).toBe(expected);
+        },
+    );
 });
