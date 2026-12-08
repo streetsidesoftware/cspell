@@ -32,6 +32,9 @@ Resolving a path written in a config file takes two steps:
 1. Replace its placeholders. Every substitution problem is found here.
 2. Resolve the path against the file system. The file must exist.
 
+This change isn't breaking. The configs it newly rejects have a path that never named a real file. The places that no
+longer get substitution are rare uses that the shell or the calling code can take over.
+
 ## Where `${env:NAME}` is replaced
 
 `${env:NAME}` is replaced when a local config file is read, in the paths written in it: `import`, `reporters`, and a

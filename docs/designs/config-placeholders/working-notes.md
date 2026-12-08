@@ -30,8 +30,8 @@ source of truth.
 
 ## Open questions
 
-- Whole-feature decisions: fix or feat, breaking or not, and which docs change. No user docs mention `${env:NAME}`
-  today.
+- Which docs change. No user docs mention `${env:NAME}` today.
+- Whether the listings rule covers every path `cspell trace` shows, such as an imported config file.
 
 ## Notes
 
