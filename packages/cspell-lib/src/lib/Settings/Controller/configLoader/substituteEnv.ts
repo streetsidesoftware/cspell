@@ -1,4 +1,6 @@
-import type { CSpellSettings, DictionaryDefinition, ReporterSettings } from '@cspell/cspell-types';
+import { fileURLToPath } from 'node:url';
+
+import type { CSpellSettings, DictionaryDefinition, LanguageSetting, ReporterSettings } from '@cspell/cspell-types';
 
 import { canReadEnv, getEnv } from '../../../util/env.js';
 import { recordSubstitutedPath } from '../../../util/pathToShow.js';
@@ -7,7 +9,6 @@ import { isResolverPlaceholder, resolveRelativeTo } from '../../../util/resolveF
 import { replaceTemplate } from '../../../util/templates.js';
 import { isURLLike } from '../../../util/url.js';
 import { clean } from '../../../util/util.js';
-import { joinDictionaryPath } from '../../internal/index.js';
 import { normalizeImport } from './normalizeRawSettings.js';
 
 /**
@@ -33,7 +34,7 @@ interface DictionaryPaths {
 
 interface DictionaryFields {
     dictionaryDefinitions?: DictionaryDefinition[] | undefined;
-    languageSettings?: DictionaryFields[] | undefined;
+    languageSettings?: LanguageSetting[] | undefined;
 }
 
 /**
@@ -75,17 +76,24 @@ export function substituteEnvInSettings(settings: CSpellSettings, configUrl: URL
 
     function substituteInDictionaries<T extends DictionaryFields>(fields: T): T {
         const dictionaryDefinitions = mapChanged(fields.dictionaryDefinitions, substituteDictionary);
-        const languageSettings = mapChanged(fields.languageSettings, substituteInDictionaries);
+        const languageSettings = mapChanged(fields.languageSettings, substituteInLanguageSetting);
         if (dictionaryDefinitions === fields.dictionaryDefinitions && languageSettings === fields.languageSettings) {
             return fields;
         }
         return clean({ ...fields, dictionaryDefinitions, languageSettings }) as T;
     }
 
+    function substituteInLanguageSetting(setting: LanguageSetting): LanguageSetting {
+        const dictionaryDefinitions = mapChanged(setting.dictionaryDefinitions, substituteDictionary);
+        return dictionaryDefinitions === setting.dictionaryDefinitions
+            ? setting
+            : { ...setting, dictionaryDefinitions };
+    }
+
     function substituteDictionary(def: DictionaryDefinition): DictionaryDefinition {
         const { path, file, btrie } = def as DictionaryPaths;
-        const writtenPath = path || file ? joinDictionaryPath(path, file) : undefined;
-        const writtenBTrie = btrie ? joinDictionaryPath(btrie, file) : undefined;
+        const writtenPath = path || file ? joinWritten(path, file) : undefined;
+        const writtenBTrie = btrie ? joinWritten(btrie, file) : undefined;
         const newPath = writtenPath && substituteDictionaryPath(writtenPath);
         const newBTrie = writtenBTrie && substituteDictionaryPath(writtenBTrie);
         if (newPath === writtenPath && newBTrie === writtenBTrie) return def;
@@ -120,7 +128,8 @@ export function substituteEnv(written: string, configUrl: URL): string {
         throw new PlaceholderError(written, 'a URL can only come from a single variable at the start of the path');
     }
     try {
-        resolveRelativeTo(substituted, configUrl);
+        const url = resolveRelativeTo(substituted, configUrl);
+        if (url.protocol === 'file:') fileURLToPath(url);
     } catch {
         throw new PlaceholderError(written, 'not a valid URL');
     }
@@ -153,6 +162,15 @@ function envReason(notSet: Set<string>, noAccess: Set<string>): string {
 function listEnvVariables(names: Set<string>): string {
     const list = new Intl.ListFormat('en', { type: 'conjunction' }).format([...names].map((name) => `"${name}"`));
     return `environment variable${names.size === 1 ? '' : 's'} ${list}`;
+}
+
+/**
+ * Join a dictionary path with the legacy `file` field as written.
+ * A placeholder followed by `..` must stay in the path until it is substituted.
+ */
+function joinWritten(dir: string | undefined, file: string | undefined): string {
+    if (!dir || !file) return dir || file || '';
+    return /[/\\]$/.test(dir) ? dir + file : `${dir}/${file}`;
 }
 
 /**

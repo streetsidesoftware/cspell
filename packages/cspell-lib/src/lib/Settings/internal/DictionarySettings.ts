@@ -52,8 +52,8 @@ export function filterDictDefsToLoad(
 function fixPath(def: DictionaryDefinitionInternal): DictionaryDefinitionInternal {
     // Only `file` needs fixing. Dictionaries are cached by definition, so avoid making a copy.
     if (!def.file) return def;
-    const newPath = joinDictionaryPath(def.path, def.file);
-    const newBTriePath = def.btrie ? joinDictionaryPath(def.btrie, def.file) : undefined;
+    const newPath = fixDicPath(def.path, def.file);
+    const newBTriePath = def.btrie ? fixDicPath(def.btrie, def.file) : undefined;
     return {
         ...def,
         file: undefined,
@@ -62,10 +62,7 @@ function fixPath(def: DictionaryDefinitionInternal): DictionaryDefinitionInterna
     };
 }
 
-/**
- * Join a dictionary path with the legacy `file` field.
- */
-export function joinDictionaryPath(defPath: string | undefined, defFile: string | undefined): string {
+function fixDicPath(defPath: string | undefined, defFile: string | undefined): string {
     const parts = [defPath || '', defFile || ''].filter((p) => !!p);
     return parts.length > 1 ? path.join(...parts) : parts[0] || '';
 }
@@ -211,11 +208,11 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
             useCompounds,
         } = defAll;
         const defaultPath = sourceURL;
-        const filePath = joinDictionaryPath(relPath, file);
+        const filePath = fixDicPath(relPath, file);
         const name = determineName(filePath, def);
 
         const resolvedPath = toFilePathOrHref(resolveRelativeTo(filePath, defaultPath));
-        let bTriePath = btrie ? joinDictionaryPath(btrie, file) : undefined;
+        let bTriePath = btrie ? fixDicPath(btrie, file) : undefined;
         bTriePath = bTriePath ? toFilePathOrHref(resolveRelativeTo(bTriePath, defaultPath)) : undefined;
 
         const ddi: DDI = {

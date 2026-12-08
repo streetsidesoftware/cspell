@@ -996,6 +996,7 @@ describe('placeholders in config paths', () => {
         ${{ languageSettings: [{ languageId: 'md', dictionaryDefinitions: [dict()] }] }}                                    | ${'${env:CSPELL_TEST_UNSET}/words.txt'}
         ${{ overrides: [{ filename: '*.md', dictionaryDefinitions: [dict()] }] }}                                           | ${'${env:CSPELL_TEST_UNSET}/words.txt'}
         ${{ overrides: [{ filename: '*.md', languageSettings: [{ languageId: 'md', dictionaryDefinitions: [dict()] }] }] }} | ${'${env:CSPELL_TEST_UNSET}/words.txt'}
+        ${{ dictionaryDefinitions: [{ name: 'words', path: '${env:CSPELL_TEST_UNSET}/../q', file: 'words.txt' }] }}         | ${'${env:CSPELL_TEST_UNSET}/../q/words.txt'}
     `('a substitution that fails rejects the config file $file', async ({ settings, file }) => {
         vi.stubEnv('CSPELL_TEST_UNSET', undefined);
         const loader = createConfigLoader();
@@ -1015,6 +1016,7 @@ describe('placeholders in config paths', () => {
         ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_UNSET}/words.txt'} | ${'secret-value'}           | ${unset}
         ${'~/${env:CSPELL_TEST_UNSET}/words.txt'}                      | ${'secret-value'}           | ${unset}
         ${'${env:CSPELL_TEST_SET}/words.txt'}                          | ${'https://secret host'}    | ${'not a valid URL'}
+        ${'${env:CSPELL_TEST_SET}/words.txt'}                          | ${'file:///secret/%zz'}     | ${'not a valid URL'}
         ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_OTHER}/words.txt'} | ${'https://secret.example'} | ${urlRule}
         ${'${env:CSPELL_TEST_SET}${pathSeparator}words.txt'}           | ${'https://secret.example'} | ${urlRule}
         ${'x${env:CSPELL_TEST_SET}/words.txt'}                         | ${'https://secret.example'} | ${urlRule}
@@ -1037,6 +1039,31 @@ describe('placeholders in config paths', () => {
             expect(errors[0].error.message).not.toContain('secret');
             loader.clearCachedSettingsFiles();
         }
+    });
+
+    test.skipIf(process.platform === 'win32')('a value that names a file on another host is rejected', async () => {
+        const file = '${env:CSPELL_TEST_SET}/cspell.json';
+        vi.stubEnv('CSPELL_TEST_SET', '//secret-host/share');
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, { import: [file] });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(message(file, 'not a valid URL')) })]);
+    });
+
+    test('a language setting with a nested languageSettings field is read', async () => {
+        const settings = {
+            words: ['sample'],
+            languageSettings: [{ languageId: '*', languageSettings: {} }],
+        } as CSpellUserSettings;
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, settings);
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([]);
+        expect(config.words).toEqual(['sample']);
     });
 
     test.each`
