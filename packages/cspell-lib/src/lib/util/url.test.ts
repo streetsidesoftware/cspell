@@ -71,6 +71,9 @@ describe('url', () => {
     });
 
     describe('relativeToCwd', () => {
+        const remoteNearCwd = new URL(`https://example.com${cwdURL().pathname}cspell.json`);
+        const badEscape = new URL('a%zz/cspell.json', cwdURL());
+
         test.each`
             filename                                      | expected
             ${cwdURL()}                                   | ${'./'}
@@ -80,6 +83,11 @@ describe('url', () => {
             ${pathToFileURL('./samples/cspell.json')}     | ${'./samples/cspell.json'}
             ${pathToFileURL('../samples/cspell.json')}    | ${'../samples/cspell.json'}
             ${new URL('https://example.com/cspell.json')} | ${'https://example.com/cspell.json'}
+            ${remoteNearCwd}                              | ${remoteNearCwd.href}
+            ${new URL('file://server/share/cspell.json')} | ${'file://server/share/cspell.json'}
+            ${pathToFileURL('./my samples/cspell.json')}  | ${'./my samples/cspell.json'}
+            ${pathToFileURL('../my samples/cspell.json')} | ${'../my samples/cspell.json'}
+            ${badEscape}                                  | ${badEscape.href}
         `('relativeToCwd $filename', ({ filename, expected }) => {
             expect(relativeToCwd(filename)).toEqual(expected);
         });
