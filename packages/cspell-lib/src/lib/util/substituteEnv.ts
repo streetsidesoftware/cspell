@@ -9,6 +9,7 @@ import { isURLLike } from './url.js';
 
 const onlyInLocalConfig = 'environment variables are only allowed in a local config file';
 const notInURL = 'environment variables are not allowed in a path written as a URL';
+const notInsideURL = 'placeholders are not allowed inside a URL';
 
 /**
  * Replaces `${env:NAME}` in the paths of one config file while it is read, and keeps each failure.
@@ -93,7 +94,7 @@ function substituteEnv(raw: string, configUrl: URL): string | PlaceholderError {
 
     if (notSet.size || noAccess.size) return new PlaceholderError(raw, envReason(notSet, noAccess));
     if (isURLLike(substituted) && (placeholders > 1 || !raw.startsWith('${env:'))) {
-        return new PlaceholderError(raw, 'a URL can only come from a single variable at the start of the path');
+        return new PlaceholderError(raw, notInsideURL);
     }
     if (!isValidPath(substituted, configUrl)) return new PlaceholderError(raw, 'not a valid URL');
     return substituted;

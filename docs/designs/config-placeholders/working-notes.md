@@ -58,7 +58,7 @@ None.
 - Deno: read a variable only when `Deno.permissions.querySync` says `granted`. Otherwise the reason is "no access".
 - Reasons: `environment variable "A" is not set`, `environment variables "A" and "B" are not set`,
   `no access to environment variable "A"`, `not a valid URL`,
-  `a URL can only come from a single variable at the start of the path`,
+  `placeholders are not allowed inside a URL`,
   `environment variables are not allowed in a path written as a URL`,
   `environment variables are only allowed in a local config file`.
 - Message: `Failed to resolve file: "<raw path>" referenced from "<config file>": <reason>`.
