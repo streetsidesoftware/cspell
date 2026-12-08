@@ -7,26 +7,26 @@ source of truth.
 
 ## To do
 
-- [ ] Move `${env:NAME}` out of the path resolvers (`patchFilename`, called by `FileResolver._resolveFile` and
+- [x] Move `${env:NAME}` out of the path resolvers (`patchFilename`, called by `FileResolver._resolveFile` and
       `resolveRelativeTo` in `packages/cspell-lib/src/lib/util/resolveFile.ts`) into a step that runs when a config
       file is read, before its paths are resolved (`ConfigLoader._mergeConfigFileWithImports`).
-- [ ] Replace `${env:NAME}` only in config files with a `file:` URL.
-- [ ] Skip substitution in a path written as a URL, using the test import resolution already uses (`isUrlLike`).
-- [ ] Reject the config file when a substitution fails (`configErrorToRawSettings`).
-- [ ] Fail the substitution when it produces a URL, unless one variable starts the path and is its only placeholder.
-- [ ] Keep the written path for the import and reporter "not found" messages.
-- [ ] Keep the written path on a dictionary definition when it had a substitution, and use it in load errors unless
-      it's a local file that exists.
-- [ ] Apply the output rule to every path cspell shows: errors, and in `cspell dictionaries` and `cspell trace` both
-      dictionary locations and imported config files. Decide at code time whether the cspell-lib results
-      (`traceWords`, the dictionary list) or the CLI emitters apply it.
-- [ ] Name a found file without its query or fragment: `new URL(url.pathname, url)`. Resolving already removes `..`
+- [x] Replace `${env:NAME}` only in config files with a `file:` URL.
+- [x] Skip substitution in a path written as a URL, using the test import resolution already uses (`isUrlLike`).
+- [x] Reject the config file when a substitution fails (`configErrorToRawSettings`).
+- [x] Fail the substitution when it produces a URL, unless one variable starts the path and is its only placeholder.
+- [x] Keep the written path for the import and reporter "not found" messages.
+- [x] Record the written path of a dictionary with a substitution, and use it in load errors unless it's a local
+      file that exists.
+- [x] Apply the output rule to every path cspell shows: errors, and in `cspell dictionaries` and `cspell trace` both
+      dictionary locations and imported config files. cspell-lib applies it to trace results and failed
+      dictionaries; `cspell dictionaries` uses a small cspell-lib export, `pathToShow`.
+- [x] Name a found file without its query or fragment: `new URL(url.pathname, url)`. Resolving already removes `..`
       segments.
-- [ ] Remove `${env:NAME}` from names handed over directly (`readConfigFile`, `readSettings`, `loadConfig`, the exported
+- [x] Remove `${env:NAME}` from names handed over directly (`readConfigFile`, `readSettings`, `loadConfig`, the exported
       `resolveFile`) and from settings converted by `_toInternalSettings`.
-- [ ] Update the doc comments in `resolveFile.ts` that say `${env:NAME}` is replaced.
-- [ ] Tests.
-- [ ] PR body.
+- [x] Update the doc comments in `resolveFile.ts` that say `${env:NAME}` is replaced.
+- [x] Tests.
+- [x] PR body.
 
 ## Open questions
 

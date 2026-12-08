@@ -95,6 +95,7 @@ export {
     loadPnP,
     mergeInDocSettings,
     mergeSettings,
+    pathToShow,
     readConfigFile,
     readFile,
     readFileSync,

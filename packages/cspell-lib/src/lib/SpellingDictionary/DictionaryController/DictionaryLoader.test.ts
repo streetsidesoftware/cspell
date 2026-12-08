@@ -11,6 +11,7 @@ import type {
     DictionaryFileDefinitionInternal,
 } from '../../Settings/index.js';
 import { mapDictDefToInternal } from '../../Settings/index.js';
+import { recordSubstitutedPath } from '../../util/pathToShow.js';
 import { clean } from '../../util/util.js';
 import type { LoadOptions } from './DictionaryLoader.js';
 import { DictionaryLoader } from './DictionaryLoader.js';
@@ -52,6 +53,22 @@ describe('Validate DictionaryLoader', () => {
         const dictionary = await dictionaryLoader.loadDictionary(def);
         const errors = dictionary.getErrors?.();
         expect(errors).toEqual([expectedError]);
+    });
+
+    test('a substituted path that fails to load is named as written', async () => {
+        const written = '${env:CSPELL_TEST_DIR}/missing.txt';
+        const file = path.join(root, 'temp', 'DictionaryLoader', 'secret-value', 'missing.txt');
+        recordSubstitutedPath(file, written);
+        const def = dDef({ name: 'substituted', path: file });
+
+        const dictionary = await dictionaryLoader.loadDictionary(def);
+
+        const errors = dictionary.getErrors?.();
+        expect(dictionary.source).toBe(written);
+        expect(errors).toEqual([
+            oc({ message: 'failed to load', uri: written, cause: oc({ message: `Failed to read "${written}"` }) }),
+        ]);
+        expect(JSON.stringify(errors)).not.toContain('secret-value');
     });
 
     test.each`

@@ -17,7 +17,7 @@ import type { SpellingDictionaryCollection } from './SpellingDictionary/index.js
 import { getDictionaryInternal, refreshDictionaryCache } from './SpellingDictionary/index.js';
 import type { DictionaryTraceResult, WordSplits } from './textValidation/traceWord.js';
 import { traceWord } from './textValidation/traceWord.js';
-import { toFilePathOrHref } from './util/url.js';
+import { pathToShow } from './util/pathToShow.js';
 import * as util from './util/util.js';
 
 export interface TraceResult extends DictionaryTraceResult {
@@ -105,17 +105,21 @@ export async function* traceWordsAsync(
     const setOfActiveDicts = new Set(activeDictionaries);
     const setOfExcludedDicts = new Set(dictionaryReferenceCollection.blocked());
 
-    function processWord(word: string): TraceWordResult {
+    const shownPaths = new Map<string, Promise<string>>();
+
+    async function processWord(word: string): Promise<TraceWordResult> {
         const results = traceWord(word, dicts, { ...config, ignoreCase, compoundSeparator });
 
-        const r = results.map((r) => ({
-            ...r,
-            dictActive: setOfActiveDicts.has(r.dictName),
-            dictBlocked: setOfExcludedDicts.has(r.dictName),
-            dictSource: toFilePathOrHref(r.dictSource),
-            configSource: r.configSource || config.name || '',
-            splits: results.splits,
-        }));
+        const r = await Promise.all(
+            results.map(async (r) => ({
+                ...r,
+                dictActive: setOfActiveDicts.has(r.dictName),
+                dictBlocked: setOfExcludedDicts.has(r.dictName),
+                dictSource: await showPath(r.dictSource),
+                configSource: r.configSource || config.name || '',
+                splits: results.splits,
+            })),
+        );
 
         const tr = new CTraceResult(...r);
         results.splits && tr.splits.push(...results.splits);
@@ -124,7 +128,16 @@ export async function* traceWordsAsync(
     }
 
     for await (const word of words) {
-        yield processWord(word);
+        yield await processWord(word);
+    }
+
+    function showPath(path: string): Promise<string> {
+        let shown = shownPaths.get(path);
+        if (!shown) {
+            shown = pathToShow(path);
+            shownPaths.set(path, shown);
+        }
+        return shown;
     }
 }
 

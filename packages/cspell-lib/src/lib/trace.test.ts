@@ -1,6 +1,6 @@
 import type { CSpellSettings } from '@cspell/cspell-types';
 import type { TestOptions } from 'vitest';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { getDefaultSettings, mergeSettings } from './Settings/index.js';
 import { traceWords } from './trace.js';
@@ -13,6 +13,10 @@ const ac = (...params: Parameters<typeof expect.arrayContaining>) => expect.arra
 const testOptions: TestOptions = { timeout };
 
 describe('Verify trace', () => {
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
     test('tests tracing a word', testOptions, async () => {
         const words = ['apple'];
         const config = await getSettings({ ignoreWords: ['apple'], flagWords: ['apple'] });
@@ -144,6 +148,21 @@ describe('Verify trace', () => {
         );
     });
 
+    test('a substituted dictionary path that fails to load is shown as written', testOptions, async () => {
+        vi.stubEnv('CSPELL_TEST_DIR', '/secret-value');
+        const path = '${env:CSPELL_TEST_DIR}/missing.txt';
+        const configFile = {
+            url: new URL('placeholders/cspell.json', import.meta.url),
+            settings: { dictionaryDefinitions: [{ name: 'substituted', path }], dictionaries: ['substituted'] },
+        };
+
+        const results = await traceWords(['apple'], configFile, {});
+
+        const result = results.find((r) => r.dictName === 'substituted');
+        expect(result).toEqual(oc({ dictSource: path, errors: [oc({ message: 'failed to load' })] }));
+        expect(JSON.stringify(result)).not.toContain('secret-value');
+    });
+
     test('tracing with blocked dictionary.', testOptions, async () => {
         const words = ['apple'];
         const defaultConfig = await getSettings();
@@ -180,3 +199,5 @@ describe('Verify trace', () => {
 async function getSettings(...settings: CSpellSettings[]): Promise<CSpellSettings> {
     return settings.reduce((a, b) => mergeSettings(a, b), await getDefaultSettings(true));
 }
+
+// cspell:ignore unstub

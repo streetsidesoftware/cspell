@@ -64,9 +64,15 @@ export function normalizeOverrides(settings: NormalizeOverrides, pathToSettingsF
     return overrides ? { overrides } : {};
 }
 type NormalizeReporters = Pick<CSpellUserSettings, 'reporters'>;
+/**
+ * @param settings - settings with the reporters to resolve.
+ * @param pathToSettingsFile - the config file.
+ * @param written - the names as written, keyed by the name after an `${env:NAME}` substitution.
+ */
 export async function normalizeReporters(
     settings: NormalizeReporters,
     pathToSettingsFile: URL,
+    written?: Map<string, string>,
 ): Promise<NormalizeReporters> {
     if (settings.reporters === undefined) return {};
 
@@ -75,7 +81,7 @@ export async function normalizeReporters(
         const r = await resolveFile(s, pathToSettingsFile);
         if (!r.found) {
             // console.warn('Not found: %o', { filename: s, relativeTo: pathToSettingsFile.href });
-            throw new Error(`Not found: "${s}"`);
+            throw new Error(`Not found: "${written?.get(s) ?? s}"`);
         }
         return r.filename;
     }

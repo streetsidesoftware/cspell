@@ -16,14 +16,16 @@ import { getVirtualFS } from '../../../fileSystem.js';
 import { srcDirectory } from '../../../pkg-info.mjs';
 import { getEnv } from '../../../util/env.js';
 import { logError, logWarning } from '../../../util/logger.js';
+import { pathToShow, recordSubstitutedPath } from '../../../util/pathToShow.js';
+import { PlaceholderError, toConfigError } from '../../../util/PlaceholderError.js';
 import { FileResolver } from '../../../util/resolveFile.js';
 import {
     addTrailingSlash,
     cwdURL,
+    relativeToCwd,
     resolveFileWithURL,
     toFileDirURL,
     toFilePathOrHref,
-    toFileUrl,
     windowsDriveLetterToUpper,
 } from '../../../util/url.js';
 import {
@@ -48,7 +50,6 @@ import {
     normalizeCacheSettings,
     normalizeDictionaryDefs,
     normalizeGitignoreRoot,
-    normalizeImport,
     normalizeLanguageSettings,
     normalizeOverrides,
     normalizeReporters,
@@ -56,6 +57,8 @@ import {
 } from './normalizeRawSettings.js';
 import type { PnPSettingsOptional } from './PnPSettings.js';
 import { defaultPnPSettings, normalizePnPSettings } from './PnPSettings.js';
+import type { EnvSubstitution } from './substituteEnv.js';
+import { substituteEnvInSettings } from './substituteEnv.js';
 import type { CSpellSettingsI, CSpellSettingsWST } from './types.js';
 
 export type StopSearchAt = URL | string | (URL | string)[] | undefined;
@@ -257,7 +260,8 @@ export class ConfigLoader implements IConfigLoader {
         const ref = await this.resolveFilename(filenameOrURL.toString(), relativeTo || toFileDirURL('./'));
         const url = toFileURL(ref.filename);
         const href = url.href;
-        if (ref.error) return new ImportError(`Failed to read config file: "${ref.filename}"`, ref.error);
+        if (ref.error)
+            return new ImportError(`Failed to read config file: "${await pathToShow(ref.filename)}"`, ref.error);
         const cached = this.cachedConfigFiles.get(href);
         if (cached) return cached;
         return this.cachedPendingConfigFile.getOrInsertComputed(href, async () => {
@@ -268,7 +272,7 @@ export class ConfigLoader implements IConfigLoader {
                 return file;
             } catch (error) {
                 // console.warn('Debug: %o', { href, error });
-                return new ImportError(`Failed to read config file: "${ref.filename}"`, error);
+                return new ImportError(`Failed to read config file: "${await pathToShow(ref.filename)}"`, error);
             } finally {
                 setTimeout(() => this.cachedPendingConfigFile.delete(href), 1);
             }
@@ -498,7 +502,9 @@ export class ConfigLoader implements IConfigLoader {
             pnpFiles: cfg.settings.pnpFiles ?? pnpSettings?.pnpFiles,
         };
 
-        const result = this._mergeConfigFileWithImports(cfgFile, pnp, referencedBy);
+        const result = this._mergeConfigFileWithImports(cfgFile, pnp, referencedBy).catch((error) =>
+            rejectConfigFile(error, cfgFile.url),
+        );
         this.cachedMergedConfig.set(cfgFile, { pnpSettings, referencedBy, result });
         return result;
     }
@@ -523,9 +529,12 @@ export class ConfigLoader implements IConfigLoader {
         const href = cfgFile.url.href;
 
         const referencedSet = new Set(referencedBy);
-        const imports = normalizeImport(cfgFile.settings.import);
+        const substitution = substituteEnvInSettings(cfgFile.settings, cfgFile.url);
+        const { imports, written } = substitution;
 
-        const __imports = await Promise.all(imports.map((name) => this.resolveFilename(name, cfgFile.url)));
+        const __imports = await Promise.all(
+            imports.map((name) => this.resolveFilename(name, cfgFile.url, written.get(name))),
+        );
 
         const toImport = __imports.map((ref) => this.importSettings(ref, pnpSettings, [...referencedBy, href]));
 
@@ -542,21 +551,23 @@ export class ConfigLoader implements IConfigLoader {
         });
 
         const importSettings = await Promise.all(pendingImports);
-        const cfg = await this.mergeImports(cfgFile, importSettings);
+        const cfg = await this.mergeImports(cfgFile, substitution, importSettings);
         await this.registerVirtualFiles(cfg);
         return cfg;
     }
 
     /**
      * normalizeSettings handles correcting all relative paths, anchoring globs, and importing other config files.
-     * @param rawSettings - raw configuration settings
-     * @param pathToSettingsFile - path to the source file of the configuration settings.
+     * @param cfgFile - the config file.
+     * @param substitution - the config file's settings after `${env:NAME}` substitution.
+     * @param importedSettings - the settings of the config files it imports.
      */
     protected async mergeImports(
         cfgFile: CSpellConfigFile,
+        substitution: EnvSubstitution,
         importedSettings: CSpellUserSettings[],
     ): Promise<CSpellSettingsI> {
-        const rawSettings = configToRawSettings(cfgFile);
+        const rawSettings = configToRawSettings(cfgFile, substitution.settings);
 
         const url = cfgFile.url;
         const fileRef = rawSettings.__importRef;
@@ -575,7 +586,7 @@ export class ConfigLoader implements IConfigLoader {
         const normalizedDictionaryDefs = normalizeDictionaryDefs(settings, url);
         const normalizedSettingsGlobs = normalizeSettingsGlobs(settings, url);
         const normalizedOverrides = normalizeOverrides(settings, url);
-        const normalizedReporters = await normalizeReporters(settings, url);
+        const normalizedReporters = await normalizeReporters(settings, url, substitution.written);
         const normalizedGitignoreRoot = normalizeGitignoreRoot(settings, url);
         const normalizedCacheSettings = normalizeCacheSettings(settings, url);
 
@@ -659,19 +670,35 @@ export class ConfigLoader implements IConfigLoader {
         return r.found ? toFileURL(r.filename) : undefined;
     }
 
-    private async resolveFilename(filename: string | URL, relativeTo: string | URL): Promise<ImportFileRef> {
+    /**
+     * @param filename - the name of the config file.
+     * @param relativeTo - where to resolve it from.
+     * @param written - the name as written, if it had a substitution.
+     */
+    private async resolveFilename(
+        filename: string | URL,
+        relativeTo: string | URL,
+        written?: string,
+    ): Promise<ImportFileRef> {
         if (filename instanceof URL) return { filename: toFilePathOrHref(filename) };
-        if (isUrlLike(filename)) return { filename: toFilePathOrHref(filename) };
+        if (isUrlLike(filename)) {
+            if (written) recordSubstitutedPath(filename, written);
+            return { filename: toFilePathOrHref(filename) };
+        }
 
         const r = await this.fileResolver.resolveFile(filename, relativeTo);
 
-        if (r.warning) {
+        // The warning shows the name after the substitution.
+        if (r.warning && !written) {
             logWarning(r.warning);
         }
 
+        const resolved = r.filename.startsWith('file:/') ? fileURLToPath(r.filename) : r.filename;
+        if (written) recordSubstitutedPath(resolved, written);
+
         return {
-            filename: r.filename.startsWith('file:/') ? fileURLToPath(r.filename) : r.filename,
-            error: r.found ? undefined : new ConfigurationLoaderFailedToResolveError(filename, relativeTo),
+            filename: resolved,
+            error: r.found ? undefined : new ConfigurationLoaderFailedToResolveError(written ?? filename, relativeTo),
         };
     }
 
@@ -841,6 +868,14 @@ async function isDirectory(fs: VFileSystem, path: URL): Promise<boolean> {
     }
 }
 
+/**
+ * A substitution that failed in any path of a config file rejects the config file.
+ */
+function rejectConfigFile(error: unknown, url: URL): CSpellSettingsI {
+    if (!(error instanceof PlaceholderError)) throw error;
+    return toInternalSettings(configErrorToRawSettings(toConfigError(error, url), url));
+}
+
 export class ConfigurationLoaderError extends Error {
     constructor(
         message: string,
@@ -871,31 +906,14 @@ export class ConfigurationLoaderFailedToResolveError extends ConfigurationLoader
     }
 }
 
-function relativeToCwd(file: string | URL): string {
-    const url = toFileUrl(file);
-    const cwdPath = cwdURL().pathname.split('/').slice(0, -1);
-    const urlPath = url.pathname.split('/');
-    if (urlPath[0] !== cwdPath[0]) return toFilePathOrHref(file);
-    let i = 0;
-    for (; i < cwdPath.length; ++i) {
-        if (cwdPath[i] !== urlPath[i]) break;
-    }
-    const segments = cwdPath.length - i;
-    if (segments > 3) return toFilePathOrHref(file);
-    const prefix = [...'.'.repeat(segments)].map(() => '..').join('/');
-    return [prefix || '.', ...urlPath.slice(i)].join('/');
-}
-
 export const __testing__: {
     getDefaultConfigLoaderInternal: typeof getDefaultConfigLoaderInternal;
     normalizeCacheSettings: typeof normalizeCacheSettings;
     validateRawConfigVersion: typeof validateRawConfigVersion;
     resolveGlobRoot: typeof resolveGlobRoot;
-    relativeToCwd: typeof relativeToCwd;
 } = {
     getDefaultConfigLoaderInternal,
     normalizeCacheSettings,
     validateRawConfigVersion,
     resolveGlobRoot,
-    relativeToCwd,
 };

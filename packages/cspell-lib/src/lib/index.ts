@@ -100,6 +100,7 @@ export { DocumentValidator, type DocumentValidatorOptions, shouldCheckDocument }
 export type { TraceOptions, TraceResult, TraceWordResult } from './trace.js';
 export { traceWords, traceWordsAsync } from './trace.js';
 export { getLogger, type Logger, setLogger } from './util/logger.js';
+export { pathToShow } from './util/pathToShow.js';
 export { resolveFile } from './util/resolveFile.js';
 export * as Text from './util/textApi.js';
 export {

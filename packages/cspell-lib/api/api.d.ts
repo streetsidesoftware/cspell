@@ -1150,6 +1150,15 @@ export declare function setLogger(logger: Logger): Logger;
  * @returns the current logger.
  */
 export declare function getLogger(): Logger;
+/**
+ * Name a dictionary or config file in output.
+ *
+ * A path written in a config file with an `${env:NAME}` substitution is named by the local file it resolves to,
+ * without a query or fragment, if that file exists. Otherwise it is named as written.
+ * @param path - the location of the file.
+ * @returns the path or URL to show.
+ */
+export declare function pathToShow(path: string | URL): Promise<string>;
 declare function stringToRegExpOrUndefined(pattern: string | RegExp, defaultFlags?: string, forceFlags?: string): RegExp | undefined;
 declare function splitCamelCaseWordWithOffset(wo: TextOffset): TextOffset[];
 /**

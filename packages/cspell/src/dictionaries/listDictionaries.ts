@@ -9,6 +9,7 @@ import {
     getDefaultSettings,
     getGlobalSettingsAsync,
     mergeSettings,
+    pathToShow,
 } from 'cspell-lib';
 
 import type { DictionariesOptions } from '../options.js';
@@ -190,14 +191,14 @@ export async function listDictionaries(options: DictionariesOptions): Promise<Li
     const enabledDictionaries = new Set(dictRefs.enabled());
     const blockedDictionaries = new Set(dictRefs.blocked());
 
-    function toListDictionariesResult(dict: DictionaryDefinition): ListDictionariesResult {
+    async function toListDictionariesResult(dict: DictionaryDefinition): Promise<ListDictionariesResult> {
         const inline = extractInlineDictionaries(dict);
         return {
             name: dict.name,
             description: dict.description,
             enabled: enabledDictionaries.has(dict.name),
             blocked: blockedDictionaries.has(dict.name),
-            path: dict.path,
+            path: dict.path && (await pathToShow(dict.path)),
             inline,
             locales: [...(dictionaryLocalesAndFileTypes.get(dict.name)?.locales || [])].sort(),
             fileTypes: [...(dictionaryLocalesAndFileTypes.get(dict.name)?.fileTypes || [])].sort(),
@@ -214,5 +215,5 @@ export async function listDictionaries(options: DictionariesOptions): Promise<Li
 
     const specialDicts = options.enabled !== false ? extractSpecialDictionaries(config) : [];
 
-    return [...specialDicts, ...dictionaryDefinitions.map(toListDictionariesResult)];
+    return [...specialDicts, ...(await Promise.all(dictionaryDefinitions.map(toListDictionariesResult)))];
 }

@@ -7,6 +7,7 @@ export {
 export {
     calcDictionaryDefsToLoad,
     filterDictDefsToLoad,
+    joinDictionaryPath,
     mapDictDefsToInternal,
     mapDictDefToInternal,
 } from './DictionarySettings.js';
