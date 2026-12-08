@@ -18,7 +18,7 @@ source of truth.
 - [x] Record the written path of a dictionary with a substitution, and use it in load errors unless it's a local
       file that exists.
 - [x] Apply the output rule to every path cspell shows: errors, and in `cspell dictionaries` and `cspell trace` both
-      dictionary locations and imported config files. cspell-lib applies it to trace results and failed
+      dictionary locations and imported config files. The cspell-lib package applies it to trace results and failed
       dictionaries; `cspell dictionaries` uses a small cspell-lib export, `pathToShow`.
 - [x] Name a found file without its query or fragment: `new URL(url.pathname, url)`. Resolving already removes `..`
       segments.

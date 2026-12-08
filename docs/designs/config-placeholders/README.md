@@ -2,14 +2,14 @@
 
 ## Why
 
-A config file can contain paths with placeholders in them. cspell replaces `${env:NAME}` with the value of an
+A config file can contain paths with placeholders in them. CSpell replaces `${env:NAME}` with the value of an
 environment variable, so one config works on machines and in CI runs that keep a file in different places. Anchors such
 as `~` and `${cwd}` say where a path starts.
 
 Today cspell replaces placeholders while it resolves a path. That goes wrong for people who use environment variables in
 their config:
 
-- A variable that isn't set stays in the path as text. cspell looks for a file with `${env:NAME}` in its name, and
+- A variable that isn't set stays in the path as text. CSpell looks for a file with `${env:NAME}` in its name, and
   reports a missing dictionary or import under that name. For a reporter, it stops with a stack trace.
 - A substitution that leaves a path that isn't a valid URL stops cspell with a stack trace.
 
