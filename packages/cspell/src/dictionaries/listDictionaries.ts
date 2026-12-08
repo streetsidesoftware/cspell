@@ -212,7 +212,7 @@ export async function listDictionaries(options: DictionariesOptions): Promise<Li
         return options.enabled === enabledDictionaries.has(dict.name);
     }
 
-    const dictionaries = (await getDictionaryInfo(config)).filter(filterDicts);
+    const dictionaries = getDictionaryInfo(config).filter(filterDicts);
     dictionaries.sort((a, b) => a.name.localeCompare(b.name));
 
     const specialDicts = options.enabled !== false ? extractSpecialDictionaries(config) : [];

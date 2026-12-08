@@ -8,7 +8,7 @@ describe('getDictionaryInfo', () => {
         const words: DictionaryDefinition = { name: 'words', description: 'Some words', path: '/dicts/words.txt' };
         const inline: DictionaryDefinition = { name: 'inline', words: ['one'] };
 
-        const result = await getDictionaryInfo({ dictionaryDefinitions: [words, inline] });
+        const result = getDictionaryInfo({ dictionaryDefinitions: [words, inline] });
 
         expect(result).toEqual([
             { name: 'words', description: 'Some words', path: '/dicts/words.txt', definition: words },
@@ -17,6 +17,6 @@ describe('getDictionaryInfo', () => {
     });
 
     test('settings without dictionary definitions', async () => {
-        expect(await getDictionaryInfo({})).toEqual([]);
+        expect(getDictionaryInfo({})).toEqual([]);
     });
 });

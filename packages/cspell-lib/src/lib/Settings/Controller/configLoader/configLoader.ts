@@ -19,7 +19,6 @@ import { logError, logWarning } from '../../../util/logger.js';
 import type { PlaceholderError } from '../../../util/PlaceholderError.js';
 import { toConfigError } from '../../../util/PlaceholderError.js';
 import { FileResolver } from '../../../util/resolveFile.js';
-import { shownPath } from '../../../util/shownPath.js';
 import { EnvSubstitution } from '../../../util/substituteEnv.js';
 import {
     addTrailingSlash,
@@ -603,6 +602,8 @@ export class ConfigLoader implements IConfigLoader {
         const normalizedDictionaryDefs = normalizeDictionaryDefs(settings, url, env);
         const normalizedSettingsGlobs = normalizeSettingsGlobs(settings, url);
         const normalizedOverrides = normalizeOverrides(settings, url, env);
+        // The local files that replaced dictionary paths name must exist.
+        await env.checkFiles(this.fs);
         const normalizedReporters = await normalizeReporters(settings, url, env);
         const normalizedGitignoreRoot = normalizeGitignoreRoot(settings, url);
         const normalizedCacheSettings = normalizeCacheSettings(settings, url);
@@ -698,7 +699,14 @@ export class ConfigLoader implements IConfigLoader {
         raw?: string,
     ): Promise<ImportFileRef> {
         if (filename instanceof URL) return { filename: toFilePathOrHref(filename) };
-        if (isUrlLike(filename)) return { filename: toFilePathOrHref(filename) };
+        if (isUrlLike(filename)) {
+            const ref: ImportFileRef = { filename: toFilePathOrHref(filename) };
+            // A local file that a replaced name gives must exist, like a local import found by name.
+            if (raw && (await isMissingLocalFile(this.fs, toFileURL(filename)))) {
+                ref.error = new ConfigurationLoaderFailedToResolveError(raw, relativeTo);
+            }
+            return ref;
+        }
 
         const r = await this.fileResolver.resolveFile(filename, relativeTo);
 
@@ -715,11 +723,12 @@ export class ConfigLoader implements IConfigLoader {
 
     /**
      * Read a config file imported by a name with an `${env:NAME}` substitution.
-     * A read error names it by its raw name, without its cause, unless it is a local file that exists.
+     * A local file was found when it was resolved, so its read error is kept. Any other read error names the import by
+     * its raw name, without its cause.
      */
     async #readImport(filename: string, raw: string): Promise<CSpellConfigFile | Error> {
         const file = await this.readConfigFile(filename);
-        if (!(file instanceof Error) || (await shownPath(filename, raw)) !== raw) return file;
+        if (!(file instanceof Error) || toFileURL(filename).protocol === 'file:') return file;
         return new ImportError(`Failed to read config file: "${raw}"`);
     }
 
@@ -886,6 +895,18 @@ async function isDirectory(fs: VFileSystem, path: URL): Promise<boolean> {
         return (await fs.stat(path)).isDirectory();
     } catch {
         return false;
+    }
+}
+
+/**
+ * A local file, without its query or fragment, that doesn't exist. A URL that isn't a local file isn't checked.
+ */
+async function isMissingLocalFile(fs: VFileSystem, url: URL): Promise<boolean> {
+    if (url.protocol !== 'file:') return false;
+    try {
+        return !(await fs.stat(new URL(url.pathname, url))).isFile();
+    } catch {
+        return true;
     }
 }
 

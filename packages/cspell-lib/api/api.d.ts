@@ -212,9 +212,15 @@ interface DictionaryFileDefinitionInternal extends Readonly<DictionaryDefinition
   readonly weightMap?: WeightMap | undefined;
   /** The path to the config file that contains this dictionary definition */
   readonly __source?: string | undefined;
-  /** The raw `path` from the config file, when it differs from `path`. */
+  /**
+   * The raw `path` from the config file, shown in place of `path` when a substitution made it a URL that isn't a
+   * local file.
+   */
   readonly __rawPath?: string | undefined;
-  /** The raw `btrie` path from the config file, when it differs from `btrie`. */
+  /**
+   * The raw `btrie` path from the config file, shown in place of `btrie` when a substitution made it a URL that isn't
+   * a local file.
+   */
   readonly __rawBTrie?: string | undefined;
 }
 declare const SymbolCSpellSettingsInternal: unique symbol;
@@ -502,7 +508,7 @@ interface DictionaryInfo {
  * @param settings - the settings, such as those from `readSettings` or `mergeSettings`.
  * @returns one entry for each dictionary definition, in order.
  */
-export declare function getDictionaryInfo(settings: CSpellSettings | CSpellSettingsInternal): Promise<DictionaryInfo[]>;
+export declare function getDictionaryInfo(settings: CSpellSettings | CSpellSettingsInternal): DictionaryInfo[];
 export declare function refreshDictionaryCache(maxAge?: number): Promise<void>;
 type LoadOptions = DictionaryDefinitionInternal;
 export declare class SpellingDictionaryLoadError extends Error {

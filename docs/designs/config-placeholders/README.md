@@ -72,13 +72,19 @@ reports the mistake like any other config error, in every command, and nothing s
 Each path that fails is reported, not only the first. Its error names the path as written, the config file, and the
 reason.
 
+A substituted dictionary or import path that names a local file that doesn't exist also rejects the config file, and
+its error names the path as written. Someone writing a config wants to know it works, but may not try every dictionary,
+so a broken one would show up much later. That matters most with a variable, because where the path leads depends on
+each user's environment.
+
 ## Paths in output
 
 Wherever cspell shows a path with a substitution, in an error, a listing or any other output, it shows the local file
 the path resolves to, without a query or fragment, if that file exists. Otherwise it shows the path as written. A
 substitution error always names the path as written.
 
-Dictionaries are still opened only when they're used, so a dictionary file isn't checked when the config file is read.
-Checking it then would add file access for every dictionary in every config, and network access for remote ones, for
-dictionaries that may never be used. So a dictionary path with a substitution is checked when it's shown: when the
-dictionary fails to load, or when `cspell dictionaries` or `cspell trace` lists it.
+Dictionaries are still opened only when they're used. A dictionary path without a substitution isn't checked when the
+config file is read: that would add file access for every dictionary in every config, and network access for remote
+ones, for dictionaries that may never be used. A substituted path that names a local file is checked then, as described
+above. Such paths are rare, and the check is one file lookup. A remote one isn't checked, and it's always shown as
+written.

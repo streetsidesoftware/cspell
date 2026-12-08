@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 
+import type { VFileSystem } from '../fileSystem.js';
 import { canReadEnv, getEnv } from './env.js';
 import { PlaceholderError } from './PlaceholderError.js';
 import { isResolverPlaceholder, resolveRelativeTo } from './resolveFile.js';
@@ -12,6 +13,8 @@ import { isURLLike } from './url.js';
 export class EnvSubstitution {
     /** The paths that failed, in the order they were replaced. */
     readonly errors: PlaceholderError[] = [];
+    /** The local files that replaced paths name, by raw path. */
+    readonly #files = new Map<string, URL>();
 
     /**
      * @param configUrl - the config file. Only a local config file gets substitution.
@@ -28,6 +31,35 @@ export class EnvSubstitution {
         if (typeof result === 'string') return result;
         this.errors.push(result);
         return undefined;
+    }
+
+    /**
+     * Record a local file that a replaced path names. `checkFiles` reports it if it doesn't exist.
+     * @param raw - the path from the config file.
+     * @param url - the local file it resolves to.
+     */
+    requireFile(raw: string, url: URL): void {
+        this.#files.set(raw, new URL(url.pathname, url));
+    }
+
+    /**
+     * Report each recorded file that doesn't exist, by its raw path.
+     * @param fs - the file system to look in.
+     */
+    async checkFiles(fs: VFileSystem): Promise<void> {
+        const files = [...this.#files];
+        const found = await Promise.all(files.map(([, url]) => isFile(fs, url)));
+        files.forEach(([raw], i) => {
+            if (!found[i]) this.errors.push(new PlaceholderError(raw, 'not found'));
+        });
+    }
+}
+
+async function isFile(fs: VFileSystem, url: URL): Promise<boolean> {
+    try {
+        return (await fs.stat(url)).isFile();
+    } catch {
+        return false;
     }
 }
 

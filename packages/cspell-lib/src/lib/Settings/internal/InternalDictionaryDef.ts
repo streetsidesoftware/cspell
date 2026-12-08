@@ -34,9 +34,15 @@ export interface DictionaryFileDefinitionInternal
     readonly weightMap?: WeightMap | undefined;
     /** The path to the config file that contains this dictionary definition */
     readonly __source?: string | undefined;
-    /** The raw `path` from the config file, when it differs from `path`. */
+    /**
+     * The raw `path` from the config file, shown in place of `path` when a substitution made it a URL that isn't a
+     * local file.
+     */
     readonly __rawPath?: string | undefined;
-    /** The raw `btrie` path from the config file, when it differs from `btrie`. */
+    /**
+     * The raw `btrie` path from the config file, shown in place of `btrie` when a substitution made it a URL that isn't
+     * a local file.
+     */
     readonly __rawBTrie?: string | undefined;
 }
 
@@ -49,7 +55,8 @@ export type DictionaryDefinitionInternalWithSource = DictionaryDefinitionInterna
 };
 
 /**
- * The raw path of the file the dictionary is loaded from, if it had an `${env:NAME}` substitution.
+ * The raw path to show for the file the dictionary is loaded from, if an `${env:NAME}` substitution made it a URL that
+ * isn't a local file.
  */
 export function rawDictionarySource(def: DictionaryFileDefinitionInternal): string | undefined {
     return def.btrie ? def.__rawBTrie : def.__rawPath;

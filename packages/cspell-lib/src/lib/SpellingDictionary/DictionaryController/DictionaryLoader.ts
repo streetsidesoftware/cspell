@@ -29,7 +29,6 @@ import {
 } from '../../Settings/index.js';
 import { normalizeLocaleForIntl } from '../../Settings/LanguageSettings.js';
 import { toError } from '../../util/errors.js';
-import { shownPath } from '../../util/shownPath.js';
 import { SimpleCache } from '../../util/simpleCache.js';
 import { SpellingDictionaryLoadError } from '../SpellingDictionaryError.js';
 
@@ -282,17 +281,17 @@ async function load(reader: Reader, uri: URL, options: LoadOptions): Promise<Spe
 }
 
 /**
- * A path with an `${env:NAME}` substitution that doesn't name an existing local file is shown by its raw path,
- * without the error that caused the failure.
+ * A path that an `${env:NAME}` substitution made a URL that isn't a local file is shown by its raw path, without the
+ * error that caused the failure.
  */
-async function failedToLoadDictionary(
+function failedToLoadDictionary(
     fileOrUri: string | URL,
     url: URL,
     options: LoadFileOptions,
     error: Error,
-): Promise<SpellingDictionary> {
+): SpellingDictionary {
     const raw = rawDictionarySource(options);
-    if (!raw || (await shownPath(url, raw)) !== raw) {
+    if (!raw) {
         const loadError = new SpellingDictionaryLoadError(url.href, options, error, 'failed to load');
         return createFailedToLoadDictionary(options.name, fileOrUri, loadError, options);
     }

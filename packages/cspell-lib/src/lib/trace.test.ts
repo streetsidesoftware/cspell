@@ -1,7 +1,9 @@
 import type { CSpellSettings } from '@cspell/cspell-types';
+import { createRedirectProvider } from 'cspell-io';
 import type { TestOptions } from 'vitest';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
+import { getVirtualFS } from './fileSystem.js';
 import { getDefaultSettings, mergeSettings } from './Settings/index.js';
 import { traceWords } from './trace.js';
 
@@ -149,14 +151,17 @@ describe('Verify trace', () => {
     });
 
     test('a substituted dictionary path that fails to load is shown raw', testOptions, async () => {
-        vi.stubEnv('CSPELL_TEST_DIR', '/secret-value');
-        const path = '${env:CSPELL_TEST_DIR}/missing.txt';
+        const remoteURL = new URL('https://secret.example/secret-value/');
+        const provider = createRedirectProvider('trace-test', remoteURL, new URL('placeholders/', import.meta.url));
+        const registration = getVirtualFS().registerFileSystemProvider(provider);
+        vi.stubEnv('CSPELL_TEST_DIR', remoteURL.href);
+        const path = '${env:CSPELL_TEST_DIR}missing.txt';
         const configFile = {
             url: new URL('placeholders/cspell.json', import.meta.url),
             settings: { dictionaryDefinitions: [{ name: 'substituted', path }], dictionaries: ['substituted'] },
         };
 
-        const results = await traceWords(['apple'], configFile, {});
+        const results = await traceWords(['apple'], configFile, {}).finally(() => registration.dispose());
 
         const result = results.find((r) => r.dictName === 'substituted');
         expect(result).toEqual(oc({ dictSource: path, errors: [oc({ message: 'failed to load' })] }));

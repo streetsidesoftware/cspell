@@ -1,10 +1,11 @@
 import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { createRedirectProvider } from 'cspell-io';
+import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 
 import { pathPackageRoot } from '../../../test-util/test.locations.js';
-import { getFileSystem } from '../../fileSystem.js';
+import { getFileSystem, getVirtualFS } from '../../fileSystem.js';
 import type {
     DictionaryDefinitionInlineInternal,
     DictionaryDefinitionInternal,
@@ -55,42 +56,59 @@ describe('Validate DictionaryLoader', () => {
         expect(errors).toEqual([expectedError]);
     });
 
-    afterEach(() => {
-        vi.unstubAllEnvs();
-    });
+    describe('a remote location from a variable', () => {
+        const remoteURL = new URL('https://secret.example/secret-value/');
+        const provider = createRedirectProvider('loader-test', remoteURL, pathToFileURL(path.join(root, 'temp/')));
+        let dispose: (() => void) | undefined;
 
-    test('a substituted path that fails to load is named by its raw path', async () => {
-        const raw = '${env:CSPELL_TEST_DIR}/missing.txt';
-        vi.stubEnv('CSPELL_TEST_DIR', path.join(root, 'temp', 'DictionaryLoader', 'secret-value'));
-        const def = substitutedDef({ name: 'substituted', path: raw });
+        beforeAll(() => {
+            dispose = getVirtualFS().registerFileSystemProvider(provider).dispose;
+        });
 
-        const dictionary = await dictionaryLoader.loadDictionary(def);
+        afterAll(() => dispose?.());
 
-        const errors = dictionary.getErrors?.();
-        expect(dictionary.source).toBe(raw);
-        expect(errors).toEqual([
-            oc({ message: 'failed to load', uri: raw, cause: oc({ message: `Failed to read "${raw}"` }) }),
-        ]);
-        expect(JSON.stringify(errors)).not.toContain('secret-value');
-    });
+        afterEach(() => {
+            vi.unstubAllEnvs();
+        });
 
-    test('a dictionary at the same location as a substituted one keeps its own path', async () => {
-        const raw = '${env:CSPELL_TEST_DIR}/missing.txt';
-        const dir = path.join(root, 'temp', 'DictionaryLoader', 'shared');
-        const file = path.join(dir, 'missing.txt');
-        vi.stubEnv('CSPELL_TEST_DIR', dir);
-        const substituted = substitutedDef({ name: 'substituted', path: raw });
-        const plain = dDef({ name: 'plain', path: file });
+        test('a substituted path that fails to load is named by its raw path', async () => {
+            const raw = '${env:CSPELL_TEST_DIR}missing.txt';
+            vi.stubEnv('CSPELL_TEST_DIR', remoteURL.href);
+            const def = substitutedDef({ name: 'substituted', path: raw });
 
-        const [dictSubstituted, dictPlain] = await Promise.all([
-            dictionaryLoader.loadDictionary(substituted),
-            dictionaryLoader.loadDictionary(plain),
-        ]);
+            const dictionary = await dictionaryLoader.loadDictionary(def);
 
-        expect(dictSubstituted.source).toBe(raw);
-        expect(dictPlain.getErrors?.()).toEqual([
-            oc({ message: 'failed to load', uri: pathToFileURL(file).href, cause: oc(errorENOENT) }),
-        ]);
+            const errors = dictionary.getErrors?.();
+            expect(dictionary.source).toBe(raw);
+            expect(errors).toEqual([
+                oc({ message: 'failed to load', uri: raw, cause: oc({ message: `Failed to read "${raw}"` }) }),
+            ]);
+            expect(JSON.stringify(errors)).not.toContain('secret-value');
+        });
+
+        test('a dictionary at the same location as a substituted one keeps its own path', async () => {
+            const raw = '${env:CSPELL_TEST_DIR}shared/missing.txt';
+            const file = new URL('shared/missing.txt', remoteURL).href;
+            vi.stubEnv('CSPELL_TEST_DIR', remoteURL.href);
+            const substituted = substitutedDef({ name: 'substituted', path: raw });
+            const plain = dDef({ name: 'plain', path: file });
+
+            const [dictSubstituted, dictPlain] = await Promise.all([
+                dictionaryLoader.loadDictionary(substituted),
+                dictionaryLoader.loadDictionary(plain),
+            ]);
+
+            expect(dictSubstituted.source).toBe(raw);
+            expect(dictPlain.getErrors?.()).toEqual([oc({ message: 'failed to load', uri: file })]);
+        });
+
+        test('a substituted path that names a local file is not kept', () => {
+            vi.stubEnv('CSPELL_TEST_DIR', path.join(root, 'temp'));
+            const def = substitutedDef({ name: 'substituted', path: '${env:CSPELL_TEST_DIR}/missing.txt' });
+
+            expect(def).toEqual(oc({ path: path.join(root, 'temp', 'missing.txt') }));
+            expect(JSON.stringify(def)).not.toContain('${env:');
+        });
     });
 
     test.each`

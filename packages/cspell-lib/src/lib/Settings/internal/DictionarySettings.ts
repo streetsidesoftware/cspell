@@ -231,12 +231,14 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
         const filePath = dictPath.path;
         const name = determineName(filePath, def);
 
-        const resolvedPath = toFilePathOrHref(resolveRelativeTo(filePath, defaultPath));
+        const resolvedURL = resolveRelativeTo(filePath, defaultPath);
+        const resolvedPath = toFilePathOrHref(resolvedURL);
         const bTrie = btrie ? substituteDictPath(btrie, file, env) : undefined;
-        const bTriePath = bTrie?.path ? toFilePathOrHref(resolveRelativeTo(bTrie.path, defaultPath)) : undefined;
+        const bTrieURL = bTrie?.path ? resolveRelativeTo(bTrie.path, defaultPath) : undefined;
+        const bTriePath = bTrieURL && toFilePathOrHref(bTrieURL);
 
-        this.__rawPath = dictPath.raw;
-        this.__rawBTrie = bTrie?.raw;
+        this.__rawPath = rawPathToShow(dictPath.raw, resolvedURL, env);
+        this.__rawBTrie = bTrieURL && rawPathToShow(bTrie?.raw, bTrieURL, env);
 
         const ddi: DDI = {
             name,
@@ -281,8 +283,7 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
 
 /**
  * Joins a dictionary path with the legacy `file` field, then replaces `${env:NAME}` in the joined path as a whole.
- * @returns the path to use, and the raw path when a substitution changed it. A path whose substitution fails is empty:
- *   the config file is rejected, so it is never used.
+ * @returns the path to use, and the raw path when a substitution changed it.
  */
 function substituteDictPath(
     dir: string,
@@ -290,9 +291,24 @@ function substituteDictPath(
     env: EnvSubstitution | undefined,
 ): { path: string; raw?: string | undefined } {
     const raw = joinRaw(dir, file);
-    const substituted = env && raw ? (env.substitute(raw) ?? '') : raw;
+    const substituted = env && raw ? env.substitute(raw) : raw;
     if (substituted === raw) return { path: fixDicPath(dir, file) };
+    // The config file is rejected, so the path is never used.
+    if (substituted === undefined) return { path: '' };
     return { path: substituted, raw };
+}
+
+/**
+ * How a path that a substitution changed is shown:
+ * - a local file is shown as it resolves, so it must exist: it's checked once the config file is read;
+ * - anything else is shown as written.
+ * @returns the raw path to show, if any.
+ */
+function rawPathToShow(raw: string | undefined, url: URL, env: EnvSubstitution | undefined): string | undefined {
+    if (!raw || !env) return undefined;
+    if (url.protocol !== 'file:') return raw;
+    env.requireFile(raw, url);
+    return undefined;
 }
 
 /**

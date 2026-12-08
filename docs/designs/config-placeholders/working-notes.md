@@ -17,13 +17,13 @@ source of truth.
       that failed.
 - [x] Fail the substitution when it produces a URL, unless one variable starts the path and is its only placeholder.
 - [x] Keep the written path for the import and reporter "not found" messages.
-- [x] Record the written path of a dictionary with a substitution, and use it in load errors unless it's a local
-      file that exists.
+- [x] Check a substituted dictionary path that names a local file when the config file is read, and reject the config
+      file if the file doesn't exist. Do the same for an import that a variable makes a `file:` URL.
 - [x] Apply the output rule to errors, and to dictionary locations in `cspell dictionaries` and `cspell trace`. A
-      dictionary definition carries its path as written from reading the config file, and an import carries its name as
-      written to its read error. `cspell dictionaries` gets each path from a new cspell-lib function,
-      `getDictionaryInfo`.
-- [x] Name a found file without its query or fragment: `new URL(url.pathname, url)`. Resolving already removes `..`
+      dictionary definition keeps its raw path when a substitution makes it a URL that isn't a local file, and an
+      import's read error names a remote import by its raw name. `cspell dictionaries` gets each path from a new
+      cspell-lib function, `getDictionaryInfo`.
+- [x] Check a found file without its query or fragment: `new URL(url.pathname, url)`. Resolving already removes `..`
       segments.
 - [x] Remove `${env:NAME}` from names handed over directly (`readConfigFile`, `readSettings`, `loadConfig`, the exported
       `resolveFile`) and from settings converted by `_toInternalSettings`.
@@ -62,6 +62,11 @@ None.
   replaced as one path. The URL rules apply to the joined path, and a `..` after a placeholder can't remove it.
 - The failures of one config file are collected while it's read, and reported together in one `AggregateError`.
   `extractImportErrors` lists each of them.
+- The local files that substituted dictionary paths name are recorded while the definitions are made, and checked once
+  after the dictionary definitions and overrides are normalized, before the reporters. A missing one adds
+  `Failed to resolve file: "<as written>" referenced from "<config file>": not found`.
+- Once the config file is read, a local file from a substitution exists, so output needs no disk check: a local file is
+  shown as it resolves, and anything else is shown as written.
 - For a word in a config file's inline lists, `cspell trace` shows where that config file was read from: the resolved
   location, not the import as written.
 - In-memory config files go through the same loader:

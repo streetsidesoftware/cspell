@@ -19,7 +19,6 @@ import type { SpellingDictionaryCollection } from './SpellingDictionary/index.js
 import { getDictionaryInternal, refreshDictionaryCache } from './SpellingDictionary/index.js';
 import type { DictionaryTraceResult, WordSplits } from './textValidation/traceWord.js';
 import { traceWord } from './textValidation/traceWord.js';
-import { shownPath } from './util/shownPath.js';
 import { toFilePathOrHref } from './util/url.js';
 import * as util from './util/util.js';
 
@@ -109,21 +108,18 @@ export async function* traceWordsAsync(
     const setOfExcludedDicts = new Set(dictionaryReferenceCollection.blocked());
 
     const defsByName = new Map((config.dictionaryDefinitions || []).map((def) => [def.name, def]));
-    const shownSources = new Map<string, Promise<string>>();
 
-    async function processWord(word: string): Promise<TraceWordResult> {
+    function processWord(word: string): TraceWordResult {
         const results = traceWord(word, dicts, { ...config, ignoreCase, compoundSeparator });
 
-        const r = await Promise.all(
-            results.map(async (r) => ({
-                ...r,
-                dictActive: setOfActiveDicts.has(r.dictName),
-                dictBlocked: setOfExcludedDicts.has(r.dictName),
-                dictSource: await dictSourceToShow(r.dictName, r.dictSource),
-                configSource: r.configSource || config.name || '',
-                splits: results.splits,
-            })),
-        );
+        const r = results.map((r) => ({
+            ...r,
+            dictActive: setOfActiveDicts.has(r.dictName),
+            dictBlocked: setOfExcludedDicts.has(r.dictName),
+            dictSource: dictSourceToShow(r.dictName, r.dictSource),
+            configSource: r.configSource || config.name || '',
+            splits: results.splits,
+        }));
 
         const tr = new CTraceResult(...r);
         results.splits && tr.splits.push(...results.splits);
@@ -132,19 +128,13 @@ export async function* traceWordsAsync(
     }
 
     for await (const word of words) {
-        yield await processWord(word);
+        yield processWord(word);
     }
 
-    function dictSourceToShow(name: string, source: string): string | Promise<string> {
+    function dictSourceToShow(name: string, source: string): string {
         const def = defsByName.get(name);
         const raw = def && isDictionaryFileDefinitionInternal(def) ? rawDictionarySource(def) : undefined;
-        if (!raw) return toFilePathOrHref(source);
-        let shown = shownSources.get(name);
-        if (!shown) {
-            shown = shownPath(source, raw);
-            shownSources.set(name, shown);
-        }
-        return shown;
+        return raw ?? toFilePathOrHref(source);
     }
 }
 
