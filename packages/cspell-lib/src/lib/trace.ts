@@ -9,9 +9,7 @@ import type { CSpellSettingsInternal, DictionaryReferenceCollection } from './Se
 import {
     createDictionaryReferenceCollection,
     finalizeSettings,
-    isDictionaryFileDefinitionInternal,
     mergeSettings,
-    rawDictionarySource,
     resolveConfigFileImports,
 } from './Settings/index.js';
 import { calcSettingsForLanguageId } from './Settings/LanguageSettings.js';
@@ -107,8 +105,6 @@ export async function* traceWordsAsync(
     const setOfActiveDicts = new Set(activeDictionaries);
     const setOfExcludedDicts = new Set(dictionaryReferenceCollection.blocked());
 
-    const defsByName = new Map((config.dictionaryDefinitions || []).map((def) => [def.name, def]));
-
     function processWord(word: string): TraceWordResult {
         const results = traceWord(word, dicts, { ...config, ignoreCase, compoundSeparator });
 
@@ -116,7 +112,7 @@ export async function* traceWordsAsync(
             ...r,
             dictActive: setOfActiveDicts.has(r.dictName),
             dictBlocked: setOfExcludedDicts.has(r.dictName),
-            dictSource: dictSourceToShow(r.dictName, r.dictSource),
+            dictSource: toFilePathOrHref(r.dictSource),
             configSource: r.configSource || config.name || '',
             splits: results.splits,
         }));
@@ -129,12 +125,6 @@ export async function* traceWordsAsync(
 
     for await (const word of words) {
         yield processWord(word);
-    }
-
-    function dictSourceToShow(name: string, source: string): string {
-        const def = defsByName.get(name);
-        const raw = def && isDictionaryFileDefinitionInternal(def) ? rawDictionarySource(def) : undefined;
-        return raw ?? toFilePathOrHref(source);
     }
 }
 

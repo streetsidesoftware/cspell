@@ -54,14 +54,6 @@ export type DictionaryDefinitionInternalWithSource = DictionaryDefinitionInterna
     readonly __source: string;
 };
 
-/**
- * The raw path to show for the file the dictionary is loaded from, if an `${env:NAME}` substitution made it a URL that
- * isn't a local file.
- */
-export function rawDictionarySource(def: DictionaryFileDefinitionInternal): string | undefined {
-    return def.btrie ? def.__rawBTrie : def.__rawPath;
-}
-
 export function isDictionaryDefinitionInlineInternal(
     def: DictionaryDefinitionInternal | DictionaryDefinitionInline | DictionaryDefinition,
 ): def is DictionaryDefinitionInlineInternal {

@@ -1,3 +1,4 @@
+import fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -84,6 +85,19 @@ describe('Validate DictionaryLoader', () => {
                 oc({ message: 'failed to load', uri: raw, cause: oc({ message: `Failed to read "${raw}"` }) }),
             ]);
             expect(JSON.stringify(errors)).not.toContain('secret-value');
+        });
+
+        test('a substituted path that loads is shown by its raw path', async () => {
+            const raw = '${env:CSPELL_TEST_DIR}loader-raw/words.txt';
+            await fs.mkdir(path.join(root, 'temp/loader-raw'), { recursive: true });
+            await fs.writeFile(path.join(root, 'temp/loader-raw/words.txt'), 'apple\n');
+            vi.stubEnv('CSPELL_TEST_DIR', remoteURL.href);
+            const def = substitutedDef({ name: 'substituted', path: raw });
+
+            const dictionary = await dictionaryLoader.loadDictionary(def);
+
+            expect(dictionary.has('apple')).toBe(true);
+            expect(dictionary.source).toBe(raw);
         });
 
         test('a dictionary at the same location as a substituted one keeps its own path', async () => {

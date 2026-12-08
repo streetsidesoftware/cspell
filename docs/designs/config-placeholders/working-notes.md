@@ -82,6 +82,11 @@ None.
   before.
 - A config file loaded from a URL: the same test as Plug'n'Play setup, which skips config files that aren't `file:`
   (`setupPnp`).
+- A path that gets no substitution but has `${env:` in it must still be a valid URL, or the config file is rejected
+  with `not a valid URL`. Left as is, `${env:NAME}` in a URL's host makes it invalid.
+- A dictionary's raw path is chosen with the file it's loaded from, in the dictionary loader. The loader gives it to
+  the dictionary as its source, and to the error when the dictionary fails to load, so `cspell trace` needs nothing of
+  its own.
 - An import that can't be resolved is already reported as a config error ("Failed to resolve configuration file"). The
   change adds the reason. Common uses: `${env:XDG_CONFIG_HOME}/vscode/cspell.config.json` as an import, and a single
   leading variable in an import path.
