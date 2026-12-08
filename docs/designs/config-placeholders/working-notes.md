@@ -18,7 +18,8 @@ source of truth.
 - [x] Fail the substitution when it produces a URL, unless one variable starts the path and is its only placeholder.
 - [x] Keep the written path for the import and reporter "not found" messages.
 - [x] Check a substituted dictionary path that names a local file when the config file is read, and reject the config
-      file if the file doesn't exist. Do the same for an import that a variable makes a `file:` URL.
+      file if the file doesn't exist. Check an import that a variable makes a `file:` URL when it's resolved, like an
+      import found by name.
 - [x] Apply the output rule to errors, and to dictionary locations in `cspell dictionaries` and `cspell trace`. A
       dictionary definition keeps its raw path when a substitution makes it a URL that isn't a local file, and an
       import's read error names a remote import by its raw name. `cspell dictionaries` gets each path from a new
@@ -81,7 +82,7 @@ None.
   before.
 - A config file loaded from a URL: the same test as Plug'n'Play setup, which skips config files that aren't `file:`
   (`setupPnp`).
-- An import that can't be resolved already rejects its config file ("Failed to resolve configuration file"). The
+- An import that can't be resolved is already reported as a config error ("Failed to resolve configuration file"). The
   change adds the reason. Common uses: `${env:XDG_CONFIG_HOME}/vscode/cspell.config.json` as an import, and a single
   leading variable in an import path.
 - Pieces to carry over from cspell#9817 (branch `claude/placeholder-rewrite-1737d5`): `canReadEnv` in `util/env.ts`, the

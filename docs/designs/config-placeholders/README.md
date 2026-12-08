@@ -72,10 +72,11 @@ reports the mistake like any other config error, in every command, and nothing s
 Each path that fails is reported, not only the first. Its error names the path as written, the config file, and the
 reason.
 
-A substituted dictionary or import path that names a local file that doesn't exist also rejects the config file, and
-its error names the path as written. Someone writing a config wants to know it works, but may not try every dictionary,
-so a broken one would show up much later. That matters most with a variable, because where the path leads depends on
-each user's environment.
+A substituted dictionary path that names a local file that doesn't exist also rejects the config file, and its error
+names the path as written. Someone writing a config wants to know it works, but may not try every dictionary, so a
+broken one would show up much later. That matters most with a variable, because where the path leads depends on each
+user's environment. An import that names a missing local file is reported like any import that isn't found, by its name
+as written.
 
 ## Paths in output
 
