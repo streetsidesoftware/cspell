@@ -66,7 +66,7 @@ export async function readConfig(
 
 /**
  * Read the config for a command that has no reporter to report config errors.
- * Without a named config, search from the current folder, as `lint` does.
+ * Without a named config, search from the current folder, as `lint` does when no root is given.
  *
  * @throws ConfigReadError if the config file, or a file it imports, cannot be read.
  */
