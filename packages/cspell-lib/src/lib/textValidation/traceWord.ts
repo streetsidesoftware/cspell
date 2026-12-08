@@ -11,6 +11,7 @@ import type {
 import {
     createCollection,
     getInlineConfigDictionaries,
+    isSpellingDictionaryLoadError,
     mapSpecialDictionaryNamesToSettings,
 } from '../SpellingDictionary/index.js';
 import { toFileUrl } from '../util/url.js';
@@ -34,6 +35,8 @@ export interface DictionaryTraceResult {
     dictName: string;
     /** The path/href to dictionary file. */
     dictSource: string;
+    /** The path to the dictionary file as written in the config file. When it's set, show it in place of `dictSource`. */
+    rawDictSource?: string | undefined;
     /** Suggested changes to the word. */
     preferredSuggestions?: string[] | undefined;
     /** href to the config file referencing the dictionary. */
@@ -108,6 +111,7 @@ function unpackDictionaryFindResult(found: FindInDictResult, config: TraceOption
     const { word, dict, findResult } = found;
 
     const dictPreferred = getPreferred(dict, word);
+    const errors = normalizeErrors(dict.getErrors?.());
 
     const baseResult: DictionaryTraceResult = {
         word,
@@ -117,9 +121,10 @@ function unpackDictionaryFindResult(found: FindInDictResult, config: TraceOption
         noSuggest: findResult?.noSuggest || false,
         dictName: dict.name,
         dictSource: dict.source,
+        rawDictSource: errors?.find(isSpellingDictionaryLoadError)?.raw,
         configSource: undefined,
         preferredSuggestions: dictPreferred,
-        errors: normalizeErrors(dict.getErrors?.()),
+        errors,
     };
 
     const configFieldName = mapSpecialDictionaryNamesToSettings.get(dict.name);

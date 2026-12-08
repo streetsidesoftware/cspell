@@ -54,6 +54,34 @@ errorcode  * project-words     project-words.txt
 errorcode  - softwareTerms*    node_modules/@cspell/…/dict/softwareTerms.txt`);
     });
 
+    test('a raw dictionary location is shown as is', () => {
+        const results: TraceResult[] = [
+            {
+                word: 'errorcode',
+                found: false,
+                foundWord: undefined,
+                forbidden: false,
+                noSuggest: false,
+                dictName: 'remote',
+                dictActive: true,
+                dictBlocked: false,
+                dictSource: '${env:CSPELL_URL}/words.txt',
+                rawDictSource: '${env:CSPELL_URL}/words.txt',
+                configSource: 'the config source',
+                preferredSuggestions: undefined,
+                errors: undefined,
+            },
+        ];
+        const report = calcTraceResultsReport('errorcode', true, results, {
+            cwd: '/this_is_a_very/long/path',
+            lineWidth: 80,
+            dictionaryPathFormat: 'long',
+            iPath: posix,
+        });
+        const lines = report.table.split('\n').map(stripVTControlCharacters);
+        expect(lines[1]).toContain(' ${env:CSPELL_URL}/words.txt');
+    });
+
     test('posix format short', () => {
         const consoleLines: string[] = [];
         vi.spyOn(console, 'log').mockImplementation((a) => consoleLines.push(stripVTControlCharacters(a)));

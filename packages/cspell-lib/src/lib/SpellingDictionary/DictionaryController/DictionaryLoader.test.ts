@@ -82,12 +82,12 @@ describe('Validate DictionaryLoader', () => {
             const errors = dictionary.getErrors?.();
             expect(dictionary.source).toBe(raw);
             expect(errors).toEqual([
-                oc({ message: 'failed to load', uri: raw, cause: oc({ message: `Failed to read "${raw}"` }) }),
+                oc({ message: 'failed to load', uri: raw, raw, cause: oc({ message: `Failed to read "${raw}"` }) }),
             ]);
             expect(JSON.stringify(errors)).not.toContain('secret-value');
         });
 
-        test('a substituted path that loads is shown by its raw path', async () => {
+        test('a substituted path that loads keeps its resolved source', async () => {
             const raw = '${env:CSPELL_TEST_DIR}loader-raw/words.txt';
             await fs.mkdir(path.join(root, 'temp/loader-raw'), { recursive: true });
             await fs.writeFile(path.join(root, 'temp/loader-raw/words.txt'), 'apple\n');
@@ -97,7 +97,7 @@ describe('Validate DictionaryLoader', () => {
             const dictionary = await dictionaryLoader.loadDictionary(def);
 
             expect(dictionary.has('apple')).toBe(true);
-            expect(dictionary.source).toBe(raw);
+            expect(dictionary.source).toBe(new URL('loader-raw/words.txt', remoteURL).href);
         });
 
         test('a dictionary at the same location as a substituted one keeps its own path', async () => {

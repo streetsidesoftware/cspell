@@ -164,7 +164,9 @@ describe('Verify trace', () => {
         const results = await traceWords(['apple'], configFile, {}).finally(() => registration.dispose());
 
         const result = results.find((r) => r.dictName === 'substituted');
-        expect(result).toEqual(oc({ dictSource: path, errors: [oc({ message: 'failed to load' })] }));
+        expect(result).toEqual(
+            oc({ dictSource: path, rawDictSource: path, errors: [oc({ message: 'failed to load' })] }),
+        );
         expect(JSON.stringify(result)).not.toContain('secret-value');
     });
 

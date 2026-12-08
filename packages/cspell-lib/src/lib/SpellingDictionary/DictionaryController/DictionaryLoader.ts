@@ -67,7 +67,7 @@ interface Reader {
 }
 
 type LoaderType = keyof Loaders;
-type Loader = (reader: Reader, filename: URL, options: LoadOptions, source: string) => Promise<SpellingDictionary>;
+type Loader = (reader: Reader, filename: URL, options: LoadOptions) => Promise<SpellingDictionary>;
 
 interface Loaders {
     S: Loader;
@@ -171,7 +171,7 @@ export class DictionaryLoader {
     ): CacheEntry {
         const url = toFileURL(fileOrUri);
         options = this.normalizeOptions(url, options);
-        const pDictionary = load(this.reader, url, options, raw ?? url.href).catch((e) =>
+        const pDictionary = load(this.reader, url, options).catch((e) =>
             failedToLoadDictionary(fileOrUri, url, raw, options, e),
         );
         const pStat = this.getStat(url);
@@ -287,13 +287,10 @@ function dictionaryFile(def: LoadFileOptions): { file: string; raw: string | und
     return def.btrie ? { file: def.btrie, raw: def.__rawBTrie } : { file: def.path, raw: def.__rawPath };
 }
 
-/**
- * @param source - the file to show as the dictionary's source.
- */
-async function load(reader: Reader, uri: URL, options: LoadOptions, source: string): Promise<SpellingDictionary> {
+async function load(reader: Reader, uri: URL, options: LoadOptions): Promise<SpellingDictionary> {
     const type = determineType(uri, options);
     const loader = loaders[type] || loaders.default;
-    return loader(reader, uri, options, source);
+    return loader(reader, uri, options);
 }
 
 /**
@@ -312,11 +309,11 @@ function failedToLoadDictionary(
     }
     const shownOptions = { ...options, path: raw, btrie: undefined };
     const cause = new Error(`Failed to read "${raw}"`);
-    const loadError = new SpellingDictionaryLoadError(raw, shownOptions, cause, 'failed to load');
+    const loadError = new SpellingDictionaryLoadError(raw, shownOptions, cause, 'failed to load', raw);
     return createFailedToLoadDictionary(options.name, raw, loadError, shownOptions);
 }
 
-async function legacyWordList(reader: Reader, filename: URL, options: LoadOptions, source: string) {
+async function legacyWordList(reader: Reader, filename: URL, options: LoadOptions) {
     const lines = await reader.readLines(filename);
     using _ = measurePerf('legacyWords');
     const words = pipe(
@@ -328,15 +325,21 @@ async function legacyWordList(reader: Reader, filename: URL, options: LoadOption
         opFilter((word) => !!word),
     );
     if (options.kind === 'flag-words') {
-        return createFlagWordsDictionary([...words], options.name, source);
+        return createFlagWordsDictionary([...words], options.name, filename.toString());
     }
     if (options.kind === 'suggest-words') {
-        return createSuggestDictionary([...words], options.name, source);
+        return createSuggestDictionary([...words], options.name, filename.toString());
     }
-    return createSpellingDictionary(words, options.name, source, toSpellingDictionaryOptions(options), true);
+    return createSpellingDictionary(
+        words,
+        options.name,
+        filename.toString(),
+        toSpellingDictionaryOptions(options),
+        true,
+    );
 }
 
-async function wordsPerLineWordList(reader: Reader, filename: URL, options: LoadOptions, source: string) {
+async function wordsPerLineWordList(reader: Reader, filename: URL, options: LoadOptions) {
     const lines = await reader.readLines(filename);
 
     const words = pipe(
@@ -348,36 +351,41 @@ async function wordsPerLineWordList(reader: Reader, filename: URL, options: Load
         opFilter((word) => !!word),
     );
     if (options.kind === 'flag-words') {
-        return createFlagWordsDictionary([...words], options.name, source);
+        return createFlagWordsDictionary([...words], options.name, filename.href);
     }
     if (options.kind === 'suggest-words') {
-        return createSuggestDictionary([...words], options.name, source);
+        return createSuggestDictionary([...words], options.name, filename.href);
     }
-    return createSpellingDictionary(words, options.name, source, toSpellingDictionaryOptions(options), true);
+    return createSpellingDictionary(words, options.name, filename.href, toSpellingDictionaryOptions(options), true);
 }
 
-async function loadSimpleWordList(reader: Reader, filename: URL, options: LoadOptions, source: string) {
+async function loadSimpleWordList(reader: Reader, filename: URL, options: LoadOptions) {
     const lines = await reader.readLines(filename);
     using _ = measurePerf('loadSimpleWordList');
     if (options.kind === 'flag-words') {
-        return createFlagWordsDictionary(lines, options.name, source);
+        return createFlagWordsDictionary(lines, options.name, filename.href);
     }
     if (options.kind === 'suggest-words') {
-        return createSuggestDictionary(lines, options.name, source);
+        return createSuggestDictionary(lines, options.name, filename.href);
     }
-    return createSpellingDictionary(lines, options.name, source, toSpellingDictionaryOptions(options));
+    return createSpellingDictionary(lines, options.name, filename.href, toSpellingDictionaryOptions(options));
 }
 
-async function loadTrie(reader: Reader, filename: URL, options: LoadOptions, source: string) {
+async function loadTrie(reader: Reader, filename: URL, options: LoadOptions) {
     const content = await reader.read(filename);
     using _ = measurePerf('loadTrie');
     if (options.kind === 'flag-words') {
-        return createFlagWordsDictionaryFromTrieFile(content, options.name, source);
+        return createFlagWordsDictionaryFromTrieFile(content, options.name, filename.href);
     }
     if (options.kind === 'suggest-words') {
-        return createSuggestDictionaryFromTrieFile(content, options.name, source);
+        return createSuggestDictionaryFromTrieFile(content, options.name, filename.href);
     }
-    return createSpellingDictionaryFromTrieFile(content, options.name, source, toSpellingDictionaryOptions(options));
+    return createSpellingDictionaryFromTrieFile(
+        content,
+        options.name,
+        filename.href,
+        toSpellingDictionaryOptions(options),
+    );
 }
 
 /**

@@ -517,8 +517,12 @@ export declare class SpellingDictionaryLoadError extends Error {
   readonly uri: string;
   readonly options: LoadOptions;
   readonly cause: Error;
+  readonly raw?: string | undefined;
   readonly name: string;
-  constructor(uri: string, options: LoadOptions, cause: Error, message: string);
+  /**
+   * @param raw - the dictionary's path as written in the config file, when it's shown in place of the file.
+   */
+  constructor(uri: string, options: LoadOptions, cause: Error, message: string, raw?: string | undefined);
 }
 export declare function isSpellingDictionaryLoadError(e: Error): e is SpellingDictionaryLoadError;
 /**
@@ -812,6 +816,8 @@ interface DictionaryTraceResult {
   dictName: string;
   /** The path/href to dictionary file. */
   dictSource: string;
+  /** The path to the dictionary file as written in the config file. When it's set, show it in place of `dictSource`. */
+  rawDictSource?: string | undefined;
   /** Suggested changes to the word. */
   preferredSuggestions?: string[] | undefined;
   /** href to the config file referencing the dictionary. */

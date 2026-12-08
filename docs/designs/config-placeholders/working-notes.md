@@ -20,10 +20,10 @@ source of truth.
 - [x] Check a substituted dictionary path that names a local file when the config file is read, and reject the config
       file if the file doesn't exist. Check an import that a variable makes a `file:` URL when it's resolved, like an
       import found by name.
-- [x] Apply the output rule to errors, and to dictionary locations in `cspell dictionaries` and `cspell trace`. A
-      dictionary definition keeps its raw path when a substitution makes it a URL that isn't a local file, and an
-      import's read error names a remote import by its raw name. `cspell dictionaries` gets each path from a new
-      cspell-lib function, `getDictionaryInfo`.
+- [x] Apply the output rule to errors, to dictionary locations in `cspell dictionaries`, and to `cspell trace` for a
+      dictionary that fails to load. A dictionary definition keeps its raw path when a substitution makes it a URL
+      that isn't a local file, and an import's read error names a remote import by its raw name. `cspell dictionaries`
+      gets each path from a new cspell-lib function, `getDictionaryInfo`.
 - [x] Check a found file without its query or fragment: `new URL(url.pathname, url)`. Resolving already removes `..`
       segments.
 - [x] Remove `${env:NAME}` from names handed over directly (`readConfigFile`, `readSettings`, `loadConfig`, the exported
@@ -84,9 +84,10 @@ None.
   (`setupPnp`).
 - A path that gets no substitution but has `${env:` in it must still be a valid URL, or the config file is rejected
   with `not a valid URL`. Left as is, `${env:NAME}` in a URL's host makes it invalid.
-- A dictionary's raw path is chosen with the file it's loaded from, in the dictionary loader. The loader gives it to
-  the dictionary as its source, and to the error when the dictionary fails to load, so `cspell trace` needs nothing of
-  its own.
+- A dictionary's raw path is chosen with the file it's loaded from, in the dictionary loader. A dictionary that loads
+  keeps its resolved source. One that fails to load gets the raw path as its source and in its error.
+- The raw path is passed in its own field, next to the resolved one: `rawPath` from `getDictionaryInfo`, and
+  `rawDictSource` in a trace result, taken from the load error. The emitter shows it as is when it's set.
 - An import that can't be resolved is already reported as a config error ("Failed to resolve configuration file"). The
   change adds the reason. Common uses: `${env:XDG_CONFIG_HOME}/vscode/cspell.config.json` as an import, and a single
   leading variable in an import path.
