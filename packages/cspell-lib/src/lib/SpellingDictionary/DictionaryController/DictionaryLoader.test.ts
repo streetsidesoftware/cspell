@@ -116,6 +116,13 @@ describe('Validate DictionaryLoader', () => {
             expect(dictPlain.getErrors?.()).toEqual([oc({ message: 'failed to load', uri: file })]);
         });
 
+        test('a dictionary without a name is named from its raw path', () => {
+            vi.stubEnv('CSPELL_TEST_DIR', path.join(root, 'temp', 'secret-words.txt'));
+            const def = substitutedDef({ path: '${env:CSPELL_TEST_DIR}' } as DDef);
+
+            expect(def.name).toBe('${env:CSPELL_TEST_DIR}');
+        });
+
         test('a substituted path that names a local file is not kept', () => {
             vi.stubEnv('CSPELL_TEST_DIR', path.join(root, 'temp'));
             const def = substitutedDef({ name: 'substituted', path: '${env:CSPELL_TEST_DIR}/missing.txt' });

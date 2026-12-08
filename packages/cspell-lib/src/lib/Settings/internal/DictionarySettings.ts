@@ -229,7 +229,7 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
         const defaultPath = sourceURL;
         const dictPath = substituteDictPath(relPath, file, env);
         const filePath = dictPath.path;
-        const name = determineName(filePath, def);
+        const name = determineName(fixDicPath(relPath, file), def);
 
         const resolvedURL = resolveRelativeTo(filePath, defaultPath);
         const resolvedPath = toFilePathOrHref(resolvedURL);
