@@ -3,7 +3,6 @@ import { fileURLToPath } from 'node:url';
 
 import type { CSpellUserSettings, GlobDef, LanguageSetting, ReporterSettings } from '@cspell/cspell-types';
 
-import { recordSubstitutedPath } from '../../../util/pathToShow.js';
 import { resolveFile } from '../../../util/resolveFile.js';
 import type { OptionalOrUndefined, RemoveUndefined } from '../../../util/types.js';
 import { resolveFileWithURL, toFilePathOrHref } from '../../../util/url.js';
@@ -68,35 +67,34 @@ type NormalizeReporters = Pick<CSpellUserSettings, 'reporters'>;
 /**
  * @param settings - settings with the reporters to resolve.
  * @param pathToSettingsFile - the config file.
- * @param written - the names as written, keyed by the name after an `${env:NAME}` substitution.
+ * @param writtenReporters - the names as written, by position, for those with an `${env:NAME}` substitution.
  */
 export async function normalizeReporters(
     settings: NormalizeReporters,
     pathToSettingsFile: URL,
-    written?: Map<string, string>,
+    writtenReporters: (string | undefined)[] = [],
 ): Promise<NormalizeReporters> {
     if (settings.reporters === undefined) return {};
 
-    async function resolve(s: string): Promise<string> {
+    async function resolve(s: string, written: string | undefined): Promise<string> {
         if (s === 'default') return s;
         const r = await resolveFile(s, pathToSettingsFile);
-        const writtenName = written?.get(s);
         if (!r.found) {
             // console.warn('Not found: %o', { filename: s, relativeTo: pathToSettingsFile.href });
-            throw new Error(`Not found: "${writtenName ?? s}"`);
+            throw new Error(`Not found: "${written ?? s}"`);
         }
-        if (writtenName) recordSubstitutedPath(r.filename, writtenName);
         return r.filename;
     }
 
-    async function resolveReporter(s: ReporterSettings): Promise<ReporterSettings> {
+    async function resolveReporter(s: ReporterSettings, index: number): Promise<ReporterSettings> {
+        const written = writtenReporters[index];
         if (typeof s === 'string') {
-            return resolve(s);
+            return resolve(s, written);
         }
         if (!Array.isArray(s) || typeof s[0] !== 'string') throw new TypeError('Invalid Reporter');
         // Preserve the shape of Reporter Setting while resolving the reporter file.
         const [r, ...rest] = s;
-        return [await resolve(r), ...rest];
+        return [await resolve(r, written), ...rest];
     }
 
     return {

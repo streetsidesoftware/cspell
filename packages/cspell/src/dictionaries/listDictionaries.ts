@@ -3,13 +3,14 @@ import type {
     DictionaryDefinition,
     DictionaryDefinitionInline,
 } from '@cspell/cspell-types';
+import type { DictionaryInfo } from 'cspell-lib';
 import {
     combineTextAndLanguageSettings,
     createDictionaryReferenceCollection,
     getDefaultSettings,
+    getDictionaryInfo,
     getGlobalSettingsAsync,
     mergeSettings,
-    pathToShow,
 } from 'cspell-lib';
 
 import type { DictionariesOptions } from '../options.js';
@@ -191,29 +192,30 @@ export async function listDictionaries(options: DictionariesOptions): Promise<Li
     const enabledDictionaries = new Set(dictRefs.enabled());
     const blockedDictionaries = new Set(dictRefs.blocked());
 
-    async function toListDictionariesResult(dict: DictionaryDefinition): Promise<ListDictionariesResult> {
+    function toListDictionariesResult(info: DictionaryInfo): ListDictionariesResult {
+        const dict = info.definition;
         const inline = extractInlineDictionaries(dict);
         return {
-            name: dict.name,
-            description: dict.description,
+            name: info.name,
+            description: info.description,
             enabled: enabledDictionaries.has(dict.name),
             blocked: blockedDictionaries.has(dict.name),
-            path: dict.path && (await pathToShow(dict.path)),
+            path: info.path,
             inline,
             locales: [...(dictionaryLocalesAndFileTypes.get(dict.name)?.locales || [])].sort(),
             fileTypes: [...(dictionaryLocalesAndFileTypes.get(dict.name)?.fileTypes || [])].sort(),
         };
     }
 
-    function filterDicts(dict: DictionaryDefinition): boolean {
+    function filterDicts(dict: DictionaryInfo): boolean {
         if (options.enabled === undefined) return true;
         return options.enabled === enabledDictionaries.has(dict.name);
     }
 
-    const dictionaryDefinitions = (config.dictionaryDefinitions || []).filter(filterDicts);
-    dictionaryDefinitions.sort((a, b) => a.name.localeCompare(b.name));
+    const dictionaries = (await getDictionaryInfo(config)).filter(filterDicts);
+    dictionaries.sort((a, b) => a.name.localeCompare(b.name));
 
     const specialDicts = options.enabled !== false ? extractSpecialDictionaries(config) : [];
 
-    return [...specialDicts, ...(await Promise.all(dictionaryDefinitions.map(toListDictionariesResult)))];
+    return [...specialDicts, ...dictionaries.map(toListDictionariesResult)];
 }

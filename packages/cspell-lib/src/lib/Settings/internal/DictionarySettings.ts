@@ -23,6 +23,7 @@ import type { CSpellSettingsInternal } from './CSpellSettingsInternalDef.js';
 import type {
     DictionaryDefinitionInternal,
     DictionaryDefinitionInternalWithSource,
+    DictionaryFileDefinitionInternal,
     DictionaryFileDefinitionInternalWithSource,
 } from './InternalDictionaryDef.js';
 import { isDictionaryDefinitionInlineInternal } from './InternalDictionaryDef.js';
@@ -163,7 +164,10 @@ export function isDictionaryDefinitionInlineInternalWithSource(
     return isDictionaryDefinitionInlineInternal(def) && !!def.__source;
 }
 
-type DDI = Omit<RequireOptional<DictionaryFileDefinitionInternalWithSource>, '__source' | 'weightMap' | 'toJSON'>;
+type DDI = Omit<
+    RequireOptional<DictionaryFileDefinitionInternalWithSource>,
+    '__source' | '__writtenPath' | '__writtenBTrie' | 'weightMap' | 'toJSON'
+>;
 
 class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitionInternalWithSource {
     private _weightMap: WeightMap | undefined;
@@ -180,6 +184,8 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
     readonly ignoreForbiddenWords?: boolean;
     readonly scope?: CustomDictionaryScope | CustomDictionaryScope[];
     readonly __source: string;
+    readonly __writtenPath?: string | undefined;
+    readonly __writtenBTrie?: string | undefined;
     #ddi: DDI;
     #def: DictionaryDefinition;
 
@@ -189,6 +195,9 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
     ) {
         this.#def = def;
         this.__source = sourceURL.href;
+        const written = def as Pick<DictionaryFileDefinitionInternal, '__writtenPath' | '__writtenBTrie'>;
+        this.__writtenPath = written.__writtenPath;
+        this.__writtenBTrie = written.__writtenBTrie;
         // this bit of assignment is to have the compiler help use if any new fields are added.
         const defAll: DictDef = def;
         const {

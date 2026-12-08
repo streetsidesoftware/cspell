@@ -1,14 +1,8 @@
 import type { CSpellReporter, ReporterSettings } from '@cspell/cspell-types';
-import { pathToShow } from 'cspell-lib';
 import { describe, expect, test, vi } from 'vitest';
 
 import { ApplicationError } from '../util/errors.js';
 import { loadReporters } from './reporters.js';
-
-vi.mock('cspell-lib', async (importOriginal) => {
-    const lib = await importOriginal<typeof import('cspell-lib')>();
-    return { ...lib, pathToShow: vi.fn(lib.pathToShow) };
-});
 
 const defaultReporter: CSpellReporter = {
     issue: vi.fn(),
@@ -38,12 +32,5 @@ describe('mergeReporters', () => {
         const reporters: ReporterSettings[] = [reporter];
         const r = loadReporters(reporters, defaultReporter, {});
         await expect(r).rejects.toEqual(expected);
-    });
-
-    test('a reporter shown as written leaves out the cause', async () => {
-        const written = '${env:CSPELL_TEST_DIR}/reporter.mjs';
-        vi.mocked(pathToShow).mockResolvedValueOnce(written);
-        const r = loadReporters(['@cspell/cspell-unknown-reporter'], defaultReporter, {});
-        await expect(r).rejects.toEqual(new ApplicationError(`Failed to load reporter ${written}`));
     });
 });

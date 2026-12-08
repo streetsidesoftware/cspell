@@ -3,7 +3,6 @@ import { fileURLToPath } from 'node:url';
 import type { CSpellSettings, DictionaryDefinition, LanguageSetting, ReporterSettings } from '@cspell/cspell-types';
 
 import { canReadEnv, getEnv } from '../../../util/env.js';
-import { recordSubstitutedPath } from '../../../util/pathToShow.js';
 import { PlaceholderError } from '../../../util/PlaceholderError.js';
 import { isResolverPlaceholder, resolveRelativeTo } from '../../../util/resolveFile.js';
 import { replaceTemplate } from '../../../util/templates.js';
@@ -20,10 +19,20 @@ export interface EnvSubstitution {
      * `import` keeps the names as written.
      */
     settings: CSpellSettings;
-    /** The names to import, with `${env:NAME}` replaced. */
-    imports: string[];
-    /** The path as written, keyed by the path after the substitution. */
-    written: Map<string, string>;
+    /** The names to import. */
+    imports: SubstitutedName[];
+    /** The reporter names as written, by position in `reporters`, for those with a substitution. */
+    writtenReporters: (string | undefined)[];
+}
+
+/**
+ * A name to import, after `${env:NAME}` substitution.
+ */
+export interface SubstitutedName {
+    /** The name with `${env:NAME}` replaced. */
+    name: string;
+    /** The name as written, if it had a substitution. */
+    written?: string | undefined;
 }
 
 interface DictionaryPaths {
@@ -41,14 +50,15 @@ interface DictionaryFields {
  * Replace `${env:NAME}` in the paths of a config file: `import`, `reporters`, and the dictionary paths.
  * Only a local config file gets substitution.
  *
- * Each dictionary path that changed is recorded with where it resolves, so output can name it as written.
+ * A dictionary keeps each path that changed as written, in `__writtenPath` and `__writtenBTrie`, so output can name
+ * it as written.
  * @param settings - the settings of the config file.
  * @param configUrl - where the config file is.
  */
 export function substituteEnvInSettings(settings: CSpellSettings, configUrl: URL): EnvSubstitution {
-    const imports = normalizeImport(settings.import);
-    const written = new Map<string, string>();
-    if (configUrl.protocol !== 'file:') return { settings, imports, written };
+    const names = normalizeImport(settings.import);
+    const writtenReporters: (string | undefined)[] = [];
+    if (configUrl.protocol !== 'file:') return { settings, imports: names.map((name) => ({ name })), writtenReporters };
 
     const withDictionaries = substituteInDictionaries(settings);
     const overrides = mapChanged(settings.overrides, substituteInDictionaries);
@@ -58,20 +68,25 @@ export function substituteEnvInSettings(settings: CSpellSettings, configUrl: URL
             ? settings
             : clean({ ...withDictionaries, overrides, reporters });
 
-    return { settings: substituted, imports: imports.map(substitute), written };
+    return { settings: substituted, imports: names.map(substituteName), writtenReporters };
 
-    function substitute(path: string): string {
-        const value = substituteEnv(path, configUrl);
-        if (value !== path) written.set(value, path);
-        return value;
+    function substituteName(written: string): SubstitutedName {
+        const name = substituteEnv(written, configUrl);
+        return name === written ? { name } : { name, written };
     }
 
-    function substituteReporter(reporter: ReporterSettings): ReporterSettings {
-        if (typeof reporter === 'string') return substitute(reporter);
+    function substituteReporter(reporter: ReporterSettings, index: number): ReporterSettings {
+        if (typeof reporter === 'string') return substituteReporterName(reporter, index);
         if (!Array.isArray(reporter) || typeof reporter[0] !== 'string') return reporter;
         const [name, ...rest] = reporter;
-        const value = substitute(name);
+        const value = substituteReporterName(name, index);
         return value === name ? reporter : ([value, ...rest] as ReporterSettings);
+    }
+
+    function substituteReporterName(written: string, index: number): string {
+        const name = substituteEnv(written, configUrl);
+        if (name !== written) writtenReporters[index] = written;
+        return name;
     }
 
     function substituteInDictionaries<T extends DictionaryFields>(fields: T): T {
@@ -85,26 +100,26 @@ export function substituteEnvInSettings(settings: CSpellSettings, configUrl: URL
 
     function substituteInLanguageSetting(setting: LanguageSetting): LanguageSetting {
         const dictionaryDefinitions = mapChanged(setting.dictionaryDefinitions, substituteDictionary);
-        return dictionaryDefinitions === setting.dictionaryDefinitions
-            ? setting
-            : { ...setting, dictionaryDefinitions };
+        if (!dictionaryDefinitions || dictionaryDefinitions === setting.dictionaryDefinitions) return setting;
+        return { ...setting, dictionaryDefinitions };
     }
 
     function substituteDictionary(def: DictionaryDefinition): DictionaryDefinition {
         const { path, file, btrie } = def as DictionaryPaths;
         const writtenPath = path || file ? joinWritten(path, file) : undefined;
         const writtenBTrie = btrie ? joinWritten(btrie, file) : undefined;
-        const newPath = writtenPath && substituteDictionaryPath(writtenPath);
-        const newBTrie = writtenBTrie && substituteDictionaryPath(writtenBTrie);
+        const newPath = writtenPath && substituteEnv(writtenPath, configUrl);
+        const newBTrie = writtenBTrie && substituteEnv(writtenBTrie, configUrl);
         if (newPath === writtenPath && newBTrie === writtenBTrie) return def;
         // `file` is already joined into the paths.
-        return clean({ ...def, path: newPath, btrie: newBTrie, file: undefined }) as DictionaryDefinition;
-    }
-
-    function substituteDictionaryPath(path: string): string {
-        const value = substituteEnv(path, configUrl);
-        if (value !== path) recordSubstitutedPath(resolveRelativeTo(value, configUrl), path);
-        return value;
+        return clean({
+            ...def,
+            path: newPath,
+            btrie: newBTrie,
+            file: undefined,
+            __writtenPath: newPath === writtenPath ? undefined : writtenPath,
+            __writtenBTrie: newBTrie === writtenBTrie ? undefined : writtenBTrie,
+        }) as DictionaryDefinition;
     }
 }
 
@@ -176,7 +191,7 @@ function joinWritten(dir: string | undefined, file: string | undefined): string 
 /**
  * Map a list, keeping the same list when no item changed.
  */
-function mapChanged<T>(items: T[] | undefined, fn: (item: T) => T): T[] | undefined {
+function mapChanged<T>(items: T[] | undefined, fn: (item: T, index: number) => T): T[] | undefined {
     if (!items) return items;
     const mapped = items.map(fn);
     return mapped.some((item, i) => item !== items[i]) ? mapped : items;

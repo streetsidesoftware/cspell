@@ -16,4 +16,8 @@ export type {
     DictionaryDefinitionSimpleInternal,
     DictionaryFileDefinitionInternal,
 } from './InternalDictionaryDef.js';
-export { isDictionaryDefinitionInlineInternal, isDictionaryFileDefinitionInternal } from './InternalDictionaryDef.js';
+export {
+    isDictionaryDefinitionInlineInternal,
+    isDictionaryFileDefinitionInternal,
+    writtenDictionarySource,
+} from './InternalDictionaryDef.js';

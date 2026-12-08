@@ -11,7 +11,6 @@ import type {
     DictionaryFileDefinitionInternal,
 } from '../../Settings/index.js';
 import { mapDictDefToInternal } from '../../Settings/index.js';
-import { recordSubstitutedPath } from '../../util/pathToShow.js';
 import { clean } from '../../util/util.js';
 import type { LoadOptions } from './DictionaryLoader.js';
 import { DictionaryLoader } from './DictionaryLoader.js';
@@ -58,8 +57,7 @@ describe('Validate DictionaryLoader', () => {
     test('a substituted path that fails to load is named as written', async () => {
         const written = '${env:CSPELL_TEST_DIR}/missing.txt';
         const file = path.join(root, 'temp', 'DictionaryLoader', 'secret-value', 'missing.txt');
-        recordSubstitutedPath(file, written);
-        const def = dDef({ name: 'substituted', path: file });
+        const def = dDef({ name: 'substituted', path: file, __writtenPath: written });
 
         const dictionary = await dictionaryLoader.loadDictionary(def);
 
@@ -69,6 +67,23 @@ describe('Validate DictionaryLoader', () => {
             oc({ message: 'failed to load', uri: written, cause: oc({ message: `Failed to read "${written}"` }) }),
         ]);
         expect(JSON.stringify(errors)).not.toContain('secret-value');
+    });
+
+    test('a dictionary at the same location as a substituted one keeps its own path', async () => {
+        const written = '${env:CSPELL_TEST_DIR}/missing.txt';
+        const file = path.join(root, 'temp', 'DictionaryLoader', 'shared', 'missing.txt');
+        const substituted = dDef({ name: 'substituted', path: file, __writtenPath: written });
+        const plain = dDef({ name: 'plain', path: file });
+
+        const [dictSubstituted, dictPlain] = await Promise.all([
+            dictionaryLoader.loadDictionary(substituted),
+            dictionaryLoader.loadDictionary(plain),
+        ]);
+
+        expect(dictSubstituted.source).toBe(written);
+        expect(dictPlain.getErrors?.()).toEqual([
+            oc({ message: 'failed to load', uri: pathToFileURL(file).href, cause: oc(errorENOENT) }),
+        ]);
     });
 
     test.each`

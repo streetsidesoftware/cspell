@@ -26,7 +26,6 @@ import {
     pathRepoTestFixturesURL,
 } from '../../../../test-util/test.locations.js';
 import { logError, logWarning } from '../../../util/logger.js';
-import { pathToShow } from '../../../util/pathToShow.js';
 import {
     cwdURL,
     relativeToCwd,
@@ -39,6 +38,8 @@ import { currentSettingsFileVersion, defaultConfigFileModuleRef, ENV_CSPELL_GLOB
 import type { ImportFileRefWithError } from '../../CSpellSettingsServer.js';
 import { extractDependencies, getSources, mergeSettings } from '../../CSpellSettingsServer.js';
 import { _defaultSettings, getDefaultBundledSettingsAsync } from '../../DefaultSettings.js';
+import { getDictionaryInfo } from '../../DictionaryInfo.js';
+import type { CSpellSettingsInternal, DictionaryFileDefinitionInternal } from '../../internal/index.js';
 import {
     __testing__ as __configLoader_testing__,
     ConfigurationLoaderFailedToResolveError,
@@ -1056,7 +1057,7 @@ describe('placeholders in config paths', () => {
         const settings = {
             words: ['sample'],
             languageSettings: [{ languageId: '*', languageSettings: {} }],
-        } as CSpellUserSettings;
+        } as unknown as CSpellUserSettings;
         const loader = createConfigLoader();
         const configFile = loader.createCSpellConfigFile(configURL, settings);
 
@@ -1079,7 +1080,7 @@ describe('placeholders in config paths', () => {
 
         expect(extractImportErrors(config)).toEqual([]);
         expect(config.dictionaryDefinitions?.map((def) => def.path)).toEqual([expected]);
-        expect(await pathToShow(expected)).toBe(file);
+        expect(writtenPaths(config)).toEqual([file]);
     });
 
     test.each`
@@ -1244,21 +1245,36 @@ describe('placeholders in config paths', () => {
         );
     });
 
-    test('a substituted reporter path is recorded for output', async () => {
-        const tempDir = await createTempFolder(import.meta.url, 'placeholders-reporter');
-        const reporter = path.join(tempDir, 'reporter.mjs');
-        await fsp.writeFile(reporter, 'export function getReporter() { return {}; }\n');
+    test('an import named the same as a substituted import keeps its own name', async () => {
+        const tempDir = await createTempFolder(import.meta.url, 'placeholders-same-import');
+        const plain = path.join(tempDir, 'cspell.json');
+        const file = '${env:CSPELL_TEST_SET}/cspell.json';
         vi.stubEnv('CSPELL_TEST_SET', tempDir);
         const loader = createConfigLoader();
-        const file = '${env:CSPELL_TEST_SET}/reporter.mjs';
-        const configFile = loader.createCSpellConfigFile(configURL, { reporters: [file] });
+        const configFile = loader.createCSpellConfigFile(configURL, { import: [plain, file] });
 
         const config = await loader.mergeConfigFileWithImports(configFile);
 
-        expect(config.reporters).toEqual([reporter]);
-        expect(await pathToShow(reporter)).toBe(reporter);
-        await fsp.rm(reporter);
-        expect(await pathToShow(reporter)).toBe(file);
+        // Both names resolve to the same file, which is imported once.
+        const messages = extractImportErrors(config).map((e) => e.error.message);
+        expect(messages).toEqual([expect.stringContaining(`"${plain}"`)]);
+    });
+
+    test('a dictionary at the same location as a substituted one keeps its own path', async () => {
+        const tempDir = await createTempFolder(import.meta.url, 'placeholders-same-dictionary');
+        vi.stubEnv('CSPELL_TEST_SET', tempDir);
+        const loader = createConfigLoader();
+        const file = '${env:CSPELL_TEST_SET}/words.txt';
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [
+                dict({ name: 'plain', path: path.join(tempDir, 'words.txt') }),
+                dict({ name: 'substituted', path: file }),
+            ],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(writtenPaths(config)).toEqual([undefined, file]);
     });
 
     test('an import from a file URL that is not found is named as written, without the cause', async () => {
@@ -1306,7 +1322,7 @@ describe('placeholders in config paths', () => {
 
         const paths = config.dictionaryDefinitions?.map((def) => def.path ?? '') ?? [];
         expect(paths).toEqual([missing]);
-        expect(await pathToShow(paths[0])).toBe(file);
+        expect((await getDictionaryInfo(config)).map((info) => info.path)).toEqual([file]);
     });
 
     test('an import from a file URL with a query is named as written', async () => {
@@ -1351,7 +1367,10 @@ describe('placeholders in config paths', () => {
 
         const paths = config.dictionaryDefinitions?.map((def) => def.path ?? '') ?? [];
         expect(paths).toEqual([path.join(tempDir, 'words.txt'), path.join(tempDir, 'missing.txt')]);
-        expect(await Promise.all(paths.map((p) => pathToShow(p)))).toEqual([path.join(tempDir, 'words.txt'), missing]);
+        expect((await getDictionaryInfo(config)).map((info) => info.path)).toEqual([
+            path.join(tempDir, 'words.txt'),
+            missing,
+        ]);
     });
 
     test.each`
@@ -1374,6 +1393,10 @@ describe('placeholders in config paths', () => {
 
     function dict(def: Partial<DictionaryDefinitionPreferred> = {}): DictionaryDefinition {
         return { name: 'words', path: '${env:CSPELL_TEST_UNSET}/words.txt', ...def };
+    }
+
+    function writtenPaths(config: CSpellSettingsInternal): (string | undefined)[] | undefined {
+        return config.dictionaryDefinitions?.map((def) => (def as DictionaryFileDefinitionInternal).__writtenPath);
     }
 
     function message(file: string, reason: string, config: URL = configURL): string {

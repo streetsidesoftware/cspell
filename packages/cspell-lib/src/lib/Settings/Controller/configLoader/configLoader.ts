@@ -16,7 +16,6 @@ import { getVirtualFS } from '../../../fileSystem.js';
 import { srcDirectory } from '../../../pkg-info.mjs';
 import { getEnv } from '../../../util/env.js';
 import { logError, logWarning } from '../../../util/logger.js';
-import { pathToShow, recordSubstitutedPath } from '../../../util/pathToShow.js';
 import { PlaceholderError, toConfigError } from '../../../util/PlaceholderError.js';
 import { FileResolver } from '../../../util/resolveFile.js';
 import {
@@ -28,6 +27,7 @@ import {
     toFilePathOrHref,
     windowsDriveLetterToUpper,
 } from '../../../util/url.js';
+import { writtenPathToShow } from '../../../util/writtenPath.js';
 import {
     configSettingsFileVersion0_1,
     configSettingsFileVersion0_2,
@@ -260,7 +260,7 @@ export class ConfigLoader implements IConfigLoader {
         const ref = await this.resolveFilename(filenameOrURL.toString(), relativeTo || toFileDirURL('./'));
         const url = toFileURL(ref.filename);
         const href = url.href;
-        if (ref.error) return readError(ref.filename, ref.error);
+        if (ref.error) return new ImportError(`Failed to read config file: "${ref.filename}"`, ref.error);
         const cached = this.cachedConfigFiles.get(href);
         if (cached) return cached;
         return this.cachedPendingConfigFile.getOrInsertComputed(href, async () => {
@@ -271,7 +271,7 @@ export class ConfigLoader implements IConfigLoader {
                 return file;
             } catch (error) {
                 // console.warn('Debug: %o', { href, error });
-                return readError(ref.filename, error);
+                return new ImportError(`Failed to read config file: "${ref.filename}"`, error);
             } finally {
                 setTimeout(() => this.cachedPendingConfigFile.delete(href), 1);
             }
@@ -387,10 +387,17 @@ export class ConfigLoader implements IConfigLoader {
         return url;
     }
 
+    /**
+     * @param fileRef - the config file to import.
+     * @param pnpSettings - the Plug'n'Play settings.
+     * @param backReferences - the config files that import it.
+     * @param written - the name as written, if it had a substitution.
+     */
     protected importSettings(
         fileRef: ImportFileRef,
         pnpSettings: PnPSettingsOptional | undefined,
         backReferences: string[],
+        written?: string,
     ): ImportedConfigEntry {
         const url = toFileURL(fileRef.filename);
         const cacheKey = url.href;
@@ -433,7 +440,9 @@ export class ConfigLoader implements IConfigLoader {
         };
 
         const referencedSet = new Set(backReferences);
-        const onConfigFileReady = onConfigFileReadyFixUp(this.readConfigFile(fileRef.filename));
+        const onConfigFileReady = onConfigFileReadyFixUp(
+            written ? this.#readImport(fileRef.filename, written) : this.readConfigFile(fileRef.filename),
+        );
 
         const importedConfig: ImportedConfigEntry = {
             href: cacheKey,
@@ -529,13 +538,15 @@ export class ConfigLoader implements IConfigLoader {
 
         const referencedSet = new Set(referencedBy);
         const substitution = substituteEnvInSettings(cfgFile.settings, cfgFile.url);
-        const { imports, written } = substitution;
+        const { imports } = substitution;
 
         const __imports = await Promise.all(
-            imports.map((name) => this.resolveFilename(name, cfgFile.url, written.get(name))),
+            imports.map(({ name, written }) => this.resolveFilename(name, cfgFile.url, written)),
         );
 
-        const toImport = __imports.map((ref) => this.importSettings(ref, pnpSettings, [...referencedBy, href]));
+        const toImport = __imports.map((ref, i) =>
+            this.importSettings(ref, pnpSettings, [...referencedBy, href], imports[i].written),
+        );
 
         // Add ourselves to the import sources.
         toImport.forEach((entry) => {
@@ -585,7 +596,7 @@ export class ConfigLoader implements IConfigLoader {
         const normalizedDictionaryDefs = normalizeDictionaryDefs(settings, url);
         const normalizedSettingsGlobs = normalizeSettingsGlobs(settings, url);
         const normalizedOverrides = normalizeOverrides(settings, url);
-        const normalizedReporters = await normalizeReporters(settings, url, substitution.written);
+        const normalizedReporters = await normalizeReporters(settings, url, substitution.writtenReporters);
         const normalizedGitignoreRoot = normalizeGitignoreRoot(settings, url);
         const normalizedCacheSettings = normalizeCacheSettings(settings, url);
 
@@ -680,10 +691,7 @@ export class ConfigLoader implements IConfigLoader {
         written?: string,
     ): Promise<ImportFileRef> {
         if (filename instanceof URL) return { filename: toFilePathOrHref(filename) };
-        if (isUrlLike(filename)) {
-            if (written) recordSubstitutedPath(filename, written);
-            return { filename: toFilePathOrHref(filename) };
-        }
+        if (isUrlLike(filename)) return { filename: toFilePathOrHref(filename) };
 
         const r = await this.fileResolver.resolveFile(filename, relativeTo);
 
@@ -692,13 +700,20 @@ export class ConfigLoader implements IConfigLoader {
             logWarning(r.warning);
         }
 
-        const resolved = r.filename.startsWith('file:/') ? fileURLToPath(r.filename) : r.filename;
-        if (written) recordSubstitutedPath(resolved, written);
-
         return {
-            filename: resolved,
+            filename: r.filename.startsWith('file:/') ? fileURLToPath(r.filename) : r.filename,
             error: r.found ? undefined : new ConfigurationLoaderFailedToResolveError(written ?? filename, relativeTo),
         };
+    }
+
+    /**
+     * Read a config file imported by a name with an `${env:NAME}` substitution.
+     * A read error names it as written, without its cause, unless it is a local file that exists.
+     */
+    async #readImport(filename: string, written: string): Promise<CSpellConfigFile | Error> {
+        const file = await this.readConfigFile(filename);
+        if (!(file instanceof Error) || (await writtenPathToShow(filename, written)) !== written) return file;
+        return new ImportError(`Failed to read config file: "${written}"`);
     }
 
     get isTrusted(): boolean {
@@ -865,17 +880,6 @@ async function isDirectory(fs: VFileSystem, path: URL): Promise<boolean> {
     } catch {
         return false;
     }
-}
-
-/**
- * The cause names the file as read, so it is left out when the file is shown as written.
- */
-async function readError(filename: string, cause: unknown): Promise<ImportError> {
-    const shown = await pathToShow(filename);
-    return new ImportError(
-        `Failed to read config file: "${shown}"`,
-        shown === toFilePathOrHref(filename) ? cause : undefined,
-    );
 }
 
 /**

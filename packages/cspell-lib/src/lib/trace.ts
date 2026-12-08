@@ -9,16 +9,19 @@ import type { CSpellSettingsInternal, DictionaryReferenceCollection } from './Se
 import {
     createDictionaryReferenceCollection,
     finalizeSettings,
+    isDictionaryFileDefinitionInternal,
     mergeSettings,
     resolveConfigFileImports,
+    writtenDictionarySource,
 } from './Settings/index.js';
 import { calcSettingsForLanguageId } from './Settings/LanguageSettings.js';
 import type { SpellingDictionaryCollection } from './SpellingDictionary/index.js';
 import { getDictionaryInternal, refreshDictionaryCache } from './SpellingDictionary/index.js';
 import type { DictionaryTraceResult, WordSplits } from './textValidation/traceWord.js';
 import { traceWord } from './textValidation/traceWord.js';
-import { pathToShow } from './util/pathToShow.js';
+import { toFilePathOrHref } from './util/url.js';
 import * as util from './util/util.js';
+import { writtenPathToShow } from './util/writtenPath.js';
 
 export interface TraceResult extends DictionaryTraceResult {
     /** True if the dictionary is currently active. */
@@ -105,7 +108,8 @@ export async function* traceWordsAsync(
     const setOfActiveDicts = new Set(activeDictionaries);
     const setOfExcludedDicts = new Set(dictionaryReferenceCollection.blocked());
 
-    const shownPaths = new Map<string, Promise<string>>();
+    const defsByName = new Map((config.dictionaryDefinitions || []).map((def) => [def.name, def]));
+    const shownSources = new Map<string, Promise<string>>();
 
     async function processWord(word: string): Promise<TraceWordResult> {
         const results = traceWord(word, dicts, { ...config, ignoreCase, compoundSeparator });
@@ -115,7 +119,7 @@ export async function* traceWordsAsync(
                 ...r,
                 dictActive: setOfActiveDicts.has(r.dictName),
                 dictBlocked: setOfExcludedDicts.has(r.dictName),
-                dictSource: await showPath(r.dictSource),
+                dictSource: await dictSourceToShow(r.dictName, r.dictSource),
                 configSource: r.configSource || config.name || '',
                 splits: results.splits,
             })),
@@ -131,11 +135,14 @@ export async function* traceWordsAsync(
         yield await processWord(word);
     }
 
-    function showPath(path: string): Promise<string> {
-        let shown = shownPaths.get(path);
+    function dictSourceToShow(name: string, source: string): string | Promise<string> {
+        const def = defsByName.get(name);
+        const written = def && isDictionaryFileDefinitionInternal(def) ? writtenDictionarySource(def) : undefined;
+        if (!written) return toFilePathOrHref(source);
+        let shown = shownSources.get(name);
         if (!shown) {
-            shown = pathToShow(path);
-            shownPaths.set(path, shown);
+            shown = writtenPathToShow(source, written);
+            shownSources.set(name, shown);
         }
         return shown;
     }

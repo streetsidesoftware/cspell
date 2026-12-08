@@ -22,12 +22,15 @@ import type {
     DictionaryDefinitionSimpleInternal,
     DictionaryFileDefinitionInternal,
 } from '../../Settings/index.js';
-import { isDictionaryDefinitionInlineInternal, isDictionaryFileDefinitionInternal } from '../../Settings/index.js';
+import {
+    isDictionaryDefinitionInlineInternal,
+    isDictionaryFileDefinitionInternal,
+    writtenDictionarySource,
+} from '../../Settings/index.js';
 import { normalizeLocaleForIntl } from '../../Settings/LanguageSettings.js';
 import { toError } from '../../util/errors.js';
-import { pathToShow } from '../../util/pathToShow.js';
 import { SimpleCache } from '../../util/simpleCache.js';
-import { toFilePathOrHref } from '../../util/url.js';
+import { writtenPathToShow } from '../../util/writtenPath.js';
 import { SpellingDictionaryLoadError } from '../SpellingDictionaryError.js';
 
 const MAX_AGE = 10_000;
@@ -223,7 +226,7 @@ export class DictionaryLoader {
         const path = def.path;
         const loaderType = determineType(toFileURL(path), def);
         const optValues = importantOptionKeys.map((k) => def[k]?.toString() || '');
-        const parts = [path, loaderType, ...optValues];
+        const parts = [path, loaderType, ...optValues, writtenDictionarySource(def) || ''];
 
         return parts.join('|');
     }
@@ -288,15 +291,15 @@ async function failedToLoadDictionary(
     options: LoadFileOptions,
     error: Error,
 ): Promise<SpellingDictionary> {
-    const shown = await pathToShow(url);
-    if (shown === toFilePathOrHref(url)) {
+    const written = writtenDictionarySource(options);
+    if (!written || (await writtenPathToShow(url, written)) !== written) {
         const loadError = new SpellingDictionaryLoadError(url.href, options, error, 'failed to load');
         return createFailedToLoadDictionary(options.name, fileOrUri, loadError, options);
     }
-    const shownOptions = { ...options, path: shown, btrie: undefined };
-    const cause = new Error(`Failed to read "${shown}"`);
-    const loadError = new SpellingDictionaryLoadError(shown, shownOptions, cause, 'failed to load');
-    return createFailedToLoadDictionary(options.name, shown, loadError, shownOptions);
+    const shownOptions = { ...options, path: written, btrie: undefined };
+    const cause = new Error(`Failed to read "${written}"`);
+    const loadError = new SpellingDictionaryLoadError(written, shownOptions, cause, 'failed to load');
+    return createFailedToLoadDictionary(options.name, written, loadError, shownOptions);
 }
 
 async function legacyWordList(reader: Reader, filename: URL, options: LoadOptions) {
