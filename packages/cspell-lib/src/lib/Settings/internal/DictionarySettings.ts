@@ -301,7 +301,7 @@ function substituteDictPath(
 /**
  * How a path that a substitution changed is shown:
  * - a local file is shown as it resolves, so it must exist: it's checked once the config file is read;
- * - anything else is shown as written.
+ * - anything else is shown by its raw path.
  * @returns the raw path to show, if any.
  */
 function rawPathToShow(raw: string | undefined, url: URL, env: EnvSubstitution | undefined): string | undefined {
@@ -312,7 +312,7 @@ function rawPathToShow(raw: string | undefined, url: URL, env: EnvSubstitution |
 }
 
 /**
- * Joins without normalizing, so the path stays as written and a `..` can't remove a placeholder.
+ * Joins without normalizing, so the result is still a raw path and a `..` can't remove a placeholder.
  */
 function joinRaw(dir: string, file: string): string {
     if (!dir || !file) return dir || file;

@@ -53,7 +53,7 @@ export function trimMid(s: string, w: number): string {
 
 /**
  * @param dictSource - the dictionary's file.
- * @param rawSource - the dictionary's file as written in the config file, shown as is when it's set.
+ * @param rawSource - the raw path of the dictionary's file, shown as is when it's set.
  */
 export function formatDictionaryLocation(
     dictSource: string,

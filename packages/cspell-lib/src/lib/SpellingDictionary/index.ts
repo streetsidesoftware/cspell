@@ -7,6 +7,7 @@ export {
     refreshDictionaryCache,
     specialDictionaryNames,
 } from './Dictionaries.js';
+export { getRawDictionarySource } from './DictionaryLoader.js';
 export type {
     FindOptions,
     FindResult,

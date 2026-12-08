@@ -12,7 +12,7 @@ export interface DictionaryInfo {
     description?: string | undefined;
     /** The path to the dictionary file. */
     path?: string | undefined;
-    /** The path as written in the config file. When it's set, show it in place of `path`. */
+    /** The raw path of the dictionary file. When it's set, show it in place of `path`. */
     rawPath?: string | undefined;
     /** The dictionary definition. */
     definition: DictionaryDefinition;

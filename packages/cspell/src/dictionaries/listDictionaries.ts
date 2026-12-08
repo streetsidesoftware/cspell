@@ -30,7 +30,7 @@ export interface ListDictionariesResult {
      */
     path?: string | undefined;
     /**
-     * The path as written in the config file. When it's set, it's shown in place of `path`.
+     * The raw path of the dictionary file. When it's set, it's shown in place of `path`.
      */
     rawPath?: string | undefined;
     /**

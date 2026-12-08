@@ -86,6 +86,7 @@ export class DictionaryLoader {
     private reader: Reader;
     /** The keepAliveCache is to hold onto the most recently loaded dictionaries. */
     private keepAliveCache: SimpleCache<DictionaryDefinitionInternal, CacheEntry>;
+    private rawSources = new WeakMap<SpellingDictionary, string>();
 
     constructor(
         private fs: VFileSystem,
@@ -171,9 +172,12 @@ export class DictionaryLoader {
     ): CacheEntry {
         const url = toFileURL(fileOrUri);
         options = this.normalizeOptions(url, options);
-        const pDictionary = load(this.reader, url, options).catch((e) =>
-            failedToLoadDictionary(fileOrUri, url, raw, options, e),
-        );
+        const pDictionary = load(this.reader, url, options)
+            .catch((e) => failedToLoadDictionary(fileOrUri, url, raw, options, e))
+            .then((dictionary) => {
+                if (raw) this.rawSources.set(dictionary, raw);
+                return dictionary;
+            });
         const pStat = this.getStat(url);
         const pending = Promise.all([pDictionary, pStat]);
         const sig = now + Math.random();
@@ -197,6 +201,14 @@ export class DictionaryLoader {
             })
             .catch(() => undefined);
         return entry;
+    }
+
+    /**
+     * @param dictionary - a dictionary this loader created.
+     * @returns the raw path to show in place of the dictionary's source, if any.
+     */
+    public getRawSource(dictionary: SpellingDictionary): string | undefined {
+        return this.rawSources.get(dictionary);
     }
 
     private getStat(uri: URL | string): Promise<StatsOrError> {
@@ -309,7 +321,7 @@ function failedToLoadDictionary(
     }
     const shownOptions = { ...options, path: raw, btrie: undefined };
     const cause = new Error(`Failed to read "${raw}"`);
-    const loadError = new SpellingDictionaryLoadError(raw, shownOptions, cause, 'failed to load', raw);
+    const loadError = new SpellingDictionaryLoadError(raw, shownOptions, cause, 'failed to load');
     return createFailedToLoadDictionary(options.name, raw, loadError, shownOptions);
 }
 

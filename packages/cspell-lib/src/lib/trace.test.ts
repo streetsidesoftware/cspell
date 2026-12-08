@@ -1,8 +1,13 @@
+import fs from 'node:fs/promises';
+import * as path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
 import type { CSpellSettings } from '@cspell/cspell-types';
 import { createRedirectProvider } from 'cspell-io';
 import type { TestOptions } from 'vitest';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
+import { createTempFolder } from '../test-util/index.mjs';
 import { getVirtualFS } from './fileSystem.js';
 import { getDefaultSettings, mergeSettings } from './Settings/index.js';
 import { traceWords } from './trace.js';
@@ -168,6 +173,32 @@ describe('Verify trace', () => {
             oc({ dictSource: path, rawDictSource: path, errors: [oc({ message: 'failed to load' })] }),
         );
         expect(JSON.stringify(result)).not.toContain('secret-value');
+    });
+
+    test('a substituted dictionary path that loads passes its raw path', testOptions, async () => {
+        const remoteURL = new URL('https://secret.example/secret-value/');
+        const tempDir = await createTempFolder(import.meta.url, 'raw-path-loads');
+        await fs.writeFile(path.join(tempDir, 'words.txt'), 'apple\n');
+        const provider = createRedirectProvider('trace-test-loads', remoteURL, pathToFileURL(tempDir + '/'));
+        const registration = getVirtualFS().registerFileSystemProvider(provider);
+        vi.stubEnv('CSPELL_TEST_DIR', remoteURL.href);
+        const raw = '${env:CSPELL_TEST_DIR}words.txt';
+        const configFile = {
+            url: new URL('placeholders/cspell.json', import.meta.url),
+            settings: { dictionaryDefinitions: [{ name: 'substituted', path: raw }], dictionaries: ['substituted'] },
+        };
+
+        const results = await traceWords(['apple'], configFile, {}).finally(() => registration.dispose());
+
+        const result = results.find((r) => r.dictName === 'substituted');
+        expect(result).toEqual(
+            oc({
+                found: true,
+                dictSource: new URL('words.txt', remoteURL).href,
+                rawDictSource: raw,
+                errors: undefined,
+            }),
+        );
     });
 
     test('tracing with blocked dictionary.', testOptions, async () => {
