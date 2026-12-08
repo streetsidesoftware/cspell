@@ -11,7 +11,7 @@ describe('listDictionaries', () => {
         vi.unstubAllEnvs();
     });
 
-    test('a substituted path is shown as its local file, or as written when it is remote', async () => {
+    test('a substituted path keeps its raw path when it is remote', async () => {
         const tempDir = await createTempFolder(import.meta.url);
         const config = path.join(tempDir, 'cspell.json');
         await fsp.writeFile(path.join(tempDir, 'words.txt'), 'word\n');
@@ -29,9 +29,13 @@ describe('listDictionaries', () => {
 
         const result = await listDictionaries({ config, defaultConfiguration: false });
 
-        expect(result.map(({ name, path }) => ({ name, path }))).toEqual([
-            { name: 'local', path: path.join(tempDir, 'words.txt') },
-            { name: 'remote', path: '${env:CSPELL_TEST_URL}/words.txt' },
+        expect(result.map(({ name, path, rawPath }) => ({ name, path, rawPath }))).toEqual([
+            { name: 'local', path: path.join(tempDir, 'words.txt'), rawPath: undefined },
+            {
+                name: 'remote',
+                path: 'https://secret.example/dicts/words.txt',
+                rawPath: '${env:CSPELL_TEST_URL}/words.txt',
+            },
         ]);
     });
 });

@@ -10,8 +10,10 @@ export interface DictionaryInfo {
     name: string;
     /** The description of the dictionary. */
     description?: string | undefined;
-    /** The path to the dictionary file, as it should be shown to users. */
+    /** The path to the dictionary file. */
     path?: string | undefined;
+    /** The path as written in the config file. When it's set, show it in place of `path`. */
+    rawPath?: string | undefined;
     /** The dictionary definition. */
     definition: DictionaryDefinition;
 }
@@ -26,11 +28,11 @@ export function getDictionaryInfo(settings: CSpellSettings | CSpellSettingsInter
 }
 
 function toDictionaryInfo(definition: DictionaryDefinition): DictionaryInfo {
-    const raw = (definition as DictionaryFileDefinitionInternal).__rawPath;
     return {
         name: definition.name,
         description: definition.description,
-        path: raw ?? definition.path,
+        path: definition.path,
+        rawPath: (definition as DictionaryFileDefinitionInternal).__rawPath,
         definition,
     };
 }

@@ -30,6 +30,10 @@ export interface ListDictionariesResult {
      */
     path?: string | undefined;
     /**
+     * The path as written in the config file. When it's set, it's shown in place of `path`.
+     */
+    rawPath?: string | undefined;
+    /**
      * True if the dictionary is enabled.
      */
     enabled: boolean;
@@ -201,6 +205,7 @@ export async function listDictionaries(options: DictionariesOptions): Promise<Li
             enabled: enabledDictionaries.has(dict.name),
             blocked: blockedDictionaries.has(dict.name),
             path: info.path,
+            rawPath: info.rawPath,
             inline,
             locales: [...(dictionaryLocalesAndFileTypes.get(dict.name)?.locales || [])].sort(),
             fileTypes: [...(dictionaryLocalesAndFileTypes.get(dict.name)?.fileTypes || [])].sort(),

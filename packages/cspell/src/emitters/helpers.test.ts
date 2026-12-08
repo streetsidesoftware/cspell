@@ -27,7 +27,19 @@ describe('helpers', () => {
         'formatDictionaryLocation shows only an absolute path relative to cwd $dictSource',
         ({ dictSource, expected }) => {
             const options = { cwd: '/work/project', dictionaryPathFormat: 'long', iPath: posix } as const;
-            expect(formatDictionaryLocation(dictSource, 80, options)).toBe(expected);
+            expect(formatDictionaryLocation(dictSource, undefined, 80, options)).toBe(expected);
         },
     );
+
+    test.each`
+        format     | expected
+        ${'long'}  | ${'${env:CSPELL_URL}/words.txt'}
+        ${'short'} | ${'${env:CSPELL_URL}/words.txt'}
+        ${'full'}  | ${'${env:CSPELL_URL}/words.txt'}
+        ${'hide'}  | ${''}
+    `('formatDictionaryLocation shows a raw path as is $format', ({ format, expected }) => {
+        const options = { cwd: '/work/project', dictionaryPathFormat: format, iPath: posix } as const;
+        const dictSource = 'https://secret.example/words.txt';
+        expect(formatDictionaryLocation(dictSource, '${env:CSPELL_URL}/words.txt', 80, options)).toBe(expected);
+    });
 });

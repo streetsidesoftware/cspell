@@ -52,8 +52,13 @@ export function trimMid(s: string, w: number): string {
     return s.slice(0, l) + '…' + s.slice(-r);
 }
 
+/**
+ * @param dictSource - the dictionary's file.
+ * @param rawSource - the dictionary's file as written in the config file, shown as is when it's set.
+ */
 export function formatDictionaryLocation(
     dictSource: string,
+    rawSource: string | undefined,
     maxWidth: number,
     {
         cwd,
@@ -65,11 +70,12 @@ export function formatDictionaryLocation(
         iPath: PathInterface;
     },
 ): string {
+    if (format === 'hide') return '';
+    if (rawSource) return rawSource;
     // A URL, or a raw path, is not relative to `cwd`.
     let relPath = cwd && iPath.isAbsolute(dictSource) ? iPath.relative(cwd, dictSource) : dictSource;
     const idxNodeModule = relPath.lastIndexOf('node_modules');
     const isNodeModule = idxNodeModule >= 0;
-    if (format === 'hide') return '';
     if (format === 'short') {
         const prefix = isNodeModule
             ? '[node_modules]/'

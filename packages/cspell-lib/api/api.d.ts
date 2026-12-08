@@ -498,8 +498,10 @@ interface DictionaryInfo {
   name: string;
   /** The description of the dictionary. */
   description?: string | undefined;
-  /** The path to the dictionary file, as it should be shown to users. */
+  /** The path to the dictionary file. */
   path?: string | undefined;
+  /** The path as written in the config file. When it's set, show it in place of `path`. */
+  rawPath?: string | undefined;
   /** The dictionary definition. */
   definition: DictionaryDefinition;
 }
