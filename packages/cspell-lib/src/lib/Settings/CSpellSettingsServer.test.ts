@@ -4,10 +4,10 @@ import { MessageChannel } from 'node:worker_threads';
 import type { CSpellUserSettings, SubstitutionDefinition } from '@cspell/cspell-types';
 import type { CSpellConfigFile } from 'cspell-config-lib';
 import { CSpellConfigFileInMemory } from 'cspell-config-lib';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { pathPackageRoot, pathPackageSamples } from '../../test-util/test.locations.js';
-import { toURL } from '../util/url.js';
+import { relativeToCwd, toURL } from '../util/url.js';
 import { calcOverrideSettings } from './calcOverrideSettings.js';
 import { checkFilenameMatchesGlob } from './checkFilenameMatchesGlob.js';
 import { getDefaultConfigLoader, getGlobalSettingsAsync } from './Controller/configLoader/defaultConfigLoader.js';
@@ -366,6 +366,36 @@ describe('Validate CSpellSettingsServer', () => {
     });
 });
 
+describe("a dictionary path that can't be filled in, in settings that are not from a config file", () => {
+    const configFile = path.join(samplesDir, 'cspell.json');
+    const file = '${env:CSPELL_TEST_UNSET}/words.txt';
+
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
+    test.each`
+        source                                      | from
+        ${undefined}                                | ${'./'}
+        ${{ name: 'sample', filename: configFile }} | ${relativeToCwd(configFile)}
+    `('rejects the settings $from', ({ source, from }) => {
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        const settings: CSpellSettingsWST = {
+            source,
+            words: ['sample'],
+            dictionaryDefinitions: [{ name: 'words', path: file }],
+        };
+
+        const merged = mergeSettings({ words: ['other'] }, settings);
+
+        const reason = 'environment variable "CSPELL_TEST_UNSET" is not set';
+        expect(extractImportErrors(merged)).toEqual([
+            oc({ error: oc({ message: `Failed to resolve file: "${file}" referenced from "${from}": ${reason}` }) }),
+        ]);
+        expect(merged.words).toEqual(['other']);
+    });
+});
+
 describe('toCSpellSettingsWithSourceTrace', () => {
     test('toCSpellSettingsWithSourceTrace simple settings', () => {
         const { port1 } = new MessageChannel();
@@ -492,3 +522,5 @@ function cf(settings: CSpellSettingsWST, url: URL | string = import.meta.url): C
 function getSampleSettings(): CSpellSettingsI {
     return sampleSettings;
 }
+
+// cspell:ignore unstub

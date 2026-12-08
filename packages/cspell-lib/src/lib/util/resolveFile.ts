@@ -10,7 +10,8 @@ import resolveFrom from 'resolve-from';
 
 import { getFileSystem } from '../fileSystem.js';
 import { srcDirectory } from '../pkg-info.mjs';
-import { getEnv } from './env.js';
+import { canReadEnv, getEnv } from './env.js';
+import { PlaceholderError } from './PlaceholderError.js';
 import { replaceTemplate } from './templates.js';
 import {
     fileURLOrPathToPath,
@@ -78,7 +79,17 @@ export class FileResolver {
     }
 
     async _resolveFile(filename: string, relativeTo: string | URL): Promise<ResolveFileResult> {
-        filename = patchFilename(filename);
+        const filled = patchFilename(filename);
+        try {
+            return await this.findFile(filled, relativeTo);
+        } catch (error) {
+            if (filled === filename) throw error;
+            // A placeholder's value left a name that is not a valid URL. The error would show that value.
+            throw new PlaceholderError(filename, 'not a valid URL');
+        }
+    }
+
+    private async findFile(filename: string, relativeTo: string | URL): Promise<ResolveFileResult> {
         const steps: {
             filename: string;
             fn: (f: string, r: string | URL) => Promise<ResolveFileResult | undefined> | ResolveFileResult | undefined;
@@ -302,13 +313,44 @@ export class FileResolver {
     };
 }
 
+/**
+ * Fill in a leading `~` and the `${name}` placeholders of a filename: all of them, or none.
+ * A name with an environment variable that can't be read is a failure, so it never names a file.
+ */
 export function patchFilename(filename: string): string {
-    filename = filename.replace(/^~(?=[/\\])/, () => os.homedir());
-    return replaceTemplate(filename, templateValue);
+    const notSet = new Set<string>();
+    const noAccess = new Set<string>();
+    const withHome = filename.replace(/^~(?=[/\\])/, () => os.homedir());
+    const filled = replaceTemplate(withHome, (name) =>
+        name.startsWith('env:') ? envValue(name.slice(4)) : templateValue(name),
+    );
+    if (notSet.size || noAccess.size) throw new PlaceholderError(filename, envReason(notSet, noAccess));
+    return filled;
+
+    function envValue(variable: string): string | undefined {
+        if (!canReadEnv(variable)) {
+            noAccess.add(variable);
+            return undefined;
+        }
+        const value = getEnv(variable);
+        if (value === undefined) notSet.add(variable);
+        return value;
+    }
+}
+
+function envReason(notSet: Set<string>, noAccess: Set<string>): string {
+    const reasons: string[] = [];
+    if (notSet.size) reasons.push(`${listEnvVariables(notSet)} ${notSet.size === 1 ? 'is' : 'are'} not set`);
+    if (noAccess.size) reasons.push(`no access to ${listEnvVariables(noAccess)}`);
+    return reasons.join('; ');
+}
+
+function listEnvVariables(names: Set<string>): string {
+    const list = new Intl.ListFormat('en', { type: 'conjunction' }).format([...names].map((name) => `"${name}"`));
+    return `environment variable${names.size === 1 ? '' : 's'} ${list}`;
 }
 
 function templateValue(name: string): string | undefined {
-    if (name.startsWith('env:')) return getEnv(name.slice(4));
     switch (name) {
         case 'cwd': {
             return process.cwd();
@@ -334,9 +376,14 @@ function templateValue(name: string): string | undefined {
  */
 export function resolveRelativeTo(filename: string | URL, relativeTo: string | URL): URL {
     if (filename instanceof URL) return filename;
-    filename = patchFilename(filename);
-    const relativeToUrl = toFileUrl(relativeTo);
-    return resolveFileWithURL(filename, relativeToUrl);
+    const filled = patchFilename(filename);
+    try {
+        return resolveFileWithURL(filled, toFileUrl(relativeTo));
+    } catch (error) {
+        if (filled === filename) throw error;
+        // A placeholder's value left a name that is not a valid URL. The error would show that value.
+        throw new PlaceholderError(filename, 'not a valid URL');
+    }
 }
 
 function isRelative(filename: string | URL): boolean {

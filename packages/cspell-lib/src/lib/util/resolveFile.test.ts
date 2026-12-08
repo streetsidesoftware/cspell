@@ -12,7 +12,8 @@ import { createRedirectProvider, createVirtualFS } from 'cspell-io';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { pathRepoTestFixturesURL } from '../../test-util/index.mjs';
-import { FileResolver, resolveRelativeTo } from './resolveFile.js';
+import { PlaceholderError } from './PlaceholderError.js';
+import { FileResolver, patchFilename, resolveRelativeTo } from './resolveFile.js';
 import { isFileURL, toFilePathOrHref, toURL } from './url.js';
 
 const require = createRequire(import.meta.url);
@@ -70,6 +71,24 @@ describe('Validate resolveFile', () => {
     afterEach(() => {
         vfs = createVirtualFS();
         resolver = new FileResolver(vfs.fs);
+        vi.unstubAllEnvs();
+    });
+
+    test("a filename that can't be filled in is not looked up", async () => {
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        // Looked up, it would be this test file.
+        const filename = './${env:CSPELL_TEST_UNSET}/../resolveFile.test.ts';
+        await expect(resolver.resolveFile(filename, __dirname)).rejects.toEqual(
+            new PlaceholderError(filename, 'environment variable "CSPELL_TEST_UNSET" is not set'),
+        );
+    });
+
+    test('a value that leaves a name that is not a valid URL is not shown', async () => {
+        vi.stubEnv('CSPELL_TEST_HOST', 'https://secret host');
+        const filename = '${env:CSPELL_TEST_HOST}/reporter.js';
+        await expect(resolver.resolveFile(filename, __dirname)).rejects.toEqual(
+            new PlaceholderError(filename, 'not a valid URL'),
+        );
     });
 
     interface ResolveFileTest {
@@ -220,28 +239,37 @@ describe('resolveRelativeTo', () => {
         expect(result.toString()).toBe('https://example.com/user/projects/cspell/file.txt');
     });
 
-    test('keeps an environment variable that is not set', () => {
+    test.each`
+        filename                          | reason
+        ${'/${env:PROJECTS}/file.txt'}    | ${'environment variable "PROJECTS" is not set'}
+        ${'/${env:constructor}/file.txt'} | ${'environment variable "constructor" is not set'}
+    `('throws for a variable that is not set $filename', ({ filename, reason }) => {
         vi.stubEnv('PROJECTS', undefined);
-        const filename = '/${env:PROJECTS}/file.txt';
-        const relativeTo = 'https://example.com';
-        const result = resolveRelativeTo(filename, relativeTo);
-        expect(result.toString()).toBe('https://example.com/$%7Benv:PROJECTS%7D/file.txt');
+        expect(() => resolveRelativeTo(filename, 'https://example.com')).toThrow(
+            new PlaceholderError(filename, reason),
+        );
     });
 
-    test('keeps an environment variable Deno does not allow reading', () => {
+    test('throws for a variable Deno does not allow reading', () => {
         vi.stubEnv('PROJECTS', 'projects');
         vi.stubGlobal('Deno', { permissions: { querySync: () => ({ state: 'prompt' }) } });
         const filename = '/${env:PROJECTS}/file.txt';
-        const relativeTo = 'https://example.com';
-        const result = resolveRelativeTo(filename, relativeTo);
-        expect(result.toString()).toBe('https://example.com/$%7Benv:PROJECTS%7D/file.txt');
+        const expected = new PlaceholderError(filename, 'no access to environment variable "PROJECTS"');
+        expect(() => resolveRelativeTo(filename, 'https://example.com')).toThrow(expected);
     });
 
-    test('keeps a name on Object.prototype', () => {
-        const filename = '/${env:constructor}/file.txt';
-        const relativeTo = 'https://example.com';
-        const result = resolveRelativeTo(filename, relativeTo);
-        expect(result.toString()).toBe('https://example.com/$%7Benv:constructor%7D/file.txt');
+    test('a value that leaves a URL that is not valid is not shown', () => {
+        vi.stubEnv('CSPELL_TEST_HOST', 'https://secret host');
+        const filename = '${env:CSPELL_TEST_HOST}/words.txt';
+        expect(() => resolveRelativeTo(filename, 'https://example.com')).toThrow(
+            new PlaceholderError(filename, 'not a valid URL'),
+        );
+    });
+
+    test('a URL that is not valid as written throws its own error', () => {
+        expect(() => resolveRelativeTo('https://bad host/words.txt', 'https://example.com')).toThrow(
+            expect.not.objectContaining({ name: 'PlaceholderError' }),
+        );
     });
 
     test('resolve a filename with a nested environment variable', () => {
@@ -267,6 +295,56 @@ describe('resolveRelativeTo', () => {
         const result = resolveRelativeTo(filename, relativeTo);
         const absFilename = fileURLToPath(result);
         expect(absFilename).toBe(path.resolve(process.cwd(), 'file.txt'));
+    });
+});
+
+describe('patchFilename', () => {
+    afterEach(() => {
+        vi.unstubAllEnvs();
+        vi.unstubAllGlobals();
+    });
+
+    test.each`
+        filename                                        | expected
+        ${'/path/file.txt'}                             | ${'/path/file.txt'}
+        ${'${unknown}/file.txt'}                        | ${'${unknown}/file.txt'}
+        ${'${env:CSPELL_TEST_SET}/file.txt'}            | ${'set/file.txt'}
+        ${'${env:CSPELL_TEST_EMPTY}file.txt'}           | ${'file.txt'}
+        ${'${env:CSPELL_TEST_SET}/${unknown}/file.txt'} | ${'set/${unknown}/file.txt'}
+        ${'~/file.txt'}                                 | ${path.join(os.homedir(), '/file.txt')}
+        ${'${userHome}/file.txt'}                       | ${os.homedir() + '/file.txt'}
+        ${'${cwd}${pathSeparator}file.txt'}             | ${process.cwd() + path.sep + 'file.txt'}
+    `('fills in $filename', ({ filename, expected }) => {
+        vi.stubEnv('CSPELL_TEST_SET', 'set');
+        vi.stubEnv('CSPELL_TEST_EMPTY', '');
+        expect(patchFilename(filename)).toBe(expected);
+    });
+
+    test.each`
+        filename                                                                      | reason
+        ${'${env:CSPELL_TEST_UNSET}/file.txt'}                                        | ${'environment variable "CSPELL_TEST_UNSET" is not set'}
+        ${'${env:CSPELL_TEST_UNSET}/${env:CSPELL_TEST_UNSET}'}                        | ${'environment variable "CSPELL_TEST_UNSET" is not set'}
+        ${'${env:constructor}/file.txt'}                                              | ${'environment variable "constructor" is not set'}
+        ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_UNSET}/${env:CSPELL_TEST_OTHER}'} | ${'environment variables "CSPELL_TEST_UNSET" and "CSPELL_TEST_OTHER" are not set'}
+        ${'~/${env:CSPELL_TEST_UNSET}/file.txt'}                                      | ${'environment variable "CSPELL_TEST_UNSET" is not set'}
+    `('fills in nothing when a variable is not set $filename', ({ filename, reason }) => {
+        vi.stubEnv('CSPELL_TEST_SET', 'secret-value');
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        vi.stubEnv('CSPELL_TEST_OTHER', undefined);
+        expect(() => patchFilename(filename)).toThrow(new PlaceholderError(filename, reason));
+    });
+
+    test('names each variable under its reason', () => {
+        vi.stubEnv('CSPELL_TEST_SET', 'set');
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        const querySync = (descriptor: { variable: string }) => ({
+            state: descriptor.variable === 'CSPELL_TEST_SET' ? 'prompt' : 'granted',
+        });
+        vi.stubGlobal('Deno', { permissions: { querySync } });
+        const filename = '${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_UNSET}/file.txt';
+        const reason =
+            'environment variable "CSPELL_TEST_UNSET" is not set; no access to environment variable "CSPELL_TEST_SET"';
+        expect(() => patchFilename(filename)).toThrow(new PlaceholderError(filename, reason));
     });
 });
 

@@ -15,8 +15,9 @@ import { autoResolve, AutoResolveWeakMap } from '@streetsidesoftware/auto-resolv
 
 import { onClearCache } from '../events/index.js';
 import { getEnv } from '../util/env.js';
+import { PlaceholderError, toConfigError } from '../util/PlaceholderError.js';
 import type { OptionalOrUndefined } from '../util/types.js';
-import { toFileUrl } from '../util/url.js';
+import { cwdURL, toFilePathOrHref, toFileUrl } from '../util/url.js';
 import * as util from '../util/util.js';
 import { configSettingsFileVersion0_1, ENV_CSPELL_GLOB_ROOT } from './constants.js';
 import type { CSpellSettingsInternal, CSpellSettingsInternalFinalized } from './internal/index.js';
@@ -307,15 +308,20 @@ export function toInternalSettings(settings?: CSpellSettingsI | CSpellSettingsWS
 
 function _toInternalSettings(settings: CSpellSettingsI | CSpellSettingsWSTO): CSpellSettingsI {
     const { dictionaryDefinitions: defs, ...rest } = settings;
+    const sourceFileUrl = settings.source?.filename ? toFileUrl(settings.source.filename) : undefined;
 
-    const dictionaryDefinitions =
-        defs &&
-        mapDictDefsToInternal(
-            defs,
-            (settings.source?.filename && toFileUrl(settings.source?.filename)) || resolveCwd(),
-        );
-    const setting = dictionaryDefinitions ? { ...rest, dictionaryDefinitions } : rest;
-    return csi(setting);
+    try {
+        const dictionaryDefinitions = defs && mapDictDefsToInternal(defs, sourceFileUrl || resolveCwd());
+        const setting = dictionaryDefinitions ? { ...rest, dictionaryDefinitions } : rest;
+        return csi(setting);
+    } catch (error) {
+        // Settings that did not come from a config file: a dictionary path that can't be filled in rejects them.
+        if (!(error instanceof PlaceholderError)) throw error;
+        // Not `resolveCwd()`: the message would show the value of CSPELL_GLOB_ROOT.
+        const from = sourceFileUrl || cwdURL();
+        const __importRef = { filename: toFilePathOrHref(from), error: toConfigError(error, from) };
+        return csi({ __importRef, source: settings.source });
+    }
 }
 
 function mergeSources(left: CSpellSettingsWSTO, right: CSpellSettingsWSTO): Source {

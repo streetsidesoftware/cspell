@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import type { CSpellSettingsWithSourceTrace, CSpellUserSettings } from '@cspell/cspell-types';
 import type { ICSpellConfigFile } from 'cspell-config-lib';
 import { createRedirectProvider } from 'cspell-io';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 
 import { pathPackageSamples, pathPackageSamplesURL, pathRepoTestFixtures } from '../test-util/index.mjs';
 import { extendExpect } from '../test-util/test.matchers.mjs';
@@ -213,6 +213,27 @@ describe('Validate Spell Checking Documents on a remote file system', () => {
     });
 });
 
+describe("Validate settings with a path that can't be filled in", () => {
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
+    test('a dictionary path in the settings is reported, not thrown', async () => {
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        const doc: Document = { uri: Uri.file(rpS('src/sample.c')).toString(), text: 'sample text' };
+        const settings: CSpellUserSettings = {
+            dictionaryDefinitions: [{ name: 'words', path: '${env:CSPELL_TEST_UNSET}/words.txt' }],
+            dictionaries: ['words'],
+        };
+
+        const result = await spellCheckDocument(doc, { noConfigSearch: true }, settings);
+
+        const reason = 'environment variable "CSPELL_TEST_UNSET" is not set';
+        const message = `Failed to resolve file: "\${env:CSPELL_TEST_UNSET}/words.txt" referenced from "./": ${reason}`;
+        expect(result).toEqual(oc({ errors: undefined, configErrors: [oc({ error: oc({ message }) })] }));
+    });
+});
+
 describe('Validate Uri assumptions', () => {
     interface UriComponents {
         scheme: string;
@@ -389,3 +410,5 @@ async function readConfigFile(filename: string): Promise<ICSpellConfigFile> {
         settings,
     };
 }
+
+// cspell:ignore unstub

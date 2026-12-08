@@ -16,14 +16,15 @@ import { getVirtualFS } from '../../../fileSystem.js';
 import { srcDirectory } from '../../../pkg-info.mjs';
 import { getEnv } from '../../../util/env.js';
 import { logError, logWarning } from '../../../util/logger.js';
+import { PlaceholderError, toConfigError } from '../../../util/PlaceholderError.js';
 import { FileResolver } from '../../../util/resolveFile.js';
 import {
     addTrailingSlash,
     cwdURL,
+    relativeToCwd,
     resolveFileWithURL,
     toFileDirURL,
     toFilePathOrHref,
-    toFileUrl,
     windowsDriveLetterToUpper,
 } from '../../../util/url.js';
 import {
@@ -254,7 +255,13 @@ export class ConfigLoader implements IConfigLoader {
         filenameOrURL: string | URL,
         relativeTo?: string | URL,
     ): Promise<CSpellConfigFile | Error> {
-        const ref = await this.resolveFilename(filenameOrURL.toString(), relativeTo || toFileDirURL('./'));
+        let ref: ImportFileRef;
+        try {
+            ref = await this.resolveFilename(filenameOrURL.toString(), relativeTo || toFileDirURL('./'));
+        } catch (error) {
+            if (!(error instanceof PlaceholderError)) throw error;
+            return new ImportError(`Failed to read config file: "${error.filename}"`, error);
+        }
         const url = toFileURL(ref.filename);
         const href = url.href;
         if (ref.error) return new ImportError(`Failed to read config file: "${ref.filename}"`, ref.error);
@@ -498,7 +505,9 @@ export class ConfigLoader implements IConfigLoader {
             pnpFiles: cfg.settings.pnpFiles ?? pnpSettings?.pnpFiles,
         };
 
-        const result = this._mergeConfigFileWithImports(cfgFile, pnp, referencedBy);
+        const result = this._mergeConfigFileWithImports(cfgFile, pnp, referencedBy).catch((error) =>
+            rejectConfigFile(error, cfgFile.url),
+        );
         this.cachedMergedConfig.set(cfgFile, { pnpSettings, referencedBy, result });
         return result;
     }
@@ -841,6 +850,15 @@ async function isDirectory(fs: VFileSystem, path: URL): Promise<boolean> {
     }
 }
 
+/**
+ * A placeholder problem in any path of a config file rejects the whole config file, imports, dictionaries and
+ * reporters included.
+ */
+function rejectConfigFile(error: unknown, url: URL): CSpellSettingsI {
+    if (!(error instanceof PlaceholderError)) throw error;
+    return toInternalSettings(configErrorToRawSettings(toConfigError(error, url), url));
+}
+
 export class ConfigurationLoaderError extends Error {
     constructor(
         message: string,
@@ -871,31 +889,14 @@ export class ConfigurationLoaderFailedToResolveError extends ConfigurationLoader
     }
 }
 
-function relativeToCwd(file: string | URL): string {
-    const url = toFileUrl(file);
-    const cwdPath = cwdURL().pathname.split('/').slice(0, -1);
-    const urlPath = url.pathname.split('/');
-    if (urlPath[0] !== cwdPath[0]) return toFilePathOrHref(file);
-    let i = 0;
-    for (; i < cwdPath.length; ++i) {
-        if (cwdPath[i] !== urlPath[i]) break;
-    }
-    const segments = cwdPath.length - i;
-    if (segments > 3) return toFilePathOrHref(file);
-    const prefix = [...'.'.repeat(segments)].map(() => '..').join('/');
-    return [prefix || '.', ...urlPath.slice(i)].join('/');
-}
-
 export const __testing__: {
     getDefaultConfigLoaderInternal: typeof getDefaultConfigLoaderInternal;
     normalizeCacheSettings: typeof normalizeCacheSettings;
     validateRawConfigVersion: typeof validateRawConfigVersion;
     resolveGlobRoot: typeof resolveGlobRoot;
-    relativeToCwd: typeof relativeToCwd;
 } = {
     getDefaultConfigLoaderInternal,
     normalizeCacheSettings,
     validateRawConfigVersion,
     resolveGlobRoot,
-    relativeToCwd,
 };
