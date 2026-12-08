@@ -19,9 +19,9 @@ source of truth.
 - [x] Keep the written path for the import and reporter "not found" messages.
 - [x] Record the written path of a dictionary with a substitution, and use it in load errors unless it's a local
       file that exists.
-- [x] Apply the output rule to every path cspell shows: errors, and in `cspell dictionaries` and `cspell trace` both
-      dictionary locations and imported config files. A dictionary definition and an import carry the path as written
-      from reading the config file. `cspell dictionaries` gets each path from a new cspell-lib function,
+- [x] Apply the output rule to errors, and to dictionary locations in `cspell dictionaries` and `cspell trace`. A
+      dictionary definition carries its path as written from reading the config file, and an import carries its name as
+      written to its read error. `cspell dictionaries` gets each path from a new cspell-lib function,
       `getDictionaryInfo`.
 - [x] Name a found file without its query or fragment: `new URL(url.pathname, url)`. Resolving already removes `..`
       segments.
@@ -62,6 +62,8 @@ None.
   placeholder can't remove it.
 - The failures of one config file are collected while it's read, and reported together in one `AggregateError`.
   `extractImportErrors` lists each of them.
+- For a word in a config file's inline lists, `cspell trace` shows where that config file was read from: the resolved
+  location, not the import as written.
 - In-memory config files go through the same loader:
   - settings with `import` given to `spellCheckDocument` or `DocumentValidator` (`resolveSettingsImports`);
   - an `ICSpellConfigFile` given to `traceWords` or `suggestionsForWord`;
