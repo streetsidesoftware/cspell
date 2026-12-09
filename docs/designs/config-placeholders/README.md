@@ -18,12 +18,10 @@ stop cspell.
 
 ## Overview
 
-Placeholders come in three kinds, and each is handled where it belongs:
+Placeholders come in two kinds, and each is handled where it belongs:
 
 - **Anchors:** `~`, `${userHome}`, `${cwd}` and `${root}`. They say where a path or glob starts, which is part of
   resolving it. They always have a value. This design doesn't change them.
-- **Config locations:** `CSPELL_CONFIG_PATH` and `CSPELL_DEFAULT_CONFIG_PATH`. The variable's whole value names a config
-  file, handed to cspell directly, as with `--config`.
 - **Environment variables:** `${env:NAME}`, replaced with the variable's value. The substitution can fail. The rest
   of this design is about them.
 
@@ -41,7 +39,7 @@ worked before are now rejected:
 A URL that needs a variable can take it whole from one variable at the start of the path. Names handed to cspell
 directly no longer get substitution, and the shell or the calling code can do it there.
 
-No user docs change. `${env:NAME}` isn't documented today, and documenting it is a decision of its own.
+No user docs change: documenting `${env:NAME}` is a decision of its own.
 
 ## Where `${env:NAME}` is replaced
 

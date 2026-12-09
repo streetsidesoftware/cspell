@@ -45,8 +45,8 @@ None.
 
 ### Anchors
 
-- Path resolvers: a leading `~`, `${cwd}` and `${userHome}`. `${pathSeparator}` fits none of the three kinds and stays
-  with them.
+- Path resolvers: a leading `~`, `${cwd}` and `${userHome}`. Neither kind fits `${pathSeparator}`, which stays with
+  them.
 - `cache.cacheLocation` and `gitignoreRoot`: their own `${cwd}` and `~` (`normalizeRawSettings.ts`).
 - `globRoot` and globs: `${cwd}` and `${root}`, through cspell-glob.
 
