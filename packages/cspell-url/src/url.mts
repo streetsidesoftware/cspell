@@ -129,6 +129,20 @@ export function addTrailingSlash(url: URL): URL {
 }
 
 /**
+ * Make a copy of a URL without its user name, password, query or fragment.
+ * @param url - a URL.
+ * @returns a new URL with only the protocol, host and pathname of `url`.
+ */
+export function cleanUrl(url: URL): URL {
+    const clean = new URL(url.href);
+    clean.username = '';
+    clean.password = '';
+    clean.search = '';
+    clean.hash = '';
+    return clean;
+}
+
+/**
  * Remove the filename at the end of a URL's pathname, giving the URL of its directory.
  *
  * The URL is returned as is when its pathname:

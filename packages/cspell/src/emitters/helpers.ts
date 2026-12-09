@@ -1,6 +1,7 @@
 import type { DictionaryPathFormat } from './DictionaryPathFormat.js';
 
 export interface PathInterface {
+    isAbsolute(path: string): boolean;
     relative(from: string, to: string): string;
     basename(path: string): string;
     sep: string;
@@ -52,12 +53,11 @@ export function trimMid(s: string, w: number): string {
 }
 
 /**
- * @param dictSource - the dictionary's file.
- * @param rawSource - the raw path of the dictionary's file, shown as is when it's set.
+ * @param location - the dictionary's location, as cspell-lib gives it to show. Only an absolute path is made relative
+ *   to `cwd`.
  */
 export function formatDictionaryLocation(
-    dictSource: string,
-    rawSource: string | undefined,
+    location: string,
     maxWidth: number,
     {
         cwd,
@@ -70,8 +70,7 @@ export function formatDictionaryLocation(
     },
 ): string {
     if (format === 'hide') return '';
-    if (rawSource) return rawSource;
-    let relPath = cwd ? iPath.relative(cwd, dictSource) : dictSource;
+    let relPath = cwd && iPath.isAbsolute(location) ? iPath.relative(cwd, location) : location;
     const idxNodeModule = relPath.lastIndexOf('node_modules');
     const isNodeModule = idxNodeModule >= 0;
     if (format === 'short') {
@@ -82,10 +81,10 @@ export function formatDictionaryLocation(
               : relPath.startsWith('..' + iPath.sep)
                 ? '../'
                 : '';
-        return prefix + iPath.basename(dictSource);
+        return prefix + iPath.basename(location);
     }
-    if (format === 'full') return dictSource;
+    if (format === 'full') return location;
     relPath = isNodeModule ? relPath.slice(idxNodeModule) : relPath;
-    const usePath = relPath.length < dictSource.length ? relPath : dictSource;
+    const usePath = relPath.length < location.length ? relPath : location;
     return trimMidPath(usePath, maxWidth, iPath.sep);
 }

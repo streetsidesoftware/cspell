@@ -87,7 +87,6 @@ export class DictionaryLoader {
     private reader: Reader;
     /** The keepAliveCache is to hold onto the most recently loaded dictionaries. */
     private keepAliveCache: SimpleCache<DictionaryDefinitionInternal, CacheEntry>;
-    private rawSources = new WeakMap<SpellingDictionary, string>();
 
     constructor(
         private fs: VFileSystem,
@@ -174,12 +173,9 @@ export class DictionaryLoader {
     ): CacheEntry {
         const url = toFileURL(fileOrUri);
         options = this.normalizeOptions(url, options);
-        const pDictionary = load(this.reader, url, options)
-            .catch((e) => failedToLoadDictionary(fileOrUri, url, raw, options, e))
-            .then((dictionary) => {
-                if (raw) this.rawSources.set(dictionary, raw);
-                return dictionary;
-            });
+        const pDictionary = load(this.reader, url, options).catch((e) =>
+            failedToLoadDictionary(fileOrUri, url, raw, options, e),
+        );
         const pStat = this.getStat(url);
         const pending = Promise.all([pDictionary, pStat]);
         const sig = now + Math.random();
@@ -203,14 +199,6 @@ export class DictionaryLoader {
             })
             .catch(() => undefined);
         return entry;
-    }
-
-    /**
-     * @param dictionary - a dictionary this loader created.
-     * @returns the raw path to show in place of the dictionary's source, if any.
-     */
-    public getRawSource(dictionary: SpellingDictionary): string | undefined {
-        return this.rawSources.get(dictionary);
     }
 
     private getStat(uri: URL | string): Promise<StatsOrError> {
@@ -243,11 +231,9 @@ export class DictionaryLoader {
         def: LoadFileOptions,
         error: NonNullable<LoadFileOptions['__pathError']>,
     ): SpellingDictionary {
-        return this.pathErrorDictionaryCache.getOrInsertComputed(def, (def) => {
-            const dictionary = failedRawDictionary(def, error.rawPath, error);
-            this.rawSources.set(dictionary, error.rawPath);
-            return dictionary;
-        });
+        return this.pathErrorDictionaryCache.getOrInsertComputed(def, (def) =>
+            failedRawDictionary(def, error.rawPath, error),
+        );
     }
 
     private loadSimpleDict(def: DictionaryDefinitionSimpleInternal): SpellingDictionary {

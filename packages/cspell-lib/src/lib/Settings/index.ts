@@ -37,8 +37,8 @@ export {
     toCSpellSettingsWithOutSourceTrace,
 } from './CSpellSettingsServer.js';
 export { defaultSettingsLoader, getDefaultBundledSettingsAsync, getDefaultSettings } from './DefaultSettings.js';
-export type { DictionaryInfo } from './DictionaryInfo.js';
-export { getDictionaryInfo } from './DictionaryInfo.js';
+export type { DictionaryDefinitionInfo } from './DictionaryDefinitionInfo.js';
+export { getDictionaryDefinitionInfo } from './DictionaryDefinitionInfo.js';
 export type { DictionaryReferenceCollection } from './DictionaryReferenceCollection.js';
 export { createDictionaryReferenceCollection } from './DictionaryReferenceCollection.js';
 export type {

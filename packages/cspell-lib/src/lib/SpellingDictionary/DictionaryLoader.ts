@@ -18,14 +18,6 @@ export function loadDictionary(def: DictionaryDefinitionInternal): Promise<Spell
 }
 
 /**
- * @param dictionary - a loaded dictionary.
- * @returns the raw path to show in place of the dictionary's source, if any.
- */
-export function getRawDictionarySource(dictionary: SpellingDictionary): string | undefined {
-    return getDictionaryLoader().getRawSource(dictionary);
-}
-
-/**
  * Check to see if any of the cached dictionaries have changed. If one has changed, reload it.
  * @param maxAge - Only check the dictionary if it has been at least `maxAge` ms since the last check.
  * @param now - optional timestamp representing now. (Mostly used in testing)

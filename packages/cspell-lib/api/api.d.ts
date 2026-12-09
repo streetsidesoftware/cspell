@@ -213,13 +213,13 @@ interface DictionaryFileDefinitionInternal extends Readonly<DictionaryDefinition
   /** The path to the config file that contains this dictionary definition */
   readonly __source?: string | undefined;
   /**
-   * The raw `path` from the config file, shown in place of `path` when a substitution made it a URL that isn't a
-   * local file.
+   * The raw `path` from the config file, kept when it can't be used or a substitution made it a URL that isn't a
+   * local file. It names the dictionary if it fails to load.
    */
   readonly __rawPath?: string | undefined;
   /**
-   * The raw `btrie` path from the config file, shown in place of `btrie` when a substitution made it a URL that isn't
-   * a local file.
+   * The raw `btrie` path from the config file, kept when it can't be used or a substitution made it a URL that
+   * isn't a local file. It names the dictionary if it fails to load.
    */
   readonly __rawBTrie?: string | undefined;
   /** Why a path of the dictionary can't be used. Its file is never read. */
@@ -497,15 +497,18 @@ export declare function getDefaultBundledSettingsAsync(): Promise<CSpellSettings
 /**
  * Information about a dictionary defined in the settings.
  */
-interface DictionaryInfo {
+interface DictionaryDefinitionInfo {
   /** The name of the dictionary. */
   name: string;
   /** The description of the dictionary. */
   description?: string | undefined;
-  /** The path to the dictionary file. */
+  /** The location of the dictionary file. */
   path?: string | undefined;
-  /** The raw path of the dictionary file. When it's set, show it in place of `path`. */
-  rawPath?: string | undefined;
+  /**
+   * The location of the dictionary file, as it's shown: a local file by its path, and a URL without its user name,
+   * password, query or fragment.
+   */
+  displayPath?: string | undefined;
   /** The dictionary definition. */
   definition: DictionaryDefinition;
 }
@@ -514,7 +517,7 @@ interface DictionaryInfo {
  * @param settings - the settings, such as those from `readSettings` or `mergeSettings`.
  * @returns one entry for each dictionary definition, in order.
  */
-export declare function getDictionaryInfo(settings: CSpellSettings | CSpellSettingsInternal): DictionaryInfo[];
+export declare function getDictionaryDefinitionInfo(settings: CSpellSettings | CSpellSettingsInternal): DictionaryDefinitionInfo[];
 export declare function refreshDictionaryCache(maxAge?: number): Promise<void>;
 type LoadOptions = DictionaryDefinitionInternal;
 export declare class SpellingDictionaryLoadError extends Error {
@@ -816,8 +819,11 @@ interface DictionaryTraceResult {
   dictName: string;
   /** The path/href to dictionary file. */
   dictSource: string;
-  /** The raw path of the dictionary file. When it's set, show it in place of `dictSource`. */
-  rawDictSource?: string | undefined;
+  /**
+   * The dictionary's location, as it's shown: a local file by its path, and a URL without its user name, password,
+   * query or fragment.
+   */
+  dictDisplaySource: string;
   /** Suggested changes to the word. */
   preferredSuggestions?: string[] | undefined;
   /** href to the config file referencing the dictionary. */
@@ -1237,4 +1243,4 @@ declare function removeAccents(text: string): string;
 declare namespace textApi_d_exports {
   export { calculateTextDocumentOffsets, camelToSnake, cleanText, cleanTextOffset, extractLinesOfText, extractPossibleWordsFromTextOffset, extractText, extractWordsFromCode, extractWordsFromCodeTextOffset, extractWordsFromText, extractWordsFromTextOffset, isFirstCharacterLower, isFirstCharacterUpper, isLowerCase, isUpperCase, lcFirst, match, matchCase, matchStringToTextOffset, matchToTextOffset, removeAccents, snakeToCamel, splitCamelCaseWord, splitCamelCaseWordWithOffset, stringToRegExpOrUndefined as stringToRegExp, textOffset, ucFirst };
 }
-export { type CSpellConfigFile, type CheckTextInfo, CompoundWordsMethod, type ConfigurationDependencies, type CreateTextDocumentParams, type DetermineFinalDocumentSettingsResult, type DictionaryInfo, type DictionaryReferenceCollection, type Document, type DocumentValidatorOptions, type ExcludeFilesGlobMap, type ExclusionFunction, exclusionHelper_d_exports as ExclusionHelper, FSCapabilityFlags, type FeatureFlag, type ICSpellConfigFile, type ImportFileRefWithError, type IncludeExcludeOptions, index_link_d_exports as Link, type Logger, type PerfTimer, type RootFolderOptions, type SpellCheckFileOptions, type SpellCheckFilePerf, type SpellCheckFileResult, type SpellingDictionary, type SpellingDictionaryCollection, type StopAtLocation, type SuggestOptions, type SuggestedWord, type SuggestionCollector, type SuggestionOptions, type SuggestionResult, type SuggestionsForWordResult, textApi_d_exports as Text, type TextDocument, type TextDocumentLine, type TextDocumentRef, type TextInfoItem, type TraceOptions, type TraceResult, type TraceWordResult, type VFileSystemProvider, type ValidationIssue, type VirtualFS, asyncIterableToArray, combineTextAndLanguageSettings as constructSettingsForText, createSpellingDictionary, createCollection as createSpellingDictionaryCollection, defaultFileName as defaultSettingsFilename, getLanguageIdsForBaseFilename, getLanguagesForExt, readFile, readFileSync, writeToFile, writeToFileIterable, writeToFileIterableP };
+export { type CSpellConfigFile, type CheckTextInfo, CompoundWordsMethod, type ConfigurationDependencies, type CreateTextDocumentParams, type DetermineFinalDocumentSettingsResult, type DictionaryDefinitionInfo, type DictionaryReferenceCollection, type Document, type DocumentValidatorOptions, type ExcludeFilesGlobMap, type ExclusionFunction, exclusionHelper_d_exports as ExclusionHelper, FSCapabilityFlags, type FeatureFlag, type ICSpellConfigFile, type ImportFileRefWithError, type IncludeExcludeOptions, index_link_d_exports as Link, type Logger, type PerfTimer, type RootFolderOptions, type SpellCheckFileOptions, type SpellCheckFilePerf, type SpellCheckFileResult, type SpellingDictionary, type SpellingDictionaryCollection, type StopAtLocation, type SuggestOptions, type SuggestedWord, type SuggestionCollector, type SuggestionOptions, type SuggestionResult, type SuggestionsForWordResult, textApi_d_exports as Text, type TextDocument, type TextDocumentLine, type TextDocumentRef, type TextInfoItem, type TraceOptions, type TraceResult, type TraceWordResult, type VFileSystemProvider, type ValidationIssue, type VirtualFS, asyncIterableToArray, combineTextAndLanguageSettings as constructSettingsForText, createSpellingDictionary, createCollection as createSpellingDictionaryCollection, defaultFileName as defaultSettingsFilename, getLanguageIdsForBaseFilename, getLanguagesForExt, readFile, readFileSync, writeToFile, writeToFileIterable, writeToFileIterableP };

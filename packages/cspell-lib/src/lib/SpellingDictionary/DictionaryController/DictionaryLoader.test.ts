@@ -85,7 +85,6 @@ describe('Validate DictionaryLoader', () => {
             oc({ rawPath: raw, message: 'environment variables are only allowed in a local config file' }),
         );
         expect(dictionary.source).toBe(raw);
-        expect(loader.getRawSource(dictionary)).toBe(raw);
         expect([internalDef.path, internalDef.btrie]).toContain(raw);
         expect(readFile).not.toHaveBeenCalled();
         expect(stat).not.toHaveBeenCalled();
@@ -116,14 +115,13 @@ describe('Validate DictionaryLoader', () => {
 
             const errors = dictionary.getErrors?.();
             expect(dictionary.source).toBe(raw);
-            expect(dictionaryLoader.getRawSource(dictionary)).toBe(raw);
             expect(errors).toEqual([
                 oc({ message: 'failed to load', uri: raw, cause: oc({ message: `Failed to read "${raw}"` }) }),
             ]);
             expect(JSON.stringify(errors)).not.toContain('secret-value');
         });
 
-        test('a substituted path that loads keeps its resolved source and its raw path', async () => {
+        test('a substituted path that loads keeps its resolved source', async () => {
             const raw = '${env:CSPELL_TEST_DIR}loader-raw/words.txt';
             await fs.mkdir(path.join(root, 'temp/loader-raw'), { recursive: true });
             await fs.writeFile(path.join(root, 'temp/loader-raw/words.txt'), 'apple\n');
@@ -134,7 +132,6 @@ describe('Validate DictionaryLoader', () => {
 
             expect(dictionary.has('apple')).toBe(true);
             expect(dictionary.source).toBe(new URL('loader-raw/words.txt', remoteURL).href);
-            expect(dictionaryLoader.getRawSource(dictionary)).toBe(raw);
         });
 
         test('a dictionary at the same location as a substituted one keeps its own path', async () => {

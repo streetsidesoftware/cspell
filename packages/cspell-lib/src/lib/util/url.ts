@@ -1,9 +1,10 @@
-import { toFileDirURL, toFilePathOrHref, toFileURL, urlRelative } from '@cspell/url';
+import { cleanUrl, isUrlLike, toFileDirURL, toFilePathOrHref, toFileURL, urlRelative } from '@cspell/url';
 
 import { srcDirectory } from '../pkg-info.mjs';
 
 export {
     addTrailingSlash,
+    cleanUrl,
     isDataURL,
     isFileURL,
     isUrlLike as isURLLike,
@@ -56,6 +57,19 @@ export function relativeToCwd(file: string | URL): string {
     }
     if (relPath.startsWith('/') || relPath.startsWith('../../../../')) return toFilePathOrHref(url);
     return relPath.startsWith('../') ? relPath : `./${relPath}`;
+}
+
+/**
+ * How a location is shown:
+ * - a raw path, which holds `${env:`, as it is: no URL that is loaded or resolved holds it;
+ * - a local file by its path;
+ * - any other URL without its user name, password, query or fragment;
+ * - anything else as it is.
+ */
+export function toDisplayLocation(location: string): string {
+    if (location.includes('${env:') || !isUrlLike(location)) return location;
+    const url = URL.parse(location);
+    return url ? toFilePathOrHref(cleanUrl(url)) : location;
 }
 
 export function fileURLOrPathToPath(filenameOrURL: string | URL): string {

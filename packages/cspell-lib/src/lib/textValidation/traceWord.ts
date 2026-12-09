@@ -11,10 +11,9 @@ import type {
 import {
     createCollection,
     getInlineConfigDictionaries,
-    getRawDictionarySource,
     mapSpecialDictionaryNamesToSettings,
 } from '../SpellingDictionary/index.js';
-import { toFileUrl } from '../util/url.js';
+import { toDisplayLocation, toFileUrl } from '../util/url.js';
 import { uniqueFn } from '../util/util.js';
 import { split } from '../util/wordSplitter/index.js';
 import type { TextOffsetRO } from './ValidationTypes.js';
@@ -35,8 +34,11 @@ export interface DictionaryTraceResult {
     dictName: string;
     /** The path/href to dictionary file. */
     dictSource: string;
-    /** The raw path of the dictionary file. When it's set, show it in place of `dictSource`. */
-    rawDictSource?: string | undefined;
+    /**
+     * The dictionary's location, as it's shown: a local file by its path, and a URL without its user name, password,
+     * query or fragment.
+     */
+    dictDisplaySource: string;
     /** Suggested changes to the word. */
     preferredSuggestions?: string[] | undefined;
     /** href to the config file referencing the dictionary. */
@@ -120,7 +122,7 @@ function unpackDictionaryFindResult(found: FindInDictResult, config: TraceOption
         noSuggest: findResult?.noSuggest || false,
         dictName: dict.name,
         dictSource: dict.source,
-        rawDictSource: getRawDictionarySource(dict),
+        dictDisplaySource: toDisplayLocation(dict.source),
         configSource: undefined,
         preferredSuggestions: dictPreferred,
         errors: normalizeErrors(dict.getErrors?.()),
@@ -171,6 +173,7 @@ function unpackDictionaryFindResult(found: FindInDictResult, config: TraceOption
             noSuggest: findResult?.noSuggest || false,
             dictName: dict.name,
             dictSource: configSource,
+            dictDisplaySource: toDisplayLocation(configSource),
             configSource,
             preferredSuggestions,
             errors: normalizeErrors(dict.getErrors?.()),

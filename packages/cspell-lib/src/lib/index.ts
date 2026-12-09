@@ -25,7 +25,7 @@ export { calcIgnorePathGlobs, isIgnoredByPresets } from './presets/index.js';
 export type {
     ConfigurationDependencies,
     CSpellConfigFile,
-    DictionaryInfo,
+    DictionaryDefinitionInfo,
     DictionaryReferenceCollection,
     ICSpellConfigFile,
     ImportFileRefWithError,
@@ -49,7 +49,7 @@ export {
     getDefaultBundledSettingsAsync,
     getDefaultConfigLoader,
     getDefaultSettings,
-    getDictionaryInfo,
+    getDictionaryDefinitionInfo,
     getGlobalSettings,
     getGlobalSettingsAsync,
     getSources,

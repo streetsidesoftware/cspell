@@ -84,8 +84,14 @@ environment. An import that names a missing local file is reported like any impo
 ## Paths in output
 
 Wherever cspell shows a path with a substitution, in an error, a listing or any other output, it shows the local file
-the path resolves to, without a query or fragment, if that file exists. Otherwise it shows the raw path. A substitution
-error always names the raw path.
+the path resolves to, if that file exists. A substitution error always names the raw path.
+
+A listing, such as `cspell dictionaries` or `cspell trace`, shows each dictionary's location:
+
+- a local file by its path;
+- a URL without its user name, password, query or fragment, whether it was written in the config file or came from a
+  substitution;
+- a path that can't be used, or a substituted URL that fails to load, by its raw path.
 
 A config file loaded through a substitution is named by where it was loaded from, and so are the paths resolved
 relative to it.
@@ -93,5 +99,5 @@ relative to it.
 Dictionaries are still opened only when they're used. A dictionary path without a substitution isn't checked when the
 config file is read: that would add file access for every dictionary in every config, and network access for remote
 ones, for dictionaries that may never be used. A substituted path that names a local file is checked then, as described
-above. Such paths are rare, and the check is one file lookup. A remote one isn't checked, and it's always shown by its
-raw path.
+above. Such paths are rare, and the check is one file lookup. A remote one isn't checked: a listing shows its URL
+without loading it.

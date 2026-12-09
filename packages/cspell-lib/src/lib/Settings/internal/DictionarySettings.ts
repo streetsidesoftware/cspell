@@ -309,11 +309,11 @@ function substituteDictPath(
 }
 
 /**
- * How a path that has a raw path is shown:
- * - a local file from a substitution is shown as it resolves, so it must exist: it's checked once the config file
- *   is read;
- * - anything else is shown by its raw path.
- * @returns the raw path to show, if any.
+ * Which raw path is kept:
+ * - none for a local file from a substitution: it's named as it resolves, so it must exist, and it's checked once the
+ *   config file is read;
+ * - for anything else, the raw path, which names the dictionary if it fails to load.
+ * @returns the raw path to keep, if any.
  */
 function rawPathToShow(
     raw: string | undefined,

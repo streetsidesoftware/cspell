@@ -6,7 +6,7 @@ import type { PlaceholderIssue } from './FilePathError.js';
 import { FilePathError, PlaceholderSubstitutionError } from './FilePathError.js';
 import { resolveRelativeTo } from './resolveFile.js';
 import { replaceTemplate } from './templates.js';
-import { isURLLike } from './url.js';
+import { cleanUrl, isURLLike } from './url.js';
 
 const envOnlyInLocalConfig = 'environment variables are only allowed in a local config file';
 const envNotInUrlPath = 'environment variables are not allowed in a path written as a URL';
@@ -45,7 +45,7 @@ export class EnvSubstitution {
      * @param url - the local file it resolves to.
      */
     requireFile(raw: string, url: URL): void {
-        this.#files.set(raw, new URL(url.pathname, url));
+        this.#files.set(raw, cleanUrl(url));
     }
 
     /**

@@ -3,12 +3,12 @@ import type {
     DictionaryDefinition,
     DictionaryDefinitionInline,
 } from '@cspell/cspell-types';
-import type { DictionaryInfo } from 'cspell-lib';
+import type { DictionaryDefinitionInfo } from 'cspell-lib';
 import {
     combineTextAndLanguageSettings,
     createDictionaryReferenceCollection,
     getDefaultSettings,
-    getDictionaryInfo,
+    getDictionaryDefinitionInfo,
     getGlobalSettingsAsync,
     mergeSettings,
 } from 'cspell-lib';
@@ -30,9 +30,10 @@ export interface ListDictionariesResult {
      */
     path?: string | undefined;
     /**
-     * The raw path of the dictionary file. When it's set, it's shown in place of `path`.
+     * The location of the dictionary file, as it's shown: a local file by its path, and a URL without its user name,
+     * password, query or fragment.
      */
-    rawPath?: string | undefined;
+    displayPath?: string | undefined;
     /**
      * True if the dictionary is enabled.
      */
@@ -196,7 +197,7 @@ export async function listDictionaries(options: DictionariesOptions): Promise<Li
     const enabledDictionaries = new Set(dictRefs.enabled());
     const blockedDictionaries = new Set(dictRefs.blocked());
 
-    function toListDictionariesResult(info: DictionaryInfo): ListDictionariesResult {
+    function toListDictionariesResult(info: DictionaryDefinitionInfo): ListDictionariesResult {
         const dict = info.definition;
         const inline = extractInlineDictionaries(dict);
         return {
@@ -205,19 +206,19 @@ export async function listDictionaries(options: DictionariesOptions): Promise<Li
             enabled: enabledDictionaries.has(dict.name),
             blocked: blockedDictionaries.has(dict.name),
             path: info.path,
-            rawPath: info.rawPath,
+            displayPath: info.displayPath,
             inline,
             locales: [...(dictionaryLocalesAndFileTypes.get(dict.name)?.locales || [])].sort(),
             fileTypes: [...(dictionaryLocalesAndFileTypes.get(dict.name)?.fileTypes || [])].sort(),
         };
     }
 
-    function filterDicts(dict: DictionaryInfo): boolean {
+    function filterDicts(dict: DictionaryDefinitionInfo): boolean {
         if (options.enabled === undefined) return true;
         return options.enabled === enabledDictionaries.has(dict.name);
     }
 
-    const dictionaries = getDictionaryInfo(config).filter(filterDicts);
+    const dictionaries = getDictionaryDefinitionInfo(config).filter(filterDicts);
     dictionaries.sort((a, b) => a.name.localeCompare(b.name));
 
     const specialDicts = options.enabled !== false ? extractSpecialDictionaries(config) : [];

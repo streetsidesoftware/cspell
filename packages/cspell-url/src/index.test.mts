@@ -12,6 +12,7 @@ describe('index', () => {
             normalizeFilePathForUrl: expect.any(Function),
             toFileURL: expect.any(Function),
             basenameOfUrlPathname: expect.any(Function),
+            cleanUrl: expect.any(Function),
             isURL: expect.any(Function),
             isUrlLike: expect.any(Function),
             toURL: expect.any(Function),

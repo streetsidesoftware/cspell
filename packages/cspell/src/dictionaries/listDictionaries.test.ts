@@ -11,7 +11,7 @@ describe('listDictionaries', () => {
         vi.unstubAllEnvs();
     });
 
-    test('a substituted path keeps its raw path when it is remote', async () => {
+    test('a substituted path is shown by its local path or its URL without a user name', async () => {
         const tempDir = await createTempFolder(import.meta.url);
         const config = path.join(tempDir, 'cspell.json');
         await fsp.writeFile(path.join(tempDir, 'words.txt'), 'word\n');
@@ -25,16 +25,16 @@ describe('listDictionaries', () => {
             }),
         );
         vi.stubEnv('CSPELL_TEST_DIR', tempDir);
-        vi.stubEnv('CSPELL_TEST_URL', 'https://secret.example/dicts');
+        vi.stubEnv('CSPELL_TEST_URL', 'https://user:secret-token@example.com/dicts');
 
         const result = await listDictionaries({ config, defaultConfiguration: false });
 
-        expect(result.map(({ name, path, rawPath }) => ({ name, path, rawPath }))).toEqual([
-            { name: 'local', path: path.join(tempDir, 'words.txt'), rawPath: undefined },
+        expect(result.map(({ name, path, displayPath }) => ({ name, path, displayPath }))).toEqual([
+            { name: 'local', path: path.join(tempDir, 'words.txt'), displayPath: path.join(tempDir, 'words.txt') },
             {
                 name: 'remote',
-                path: 'https://secret.example/dicts/words.txt',
-                rawPath: '${env:CSPELL_TEST_URL}/words.txt',
+                path: 'https://user:secret-token@example.com/dicts/words.txt',
+                displayPath: 'https://example.com/dicts/words.txt',
             },
         ]);
     });

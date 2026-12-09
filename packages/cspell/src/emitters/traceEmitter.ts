@@ -95,8 +95,7 @@ function emitTraceResult(r: TraceResult, options: EmitTraceOptions): TableRow {
         w,
         f,
         n,
-        (widthSrc) =>
-            c(formatDictionaryLocation(r.dictSource, r.rawDictSource, widthSrc ?? maxWidth, { iPath, ...options })),
+        (widthSrc) => c(formatDictionaryLocation(r.dictDisplaySource, widthSrc ?? maxWidth, { iPath, ...options })),
     ];
 }
 

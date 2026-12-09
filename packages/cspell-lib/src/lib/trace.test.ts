@@ -170,13 +170,13 @@ describe('Verify trace', () => {
 
         const result = results.find((r) => r.dictName === 'substituted');
         expect(result).toEqual(
-            oc({ dictSource: path, rawDictSource: path, errors: [oc({ message: 'failed to load' })] }),
+            oc({ dictSource: path, dictDisplaySource: path, errors: [oc({ message: 'failed to load' })] }),
         );
         expect(JSON.stringify(result)).not.toContain('secret-value');
     });
 
-    test('a substituted dictionary path that loads passes its raw path', testOptions, async () => {
-        const remoteURL = new URL('https://secret.example/secret-value/');
+    test('a substituted dictionary URL that loads is shown without its user name', testOptions, async () => {
+        const remoteURL = new URL('https://user:secret-token@example.com/dict/');
         const tempDir = await createTempFolder(import.meta.url, 'raw-path-loads');
         await fs.writeFile(path.join(tempDir, 'words.txt'), 'apple\n');
         const provider = createRedirectProvider('trace-test-loads', remoteURL, pathToFileURL(tempDir + '/'));
@@ -195,7 +195,7 @@ describe('Verify trace', () => {
             oc({
                 found: true,
                 dictSource: new URL('words.txt', remoteURL).href,
-                rawDictSource: raw,
+                dictDisplaySource: 'https://example.com/dict/words.txt',
                 errors: undefined,
             }),
         );

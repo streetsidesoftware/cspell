@@ -1,4 +1,4 @@
-import { posix } from 'node:path';
+import path, { posix } from 'node:path';
 
 import { describe, expect, test } from 'vitest';
 
@@ -19,23 +19,29 @@ describe('helpers', () => {
     });
 
     test.each`
-        dictSource                               | expected
+        location                                 | expected
         ${'/work/project/dict/words.txt'}        | ${'dict/words.txt'}
         ${'https://example.com/dicts/words.txt'} | ${'https://example.com/dicts/words.txt'}
-    `('formatDictionaryLocation shows a path relative to cwd $dictSource', ({ dictSource, expected }) => {
+        ${'${env:CSPELL_URL}/../words.txt'}      | ${'${env:CSPELL_URL}/../words.txt'}
+    `('formatDictionaryLocation makes only an absolute path relative to cwd $location', ({ location, expected }) => {
         const options = { cwd: '/work/project', dictionaryPathFormat: 'long', iPath: posix } as const;
-        expect(formatDictionaryLocation(dictSource, undefined, 80, options)).toBe(expected);
+        expect(formatDictionaryLocation(location, 80, options)).toBe(expected);
+    });
+
+    test('formatDictionaryLocation does not make a URL relative to the current working directory', () => {
+        const options = { cwd: process.cwd(), dictionaryPathFormat: 'long', iPath: path } as const;
+        const location = 'https://example.com/dicts/words.txt';
+        expect(formatDictionaryLocation(location, 80, options)).toBe(location);
     });
 
     test.each`
         format     | expected
-        ${'long'}  | ${'${env:CSPELL_URL}/words.txt'}
-        ${'short'} | ${'${env:CSPELL_URL}/words.txt'}
-        ${'full'}  | ${'${env:CSPELL_URL}/words.txt'}
+        ${'long'}  | ${'https://example.com/dicts/words.txt'}
+        ${'short'} | ${'words.txt'}
+        ${'full'}  | ${'https://example.com/dicts/words.txt'}
         ${'hide'}  | ${''}
-    `('formatDictionaryLocation shows a raw path as is $format', ({ format, expected }) => {
+    `('formatDictionaryLocation formats a URL $format', ({ format, expected }) => {
         const options = { cwd: '/work/project', dictionaryPathFormat: format, iPath: posix } as const;
-        const dictSource = 'https://secret.example/words.txt';
-        expect(formatDictionaryLocation(dictSource, '${env:CSPELL_URL}/words.txt', 80, options)).toBe(expected);
+        expect(formatDictionaryLocation('https://example.com/dicts/words.txt', 80, options)).toBe(expected);
     });
 });

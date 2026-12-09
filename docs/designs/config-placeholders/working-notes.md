@@ -24,10 +24,12 @@ source of truth.
       file if the file doesn't exist. Check an import that a variable makes a `file:` URL when it's resolved, like an
       import found by name.
 - [x] Apply the output rule to errors, and to dictionary locations in `cspell dictionaries` and `cspell trace`. A
-      dictionary definition keeps its raw path when a substitution makes it a URL that isn't a local file, and an
-      import's read error names a remote import by its raw name. `cspell dictionaries` gets each path from a new
-      cspell-lib function, `getDictionaryInfo`.
-- [x] Check a found file without its query or fragment: `new URL(url.pathname, url)`. Resolving already removes `..`
+      dictionary definition keeps its raw path when it can't be used or a substitution makes it a URL that isn't a
+      local file: a dictionary that fails to load is named by it. An import's read error names a remote import by its
+      raw name. `cspell dictionaries` gets each path from a new cspell-lib function, `getDictionaryDefinitionInfo`.
+- [x] Show a dictionary's location in a listing by its local path, or by a URL without its user name, password, query
+      or fragment. cspell-lib sets `displayPath` and `dictDisplaySource`; the cspell formatter only formats them.
+- [x] Check a found file without its query or fragment: `cleanUrl` from `@cspell/url`. Resolving already removes `..`
       segments.
 - [x] Remove `${env:NAME}` from names handed over directly (`readConfigFile`, `readSettings`, `loadConfig`, the exported
       `resolveFile`) and from settings converted by `_toInternalSettings`.
@@ -84,7 +86,7 @@ None.
   after the dictionary definitions and overrides are normalized, before the reporters. A missing one adds its raw
   path with the reason `not found`.
 - Once the config file is read, a local file from a substitution exists, so output needs no disk check: a local file is
-  shown as it resolves, and anything else is shown by its raw path.
+  shown as it resolves, a URL without its user name, password, query or fragment, and a raw path as it is.
 - For a word in a config file's inline lists, `cspell trace` shows where that config file was read from: the resolved
   location, not the import's raw path.
 - In-memory config files go through the same loader:
@@ -104,9 +106,11 @@ None.
   as a URL.
 - A dictionary's raw path is chosen with the file it's loaded from, in the dictionary loader. A dictionary that loads
   keeps its resolved source. One that fails to load gets the raw path as its source and in its error.
-- The loader keeps each dictionary's raw path in a map keyed by the dictionary, and trace reads it from there.
-- The raw path is passed in its own field, next to the resolved one: `rawPath` from `getDictionaryInfo`, and
-  `rawDictSource` in a trace result. The emitter shows it as is when it's set.
+- cspell-lib decides what to show: `displayPath` from `getDictionaryDefinitionInfo`, and `dictDisplaySource` in a trace
+  result. A value that holds `${env:` is a raw path and is shown as it is: a raw path is only kept for a path that
+  holds `${env:`, and a URL that holds `${` after substitution is rejected.
+- The cspell formatter only formats that value: only an absolute path is made relative, so a URL or a raw path isn't.
+- `cleanUrl` is in `@cspell/url`, so other packages use it instead of copying it.
 - An import that can't be resolved is already reported as a config error ("Failed to resolve configuration file"). The
   change adds the reason. Common uses: `${env:XDG_CONFIG_HOME}/vscode/cspell.config.json` as an import, and a single
   leading variable in an import path.

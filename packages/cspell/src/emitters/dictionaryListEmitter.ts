@@ -102,9 +102,9 @@ function emitDictResult(r: ListDictionariesResult, options: EmitDictOptions): Di
         name: n,
         location: (widthSrc) =>
             c(
-                (r.path &&
+                (r.displayPath &&
                     pruneAnsiTextStart(
-                        formatDictionaryLocation(r.path, r.rawPath, widthSrc ?? maxWidth, { iPath, ...options }),
+                        formatDictionaryLocation(r.displayPath, widthSrc ?? maxWidth, { iPath, ...options }),
                         widthSrc ?? maxWidth,
                     )) ||
                     '',

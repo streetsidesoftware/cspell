@@ -40,7 +40,7 @@ import { currentSettingsFileVersion, defaultConfigFileModuleRef, ENV_CSPELL_GLOB
 import type { ImportFileRefWithError } from '../../CSpellSettingsServer.js';
 import { extractDependencies, getSources, mergeSettings } from '../../CSpellSettingsServer.js';
 import { _defaultSettings, getDefaultBundledSettingsAsync } from '../../DefaultSettings.js';
-import { getDictionaryInfo } from '../../DictionaryInfo.js';
+import { getDictionaryDefinitionInfo } from '../../DictionaryDefinitionInfo.js';
 import type { CSpellSettingsInternal, DictionaryFileDefinitionInternal } from '../../internal/index.js';
 import { calcDictionaryDefsToLoad, mapDictDefsToInternal } from '../../internal/index.js';
 import {
@@ -1546,7 +1546,7 @@ describe('placeholders in config paths', () => {
         const config = await loader.mergeConfigFileWithImports(configFile);
 
         expect(extractImportErrors(config)).toEqual([]);
-        expect(getDictionaryInfo(config).map((info) => info.path)).toEqual([words]);
+        expect(getDictionaryDefinitionInfo(config).map((info) => info.path)).toEqual([words]);
     });
 
     test('an import from a file URL with a query is named by its raw name', async () => {
@@ -1586,7 +1586,7 @@ describe('placeholders in config paths', () => {
 
         expect(extractImportErrors(config)).toEqual([]);
         expect(rawPaths(config)).toEqual([undefined]);
-        expect(getDictionaryInfo(config).map((info) => info.path)).toEqual([path.join(tempDir, 'words.txt')]);
+        expect(getDictionaryDefinitionInfo(config).map((info) => info.path)).toEqual([path.join(tempDir, 'words.txt')]);
     });
 
     test.each`
