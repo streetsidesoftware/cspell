@@ -3,7 +3,7 @@ Repository: django/django
 Url: "https://github.com/django/django.git"
 Args: ["--issues-summary-report","**/*.{md,py}"]
 Lines:
- CSpell: Files checked: 2945, Issues found: 8976 in 963 files.
+ CSpell: Files checked: 2945, Issues found: 8972 in 964 files.
  exit code: 1
 django/__init__.py:12:26     - Unknown word (urlresolvers) -- Set the thread-local urlresolvers script prefix if `set
 django/apps/registry.py:134:40    - Unknown word (unconfigured) -- not ready" is due to unconfigured settings, accessing
@@ -167,21 +167,21 @@ django/contrib/admin/checks.py:25:32     - Unknown word (classinfo)  -- return i
 django/contrib/admin/helpers.py:19:32     - Unknown word (flatatt)    -- django.forms.utils import flatatt
 django/contrib/admin/helpers.py:249:13    - Unknown word (flatatt)    -- flatatt(attrs),
 django/contrib/admin/options.py:12:35     - Unknown word (urlquote)   -- parse import quote as urlquote
-django/contrib/admin/options.py:1374:45   - Unknown word (formfields) -- formfield = formfields.StrictNullBooleanField
-django/contrib/admin/options.py:1378:41   - Unknown word (formfields) -- value = formfields.StrictBooleanField(
-django/contrib/admin/options.py:1590:40   - Unknown word (urlquote)   -- a href="{}">{}</a>', urlquote(obj_url), obj_display
-django/contrib/admin/options.py:1659:15   - Unknown word (saveasnew)  -- "_saveasnew" in request.POST
-django/contrib/admin/options.py:1747:40   - Unknown word (urlquote)   -- a href="{}">{}</a>', urlquote(request.path), obj_display
+django/contrib/admin/options.py:1379:45   - Unknown word (formfields) -- formfield = formfields.StrictNullBooleanField
+django/contrib/admin/options.py:1383:41   - Unknown word (formfields) -- value = formfields.StrictBooleanField(
+django/contrib/admin/options.py:1595:40   - Unknown word (urlquote)   -- a href="{}">{}</a>', urlquote(obj_url), obj_display
+django/contrib/admin/options.py:1664:15   - Unknown word (saveasnew)  -- "_saveasnew" in request.POST
+django/contrib/admin/options.py:1752:40   - Unknown word (urlquote)   -- a href="{}">{}</a>', urlquote(request.path), obj_display
 django/contrib/admin/options.py:19:34     - Unknown word (formfields) -- contrib.admin import formfields, helpers, widgets
-django/contrib/admin/options.py:2075:43   - Unknown word (saveasnew)  -- method == "POST" and "_saveasnew" in request.POST:
-django/contrib/admin/options.py:2235:19   - Unknown word (saveasnew)  -- and "_saveasnew" in request.POST
-django/contrib/admin/options.py:2650:38   - Unknown word (saveasnew)  -- "save_as_new": "_saveasnew" in request.POST,
+django/contrib/admin/options.py:2080:43   - Unknown word (saveasnew)  -- method == "POST" and "_saveasnew" in request.POST:
+django/contrib/admin/options.py:2240:19   - Unknown word (saveasnew)  -- and "_saveasnew" in request.POST
+django/contrib/admin/options.py:2655:38   - Unknown word (saveasnew)  -- "save_as_new": "_saveasnew" in request.POST,
 django/contrib/admin/options.py:277:13    - Unknown word (klass)      -- for klass in db_field.__class
 django/contrib/admin/options.py:278:16    - Unknown word (klass)      -- if klass in self.formfield_overrides
 django/contrib/admin/options.py:279:68    - Unknown word (klass)      -- formfield_overrides[klass]), **kwargs}
-django/contrib/admin/options.py:825:14    - Unknown word (urlify)     -- "urlify.js",
-django/contrib/admin/options.py:827:21    - Unknown word (xregexp)    -- "vendor/xregexp/xregexp%s.js" % extra
-django/contrib/admin/options.py:827:29    - Unknown word (xregexp)    -- "vendor/xregexp/xregexp%s.js" % extra,
+django/contrib/admin/options.py:830:14    - Unknown word (urlify)     -- "urlify.js",
+django/contrib/admin/options.py:832:21    - Unknown word (xregexp)    -- "vendor/xregexp/xregexp%s.js" % extra
+django/contrib/admin/options.py:832:29    - Unknown word (xregexp)    -- "vendor/xregexp/xregexp%s.js" % extra,
 django/contrib/admin/sites.py:87:9      - Unknown word (modeladmins) -- modeladmins = (
 django/contrib/admin/sites.py:90:27     - Unknown word (modeladmins) -- for modeladmin in modeladmins:
 django/contrib/admin/static/admin/css/vendor/select2/LICENSE-SELECT2.md:3:43      - Unknown word (Vaynberg)   -- 7 Kevin Brown, Igor Vaynberg, and Select2 contributors
@@ -335,7 +335,8 @@ django/contrib/gis/db/backends/mysql/base.py:6:23      - Unknown word (SQLGIS)  
 django/contrib/gis/db/backends/mysql/features.py:9:9       - Unknown word (spatialrefsys) -- has_spatialrefsys_table = False
 django/contrib/gis/db/backends/mysql/operations.py:37:54     - Unknown word (aggr)       -- features.supports_collect_aggr:
 django/contrib/gis/db/backends/mysql/schema.py:10:9      - Unknown word (SQLGIS)     -- class MySQLGISSchemaEditor(DatabaseSchemaEdi
-django/contrib/gis/db/backends/oracle/adapter.py:8:27      - Unknown word (CLOB)       -- input_size = oracledb.CLOB
+django/contrib/gis/db/backends/oracle/adapter.py:29:34     - Unknown word (createlob)  -- return cursor.connection.createlob(oracledb.DB_TYPE_CLOB
+django/contrib/gis/db/backends/oracle/adapter.py:29:61     - Unknown word (CLOB)       -- createlob(oracledb.DB_TYPE_CLOB, self.wkt)
 django/contrib/gis/db/backends/oracle/features.py:32:32     - Unknown word (geogapp)    -- "gis_tests.geogapp.tests.GeographyTest
 django/contrib/gis/db/backends/oracle/introspection.py:10:43     - Unknown word (MDSYS)      -- objects that aren't MDSYS.SDO_GEOMETRY, but it
 django/contrib/gis/db/backends/oracle/introspection.py:25:30     - Unknown word (DIMINFO)    -- 'SELECT "DIMINFO", "SRID" FROM "USER
@@ -590,26 +591,26 @@ django/contrib/gis/gdal/prototypes/errcheck.py:62:9      - Unknown word (lgdal) 
 django/contrib/gis/gdal/prototypes/errcheck.py:70:34     - Unknown word (cargs)      -- envelope(result, func, cargs, offset=-1):
 django/contrib/gis/gdal/prototypes/errcheck.py:9:30      - Unknown word (libgdal)    -- django.contrib.gis.gdal.libgdal import lgdal
 django/contrib/gis/gdal/prototypes/errcheck.py:9:45      - Unknown word (lgdal)      -- gdal.libgdal import lgdal
-django/contrib/gis/gdal/prototypes/generation.py:105:36    - Unknown word (cargs)        -- const(result, func, cargs):
-django/contrib/gis/gdal/prototypes/generation.py:106:48    - Unknown word (cargs)        -- string(result, func, cargs, offset=offset, cpl
-django/contrib/gis/gdal/prototypes/generation.py:135:34    - Unknown word (cargs)        -- check_str(result, func, cargs):
-django/contrib/gis/gdal/prototypes/generation.py:163:5     - Unknown word (voidptr)      -- def voidptr_output(func, argtypes
-django/contrib/gis/gdal/prototypes/generation.py:35:51     - Unknown word (strarg)     -- argtypes, errcheck=False, strarg=False, cpl=False):
-django/contrib/gis/gdal/prototypes/generation.py:41:8      - Unknown word (strarg)     -- if strarg:
-django/contrib/gis/gdal/prototypes/generation.py:62:13     - Unknown word (geomerrcheck) -- def geomerrcheck(result, func, cargs
-django/contrib/gis/gdal/prototypes/generation.py:62:40     - Unknown word (cargs)        -- geomerrcheck(result, func, cargs):
-django/contrib/gis/gdal/prototypes/generation.py:63:52     - Unknown word (cargs)        -- offset(result, func, cargs, offset)
-django/contrib/gis/gdal/prototypes/generation.py:65:25     - Unknown word (geomerrcheck) -- func.errcheck = geomerrcheck
-django/contrib/gis/gdal/prototypes/geom.py:110:5     - Unknown word (wkbsize)    -- get_wkbsize = int_output(lgdal.OGR
-django/contrib/gis/gdal/prototypes/geom.py:127:68    - Unknown word (cargs)      -- lambda result, func, cargs: bool(result)
-django/contrib/gis/gdal/prototypes/geom.py:35:39     - Unknown word (cargs)      -- lambda result, func, cargs: bool(result)
-django/contrib/gis/gdal/prototypes/geom.py:42:25     - Unknown word (lgdal)      -- from_json = geom_output(lgdal.OGR_G_CreateGeometryFromJson
-django/contrib/gis/gdal/prototypes/geom.py:44:5      - Unknown word (lgdal)      -- lgdal.OGR_G_ExportToJson,
-django/contrib/gis/gdal/prototypes/geom.py:47:5      - Unknown word (lgdal)      -- lgdal.OGR_G_ExportToKML,
+django/contrib/gis/gdal/prototypes/generation.py:121:36    - Unknown word (cargs)        -- const(result, func, cargs):
+django/contrib/gis/gdal/prototypes/generation.py:122:48    - Unknown word (cargs)        -- string(result, func, cargs, offset=offset, cpl
+django/contrib/gis/gdal/prototypes/generation.py:151:34    - Unknown word (cargs)        -- check_str(result, func, cargs):
+django/contrib/gis/gdal/prototypes/generation.py:179:5     - Unknown word (voidptr)      -- def voidptr_output(func, argtypes
+django/contrib/gis/gdal/prototypes/generation.py:44:51     - Unknown word (strarg)     -- argtypes, errcheck=False, strarg=False, cpl=False):
+django/contrib/gis/gdal/prototypes/generation.py:50:8      - Unknown word (strarg)     -- if strarg:
+django/contrib/gis/gdal/prototypes/generation.py:71:13     - Unknown word (geomerrcheck) -- def geomerrcheck(result, func, cargs
+django/contrib/gis/gdal/prototypes/generation.py:71:40     - Unknown word (cargs)        -- geomerrcheck(result, func, cargs):
+django/contrib/gis/gdal/prototypes/generation.py:72:52     - Unknown word (cargs)        -- offset(result, func, cargs, offset)
+django/contrib/gis/gdal/prototypes/generation.py:74:25     - Unknown word (geomerrcheck) -- func.errcheck = geomerrcheck
+django/contrib/gis/gdal/prototypes/geom.py:111:5     - Unknown word (wkbsize)    -- get_wkbsize = size_t_output(lgdal
+django/contrib/gis/gdal/prototypes/geom.py:128:68    - Unknown word (cargs)      -- lambda result, func, cargs: bool(result)
+django/contrib/gis/gdal/prototypes/geom.py:36:39     - Unknown word (cargs)      -- lambda result, func, cargs: bool(result)
+django/contrib/gis/gdal/prototypes/geom.py:43:25     - Unknown word (lgdal)      -- from_json = geom_output(lgdal.OGR_G_CreateGeometryFromJson
+django/contrib/gis/gdal/prototypes/geom.py:45:5      - Unknown word (lgdal)      -- lgdal.OGR_G_ExportToJson,
+django/contrib/gis/gdal/prototypes/geom.py:48:5      - Unknown word (lgdal)      -- lgdal.OGR_G_ExportToKML,
 django/contrib/gis/gdal/prototypes/geom.py:4:30      - Unknown word (libgdal)    -- django.contrib.gis.gdal.libgdal import lgdal
 django/contrib/gis/gdal/prototypes/geom.py:4:45      - Unknown word (lgdal)      -- gdal.libgdal import lgdal
-django/contrib/gis/gdal/prototypes/geom.py:51:17     - Unknown word (lgdal)      -- getx = pnt_func(lgdal.OGR_G_GetX)
-django/contrib/gis/gdal/prototypes/geom.py:54:1      - Unknown word (getm)       -- getm = pnt_func(lgdal.OGR
+django/contrib/gis/gdal/prototypes/geom.py:52:17     - Unknown word (lgdal)      -- getx = pnt_func(lgdal.OGR_G_GetX)
+django/contrib/gis/gdal/prototypes/geom.py:55:1      - Unknown word (getm)       -- getm = pnt_func(lgdal.OGR
 django/contrib/gis/gdal/prototypes/raster.py:140:3     - Unknown word (Reprojection) -- # Reprojection routine
 django/contrib/gis/gdal/prototypes/raster.py:141:1     - Unknown word (reproject)    -- reproject_image = void_output
 django/contrib/gis/gdal/prototypes/raster.py:142:19    - Unknown word (Reproject)    -- std_call("GDALReprojectImage"),
@@ -1340,34 +1341,33 @@ django/db/backends/oracle/base.py:231:6     - Unknown word (likec)      -- _like
 django/db/backends/oracle/base.py:343:40    - Unknown word (likec)      -- self.operators = self._likec_operators
 django/db/backends/oracle/base.py:344:42    - Unknown word (likec)      -- pattern_ops = self._likec_pattern_ops
 django/db/backends/oracle/base.py:349:25    - Unknown word (stmtcachesize) -- self.connection.stmtcachesize = 20
-django/db/backends/oracle/base.py:423:30    - Unknown word (CLOB)          -- Database.DB_TYPE_CLOB,
-django/db/backends/oracle/base.py:424:30    - Unknown word (NCLOB)         -- Database.DB_TYPE_NCLOB,
-django/db/backends/oracle/base.py:462:71    - Unknown word (CLOB)          -- 000 characters as a CLOB.
-django/db/backends/oracle/base.py:463:48    - Unknown word (CLOB)          -- size = Database.DB_TYPE_CLOB
-django/db/backends/oracle/base.py:474:54    - Unknown word (createlob)     -- = cursor.connection.createlob(
-django/db/backends/oracle/base.py:515:21    - Unknown word (outputtypehandler) -- self.cursor.outputtypehandler = self._output_type
-django/db/backends/oracle/base.py:526:35    - Unknown word (prec)              -- context = decimal.Context(prec=precision)
-django/db/backends/oracle/base.py:527:45    - Unknown word (scaleb)            -- decimal.Decimal(1).scaleb(-scale)
-django/db/backends/oracle/base.py:534:38    - Unknown word (NCLOB)             -- appropriate Python type, and NCLOB with JSON as strings
-django/db/backends/oracle/base.py:542:21    - Unknown word (outconverter)      -- outconverter = FormatStylePlaceholderCurso
-django/db/backends/oracle/base.py:546:21    - Unknown word (outconverter)      -- outconverter = float
-django/db/backends/oracle/base.py:550:17    - Unknown word (outconverter)      -- outconverter = FormatStylePlaceholderCurso
-django/db/backends/oracle/base.py:557:17    - Unknown word (outconverter)      -- outconverter = FormatStylePlaceholderCurso
-django/db/backends/oracle/base.py:561:17    - Unknown word (arraysize)         -- arraysize=cursor.arraysize,
-django/db/backends/oracle/base.py:561:34    - Unknown word (arraysize)         -- arraysize=cursor.arraysize,
-django/db/backends/oracle/base.py:562:17    - Unknown word (outconverter)      -- outconverter=outconverter,
-django/db/backends/oracle/base.py:564:35    - Unknown word (NCLOB)             -- oracledb 2.0.0+ returns NCLOB columns with IS JSON
-django/db/backends/oracle/base.py:567:55    - Unknown word (arraysize)         -- Database.DB_TYPE_NCLOB, arraysize=cursor.arraysize)
-django/db/backends/oracle/base.py:567:72    - Unknown word (arraysize)         -- NCLOB, arraysize=cursor.arraysize)
-django/db/backends/oracle/base.py:584:22    - Unknown word (setinputsizes)     -- self.setinputsizes(**sizes)
-django/db/backends/oracle/base.py:593:22    - Unknown word (setinputsizes)     -- self.setinputsizes(*sizes)
-django/db/backends/oracle/base.py:618:15    - Unknown word (executemany)       -- # executemany() shares the formatted
-django/db/backends/oracle/base.py:651:9     - Unknown word (executemany)       -- def executemany(self, query, params
-django/db/backends/oracle/base.py:657:16    - Unknown word (firstparams)       -- query, firstparams = self._fix_for_params
-django/db/backends/oracle/base.py:660:22    - Unknown word (firstparams)       -- formatted = [firstparams] + [self._format_params
-django/db/backends/oracle/base.py:663:32    - Unknown word (executemany)       -- return self.cursor.executemany(
-django/db/backends/oracle/base.py:677:9     - Unknown word (arrayvar)          -- def arrayvar(self, *args):
-django/db/backends/oracle/base.py:678:44    - Unknown word (arrayvar)          -- VariableWrapper(self.cursor.arrayvar(*args))
+django/db/backends/oracle/base.py:415:39    - Unknown word (CLOB)          -- size needs to be set as CLOB. Alternatively, if the
+django/db/backends/oracle/base.py:455:71    - Unknown word (CLOB)          -- 000 characters as a CLOB.
+django/db/backends/oracle/base.py:456:48    - Unknown word (CLOB)          -- size = Database.DB_TYPE_CLOB
+django/db/backends/oracle/base.py:500:21    - Unknown word (outputtypehandler) -- self.cursor.outputtypehandler = self._output_type
+django/db/backends/oracle/base.py:511:35    - Unknown word (prec)              -- context = decimal.Context(prec=precision)
+django/db/backends/oracle/base.py:512:45    - Unknown word (scaleb)            -- decimal.Decimal(1).scaleb(-scale)
+django/db/backends/oracle/base.py:519:38    - Unknown word (NCLOB)             -- appropriate Python type, and NCLOB with JSON as strings
+django/db/backends/oracle/base.py:527:21    - Unknown word (outconverter)      -- outconverter = FormatStylePlaceholderCurso
+django/db/backends/oracle/base.py:531:21    - Unknown word (outconverter)      -- outconverter = float
+django/db/backends/oracle/base.py:535:17    - Unknown word (outconverter)      -- outconverter = FormatStylePlaceholderCurso
+django/db/backends/oracle/base.py:542:17    - Unknown word (outconverter)      -- outconverter = FormatStylePlaceholderCurso
+django/db/backends/oracle/base.py:546:17    - Unknown word (arraysize)         -- arraysize=cursor.arraysize,
+django/db/backends/oracle/base.py:546:34    - Unknown word (arraysize)         -- arraysize=cursor.arraysize,
+django/db/backends/oracle/base.py:547:17    - Unknown word (outconverter)      -- outconverter=outconverter,
+django/db/backends/oracle/base.py:549:35    - Unknown word (NCLOB)             -- oracledb 2.0.0+ returns NCLOB columns with IS JSON
+django/db/backends/oracle/base.py:551:46    - Unknown word (NCLOB)             -- == Database.DB_TYPE_NCLOB:
+django/db/backends/oracle/base.py:552:55    - Unknown word (arraysize)         -- Database.DB_TYPE_NCLOB, arraysize=cursor.arraysize)
+django/db/backends/oracle/base.py:552:72    - Unknown word (arraysize)         -- NCLOB, arraysize=cursor.arraysize)
+django/db/backends/oracle/base.py:569:22    - Unknown word (setinputsizes)     -- self.setinputsizes(**sizes)
+django/db/backends/oracle/base.py:578:22    - Unknown word (setinputsizes)     -- self.setinputsizes(*sizes)
+django/db/backends/oracle/base.py:603:15    - Unknown word (executemany)       -- # executemany() shares the formatted
+django/db/backends/oracle/base.py:636:9     - Unknown word (executemany)       -- def executemany(self, query, params
+django/db/backends/oracle/base.py:642:16    - Unknown word (firstparams)       -- query, firstparams = self._fix_for_params
+django/db/backends/oracle/base.py:645:22    - Unknown word (firstparams)       -- formatted = [firstparams] + [self._format_params
+django/db/backends/oracle/base.py:648:32    - Unknown word (executemany)       -- return self.cursor.executemany(
+django/db/backends/oracle/base.py:662:9     - Unknown word (arrayvar)          -- def arrayvar(self, *args):
+django/db/backends/oracle/base.py:663:44    - Unknown word (arrayvar)          -- VariableWrapper(self.cursor.arrayvar(*args))
 django/db/backends/oracle/base.py:80:61     - Unknown word (DJANGOTEST) -- integrity constraint (TEST_DJANGOTEST.SYS
 django/db/backends/oracle/base.py:83:53     - Unknown word (DJANGOTEST) -- unique constraint (DJANGOTEST.DEFERRABLE_
 django/db/backends/oracle/client.py:8:21      - Unknown word (rlwrap)     -- wrapper_name = "rlwrap"
@@ -1669,7 +1669,7 @@ django/db/models/base.py:220:30    - Unknown word (contributable) -- for obj_nam
 django/db/models/base.py:750:40    - Unknown word (attnames)      -- an iterable of field attnames. If fields is None,
 django/db/models/enums.py:13:17     - Unknown word (metacls)    -- def __new__(metacls, classname, bases, classdict
 django/db/models/enums.py:30:31     - Unknown word (metacls)    -- cls = super().__new__(metacls, classname, bases, classdict
-django/db/models/expressions.py:1849:15   - Unknown word (complexifies) -- # complexifies the lookup's right-hand
+django/db/models/expressions.py:1851:15   - Unknown word (complexifies) -- # complexifies the lookup's right-hand
 django/db/models/expressions.py:290:47    - Unknown word (multijoins) -- of reusable joins for multijoins
 django/db/models/fetch_modes.py:53:9      - Unknown word (klass)      -- klass = instance.__class_
 django/db/models/fetch_modes.py:55:48     - Unknown word (klass)      -- ldFetchBlocked(f"Fetching of {klass}.{field_name} blocked
@@ -1742,10 +1742,10 @@ django/db/models/lookups.py:65:19     - Unknown word (sqls)       -- sqls, sqls_
 django/db/models/lookups.py:71:17     - Unknown word (sqls)       -- sqls.append(sql)
 django/db/models/lookups.py:72:17     - Unknown word (sqls)       -- sqls_params.extend(sql_params
 django/db/models/lookups.py:75:13     - Unknown word (sqls)       -- sqls, sqls_params = ["%s
-django/db/models/lookups.py:802:7     - Unknown word (UUIDI)      -- class UUIDIExact(UUIDTextMixin,
-django/db/models/lookups.py:812:7     - Unknown word (UUIDI)      -- class UUIDIContains(UUIDTextMixin
-django/db/models/lookups.py:822:7     - Unknown word (UUIDI)      -- class UUIDIStartsWith(UUIDTextMixin
-django/db/models/lookups.py:832:7     - Unknown word (UUIDI)      -- class UUIDIEndsWith(UUIDTextMixin
+django/db/models/lookups.py:803:7     - Unknown word (UUIDI)      -- class UUIDIExact(UUIDTextMixin,
+django/db/models/lookups.py:813:7     - Unknown word (UUIDI)      -- class UUIDIContains(UUIDTextMixin
+django/db/models/lookups.py:823:7     - Unknown word (UUIDI)      -- class UUIDIStartsWith(UUIDTextMixin
+django/db/models/lookups.py:833:7     - Unknown word (UUIDI)      -- class UUIDIEndsWith(UUIDTextMixin
 django/db/models/options.py:1005:13   - Unknown word (klass)      -- for klass in self.model.__mro
 django/db/models/options.py:1008:36   - Unknown word (klass)      -- for name, value in klass.__dict__.items()
 django/db/models/options.py:1011:25   - Unknown word (klass)      -- seen |= set(klass.__dict__)
@@ -1826,11 +1826,11 @@ django/db/models/sql/query.py:1665:18   - Unknown word (someval)    -- # If some
 django/db/models/sql/query.py:1665:48   - Unknown word (someval)    -- is a nullable column, someval IS NOT NULL is
 django/db/models/sql/query.py:2156:34   - Unknown word (louter)     -- trimmed_prefix, contains_louter = query.trim_start(names
 django/db/models/sql/query.py:2524:44   - Unknown word (datastructure) -- that we can use a set datastructure. We do the foo__bar
-django/db/models/sql/query.py:2729:42   - Unknown word (outerq)        -- lookup usable for doing outerq.filter(lookup=self)
-django/db/models/sql/query.py:2825:5    - Unknown word (dirn)          -- dirn = ORDER_DIR[default
-django/db/models/sql/query.py:2827:27   - Unknown word (dirn)          -- return field[1:], dirn[1]
-django/db/models/sql/query.py:2828:19   - Unknown word (dirn)          -- return field, dirn[0]
-django/db/models/sql/query.py:2905:61   - Unknown word (rels)          -- 2, if either of the rels produce NULL
+django/db/models/sql/query.py:2731:42   - Unknown word (outerq)        -- lookup usable for doing outerq.filter(lookup=self)
+django/db/models/sql/query.py:2827:5    - Unknown word (dirn)          -- dirn = ORDER_DIR[default
+django/db/models/sql/query.py:2829:27   - Unknown word (dirn)          -- return field[1:], dirn[1]
+django/db/models/sql/query.py:2830:19   - Unknown word (dirn)          -- return field, dirn[0]
+django/db/models/sql/query.py:2907:61   - Unknown word (rels)          -- 2, if either of the rels produce NULL
 django/db/models/sql/query.py:364:53    - Unknown word (deepcopied) -- work when a Query is deepcopied."""
 django/db/models/sql/query.py:434:21    - Unknown word (klass)      -- def chain(self, klass=None):
 django/db/models/sql/query.py:437:13    - Unknown word (klass)      -- The klass argument changes the
@@ -1862,21 +1862,13 @@ django/db/utils.py:128:21    - Unknown word (reprs)      -- backend_reprs = map(
 django/db/utils.py:134:61    - Unknown word (reprs)      -- name, ", ".join(backend_reprs))
 django/db/utils.py:55:40     - Unknown word (reraises)   -- manager and decorator that reraises backend-specific database
 django/dispatch/__init__.py:3:21      - Unknown word (pydispatch) -- Originally based on pydispatch (BSD)
-django/dispatch/dispatcher.py:253:23    - Unknown word (asend)      -- async def asend():
-django/dispatch/dispatcher.py:262:44    - Unknown word (asend)      -- extend(async_to_sync(asend)())
-django/dispatch/dispatcher.py:265:15    - Unknown word (asend)      -- async def asend(self, sender, **named
-django/dispatch/dispatcher.py:373:23    - Unknown word (asend)      -- async def asend_and_wrap_exception(receiver
-django/dispatch/dispatcher.py:381:23    - Unknown word (asend)      -- async def asend():
-django/dispatch/dispatcher.py:41:26     - Unknown word (coros)      -- async def _run_parallel(*coros):
-django/dispatch/dispatcher.py:48:12     - Unknown word (coros)      -- if len(coros) == 0:
-django/dispatch/dispatcher.py:497:23    - Unknown word (receiverkey) -- (_receiverkey, r_senderkey),
-django/dispatch/dispatcher.py:51:22     - Unknown word (coro)       -- async def run(i, coro):
-django/dispatch/dispatcher.py:527:54    - Unknown word (weakrefs)    -- receivers list has dead weakrefs. If so, we will
-django/dispatch/dispatcher.py:52:28     - Unknown word (coro)       -- results[i] = await coro
-django/dispatch/dispatcher.py:56:36     - Unknown word (coros)      -- results = [None] * len(coros)
-django/dispatch/dispatcher.py:57:20     - Unknown word (coro)       -- for i, coro in enumerate(coros)
-django/dispatch/dispatcher.py:57:38     - Unknown word (coros)      -- i, coro in enumerate(coros):
-django/dispatch/dispatcher.py:58:39     - Unknown word (coro)       -- tg.create_task(run(i, coro), context=context)
+django/dispatch/dispatcher.py:210:23    - Unknown word (asend)      -- async def asend():
+django/dispatch/dispatcher.py:217:44    - Unknown word (asend)      -- extend(async_to_sync(asend)())
+django/dispatch/dispatcher.py:220:15    - Unknown word (asend)      -- async def asend(self, sender, **named
+django/dispatch/dispatcher.py:324:23    - Unknown word (asend)      -- async def asend():
+django/dispatch/dispatcher.py:336:44    - Unknown word (asend)      -- extend(async_to_sync(asend)())
+django/dispatch/dispatcher.py:439:23    - Unknown word (receiverkey) -- (_receiverkey, r_senderkey),
+django/dispatch/dispatcher.py:469:54    - Unknown word (weakrefs)    -- receivers list has dead weakrefs. If so, we will
 django/forms/boundfield.py:13:18     - Unknown word (Renderable) -- class BoundField(RenderableFieldMixin):
 django/forms/boundfield.py:297:25    - Unknown word (describedby) -- # Preserve aria-describedby provided by the attrs
 django/forms/boundfield.py:299:32    - Unknown word (describedby) -- not attrs.get("aria-describedby") and not self.use_fieldset
@@ -1922,10 +1914,8 @@ django/http/multipartparser.py:744:9     - Unknown word (outdict)       -- outdi
 django/http/multipartparser.py:749:19    - Unknown word (outdict)       -- return (TYPE, outdict, stream)
 django/http/multipartparser.py:758:9     - Unknown word (boundarystream) -- boundarystream = InterBoundaryIter
 django/http/multipartparser.py:759:27    - Unknown word (boundarystream) -- for sub_stream in boundarystream:
-django/http/request.py:277:44    - Unknown word (schemeless) -- an absolute url (but schemeless and domainless) for
-django/http/request.py:277:59    - Unknown word (domainless) -- (but schemeless and domainless) for the
-django/http/request.py:842:66    - Unknown word (codepoint)  -- with Unicode "unknown" codepoint
-django/http/request.py:843:7     - Unknown word (ufffd)      -- (\ufffd).
+django/http/request.py:839:66    - Unknown word (codepoint)  -- with Unicode "unknown" codepoint
+django/http/request.py:840:7     - Unknown word (ufffd)      -- (\ufffd).
 django/http/response.py:498:23    - Unknown word (awrapper)   -- async def awrapper():
 django/http/response.py:503:20    - Unknown word (awrapper)   -- return awrapper()
 django/http/response.py:607:37    - Unknown word (getbuffer)  -- elif hasattr(filelike, "getbuffer"):
@@ -2750,29 +2740,29 @@ scripts/pr_quality/tests/test_check_pr.py:94:10     - Unknown word (trac)       
 tests/absolute_url_overrides/tests.py:32:41     - Unknown word (testb)      -- absolute_url_overrides.testb": lambda o: "/overridden
 tests/absolute_url_overrides/tests.py:47:41     - Unknown word (testc)      -- absolute_url_overrides.testc": lambda o: "/test-c
 tests/admin_changelist/admin.py:187:49    - Unknown word (swallowonetoone) -- , "load", "speed", "swallowonetoone")
-tests/admin_changelist/tests.py:1059:47   - Unknown word (mixedfieldsmodel) -- admin:admin_changelist_mixedfieldsmodel_changelist")
-tests/admin_changelist/tests.py:1211:46   - Unknown word (labelledby)       -- class="paginator" aria-labelledby="pagination">'
-tests/admin_changelist/tests.py:1441:57   - Unknown word (swallowonetoone)  -- response, '<td class="field-swallowonetoone">-</td>')
-tests/admin_changelist/tests.py:1443:41   - Unknown word (swallowonetoone)  -- response, '<td class="field-swallowonetoone">%s</td>' % swallow
-tests/admin_changelist/tests.py:1446:14   - Unknown word (multiuser)        -- def test_multiuser_edit(self):
-tests/admin_changelist/tests.py:1562:32   - Unknown word (INVALD)           -- data["form-0-uuid"] = "INVALD_PRIMARY_KEY"
-tests/admin_changelist/tests.py:1653:23   - Unknown word (unorderedobject)  -- "/unorderedobject/?p=%s" % page, superuser
-tests/admin_changelist/tests.py:1714:23   - Unknown word (orderedobject)    -- "/orderedobject/?p=%s" % page, superuser
-tests/admin_changelist/tests.py:1847:19   - Unknown word (describedby)      -- 'aria-describedby="searchbar_helptext
-tests/admin_changelist/tests.py:1862:19   - Unknown word (labelledby)       -- 'aria-labelledby="changelist-search-form
-tests/admin_changelist/tests.py:1902:46   - Unknown word (parentless)       -- objects.create(name="I am parentless", parent=None)
-tests/admin_changelist/tests.py:2043:31   - Unknown word (jondoe)           -- user = User(username="jondoe", password="secret"
-tests/admin_changelist/tests.py:2054:53   - Unknown word (jondoe)           -- render(context), "Added “jondoe”.")
-tests/admin_changelist/tests.py:2076:70   - Unknown word (foruser)          -- log 10 as admin_log foruser user %}")
-tests/admin_changelist/tests.py:2335:58   - Unknown word (proxyuser)        -- admin:admin_changelist_proxyuser_changelist")
-tests/admin_changelist/tests.py:401:45    - Unknown word (dunder)     -- checkbox_for_model_with_dunder_html(self):
-tests/admin_changelist/tests.py:677:38    - Unknown word (chordsband) -- self.factory.get("/chordsband/", data={"members":
-tests/admin_changelist/tests.py:773:51    - Unknown word (Halvorson)  -- objects.create(name="Mary Halvorson")
-tests/admin_changelist/tests.py:774:59    - Unknown word (Finlayson)  -- create(name="Jonathan Finlayson")
-tests/admin_changelist/tests.py:808:15    - Unknown word (Finlayson)  -- ("Finlayson Duo Tiny", 1),
-tests/admin_changelist/tests.py:809:15    - Unknown word (Finlayson)  -- ("Finlayson", 1),
-tests/admin_changelist/tests.py:810:15    - Unknown word (Finlayson)  -- ("Finlayson Hype", 0),
-tests/admin_changelist/tests.py:811:24    - Unknown word (Finlayson)  -- ("Jonathan Finlayson Duo", 1),
+tests/admin_changelist/tests.py:1038:47   - Unknown word (mixedfieldsmodel) -- admin:admin_changelist_mixedfieldsmodel_changelist")
+tests/admin_changelist/tests.py:1190:46   - Unknown word (labelledby)       -- class="paginator" aria-labelledby="pagination">'
+tests/admin_changelist/tests.py:1420:57   - Unknown word (swallowonetoone)  -- response, '<td class="field-swallowonetoone">-</td>')
+tests/admin_changelist/tests.py:1422:41   - Unknown word (swallowonetoone)  -- response, '<td class="field-swallowonetoone">%s</td>' % swallow
+tests/admin_changelist/tests.py:1425:14   - Unknown word (multiuser)        -- def test_multiuser_edit(self):
+tests/admin_changelist/tests.py:1541:32   - Unknown word (INVALD)           -- data["form-0-uuid"] = "INVALD_PRIMARY_KEY"
+tests/admin_changelist/tests.py:1632:23   - Unknown word (unorderedobject)  -- "/unorderedobject/?p=%s" % page, superuser
+tests/admin_changelist/tests.py:1693:23   - Unknown word (orderedobject)    -- "/orderedobject/?p=%s" % page, superuser
+tests/admin_changelist/tests.py:1826:19   - Unknown word (describedby)      -- 'aria-describedby="searchbar_helptext
+tests/admin_changelist/tests.py:1841:19   - Unknown word (labelledby)       -- 'aria-labelledby="changelist-search-form
+tests/admin_changelist/tests.py:1881:46   - Unknown word (parentless)       -- objects.create(name="I am parentless", parent=None)
+tests/admin_changelist/tests.py:2022:31   - Unknown word (jondoe)           -- user = User(username="jondoe", password="secret"
+tests/admin_changelist/tests.py:2033:53   - Unknown word (jondoe)           -- render(context), "Added “jondoe”.")
+tests/admin_changelist/tests.py:2055:70   - Unknown word (foruser)          -- log 10 as admin_log foruser user %}")
+tests/admin_changelist/tests.py:2314:58   - Unknown word (proxyuser)        -- admin:admin_changelist_proxyuser_changelist")
+tests/admin_changelist/tests.py:380:45    - Unknown word (dunder)     -- checkbox_for_model_with_dunder_html(self):
+tests/admin_changelist/tests.py:656:38    - Unknown word (chordsband) -- self.factory.get("/chordsband/", data={"members":
+tests/admin_changelist/tests.py:752:51    - Unknown word (Halvorson)  -- objects.create(name="Mary Halvorson")
+tests/admin_changelist/tests.py:753:59    - Unknown word (Finlayson)  -- create(name="Jonathan Finlayson")
+tests/admin_changelist/tests.py:787:15    - Unknown word (Finlayson)  -- ("Finlayson Duo Tiny", 1),
+tests/admin_changelist/tests.py:788:15    - Unknown word (Finlayson)  -- ("Finlayson", 1),
+tests/admin_changelist/tests.py:789:15    - Unknown word (Finlayson)  -- ("Finlayson Hype", 0),
+tests/admin_changelist/tests.py:790:24    - Unknown word (Finlayson)  -- ("Jonathan Finlayson Duo", 1),
 tests/admin_checks/tests.py:1031:29   - Unknown word (authorsbooks) -- list_filter = ["authorsbooks__featured"]
 tests/admin_checks/tests.py:275:45    - Unknown word (modeladmins) -- checks_relying_on_other_modeladmins(self):
 tests/admin_checks/tests.py:398:21    - Unknown word (modelforms)  -- def test_custom_modelforms_with_fields_fieldsets
@@ -3594,53 +3584,53 @@ tests/aggregation_regress/tests.py:957:11    - Unknown word (realiased)    -- # 
 tests/aggregation_regress/tests.py:975:9     - Unknown word (qstr)         -- qstr = str(
 tests/aggregation_regress/tests.py:983:26    - Unknown word (qstr)         -- self.assertEqual(qstr[qstr.index("GROUP BY
 tests/aggregation_regress/tests.py:983:31    - Unknown word (qstr)         -- self.assertEqual(qstr[qstr.index("GROUP BY") :
-tests/annotations/tests.py:1006:28   - Unknown word (APPL)       -- ("Apple", "APPL".lower()),
 tests/annotations/tests.py:100:19    - Unknown word (Sams)       -- name="Sams Teach Yourself Django
-tests/annotations/tests.py:1037:54   - Unknown word (Apress)     -- value_sum": 9, "name": "Apress"},
-tests/annotations/tests.py:1038:54   - Unknown word (Jonno's)    -- value_sum": 0, "name": "Jonno's House of Books"},
-tests/annotations/tests.py:1039:62   - Unknown word (Kaufmann)   -- 27, "name": "Morgan Kaufmann"},
-tests/annotations/tests.py:1041:54   - Unknown word (Sams)       -- value_sum": 3, "name": "Sams"},
-tests/annotations/tests.py:1077:30   - Unknown word (Holovaty)   -- name="Adrian Holovaty",
-tests/annotations/tests.py:1093:36   - Unknown word (Kaplan)     -- jacob_name": "Jacob Kaplan-Moss", "james_name"
-tests/annotations/tests.py:1116:44   - Unknown word (Sams)       -- books_qs, [{"name": "Sams"}, {"name": "Morgan
-tests/annotations/tests.py:1116:69   - Unknown word (Kaufmann)   -- }, {"name": "Morgan Kaufmann"}]
-tests/annotations/tests.py:1140:27   - Unknown word (Apress)     -- {"name": "Apress"},
-tests/annotations/tests.py:1141:27   - Unknown word (Sams)       -- {"name": "Sams"},
-tests/annotations/tests.py:1143:34   - Unknown word (Kaufmann)   -- {"name": "Morgan Kaufmann"},
-tests/annotations/tests.py:1237:32   - Unknown word (Bissex)     -- {"name": "Paul Bissex", "max_pages": 0},
-tests/annotations/tests.py:1238:37   - Unknown word (Chun)       -- {"name": "Wesley J. Chun", "max_pages": 0},
-tests/annotations/tests.py:1285:14   - Unknown word (alia)       -- "alia s",
-tests/annotations/tests.py:1345:53   - Unknown word (Holovaty)   -- create(name="Adrian Holovaty", age=34)
-tests/annotations/tests.py:1346:52   - Unknown word (Kaplan)     -- objects.create(name="Jacob Kaplan-Moss", age=35)
-tests/annotations/tests.py:1350:45   - Unknown word (Apress)     -- objects.create(name="Apress", num_awards=3)
-tests/annotations/tests.py:1586:25   - Unknown word (otherage)   -- ).aggregate(otherage_sum=Sum("other_age"
+tests/annotations/tests.py:1015:28   - Unknown word (APPL)       -- ("Apple", "APPL".lower()),
+tests/annotations/tests.py:1046:54   - Unknown word (Apress)     -- value_sum": 9, "name": "Apress"},
+tests/annotations/tests.py:1047:54   - Unknown word (Jonno's)    -- value_sum": 0, "name": "Jonno's House of Books"},
+tests/annotations/tests.py:1048:62   - Unknown word (Kaufmann)   -- 27, "name": "Morgan Kaufmann"},
+tests/annotations/tests.py:1050:54   - Unknown word (Sams)       -- value_sum": 3, "name": "Sams"},
+tests/annotations/tests.py:1086:30   - Unknown word (Holovaty)   -- name="Adrian Holovaty",
+tests/annotations/tests.py:1102:36   - Unknown word (Kaplan)     -- jacob_name": "Jacob Kaplan-Moss", "james_name"
+tests/annotations/tests.py:1125:44   - Unknown word (Sams)       -- books_qs, [{"name": "Sams"}, {"name": "Morgan
+tests/annotations/tests.py:1125:69   - Unknown word (Kaufmann)   -- }, {"name": "Morgan Kaufmann"}]
+tests/annotations/tests.py:1149:27   - Unknown word (Apress)     -- {"name": "Apress"},
+tests/annotations/tests.py:1150:27   - Unknown word (Sams)       -- {"name": "Sams"},
+tests/annotations/tests.py:1152:34   - Unknown word (Kaufmann)   -- {"name": "Morgan Kaufmann"},
+tests/annotations/tests.py:1246:32   - Unknown word (Bissex)     -- {"name": "Paul Bissex", "max_pages": 0},
+tests/annotations/tests.py:1247:37   - Unknown word (Chun)       -- {"name": "Wesley J. Chun", "max_pages": 0},
+tests/annotations/tests.py:1294:14   - Unknown word (alia)       -- "alia s",
+tests/annotations/tests.py:1354:53   - Unknown word (Holovaty)   -- create(name="Adrian Holovaty", age=34)
+tests/annotations/tests.py:1355:52   - Unknown word (Kaplan)     -- objects.create(name="Jacob Kaplan-Moss", age=35)
+tests/annotations/tests.py:1359:45   - Unknown word (Apress)     -- objects.create(name="Apress", num_awards=3)
+tests/annotations/tests.py:1595:25   - Unknown word (otherage)   -- ).aggregate(otherage_sum=Sum("other_age"
 tests/annotations/tests.py:169:29    - Unknown word (Pappa's)    -- name="Mamma and Pappa's Books",
 tests/annotations/tests.py:395:13    - Unknown word (otherage)   -- otherage_sum=Sum("other_age"
 tests/annotations/tests.py:398:31    - Unknown word (otherage)   -- self.assertEqual(agg["otherage_sum"], other_agg["age
 tests/annotations/tests.py:412:14    - Unknown word (Catelyn)    -- "Catelyn Stark",
-tests/annotations/tests.py:539:14    - Unknown word (preupdate)  -- book_preupdate = Book.objects.get(pk
-tests/annotations/tests.py:543:14    - Unknown word (postupdate) -- book_postupdate = Book.objects.get(pk
-tests/annotations/tests.py:544:31    - Unknown word (preupdate)  -- self.assertEqual(book_preupdate.rating - 1, book_postupdate
-tests/annotations/tests.py:544:58    - Unknown word (postupdate) -- preupdate.rating - 1, book_postupdate.rating)
-tests/annotations/tests.py:568:52    - Unknown word (Pappa's)    -- Books.com", "Mamma and Pappa's Books"],
+tests/annotations/tests.py:548:14    - Unknown word (preupdate)  -- book_preupdate = Book.objects.get(pk
+tests/annotations/tests.py:552:14    - Unknown word (postupdate) -- book_postupdate = Book.objects.get(pk
+tests/annotations/tests.py:553:31    - Unknown word (preupdate)  -- self.assertEqual(book_preupdate.rating - 1, book_postupdate
+tests/annotations/tests.py:553:58    - Unknown word (postupdate) -- preupdate.rating - 1, book_postupdate.rating)
+tests/annotations/tests.py:577:52    - Unknown word (Pappa's)    -- Books.com", "Mamma and Pappa's Books"],
 tests/annotations/tests.py:64:53     - Unknown word (Holovaty)   -- create(name="Adrian Holovaty", age=34)
 tests/annotations/tests.py:65:52     - Unknown word (Kaplan)     -- objects.create(name="Jacob Kaplan-Moss", age=35)
 tests/annotations/tests.py:66:51     - Unknown word (Dayley)     -- objects.create(name="Brad Dayley", age=45)
-tests/annotations/tests.py:687:20    - Unknown word (Westfield)  -- chain="Westfield",
 tests/annotations/tests.py:68:54     - Unknown word (Forcier)    -- create(name="Jeffrey Forcier", age=37)
+tests/annotations/tests.py:696:20    - Unknown word (Westfield)  -- chain="Westfield",
 tests/annotations/tests.py:69:51     - Unknown word (Bissex)     -- objects.create(name="Paul Bissex", age=29)
-tests/annotations/tests.py:702:28    - Unknown word (Westfield)  -- .filter(chain="Westfield")
-tests/annotations/tests.py:708:39    - Unknown word (Westfield)  -- Angus & Robinson", "Westfield", True, "155860191"
-tests/annotations/tests.py:709:39    - Unknown word (Westfield)  -- Angus & Robinson", "Westfield", True, "159059725"
 tests/annotations/tests.py:70:56     - Unknown word (Chun)       -- create(name="Wesley J. Chun", age=25)
-tests/annotations/tests.py:767:20    - Unknown word (Westfield)  -- chain="Westfield",
+tests/annotations/tests.py:711:28    - Unknown word (Westfield)  -- .filter(chain="Westfield")
+tests/annotations/tests.py:717:39    - Unknown word (Westfield)  -- Angus & Robinson", "Westfield", True, "155860191"
+tests/annotations/tests.py:718:39    - Unknown word (Westfield)  -- Angus & Robinson", "Westfield", True, "159059725"
+tests/annotations/tests.py:776:20    - Unknown word (Westfield)  -- chain="Westfield",
 tests/annotations/tests.py:82:49     - Unknown word (Apress)     -- objects.create(name="Apress", num_awards=3)
 tests/annotations/tests.py:83:49     - Unknown word (Sams)       -- objects.create(name="Sams", num_awards=1)
 tests/annotations/tests.py:85:56     - Unknown word (Kaufmann)   -- create(name="Morgan Kaufmann", num_awards=9)
 tests/annotations/tests.py:86:49     - Unknown word (Jonno's)    -- objects.create(name="Jonno's House of Books", num
-tests/annotations/tests.py:918:26    - Unknown word (APPL)       -- ticker_name="APPL",
-tests/annotations/tests.py:950:28    - Unknown word (APPL)       -- ("Apple", "APPL"),
-tests/annotations/tests.py:962:26    - Unknown word (APPL)       -- ticker_name="APPL",
+tests/annotations/tests.py:927:26    - Unknown word (APPL)       -- ticker_name="APPL",
+tests/annotations/tests.py:959:28    - Unknown word (APPL)       -- ("Apple", "APPL"),
+tests/annotations/tests.py:971:26    - Unknown word (APPL)       -- ticker_name="APPL",
 tests/app_loading/tests.py:15:24     - Unknown word (modelapp)   -- egg_name = "%s/modelapp.egg" % self.egg_dir
 tests/app_loading/tests.py:27:24     - Unknown word (nomodelapp) -- egg_name = "%s/nomodelapp.egg" % self.egg_dir
 tests/app_loading/tests.py:63:24     - Unknown word (brokenapp)  -- egg_name = "%s/brokenapp.egg" % self.egg_dir
@@ -4116,17 +4106,17 @@ tests/backends/test_utils.py:78:42     - Unknown word (Nera)       -- Ust+Nera",
 tests/backends/test_utils.py:79:24     - Unknown word (Nera)       -- ("Asia/Ust-Nera", ("Asia/Ust-Nera",
 tests/backends/test_utils.py:79:42     - Unknown word (Nera)       -- Ust-Nera", ("Asia/Ust-Nera", None, None)),
 tests/backends/test_utils.py:80:24     - Unknown word (Nera)       -- ("Asia/Ust+Nera-02:00", ("Asia/Ust+Nera
+tests/backends/tests.py:1025:22   - Unknown word (autoval)     -- def test_zero_as_autoval(self):
 tests/backends/tests.py:174:12    - Unknown word (executemany) -- An executemany call with too many/not
 tests/backends/tests.py:184:24    - Unknown word (executemany) -- cursor.executemany(query, [(1, 2, 3)])
 tests/backends/tests.py:186:24    - Unknown word (executemany) -- cursor.executemany(query, [(1,)])
 tests/backends/tests.py:294:14    - Unknown word (paramless)   -- def test_paramless_no_escaping(self):
 tests/backends/tests.py:313:29    - Unknown word (executemany) -- create_squares_with_executemany(self, args):
 tests/backends/tests.py:333:24    - Unknown word (executemany) -- cursor.executemany(query, args)
-tests/backends/tests.py:398:46    - Unknown word (Agnelline)   -- name="Mary", last_name="Agnelline").save()
-tests/backends/tests.py:418:53    - Unknown word (Agnelline)   -- fetchall()), [("Mary", "Agnelline"), ("Peter", "Parker
-tests/backends/tests.py:423:49    - Unknown word (françois)    -- dict["PASSWORD"] = "françois"
-tests/backends/tests.py:626:34    - Unknown word (MYISAM)      -- MySQL+InnoDB and MySQL+MYISAM (something we currently
-tests/backends/tests.py:978:22    - Unknown word (autoval)     -- def test_zero_as_autoval(self):
+tests/backends/tests.py:445:46    - Unknown word (Agnelline)   -- name="Mary", last_name="Agnelline").save()
+tests/backends/tests.py:465:53    - Unknown word (Agnelline)   -- fetchall()), [("Mary", "Agnelline"), ("Peter", "Parker
+tests/backends/tests.py:470:49    - Unknown word (françois)    -- dict["PASSWORD"] = "françois"
+tests/backends/tests.py:673:34    - Unknown word (MYISAM)      -- MySQL+InnoDB and MySQL+MYISAM (something we currently
 tests/basic/models.py:54:21     - Unknown word (Falsey)     -- class PrimaryKeyWithFalseyDefault(models.Model
 tests/basic/models.py:58:21     - Unknown word (Falsey)     -- class PrimaryKeyWithFalseyDbDefault(models.Model
 tests/basic/tests.py:1168:69   - Unknown word (fromdboldsignature) -- SELECT * FROM basic_fromdboldsignature")
@@ -4164,51 +4154,51 @@ tests/bulk_create/tests.py:443:33    - Unknown word (Syldavia)   -- country = Co
 tests/bulk_create/tests.py:541:33    - Unknown word (relatedmodel) -- update_fields=["relatedmodel"],
 tests/bulk_create/tests.py:579:33    - Unknown word (relatedmodel) -- unique_fields=["relatedmodel"],
 tests/bulk_create/tests.py:82:63     - Unknown word (CLOB)       -- bytes, must be set as a CLOB on Oracle
-tests/cache/tests.py:1226:23   - Unknown word (ahas)                 -- and cache.ahas_key.__func__ is BaseCache
-tests/cache/tests.py:1226:54   - Unknown word (ahas)                 -- func__ is BaseCache.ahas_key
-tests/cache/tests.py:1230:29   - Unknown word (ahas)                 -- await cache.ahas_key("key")
-tests/cache/tests.py:1237:23   - Unknown word (aincr)                -- and cache.aincr.__func__ is BaseCache
-tests/cache/tests.py:1237:51   - Unknown word (aincr)                -- func__ is BaseCache.aincr
-tests/cache/tests.py:1241:29   - Unknown word (aincr)                -- await cache.aincr("key")
-tests/cache/tests.py:1248:23   - Unknown word (aincr)                -- and cache.aincr_version.__func__ is
-tests/cache/tests.py:1248:59   - Unknown word (aincr)                -- func__ is BaseCache.aincr_version
-tests/cache/tests.py:1365:32   - Unknown word (shouldnt)             -- cache.set("shouldnt_cull", "value")
-tests/cache/tests.py:1416:26   - Unknown word (doesnt)               -- def test_second_call_doesnt_crash(self):
-tests/cache/tests.py:1793:7    - Unknown word (libmemcached)         -- # libmemcached manages its own connections
-tests/cache/tests.py:1806:36   - Unknown word (nodelay)              -- "behaviors": {"tcp_nodelay": True},
-tests/cache/tests.py:1812:54   - Unknown word (nodelay)              -- cache.behaviors["tcp_nodelay"], int(True))
-tests/cache/tests.py:1848:42   - Unknown word (serde)                -- cache.default_kwargs["serde"]._serialize_func.keywords
-tests/cache/tests.py:1857:32   - Unknown word (serde)                -- client.serde._serialize_func.keywords
-tests/cache/tests.py:1921:26   - Unknown word (enoent)               -- def test_get_ignores_enoent(self):
-tests/cache/tests.py:1929:42   - Unknown word (umasks)               -- only partially supports umasks and chmod.",
-tests/cache/tests.py:1933:53   - Unknown word (filebasedcache)       -- dirname) / "nested" / "filebasedcache"
-tests/cache/tests.py:1949:38   - Unknown word (filenotfound)         -- does_not_ignore_non_filenotfound_exceptions(self):
-tests/cache/tests.py:2095:52   - Unknown word (SETINFO)              -- below 7.2 lack CLIENT SETINFO.
-tests/cache/tests.py:234:31    - Unknown word (Iñtërnâtiônàlizætiøn) -- "unicode_ascii": "Iñtërnâtiônàlizætiøn1",
-tests/cache/tests.py:235:14    - Unknown word (Iñtërnâtiônàlizætiøn) -- "Iñtërnâtiônàlizætiøn": "Iñtërnâtiônàlizætiøn
-tests/cache/tests.py:235:38    - Unknown word (Iñtërnâtiônàlizætiøn) -- Iñtërnâtiônàlizætiøn": "Iñtërnâtiônàlizætiøn2",
-tests/cache/tests.py:2534:22   - Unknown word (dictitem)             -- # form (i.e. dictitem() lacks a strip()).
-tests/cache/tests.py:2548:15   - Unknown word (Surronding)           -- # Surronding whitespace on values
-tests/cache/tests.py:2572:28   - Unknown word (cacheprefix)          -- "KEY_PREFIX": "cacheprefix",
-tests/cache/tests.py:2786:63   - Unknown word (somethingelse)        -- path, {"foo": "bar", "somethingelse": "true"})
-tests/cache/tests.py:2795:28   - Unknown word (mundo)                -- es_message = "Hola mundo!"
-tests/cache/tests.py:2830:25   - Unknown word (doesnt)               -- def test_middleware_doesnt_cache_streaming_response
-tests/cache/tests.py:2852:28   - Unknown word (cacheprefix)          -- "KEY_PREFIX": "cacheprefix",
-tests/cache/tests.py:301:31    - Unknown word (cacheprefix)          -- prefix": {"KEY_PREFIX": "cacheprefix{}".format(os.getpid
-tests/cache/tests.py:301:56    - Unknown word (getpid)               -- cacheprefix{}".format(os.getpid())},
-tests/cache/tests.py:3120:39   - Unknown word (superstring)          -- cache_control_not_cached_superstring(self):
-tests/cache/tests.py:3122:10   - Unknown word (myprivate)            -- "myprivate", a hypothetical extension
-tests/cache/tests.py:3127:24   - Unknown word (myprivate)            -- @cache_control(myprivate=True)
-tests/cache/tests.py:3201:13   - Unknown word (maxage)               -- ``s-maxage`` and ``must-revalidate
-tests/cache/tests.py:3209:45   - Unknown word (superstring)          -- uthorization_header_exception_superstring(self):
-tests/cache/tests.py:3211:10   - Unknown word (nopublic)             -- "nopublic", a hypothetical extension
-tests/cache/tests.py:357:20    - Unknown word (somekey)              -- cache.set("somekey", "value")
-tests/cache/tests.py:360:49    - Unknown word (somekey)              -- caches["prefix"].has_key("somekey"), False)
-tests/cache/tests.py:362:31    - Unknown word (somekey)              -- caches["prefix"].set("somekey", "value2")
-tests/cache/tests.py:364:37    - Unknown word (somekey)              -- assertEqual(cache.get("somekey"), "value")
-tests/cache/tests.py:365:48    - Unknown word (somekey)              -- caches["prefix"].get("somekey"), "value2")
-tests/cache/tests.py:542:31    - Unknown word (Iñtërnâtiônàlizætiøn) -- "unicode_ascii": "Iñtërnâtiônàlizætiøn1",
-tests/cache/tests.py:543:14    - Unknown word (Iñtërnâtiônàlizætiøn) -- "Iñtërnâtiônàlizætiøn": "Iñtërnâtiônàlizætiøn
+tests/cache/tests.py:1227:23   - Unknown word (ahas)                 -- and cache.ahas_key.__func__ is BaseCache
+tests/cache/tests.py:1227:54   - Unknown word (ahas)                 -- func__ is BaseCache.ahas_key
+tests/cache/tests.py:1231:29   - Unknown word (ahas)                 -- await cache.ahas_key("key")
+tests/cache/tests.py:1238:23   - Unknown word (aincr)                -- and cache.aincr.__func__ is BaseCache
+tests/cache/tests.py:1238:51   - Unknown word (aincr)                -- func__ is BaseCache.aincr
+tests/cache/tests.py:1242:29   - Unknown word (aincr)                -- await cache.aincr("key")
+tests/cache/tests.py:1249:23   - Unknown word (aincr)                -- and cache.aincr_version.__func__ is
+tests/cache/tests.py:1249:59   - Unknown word (aincr)                -- func__ is BaseCache.aincr_version
+tests/cache/tests.py:1366:32   - Unknown word (shouldnt)             -- cache.set("shouldnt_cull", "value")
+tests/cache/tests.py:1417:26   - Unknown word (doesnt)               -- def test_second_call_doesnt_crash(self):
+tests/cache/tests.py:1794:7    - Unknown word (libmemcached)         -- # libmemcached manages its own connections
+tests/cache/tests.py:1807:36   - Unknown word (nodelay)              -- "behaviors": {"tcp_nodelay": True},
+tests/cache/tests.py:1813:54   - Unknown word (nodelay)              -- cache.behaviors["tcp_nodelay"], int(True))
+tests/cache/tests.py:1849:42   - Unknown word (serde)                -- cache.default_kwargs["serde"]._serialize_func.keywords
+tests/cache/tests.py:1858:32   - Unknown word (serde)                -- client.serde._serialize_func.keywords
+tests/cache/tests.py:1922:26   - Unknown word (enoent)               -- def test_get_ignores_enoent(self):
+tests/cache/tests.py:1930:42   - Unknown word (umasks)               -- only partially supports umasks and chmod.",
+tests/cache/tests.py:1934:53   - Unknown word (filebasedcache)       -- dirname) / "nested" / "filebasedcache"
+tests/cache/tests.py:1950:38   - Unknown word (filenotfound)         -- does_not_ignore_non_filenotfound_exceptions(self):
+tests/cache/tests.py:2096:52   - Unknown word (SETINFO)              -- below 7.2 lack CLIENT SETINFO.
+tests/cache/tests.py:235:31    - Unknown word (Iñtërnâtiônàlizætiøn) -- "unicode_ascii": "Iñtërnâtiônàlizætiøn1",
+tests/cache/tests.py:236:14    - Unknown word (Iñtërnâtiônàlizætiøn) -- "Iñtërnâtiônàlizætiøn": "Iñtërnâtiônàlizætiøn
+tests/cache/tests.py:236:38    - Unknown word (Iñtërnâtiônàlizætiøn) -- Iñtërnâtiônàlizætiøn": "Iñtërnâtiônàlizætiøn2",
+tests/cache/tests.py:2581:22   - Unknown word (dictitem)             -- # form (i.e. dictitem() lacks a strip()).
+tests/cache/tests.py:2595:15   - Unknown word (Surronding)           -- # Surronding whitespace on values
+tests/cache/tests.py:2619:28   - Unknown word (cacheprefix)          -- "KEY_PREFIX": "cacheprefix",
+tests/cache/tests.py:2833:63   - Unknown word (somethingelse)        -- path, {"foo": "bar", "somethingelse": "true"})
+tests/cache/tests.py:2842:28   - Unknown word (mundo)                -- es_message = "Hola mundo!"
+tests/cache/tests.py:2877:25   - Unknown word (doesnt)               -- def test_middleware_doesnt_cache_streaming_response
+tests/cache/tests.py:2899:28   - Unknown word (cacheprefix)          -- "KEY_PREFIX": "cacheprefix",
+tests/cache/tests.py:302:31    - Unknown word (cacheprefix)          -- prefix": {"KEY_PREFIX": "cacheprefix{}".format(os.getpid
+tests/cache/tests.py:302:56    - Unknown word (getpid)               -- cacheprefix{}".format(os.getpid())},
+tests/cache/tests.py:3167:39   - Unknown word (superstring)          -- cache_control_not_cached_superstring(self):
+tests/cache/tests.py:3169:10   - Unknown word (myprivate)            -- "myprivate", a hypothetical extension
+tests/cache/tests.py:3174:24   - Unknown word (myprivate)            -- @cache_control(myprivate=True)
+tests/cache/tests.py:3248:13   - Unknown word (maxage)               -- ``s-maxage`` and ``must-revalidate
+tests/cache/tests.py:3256:45   - Unknown word (superstring)          -- uthorization_header_exception_superstring(self):
+tests/cache/tests.py:3258:10   - Unknown word (nopublic)             -- "nopublic", a hypothetical extension
+tests/cache/tests.py:358:20    - Unknown word (somekey)              -- cache.set("somekey", "value")
+tests/cache/tests.py:361:49    - Unknown word (somekey)              -- caches["prefix"].has_key("somekey"), False)
+tests/cache/tests.py:363:31    - Unknown word (somekey)              -- caches["prefix"].set("somekey", "value2")
+tests/cache/tests.py:365:37    - Unknown word (somekey)              -- assertEqual(cache.get("somekey"), "value")
+tests/cache/tests.py:366:48    - Unknown word (somekey)              -- caches["prefix"].get("somekey"), "value2")
+tests/cache/tests.py:543:31    - Unknown word (Iñtërnâtiônàlizætiøn) -- "unicode_ascii": "Iñtërnâtiônàlizætiøn1",
+tests/cache/tests.py:544:14    - Unknown word (Iñtërnâtiônàlizætiøn) -- "Iñtërnâtiônàlizætiøn": "Iñtërnâtiônàlizætiøn
 tests/cache/tests_async.py:116:35    - Unknown word (ahas)       -- assertIs(await cache.ahas_key("expire3"), False
 tests/cache/tests_async.py:122:31    - Unknown word (Iñtërnâtiônàlizætiøn) -- "unicode_ascii": "Iñtërnâtiônàlizætiøn1",
 tests/cache/tests_async.py:123:14    - Unknown word (Iñtërnâtiônàlizætiøn) -- "Iñtërnâtiônàlizætiøn": "Iñtërnâtiônàlizætiøn
@@ -4619,42 +4609,42 @@ tests/distinct_on_fields/tests.py:40:9      - Unknown word (qsets)        -- qse
 tests/distinct_on_fields/tests.py:50:41     - Unknown word (organisation) -- Staff.objects.distinct("organisation").order_by("organisation
 tests/expressions/models.py:107:7     - Unknown word (UUIDPK)     -- class UUIDPK(models.Model):
 tests/expressions/models.py:113:33    - Unknown word (UUIDPK)     -- = models.ForeignKey(UUIDPK, models.CASCADE, null
-tests/expressions/test_queryset_values.py:30:44     - Unknown word (Mustermann) -- firstname="Max", lastname="Mustermann", salary=30
-tests/expressions/tests.py:120:40    - Unknown word (Mustermann) -- firstname="Max", lastname="Mustermann", salary=30
-tests/expressions/tests.py:1251:61   - Unknown word (LOUTER)      -- join_type, constants.LOUTER)
-tests/expressions/tests.py:1352:28   - Unknown word (pushdown)    -- # subquery pushdown. If the inner query
-tests/expressions/tests.py:1471:59   - Unknown word (ohnny)       -- Johnny", lastname="[J]ohnny"),
-tests/expressions/tests.py:1472:59   - Unknown word (ohnny)       -- Johnny", lastname="(J)ohnny"),
-tests/expressions/tests.py:1473:58   - Unknown word (ohnny)       -- Johnny", lastname="J*ohnny"),
-tests/expressions/tests.py:1474:58   - Unknown word (ohnny)       -- Johnny", lastname="J+ohnny"),
-tests/expressions/tests.py:1475:58   - Unknown word (ohnny)       -- Johnny", lastname="J?ohnny"),
-tests/expressions/tests.py:1603:34   - Unknown word (falsey)      -- replace_expressions_falsey(self):
-tests/expressions/tests.py:1616:9    - Unknown word (falsey)      -- falsey = Q()
-tests/expressions/tests.py:1617:44   - Unknown word (falsey)      -- source_expressions([falsey])
-tests/expressions/tests.py:1619:62   - Unknown word (falsey)      -- source_expressions(), [falsey])
-tests/expressions/tests.py:1770:40   - Unknown word (modsalary)   -- Employee.objects.annotate(modsalary=F("salary") % 20)
-tests/expressions/tests.py:1799:60   - Unknown word (Mustermann)  -- firstname="Max", lastname="Mustermann")
-tests/expressions/tests.py:1890:14   - Unknown word (righthand)   -- def test_righthand_power(self):
-tests/expressions/tests.py:1904:13   - Unknown word (sday)        -- cls.sday = sday = datetime.date
-tests/expressions/tests.py:1904:20   - Unknown word (sday)        -- cls.sday = sday = datetime.date(201
-tests/expressions/tests.py:1925:22   - Unknown word (sday)        -- assigned=sday,
-tests/expressions/tests.py:1944:22   - Unknown word (sday)        -- assigned=sday,
-tests/expressions/tests.py:1958:22   - Unknown word (sday)        -- assigned=sday - datetime.timedelta
-tests/expressions/tests.py:234:34    - Unknown word (Examp)      -- F("name")[:6][:5], "Examp"), # Nested slicing
-tests/expressions/tests.py:2702:46   - Unknown word (anothercol)  -- ExpressionList(F("col"), F("anothercol"))),
-tests/expressions/tests.py:2703:39   - Unknown word (anothercol)  -- ExpressionList(F(col), F(anothercol))",
-tests/expressions/tests.py:274:31    - Unknown word (mple)       -- ("after_three", ["mple Inc.", "bar Ltd.",
-tests/expressions/tests.py:374:47    - Unknown word (Mustermann) -- "Frank Meyer", "Max Mustermann"],
-tests/expressions/tests.py:407:46    - Unknown word (Rossum)     -- Guido", lastname="van Rossum"
-tests/expressions/tests.py:445:36    - Unknown word (Funcs)      -- should be able to use Funcs when inserting new data
-tests/expressions/tests.py:543:19    - Unknown word (multijoin)  -- # Reverse multijoin F() references and the
-tests/expressions/tests.py:583:41    - Unknown word (Mustermann) -- firstname="Mary", lastname="Mustermann", salary=20
-tests/expressions/tests.py:585:9     - Unknown word (mustermanns) -- mustermanns_by_seniority = Employee
-tests/expressions/tests.py:586:23    - Unknown word (Mustermann)  -- lastname="Mustermann"
-tests/expressions/tests.py:591:34    - Unknown word (mustermanns) -- assertSequenceEqual(mustermanns_by_seniority, [self
-tests/expressions/tests.py:789:13    - Unknown word (UUIDPK)      -- u = UUIDPK.objects.create()
-tests/expressions/tests.py:791:14    - Unknown word (UUIDPK)      -- qs = UUIDPK.objects.filter(id__in
-tests/expressions/tests.py:85:5      - Unknown word (UUIDPK)     -- UUIDPK,
+tests/expressions/test_queryset_values.py:34:44     - Unknown word (Mustermann) -- firstname="Max", lastname="Mustermann", salary=30
+tests/expressions/tests.py:121:40    - Unknown word (Mustermann) -- firstname="Max", lastname="Mustermann", salary=30
+tests/expressions/tests.py:1252:61   - Unknown word (LOUTER)      -- join_type, constants.LOUTER)
+tests/expressions/tests.py:1353:28   - Unknown word (pushdown)    -- # subquery pushdown. If the inner query
+tests/expressions/tests.py:1472:59   - Unknown word (ohnny)       -- Johnny", lastname="[J]ohnny"),
+tests/expressions/tests.py:1473:59   - Unknown word (ohnny)       -- Johnny", lastname="(J)ohnny"),
+tests/expressions/tests.py:1474:58   - Unknown word (ohnny)       -- Johnny", lastname="J*ohnny"),
+tests/expressions/tests.py:1475:58   - Unknown word (ohnny)       -- Johnny", lastname="J+ohnny"),
+tests/expressions/tests.py:1476:58   - Unknown word (ohnny)       -- Johnny", lastname="J?ohnny"),
+tests/expressions/tests.py:1604:34   - Unknown word (falsey)      -- replace_expressions_falsey(self):
+tests/expressions/tests.py:1617:9    - Unknown word (falsey)      -- falsey = Q()
+tests/expressions/tests.py:1618:44   - Unknown word (falsey)      -- source_expressions([falsey])
+tests/expressions/tests.py:1620:62   - Unknown word (falsey)      -- source_expressions(), [falsey])
+tests/expressions/tests.py:1771:40   - Unknown word (modsalary)   -- Employee.objects.annotate(modsalary=F("salary") % 20)
+tests/expressions/tests.py:1800:60   - Unknown word (Mustermann)  -- firstname="Max", lastname="Mustermann")
+tests/expressions/tests.py:1891:14   - Unknown word (righthand)   -- def test_righthand_power(self):
+tests/expressions/tests.py:1905:13   - Unknown word (sday)        -- cls.sday = sday = datetime.date
+tests/expressions/tests.py:1905:20   - Unknown word (sday)        -- cls.sday = sday = datetime.date(201
+tests/expressions/tests.py:1926:22   - Unknown word (sday)        -- assigned=sday,
+tests/expressions/tests.py:1945:22   - Unknown word (sday)        -- assigned=sday,
+tests/expressions/tests.py:1959:22   - Unknown word (sday)        -- assigned=sday - datetime.timedelta
+tests/expressions/tests.py:235:34    - Unknown word (Examp)      -- F("name")[:6][:5], "Examp"), # Nested slicing
+tests/expressions/tests.py:2703:46   - Unknown word (anothercol)  -- ExpressionList(F("col"), F("anothercol"))),
+tests/expressions/tests.py:2704:39   - Unknown word (anothercol)  -- ExpressionList(F(col), F(anothercol))",
+tests/expressions/tests.py:275:31    - Unknown word (mple)       -- ("after_three", ["mple Inc.", "bar Ltd.",
+tests/expressions/tests.py:375:47    - Unknown word (Mustermann) -- "Frank Meyer", "Max Mustermann"],
+tests/expressions/tests.py:408:46    - Unknown word (Rossum)     -- Guido", lastname="van Rossum"
+tests/expressions/tests.py:446:36    - Unknown word (Funcs)      -- should be able to use Funcs when inserting new data
+tests/expressions/tests.py:544:19    - Unknown word (multijoin)  -- # Reverse multijoin F() references and the
+tests/expressions/tests.py:584:41    - Unknown word (Mustermann) -- firstname="Mary", lastname="Mustermann", salary=20
+tests/expressions/tests.py:586:9     - Unknown word (mustermanns) -- mustermanns_by_seniority = Employee
+tests/expressions/tests.py:587:23    - Unknown word (Mustermann)  -- lastname="Mustermann"
+tests/expressions/tests.py:592:34    - Unknown word (mustermanns) -- assertSequenceEqual(mustermanns_by_seniority, [self
+tests/expressions/tests.py:790:13    - Unknown word (UUIDPK)      -- u = UUIDPK.objects.create()
+tests/expressions/tests.py:792:14    - Unknown word (UUIDPK)      -- qs = UUIDPK.objects.filter(id__in
+tests/expressions/tests.py:86:5      - Unknown word (UUIDPK)     -- UUIDPK,
 tests/expressions_case/tests.py:162:12    - Unknown word (rels)       -- fk_rels = FKCaseTestModel.objects
 tests/expressions_case/tests.py:168:44    - Unknown word (rels)       -- When(fk_rel__in=fk_rels, then=F("fk_rel__integer
 tests/expressions_case/tests.py:473:44    - Unknown word (somecase)   -- aseTestModel.objects.annotate(somecase=SOME_CASE).order_by
@@ -5081,8 +5071,8 @@ tests/generic_views/test_dates.py:589:51    - Unknown word (Testement)          
 tests/generic_views/test_dates.py:720:51    - Unknown word (Testement)              -- create(name="The New New Testement", pages=600, pubdate
 tests/generic_views/test_dates.py:830:57    - Unknown word (byslug)                 -- dates/books/2006/may/01/byslug/dreaming-in-code/")
 tests/generic_views/test_dates.py:843:31    - Unknown word (Testement)              -- name="The New New Testement", slug="new-new", pages
-tests/generic_views/test_dates.py:872:55    - Unknown word (nopk)                   -- dates/books/2008/oct/01/nopk/")
-tests/generic_views/test_dates.py:892:41    - Unknown word (numqueries)             -- object_custom_queryset_numqueries(self):
+tests/generic_views/test_dates.py:893:55    - Unknown word (nopk)                   -- dates/books/2008/oct/01/nopk/")
+tests/generic_views/test_dates.py:913:41    - Unknown word (numqueries)             -- object_custom_queryset_numqueries(self):
 tests/generic_views/test_detail.py:101:29    - Unknown word (bypkignoreslug) -- "/detail/author/bypkignoreslug/%s-scott-rosenberg/
 tests/generic_views/test_detail.py:110:29    - Unknown word (bypkandslug)    -- "/detail/author/bypkandslug/%s-roberto-bolano/"
 tests/generic_views/test_detail.py:110:52    - Unknown word (bolano)         -- bypkandslug/%s-roberto-bolano/" % self.author1.pk
@@ -5120,8 +5110,8 @@ tests/generic_views/urls.py:164:23    - Unknown word (sortedbynamedec) -- path("
 tests/generic_views/urls.py:213:62    - Unknown word (pagina)          -- paginate_by=30, page_kwarg="pagina"),
 tests/generic_views/urls.py:221:21    - Unknown word (sortedbypagesandnamedec) -- "list/books/sortedbypagesandnamedec/",
 tests/generic_views/urls.py:249:33    - Unknown word (sortedbypageandnamedec)  -- dates/books/<int:year>/sortedbypageandnamedec/",
-tests/generic_views/urls.py:363:52    - Unknown word (nopk)                    -- year>/<month>/<int:day>/nopk/", views.BookDetail
-tests/generic_views/urls.py:365:51    - Unknown word (byslug)                  -- year>/<month>/<int:day>/byslug/<slug:slug>/",
+tests/generic_views/urls.py:366:52    - Unknown word (nopk)                    -- year>/<month>/<int:day>/nopk/", views.BookDetail
+tests/generic_views/urls.py:368:51    - Unknown word (byslug)                  -- year>/<month>/<int:day>/byslug/<slug:slug>/",
 tests/generic_views/urls.py:43:24     - Unknown word (bycustompk) -- "detail/author/bycustompk/<foo>/",
 tests/generic_views/urls.py:46:25     - Unknown word (byslug)     -- path("detail/author/byslug/<slug>/", views.AuthorDetail
 tests/generic_views/urls.py:48:24     - Unknown word (bycustomslug) -- "detail/author/bycustomslug/<foo>/",
@@ -5358,6 +5348,9 @@ tests/gis_tests/gdal_tests/test_srs.py:75:14     - Unknown word (PROJCS)     -- 
 tests/gis_tests/gdal_tests/test_srs.py:86:10     - Unknown word (PROJCS)     -- 'PROJCS["NAD83 / Texas South
 tests/gis_tests/gdal_tests/test_srs.py:87:10     - Unknown word (GEOGCS)     -- 'GEOGCS["NAD83",DATUM["North
 tests/gis_tests/gdal_tests/test_srs.py:90:10     - Unknown word (PRIMEM)     -- 'PRIMEM["Greenwich",0],'
+tests/gis_tests/gdal_tests/tests.py:22:18     - Unknown word (wkbsize)    -- def test_get_wkbsize(self):
+tests/gis_tests/gdal_tests/tests.py:23:27     - Unknown word (wkbsize)    -- self.assertIs(get_wkbsize.restype, ctypes.c_size
+tests/gis_tests/gdal_tests/tests.py:5:57      - Unknown word (wkbsize)    -- prototypes.geom import get_wkbsize
 tests/gis_tests/geo3d/models.py:16:5      - Unknown word (pointg)     -- pointg = models.PointField
 tests/gis_tests/geo3d/tests.py:122:17    - Unknown word (pointg)     -- pointg=Point(*pnt_data, srid
 tests/gis_tests/geo3d/tests.py:164:34    - Unknown word (pointg)     -- self.assertTrue(city.pointg.hasz)
@@ -5653,21 +5646,22 @@ tests/gis_tests/rasterapp/migrations/0002_rastermodels.py:63:29     - Unknown wo
 tests/gis_tests/rasterapp/migrations/0002_rastermodels.py:8:11      - Unknown word (rasterapp)  -- ("rasterapp", "0001_setup_extensions
 tests/gis_tests/rasterapp/models.py:5:5       - Unknown word (rast)       -- rast = models.RasterField
 tests/gis_tests/rasterapp/models.py:8:5       - Unknown word (rastprojected) -- rastprojected = models.RasterField
-tests/gis_tests/rasterapp/test_rasterfield.py:185:9     - Unknown word (unprojected)   -- unprojected coordinate systems.
-tests/gis_tests/rasterapp/test_rasterfield.py:209:22    - Unknown word (rastprojected) -- "rastprojected__0__",
-tests/gis_tests/rasterapp/test_rasterfield.py:211:22    - Unknown word (rastprojected) -- "rastprojected__",
-tests/gis_tests/rasterapp/test_rasterfield.py:21:21     - Unknown word (textrasters) -- from ..data.rasters.textrasters import JSON_RASTER
-tests/gis_tests/rasterapp/test_rasterfield.py:254:34    - Unknown word (rastprojected) -- combo_keys[2] = "rastprojected__" + name
-tests/gis_tests/rasterapp/test_rasterfield.py:27:34     - Unknown word (rasterapp)   -- available_apps = ["gis_tests.rasterapp"]
-tests/gis_tests/rasterapp/test_rasterfield.py:30:9      - Unknown word (rast)        -- rast = GDALRaster(
-tests/gis_tests/rasterapp/test_rasterfield.py:317:41    - Unknown word (rastprojected) -- RasterModel.objects.filter(rastprojected__dwithin=(rast, D(km
-tests/gis_tests/rasterapp/test_rasterfield.py:320:24    - Unknown word (unprojected)   -- # Filter in an unprojected coordinate system.
-tests/gis_tests/rasterapp/test_rasterfield.py:43:13     - Unknown word (rast)        -- rast=rast,
-tests/gis_tests/rasterapp/test_rasterfield.py:43:18     - Unknown word (rast)        -- rast=rast,
-tests/gis_tests/rasterapp/test_rasterfield.py:44:13     - Unknown word (rastprojected) -- rastprojected=rast,
-tests/gis_tests/rasterapp/test_rasterfield.py:44:27     - Unknown word (rast)          -- rastprojected=rast,
-tests/gis_tests/rasterapp/test_rasterfield.py:463:26    - Unknown word (polygonized)   -- def test_lookup_with_polygonized_raster(self):
-tests/gis_tests/rasterapp/test_rasterfield.py:53:40     - Unknown word (rast)          -- RasterModel.objects.create(rast=None)
+tests/gis_tests/rasterapp/test_rasterfield.py:218:9     - Unknown word (unprojected)   -- unprojected coordinate systems.
+tests/gis_tests/rasterapp/test_rasterfield.py:23:21     - Unknown word (textrasters) -- from ..data.rasters.textrasters import JSON_RASTER
+tests/gis_tests/rasterapp/test_rasterfield.py:242:22    - Unknown word (rastprojected) -- "rastprojected__0__",
+tests/gis_tests/rasterapp/test_rasterfield.py:244:22    - Unknown word (rastprojected) -- "rastprojected__",
+tests/gis_tests/rasterapp/test_rasterfield.py:287:34    - Unknown word (rastprojected) -- combo_keys[2] = "rastprojected__" + name
+tests/gis_tests/rasterapp/test_rasterfield.py:30:34     - Unknown word (rasterapp)   -- available_apps = ["gis_tests.rasterapp"]
+tests/gis_tests/rasterapp/test_rasterfield.py:33:9      - Unknown word (rast)        -- rast = GDALRaster(
+tests/gis_tests/rasterapp/test_rasterfield.py:350:41    - Unknown word (rastprojected) -- RasterModel.objects.filter(rastprojected__dwithin=(rast, D(km
+tests/gis_tests/rasterapp/test_rasterfield.py:353:24    - Unknown word (unprojected)   -- # Filter in an unprojected coordinate system.
+tests/gis_tests/rasterapp/test_rasterfield.py:46:13     - Unknown word (rast)        -- rast=rast,
+tests/gis_tests/rasterapp/test_rasterfield.py:46:18     - Unknown word (rast)        -- rast=rast,
+tests/gis_tests/rasterapp/test_rasterfield.py:47:13     - Unknown word (rastprojected) -- rastprojected=rast,
+tests/gis_tests/rasterapp/test_rasterfield.py:47:27     - Unknown word (rast)          -- rastprojected=rast,
+tests/gis_tests/rasterapp/test_rasterfield.py:496:26    - Unknown word (polygonized)   -- def test_lookup_with_polygonized_raster(self):
+tests/gis_tests/rasterapp/test_rasterfield.py:56:40     - Unknown word (rast)          -- RasterModel.objects.create(rast=None)
+tests/gis_tests/rasterapp/test_rasterfield.py:85:26     - Unknown word (vsimem)        -- rast["name"] = "/vsimem/raster.tif"
 tests/gis_tests/relatedapp/models.py:38:18     - Unknown word (curveball)  -- # Throwing a curveball w/`db_column` here.
 tests/gis_tests/relatedapp/models.py:39:55     - Unknown word (mycenter)   -- srid=2276, db_column="mycenter")
 tests/gis_tests/relatedapp/tests.py:106:14    - Unknown word (aggs)       -- u3 = aggs["location__point__union
@@ -6113,59 +6107,59 @@ tests/logging_tests/tests.py:596:44    - Unknown word (sdict)      -- settings("
 tests/logging_tests/tests.py:665:23    - Unknown word (unconfigured) -- # The default unconfigured level is NOTSET.
 tests/logging_tests/tests.py:685:40    - Unknown word (sublogger)    -- suspicious_operation_uses_sublogger(self):
 tests/logging_tests/tests.py:747:13    - Unknown word (sdict)        -- sdict={
-tests/logging_tests/tests.py:932:15    - Unknown word (Привет)       -- ("Привет", "\\u041f\\u0440\\u
-tests/logging_tests/tests.py:935:28    - Unknown word (mred)         -- ("escape\x1b[31mred\x1b[0m", "escape\\x
-tests/logging_tests/tests.py:935:57    - Unknown word (mred)         -- 0m", "escape\\x1b[31mred\\x1b[0m"),
-tests/lookup/tests.py:1311:34   - Unknown word (lengtp)     -- Unsupported lookup 'lengtp' for SlugField or join
-tests/lookup/tests.py:1316:46   - Unknown word (lengtp)     -- objects.filter(slug__lengtp=20)
-tests/lookup/tests.py:1343:34   - Unknown word (abspl)      -- Unsupported lookup 'abspl' for ManyToOneRel or
-tests/lookup/tests.py:1344:43   - Unknown word (abspk)      -- permitted, perhaps you meant abspk?"
-tests/lookup/tests.py:1348:62   - Unknown word (abspk)      -- field, Abs, lookup_name="abspk"):
-tests/lookup/tests.py:1349:48   - Unknown word (abspl)      -- objects.filter(article__abspl=2)
-tests/lookup/tests.py:1368:49   - Unknown word (fooo)       -- date=now, headline="fooo"),
-tests/lookup/tests.py:1379:69   - Unknown word (fooo)       -- ["f", "fo", "foo", "fooo"]),
-tests/lookup/tests.py:1383:69   - Unknown word (fooo)       -- ["f", "fo", "foo", "fooo", "hey-Foo"]),
-tests/lookup/tests.py:1388:64   - Unknown word (fooo)       -- headline__in=["fo", "foo", "fooo"]),
-tests/lookup/tests.py:1392:54   - Unknown word (fooo)       -- filter(headline__regex=r"fooo?"),
-tests/lookup/tests.py:1431:49   - Unknown word (foobaz)     -- date=now, headline="foobaz"),
-tests/lookup/tests.py:1433:49   - Unknown word (foobarbaz)  -- date=now, headline="foobarbaz"),
-tests/lookup/tests.py:1434:49   - Unknown word (zoocarfaz)  -- date=now, headline="zoocarfaz"),
-tests/lookup/tests.py:1435:49   - Unknown word (barfoobaz)  -- date=now, headline="barfoobaz"),
-tests/lookup/tests.py:1436:49   - Unknown word (bazba)      -- date=now, headline="bazbaRFOO"),
-tests/lookup/tests.py:1436:54   - Unknown word (RFOO)       -- now, headline="bazbaRFOO"),
-tests/lookup/tests.py:1445:22   - Unknown word (barfoobaz)  -- "barfoobaz",
-tests/lookup/tests.py:1447:22   - Unknown word (foobarbaz)  -- "foobarbaz",
-tests/lookup/tests.py:1448:22   - Unknown word (foobaz)     -- "foobaz",
-tests/lookup/tests.py:1456:22   - Unknown word (barfoobaz)  -- "barfoobaz",
-tests/lookup/tests.py:1458:22   - Unknown word (foobarbaz)  -- "foobarbaz",
-tests/lookup/tests.py:1459:22   - Unknown word (foobaz)     -- "foobaz",
-tests/lookup/tests.py:1466:61   - Unknown word (foobarbaz)  -- headline__in=["foobar", "foobarbaz", "foobaz"]),
-tests/lookup/tests.py:1466:74   - Unknown word (foobaz)     -- foobar", "foobarbaz", "foobaz"]),
-tests/lookup/tests.py:1474:22   - Unknown word (barfoobaz)  -- "barfoobaz",
-tests/lookup/tests.py:1476:22   - Unknown word (bazba)      -- "bazbaRFOO",
-tests/lookup/tests.py:1476:27   - Unknown word (RFOO)       -- "bazbaRFOO",
-tests/lookup/tests.py:1477:22   - Unknown word (foobarbaz)  -- "foobarbaz",
-tests/lookup/tests.py:1478:22   - Unknown word (foobaz)     -- "foobaz",
+tests/logging_tests/tests.py:975:15    - Unknown word (Привет)       -- ("Привет", "\\u041f\\u0440\\u
+tests/logging_tests/tests.py:978:28    - Unknown word (mred)         -- ("escape\x1b[31mred\x1b[0m", "escape\\x
+tests/logging_tests/tests.py:978:57    - Unknown word (mred)         -- 0m", "escape\\x1b[31mred\\x1b[0m"),
+tests/lookup/tests.py:1324:34   - Unknown word (lengtp)     -- Unsupported lookup 'lengtp' for SlugField or join
+tests/lookup/tests.py:1329:46   - Unknown word (lengtp)     -- objects.filter(slug__lengtp=20)
+tests/lookup/tests.py:1356:34   - Unknown word (abspl)      -- Unsupported lookup 'abspl' for ManyToOneRel or
+tests/lookup/tests.py:1357:43   - Unknown word (abspk)      -- permitted, perhaps you meant abspk?"
+tests/lookup/tests.py:1361:62   - Unknown word (abspk)      -- field, Abs, lookup_name="abspk"):
+tests/lookup/tests.py:1362:48   - Unknown word (abspl)      -- objects.filter(article__abspl=2)
+tests/lookup/tests.py:1381:49   - Unknown word (fooo)       -- date=now, headline="fooo"),
+tests/lookup/tests.py:1392:69   - Unknown word (fooo)       -- ["f", "fo", "foo", "fooo"]),
+tests/lookup/tests.py:1396:69   - Unknown word (fooo)       -- ["f", "fo", "foo", "fooo", "hey-Foo"]),
+tests/lookup/tests.py:1401:64   - Unknown word (fooo)       -- headline__in=["fo", "foo", "fooo"]),
+tests/lookup/tests.py:1405:54   - Unknown word (fooo)       -- filter(headline__regex=r"fooo?"),
+tests/lookup/tests.py:1444:49   - Unknown word (foobaz)     -- date=now, headline="foobaz"),
+tests/lookup/tests.py:1446:49   - Unknown word (foobarbaz)  -- date=now, headline="foobarbaz"),
+tests/lookup/tests.py:1447:49   - Unknown word (zoocarfaz)  -- date=now, headline="zoocarfaz"),
+tests/lookup/tests.py:1448:49   - Unknown word (barfoobaz)  -- date=now, headline="barfoobaz"),
+tests/lookup/tests.py:1449:49   - Unknown word (bazba)      -- date=now, headline="bazbaRFOO"),
+tests/lookup/tests.py:1449:54   - Unknown word (RFOO)       -- now, headline="bazbaRFOO"),
+tests/lookup/tests.py:1458:22   - Unknown word (barfoobaz)  -- "barfoobaz",
+tests/lookup/tests.py:1460:22   - Unknown word (foobarbaz)  -- "foobarbaz",
+tests/lookup/tests.py:1461:22   - Unknown word (foobaz)     -- "foobaz",
+tests/lookup/tests.py:1469:22   - Unknown word (barfoobaz)  -- "barfoobaz",
+tests/lookup/tests.py:1471:22   - Unknown word (foobarbaz)  -- "foobarbaz",
+tests/lookup/tests.py:1472:22   - Unknown word (foobaz)     -- "foobaz",
+tests/lookup/tests.py:1479:61   - Unknown word (foobarbaz)  -- headline__in=["foobar", "foobarbaz", "foobaz"]),
+tests/lookup/tests.py:1479:74   - Unknown word (foobaz)     -- foobar", "foobarbaz", "foobaz"]),
 tests/lookup/tests.py:1487:22   - Unknown word (barfoobaz)  -- "barfoobaz",
-tests/lookup/tests.py:1488:22   - Unknown word (bazba)      -- "bazbaRFOO",
-tests/lookup/tests.py:1488:27   - Unknown word (RFOO)       -- "bazbaRFOO",
-tests/lookup/tests.py:1505:49   - Unknown word (zoocarfaz)  -- date=now, headline="zoocarfaz"),
-tests/lookup/tests.py:1507:49   - Unknown word (bazba)      -- date=now, headline="bazbaRFOO"),
-tests/lookup/tests.py:1507:54   - Unknown word (RFOO)       -- now, headline="bazbaRFOO"),
-tests/lookup/tests.py:1514:28   - Unknown word (bazba)      -- ["barfoobaz", "bazbaRFOO", "foobarbaz"],
-tests/lookup/tests.py:1514:33   - Unknown word (RFOO)       -- ["barfoobaz", "bazbaRFOO", "foobarbaz"],
-tests/lookup/tests.py:1575:48   - Unknown word (Astros)     -- create(home="Houston Astros", away="St. Louis Cardinals
-tests/lookup/tests.py:1577:48   - Unknown word (Astros)     -- create(home="Houston Astros", away="Chicago Cubs
-tests/lookup/tests.py:1578:48   - Unknown word (Astros)     -- create(home="Houston Astros", away="Milwaukee Brewers
-tests/lookup/tests.py:1579:48   - Unknown word (Astros)     -- create(home="Houston Astros", away="St. Louis Cardinals
-tests/lookup/tests.py:1581:48   - Unknown word (Astros)     -- create(home="Houston Astros", away="St. Louis Cardinals
-tests/lookup/tests.py:1585:9    - Unknown word (pudge)      -- pudge = Player.objects.create
-tests/lookup/tests.py:1586:9    - Unknown word (pudge)      -- pudge.games.set(Game.objects
-tests/lookup/tests.py:1587:15   - Unknown word (feliz)      -- pedro_feliz = Player.objects.create
-tests/lookup/tests.py:1587:57   - Unknown word (Feliz)      -- objects.create(name="Pedro Feliz")
-tests/lookup/tests.py:1588:15   - Unknown word (feliz)      -- pedro_feliz.games.set(Game.objects
-tests/lookup/tests.py:1786:61   - Unknown word (Johx)       -- John Smith", alias="Johx")
-tests/lookup/tests.py:1787:65   - Unknown word (sonx)       -- Rhonda Simpson", alias="sonx")
+tests/lookup/tests.py:1489:22   - Unknown word (bazba)      -- "bazbaRFOO",
+tests/lookup/tests.py:1489:27   - Unknown word (RFOO)       -- "bazbaRFOO",
+tests/lookup/tests.py:1490:22   - Unknown word (foobarbaz)  -- "foobarbaz",
+tests/lookup/tests.py:1491:22   - Unknown word (foobaz)     -- "foobaz",
+tests/lookup/tests.py:1500:22   - Unknown word (barfoobaz)  -- "barfoobaz",
+tests/lookup/tests.py:1501:22   - Unknown word (bazba)      -- "bazbaRFOO",
+tests/lookup/tests.py:1501:27   - Unknown word (RFOO)       -- "bazbaRFOO",
+tests/lookup/tests.py:1518:49   - Unknown word (zoocarfaz)  -- date=now, headline="zoocarfaz"),
+tests/lookup/tests.py:1520:49   - Unknown word (bazba)      -- date=now, headline="bazbaRFOO"),
+tests/lookup/tests.py:1520:54   - Unknown word (RFOO)       -- now, headline="bazbaRFOO"),
+tests/lookup/tests.py:1527:28   - Unknown word (bazba)      -- ["barfoobaz", "bazbaRFOO", "foobarbaz"],
+tests/lookup/tests.py:1527:33   - Unknown word (RFOO)       -- ["barfoobaz", "bazbaRFOO", "foobarbaz"],
+tests/lookup/tests.py:1588:48   - Unknown word (Astros)     -- create(home="Houston Astros", away="St. Louis Cardinals
+tests/lookup/tests.py:1590:48   - Unknown word (Astros)     -- create(home="Houston Astros", away="Chicago Cubs
+tests/lookup/tests.py:1591:48   - Unknown word (Astros)     -- create(home="Houston Astros", away="Milwaukee Brewers
+tests/lookup/tests.py:1592:48   - Unknown word (Astros)     -- create(home="Houston Astros", away="St. Louis Cardinals
+tests/lookup/tests.py:1594:48   - Unknown word (Astros)     -- create(home="Houston Astros", away="St. Louis Cardinals
+tests/lookup/tests.py:1598:9    - Unknown word (pudge)      -- pudge = Player.objects.create
+tests/lookup/tests.py:1599:9    - Unknown word (pudge)      -- pudge.games.set(Game.objects
+tests/lookup/tests.py:1600:15   - Unknown word (feliz)      -- pedro_feliz = Player.objects.create
+tests/lookup/tests.py:1600:57   - Unknown word (Feliz)      -- objects.create(name="Pedro Feliz")
+tests/lookup/tests.py:1601:15   - Unknown word (feliz)      -- pedro_feliz.games.set(Game.objects
+tests/lookup/tests.py:1799:61   - Unknown word (Johx)       -- John Smith", alias="Johx")
+tests/lookup/tests.py:1800:65   - Unknown word (sonx)       -- Rhonda Simpson", alias="sonx")
 tests/lookup/tests.py:292:38    - Unknown word (constaint)  -- bulk_non_unique_meta_constaint(self):
 tests/m2m_regress/tests.py:122:44    - Unknown word (doesnt)                -- invalid_data_to_m2m_doesnt_clear_existing_relations
 tests/m2m_regress/tests.py:46:58     - Unknown word (selfreferchild) -- references, related, selfreferchild, "
@@ -6929,18 +6923,18 @@ tests/model_fields/test_datetimefield.py:34:48     - Unknown word (datetim)    -
 tests/model_fields/test_datetimefield.py:38:34     - Unknown word (datetim)    -- assertEqual(obj.dt, datetim)
 tests/model_fields/test_durationfield.py:55:70     - Unknown word (durationmodel) -- model": "model_fields.durationmodel", '
 tests/model_fields/test_integerfield.py:273:51    - Unknown word (intput)     -- raises_error_on_invalid_intput(self):
-tests/model_fields/test_jsonfield.py:1433:9    - Unknown word (jsonnull)          -- jsonnull = JSONNull()
-tests/model_fields/test_jsonfield.py:1434:30   - Unknown word (jsonnull)          -- path, args, kwargs = jsonnull.deconstruct()
-tests/model_fields/test_jsonfield.py:1490:35   - Unknown word (jsonnull)          -- case_expression_with_jsonnull_then(self):
-tests/model_fields/test_jsonfield.py:1500:29   - Unknown word (jsonnull)          -- test_case_expr_with_jsonnull_condition(self):
-tests/model_fields/test_jsonfield.py:1559:21   - Unknown word (jsonnull)          -- def test_custom_jsonnull_encoder(self):
+tests/model_fields/test_jsonfield.py:1438:9    - Unknown word (jsonnull)          -- jsonnull = JSONNull()
+tests/model_fields/test_jsonfield.py:1439:30   - Unknown word (jsonnull)          -- path, args, kwargs = jsonnull.deconstruct()
+tests/model_fields/test_jsonfield.py:1495:35   - Unknown word (jsonnull)          -- case_expression_with_jsonnull_then(self):
+tests/model_fields/test_jsonfield.py:1505:29   - Unknown word (jsonnull)          -- test_case_expr_with_jsonnull_condition(self):
+tests/model_fields/test_jsonfield.py:1564:21   - Unknown word (jsonnull)          -- def test_custom_jsonnull_encoder(self):
 tests/model_fields/test_jsonfield.py:190:60    - Unknown word (jsonmodel)  -- model": "model_fields.jsonmodel", "pk": null}]'
 tests/model_fields/test_jsonfield.py:217:42    - Unknown word (nullablejsonmodel) -- model="model_fields.nullablejsonmodel">'
-tests/model_fields/test_jsonfield.py:902:21    - Unknown word (uffff'seq)         -- "escape\uffff'seq'\uffffue\uffff'nce"
-tests/model_fields/test_jsonfield.py:902:32    - Unknown word (uffffue)           -- "escape\uffff'seq'\uffffue\uffff'nce",
-tests/model_fields/test_jsonfield.py:902:40    - Unknown word (uffff'nce)         -- escape\uffff'seq'\uffffue\uffff'nce",
-tests/model_fields/test_jsonfield.py:924:47    - Unknown word (uffff'ca)          -- a,t{{{ch}}}e?d$\"'es\uffff'ca\uffff'pe",
-tests/model_fields/test_jsonfield.py:924:56    - Unknown word (uffff'pe)          -- }e?d$\"'es\uffff'ca\uffff'pe",
+tests/model_fields/test_jsonfield.py:907:21    - Unknown word (uffff'seq)         -- "escape\uffff'seq'\uffffue\uffff'nce"
+tests/model_fields/test_jsonfield.py:907:32    - Unknown word (uffffue)           -- "escape\uffff'seq'\uffffue\uffff'nce",
+tests/model_fields/test_jsonfield.py:907:40    - Unknown word (uffff'nce)         -- escape\uffff'seq'\uffffue\uffff'nce",
+tests/model_fields/test_jsonfield.py:929:47    - Unknown word (uffff'ca)          -- a,t{{{ch}}}e?d$\"'es\uffff'ca\uffff'pe",
+tests/model_fields/test_jsonfield.py:929:56    - Unknown word (uffff'pe)          -- }e?d$\"'es\uffff'ca\uffff'pe",
 tests/model_fields/test_uuid.py:247:33    - Unknown word (uuidmodel)  -- model": "model_fields.uuidmodel", "pk": null}]'
 tests/model_fields/test_uuid.py:251:33    - Unknown word (nullableuuidmodel) -- model": "model_fields.nullableuuidmodel", "pk": null}]'
 tests/model_fields/test_uuid.py:338:34    - Unknown word (uuidchild)         -- assertIsInstance(gc.uuidchild_ptr_id, uuid.UUID)
@@ -7019,12 +7013,12 @@ tests/model_formsets/tests.py:1251:46   - Unknown word (Giordanos)        -- own
 tests/model_formsets/tests.py:1303:46   - Unknown word (Giordanos)        -- owner2.place.name, "Giordanos")
 tests/model_formsets/tests.py:1314:46   - Unknown word (Giordanos)        -- value="%s">Joe Perry at Giordanos</option>'
 tests/model_formsets/tests.py:1315:47   - Unknown word (Giordanos)        -- value="%s">Jack Berry at Giordanos</option>'
-tests/model_formsets/tests.py:1966:33   - Unknown word (rawr)             -- "form-1-subtitle": "rawr",
-tests/model_formsets/tests.py:1993:33   - Unknown word (rawr)             -- "form-1-subtitle": "rawr",
-tests/model_formsets/tests.py:2012:33   - Unknown word (rawr)             -- "form-0-subtitle": "rawr",
-tests/model_formsets/tests.py:2016:33   - Unknown word (rawr)             -- "form-1-subtitle": "rawr",
-tests/model_formsets/tests.py:2246:29   - Unknown word (Parth)            -- "form-0-name": "Parth Patil",
-tests/model_formsets/tests.py:2246:35   - Unknown word (Patil)            -- form-0-name": "Parth Patil",
+tests/model_formsets/tests.py:1947:33   - Unknown word (rawr)             -- "form-1-subtitle": "rawr",
+tests/model_formsets/tests.py:1974:33   - Unknown word (rawr)             -- "form-1-subtitle": "rawr",
+tests/model_formsets/tests.py:1993:33   - Unknown word (rawr)             -- "form-0-subtitle": "rawr",
+tests/model_formsets/tests.py:1997:33   - Unknown word (rawr)             -- "form-1-subtitle": "rawr",
+tests/model_formsets/tests.py:2227:29   - Unknown word (Parth)            -- "form-0-name": "Parth Patil",
+tests/model_formsets/tests.py:2227:35   - Unknown word (Patil)            -- form-0-name": "Parth Patil",
 tests/model_formsets/tests.py:539:48    - Unknown word (Mayakovsky) -- the name to "Vladimir Mayakovsky" just to be a jerk.
 tests/model_formsets/tests.py:541:41    - Unknown word (Mayakovsky) -- author.name = "Vladimir Mayakovsky"
 tests/model_formsets/tests.py:564:48    - Unknown word (Mayakovsky) -- poet1.name, "Vladimir Mayakovsky")
@@ -7129,18 +7123,20 @@ tests/model_regress/test_state.py:17:31     - Unknown word (SAVEALL)    -- gc.se
 tests/model_regress/tests.py:223:36    - Unknown word (pkey)       -- Model1.objects.create(pkey=1000)
 tests/model_regress/tests.py:234:15    - Unknown word (metaclasses) -- Model metaclasses have access to the class
 tests/modeladmin/test_checks.py:1843:30   - Unknown word (onetoone)   -- test_autocomplete_is_onetoone(self):
-tests/modeladmin/tests.py:1204:30   - Unknown word (anotherapp)   -- ma.opts.app_label = "anotherapp"
+tests/modeladmin/tests.py:1253:30   - Unknown word (anotherapp)   -- ma.opts.app_label = "anotherapp"
 tests/modeladmin/tests.py:133:29    - Unknown word (onetoone)   -- test_lookup_allowed_onetoone(self):
 tests/modeladmin/tests.py:149:28    - Unknown word (employeeinfo) -- "employee__employeeinfo__description",
 tests/modeladmin/tests.py:157:28    - Unknown word (employeeinfo) -- "employee__employeeinfo__description", "test
-tests/modeladmin/tests.py:716:9     - Unknown word (cmafa)        -- cmafa = cma.get_form(request
-tests/modeladmin/tests.py:718:31    - Unknown word (cmafa)        -- self.assertEqual(type(cmafa.base_fields["main_band
-tests/modeladmin/tests.py:720:18    - Unknown word (cmafa)        -- list(cmafa.base_fields["main_band
-tests/modeladmin/tests.py:724:31    - Unknown word (cmafa)        -- self.assertEqual(type(cmafa.base_fields["opening
-tests/modeladmin/tests.py:726:18    - Unknown word (cmafa)        -- list(cmafa.base_fields["opening
-tests/modeladmin/tests.py:911:59    - Unknown word (akash)        -- objects.create(username="akash")
-tests/modeladmin/tests.py:919:19    - Unknown word (Mohiner)      -- name="Mohiner Ghoraguli",
-tests/modeladmin/tests.py:919:27    - Unknown word (Ghoraguli)    -- name="Mohiner Ghoraguli",
+tests/modeladmin/tests.py:280:15    - Unknown word (Vodcast)      -- class Vodcast(Media):
+tests/modeladmin/tests.py:286:25    - Unknown word (Vodcast)      -- ma = ModelAdmin(Vodcast, self.site)
+tests/modeladmin/tests.py:765:9     - Unknown word (cmafa)        -- cmafa = cma.get_form(request
+tests/modeladmin/tests.py:767:31    - Unknown word (cmafa)        -- self.assertEqual(type(cmafa.base_fields["main_band
+tests/modeladmin/tests.py:769:18    - Unknown word (cmafa)        -- list(cmafa.base_fields["main_band
+tests/modeladmin/tests.py:773:31    - Unknown word (cmafa)        -- self.assertEqual(type(cmafa.base_fields["opening
+tests/modeladmin/tests.py:775:18    - Unknown word (cmafa)        -- list(cmafa.base_fields["opening
+tests/modeladmin/tests.py:960:59    - Unknown word (akash)        -- objects.create(username="akash")
+tests/modeladmin/tests.py:968:19    - Unknown word (Mohiner)      -- name="Mohiner Ghoraguli",
+tests/modeladmin/tests.py:968:27    - Unknown word (Ghoraguli)    -- name="Mohiner Ghoraguli",
 tests/multiple_database/tests.py:167:51    - Unknown word (Alchin)     -- objects.create(name="Marty Alchin")
 tests/multiple_database/tests.py:189:46    - Unknown word (Alchin)     -- authors__name="Marty Alchin")
 tests/multiple_database/tests.py:197:46    - Unknown word (Alchin)     -- authors__name="Marty Alchin")
@@ -7902,17 +7898,17 @@ tests/shell/tests.py:512:22    - Unknown word (doesntexisteither) -- "doesntexis
 tests/shell/tests.py:518:16    - Unknown word (doesntexisteither) -- " doesntexisteither\n\n"
 tests/shortcuts/tests.py:27:75     - Unknown word (rendertest) -- Type"], "application/x-rendertest")
 tests/shortcuts/views.py:37:37     - Unknown word (rendertest) -- type="application/x-rendertest",
-tests/signals/tests.py:216:42    - Unknown word (Rayuela)               -- objects.create(name="Rayuela")
-tests/signals/tests.py:254:42    - Unknown word (Rayuela)               -- objects.create(name="Rayuela")
-tests/signals/tests.py:296:63    - Unknown word (Passat)                -- Volkswagen", model="Passat")
-tests/signals/tests.py:3:21      - Unknown word (markcoroutinefunction) -- from inspect import markcoroutinefunction
-tests/signals/tests.py:562:9     - Unknown word (markcoroutinefunction) -- markcoroutinefunction(self)
-tests/signals/tests.py:570:20    - Unknown word (asend)                 -- async def test_asend(self):
-tests/signals/tests.py:576:31    - Unknown word (asend)                 -- result = await signal.asend(self.__class__)
-tests/signals/tests.py:615:20    - Unknown word (asend)                 -- async def test_asend_robust(self):
-tests/signals/tests.py:630:31    - Unknown word (asend)                 -- result = await signal.asend_robust(self.__class
-tests/signals/tests.py:642:20    - Unknown word (asend)                 -- async def test_asend_only_async_receivers
-tests/signals/tests.py:678:17    - Unknown word (markcoroutinefunction) -- markcoroutinefunction(self)
+tests/signals/tests.py:217:42    - Unknown word (Rayuela)               -- objects.create(name="Rayuela")
+tests/signals/tests.py:255:42    - Unknown word (Rayuela)               -- objects.create(name="Rayuela")
+tests/signals/tests.py:297:63    - Unknown word (Passat)                -- Volkswagen", model="Passat")
+tests/signals/tests.py:4:21      - Unknown word (markcoroutinefunction) -- from inspect import markcoroutinefunction
+tests/signals/tests.py:563:9     - Unknown word (markcoroutinefunction) -- markcoroutinefunction(self)
+tests/signals/tests.py:571:20    - Unknown word (asend)                 -- async def test_asend(self):
+tests/signals/tests.py:577:31    - Unknown word (asend)                 -- result = await signal.asend(self.__class__)
+tests/signals/tests.py:616:20    - Unknown word (asend)                 -- async def test_asend_robust(self):
+tests/signals/tests.py:631:31    - Unknown word (asend)                 -- result = await signal.asend_robust(self.__class
+tests/signals/tests.py:643:20    - Unknown word (asend)                 -- async def test_asend_only_async_receivers
+tests/signals/tests.py:755:17    - Unknown word (markcoroutinefunction) -- markcoroutinefunction(self)
 tests/signing/tests.py:195:18    - Unknown word (newsecret)  -- key="newsecret", fallback_keys=["othersecret
 tests/signing/tests.py:195:46    - Unknown word (othersecret) -- newsecret", fallback_keys=["othersecret", "secret"]
 tests/signing/tests.py:61:25     - Unknown word (Vkqkn)      -- "VzO9_jVu7R-VkqknHYNvw",
@@ -8793,22 +8789,22 @@ tests/utils_tests/test_text.py:183:24    - Unknown word (días)        -- "<i>Bu
 tests/utils_tests/test_text.py:183:31    - Unknown word (Cómo)        -- "<i>Buenos días! ¿Cómo está…</i>",
 tests/utils_tests/test_text.py:183:36    - Unknown word (está)        -- i>Buenos días! ¿Cómo está…</i>",
 tests/utils_tests/test_text.py:189:39    - Unknown word (misnested)   -- truncate_chars_html_with_misnested_tags(self):
-tests/utils_tests/test_text.py:251:52    - Unknown word (mylink)      -- href="xyz.html"\n id="mylink">brown fox</a> jumped
-tests/utils_tests/test_text.py:255:52    - Unknown word (mylink)      -- href="xyz.html"\n id="mylink">brown…</a></p>',
-tests/utils_tests/test_text.py:277:26    - Unknown word (iacute)      -- "<i>Buenos d&iacute;as! &#x00bf;C&oacute
-tests/utils_tests/test_text.py:277:61    - Unknown word (aacute)      -- 0bf;C&oacute;mo est&aacute;?</i>"
-tests/utils_tests/test_text.py:280:24    - Unknown word (días)        -- "<i>Buenos días! ¿Cómo…</i>",
-tests/utils_tests/test_text.py:280:31    - Unknown word (Cómo)        -- "<i>Buenos días! ¿Cómo…</i>",
-tests/utils_tests/test_text.py:337:47    - Unknown word (rghi)        -- normalize_newlines("abc\ndef\rghi\r\n"), "abc\ndef\nghi
-tests/utils_tests/test_text.py:337:69    - Unknown word (nghi)        -- rghi\r\n"), "abc\ndef\nghi\n"
-tests/utils_tests/test_text.py:343:55    - Unknown word (rghi)        -- newlines(lazystr("abc\ndef\rghi\r\n")), "abc\ndef\nghi
-tests/utils_tests/test_text.py:343:78    - Unknown word (nghi)        -- rghi\r\n")), "abc\ndef\nghi\n"
-tests/utils_tests/test_text.py:364:22    - Unknown word (ıçüş)        -- ("spam & ıçüş", "spam-ıçüş", True
-tests/utils_tests/test_text.py:364:35    - Unknown word (ıçüş)        -- spam & ıçüş", "spam-ıçüş", True),
-tests/utils_tests/test_text.py:368:15    - Unknown word (İstanbul)    -- ("İstanbul", "istanbul", True)
-tests/utils_tests/test_text.py:444:20    - Unknown word (acompress)   -- async def test_acompress_sequence_closes_inner
-tests/utils_tests/test_text.py:455:29    - Unknown word (acompress)   -- async with aclosing(acompress_sequence(sequence()
-tests/utils_tests/test_text.py:484:31    - Unknown word (Ajout)       -- self.assertEqual("Ajout de article «\xa0My first
+tests/utils_tests/test_text.py:254:52    - Unknown word (mylink)      -- href="xyz.html"\n id="mylink">brown fox</a> jumped
+tests/utils_tests/test_text.py:258:52    - Unknown word (mylink)      -- href="xyz.html"\n id="mylink">brown…</a></p>',
+tests/utils_tests/test_text.py:280:26    - Unknown word (iacute)      -- "<i>Buenos d&iacute;as! &#x00bf;C&oacute
+tests/utils_tests/test_text.py:280:61    - Unknown word (aacute)      -- 0bf;C&oacute;mo est&aacute;?</i>"
+tests/utils_tests/test_text.py:283:24    - Unknown word (días)        -- "<i>Buenos días! ¿Cómo…</i>",
+tests/utils_tests/test_text.py:283:31    - Unknown word (Cómo)        -- "<i>Buenos días! ¿Cómo…</i>",
+tests/utils_tests/test_text.py:340:47    - Unknown word (rghi)        -- normalize_newlines("abc\ndef\rghi\r\n"), "abc\ndef\nghi
+tests/utils_tests/test_text.py:340:69    - Unknown word (nghi)        -- rghi\r\n"), "abc\ndef\nghi\n"
+tests/utils_tests/test_text.py:346:55    - Unknown word (rghi)        -- newlines(lazystr("abc\ndef\rghi\r\n")), "abc\ndef\nghi
+tests/utils_tests/test_text.py:346:78    - Unknown word (nghi)        -- rghi\r\n")), "abc\ndef\nghi\n"
+tests/utils_tests/test_text.py:367:22    - Unknown word (ıçüş)        -- ("spam & ıçüş", "spam-ıçüş", True
+tests/utils_tests/test_text.py:367:35    - Unknown word (ıçüş)        -- spam & ıçüş", "spam-ıçüş", True),
+tests/utils_tests/test_text.py:371:15    - Unknown word (İstanbul)    -- ("İstanbul", "istanbul", True)
+tests/utils_tests/test_text.py:447:20    - Unknown word (acompress)   -- async def test_acompress_sequence_closes_inner
+tests/utils_tests/test_text.py:458:29    - Unknown word (acompress)   -- async with aclosing(acompress_sequence(sequence()
+tests/utils_tests/test_text.py:487:31    - Unknown word (Ajout)       -- self.assertEqual("Ajout de article «\xa0My first
 tests/utils_tests/test_text.py:62:26     - Unknown word (Truncator)  -- truncator = text.Truncator("The quick brown fox
 tests/utils_tests/test_text.py:62:9      - Unknown word (truncator)  -- truncator = text.Truncator("The
 tests/utils_tests/test_text.py:64:62     - Unknown word (truncator)  -- over the lazy dog.", truncator.chars(100)

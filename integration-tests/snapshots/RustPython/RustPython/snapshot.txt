@@ -3,7 +3,7 @@ Repository: RustPython/RustPython
 Url: "https://github.com/RustPython/RustPython.git"
 Args: ["**"]
 Lines:
- CSpell: Files checked: 1094, skipped: 1, Issues found: 11671 in 155 files.
+ CSpell: Files checked: 1098, skipped: 1, Issues found: 11676 in 156 files.
  exit code: 1
 AGENTS.md:21:50     - Unknown word (prek)       -- pre-commit hook with `prek install` (or `pre-commit
 Cargo.toml:147:62    - Unknown word (redoxer)    -- to compile/check with redoxer
@@ -11238,16 +11238,17 @@ extra_tests/snippets/operator_comparison.py:127:14    - Unknown word (bsame)    
 extra_tests/snippets/operator_comparison.py:127:7     - Unknown word (bsame)      -- check(bsame, bsame, EQ)
 extra_tests/snippets/operator_comparison.py:128:7     - Unknown word (bsame)      -- check(bsame, b"abcabcabc", EQ)
 extra_tests/snippets/stdlib_array.py:126:3     - Unknown word (teset)      -- # teset array.__contains__
-extra_tests/snippets/stdlib_ast.py:296:23    - Unknown word (Truᵉ)       -- ("if False:\n x = Truᵉ", "exec", "True"),
-extra_tests/snippets/stdlib_ast.py:297:8     - Unknown word (Truᵉ)       -- ("(Truᵉ) -> int", "func_type
-extra_tests/snippets/stdlib_ast.py:298:16    - Unknown word (Falſe)      -- ("(int) -> Falſe", "func_type", "False
-extra_tests/snippets/stdlib_ast.py:299:16    - Unknown word (Nºne)       -- ("import a.Nºne", "exec", "None"),
-extra_tests/snippets/stdlib_ast.py:300:18    - Unknown word (Falſe)      -- ("@Truᵉ\ndef Falſe(): pass", "exec", "True
-extra_tests/snippets/stdlib_ast.py:300:8     - Unknown word (Truᵉ)       -- ("@Truᵉ\ndef Falſe(): pass"
-extra_tests/snippets/stdlib_ast.py:301:11    - Unknown word (Truᵉ)       -- ("{1: Truᵉ, Falſe: 2}", "eval"
-extra_tests/snippets/stdlib_ast.py:301:17    - Unknown word (Falſe)      -- ("{1: Truᵉ, Falſe: 2}", "eval", "True
-extra_tests/snippets/stdlib_ast.py:302:18    - Unknown word (Falſe)      -- ("f(Truᵉ=1, *Falſe)", "eval", "True"),
-extra_tests/snippets/stdlib_ast.py:302:9     - Unknown word (Truᵉ)       -- ("f(Truᵉ=1, *Falſe)", "eval"
+extra_tests/snippets/stdlib_ast.py:357:18    - Unknown word (udfff)      -- frozenset(("\udfff", "\ufffd")),
+extra_tests/snippets/stdlib_ast.py:415:23    - Unknown word (Truᵉ)       -- ("if False:\n x = Truᵉ", "exec", "True"),
+extra_tests/snippets/stdlib_ast.py:416:8     - Unknown word (Truᵉ)       -- ("(Truᵉ) -> int", "func_type
+extra_tests/snippets/stdlib_ast.py:417:16    - Unknown word (Falſe)      -- ("(int) -> Falſe", "func_type", "False
+extra_tests/snippets/stdlib_ast.py:418:16    - Unknown word (Nºne)       -- ("import a.Nºne", "exec", "None"),
+extra_tests/snippets/stdlib_ast.py:419:18    - Unknown word (Falſe)      -- ("@Truᵉ\ndef Falſe(): pass", "exec", "True
+extra_tests/snippets/stdlib_ast.py:419:8     - Unknown word (Truᵉ)       -- ("@Truᵉ\ndef Falſe(): pass"
+extra_tests/snippets/stdlib_ast.py:420:11    - Unknown word (Truᵉ)       -- ("{1: Truᵉ, Falſe: 2}", "eval"
+extra_tests/snippets/stdlib_ast.py:420:17    - Unknown word (Falſe)      -- ("{1: Truᵉ, Falſe: 2}", "eval", "True
+extra_tests/snippets/stdlib_ast.py:421:18    - Unknown word (Falſe)      -- ("f(Truᵉ=1, *Falſe)", "eval", "True"),
+extra_tests/snippets/stdlib_ast.py:421:9     - Unknown word (Truᵉ)       -- ("f(Truᵉ=1, *Falſe)", "eval"
 extra_tests/snippets/stdlib_binascii.py:18:3      - Unknown word (unhexlify)  -- # unhexlify tests
 extra_tests/snippets/stdlib_binascii.py:19:15     - Unknown word (unhexlify)  -- uh = binascii.unhexlify
 extra_tests/snippets/stdlib_binascii.py:47:33     - Unknown word (Ghvbg)      -- equal(dec_b64(b"UnVzdFB5dGhvbg==\n"), b"RustPython
@@ -11362,6 +11363,8 @@ extra_tests/snippets/stdlib_io.py:21:20     - Unknown word (udfffé)     -- ("a\
 extra_tests/snippets/stdlib_io.py:64:10     - Unknown word (stringio)   -- def test_stringio_restore_state():
 extra_tests/snippets/stdlib_io.py:96:6      - Unknown word (stringio)   -- test_stringio_restore_state()
 extra_tests/snippets/stdlib_io.py:989:39    - Unknown word (Xbcd)       -- assert stream.read() == b"Xbcd"
+extra_tests/snippets/stdlib_io_stringio.py:100:24    - Unknown word (stringio)   -- def test_uninitialized_stringio():
+extra_tests/snippets/stdlib_io_stringio.py:134:24    - Unknown word (stringio)   -- test_uninitialized_stringio()
 extra_tests/snippets/stdlib_itertools.py:329:72    - Unknown word (ACEF)       -- 0, 1, 1])) == list("ACEF")
 extra_tests/snippets/stdlib_itertools.py:334:82    - Unknown word (ACEF)       -- ", 1, 9])) == list("ACEF")
 extra_tests/snippets/stdlib_json.py:88:33     - Unknown word (jsons)      -- reject non-str keys in jsons
@@ -11418,6 +11421,8 @@ extra_tests/snippets/stdlib_select.py:42:35     - Unknown word (recvr)      -- x
 extra_tests/snippets/stdlib_select.py:42:44     - Unknown word (sendr)      -- select.select([recvr], [sendr], [])
 extra_tests/snippets/stdlib_select.py:45:21     - Unknown word (rres)       -- assert recvr in rres
 extra_tests/snippets/stdlib_select.py:47:8      - Unknown word (sendr)      -- assert sendr in wres
+extra_tests/snippets/stdlib_signal.py:427:25    - Unknown word (pidfd)       -- if hasattr(signal, "pidfd_send_signal"):
+extra_tests/snippets/stdlib_signal.py:429:49    - Unknown word (pidfd)       -- OverflowError, signal.pidfd_send_signal, *args,
 extra_tests/snippets/stdlib_signal.py:47:9      - Unknown word (uncatchable) -- for uncatchable in (9, 19):
 extra_tests/snippets/stdlib_signal.py:48:37     - Unknown word (uncatchable) -- previous = signal.getsignal(uncatchable)
 extra_tests/snippets/stdlib_signal.py:49:47     - Unknown word (uncatchable) -- OSError, signal.signal, uncatchable, signal.SIG_IGN)
@@ -11476,7 +11481,7 @@ extra_tests/snippets/testutils.py:71:28     - Unknown word (klass)      -- asser
 extra_tests/snippets/testutils.py:73:33     - Unknown word (klass)      -- lambda: isinstance(obj, klass), ["isisntance(", _typed
 extra_tests/snippets/testutils.py:73:43     - Unknown word (isisntance) -- isinstance(obj, klass), ["isisntance(", _typed(obj), ","
 extra_tests/snippets/testutils.py:73:75     - Unknown word (klass)      -- , _typed(obj), ",", klass, ")"]
-extra_tests/snippets/vm_frame_locals.py:248:44    - Unknown word (AGEN)       -- generator, "ag_state", "AGEN_CLOSED"),
+extra_tests/snippets/vm_frame_locals.py:323:44    - Unknown word (AGEN)       -- generator, "ag_state", "AGEN_CLOSED"),
 extra_tests/test_custom_text_test_runner.py:13:23     - Unknown word (decolor)    -- from _colorize import decolor
 extra_tests/test_custom_text_test_runner.py:324:59    - Unknown word (decolor)    -- untimeError: original error", decolor(log.getvalue()))
 extra_tests/test_custom_text_test_runner.py:325:63    - Unknown word (decolor)    -- original failure", decolor(log.getvalue()))
