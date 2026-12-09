@@ -92,6 +92,7 @@ Never edit these by hand. Change the source and regenerate, or let the workflow 
 | `website/static/img/sponsor/`                                                             | `streetsidesoftware.github.io` repository   | The Sync Shared Files workflow (`sync-shared-files.yml`), weekly                          |
 | `packages/cspell/static/help-*.txt`                                                       | `cspell lint --help`, `cspell trace --help` | `pnpm run build:readme`                                                                   |
 | `website/docs/Configuration/auto_properties.md`, `website/src/components/help-*.md`       | `cspell-types`, the CLI                     | The Build Docs workflow (`update-docs.yml`) after a `cspell-types` change lands on `main` |
+| `website/src/snippets/`                                                                   | `website/_snippets/`                        | The Build Docs workflow, weekly. See [Website snippets](#website-snippets).               |
 | `CHANGELOG.md`, `packages/*/CHANGELOG.md`, `.release.json`                                | merged PRs                                  | The Release Drafter workflow. See [Releasing](./releasing.md).                            |
 | `version` in `package.json` files and `lerna.json`                                        | `.release.json`                             | The release workflow                                                                      |
 | `pnpm-lock.yaml`                                                                          | `package.json` files                        | `pnpm install`                                                                            |
@@ -110,6 +111,20 @@ The `api/` files are committed so that changes to a package's public API show up
   to change. Internal types can leak in through the parameters or return type of a public method.
 - Don't expose a class when an interface would do, whether through `index.ts` or through a public signature. Keep the
   class internal and have it implement the interface.
+
+### Website snippets
+
+A snippet is a piece of Markdown that a website page includes, generated from sources that change on their own, such
+as another repository's release version.
+
+- Each snippet's source is a Markdown file in `website/_snippets/`. It uses `@@inject` directives to pull in content:
+  a template next to it, a file from another repository, or values such as `{@ pkg.version @}` from a URL.
+- `pnpm run gen-snippets` in `website` writes the result to the same path under `website/src/snippets/`, with the
+  directives removed. The website's `gen-docs` runs it.
+- A page includes a snippet with an MDX import, such as
+  `import CspellActionUsage from '@site/src/snippets/cspell-action/usage.md';`, then `<CspellActionUsage />`.
+
+Directives stay out of the pages because MDX parses them only through Docusaurus's MDX 1 compatibility mode.
 
 ## If you change X, also do Y
 
