@@ -32,8 +32,14 @@ Resolving a path written in a config file takes two steps:
 1. Replace its placeholders. Every substitution problem is found here.
 2. Resolve the path against the file system. The file must exist.
 
-This change isn't breaking. The configs it newly rejects have a path that never named a real file. The places that no
-longer get substitution are rare uses that the shell or the calling code can take over.
+This change isn't breaking: the placeholder `${env:NAME}` isn't documented, so few configs should notice. Some that
+worked before are now rejected:
+
+- a URL from a variable with another placeholder after it, such as `${env:BASE}/${env:OTHER}/words.txt`;
+- a path written as a URL with a variable in it, such as `https://host/${env:X}/words.txt`.
+
+A URL that needs a variable can take it whole from one variable at the start of the path. Names handed to cspell
+directly no longer get substitution, and the shell or the calling code can do it there.
 
 No user docs change. `${env:NAME}` isn't documented today, and documenting it is a decision of its own.
 
