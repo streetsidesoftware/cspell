@@ -3,13 +3,16 @@ Repository: microsoft/TypeScript-Website
 Url: https://github.com/microsoft/TypeScript-Website.git
 Args: '["--config=${repoConfig}/cspell.json","--stop-config-search-at=${commonRoot}","**/*.*"]'
 Summary:
-  files: 814
-  filesWithIssues: 188
-  issues: 916
+  files: 817
+  filesWithIssues: 191
+  issues: 922
   errors: 0
 Errors: []
 
 issues:
+  - "build/azure-pipelines/changesets.mjs:48:25          setsecret       U       console.log(`##vso[task.setsecret]${basicAuth}`);"
+  - "build/azure-pipelines/changesets.yml:10:19          Golz        U       value: Iv23li4GolzJSEp1mzHI"
+  - "build/azure-pipelines/changesets.yml:33:24          pipefail    U       set -euo pipefail"
   - "build/azure-pipelines/pack-changed-packages.mjs:8:139       ARTIFACTSTAGINGDIRECTORY    U       | process.env.BUILD_ARTIFACTSTAGINGDIRECTORY;"
   - "build/azure-pipelines/pack-changed-packages.mjs:122:42      SOURCEBRANCH                U       = process.env.BUILD_SOURCEBRANCH;"
   - "build/azure-pipelines/pack-changed-packages.mjs:136:8       ESRP                        U       // ESRP publishes to the publishConfi"
@@ -18,9 +21,10 @@ issues:
   - "build/azure-pipelines/pack-changed-packages.mjs:202:28      updatebuildnumber           U       console.log(`##vso[build.updatebuildnumber]${process.env.BUILD"
   - "build/azure-pipelines/release.yml:35:15         ESPT            U       image: 1ESPT-Ubuntu22.04"
   - "build/azure-pipelines/release.yml:39:7          binskim         U       binskim:"
-  - "build/azure-pipelines/release.yml:77:28         pipefail        U       set -euo pipefail"
   - "build/azure-pipelines/release.yml:92:36         userconfig      U       npm install -g --userconfig \"$PWD/.npmrc\" \"$(node"
   - "build/azure-pipelines/release.yml:99:60         npmjs           U       fetches from registry.npmjs.org, which network"
+  - "build/azure-pipelines/steps/create-github-app-token.yml:40:19       pscore      U       scriptType: pscore"
+  - "build/azure-pipelines/steps/create-github-app-token.yml:416:38      ENOENT      U       (error[\"code\"] === \"ENOENT\") {"
   - "docs/Converting Twoslash Code Samples.md:1:1\tNo issues found"
   - "docs/Deprecating a page.md:1:1\tNo issues found"
   - "docs/How i18n Works For Site Copy.md:1:1\tNo issues found"
