@@ -34,10 +34,12 @@ This change isn't breaking: the placeholder `${env:NAME}` isn't documented, so f
 worked before are now rejected:
 
 - a URL from a variable with another placeholder after it, such as `${env:BASE}/${env:OTHER}/words.txt`;
-- a path written as a URL with a variable in it, such as `https://host/${env:X}/words.txt`.
+- a path written as a URL with a variable in it, such as `https://host/${env:X}/words.txt`;
+- a path with a variable in a config file loaded from a URL.
 
 A URL that needs a variable can take it whole from one variable at the start of the path. Names handed to cspell
-directly no longer get substitution, and the shell or the calling code can do it there.
+directly, and settings passed straight to the API without an `import`, no longer get substitution: a dictionary path
+with a variable in such settings now fails to load. The shell or the calling code can do the substitution there.
 
 No user docs change: documenting `${env:NAME}` is a decision of its own.
 
