@@ -16,6 +16,9 @@ import tsEslint from 'typescript-eslint';
 
 const checkSpelling = !!process.env.CSPELL_CHECK_SPELLING;
 
+const browserOnly = 'This package must work in the browser.';
+const nodeGlobals = ['Buffer', 'global', 'process', 'require', 'setImmediate', '__dirname', '__filename'];
+
 export default defineConfig(
     eslint.configs.recommended,
     nodePlugin.configs['flat/recommended'],
@@ -321,18 +324,14 @@ export default defineConfig(
             'no-restricted-imports': [
                 'error',
                 {
-                    patterns: [{ group: ['node:*'], message: 'This package must work in the browser.' }],
+                    patterns: [{ group: ['node:*'], message: browserOnly }],
                     paths: [{ name: '@cspell/url', message: 'It imports Node.js modules.' }],
                 },
             ],
-            'no-restricted-globals': [
+            'no-restricted-globals': ['error', ...nodeGlobals.map((name) => ({ name, message: browserOnly }))],
+            'no-restricted-properties': [
                 'error',
-                ...['Buffer', 'global', 'process', 'require', 'setImmediate', '__dirname', '__filename'].map(
-                    (name) => ({
-                        name,
-                        message: 'This package must work in the browser.',
-                    }),
-                ),
+                ...nodeGlobals.map((property) => ({ object: 'globalThis', property, message: browserOnly })),
             ],
         },
     },
