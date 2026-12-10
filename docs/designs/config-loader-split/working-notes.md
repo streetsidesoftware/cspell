@@ -36,9 +36,10 @@ source of truth.
 
 - [ ] `#loadImports` makes a file reference for each import. `resolveFilename`, `importSettings` and `#readImport`
       take it in place of `(name, raw)`.
-- [ ] Names handed to the loader directly (`readConfigFile`, `readSettingsAsync`/`loadConfig`,
-      `resolveConfigFileLocation`, `--config`) call `resolveFilename` with no config file. They get a resolver with no
-      `${env:` substitution, relative to the given `relativeTo` or the current working directory.
+- [ ] Names handed to the loader directly (`readConfigFile`, `readSettingsAsync`/`loadConfig`, `--config`) call
+      `resolveFilename` with no config file. They get a resolver with no `${env:` substitution, relative to the given
+      `relativeTo` or the current working directory. `resolveConfigFileLocation` calls `FileResolver` directly and is
+      unaffected.
 - [ ] Fold `isMissingLocalFile` (`configLoader.ts`) and `isFile` (`substituteEnv.ts`) into one existence check in the
       resolver.
 - [ ] Remove `EnvSubstitution` and the `env` parameter from `#loadImports`, `mergeImports`, the `normalize*`
