@@ -24,7 +24,7 @@ source of truth.
       Settings passed to the API (`CSpellSettingsServer.ts`, `_toInternalSettings`) get a resolver that rejects
       `${env:`, as `checkNoEnv` does today.
 - [ ] Remove `substituteDictPath`'s dummy return (`return { path: '' };`) and `rawPathToShow`.
-- [ ] The dictionary loader reads the raw path and the error from the references: `CacheEntry.raw`, `loadEntry`,
+- [ ] The dictionary loader (`SpellingDictionary/DictionaryController/DictionaryLoader.ts`) reads the raw path and the error from the references: `CacheEntry.raw`, `loadEntry`,
       `dictionaryFile`, `failedToLoadDictionary`, `failedRawDictionary`, `calcKey`, `loadPathErrorDict`.
 - [ ] Move the existence check of substituted local files from `requireFile`/`checkFiles` to the loader, reading the
       references from the normalized definitions: top level, `languageSettings`, overrides and their
@@ -35,6 +35,9 @@ source of truth.
 
 - [ ] `#loadImports` makes a file reference for each import. `resolveFilename`, `importSettings` and `#readImport`
       take it in place of `(name, raw)`.
+- [ ] Names handed to the loader directly (`readConfigFile`, `readSettingsAsync`/`loadConfig`,
+      `resolveConfigFileLocation`, `--config`) call `resolveFilename` with no config file. They get a resolver with no
+      `${env:` substitution, relative to the given `relativeTo` or the current working directory.
 - [ ] Fold `isMissingLocalFile` (`configLoader.ts`) and `isFile` (`substituteEnv.ts`) into one existence check in the
       resolver.
 - [ ] Remove `EnvSubstitution` and the `env` parameter from `#loadImports`, `mergeImports`, the `normalize*`
@@ -60,7 +63,7 @@ source of truth.
       static map. The same option on `createConfigLoader`.
 - [ ] Key the map by the working directory when `getDefaultConfigLoader()` is called, not at the first call.
 - [ ] `clearCachedSettingsFiles()` clears every loader. The `onClearCache` event already reaches all of them.
-- [ ] The resolver replaces `${root}` like `${cwd}` and `${userHome}`.
+- [ ] The resolver replaces `${root}` like `${cwd}`, `${userHome}` and `${pathSeparator}`.
 - [ ] Callers that know the root pass it: `cspell lint`, `docValidator`, and the module-level wrappers in
       `defaultConfigLoader.ts`.
 - [ ] Update [Placeholders in config paths](../config-placeholders/README.md).
@@ -75,8 +78,12 @@ source of truth.
   `ConfigurationLoaderFailedToResolveError`, the config URL `rejectConfigFile` takes, and the `__source` a file
   dictionary keeps.
 - The name. `FileRef` is close to `ImportFileRef` in cspell-types and `FileReference` in cspell-io.
-- `FileRef` becomes visible in `api.d.ts` through `DictionaryFileDefinitionInternal`, which is exported. Settle in
-  phase 2.
+- `FileRef` becomes visible in `api.d.ts` through `DictionaryDefinitionInternal`, which the public settings types
+  reference. Settle in phase 2.
+- Which paths get `${root}` in phase 6. Some don't go through the resolver: `cache.cacheLocation` and `gitignoreRoot`
+  (`resolveFilePath` in `normalizeRawSettings.ts`, which replaces the first `${cwd}` and a leading `~`), `globRoot`
+  (`resolveGlobRoot`, which keeps `${root}` for the glob matcher), and dictionary paths in settings passed to the API
+  (`_toInternalSettings`, then `patchFilename`, with no loader and so no root).
 - Whether imports later share one type with the public `ImportFileRef` (`filename`, `error`, `referencedBy`). It stays
   as it is in phase 3.
 - Lint passes `--root` by setting `CSPELL_GLOB_ROOT` (`lint.ts`), which `resolveGlobRoot` and `CSpellSettingsServer`
@@ -103,7 +110,7 @@ source of truth.
 - The `env` parameter is on 14 signature lines, counting overloads: 2 in `configLoader.ts`, 3 in
   `normalizeRawSettings.ts`, 9 in `DictionarySettings.ts`.
 - The raw path travels as its own parameter in `configLoader.ts` (`importSettings`, `resolveFilename`, `#readImport`)
-  and `DictionaryLoader.ts`.
+  and `SpellingDictionary/DictionaryController/DictionaryLoader.ts`.
 - An error reaches the user by five routes: the error on an import reference, the collector's list, `__pathError`, log
   calls, and throws. File references merge the first three.
 - The two existence checks differ slightly: `isMissingLocalFile` strips the query and fragment itself; `requireFile`

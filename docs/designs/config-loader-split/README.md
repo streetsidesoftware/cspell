@@ -6,8 +6,9 @@ of truth.
 ## Why
 
 The config loader does five jobs in one place: it finds config files, reads them, resolves the paths written in them,
-normalizes each file's settings, and loads the graph of imports. Resolving paths has no home of its own. It happens in
-three places, and each kind of path does it differently.
+normalizes each file's settings, and loads the graph of imports. Resolving paths has no home of its own. Imports,
+reporters, and dictionary paths each resolve in their own place, in their own way, and other paths, such as the cache
+location, have their own handling again.
 
 That became a problem when `${env:NAME}` substitution was added to config paths (see
 [Placeholders in config paths](../config-placeholders/README.md)). A path now has a raw form, as written, and a resolved
@@ -59,7 +60,7 @@ A file reference holds:
 A path whose placeholders can't be replaced has no URL. A substituted local path that names a missing file has a URL
 and an error.
 
-Every kind of path gets one: imports, reporters, and a dictionary's `path` and `btrie`. A dictionary's raw path is its
+Every path that can hold `${env:NAME}` gets one: imports, reporters, and a dictionary's `path` and `btrie`. A dictionary's raw path is its
 `path` or `btrie` joined with the legacy `file` field, as today.
 
 ## Resolving
@@ -80,8 +81,8 @@ references that need it.
 
 ## The root
 
-`${root}` stands for the root folder: the folder given with `--root`, or else the current working directory. Globs
-already support it. Paths will too.
+`${root}` stands for the root folder: the folder given with `--root` or `CSPELL_ROOT`, or else the current working
+directory. Globs already support it. Phase 6 adds it to paths.
 
 The root comes from the run, not from the config file. A path with `${root}` must be resolved when the config file is
 read, because an import is read right away. So the same config file can resolve differently under two roots.
