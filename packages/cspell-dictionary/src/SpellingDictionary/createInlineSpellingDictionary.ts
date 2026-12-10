@@ -12,7 +12,7 @@ const cache = new AutoResolveWeakMap<DictionaryDefinitionInline, SpellingDiction
 
 export function createInlineSpellingDictionary(
     inlineDict: DictionaryDefinitionInline,
-    source: string,
+    source: string | URL,
 ): SpellingDictionary {
     return cache.getOrInsertComputed(inlineDict, () => {
         const { words, flagWords, ignoreWords, suggestWords, name, supportNonStrictSearches } = inlineDict;

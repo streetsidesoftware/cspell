@@ -3,6 +3,7 @@ import { AutoResolveWeakMap } from '@streetsidesoftware/auto-resolve-map';
 import type { CompoundWordsMethod, SuggestionCollector, SuggestionResult } from 'cspell-trie-lib';
 
 import { mapperRemoveCaseAndAccents } from '../util/textMappers.js';
+import { sourceUrl } from '../util/util.js';
 import * as defaults from './defaults.js';
 import type {
     FindResult,
@@ -54,12 +55,16 @@ class TyposDictionaryImpl implements TyposDictionary {
     private suggestions: Set<string>;
     private suggestionsLower: Set<string>;
     private explicitIgnoreWords: Set<string>;
+    readonly source: string;
+    readonly url: URL | undefined;
     constructor(
         readonly name: string,
-        readonly source: string,
+        source: string | URL,
         readonly typosDef: TyposDef,
         ignoreList?: Iterable<string>,
     ) {
+        this.source = source.toString();
+        this.url = sourceUrl(source);
         this.size = Object.keys(typosDef).length;
         this.explicitIgnoreWords = extractIgnoreValues(typosDef, '!');
         this.suggestions = extractAllSuggestions(typosDef);
@@ -187,13 +192,13 @@ const createCache = new AutoResolveWeakMap<readonly string[] | TyposDef | Iterab
  * Create a dictionary where all words are to be forbidden.
  * @param entries - list of Typos Entries
  * @param name - name of dictionary
- * @param source - source
+ * @param source - the dictionary's source: text, or the URL of the file it was created from.
  * @returns
  */
 export function createTyposDictionary(
     entries: readonly string[] | TyposDef | Iterable<TypoEntry>,
     name: string,
-    source: string,
+    source: string | URL,
 ): TyposDictionary {
     return createCache.getOrInsertComputed(entries, () => {
         const def = processEntriesToTyposDef(entries);
