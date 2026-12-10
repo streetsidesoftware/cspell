@@ -1,0 +1,122 @@
+# Config loader split: working notes
+
+Status: in progress
+
+Working notes for [the design](./README.md). They aren't kept current once the work is finished. The code is the
+source of truth.
+
+## To do
+
+### Phase 1: file references and the resolver, for reporters
+
+- [ ] Add the file reference type and the per-file resolver in `packages/cspell-lib/src/lib/util/`.
+- [ ] The resolver takes over substitution from `EnvSubstitution` for reporters (`normalizeReporters` in
+      `normalizeRawSettings.ts`). Reporter errors join the collector's list in the loader until phase 3.
+- [ ] Remove the dummy return in `normalizeReporters` (`return s;` after a failed substitution).
+- [ ] Add a test file for the resolver. The substitution rules are tested today only through `configLoader.test.ts`;
+      `placeholders.test.ts` covers only the syntax.
+
+### Phase 2: dictionary paths
+
+- [ ] Replace `__rawPath`, `__rawBTrie` and `__pathError` (`InternalDictionaryDef.ts`) with file references on the
+      definition.
+- [ ] `mapDictDefsToInternal` and `mapDictDefToInternal` take a resolver in place of the URL and the optional `env`.
+      Settings passed to the API (`CSpellSettingsServer.ts`, `_toInternalSettings`) get a resolver that rejects
+      `${env:`, as `checkNoEnv` does today.
+- [ ] Remove `substituteDictPath`'s dummy return (`return { path: '' };`) and `rawPathToShow`.
+- [ ] The dictionary loader reads the raw path and the error from the references: `CacheEntry.raw`, `loadEntry`,
+      `dictionaryFile`, `failedToLoadDictionary`, `failedRawDictionary`, `calcKey`, `loadPathErrorDict`.
+- [ ] Move the existence check of substituted local files from `requireFile`/`checkFiles` to the loader, reading the
+      references from the normalized definitions: top level, `languageSettings`, overrides and their
+      `languageSettings`.
+- [ ] Regenerate `packages/cspell-lib/api/api.d.ts`.
+
+### Phase 3: imports
+
+- [ ] `#loadImports` makes a file reference for each import. `resolveFilename`, `importSettings` and `#readImport`
+      take it in place of `(name, raw)`.
+- [ ] Fold `isMissingLocalFile` (`configLoader.ts`) and `isFile` (`substituteEnv.ts`) into one existence check in the
+      resolver.
+- [ ] Remove `EnvSubstitution` and the `env` parameter from `#loadImports`, `mergeImports`, the `normalize*`
+      functions, and `DictionarySettings.ts`.
+- [ ] `rejectConfigFile` takes the errors gathered from the references.
+
+### Phase 4: normalizing
+
+- [ ] Move the `normalize*` calls out of `mergeImports` into a step that takes the config file and its resolver and
+      returns the settings and their errors.
+
+### Phase 5: the reader
+
+- [ ] Move `readConfigFile`, `cachedConfigFiles`, `cachedPendingConfigFile`, trust (`setIsTrusted`, `isTrustedUrl`),
+      the in-memory files (`createCSpellConfigFile`, `toCSpellConfigFile`, `cachedCSpellConfigFileInMemory`) and
+      `registerVirtualFiles` out of the loader.
+- [ ] Simplify the graph cache entry in `importSettings`, which is filled in by callbacks and stores the read error
+      twice.
+
+### Phase 6: `${root}` in paths
+
+- [ ] `getDefaultConfigLoader(root?)`, defaulting to the current working directory, with one loader per root in a
+      static map. The same option on `createConfigLoader`.
+- [ ] Key the map by the working directory when `getDefaultConfigLoader()` is called, not at the first call.
+- [ ] `clearCachedSettingsFiles()` clears every loader. The `onClearCache` event already reaches all of them.
+- [ ] The resolver replaces `${root}` like `${cwd}` and `${userHome}`.
+- [ ] Callers that know the root pass it: `cspell lint`, `docValidator`, and the module-level wrappers in
+      `defaultConfigLoader.ts`.
+- [ ] Update [Placeholders in config paths](../config-placeholders/README.md).
+
+### Finishing
+
+- [ ] Remove this folder and its line in `docs/designs/README.md`.
+
+## Open questions
+
+- Whether a file reference carries the file it's named in. It would replace the separate `relativeTo` of
+  `ConfigurationLoaderFailedToResolveError`, the config URL `rejectConfigFile` takes, and the `__source` a file
+  dictionary keeps.
+- The name. `FileRef` is close to `ImportFileRef` in cspell-types and `FileReference` in cspell-io.
+- `FileRef` becomes visible in `api.d.ts` through `DictionaryFileDefinitionInternal`, which is exported. Settle in
+  phase 2.
+- Whether imports later share one type with the public `ImportFileRef` (`filename`, `error`, `referencedBy`). It stays
+  as it is in phase 3.
+- Lint passes `--root` by setting `CSPELL_GLOB_ROOT` (`lint.ts`), which `resolveGlobRoot` and `CSpellSettingsServer`
+  read back. With the root on the loader, it could go. With phase 6, or after it.
+
+## Notes
+
+### What the loader does today
+
+`configLoader.ts` has 1,052 lines and six caches.
+
+1. Find config files: `searchForConfig*`, `#extractStopSearchAtURLs`, `#normalizeDirURL`, `resolveDefaultConfig`,
+   `getGlobalSettingsAsync`. `ConfigSearch` already holds part of it.
+2. Read config files: `readConfigFile`, trust, in-memory files, `registerVirtualFiles`.
+3. Resolve paths: `resolveFilename`, `#readImport` and `isMissingLocalFile` for imports; the dictionary definition's
+   constructor; `normalizeReporters`.
+4. Normalize: the `normalize*` calls in `mergeImports`.
+5. Load the import graph: `importSettings`, back references, circular imports, PnP setup, merging, `rejectConfigFile`.
+
+### The collector
+
+- `EnvSubstitution` (`substituteEnv.ts`) replaces placeholders, keeps failures in a public `errors` array, and records
+  local files for `checkFiles`.
+- The `env` parameter is on 14 signature lines, counting overloads: 2 in `configLoader.ts`, 3 in
+  `normalizeRawSettings.ts`, 9 in `DictionarySettings.ts`.
+- The raw path travels as its own parameter in `configLoader.ts` (`importSettings`, `resolveFilename`, `#readImport`)
+  and `DictionaryLoader.ts`.
+- An error reaches the user by five routes: the error on an import reference, the collector's list, `__pathError`, log
+  calls, and throws. File references merge the first three.
+- The two existence checks differ slightly: `isMissingLocalFile` strips the query and fragment itself; `requireFile`
+  cleans the URL with `cleanUrl` before `isFile` sees it.
+
+### Caching
+
+- Definitions read through `env` skip the `internalDefs` cache in `mapDictDefToInternal`, so each read sees the current
+  environment. Keep that in phase 2.
+- `cachedConfig` and `cachedMergedConfig` are keyed by file. With one root per loader, that stays correct in phase 6.
+
+### The VS Code extension
+
+- It uses `getDefaultConfigLoader()` and calls `setIsTrusted` on it. It's the only caller of `setIsTrusted`.
+- It uses one root today: the first workspace folder. Per-folder handling is only for globs.
+- If it ever asks for a loader per folder, those loaders must share trust. Nothing is needed until then.
