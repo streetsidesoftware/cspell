@@ -60,16 +60,16 @@ export function relativeToCwd(file: string | URL): string {
 }
 
 /**
- * How a location is shown:
- * - a raw path, which holds `${env:`, as it is: no URL that is loaded or resolved holds it;
- * - a local file by its path;
- * - any other URL without its user name, password, query or fragment;
- * - anything else as it is.
+ * How to show the location of a dictionary file:
+ * - a raw path, which holds `${env:`, as text: it has no URL;
+ * - a path as the URL of the local file;
+ * - a URL without its user name, password, query or fragment;
+ * - an invalid URL as text.
  */
-export function toDisplayLocation(location: string): string {
-    if (location.includes('${env:') || !isUrlLike(location)) return location;
-    const url = URL.parse(location);
-    return url ? toFilePathOrHref(cleanUrl(url)) : location;
+export function toDisplayFileLocation(path: string): URL | string {
+    if (path.includes('${env:')) return path;
+    const url = isUrlLike(path) ? URL.parse(path) : toFileUrl(path);
+    return url ? cleanUrl(url) : path;
 }
 
 export function fileURLOrPathToPath(filenameOrURL: string | URL): string {

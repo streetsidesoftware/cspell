@@ -505,10 +505,11 @@ interface DictionaryDefinitionInfo {
   /** The location of the dictionary file. */
   path?: string | undefined;
   /**
-   * The location of the dictionary file, as it's shown: a local file by its path, and a URL without its user name,
-   * password, query or fragment.
+   * How to show the location of the dictionary file:
+   * - a URL, without its user name, password, query or fragment;
+   * - text to show as it is, such as a path that can't be used.
    */
-  displayPath?: string | undefined;
+  displayPath?: URL | string | undefined;
   /** The dictionary definition. */
   definition: DictionaryDefinition;
 }
@@ -820,10 +821,11 @@ interface DictionaryTraceResult {
   /** The path/href to dictionary file. */
   dictSource: string;
   /**
-   * The dictionary's location, as it's shown: a local file by its path, and a URL without its user name, password,
-   * query or fragment.
+   * How to show the dictionary's location:
+   * - a URL, without its user name, password, query or fragment;
+   * - text to show as it is, such as a path that can't be used, or the source of a dictionary without a file.
    */
-  dictDisplaySource: string;
+  dictDisplaySource: URL | string;
   /** Suggested changes to the word. */
   preferredSuggestions?: string[] | undefined;
   /** href to the config file referencing the dictionary. */

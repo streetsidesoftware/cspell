@@ -30,10 +30,11 @@ export interface ListDictionariesResult {
      */
     path?: string | undefined;
     /**
-     * The location of the dictionary file, as it's shown: a local file by its path, and a URL without its user name,
-     * password, query or fragment.
+     * How to show the location of the dictionary file:
+     * - a URL, without its user name, password, query or fragment;
+     * - text to show as it is, such as a path that can't be used.
      */
-    displayPath?: string | undefined;
+    displayPath?: URL | string | undefined;
     /**
      * True if the dictionary is enabled.
      */

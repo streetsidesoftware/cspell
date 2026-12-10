@@ -13,7 +13,7 @@ import {
     getInlineConfigDictionaries,
     mapSpecialDictionaryNamesToSettings,
 } from '../SpellingDictionary/index.js';
-import { toDisplayLocation, toFileUrl } from '../util/url.js';
+import { cleanUrl, toFileUrl } from '../util/url.js';
 import { uniqueFn } from '../util/util.js';
 import { split } from '../util/wordSplitter/index.js';
 import type { TextOffsetRO } from './ValidationTypes.js';
@@ -35,10 +35,11 @@ export interface DictionaryTraceResult {
     /** The path/href to dictionary file. */
     dictSource: string;
     /**
-     * The dictionary's location, as it's shown: a local file by its path, and a URL without its user name, password,
-     * query or fragment.
+     * How to show the dictionary's location:
+     * - a URL, without its user name, password, query or fragment;
+     * - text to show as it is, such as a path that can't be used, or the source of a dictionary without a file.
      */
-    dictDisplaySource: string;
+    dictDisplaySource: URL | string;
     /** Suggested changes to the word. */
     preferredSuggestions?: string[] | undefined;
     /** href to the config file referencing the dictionary. */
@@ -122,7 +123,7 @@ function unpackDictionaryFindResult(found: FindInDictResult, config: TraceOption
         noSuggest: findResult?.noSuggest || false,
         dictName: dict.name,
         dictSource: dict.source,
-        dictDisplaySource: toDisplayLocation(dict.source),
+        dictDisplaySource: dict.url ? cleanUrl(dict.url) : dict.source,
         configSource: undefined,
         preferredSuggestions: dictPreferred,
         errors: normalizeErrors(dict.getErrors?.()),
@@ -154,7 +155,8 @@ function unpackDictionaryFindResult(found: FindInDictResult, config: TraceOption
         }
         // We found a possible config, build a dictionary result for it.
 
-        const configSource = toFileUrl(src.source.filename).href;
+        const configUrl = toFileUrl(src.source.filename);
+        const configSource = configUrl.href;
 
         const cfg = { [configFieldName]: src[configFieldName] };
 
@@ -173,7 +175,7 @@ function unpackDictionaryFindResult(found: FindInDictResult, config: TraceOption
             noSuggest: findResult?.noSuggest || false,
             dictName: dict.name,
             dictSource: configSource,
-            dictDisplaySource: toDisplayLocation(configSource),
+            dictDisplaySource: cleanUrl(configUrl),
             configSource,
             preferredSuggestions,
             errors: normalizeErrors(dict.getErrors?.()),

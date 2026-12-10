@@ -145,7 +145,8 @@ describe('Verify trace', () => {
         expect(resultsWithErrors).toContainEqual(
             expect.objectContaining({
                 dictName: 'bad dict',
-                dictSource: './missing.txt',
+                dictSource: path.resolve('missing.txt'),
+                dictDisplaySource: pathToFileURL(path.resolve('missing.txt')),
                 errors: expect.arrayContaining([
                     expect.objectContaining({
                         message: expect.stringContaining('failed to load'),
@@ -195,7 +196,7 @@ describe('Verify trace', () => {
             oc({
                 found: true,
                 dictSource: new URL('words.txt', remoteURL).href,
-                dictDisplaySource: 'https://example.com/dict/words.txt',
+                dictDisplaySource: new URL('https://example.com/dict/words.txt'),
                 errors: undefined,
             }),
         );

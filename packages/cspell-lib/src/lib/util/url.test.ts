@@ -13,7 +13,7 @@ import {
     relativeTo,
     relativeToCwd,
     resolveFileWithURL,
-    toDisplayLocation,
+    toDisplayFileLocation,
     toFileDirURL,
     toFilePathOrHref,
     toFileUrl,
@@ -94,23 +94,23 @@ describe('url', () => {
         });
     });
 
-    describe('toDisplayLocation', () => {
+    describe('toDisplayFileLocation', () => {
         const localFile = path.resolve('samples/words.txt');
+        const localUrl = pathToFileURL(localFile).href;
 
         test.each`
-            location                                                       | expected
-            ${localFile}                                                   | ${localFile}
-            ${pathToFileURL(localFile).href}                               | ${localFile}
-            ${pathToFileURL(localFile).href + '?query#fragment'}           | ${localFile}
-            ${'https://example.com/dict/words.txt'}                        | ${'https://example.com/dict/words.txt'}
-            ${'https://user:pass@example.com/dict/words.txt?key=abc#part'} | ${'https://example.com/dict/words.txt'}
-            ${'file://server/share/words.txt?query'}                       | ${'file://server/share/words.txt'}
+            path                                                           | expected
+            ${localFile}                                                   | ${new URL(localUrl)}
+            ${localUrl}                                                    | ${new URL(localUrl)}
+            ${localUrl + '?query#fragment'}                                | ${new URL(localUrl)}
+            ${'https://example.com/dict/words.txt'}                        | ${new URL('https://example.com/dict/words.txt')}
+            ${'https://user:pass@example.com/dict/words.txt?key=abc#part'} | ${new URL('https://example.com/dict/words.txt')}
+            ${'file://server/share/words.txt?query'}                       | ${new URL('file://server/share/words.txt')}
             ${'${env:CSPELL_URL}/words.txt'}                               | ${'${env:CSPELL_URL}/words.txt'}
             ${'https://example.com/words.txt?key=${env:CSPELL_KEY}'}       | ${'https://example.com/words.txt?key=${env:CSPELL_KEY}'}
             ${'https://[invalid/words.txt?key=abc'}                        | ${'https://[invalid/words.txt?key=abc'}
-            ${'memory'}                                                    | ${'memory'}
-        `('toDisplayLocation $location', ({ location, expected }) => {
-            expect(toDisplayLocation(location)).toBe(expected);
+        `('toDisplayFileLocation $path', ({ path, expected }) => {
+            expect(toDisplayFileLocation(path)).toEqual(expected);
         });
     });
 

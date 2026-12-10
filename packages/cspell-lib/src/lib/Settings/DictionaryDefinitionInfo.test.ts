@@ -1,3 +1,6 @@
+import * as path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
 import type { DictionaryDefinition } from '@cspell/cspell-types';
 import { describe, expect, test } from 'vitest';
 
@@ -5,7 +8,8 @@ import { getDictionaryDefinitionInfo } from './DictionaryDefinitionInfo.js';
 
 describe('getDictionaryDefinitionInfo', () => {
     test('one entry for each dictionary definition, in order', async () => {
-        const words: DictionaryDefinition = { name: 'words', description: 'Some words', path: '/dicts/words.txt' };
+        const file = path.resolve('dicts/words.txt');
+        const words: DictionaryDefinition = { name: 'words', description: 'Some words', path: file };
         const inline: DictionaryDefinition = { name: 'inline', words: ['one'] };
 
         const result = getDictionaryDefinitionInfo({ dictionaryDefinitions: [words, inline] });
@@ -14,8 +18,8 @@ describe('getDictionaryDefinitionInfo', () => {
             {
                 name: 'words',
                 description: 'Some words',
-                path: '/dicts/words.txt',
-                displayPath: '/dicts/words.txt',
+                path: file,
+                displayPath: pathToFileURL(file),
                 definition: words,
             },
             { name: 'inline', description: undefined, path: undefined, displayPath: undefined, definition: inline },
@@ -28,7 +32,9 @@ describe('getDictionaryDefinitionInfo', () => {
 
         const [result] = getDictionaryDefinitionInfo({ dictionaryDefinitions: [remote] });
 
-        expect(result).toEqual(expect.objectContaining({ path, displayPath: 'https://example.com/dict/words.txt' }));
+        expect(result).toEqual(
+            expect.objectContaining({ path, displayPath: new URL('https://example.com/dict/words.txt') }),
+        );
     });
 
     test('settings without dictionary definitions', async () => {

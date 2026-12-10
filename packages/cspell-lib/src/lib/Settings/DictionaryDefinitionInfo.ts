@@ -1,6 +1,6 @@
 import type { CSpellSettings, DictionaryDefinition } from '@cspell/cspell-types';
 
-import { toDisplayLocation } from '../util/url.js';
+import { toDisplayFileLocation } from '../util/url.js';
 import type { CSpellSettingsInternal } from './internal/index.js';
 
 /**
@@ -14,10 +14,11 @@ export interface DictionaryDefinitionInfo {
     /** The location of the dictionary file. */
     path?: string | undefined;
     /**
-     * The location of the dictionary file, as it's shown: a local file by its path, and a URL without its user name,
-     * password, query or fragment.
+     * How to show the location of the dictionary file:
+     * - a URL, without its user name, password, query or fragment;
+     * - text to show as it is, such as a path that can't be used.
      */
-    displayPath?: string | undefined;
+    displayPath?: URL | string | undefined;
     /** The dictionary definition. */
     definition: DictionaryDefinition;
 }
@@ -38,7 +39,7 @@ function toDictionaryDefinitionInfo(definition: DictionaryDefinition): Dictionar
         name: definition.name,
         description: definition.description,
         path: definition.path,
-        displayPath: definition.path ? toDisplayLocation(definition.path) : undefined,
+        displayPath: definition.path ? toDisplayFileLocation(definition.path) : undefined,
         definition,
     };
 }

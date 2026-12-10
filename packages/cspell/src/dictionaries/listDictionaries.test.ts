@@ -1,5 +1,6 @@
 import { promises as fsp } from 'node:fs';
 import * as path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -30,11 +31,15 @@ describe('listDictionaries', () => {
         const result = await listDictionaries({ config, defaultConfiguration: false });
 
         expect(result.map(({ name, path, displayPath }) => ({ name, path, displayPath }))).toEqual([
-            { name: 'local', path: path.join(tempDir, 'words.txt'), displayPath: path.join(tempDir, 'words.txt') },
+            {
+                name: 'local',
+                path: path.join(tempDir, 'words.txt'),
+                displayPath: pathToFileURL(path.join(tempDir, 'words.txt')),
+            },
             {
                 name: 'remote',
                 path: 'https://user:secret-token@example.com/dicts/words.txt',
-                displayPath: 'https://example.com/dicts/words.txt',
+                displayPath: new URL('https://example.com/dicts/words.txt'),
             },
         ]);
     });

@@ -1,7 +1,10 @@
+import { fileURLToPath } from 'node:url';
+
+import { toFileDirURL } from '@cspell/url';
+
 import type { DictionaryPathFormat } from './DictionaryPathFormat.js';
 
 export interface PathInterface {
-    isAbsolute(path: string): boolean;
     relative(from: string, to: string): string;
     basename(path: string): string;
     sep: string;
@@ -53,11 +56,12 @@ export function trimMid(s: string, w: number): string {
 }
 
 /**
- * @param location - the dictionary's location, as cspell-lib gives it to show. Only an absolute path is made relative
- *   to `cwd`.
+ * @param location - the dictionary's location, as cspell-lib gives it to show:
+ *   - a URL, made relative to `cwd` when it has the same protocol and host. A local file is shown by its path.
+ *   - text, shown as it is.
  */
 export function formatDictionaryLocation(
-    location: string,
+    location: URL | string,
     maxWidth: number,
     {
         cwd,
@@ -70,7 +74,9 @@ export function formatDictionaryLocation(
     },
 ): string {
     if (format === 'hide') return '';
-    let relPath = cwd && iPath.isAbsolute(location) ? iPath.relative(cwd, location) : location;
+    if (typeof location === 'string') return format === 'full' ? location : trimMidPath(location, maxWidth, iPath.sep);
+    const text = toDisplayText(location, iPath);
+    let relPath = cwd && isOnHostOf(location, toFileDirURL(cwd)) ? iPath.relative(cwd, text) : text;
     const idxNodeModule = relPath.lastIndexOf('node_modules');
     const isNodeModule = idxNodeModule >= 0;
     if (format === 'short') {
@@ -81,10 +87,27 @@ export function formatDictionaryLocation(
               : relPath.startsWith('..' + iPath.sep)
                 ? '../'
                 : '';
-        return prefix + iPath.basename(location);
+        return prefix + iPath.basename(text);
     }
-    if (format === 'full') return location;
+    if (format === 'full') return text;
     relPath = isNodeModule ? relPath.slice(idxNodeModule) : relPath;
-    const usePath = relPath.length < location.length ? relPath : location;
+    const usePath = relPath.length < text.length ? relPath : text;
     return trimMidPath(usePath, maxWidth, iPath.sep);
+}
+
+function isOnHostOf(url: URL, base: URL): boolean {
+    return url.protocol === base.protocol && url.host === base.host;
+}
+
+/**
+ * A local file by its path, written with the rules of `iPath`. Any other URL, or a file URL that isn't a valid path,
+ * by its href.
+ */
+function toDisplayText(url: URL, iPath: PathInterface): string {
+    if (url.protocol !== 'file:') return url.href;
+    try {
+        return fileURLToPath(url, { windows: iPath.sep === '\\' });
+    } catch {
+        return url.href;
+    }
 }
