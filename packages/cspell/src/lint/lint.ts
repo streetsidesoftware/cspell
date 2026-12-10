@@ -62,6 +62,17 @@ const debugStats = false;
 
 const { opFilterAsync } = operators;
 
+/** Results of lint runs that had no globs, files, or file lists to check. */
+const resultsWithNothingToCheck = new WeakSet<RunResult>();
+
+/**
+ * Check if a lint run had nothing to check: no globs on the command line, no `files` setting, and no files or file
+ * lists.
+ */
+export function isNothingToCheck(result: RunResult): boolean {
+    return resultsWithNothingToCheck.has(result);
+}
+
 export async function runLint(cfg: LintRequest): Promise<RunResult> {
     const reporter = new LintReporter(cfg.reporter, cfg.options);
     const configErrors = new Set<string>();
@@ -124,7 +135,9 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         const hasFileLists = !!cfg.fileLists.length;
         if (!fileGlobs.length && !hasFileLists && !cfg.files?.length) {
             // Nothing to do.
-            return runResult();
+            const result = runResult();
+            resultsWithNothingToCheck.add(result);
+            return result;
         }
         header(fileGlobs, excludeGlobs.map(globPattern), configInfo);
 
