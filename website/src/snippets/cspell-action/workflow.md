@@ -16,5 +16,5 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: streetsidesoftware/cspell-action@v9.3.0
+      - uses: streetsidesoftware/cspell-action@v10.0.0
 ```

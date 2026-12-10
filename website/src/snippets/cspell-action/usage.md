@@ -1,5 +1,5 @@
 ```yaml
-- uses: streetsidesoftware/cspell-action@v9.3.0
+- uses: streetsidesoftware/cspell-action@v10.0.0
   with:
     # Define glob patterns to filter the files to be checked. Use a new line between patterns to define multiple patterns.
     # The default is to check ALL files that were changed in the pull_request or push.
@@ -29,7 +29,6 @@
     # Trust the repository's CSpell configuration files.
     # When false, CSpell does not load JavaScript or TypeScript configuration files
     # (.js, .cjs, .mjs, .ts, .mts, .cts). Search skips them, and naming or importing one is an error.
-    # Reporters named in configuration files are not loaded either.
     # Allowed values are: true, false
     # If not provided, the CSpell default is used.
     trust_config: ''

@@ -59,6 +59,16 @@ The settings live in `tsconfig.json`. `tsconfig.base.json` extends it, not the o
 
 CI runs on Windows. Use `node:path` and URL helpers. Never join paths with string separators.
 
+### Packages that run in the browser
+
+The packages `cspell-trie-lib` and `cspell-dictionary` must work in the browser, so their code and dependencies can't
+use Node.js. They keep a dictionary's source as it was given, such as a URL. Showing a source as a file path is up to
+`cspell-lib`, which runs on Node.js.
+
+- ESLint reports Node.js imports and globals in their source, outside tests and perf files.
+- The build bundles each one for the browser in its test package, and fails on any Node.js import, including one in
+  a dependency.
+
 ## Commands
 
 ```sh
@@ -119,6 +129,8 @@ as another repository's release version.
 
 - Each snippet's source is a Markdown file in `website/_snippets/`. It uses `@@inject` directives to pull in content:
   a template next to it, a file from another repository, or values such as `{@ pkg.version @}` from a URL.
+- A file from another repository comes from its latest release, such as cspell-action's `latest` tag, not from its
+  default branch. That way an example and the version it shows come from the same release.
 - `pnpm run gen-snippets` in `website` writes the result to the same path under `website/src/snippets/`, with the
   directives removed. The website's `gen-docs` runs it.
 - A page includes a snippet with an MDX import, such as

@@ -46,6 +46,10 @@ jobs:
       - name: Update the READMEs
         run: pnpm run build:readme
 
+      - name: Typecheck website
+        working-directory: website
+        run: pnpm run typecheck
+
       - name: Build website
         working-directory: website
         run: pnpm run build:site
