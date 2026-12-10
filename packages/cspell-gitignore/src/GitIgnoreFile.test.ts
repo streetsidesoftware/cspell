@@ -177,3 +177,68 @@ function sampleGitIgnoreFileWin(): GitIgnoreFile {
 // function oc<T>(v: Partial<T>): T {
 //     return expect.objectContaining(v);
 // }
+
+describe('GitIgnoreHierarchy precedence', () => {
+    const root = 'file:///repo/';
+    const hierarchy = (files: Record<string, string>) =>
+        new GitIgnoreHierarchy(
+            Object.entries(files).map(([dir, content]) =>
+                GitIgnoreFile.parseGitignore(content, new URL(dir + '.gitignore', root)),
+            ),
+        );
+
+    test.each`
+        rootRules               | nestedRules    | file               | expected | comment
+        ${'foo'}                | ${'!foo'}      | ${'bar/foo'}       | ${false} | ${'child negation re-includes a file ignored by the parent'}
+        ${'foo'}                | ${''}          | ${'bar/foo'}       | ${true}  | ${'parent ignore applies without a child rule'}
+        ${'foo'}                | ${'!foo'}      | ${'foo'}           | ${true}  | ${'child rules do not apply outside the child folder'}
+        ${'foo'}                | ${'!foo'}      | ${'bar/baz/foo'}   | ${false} | ${'child negation applies in sub folders'}
+        ${'foo'}                | ${'!foo\nfoo'} | ${'bar/foo'}       | ${true}  | ${'last matching rule in the child file wins'}
+        ${'bar'}                | ${'!foo'}      | ${'bar/foo'}       | ${true}  | ${'cannot re-include a file in an ignored folder'}
+        ${'bar/'}               | ${'!foo'}      | ${'bar/foo'}       | ${true}  | ${'cannot re-include a file in an ignored folder (dir-only rule)'}
+        ${'/*'}                 | ${'!foo'}      | ${'bar/foo'}       | ${true}  | ${'cannot re-include a file under a folder ignored by /*'}
+        ${'/*\n!/bar'}          | ${'!foo'}      | ${'bar/foo'}       | ${false} | ${'a folder re-included by the parent can be re-included from'}
+        ${'*.log'}              | ${'!keep.log'} | ${'bar/keep.log'}  | ${false} | ${'child negation of a glob'}
+        ${'*.log'}              | ${'!keep.log'} | ${'bar/other.log'} | ${true}  | ${'child negation only for the named file'}
+        ${'bar\n!bar/**'}       | ${''}          | ${'bar/foo.txt'}   | ${true}  | ${'!bar/** does not re-include a folder ignored by bar'}
+        ${'bar/**\n!bar/keep/'} | ${''}          | ${'bar/keep/x'}    | ${true}  | ${'a dir-only negation does not re-include a file'}
+        ${'foo'}                | ${'!**/foo'}   | ${'x/foo'}         | ${true}  | ${'child rules do not apply outside the child folder (**/)'}
+        ${'bar/\n!bar/x'}       | ${''}          | ${'bar/x'}         | ${true}  | ${'cannot re-include a file in an ignored folder (negated file)'}
+        ${'*'}                  | ${'!**'}       | ${'bar/foo'}       | ${true}  | ${'a child .gitignore does not decide its own containing folder'}
+    `('$comment: $file', ({ rootRules, nestedRules, file, expected }) => {
+        const h = hierarchy({ '': rootRules, 'bar/': nestedRules });
+        expect(h.isIgnored(new URL(file, root))).toBe(expected);
+        const r = h.isIgnoredEx(new URL(file, root));
+        expect(r?.matched).toBe(expected ? true : undefined);
+    });
+
+    test('isIgnoredEx reports the positive rule when a negated file rule is also present', () => {
+        const h = hierarchy({ '': 'bar/\n!bar/x' });
+        const r = h.isIgnoredEx(new URL('bar/x', root));
+        expect(h.isIgnored(new URL('bar/x', root))).toBe(true);
+        expect(r?.matched).toBe(true);
+        expect(r?.glob).toBe('bar/');
+        expect(r?.line).toBe(1);
+    });
+
+    test('a nested .gitignore can re-include a file under a folder matched by dir/**', () => {
+        const h = hierarchy({ '': 'sub/**', 'sub/': '!keep.txt' });
+        expect(h.isIgnored(new URL('sub/keep.txt', root))).toBe(false);
+        expect(h.isIgnored(new URL('sub/', root))).toBe(false);
+    });
+
+    test('three level chain: the deepest rule decides', () => {
+        const h = new GitIgnoreHierarchy(
+            ['', 'a/', 'a/b/'].map((dir) =>
+                GitIgnoreFile.parseGitignore(
+                    { '': 'foo', 'a/': '!foo', 'a/b/': 'foo' }[dir] || '',
+                    new URL(dir + '.gitignore', root),
+                ),
+            ),
+        );
+        expect(h.isIgnored(new URL('a/b/foo', root))).toBe(true);
+        expect(h.isIgnoredEx(new URL('a/b/foo', root))?.matched).toBe(true);
+        expect(h.isIgnored(new URL('a/foo', root))).toBe(false);
+        expect(h.isIgnored(new URL('foo', root))).toBe(true);
+    });
+});
