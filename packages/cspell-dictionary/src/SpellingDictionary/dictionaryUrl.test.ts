@@ -1,5 +1,3 @@
-import { fileURLToPath } from 'node:url';
-
 import { createTrieRootFromList, serializeTrie } from 'cspell-trie-lib';
 import { describe, expect, test } from 'vitest';
 
@@ -97,13 +95,13 @@ describe('dictionary url', () => {
         expect(second.url?.href).toBe(urlLocalDictionary.href);
     });
 
-    test('createFailedToLoadDictionary keeps a file URL and shows its path', () => {
+    test('createFailedToLoadDictionary keeps a file URL as its source text', () => {
         const d = createFailedToLoadDictionary('failed', urlLocalDictionary, new Error('not found'));
-        expect(d.source).toBe(fileURLToPath(urlLocalDictionary));
+        expect(d.source).toBe(urlLocalDictionary.href);
         expect(d.url).toBe(urlLocalDictionary);
     });
 
-    test('createFailedToLoadDictionary shows a file URL with a host as its text', () => {
+    test('createFailedToLoadDictionary keeps a file URL with a host', () => {
         const url = new URL('file://server/share/words.txt');
         const d = createFailedToLoadDictionary('failed', url, new Error('not found'));
         expect(d.source).toBe(url.href);
@@ -125,7 +123,7 @@ describe('dictionary url', () => {
     test('createFailedToLoadDictionary has no URL for an object that only looks like a URL', () => {
         const urlLike = { toString: () => urlLocalDictionary.href } as unknown as URL;
         const d = createFailedToLoadDictionary('failed', urlLike, new Error('not found'));
-        expect(d.source).toBe(fileURLToPath(urlLocalDictionary));
+        expect(d.source).toBe(urlLocalDictionary.href);
         expect(d.url).toBeUndefined();
     });
 });
