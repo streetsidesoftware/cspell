@@ -15,6 +15,7 @@ import type { VFileSystem } from '../../../fileSystem.js';
 import { getVirtualFS } from '../../../fileSystem.js';
 import { srcDirectory } from '../../../pkg-info.mjs';
 import { getEnv } from '../../../util/env.js';
+import { toError } from '../../../util/errors.js';
 import type { FilePathError, PlaceholderIssue } from '../../../util/FilePathError.js';
 import { formatPlaceholderIssue, PlaceholderSubstitutionError } from '../../../util/FilePathError.js';
 import { logError, logWarning } from '../../../util/logger.js';
@@ -47,6 +48,7 @@ import type { StopAtLocation } from './configSearch.js';
 import { ConfigSearch } from './configSearch.js';
 import { configErrorToRawSettings, configToRawSettings } from './configToRawSettings.js';
 import { defaultSettings } from './defaultSettings.js';
+import { extractImports } from './extractImportErrors.js';
 import {
     normalizeCacheSettings,
     normalizeDictionaryDefs,
@@ -530,12 +532,37 @@ export class ConfigLoader implements IConfigLoader {
         pnpSettings: PnPSettingsOptional | undefined,
         referencedBy: string[] = [],
     ): Promise<CSpellSettingsI> {
-        await this.setupPnp(cfgFile, pnpSettings);
+        const env = new EnvSubstitution(cfgFile.url);
+        let importedSettings: CSpellUserSettings[] = [];
+        try {
+            await this.setupPnp(cfgFile, pnpSettings);
+            importedSettings = await this.#loadImports(cfgFile, env, pnpSettings, referencedBy);
+            const cfg = await this.mergeImports(cfgFile, env, importedSettings);
+            if (env.errors.length) return rejectConfigFile(cfgFile.url, importedSettings, env.errors);
+            await this.registerVirtualFiles(cfg);
+            return cfg;
+        } catch (error) {
+            // The path errors found before the error are reported with it.
+            return rejectConfigFile(cfgFile.url, importedSettings, env.errors, error);
+        }
+    }
 
+    /**
+     * @param cfgFile - the config file that imports them.
+     * @param env - replaces `${env:NAME}` in the import paths.
+     * @param pnpSettings - the Plug'n'Play settings.
+     * @param referencedBy - the config files that import `cfgFile`.
+     * @returns the settings of each imported config file.
+     */
+    async #loadImports(
+        cfgFile: CSpellConfigFile,
+        env: EnvSubstitution,
+        pnpSettings: PnPSettingsOptional | undefined,
+        referencedBy: string[],
+    ): Promise<CSpellUserSettings[]> {
         const href = cfgFile.url.href;
 
         const referencedSet = new Set(referencedBy);
-        const env = new EnvSubstitution(cfgFile.url);
         const imports = normalizeImport(cfgFile.settings.import).flatMap((raw) => {
             const name = env.substitute(raw);
             return name === undefined ? [] : [{ name, raw: name === raw ? undefined : raw }];
@@ -561,15 +588,7 @@ export class ConfigLoader implements IConfigLoader {
                 : entry.onReady;
         });
 
-        const importSettings = await Promise.all(pendingImports);
-        const cfg = await this.mergeImports(cfgFile, env, importSettings).catch((error: unknown) => {
-            // A failed substitution rejects the config file, even when another path in it fails to resolve.
-            if (env.errors.length) return undefined;
-            throw error;
-        });
-        if (!cfg || env.errors.length) return rejectConfigFile(env.errors, cfgFile.url);
-        await this.registerVirtualFiles(cfg);
-        return cfg;
+        return Promise.all(pendingImports);
     }
 
     /**
@@ -911,10 +930,22 @@ async function isMissingLocalFile(fs: VFileSystem, url: URL): Promise<boolean> {
 }
 
 /**
- * A substitution that failed in any path of a config file rejects the config file.
+ * The rejected config file keeps what it imports, so their errors are reported too.
+ * @param url - the config file.
+ * @param imported - the settings of the config files it imports.
+ * @param errors - the problem with each path.
+ * @param thrown - the error that stopped the config file from loading, if any.
  */
-function rejectConfigFile(errors: FilePathError[], url: URL): CSpellSettingsI {
-    return toInternalSettings(configErrorToRawSettings(new ConfigurationLoaderPathError(url, errors), url));
+function rejectConfigFile(
+    url: URL,
+    imported: CSpellUserSettings[],
+    errors: readonly FilePathError[],
+    thrown?: unknown,
+): CSpellSettingsI {
+    const rejected = configErrorToRawSettings(new ConfigFileRejectedError(url, errors, thrown), url);
+    const imports = imported.flatMap((settings) => extractImports(settings));
+    if (!imports.length) return toInternalSettings(rejected);
+    return toInternalSettings({ ...rejected, __imports: new Map(imports.map((ref) => [ref.filename, ref])) });
 }
 
 export class ConfigurationLoaderError extends Error {
@@ -938,35 +969,37 @@ export class ConfigurationLoaderFailedToResolveError extends ConfigurationLoader
         public readonly relativeTo: string | URL,
         cause?: unknown,
     ) {
-        const filename = configurationFile.startsWith('file:/') ? fileURLToPath(configurationFile) : configurationFile;
         const relSource = relativeToCwd(relativeTo);
 
-        const message = `Failed to resolve configuration file: "${filename}" referenced from "${relSource}"`;
+        const message = `Failed to resolve configuration file: "${configurationFile}" referenced from "${relSource}"`;
         super(message, configurationFile, relativeTo, cause);
         // this.name = 'Configuration Loader Error';
     }
 }
 
 /**
- * A config file rejected because of the paths in it.
+ * A config file rejected because of the paths in it, or because an error stopped it from loading.
  */
-export class ConfigurationLoaderPathError extends ConfigurationLoaderError {
+export class ConfigFileRejectedError extends ConfigurationLoaderError {
     /**
      * @param configFile - the config file.
      * @param errors - the problem with each path, in the order they were found.
+     * @param cause - the error that stopped the config file from loading, if any.
      */
     constructor(
         configFile: URL,
         readonly errors: readonly FilePathError[],
+        cause?: unknown,
     ) {
-        super(pathErrorsMessage(relativeToCwd(configFile), errors), toFilePathOrHref(configFile));
+        const source = relativeToCwd(configFile);
+        super(rejectedMessage(source, errors, cause), toFilePathOrHref(configFile), undefined, cause);
     }
 }
 
 /**
  * Each path and each placeholder is listed once. A list with no entries is left out.
  */
-function pathErrorsMessage(source: string, errors: readonly FilePathError[]): string {
+function rejectedMessage(source: string, errors: readonly FilePathError[], cause: unknown): string {
     const placeholderPaths = new Set<string>();
     const issues = new Map<string, PlaceholderIssue>();
     const otherPaths = new Map<string, string>();
@@ -995,6 +1028,9 @@ function pathErrorsMessage(source: string, errors: readonly FilePathError[]): st
                 [...otherPaths].map(([rawPath, reason]) => `"${rawPath}" - ${reason}`),
             ),
         );
+    }
+    if (cause !== undefined) {
+        sections.push(listSection(`Failed to load "${source}":`, [toError(cause).message]));
     }
     return sections.join('\n\n');
 }

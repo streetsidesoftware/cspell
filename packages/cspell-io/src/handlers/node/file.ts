@@ -49,14 +49,21 @@ const handleRequestFsReadFile = RequestFsReadFile.createRequestHandler(
     ({ params }) => {
         const baseFilename = urlBasename(params.url);
         return createResponse(
-            fs
-                .readFile(fileURLToPath(params.url))
-                .then((content) => CFileResource.from(params.url, content, params.encoding, baseFilename)),
+            readLocalFile(params.url).then((content) =>
+                CFileResource.from(params.url, content, params.encoding, baseFilename),
+            ),
         );
     },
     undefined,
     'Node: Read Binary File.',
 );
+
+/**
+ * A URL that isn't a valid local path rejects, like a file that can't be read, instead of throwing.
+ */
+async function readLocalFile(url: URL) {
+    return fs.readFile(fileURLToPath(url));
+}
 
 /**
  * Handle Binary File Sync Reads

@@ -45,8 +45,8 @@ import type { CSpellSettingsInternal, DictionaryFileDefinitionInternal } from '.
 import { calcDictionaryDefsToLoad, mapDictDefsToInternal } from '../../internal/index.js';
 import {
     __testing__ as __configLoader_testing__,
+    ConfigFileRejectedError,
     ConfigurationLoaderFailedToResolveError,
-    ConfigurationLoaderPathError,
     createConfigLoader,
     defaultExtensionsAll,
     loadPnP,
@@ -356,12 +356,15 @@ describe('Validate Glob resolution', () => {
     });
 
     test.each`
-        settings                            | file                      | expected
-        ${{ reporters: ['./reporter.js'] }} | ${rSrcLib('cspell.json')} | ${'Not found: "./reporter.js"'}
-        ${{ reporters: [{}] }}              | ${rSrcLib('cspell.json')} | ${'Invalid Reporter'}
-        ${{ reporters: [[{}]] }}            | ${rSrcLib('cspell.json')} | ${'Invalid Reporter'}
+        settings                                                                 | file                      | expected
+        ${{ reporters: ['./reporter.js'] }}                                      | ${rSrcLib('cspell.json')} | ${'Not found: "./reporter.js"'}
+        ${{ reporters: [{}] }}                                                   | ${rSrcLib('cspell.json')} | ${'Invalid Reporter'}
+        ${{ reporters: [[{}]] }}                                                 | ${rSrcLib('cspell.json')} | ${'Invalid Reporter'}
+        ${{ dictionaryDefinitions: [{ name: 'd', path: 'http://[bad/d.txt' }] }} | ${rSrcLib('cspell.json')} | ${'Invalid URL'}
     `('normalizeSettings with Error $settings', async ({ settings, file, expected }) => {
-        await expect(cc(settings, file)).rejects.toThrowError(expected);
+        const config = await cc(settings, file);
+        const message = `Failed to load "${relativeToCwd(toFileUrl(file))}":\n- ${expected}`;
+        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(message) })]);
     });
 });
 
@@ -875,9 +878,9 @@ describe('ConfigLoader with VirtualFS', () => {
         };
 
         const configFile = loader.createCSpellConfigFile(import.meta.url, config);
-        await expect(loader.mergeConfigFileWithImports(configFile)).rejects.toThrow(
-            'Invalid virtual file URL: ' + dataUrl,
-        );
+        const merged = await loader.mergeConfigFileWithImports(configFile);
+        const message = `Failed to load "${relativeToCwd(configFile.url)}":\n- Invalid virtual file URL: ${dataUrl}`;
+        expect(extractImportErrors(merged)).toEqual([oc({ error: expectError(message) })]);
     });
 });
 
@@ -1070,8 +1073,8 @@ describe('placeholders in config paths', () => {
 
         const [ref, ...rest] = extractImportErrors(config);
         expect(rest).toEqual([]);
-        expect(ref.error).toBeInstanceOf(ConfigurationLoaderPathError);
-        const error = ref.error as ConfigurationLoaderPathError;
+        expect(ref.error).toBeInstanceOf(ConfigFileRejectedError);
+        const error = ref.error as ConfigFileRejectedError;
         expect(error.configurationFile).toBe(toFilePathOrHref(configURL));
         expect(error.errors.every((e) => e instanceof FilePathError)).toBe(true);
         expect(error.errors.map((e) => e.toJSON())).toEqual([
@@ -1186,7 +1189,7 @@ describe('placeholders in config paths', () => {
         expect(extractImportErrors(config)).toEqual([oc({ error: expectError(pathMessage(file, notInURL)) })]);
     });
 
-    test('a failed substitution rejects the config file when a reporter is not found', async () => {
+    test('a failed substitution is reported with a reporter that is not found', async () => {
         vi.stubEnv('CSPELL_TEST_UNSET', undefined);
         const loader = createConfigLoader();
         const configFile = loader.createCSpellConfigFile(configURL, {
@@ -1196,9 +1199,11 @@ describe('placeholders in config paths', () => {
 
         const config = await loader.mergeConfigFileWithImports(configFile);
 
-        expect(extractImportErrors(config)).toEqual([
-            oc({ error: expectError(placeholderMessage(['${env:CSPELL_TEST_UNSET}/words.txt'], [unset])) }),
-        ]);
+        const expected = [
+            placeholderMessage(['${env:CSPELL_TEST_UNSET}/words.txt'], [unset]),
+            loadMessage('Not found: "./nowhere/reporter.mjs"'),
+        ].join('\n\n');
+        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(expected) })]);
     });
 
     test('a dictionary in a config file imported in a circle has its path replaced', async () => {
@@ -1449,9 +1454,34 @@ describe('placeholders in config paths', () => {
         const file = '${env:CSPELL_TEST_SET}/reporter.js';
         const configFile = loader.createCSpellConfigFile(configURL, { reporters: [file] });
 
-        await expect(loader.mergeConfigFileWithImports(configFile)).rejects.toEqual(
-            expectError(`Not found: "${file}"`),
-        );
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        const expected = loadMessage(`Not found: "${file}"`);
+        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(expected) })]);
+    });
+
+    test.each`
+        parentErrors
+        ${false}
+        ${true}
+    `('an import that fails to load is reported, parent has path errors: $parentErrors', async ({ parentErrors }) => {
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        const tempDir = await createTempFolder(import.meta.url, `import-fails-${parentErrors}`);
+        const child = path.join(tempDir, 'child.json');
+        await fsp.writeFile(child, JSON.stringify({ reporters: ['./missing-reporter.js'] }));
+        const parentURL = pathToFileURL(path.join(tempDir, 'cspell.json'));
+        const settings: CSpellUserSettings = { import: ['./child.json'] };
+        if (parentErrors) settings.dictionaryDefinitions = [dict()];
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(parentURL, settings);
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        const childError = loadMessage('Not found: "./missing-reporter.js"', pathToFileURL(child));
+        const parentError = placeholderMessage(['${env:CSPELL_TEST_UNSET}/words.txt'], [unset], parentURL);
+        const expected = [oc({ error: expectError(childError) })];
+        if (parentErrors) expected.push(oc({ error: expectError(parentError) }));
+        expect(extractImportErrors(config)).toEqual(expected);
     });
 
     test('an import named the same as a substituted import keeps its own name', async () => {
@@ -1630,6 +1660,7 @@ describe('placeholders in config paths', () => {
             [
                 placeholderMessage(['${env:CSPELL_TEST_UNSET}/words.txt'], [unset]),
                 pathMessage(missing, 'not found'),
+                loadMessage('Not found: "./nowhere/reporter.mjs"'),
             ].join('\n\n'),
         ]);
         expect(messages.join('\n')).not.toContain('secret');
@@ -1665,6 +1696,10 @@ describe('placeholders in config paths', () => {
         return `Failed to resolve paths in "${relativeToCwd(config)}":\n- "${file}" - ${reason}`;
     }
 
+    function loadMessage(reason: string, config: URL = configURL): string {
+        return `Failed to load "${relativeToCwd(config)}":\n- ${reason}`;
+    }
+
     function placeholderMessage(files: string[], issues: string[], config: URL = configURL): string {
         return [
             `Failed to resolve placeholders in "${relativeToCwd(config)}", in the following paths:`,
@@ -1694,10 +1729,10 @@ describe('Validate PnP zero trust', () => {
     `('readConfigFile bad pnp.cjs $file $relativeTo', async ({ file, relativeTo }) => {
         const loader = createConfigLoader();
         loader.setIsTrusted(true);
-        const pCfg = loader.readSettingsAsync(file, relativeTo);
-        await expect(pCfg).rejects.toThrow(
-            'Warning: cspell is running in a PnP environment but the configuration file is not trusted. PnP support should be disabled.',
-        );
+        const config = await loader.readSettingsAsync(file, relativeTo);
+        const warning =
+            'Warning: cspell is running in a PnP environment but the configuration file is not trusted. PnP support should be disabled.';
+        expect(extractImportErrors(config)).toEqual([oc({ error: oc({ message: expect.stringContaining(warning) }) })]);
 
         const url = toFileUrl(path.resolve(relativeTo, file));
         expect(loader.isTrustedUrl(url)).toBe(true);
