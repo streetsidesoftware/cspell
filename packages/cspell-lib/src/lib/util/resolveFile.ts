@@ -10,7 +10,7 @@ import resolveFrom from 'resolve-from';
 
 import { getFileSystem } from '../fileSystem.js';
 import { srcDirectory } from '../pkg-info.mjs';
-import { replaceTemplate } from './templates.js';
+import { replacePlaceholders } from './placeholders.js';
 import {
     fileURLOrPathToPath,
     isDataURL,
@@ -303,10 +303,10 @@ export class FileResolver {
 
 export function patchFilename(filename: string): string {
     filename = filename.replace(/^~(?=[/\\])/, () => os.homedir());
-    return replaceTemplate(filename, templateValue);
+    return replacePlaceholders(filename, placeholderValue);
 }
 
-function templateValue(name: string): string | undefined {
+function placeholderValue(name: string): string | undefined {
     switch (name) {
         case 'cwd': {
             return process.cwd();

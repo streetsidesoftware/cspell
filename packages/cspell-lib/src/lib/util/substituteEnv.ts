@@ -4,8 +4,13 @@ import type { VFileSystem } from '../fileSystem.js';
 import { canReadEnv, getEnv } from './env.js';
 import type { PlaceholderIssue } from './FilePathError.js';
 import { FilePathError, PlaceholderSubstitutionError } from './FilePathError.js';
+import {
+    hasEnvPlaceholder,
+    hasPlaceholder,
+    isOnlyLeadingEnvPlaceholder,
+    replaceEnvPlaceholders,
+} from './placeholders.js';
 import { resolveRelativeTo } from './resolveFile.js';
-import { replaceTemplate } from './templates.js';
 import { cleanUrl, isURLLike } from './url.js';
 
 const envOnlyInLocalConfig = 'environment variables are only allowed in a local config file';
@@ -75,7 +80,7 @@ async function isFile(fs: VFileSystem, url: URL): Promise<boolean> {
  * @returns why the path can't be used, if it holds `${env:NAME}`.
  */
 export function checkNoEnv(raw: string): FilePathError | undefined {
-    return raw.includes('${env:') ? new FilePathError(raw, envOnlyInLocalConfig) : undefined;
+    return hasEnvPlaceholder(raw) ? new FilePathError(raw, envOnlyInLocalConfig) : undefined;
 }
 
 /**
@@ -86,23 +91,21 @@ export function checkNoEnv(raw: string): FilePathError | undefined {
  * @returns the path with its variables replaced, or why that failed.
  */
 function substituteEnv(raw: string, configUrl: URL): string | FilePathError {
-    if (!raw.includes('${env:')) return raw;
+    if (!hasEnvPlaceholder(raw)) return raw;
     if (configUrl.protocol !== 'file:') return new FilePathError(raw, envOnlyInLocalConfig);
     if (isURLLike(raw)) return new FilePathError(raw, envNotInUrlPath);
 
     const issues = new Map<string, PlaceholderIssue>();
-    const substituted = replaceTemplate(raw, envValue);
+    const substituted = replaceEnvPlaceholders(raw, envValue);
 
     if (issues.size) return new PlaceholderSubstitutionError(raw, [...issues.values()]);
-    if (isURLLike(substituted) && (!isOnlyLeadingVariable(raw) || substituted.includes('${'))) {
+    if (isURLLike(substituted) && (!isOnlyLeadingEnvPlaceholder(raw) || hasPlaceholder(substituted))) {
         return new FilePathError(raw, placeholderInUrl);
     }
     if (!isValidPath(substituted, configUrl)) return new FilePathError(raw, notValidUrl);
     return substituted;
 
-    function envValue(name: string): string | undefined {
-        if (!name.startsWith('env:')) return undefined;
-        const variable = name.slice(4);
+    function envValue(variable: string): string | undefined {
         if (!canReadEnv(variable)) {
             issues.set(variable, { name: variable, issue: 'noAccess' });
             return undefined;
@@ -111,13 +114,6 @@ function substituteEnv(raw: string, configUrl: URL): string | FilePathError {
         if (value === undefined) issues.set(variable, { name: variable, issue: 'notSet' });
         return value;
     }
-}
-
-/**
- * @returns `true` if the path starts with `${env:NAME}` and has no other `${` after it.
- */
-function isOnlyLeadingVariable(raw: string): boolean {
-    return raw.startsWith('${env:') && !raw.includes('${', raw.indexOf('}'));
 }
 
 /**

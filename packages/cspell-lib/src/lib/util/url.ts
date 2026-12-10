@@ -1,6 +1,7 @@
 import { cleanUrl, isUrlLike, toFileDirURL, toFilePathOrHref, toFileURL, urlRelative } from '@cspell/url';
 
 import { srcDirectory } from '../pkg-info.mjs';
+import { hasEnvPlaceholder } from './placeholders.js';
 
 export {
     addTrailingSlash,
@@ -67,7 +68,7 @@ export function relativeToCwd(file: string | URL): string {
  * - an invalid URL as text.
  */
 export function toDisplayFileLocation(path: string): URL | string {
-    if (path.includes('${env:')) return path;
+    if (hasEnvPlaceholder(path)) return path;
     const url = isUrlLike(path) ? URL.parse(path) : toFileUrl(path);
     return url ? cleanUrl(url) : path;
 }

@@ -1,3 +1,5 @@
+import { envPlaceholder } from './placeholders.js';
+
 /**
  * A path in a config file that can't be used.
  */
@@ -49,5 +51,5 @@ export class PlaceholderSubstitutionError extends FilePathError {
 }
 
 export function formatPlaceholderIssue(issue: PlaceholderIssue): string {
-    return `"\${env:${issue.name}}" - ${issue.issue === 'notSet' ? 'not set' : 'no access'}`;
+    return `"${envPlaceholder(issue.name)}" - ${issue.issue === 'notSet' ? 'not set' : 'no access'}`;
 }
