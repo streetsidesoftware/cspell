@@ -10,6 +10,7 @@ import { CompoundWordsMethod, decodeTrie, suggestionCollector } from 'cspell-tri
 
 import { clean } from '../util/clean.js';
 import { measurePerf } from '../util/performance.js';
+import { sourceUrl } from '../util/util.js';
 import * as Defaults from './defaults.js';
 import type {
     FindOptionsRO,
@@ -47,14 +48,18 @@ export class SpellingDictionaryFromTrie implements SpellingDictionary {
     #findWordOptionsNotCaseSensitive: FindWordOptions = { caseSensitive: false };
 
     private weightMap: WeightMap | undefined;
+    readonly source: string;
+    readonly url: URL | undefined;
 
     constructor(
         trie: ITrie,
         readonly name: string,
         readonly options: SpellingDictionaryOptionsRO,
-        readonly source = 'from trie',
+        source: string | URL = 'from trie',
         size?: number,
     ) {
+        this.source = source.toString();
+        this.url = sourceUrl(source);
         this.trie = trie.withReplacements(options.repMap, options.dictionaryInformation?.ignore);
         this.mapWord = this.trie.mapWord;
         this.remapWord = this.trie.remapWord;
@@ -240,14 +245,14 @@ type FindAnyFormResult = FindFullResult;
  * Create a dictionary from a trie file.
  * @param data - contents of a trie file.
  * @param name - name of dictionary
- * @param source - filename or uri
+ * @param source - the dictionary's source: text, or the URL of the file it was created from.
  * @param options - options.
  * @returns SpellingDictionary
  */
 export function createSpellingDictionaryFromTrieFile(
     data: string | Uint8Array<ArrayBuffer>,
     name: string,
-    source: string,
+    source: string | URL,
     options: SpellingDictionaryOptionsRO,
 ): SpellingDictionary {
     const endPerf = measurePerf('createSpellingDictionaryFromTrieFile');

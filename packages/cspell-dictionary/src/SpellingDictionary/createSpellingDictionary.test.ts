@@ -3,6 +3,7 @@ import { promises as fs } from 'node:fs';
 import type { DictionaryInformation } from '@cspell/cspell-types';
 import type { ITrie } from 'cspell-trie-lib';
 import { buildITrieFromWords, parseDictionaryLines } from 'cspell-trie-lib';
+import { deepEqual } from 'fast-equals';
 import { describe, expect, test } from 'vitest';
 
 import { createFailedToLoadDictionary, createSpellingDictionary } from './createSpellingDictionary.js';
@@ -135,6 +136,19 @@ describe('test-fixtures', () => {
         }
         return size;
     }
+});
+
+describe('Validate fast-equals assumptions', () => {
+    // The dictionary cache compares its params, including a URL source, with deepEqual.
+    const url = new URL('file:///words.txt');
+    test.each([
+        ['equal URLs', true, url, new URL(url.href)],
+        ['different URLs', false, url, new URL('file:///other.txt')],
+        ['a URL and its href', false, url, url.href],
+        ['lists with different URLs', false, ['words', url], ['words', new URL('file:///other.txt')]],
+    ])('deepEqual of %s is %s', (_case, expected, a, b) => {
+        expect(deepEqual(a, b)).toBe(expected);
+    });
 });
 
 function opts(opts: Partial<SpellingDictionaryOptions> = {}): SpellingDictionaryOptions {

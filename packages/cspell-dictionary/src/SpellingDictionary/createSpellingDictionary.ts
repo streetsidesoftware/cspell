@@ -25,24 +25,18 @@ const cachedParamsByWordList = new SimpleCache<string, Set<CreateSpellingDiction
  * Create a SpellingDictionary
  * @param wordList - list of words
  * @param name - name of dictionary
- * @param source - filename or uri
+ * @param source - the dictionary's source: text, or the URL of the file it was created from.
  * @param options - dictionary options
  * @returns a Spelling Dictionary
  */
 export function createSpellingDictionary(
     wordList: readonly string[] | IterableLike<string>,
     name: string,
-    source: string,
+    source: string | URL,
     options?: SpellingDictionaryOptions | undefined,
     disableSuggestionsHandling?: boolean,
 ): SpellingDictionary {
-    const params: CreateSpellingDictionaryParams = [
-        wordList,
-        name,
-        source.toString(),
-        options,
-        disableSuggestionsHandling,
-    ];
+    const params: CreateSpellingDictionaryParams = [wordList, name, source, options, disableSuggestionsHandling];
 
     if (!Array.isArray(wordList)) {
         return _createSpellingDictionary(params);
@@ -103,6 +97,7 @@ export function createFailedToLoadDictionary(
     return {
         name,
         source,
+        url: typeof sourceUrl === 'string' ? undefined : sourceUrl,
         type: 'error',
         containsNoSuggestWords: false,
         has: () => false,
