@@ -1,1 +1,1 @@
-<!--- @@inject: https://github.com/streetsidesoftware/cspell-action/blob/main/public-examples/usage.yaml#values-file=pkg:https://github.com/streetsidesoftware/cspell-action/blob/main/package.json --->
+<!--- @@inject: https://github.com/streetsidesoftware/cspell-action/blob/latest/public-examples/usage.yaml#values-file=pkg:https://github.com/streetsidesoftware/cspell-action/blob/latest/package.json --->
