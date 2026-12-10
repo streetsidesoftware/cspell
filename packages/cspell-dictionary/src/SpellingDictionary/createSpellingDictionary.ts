@@ -91,8 +91,8 @@ export function createFailedToLoadDictionary(
     error: Error,
     options?: SpellingDictionaryOptions | undefined,
 ): SpellingDictionary {
-    const sourceHref = typeof sourceUrl === 'string' ? sourceUrl : sourceUrl.href;
-    const source = sourceHref.startsWith('file:') ? fileURLToPath(sourceUrl) : sourceHref;
+    const sourceHref = sourceUrl.toString();
+    const source = sourceHref.startsWith('file:') ? fileURLToPath(sourceHref) : sourceHref;
     options = options || {};
     return {
         name,

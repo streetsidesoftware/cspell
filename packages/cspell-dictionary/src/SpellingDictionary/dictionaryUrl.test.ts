@@ -116,9 +116,9 @@ describe('dictionary url', () => {
     });
 
     test('createFailedToLoadDictionary has no URL for an object that only looks like a URL', () => {
-        const urlLike = { href: urlDictionary.href } as unknown as URL;
+        const urlLike = { toString: () => urlLocalDictionary.href } as unknown as URL;
         const d = createFailedToLoadDictionary('failed', urlLike, new Error('not found'));
-        expect(d.source).toBe(urlDictionary.href);
+        expect(d.source).toBe(fileURLToPath(urlLocalDictionary));
         expect(d.url).toBeUndefined();
     });
 });
