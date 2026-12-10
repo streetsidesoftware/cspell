@@ -92,7 +92,7 @@ export function createFailedToLoadDictionary(
     options?: SpellingDictionaryOptions | undefined,
 ): SpellingDictionary {
     const sourceHref = sourceUrl.toString();
-    const source = sourceHref.startsWith('file:') ? fileURLToPath(sourceHref) : sourceHref;
+    const source = sourceHref.startsWith('file:///') ? fileURLToPath(sourceHref) : sourceHref;
     options = options || {};
     return {
         name,

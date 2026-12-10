@@ -103,6 +103,13 @@ describe('dictionary url', () => {
         expect(d.url).toBe(urlLocalDictionary);
     });
 
+    test('createFailedToLoadDictionary shows a file URL with a host as its text', () => {
+        const url = new URL('file://server/share/words.txt');
+        const d = createFailedToLoadDictionary('failed', url, new Error('not found'));
+        expect(d.source).toBe(url.href);
+        expect(d.url).toBe(url);
+    });
+
     test('createFailedToLoadDictionary keeps a remote URL', () => {
         const d = createFailedToLoadDictionary('failed', urlDictionary, new Error('not found'));
         expect(d.source).toBe(urlDictionary.href);
