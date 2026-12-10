@@ -97,7 +97,7 @@ export function createFailedToLoadDictionary(
     return {
         name,
         source,
-        url: typeof sourceUrl === 'string' ? undefined : sourceUrl,
+        url: sourceUrl instanceof URL ? sourceUrl : undefined,
         type: 'error',
         containsNoSuggestWords: false,
         has: () => false,

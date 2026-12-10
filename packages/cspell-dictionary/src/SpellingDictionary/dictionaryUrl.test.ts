@@ -114,6 +114,13 @@ describe('dictionary url', () => {
         expect(d.source).toBe('./missing.txt');
         expect(d.url).toBeUndefined();
     });
+
+    test('createFailedToLoadDictionary has no URL for an object that only looks like a URL', () => {
+        const urlLike = { href: urlDictionary.href } as unknown as URL;
+        const d = createFailedToLoadDictionary('failed', urlLike, new Error('not found'));
+        expect(d.source).toBe(urlDictionary.href);
+        expect(d.url).toBeUndefined();
+    });
 });
 
 function trieData(words: string[]): string {
