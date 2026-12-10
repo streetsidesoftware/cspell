@@ -314,6 +314,29 @@ export default defineConfig(
         },
     },
     {
+        // These packages must work in the browser. The test packages also bundle them for the browser.
+        files: ['packages/cspell-dictionary/src/**', 'packages/cspell-trie-lib/src/**'],
+        ignores: ['**/__mocks__/**', '**/*.spec.*', '**/*.test.*', '**/perf/**', '**/*.perf.*', '**/test*/**'],
+        rules: {
+            'no-restricted-imports': [
+                'error',
+                {
+                    patterns: [{ group: ['node:*'], message: 'This package must work in the browser.' }],
+                    paths: [{ name: '@cspell/url', message: 'It imports Node.js modules.' }],
+                },
+            ],
+            'no-restricted-globals': [
+                'error',
+                ...['Buffer', 'global', 'process', 'require', 'setImmediate', '__dirname', '__filename'].map(
+                    (name) => ({
+                        name,
+                        message: 'This package must work in the browser.',
+                    }),
+                ),
+            ],
+        },
+    },
+    {
         files: ['**/*.{ts,mts,cts}'],
         rules: {
             // Turn off for now

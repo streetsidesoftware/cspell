@@ -59,6 +59,15 @@ The settings live in `tsconfig.json`. `tsconfig.base.json` extends it, not the o
 
 CI runs on Windows. Use `node:path` and URL helpers. Never join paths with string separators.
 
+### Packages that run in the browser
+
+`cspell-trie-lib` and `cspell-dictionary` must work in the browser, so their code and dependencies can't use Node.js.
+Keep values as they are given. `cspell-lib`, which runs on Node.js, turns them into paths where it shows them.
+
+- ESLint reports Node.js imports and globals in their source, outside tests and perf files.
+- The build bundles each one for the browser in its test package, and fails on any Node.js import, including one in
+  a dependency.
+
 ## Commands
 
 ```sh
