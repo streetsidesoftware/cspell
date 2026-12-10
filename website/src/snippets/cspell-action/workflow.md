@@ -1,11 +1,16 @@
 ```yaml
 name: 'Check spelling'
-on: # rebuild any PRs and main branch changes
+on:
   pull_request:
   push:
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
-  spellcheck: # run the action
+  spellcheck:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
