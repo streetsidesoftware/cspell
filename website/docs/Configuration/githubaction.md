@@ -24,9 +24,9 @@ Settings for [cspell-action](https://github.com/streetsidesoftware/cspell-action
 - `config_search` -- Search for CSpell configuration files near each file checked. Allowed values are: true, false. If not provided, the CSpell default is used.
 - `trust_config` -- Trust the repository's CSpell configuration files. When false, JavaScript and TypeScript configuration files are not loaded. Allowed values are: true, false. If not provided, the CSpell default is used.
 - `verbose` -- Increase the log output to include progress. Allowed values are: true, false (default).
-- `use_cspell_files` -- Use the `files` setting found in the CSpell configuration instead of `input.files`. Allowed values are: true, false (default).
-- `report` -- Set how unknown words are reported. Allowed values are: all, simple, typos, flagged. If not provided, the CSpell default is used.
-- `summary` -- Include a summary of the results in the output. Allowed values are: true, false (default).
+- `use_cspell_files` -- Use the `files` setting found in the CSpell configuration instead of the `files` input. Allowed values are: true, false (default).
+- `report` -- Set how unknown words are reported. Allowed values are: all, simple, typos, flagged. If not provided, the [`unknownWords`](./auto_properties.md#settings-unknownwords) setting in the CSpell configuration is used.
+- `summary` -- Add a summary of the results to the job summary of the workflow run. Allowed values are: true, false (default).
 
 **Example**
 
