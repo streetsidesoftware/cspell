@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import {
     addTrailingSlash,
     basenameOfUrlPathname,
+    cleanUrl,
     isUrlLike,
     normalizeWindowsUrl,
     toURL,
@@ -189,5 +190,20 @@ describe('url', () => {
     `('normalizeWindowsUrl  $url', ({ url, expected }) => {
         url = new URL(url);
         expect(normalizeWindowsUrl(url).href).toBe(expected);
+    });
+
+    test.each`
+        url                                                     | expected
+        ${'https://example.com/dict/words.txt'}                 | ${'https://example.com/dict/words.txt'}
+        ${'https://user:pass@example.com/dict/words.txt'}       | ${'https://example.com/dict/words.txt'}
+        ${'https://user@example.com:8080/dict/words.txt'}       | ${'https://example.com:8080/dict/words.txt'}
+        ${'https://example.com/dict/words.txt?key=abc#section'} | ${'https://example.com/dict/words.txt'}
+        ${'https://example.com/dict/words.txt?#'}               | ${'https://example.com/dict/words.txt'}
+        ${'file:///path/to/words.txt?query#fragment'}           | ${'file:///path/to/words.txt'}
+        ${'file://synology/home/words.txt?query'}               | ${'file://synology/home/words.txt'}
+    `('cleanUrl $url', ({ url, expected }) => {
+        const input = new URL(url);
+        expect(cleanUrl(input).href).toBe(expected);
+        expect(input.href).toBe(new URL(url).href);
     });
 });

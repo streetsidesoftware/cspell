@@ -49,6 +49,8 @@ enum LoadingState {
 
 interface CacheEntry {
     uri: string;
+    /** The raw path to show for `uri`, if any. */
+    raw: string | undefined;
     options: LoadFileOptions;
     ts: number;
     stat: Stats | Error | undefined;
@@ -80,6 +82,7 @@ type KvPair = { key: string; entry: CacheEntry };
 export class DictionaryLoader {
     private dictionaryCache = new StrongWeakMap<string, CacheEntry>();
     private inlineDictionaryCache = new AutoResolveWeakMap<DictionaryDefinitionInlineInternal, SpellingDictionary>();
+    private pathErrorDictionaryCache = new AutoResolveWeakMap<LoadFileOptions, SpellingDictionary>();
     private dictionaryCacheByDef = new WeakWeakMap<DictionaryDefinitionInternal, KvPair>();
     private reader: Reader;
     /** The keepAliveCache is to hold onto the most recently loaded dictionaries. */
@@ -98,11 +101,13 @@ export class DictionaryLoader {
             return Promise.resolve(this.loadInlineDict(def));
         }
         if (isDictionaryFileDefinitionInternal(def)) {
+            if (def.__pathError) return Promise.resolve(this.loadPathErrorDict(def, def.__pathError));
             const { key, entry } = this.getCacheEntry(def);
             if (entry) {
                 return entry.pending.then(([dictionary]) => dictionary);
             }
-            const loadedEntry = this.loadEntry(def.btrie || def.path, def);
+            const { file, raw } = dictionaryFile(def);
+            const loadedEntry = this.loadEntry(file, raw, def);
             this.setCacheEntry(key, loadedEntry, def);
             this.keepAliveCache.set(def, loadedEntry);
             return loadedEntry.pending.then(([dictionary]) => dictionary);
@@ -153,29 +158,28 @@ export class DictionaryLoader {
             if (sigMatches && hasChanged) {
                 entry.loadingState = LoadingState.Loading;
                 const key = this.calcKey(entry.options);
-                const newEntry = this.loadEntry(entry.uri, entry.options);
+                const newEntry = this.loadEntry(entry.uri, entry.raw, entry.options);
                 this.dictionaryCache.set(key, newEntry);
                 this.dictionaryCacheByDef.set(entry.options, { key, entry: newEntry });
             }
         }
     }
 
-    private loadEntry(fileOrUri: string | URL, options: LoadFileOptions, now = Date.now()): CacheEntry {
+    private loadEntry(
+        fileOrUri: string | URL,
+        raw: string | undefined,
+        options: LoadFileOptions,
+        now = Date.now(),
+    ): CacheEntry {
         const url = toFileURL(fileOrUri);
         options = this.normalizeOptions(url, options);
-        const pDictionary = load(this.reader, url, options).catch((e) =>
-            createFailedToLoadDictionary(
-                options.name,
-                fileOrUri,
-                new SpellingDictionaryLoadError(url.href, options, e, 'failed to load'),
-                options,
-            ),
-        );
+        const pDictionary = load(this.reader, url, options).catch((e) => failedToLoadDictionary(url, raw, options, e));
         const pStat = this.getStat(url);
         const pending = Promise.all([pDictionary, pStat]);
         const sig = now + Math.random();
         const entry: CacheEntry = {
             uri: url.href,
+            raw,
             options,
             ts: now,
             stat: undefined,
@@ -214,19 +218,31 @@ export class DictionaryLoader {
 
     private loadInlineDict(def: DictionaryDefinitionInlineInternal): SpellingDictionary {
         return this.inlineDictionaryCache.getOrInsertComputed(def, (def) =>
-            createInlineSpellingDictionary(def, def.__source || 'memory'),
+            createInlineSpellingDictionary(def, inlineSource(def)),
+        );
+    }
+
+    /**
+     * A dictionary with a path that can't be used fails without reading its file, and is shown by that path.
+     */
+    private loadPathErrorDict(
+        def: LoadFileOptions,
+        error: NonNullable<LoadFileOptions['__pathError']>,
+    ): SpellingDictionary {
+        return this.pathErrorDictionaryCache.getOrInsertComputed(def, (def) =>
+            failedRawDictionary(def, error.rawPath, error),
         );
     }
 
     private loadSimpleDict(def: DictionaryDefinitionSimpleInternal): SpellingDictionary {
-        return createInlineSpellingDictionary({ name: def.name, words: [] }, def.__source || 'memory');
+        return createInlineSpellingDictionary({ name: def.name, words: [] }, inlineSource(def));
     }
 
     private calcKey(def: DictionaryFileDefinitionInternal) {
         const path = def.path;
         const loaderType = determineType(toFileURL(path), def);
         const optValues = importantOptionKeys.map((k) => def[k]?.toString() || '');
-        const parts = [path, loaderType, ...optValues];
+        const parts = [path, loaderType, ...optValues, def.__rawPath || '', def.__rawBTrie || ''];
 
         return parts.join('|');
     }
@@ -275,10 +291,50 @@ function determineType(uri: URL, opts: Pick<LoadOptions, 'type'>): LoaderType {
     return regTrieTest.test(uri.pathname) ? 'T' : defType;
 }
 
+/**
+ * The file a dictionary is loaded from: its `btrie` when it has one, otherwise its `path`.
+ * @returns the file, and its raw path to show, if any.
+ */
+function dictionaryFile(def: LoadFileOptions): { file: string; raw: string | undefined } {
+    return def.btrie ? { file: def.btrie, raw: def.__rawBTrie } : { file: def.path, raw: def.__rawPath };
+}
+
 async function load(reader: Reader, uri: URL, options: LoadOptions): Promise<SpellingDictionary> {
     const type = determineType(uri, options);
     const loader = loaders[type] || loaders.default;
     return loader(reader, uri, options);
+}
+
+/**
+ * A dictionary with a raw path is shown by it, without the error that caused the failure.
+ */
+function failedToLoadDictionary(
+    url: URL,
+    raw: string | undefined,
+    options: LoadFileOptions,
+    error: Error,
+): SpellingDictionary {
+    if (!raw) {
+        const loadError = new SpellingDictionaryLoadError(url.href, options, error, 'failed to load');
+        return createFailedToLoadDictionary(options.name, url, loadError, options);
+    }
+    return failedRawDictionary(options, raw, new Error(`Failed to read "${raw}"`));
+}
+
+/**
+ * A failed dictionary shown by its raw path.
+ */
+function failedRawDictionary(options: LoadFileOptions, raw: string, cause: Error): SpellingDictionary {
+    const shownOptions = { ...options, path: raw, btrie: undefined };
+    const loadError = new SpellingDictionaryLoadError(raw, shownOptions, cause, 'failed to load');
+    return createFailedToLoadDictionary(options.name, raw, loadError, shownOptions);
+}
+
+/**
+ * An inline dictionary's source: the config file that defines it, or `memory`.
+ */
+function inlineSource(def: DictionaryDefinitionInlineInternal | DictionaryDefinitionSimpleInternal): URL | string {
+    return (def.__source && URL.parse(def.__source)) || 'memory';
 }
 
 async function legacyWordList(reader: Reader, filename: URL, options: LoadOptions) {
@@ -293,18 +349,12 @@ async function legacyWordList(reader: Reader, filename: URL, options: LoadOption
         opFilter((word) => !!word),
     );
     if (options.kind === 'flag-words') {
-        return createFlagWordsDictionary([...words], options.name, filename.toString());
+        return createFlagWordsDictionary([...words], options.name, filename);
     }
     if (options.kind === 'suggest-words') {
-        return createSuggestDictionary([...words], options.name, filename.toString());
+        return createSuggestDictionary([...words], options.name, filename);
     }
-    return createSpellingDictionary(
-        words,
-        options.name,
-        filename.toString(),
-        toSpellingDictionaryOptions(options),
-        true,
-    );
+    return createSpellingDictionary(words, options.name, filename, toSpellingDictionaryOptions(options), true);
 }
 
 async function wordsPerLineWordList(reader: Reader, filename: URL, options: LoadOptions) {
@@ -319,41 +369,36 @@ async function wordsPerLineWordList(reader: Reader, filename: URL, options: Load
         opFilter((word) => !!word),
     );
     if (options.kind === 'flag-words') {
-        return createFlagWordsDictionary([...words], options.name, filename.href);
+        return createFlagWordsDictionary([...words], options.name, filename);
     }
     if (options.kind === 'suggest-words') {
-        return createSuggestDictionary([...words], options.name, filename.href);
+        return createSuggestDictionary([...words], options.name, filename);
     }
-    return createSpellingDictionary(words, options.name, filename.href, toSpellingDictionaryOptions(options), true);
+    return createSpellingDictionary(words, options.name, filename, toSpellingDictionaryOptions(options), true);
 }
 
 async function loadSimpleWordList(reader: Reader, filename: URL, options: LoadOptions) {
     const lines = await reader.readLines(filename);
     using _ = measurePerf('loadSimpleWordList');
     if (options.kind === 'flag-words') {
-        return createFlagWordsDictionary(lines, options.name, filename.href);
+        return createFlagWordsDictionary(lines, options.name, filename);
     }
     if (options.kind === 'suggest-words') {
-        return createSuggestDictionary(lines, options.name, filename.href);
+        return createSuggestDictionary(lines, options.name, filename);
     }
-    return createSpellingDictionary(lines, options.name, filename.href, toSpellingDictionaryOptions(options));
+    return createSpellingDictionary(lines, options.name, filename, toSpellingDictionaryOptions(options));
 }
 
 async function loadTrie(reader: Reader, filename: URL, options: LoadOptions) {
     const content = await reader.read(filename);
     using _ = measurePerf('loadTrie');
     if (options.kind === 'flag-words') {
-        return createFlagWordsDictionaryFromTrieFile(content, options.name, filename.href);
+        return createFlagWordsDictionaryFromTrieFile(content, options.name, filename);
     }
     if (options.kind === 'suggest-words') {
-        return createSuggestDictionaryFromTrieFile(content, options.name, filename.href);
+        return createSuggestDictionaryFromTrieFile(content, options.name, filename);
     }
-    return createSpellingDictionaryFromTrieFile(
-        content,
-        options.name,
-        filename.href,
-        toSpellingDictionaryOptions(options),
-    );
+    return createSpellingDictionaryFromTrieFile(content, options.name, filename, toSpellingDictionaryOptions(options));
 }
 
 /**

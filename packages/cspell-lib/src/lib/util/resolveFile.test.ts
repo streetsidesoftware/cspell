@@ -211,46 +211,12 @@ describe('resolveRelativeTo', () => {
         expect(result.toString()).toBe('https://example.com/file.txt');
     });
 
-    test('should resolve a filename with environment variables', () => {
-        vi.stubEnv('HOME', '/user');
+    test('leaves an environment variable unchanged', () => {
         vi.stubEnv('PROJECTS', 'projects');
-        const filename = '${env:HOME}/${env:PROJECTS}/cspell/file.txt';
-        const relativeTo = 'https://example.com';
-        const result = resolveRelativeTo(filename, relativeTo);
-        expect(result.toString()).toBe('https://example.com/user/projects/cspell/file.txt');
-    });
-
-    test('keeps an environment variable that is not set', () => {
-        vi.stubEnv('PROJECTS', undefined);
         const filename = '/${env:PROJECTS}/file.txt';
         const relativeTo = 'https://example.com';
         const result = resolveRelativeTo(filename, relativeTo);
         expect(result.toString()).toBe('https://example.com/$%7Benv:PROJECTS%7D/file.txt');
-    });
-
-    test('keeps an environment variable Deno does not allow reading', () => {
-        vi.stubEnv('PROJECTS', 'projects');
-        vi.stubGlobal('Deno', { permissions: { querySync: () => ({ state: 'prompt' }) } });
-        const filename = '/${env:PROJECTS}/file.txt';
-        const relativeTo = 'https://example.com';
-        const result = resolveRelativeTo(filename, relativeTo);
-        expect(result.toString()).toBe('https://example.com/$%7Benv:PROJECTS%7D/file.txt');
-    });
-
-    test('keeps a name on Object.prototype', () => {
-        const filename = '/${env:constructor}/file.txt';
-        const relativeTo = 'https://example.com';
-        const result = resolveRelativeTo(filename, relativeTo);
-        expect(result.toString()).toBe('https://example.com/$%7Benv:constructor%7D/file.txt');
-    });
-
-    test('resolve a filename with a nested environment variable', () => {
-        vi.stubEnv('OUTSIDE', '${env: INSIDE}');
-        vi.stubEnv('INSIDE', '${env:HOME}');
-        const filename = '/${env:OUTSIDE}/cspell/file.txt';
-        const relativeTo = 'https://example.com';
-        const result = resolveRelativeTo(filename, relativeTo);
-        expect(result.toString()).toBe('https://example.com/$%7Benv:%20INSIDE%7D/cspell/file.txt');
     });
 
     test('should resolve a filename with tilde (~)', () => {

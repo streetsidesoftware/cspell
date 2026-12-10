@@ -54,6 +54,34 @@ errorcode  * project-words     project-words.txt
 errorcode  - softwareTerms*    node_modules/@cspell/…/dict/softwareTerms.txt`);
     });
 
+    test('a raw dictionary location is shown as is', () => {
+        const results: TraceResult[] = [
+            {
+                word: 'errorcode',
+                found: false,
+                foundWord: undefined,
+                forbidden: false,
+                noSuggest: false,
+                dictName: 'remote',
+                dictActive: true,
+                dictBlocked: false,
+                dictSource: '${env:CSPELL_URL}/words.txt',
+                dictDisplaySource: '${env:CSPELL_URL}/words.txt',
+                configSource: 'the config source',
+                preferredSuggestions: undefined,
+                errors: undefined,
+            },
+        ];
+        const report = calcTraceResultsReport('errorcode', true, results, {
+            cwd: '/this_is_a_very/long/path',
+            lineWidth: 80,
+            dictionaryPathFormat: 'long',
+            iPath: posix,
+        });
+        const lines = report.table.split('\n').map(stripVTControlCharacters);
+        expect(lines[1]).toContain(' ${env:CSPELL_URL}/words.txt');
+    });
+
     test('posix format short', () => {
         const consoleLines: string[] = [];
         vi.spyOn(console, 'log').mockImplementation((a) => consoleLines.push(stripVTControlCharacters(a)));
@@ -139,6 +167,9 @@ const _sampleResults: TraceResult[] = [
         dictActive: true,
         dictBlocked: false,
         dictSource: '/this_is_a_very/long/path/which/should/not/fit/fully/into/the/space/my-special-words.txt',
+        dictDisplaySource: new URL(
+            'file:///this_is_a_very/long/path/which/should/not/fit/fully/into/the/space/my-special-words.txt',
+        ),
         configSource: 'the config source',
         preferredSuggestions: undefined,
         errors: undefined,
@@ -153,6 +184,7 @@ const _sampleResults: TraceResult[] = [
         dictActive: false,
         dictBlocked: false,
         dictSource: '/this_is_a_very/long/path/project-words.txt',
+        dictDisplaySource: new URL('file:///this_is_a_very/long/path/project-words.txt'),
         configSource: 'the config source',
         preferredSuggestions: undefined,
         errors: undefined,
@@ -167,6 +199,7 @@ const _sampleResults: TraceResult[] = [
         dictActive: true,
         dictBlocked: false,
         dictSource: '/this_is_a_very/long/forbid-words.txt',
+        dictDisplaySource: new URL('file:///this_is_a_very/long/forbid-words.txt'),
         configSource: 'the config source',
         preferredSuggestions: undefined,
         errors: undefined,
@@ -181,6 +214,7 @@ const _sampleResults: TraceResult[] = [
         dictActive: true,
         dictBlocked: false,
         dictSource: '/this_is_a_very/ignore-words.txt',
+        dictDisplaySource: new URL('file:///this_is_a_very/ignore-words.txt'),
         configSource: 'the config source',
         preferredSuggestions: undefined,
         errors: undefined,
@@ -195,6 +229,9 @@ const _sampleResults: TraceResult[] = [
         dictActive: true,
         dictBlocked: false,
         dictSource: '/this_is_a_very/long/path/node_modules/@cspell/dict-software-terms/dict/softwareTerms.txt',
+        dictDisplaySource: new URL(
+            'file:///this_is_a_very/long/path/node_modules/@cspell/dict-software-terms/dict/softwareTerms.txt',
+        ),
         configSource: 'the config source',
         preferredSuggestions: undefined,
         errors: undefined,
@@ -206,7 +243,10 @@ function sampleResults() {
 }
 
 function sampleResultsWin32() {
-    return sampleResults().map((r) => ({ ...r, dictSource: win32.resolve('D:', r.dictSource) }));
+    return sampleResults().map((r) => {
+        const dictSource = win32.resolve('D:', r.dictSource);
+        return { ...r, dictSource, dictDisplaySource: new URL('file:///' + dictSource.replaceAll('\\', '/')) };
+    });
 }
 
 function bs(s: string, sep = win32.sep) {

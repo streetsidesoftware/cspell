@@ -1,16 +1,20 @@
+import fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { describe, expect, test, vi } from 'vitest';
+import { createRedirectProvider } from 'cspell-io';
+import { afterAll, afterEach, beforeAll, describe, expect, onTestFinished, test, vi } from 'vitest';
 
 import { pathPackageRoot } from '../../../test-util/test.locations.js';
-import { getFileSystem } from '../../fileSystem.js';
+import { getFileSystem, getVirtualFS } from '../../fileSystem.js';
 import type {
     DictionaryDefinitionInlineInternal,
     DictionaryDefinitionInternal,
     DictionaryFileDefinitionInternal,
 } from '../../Settings/index.js';
 import { mapDictDefToInternal } from '../../Settings/index.js';
+import { FilePathError } from '../../util/FilePathError.js';
+import { EnvSubstitution } from '../../util/substituteEnv.js';
 import { clean } from '../../util/util.js';
 import type { LoadOptions } from './DictionaryLoader.js';
 import { DictionaryLoader } from './DictionaryLoader.js';
@@ -52,6 +56,114 @@ describe('Validate DictionaryLoader', () => {
         const dictionary = await dictionaryLoader.loadDictionary(def);
         const errors = dictionary.getErrors?.();
         expect(errors).toEqual([expectedError]);
+    });
+
+    test.each`
+        def                                                                     | raw
+        ${{ path: '${env:CSPELL_TEST_DIR}/words.txt' }}                         | ${'${env:CSPELL_TEST_DIR}/words.txt'}
+        ${{ path: 'https://${env:CSPELL_TEST_DIR}/words.txt' }}                 | ${'https://${env:CSPELL_TEST_DIR}/words.txt'}
+        ${{ path: './dicts', file: '${env:CSPELL_TEST_DIR}.txt' }}              | ${'./dicts/${env:CSPELL_TEST_DIR}.txt'}
+        ${{ path: './words.txt', btrie: '${env:CSPELL_TEST_DIR}/words.btrie' }} | ${'${env:CSPELL_TEST_DIR}/words.btrie'}
+    `('a path with a variable in settings not read from a config file is never read $raw', async ({ def, raw }) => {
+        onTestFinished(() => {
+            vi.restoreAllMocks();
+            vi.unstubAllEnvs();
+        });
+        vi.stubEnv('CSPELL_TEST_DIR', 'secret-value');
+        const vfs = getFileSystem();
+        const readFile = vi.spyOn(vfs, 'readFile');
+        const stat = vi.spyOn(vfs, 'stat');
+        const loader = new DictionaryLoader(vfs);
+
+        const internalDef = dDef({ name: 'words', ...def }) as DictionaryFileDefinitionInternal;
+        const dictionary = await loader.loadDictionary(internalDef);
+
+        const errors = dictionary.getErrors?.();
+        expect(errors).toEqual([oc({ message: 'failed to load', uri: raw })]);
+        expect(errors?.[0].cause).toBeInstanceOf(FilePathError);
+        expect(errors?.[0].cause).toEqual(
+            oc({ rawPath: raw, message: 'environment variables are only allowed in a local config file' }),
+        );
+        expect(dictionary.source).toBe(raw);
+        expect([internalDef.path, internalDef.btrie]).toContain(raw);
+        expect(readFile).not.toHaveBeenCalled();
+        expect(stat).not.toHaveBeenCalled();
+        expect(JSON.stringify(errors)).not.toContain('secret-value');
+    });
+
+    describe('a remote location from a variable', () => {
+        const remoteURL = new URL('https://secret.example/secret-value/');
+        const provider = createRedirectProvider('loader-test', remoteURL, pathToFileURL(path.join(root, 'temp/')));
+        let dispose: (() => void) | undefined;
+
+        beforeAll(() => {
+            dispose = getVirtualFS().registerFileSystemProvider(provider).dispose;
+        });
+
+        afterAll(() => dispose?.());
+
+        afterEach(() => {
+            vi.unstubAllEnvs();
+        });
+
+        test('a substituted path that fails to load is named by its raw path', async () => {
+            const raw = '${env:CSPELL_TEST_DIR}missing.txt';
+            vi.stubEnv('CSPELL_TEST_DIR', remoteURL.href);
+            const def = substitutedDef({ name: 'substituted', path: raw });
+
+            const dictionary = await dictionaryLoader.loadDictionary(def);
+
+            const errors = dictionary.getErrors?.();
+            expect(dictionary.source).toBe(raw);
+            expect(errors).toEqual([
+                oc({ message: 'failed to load', uri: raw, cause: oc({ message: `Failed to read "${raw}"` }) }),
+            ]);
+            expect(JSON.stringify(errors)).not.toContain('secret-value');
+        });
+
+        test('a substituted path that loads keeps its resolved source', async () => {
+            const raw = '${env:CSPELL_TEST_DIR}loader-raw/words.txt';
+            await fs.mkdir(path.join(root, 'temp/loader-raw'), { recursive: true });
+            await fs.writeFile(path.join(root, 'temp/loader-raw/words.txt'), 'apple\n');
+            vi.stubEnv('CSPELL_TEST_DIR', remoteURL.href);
+            const def = substitutedDef({ name: 'substituted', path: raw });
+
+            const dictionary = await dictionaryLoader.loadDictionary(def);
+
+            expect(dictionary.has('apple')).toBe(true);
+            expect(dictionary.source).toBe(new URL('loader-raw/words.txt', remoteURL).href);
+        });
+
+        test('a dictionary at the same location as a substituted one keeps its own path', async () => {
+            const raw = '${env:CSPELL_TEST_DIR}shared/missing.txt';
+            const file = new URL('shared/missing.txt', remoteURL).href;
+            vi.stubEnv('CSPELL_TEST_DIR', remoteURL.href);
+            const substituted = substitutedDef({ name: 'substituted', path: raw });
+            const plain = dDef({ name: 'plain', path: file });
+
+            const [dictSubstituted, dictPlain] = await Promise.all([
+                dictionaryLoader.loadDictionary(substituted),
+                dictionaryLoader.loadDictionary(plain),
+            ]);
+
+            expect(dictSubstituted.source).toBe(raw);
+            expect(dictPlain.getErrors?.()).toEqual([oc({ message: 'failed to load', uri: file })]);
+        });
+
+        test('a dictionary without a name is named from its raw path', () => {
+            vi.stubEnv('CSPELL_TEST_DIR', path.join(root, 'temp', 'secret-words.txt'));
+            const def = substitutedDef({ path: '${env:CSPELL_TEST_DIR}' } as DDef);
+
+            expect(def.name).toBe('${env:CSPELL_TEST_DIR}');
+        });
+
+        test('a substituted path that names a local file is not kept', () => {
+            vi.stubEnv('CSPELL_TEST_DIR', path.join(root, 'temp'));
+            const def = substitutedDef({ name: 'substituted', path: '${env:CSPELL_TEST_DIR}/missing.txt' });
+
+            expect(def).toEqual(oc({ path: path.join(root, 'temp', 'missing.txt') }));
+            expect(JSON.stringify(def)).not.toContain('${env:');
+        });
     });
 
     test.each`
@@ -304,3 +416,13 @@ function dDef(opts: DDef): DictionaryDefinitionInternal {
     const def = di(opts, pathToFileURL(__filename));
     return def;
 }
+
+/**
+ * A definition read from a config file, with `${env:NAME}` replaced in its paths.
+ */
+function substitutedDef(opts: DDef): DictionaryDefinitionInternal {
+    const configUrl = pathToFileURL(__filename);
+    return di(opts, configUrl, new EnvSubstitution(configUrl));
+}
+
+// cspell:ignore unstub

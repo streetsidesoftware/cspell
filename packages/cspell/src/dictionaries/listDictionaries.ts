@@ -3,10 +3,12 @@ import type {
     DictionaryDefinition,
     DictionaryDefinitionInline,
 } from '@cspell/cspell-types';
+import type { DictionaryDefinitionInfo } from 'cspell-lib';
 import {
     combineTextAndLanguageSettings,
     createDictionaryReferenceCollection,
     getDefaultSettings,
+    getDictionaryDefinitionInfo,
     getGlobalSettingsAsync,
     mergeSettings,
 } from 'cspell-lib';
@@ -27,6 +29,12 @@ export interface ListDictionariesResult {
      * The path to the dictionary file.
      */
     path?: string | undefined;
+    /**
+     * How to show the location of the dictionary file:
+     * - a URL, without its user name, password, query or fragment;
+     * - text to show as it is, such as a path that can't be used.
+     */
+    displayPath?: URL | string | undefined;
     /**
      * True if the dictionary is enabled.
      */
@@ -190,29 +198,31 @@ export async function listDictionaries(options: DictionariesOptions): Promise<Li
     const enabledDictionaries = new Set(dictRefs.enabled());
     const blockedDictionaries = new Set(dictRefs.blocked());
 
-    function toListDictionariesResult(dict: DictionaryDefinition): ListDictionariesResult {
+    function toListDictionariesResult(info: DictionaryDefinitionInfo): ListDictionariesResult {
+        const dict = info.definition;
         const inline = extractInlineDictionaries(dict);
         return {
-            name: dict.name,
-            description: dict.description,
+            name: info.name,
+            description: info.description,
             enabled: enabledDictionaries.has(dict.name),
             blocked: blockedDictionaries.has(dict.name),
-            path: dict.path,
+            path: info.path,
+            displayPath: info.displayPath,
             inline,
             locales: [...(dictionaryLocalesAndFileTypes.get(dict.name)?.locales || [])].sort(),
             fileTypes: [...(dictionaryLocalesAndFileTypes.get(dict.name)?.fileTypes || [])].sort(),
         };
     }
 
-    function filterDicts(dict: DictionaryDefinition): boolean {
+    function filterDicts(dict: DictionaryDefinitionInfo): boolean {
         if (options.enabled === undefined) return true;
         return options.enabled === enabledDictionaries.has(dict.name);
     }
 
-    const dictionaryDefinitions = (config.dictionaryDefinitions || []).filter(filterDicts);
-    dictionaryDefinitions.sort((a, b) => a.name.localeCompare(b.name));
+    const dictionaries = getDictionaryDefinitionInfo(config).filter(filterDicts);
+    dictionaries.sort((a, b) => a.name.localeCompare(b.name));
 
     const specialDicts = options.enabled !== false ? extractSpecialDictionaries(config) : [];
 
-    return [...specialDicts, ...dictionaryDefinitions.map(toListDictionariesResult)];
+    return [...specialDicts, ...dictionaries.map(toListDictionariesResult)];
 }
