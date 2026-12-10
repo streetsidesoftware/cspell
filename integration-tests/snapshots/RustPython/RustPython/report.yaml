@@ -3,9 +3,9 @@ Repository: RustPython/RustPython
 Url: https://github.com/RustPython/RustPython.git
 Args: '["**"]'
 Summary:
-  files: 1095
-  filesWithIssues: 155
-  issues: 11671
+  files: 1099
+  filesWithIssues: 156
+  issues: 11676
   errors: 0
 Errors: []
 
@@ -179,6 +179,7 @@ issues:
   - "crates/capi/src/weakrefobject.rs:1:1\tNo issues found"
   - "crates/codegen/Cargo.toml:1:1\tNo issues found"
   - "crates/codegen/src/compile.rs:1:1\tNo issues found"
+  - "crates/codegen/src/constants.rs:1:1\tNo issues found"
   - "crates/codegen/src/error.rs:1:1\tNo issues found"
   - "crates/codegen/src/ir.rs:1:1\tNo issues found"
   - "crates/codegen/src/lib.rs:1:1\tNo issues found"
@@ -253,6 +254,7 @@ issues:
   - "crates/compiler-core/src/varint.rs:1:1\tNo issues found"
   - "crates/compiler/Cargo.toml:1:1\tNo issues found"
   - "crates/compiler/src/lib.rs:1:1\tNo issues found"
+  - "crates/compiler/src/owned_drop.rs:1:1\tNo issues found"
   - "crates/derive-impl/Cargo.toml:1:1\tNo issues found"
   - "crates/derive-impl/src/class_docs.rs:1:1\tNo issues found"
   - "crates/derive-impl/src/compile_bytecode.rs:1:1\tNo issues found"
@@ -11998,16 +12000,17 @@ issues:
   - "extra_tests/snippets/stdlib_abc_number.py:1:1\tNo issues found"
   - "extra_tests/snippets/stdlib_abc.py:1:1\tNo issues found"
   - "extra_tests/snippets/stdlib_array.py:126:3          teset       U       # teset array.__contains__"
-  - "extra_tests/snippets/stdlib_ast.py:296:23       Truᵉ        U       (\"if False:\\n x = Truᵉ\", \"exec\", \"True\"),"
-  - "extra_tests/snippets/stdlib_ast.py:297:8        Truᵉ        U       (\"(Truᵉ) -> int\", \"func_type"
-  - "extra_tests/snippets/stdlib_ast.py:298:16       Falſe       U       (\"(int) -> Falſe\", \"func_type\", \"False"
-  - "extra_tests/snippets/stdlib_ast.py:299:16       Nºne        U       (\"import a.Nºne\", \"exec\", \"None\"),"
-  - "extra_tests/snippets/stdlib_ast.py:300:8        Truᵉ        U       (\"@Truᵉ\\ndef Falſe(): pass\""
-  - "extra_tests/snippets/stdlib_ast.py:300:18       Falſe       U       (\"@Truᵉ\\ndef Falſe(): pass\", \"exec\", \"True"
-  - "extra_tests/snippets/stdlib_ast.py:301:11       Truᵉ        U       (\"{1: Truᵉ, Falſe: 2}\", \"eval\""
-  - "extra_tests/snippets/stdlib_ast.py:301:17       Falſe       U       (\"{1: Truᵉ, Falſe: 2}\", \"eval\", \"True"
-  - "extra_tests/snippets/stdlib_ast.py:302:9        Truᵉ        U       (\"f(Truᵉ=1, *Falſe)\", \"eval\""
-  - "extra_tests/snippets/stdlib_ast.py:302:18       Falſe       U       (\"f(Truᵉ=1, *Falſe)\", \"eval\", \"True\"),"
+  - "extra_tests/snippets/stdlib_ast.py:357:18       udfff       U       frozenset((\"\\udfff\", \"\\ufffd\")),"
+  - "extra_tests/snippets/stdlib_ast.py:415:23       Truᵉ        U       (\"if False:\\n x = Truᵉ\", \"exec\", \"True\"),"
+  - "extra_tests/snippets/stdlib_ast.py:416:8        Truᵉ        U       (\"(Truᵉ) -> int\", \"func_type"
+  - "extra_tests/snippets/stdlib_ast.py:417:16       Falſe       U       (\"(int) -> Falſe\", \"func_type\", \"False"
+  - "extra_tests/snippets/stdlib_ast.py:418:16       Nºne        U       (\"import a.Nºne\", \"exec\", \"None\"),"
+  - "extra_tests/snippets/stdlib_ast.py:419:8        Truᵉ        U       (\"@Truᵉ\\ndef Falſe(): pass\""
+  - "extra_tests/snippets/stdlib_ast.py:419:18       Falſe       U       (\"@Truᵉ\\ndef Falſe(): pass\", \"exec\", \"True"
+  - "extra_tests/snippets/stdlib_ast.py:420:11       Truᵉ        U       (\"{1: Truᵉ, Falſe: 2}\", \"eval\""
+  - "extra_tests/snippets/stdlib_ast.py:420:17       Falſe       U       (\"{1: Truᵉ, Falſe: 2}\", \"eval\", \"True"
+  - "extra_tests/snippets/stdlib_ast.py:421:9        Truᵉ        U       (\"f(Truᵉ=1, *Falſe)\", \"eval\""
+  - "extra_tests/snippets/stdlib_ast.py:421:18       Falſe       U       (\"f(Truᵉ=1, *Falſe)\", \"eval\", \"True\"),"
   - "extra_tests/snippets/stdlib_asyncio.py:1:1\tNo issues found"
   - "extra_tests/snippets/stdlib_atexit.py:1:1\tNo issues found"
   - "extra_tests/snippets/stdlib_binascii.py:5:3         hexlify         U       # hexlify tests"
@@ -12131,7 +12134,8 @@ issues:
   - "extra_tests/snippets/stdlib_input_readline.py:1:1\tNo issues found"
   - "extra_tests/snippets/stdlib_io_blocking_buffer.py:1:1\tNo issues found"
   - "extra_tests/snippets/stdlib_io_bytesio.py:1:1\tNo issues found"
-  - "extra_tests/snippets/stdlib_io_stringio.py:1:1\tNo issues found"
+  - "extra_tests/snippets/stdlib_io_stringio.py:100:24       stringio    U       def test_uninitialized_stringio():"
+  - "extra_tests/snippets/stdlib_io_stringio.py:134:24       stringio    U       test_uninitialized_stringio()"
   - "extra_tests/snippets/stdlib_io.py:21:20         udfffé      U       (\"a\\ud800c\", \"\\udfffé\"),"
   - "extra_tests/snippets/stdlib_io.py:64:10         stringio    U       def test_stringio_restore_state():"
   - "extra_tests/snippets/stdlib_io.py:96:6          stringio    U       test_stringio_restore_state()"
@@ -12212,6 +12216,8 @@ issues:
   - "extra_tests/snippets/stdlib_signal.py:48:37         uncatchable     U       previous = signal.getsignal(uncatchable)"
   - "extra_tests/snippets/stdlib_signal.py:49:47         uncatchable     U       OSError, signal.signal, uncatchable, signal.SIG_IGN)"
   - "extra_tests/snippets/stdlib_signal.py:50:33         uncatchable     U       assert signal.getsignal(uncatchable) is previous"
+  - "extra_tests/snippets/stdlib_signal.py:427:25        pidfd           U       if hasattr(signal, \"pidfd_send_signal\"):"
+  - "extra_tests/snippets/stdlib_signal.py:429:49        pidfd           U       OverflowError, signal.pidfd_send_signal, *args,"
   - "extra_tests/snippets/stdlib_socket_fork_accept.py:1:1\tNo issues found"
   - "extra_tests/snippets/stdlib_socket.py:264:49        Xriginal    U       assert destination == b\"Xriginal\""
   - "extra_tests/snippets/stdlib_socket.py:325:33        udcff       U       socket.if_nametoindex(\"\\udcff\\udcfe\")"
@@ -12333,7 +12339,8 @@ issues:
   - "extra_tests/snippets/testutils.py:73:43         isisntance      U       isinstance(obj, klass), [\"isisntance(\", _typed(obj), \",\""
   - "extra_tests/snippets/testutils.py:73:75         klass           U       , _typed(obj), \",\", klass, \")\"]"
   - "extra_tests/snippets/vm_argument_errors.py:1:1\tNo issues found"
-  - "extra_tests/snippets/vm_frame_locals.py:248:44      AGEN    U       generator, \"ag_state\", \"AGEN_CLOSED\"),"
+  - "extra_tests/snippets/vm_frame_locals.py:323:44      AGEN    U       generator, \"ag_state\", \"AGEN_CLOSED\"),"
+  - "extra_tests/snippets/vm_special_method.py:1:1\tNo issues found"
   - "extra_tests/snippets/vm_specialization.py:1:1\tNo issues found"
   - "extra_tests/snippets/xfail_assert.py:1:1\tNo issues found"
   - "extra_tests/test_custom_text_test_runner.py:13:23       decolor     U       from _colorize import decolor"
@@ -12408,6 +12415,7 @@ issues:
   - "ruff.toml:1:1\tNo issues found"
   - "rust-toolchain.toml:1:1\tNo issues found"
   - "rustfmt.toml:1:1\tNo issues found"
+  - "rustpython-capi-exports.def:1:1\tNo issues found"
   - "scripts/bench.sh:1:21           nbody       U       for BENCH in \"int\" \"nbody\" \"fannkuch\" \"scimark"
   - "scripts/bench.sh:1:29           fannkuch    U       BENCH in \"int\" \"nbody\" \"fannkuch\" \"scimark\"; do"
   - "scripts/bench.sh:3:75           pyperf      U       BENCH}_cpython${CPYTHON}.pyperf\""

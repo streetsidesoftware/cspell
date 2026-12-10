@@ -3,7 +3,7 @@ Repository: wireapp/wire-desktop
 Url: https://github.com/wireapp/wire-desktop.git
 Args: '["*.md","electron/renderer/**/*.jsx","electron/src/**/*.ts","electron/html/*.html"]'
 Summary:
-  files: 90
+  files: 95
   filesWithIssues: 15
   issues: 74
   errors: 0
@@ -34,19 +34,19 @@ issues:
   - "electron/src/locale/index.ts:142:8          Українська      U       uk: 'Українська',"
   - "electron/src/logging/logCleanupScheduler.ts:20:13       Unrefable       U       export type UnrefableInterval = {"
   - "electron/src/logging/rendererDiagnostics.spec.ts:163:8          Subframe    U       'Subframe failure',"
-  - "electron/src/mainProcess.ts:506:51      webrtc      U       disable-features', 'webrtc-hide-local-ips-with"
-  - "electron/src/mainProcess.ts:506:78      mdns        U       hide-local-ips-with-mdns');"
+  - "electron/src/mainProcess.ts:527:51      webrtc      U       disable-features', 'webrtc-hide-local-ips-with"
+  - "electron/src/mainProcess.ts:527:78      mdns        U       hide-local-ips-with-mdns');"
   - "electron/src/managed/backends/macos.ts:33:45        APPLOCK     U       temPreferences.getUserDefault(APPLOCK_OVERRIDE_KEY, 'boolean"
   - "electron/src/managed/backends/windows.ts:37:33          subkey      U       enumerateKeys: (hive: number, subkey: string) => string["
   - "electron/src/managed/ManagedConfig.ts:34:3          applock     U       applockOverride: boolean;"
   - "electron/src/managed/ManagedConfig.ts:39:16         Applock     U       function detectApplockOverride(): boolean"
-  - "electron/src/preload/preload-webview.ts:295:37      polyfilling     U       This can be improved by polyfilling getDisplayMedia function"
-  - "electron/src/preload/preload-webview.ts:353:8       SQSERVICES      U       // see SQSERVICES-1882 and SQSERVICES"
+  - "electron/src/preload/preload-webview.ts:299:37      polyfilling     U       This can be improved by polyfilling getDisplayMedia function"
+  - "electron/src/preload/preload-webview.ts:357:8       SQSERVICES      U       // see SQSERVICES-1882 and SQSERVICES"
   - "electron/src/sso/MacWebAuthentication.ts:22:6           Nobjc       U       type NobjcObject = {[selector:"
   - "electron/src/sso/MacWebAuthentication.ts:51:84          objc        U       typedBlock} = require('objc-js');"
   - "electron/src/sso/MacWebAuthentication.ts:78:59          TSFN        U       always dispatch through a TSFN in Electron,"
-  - "README.md:58:50         HKLM        U       SOFTWARE\\Policies\\Wire` (HKLM, HKCU fallback) | `applockOve"
-  - "README.md:58:56         HKCU        U       Policies\\Wire` (HKLM, HKCU fallback) | `applockOverride"
-  - "README.md:73:44         Intune      U       automatically on an Intune/MDM-enrolled or Azure"
-  - "README.md:75:77         zclient     U       production is `com.wearezeta.zclient.mac`; dev/internal differ"
-  - "README.md:115:211       PKCE        U       not a single-use-code/PKCE exchange."
+  - "README.md:57:50         HKLM        U       SOFTWARE\\Policies\\Wire` (HKLM, HKCU fallback) | `applockOve"
+  - "README.md:57:56         HKCU        U       Policies\\Wire` (HKLM, HKCU fallback) | `applockOverride"
+  - "README.md:72:44         Intune      U       automatically on an Intune/MDM-enrolled or Azure"
+  - "README.md:74:77         zclient     U       production is `com.wearezeta.zclient.mac`; dev/internal differ"
+  - "README.md:114:211       PKCE        U       not a single-use-code/PKCE exchange."
