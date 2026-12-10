@@ -69,8 +69,8 @@ export class GitIgnoreFile {
             const { pattern, matcher, base } = rules[i];
             const raw = pattern.rawGlob.replace(/^!/, '');
             const recursive = raw.endsWith('/**');
-            // Rules for a folder name match the name, directory only rules match the name with the trailing `/`.
-            const m = matcher.matchEx(raw.endsWith('/') || recursive ? href : name);
+            // Rules for a folder name match the name, `dir/**` rules match the name with the trailing `/`.
+            const m = matcher.matchEx(recursive ? href : name);
             const rule: Partial<GlobMatchRule> = m;
             if (!m.matched && !rule.isNeg) continue;
             if (base?.match(name)) continue;
@@ -81,8 +81,14 @@ export class GitIgnoreFile {
 
     #toDirRule(pattern: GlobPatternNormalized): DirRule {
         const root = this.matcher.root;
+        const raw = pattern.rawGlob.replace(/^!/, '');
+        if (raw.endsWith('/') && pattern.glob.endsWith('/**/*')) {
+            // A `dir/` rule only matches the folder itself, not the folders below it.
+            const glob = pattern.glob.slice(0, -'/**/*'.length);
+            return { pattern, matcher: new GlobMatcher([{ ...pattern, glob }], { root }) };
+        }
         const matcher = new GlobMatcher([pattern], { root });
-        if (!pattern.rawGlob.replace(/^!/, '').endsWith('/**')) return { pattern, matcher };
+        if (!raw.endsWith('/**')) return { pattern, matcher };
         // The folder a `dir/**` rule is based on, which the rule does not match.
         const glob = pattern.glob.replace(/^!/, '').slice(0, -3);
         return { pattern, matcher, base: new GlobMatcher([{ ...pattern, glob }], { root }) };

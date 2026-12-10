@@ -229,23 +229,24 @@ describe('GitIgnoreHierarchy precedence', () => {
 
     // Expected values verified with `git add -n` / `git check-ignore` in a scratch repo.
     test.each`
-        files                                    | file                    | expected | comment
-        ${{ '': 'sub/**' }}                      | ${'sub/deep/'}          | ${true}  | ${'dir/** ignores a descendant folder'}
-        ${{ '': 'sub/**' }}                      | ${'sub/deep/x'}         | ${true}  | ${'dir/** ignores a file in a descendant folder'}
-        ${{ '': 'sub/**', 'sub/deep/': '!x' }}   | ${'sub/deep/x'}         | ${true}  | ${'a deeper negation cannot re-include a file in a folder ignored by dir/**'}
-        ${{ '': 'sub/**', 'sub/': '!keep.txt' }} | ${'sub/keep.txt'}       | ${false} | ${'a file directly in the dir/** folder can be re-included'}
-        ${{ '': '*.log', 'bar/': '!keep' }}      | ${'bar/keep/error.log'} | ${true}  | ${'a negated folder name does not re-include files that match another rule'}
-        ${{ '': 'foo\n!foo/' }}                  | ${'foo/file.txt'}       | ${false} | ${'a re-included folder does not ignore its files'}
-        ${{ '': 'sub/**\n!sub/**' }}             | ${'sub/'}               | ${false} | ${'sub/** then !sub/** does not ignore the folder'}
-        ${{ '': 'sub/**\n!sub/**' }}             | ${'sub/deep/'}          | ${false} | ${'!sub/** re-includes a descendant folder'}
-        ${{ '': 'sub/**\n!sub/**' }}             | ${'sub/deep/x'}         | ${false} | ${'!sub/** re-includes a file in a descendant folder'}
-        ${{ '': '*\n!sub/**' }}                  | ${'sub/'}               | ${true}  | ${'!sub/** does not re-include the folder ignored by *'}
-        ${{ '': '*\n!sub/**' }}                  | ${'sub/deep/'}          | ${true}  | ${'!sub/** does not re-include a descendant of a folder ignored by *'}
-        ${{ '': '*\n!sub/**' }}                  | ${'sub/deep/x'}         | ${true}  | ${'!sub/** does not re-include a file under a folder ignored by *'}
-        ${{ '': 'a/b/**' }}                      | ${'a/'}                 | ${false} | ${'a/b/** does not ignore the parent of its base'}
-        ${{ '': 'a/b/**' }}                      | ${'a/b/'}               | ${false} | ${'a/b/** does not ignore its base folder'}
-        ${{ '': 'a/b/**' }}                      | ${'a/b/c/'}             | ${true}  | ${'a/b/** ignores a folder in its base'}
-        ${{ '': 'a/b/**' }}                      | ${'a/b/c/x'}            | ${true}  | ${'a/b/** ignores a file in a folder in its base'}
+        files                                    | file                      | expected | comment
+        ${{ '': 'sub/**' }}                      | ${'sub/deep/'}            | ${true}  | ${'dir/** ignores a descendant folder'}
+        ${{ '': 'sub/**' }}                      | ${'sub/deep/x'}           | ${true}  | ${'dir/** ignores a file in a descendant folder'}
+        ${{ '': 'sub/**', 'sub/deep/': '!x' }}   | ${'sub/deep/x'}           | ${true}  | ${'a deeper negation cannot re-include a file in a folder ignored by dir/**'}
+        ${{ '': 'sub/**', 'sub/': '!keep.txt' }} | ${'sub/keep.txt'}         | ${false} | ${'a file directly in the dir/** folder can be re-included'}
+        ${{ '': '*.log', 'bar/': '!keep' }}      | ${'bar/keep/error.log'}   | ${true}  | ${'a negated folder name does not re-include files that match another rule'}
+        ${{ '': 'foo\n!foo/' }}                  | ${'foo/file.txt'}         | ${false} | ${'a re-included folder does not ignore its files'}
+        ${{ '': 'sub/**\n!sub/**' }}             | ${'sub/'}                 | ${false} | ${'sub/** then !sub/** does not ignore the folder'}
+        ${{ '': 'sub/**\n!sub/**' }}             | ${'sub/deep/'}            | ${false} | ${'!sub/** re-includes a descendant folder'}
+        ${{ '': 'sub/**\n!sub/**' }}             | ${'sub/deep/x'}           | ${false} | ${'!sub/** re-includes a file in a descendant folder'}
+        ${{ '': '*\n!sub/**' }}                  | ${'sub/'}                 | ${true}  | ${'!sub/** does not re-include the folder ignored by *'}
+        ${{ '': '*\n!sub/**' }}                  | ${'sub/deep/'}            | ${true}  | ${'!sub/** does not re-include a descendant of a folder ignored by *'}
+        ${{ '': '*\n!sub/**' }}                  | ${'sub/deep/x'}           | ${true}  | ${'!sub/** does not re-include a file under a folder ignored by *'}
+        ${{ '': 'a/b/**' }}                      | ${'a/'}                   | ${false} | ${'a/b/** does not ignore the parent of its base'}
+        ${{ '': 'lib/\n!src/lib' }}              | ${'src/lib/utils/foo.ts'} | ${false} | ${'dir/ does not ignore the folders below a re-included dir'}
+        ${{ '': 'a/b/**' }}                      | ${'a/b/'}                 | ${false} | ${'a/b/** does not ignore its base folder'}
+        ${{ '': 'a/b/**' }}                      | ${'a/b/c/'}               | ${true}  | ${'a/b/** ignores a folder in its base'}
+        ${{ '': 'a/b/**' }}                      | ${'a/b/c/x'}              | ${true}  | ${'a/b/** ignores a file in a folder in its base'}
     `('git compatibility: $comment: $file', ({ files, file, expected }) => {
         const h = hierarchy(files);
         expect(h.isIgnored(new URL(file, root))).toBe(expected);
