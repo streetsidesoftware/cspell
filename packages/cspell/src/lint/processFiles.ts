@@ -2,21 +2,22 @@ import { isAsyncIterable } from '@cspell/cspell-pipe';
 import { opMap, pipe } from '@cspell/cspell-pipe/sync';
 import type { CSpellSettings, CSpellSettingsWithSourceTrace, RunResult } from '@cspell/cspell-types';
 import type { ChalkInstance } from 'chalk';
-import { shouldCheckDocument } from 'cspell-lib';
+import type { StopAtLocation } from 'cspell-lib';
+import { isIgnoredByPresets, shouldCheckDocument } from 'cspell-lib';
 
 import type { LintFileReporter, LintFileResult } from '../reporters/LintFileResult.js';
 import type { LintReporter } from '../reporters/reporters.js';
 import { extractReporterIssueOptions, replayReportItems, ReportItemCollector } from '../reporters/reporters.js';
-import type { CreateCacheSettings, CSpellLintResultCache } from '../util/cache/index.js';
-import { createCache } from '../util/cache/index.js';
 import type { ConfigInfo } from '../util/configFileHelper.js';
-import { ApplicationError, toApplicationError } from '../util/errors.js';
+import { applicationAssert, toApplicationError } from '../util/errors.js';
 import { filenameToUri, getFileSize, isBinaryFile, readFileInfo, relativeToCwd } from '../util/fileHelper.js';
 import { prefetchIterable } from '../util/prefetch.js';
 import type { SymlinkChecker } from '../util/symlinks.js';
 import { createSymlinkChecker } from '../util/symlinks.js';
 import { getTimeMeasurer } from '../util/timer.js';
 import { sizeToNumber } from '../util/unitNumbers.js';
+import type { CSpellLintResultCache, LintCacheSettings } from './cache/index.js';
+import { createLintResultCache } from './cache/index.js';
 import { LinterError } from './LinterError.js';
 import type { LintRequest } from './LintRequest.js';
 import type { ProcessFileOptions } from './processFile.js';
@@ -35,8 +36,10 @@ const BATCH_PROCESS_SIZE = 1;
 
 interface PrefetchConfig {
     readonly root: LintRequest['root'];
+    readonly rootUrl: URL;
     readonly maxFileSize: LintRequest['maxFileSize'];
     readonly forceCheck: boolean;
+    readonly stopConfigSearchAt: readonly (URL | StopAtLocation)[] | undefined;
     readonly symlinks: SymlinkChecker;
     readonly followSymlinks: boolean;
     readonly verbose: boolean;
@@ -48,10 +51,17 @@ interface PrefetchConfig {
 
 function prefetch(fileToProcess: FileToProcess, cfg: PrefetchConfig): PrefetchFileResult {
     const { filename } = fileToProcess;
-    if (isBinaryFile(filename, cfg.root)) {
+    const url = filenameToUri(filename, cfg.root);
+    if (isBinaryFile(url)) {
         return {
             ...fileToProcess,
             result: Promise.resolve({ skip: true, skipReason: 'Binary file.' }),
+        };
+    }
+    if (!cfg.forceCheck && isIgnoredByPresets(url, cfg.rootUrl, cfg.config)) {
+        return {
+            ...fileToProcess,
+            result: Promise.resolve({ skip: true, skipReason: 'Excluded by ignorePathPresets.' }),
         };
     }
     const reportIssueOptions = extractReporterIssueOptions(cfg.config);
@@ -71,11 +81,10 @@ function prefetch(fileToProcess: FileToProcess, cfg: PrefetchConfig): PrefetchFi
             const fileResult = { ...cachedResult, elapsedTimeMs: getElapsedTimeMs() };
             return { fileResult };
         }
-        const uri = filenameToUri(filename, cfg.root).href;
         const { languageId, locale } = cfg;
         const checkResult = await shouldCheckDocument(
-            { uri, languageId, locale },
-            { forceCheck: cfg.forceCheck },
+            { uri: url.href, languageId, locale },
+            { forceCheck: cfg.forceCheck, stopConfigSearchAt: cfg.stopConfigSearchAt, root: cfg.rootUrl },
             cfg.config,
         );
         if (!checkResult.shouldCheck) {
@@ -108,7 +117,7 @@ export interface ProcessFilesOptions {
     readonly configErrors: Set<string>;
     readonly chalk: ChalkInstance;
     readonly userSettings: CSpellSettingsWithSourceTrace;
-    readonly cacheSettings: CreateCacheSettings;
+    readonly cacheSettings: LintCacheSettings;
     readonly symlinks?: SymlinkChecker | undefined;
     /**
      * Read files referenced by symbolic links.
@@ -121,13 +130,15 @@ export async function processFiles(
     options: ProcessFilesOptions,
 ): Promise<RunResult> {
     const status: RunResult = runResult();
-    const cache = await createCache(options.cacheSettings);
+    const cache = await createLintResultCache(options.cacheSettings, options.cfg.showContext);
     const failFast = options.cfg.options.failFast ?? options.configInfo.config.failFast ?? false;
     const reporter: LintFileReporter = options.lintReporter;
     const prefetchConfig: PrefetchConfig = {
         root: options.cfg.root,
+        rootUrl: options.cfg.rootUrl,
         maxFileSize: options.cfg.maxFileSize,
         forceCheck: !!options.cfg.options.forceCheck,
+        stopConfigSearchAt: options.configInfo.stopConfigSearchAt,
         symlinks: options.symlinks ?? createSymlinkChecker(options.cfg.root),
         followSymlinks: !!options.followSymlinks,
         verbose: options.verboseLevel > 0,
@@ -256,9 +267,7 @@ function processMaxFileSize(value: number | string | undefined): number | undefi
     if (!value) return undefined;
     if (typeof value === 'number') return value;
     const num = sizeToNumber(value);
-    if (Number.isNaN(num)) {
-        throw new ApplicationError(`Invalid max file size: "${value}"`);
-    }
+    applicationAssert(!Number.isNaN(num), `Invalid max file size: "${value}"`);
     return num;
 }
 

@@ -2,11 +2,11 @@ import { unindent } from '@streetsidesoftware/unindent';
 import type { AddHelpTextContext, Command, CommandOptions } from 'commander';
 
 import * as App from './application.mjs';
-import { collect, crOpt, prefixCollect } from './commandHelpers.js';
+import { collect, crOpt, dropDefaults, prefixCollect } from './commandHelpers.js';
 import { console } from './console.js';
+import { DEFAULT_CACHE_LOCATION, DEFAULT_CACHE_STRATEGY } from './lint/index.js';
 import type { LinterCliCommandOptions, LinterCliOptions } from './options.js';
 import { cvtLinterCliCommandOptionsToLinterCliOptions, ReportChoicesAll } from './options.js';
-import { DEFAULT_CACHE_LOCATION } from './util/cache/index.js';
 import { canUseColor } from './util/canUseColor.js';
 import { CheckFailed } from './util/errors.js';
 import { getOutputWidth } from './util/outputWidth.js';
@@ -36,6 +36,23 @@ Examples:
     cspell stdin://docs/doc.md      Check stdin as "./docs/doc.md"\
 `;
 
+const relativePaths = `
+Relative Paths:
+  Option                    Relative to
+  [globs...]                the root
+  [file://<path>]           the root
+  [stdin://<path>]          the root
+  --file                    the root
+  --exclude                 the root
+  --cache-location          the root
+  --root                    the current directory
+  --config                  the current directory
+  --file-list               the current directory
+    each path in the list   the list file's directory
+  --stop-config-search-at   the current directory
+  --gitignore-root          the current directory
+  --reporter                the current directory`;
+
 const advanced = `
 More Examples:
 
@@ -51,7 +68,7 @@ More Examples:
         Use a custom reporter. See API for details.
 
     cspell "*.md" --exclude CHANGELOG.md --files README.md CHANGELOG.md
-        Spell check only check "README.md" but NOT "CHANGELOG.md".
+        Spell check only "README.md" but NOT "CHANGELOG.md".
 
     cspell "/*.md" --no-must-find-files --files $FILES
         Only spell check the "/*.md" files in $FILES,
@@ -71,16 +88,14 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .description('Check spelling')
         .option(
             '-c, --config <cspell.json>',
-            'Configuration file to use.  By default cspell looks for cspell.json in the current directory.',
+            'Specify a configuration file to use. This option can be used multiple times.',
+            collect,
         )
         .addOption(crOpt('--config-search', 'Allow searching for configuration files.', undefined).hideHelp())
-        .option(
-            '--no-config-search',
-            'Disable automatic searching for additional configuration files in parent directories. Only the specified config file (if any) will be used.',
-        )
+        .option('--no-config-search', 'Disable the search for configuration near each file.')
         .option(
             '--stop-config-search-at <dir>',
-            'Specify a directory at which to stop searching for configuration files when walking up from the files being checked. Useful for limiting config inheritance.',
+            'Prevent searching for configuration files past <dir>. This option can be used multiple times.',
             collect,
         )
         .option(
@@ -140,7 +155,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .option('--fail-fast', 'Exit after first file with an issue or error.')
         .addOption(crOpt('--no-fail-fast', 'Process all files even if there is an error.').hideHelp())
         .option('--continue-on-error', 'Continue processing files even if there is a configuration error.')
-        .option('-r, --root <root folder>', 'Root directory, defaults to current directory.')
+        .addOption(crOpt('-r, --root <root folder>', 'Root directory.').default('.', 'current directory'))
         .addOption(crOpt('--relative', 'Issues are displayed relative to the root.').default(true).hideHelp())
         .option('--no-relative', 'Issues are displayed with absolute path instead of relative to the root.')
         .option('--show-context', 'Show the surrounding text around an issue.')
@@ -165,11 +180,10 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .addOption(
             crOpt('--cache-strategy <strategy>', 'Strategy to use for detecting changed files.')
                 .choices(['content', 'metadata'])
-                .default('content'),
+                .default(DEFAULT_CACHE_STRATEGY),
         )
-        .option(
-            '--cache-location <path>',
-            `Path to the cache file or directory. (default: "${DEFAULT_CACHE_LOCATION}")`,
+        .addOption(
+            crOpt('--cache-location <path>', 'Path to the cache file or directory.').default(DEFAULT_CACHE_LOCATION),
         )
         .option('--dot', 'Include files and directories starting with `.` (period) when matching globs.')
         .option('--glob-symlinks', 'Follow symbolic links when matching globs.')
@@ -180,7 +194,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         )
         .option('--gitignore', 'Ignore files matching glob patterns found in .gitignore files.')
         .option('--no-gitignore', 'Do NOT use .gitignore files.')
-        .option('--gitignore-root <path>', 'Prevent searching for .gitignore files past root.', collect)
+        .option('--gitignore-root <path>', 'Prevent searching for .gitignore files past <path>.', collect)
         .option('--validate-directives', 'Validate in-document CSpell directives.')
         .addOption(crOpt('--no-validate-directives', 'Do not validate in-document CSpell directives.').hideHelp())
         .option('--max-file-size <size>', 'Prevent checking large files. i.e 1MB, 50KB, 1GB')
@@ -198,7 +212,9 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         )
         .option('--disable-dictionary <name>', 'Disable a dictionary by name.', collect)
         .option('--reporter <module|path>', 'Specify one or more reporters to use.', collect)
-        .addOption(crOpt('--report <level>', 'Set how unknown words are reported').choices(ReportChoicesAll))
+        .addOption(
+            crOpt('--report <level>', 'Set how unknown words are reported').choices(ReportChoicesAll).default('all'),
+        )
         .addOption(
             crOpt('--skip-validation', 'Collect and process documents, but do not spell check.')
                 .implies({ cache: false })
@@ -219,7 +235,9 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
 }
 
 async function action(this: Command, fileGlobs: string[], cliOptions: LinterCliCommandOptions) {
-    const options = cvtLinterCliCommandOptionsToLinterCliOptions(cliOptions);
+    const options = cvtLinterCliCommandOptionsToLinterCliOptions(
+        dropDefaults(this, cliOptions, ['cacheStrategy', 'cacheLocation', 'root', 'report']),
+    );
     // console.error('lint: %o', { fileGlobs, options });
     const useExitCode = options.exitCode ?? true;
     if (options.skipValidation) {
@@ -233,9 +251,6 @@ async function action(this: Command, fileGlobs: string[], cliOptions: LinterCliC
     const { mustFindFiles, fileList, files, file, forceCheck } = options;
     if (forceCheck && !file?.length && !files?.length && !fileList?.length) {
         this.error('error: --force-check requires --file, --files, or --file-list to be specified');
-    }
-    if (fileGlobs.length && (file?.length || files?.length)) {
-        this.error('error: mixing globs and --file is not supported');
     }
     if (fileGlobs.length && forceCheck) {
         this.error('error: mixing globs and --force-check is not supported');
@@ -332,7 +347,11 @@ function lintHelpAfterOptions(command: Command, hiddenOptionsHeading: string): s
         }
         hiddenHelp.push(help.formatItem(options.flags, flagColWidth, options.description, help));
     }
-    output.push(...hiddenHelp, advanced);
+    output.push(...hiddenHelp);
+    if (showHidden) {
+        output.push(relativePaths);
+    }
+    output.push(advanced);
     return helpIssueTemplate(opts) + output.join('\n');
 }
 

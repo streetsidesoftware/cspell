@@ -3,12 +3,14 @@ Repository: vitest-dev/vitest
 Url: "https://github.com/vitest-dev/vitest"
 Args: ["--issues-summary-report","--locale=en,en-GB","."]
 Lines:
- CSpell: Files checked: 2943, skipped: 5, Issues found: 1933 in 500 files.
+ CSpell: Files checked: 3019, skipped: 5, Issues found: 1994 in 516 files.
  exit code: 1
 AGENTS.md:146:46    - Unknown word (ivya)       -- do not import from `ivya` outside the files that
-AGENTS.md:170:51    - Unknown word (overexplain) -- be BRIEF and do not overexplain. If you wrote a big
-AGENTS.md:206:61    - Unknown word (zizmor)      -- gated by actionlint and zizmor (pedantic persona).
-AGENTS.md:227:85    - Unknown word (rrweb)       -- sinonjs/fake-timers`, `rrweb-snapshot`) are version
+AGENTS.md:154:17    - Unknown word (typechecks) -- - The workspace typechecks with TypeScript 7 (native
+AGENTS.md:154:279   - Unknown word (twoslash)   -- and `test/typescript`, twoslash uses TypeScript 5 in
+AGENTS.md:171:51    - Unknown word (overexplain) -- be BRIEF and do not overexplain. If you wrote a big
+AGENTS.md:207:61    - Unknown word (zizmor)      -- gated by actionlint and zizmor (pedantic persona).
+AGENTS.md:228:85    - Unknown word (rrweb)       -- sinonjs/fake-timers`, `rrweb-snapshot`) are version
 LICENSE:3:46      - Unknown word (Vitest)     -- Present VoidZero Inc. and Vitest contributors
 README.md:104:5     - Unknown word (patak)      -- - [@patak-dev](https://github
 SECURITY.md:51:53     - Unknown word (cppp)       -- XSS [GHSA-2h32-95rg-cppp](https://github.com
@@ -20,8 +22,7 @@ _typos.toml:26:1      - Unknown word (Evalite)    -- Evalite = "Evalite"
 _typos.toml:27:20     - Unknown word (tinyhighlight) -- # Typo in upstream tinyhighlight LICENSE (TODO: fix upstream
 _typos.toml:28:1      - Unknown word (Additionaly)   -- Additionaly = "Additionaly"
 _typos.toml:8:1       - Unknown word (styl)       -- styl = "styl"
-docs/AGENTS.md:13:26     - Unknown word (twoslash)   -- Code blocks tagged `ts twoslash` are type-checked during
-docs/AGENTS.md:21:20     - Unknown word (frontmatter) -- - Config pages use frontmatter `title: <name> | Config
+docs/AGENTS.md:19:65     - Unknown word (frontmatter) -- description` in its frontmatter: 1 sentence that says
 docs/api/advanced/artifacts.md:149:3     - Unknown word (wcag)             -- wcagLevel: 'A' | 'AA' |
 docs/api/advanced/artifacts.md:28:41     - Unknown word (recordartifact) -- <Experimental /> {#recordartifact}
 docs/api/advanced/artifacts.md:54:43     - Unknown word (testartifactbase) -- <Experimental /> {#testartifactbase}
@@ -29,26 +30,27 @@ docs/api/advanced/plugin.md:131:56    - Unknown word (definecachekeygenerator) -
 docs/api/advanced/reporters.md:322:50    - Unknown word (ontestcaseannotate) -- Version>3.2.0</Version> {#ontestcaseannotate}
 docs/api/advanced/reporters.md:335:77    - Unknown word (ontestcaseartifactrecord) -- >4.0.11</Version> {#ontestcaseartifactrecord}
 docs/api/advanced/reporters.md:89:20     - Unknown word (onbrowserinit) -- ## onBrowserInit {#onbrowserinit}
-docs/api/advanced/test-case.md:349:51    - Unknown word (totestspecification) -- Version>4.1.0</Version> {#totestspecification}
+docs/api/advanced/test-case.md:377:51    - Unknown word (totestspecification) -- Version>4.1.0</Version> {#totestspecification}
 docs/api/advanced/test-module.md:37:47     - Unknown word (viteenvironment) -- Version>4.1.0</Version> {#viteenvironment}
+docs/api/advanced/test-project.md:165:81    - Unknown word (createrandom) -- perimental">5.2.0</Version> {#createrandom}
 docs/api/advanced/test-project.md:5:42      - Unknown word (testproject) -- Version>3.0.0</Version> {#testproject}
-docs/api/advanced/test-specification.md:81:47     - Unknown word (testnamepattern) -- Version>4.1.0</Version> {#testnamepattern}
-docs/api/advanced/test-specification.md:85:39     - Unknown word (testids)         -- Version>4.1.0</Version> {#testids}
-docs/api/advanced/test-specification.md:89:41     - Unknown word (testnames)       -- Version>5.1.0</Version> {#testnames}
-docs/api/advanced/test-specification.md:93:46     - Unknown word (testtagsfilter)  -- Version>4.1.0</Version> {#testtagsfilter}
-docs/api/advanced/vitest.md:325:44    - Unknown word (runtestfiles)               -- Version>4.1.0</Version> {#runtestfiles}
-docs/api/advanced/vitest.md:386:56    - Unknown word (getglobaltestnamepattern)   -- Version>4.0.0</Version> {#getglobaltestnamepattern}
+docs/api/advanced/test-specification.md:83:47     - Unknown word (testnamepattern) -- Version>4.1.0</Version> {#testnamepattern}
+docs/api/advanced/test-specification.md:87:39     - Unknown word (testids)         -- Version>4.1.0</Version> {#testids}
+docs/api/advanced/test-specification.md:91:41     - Unknown word (testnames)       -- Version>5.1.0</Version> {#testnames}
+docs/api/advanced/test-specification.md:95:46     - Unknown word (testtagsfilter)  -- Version>4.1.0</Version> {#testtagsfilter}
+docs/api/advanced/vitest.md:330:44    - Unknown word (runtestfiles)               -- Version>4.1.0</Version> {#runtestfiles}
+docs/api/advanced/vitest.md:391:56    - Unknown word (getglobaltestnamepattern)   -- Version>4.0.0</Version> {#getglobaltestnamepattern}
 docs/api/advanced/vitest.md:49:91     - Unknown word (gettestspecificationresult) -- 4</Version> {#cache-gettestspecificationresult}
-docs/api/advanced/vitest.md:546:52    - Unknown word (matchesprojectfilter)       -- Version>3.1.0</Version> {#matchesprojectfilter}
-docs/api/advanced/vitest.md:556:49    - Unknown word (waitfortestrunend)          -- Version>4.0.0</Version> {#waitfortestrunend}
-docs/api/advanced/vitest.md:564:54    - Unknown word (createcoverageprovider)     -- Version>4.0.0</Version> {#createcoverageprovider}
-docs/api/advanced/vitest.md:576:46    - Unknown word (enablecoverage)             -- Version>4.0.0</Version> {#enablecoverage}
-docs/api/advanced/vitest.md:586:47    - Unknown word (disablecoverage)            -- Version>4.0.0</Version> {#disablecoverage}
-docs/api/advanced/vitest.md:594:39    - Unknown word (getseed)                    -- Version>4.0.0</Version> {#getseed}
-docs/api/advanced/vitest.md:602:100   - Unknown word (parsespecification)         -- <Experimental /> {#parsespecification}
-docs/api/advanced/vitest.md:634:51    - Unknown word (parsespecifications)        -- Version>5.0.0</Version> {#parsespecifications}
-docs/api/advanced/vitest.md:657:108   - Unknown word (getsourcemodulediagnostic)  -- <Experimental /> {#getsourcemodulediagnostic}
-docs/api/advanced/vitest.md:716:44    - Unknown word (createreport)               -- Version>5.0.0</Version> {#createreport}
+docs/api/advanced/vitest.md:551:52    - Unknown word (matchesprojectfilter)       -- Version>3.1.0</Version> {#matchesprojectfilter}
+docs/api/advanced/vitest.md:561:49    - Unknown word (waitfortestrunend)          -- Version>4.0.0</Version> {#waitfortestrunend}
+docs/api/advanced/vitest.md:569:54    - Unknown word (createcoverageprovider)     -- Version>4.0.0</Version> {#createcoverageprovider}
+docs/api/advanced/vitest.md:581:46    - Unknown word (enablecoverage)             -- Version>4.0.0</Version> {#enablecoverage}
+docs/api/advanced/vitest.md:591:47    - Unknown word (disablecoverage)            -- Version>4.0.0</Version> {#disablecoverage}
+docs/api/advanced/vitest.md:599:39    - Unknown word (getseed)                    -- Version>4.0.0</Version> {#getseed}
+docs/api/advanced/vitest.md:609:100   - Unknown word (parsespecification)         -- <Experimental /> {#parsespecification}
+docs/api/advanced/vitest.md:641:51    - Unknown word (parsespecifications)        -- Version>5.0.0</Version> {#parsespecifications}
+docs/api/advanced/vitest.md:664:108   - Unknown word (getsourcemodulediagnostic)  -- <Experimental /> {#getsourcemodulediagnostic}
+docs/api/advanced/vitest.md:723:44    - Unknown word (createreport)               -- Version>5.0.0</Version> {#createreport}
 docs/api/assert.md:1085:75   - Unknown word (konacha)    -- } }, 'tea.green', 'konacha')
 docs/api/assert.md:1148:59   - Unknown word (Dont)       -- baz: 3 }, ['foo', 'iDontExist', 'baz'])
 docs/api/browser/assertions.md:1097:63   - Unknown word (ected)          -- )).toHaveSelection('ected')
@@ -73,8 +75,8 @@ docs/api/browser/locators.md:838:11    - Unknown word (fullpath)    -- // path -
 docs/api/browser/locators.md:989:44    - Unknown word (findelement) -- Version>4.1.0</Version> {#findelement}
 docs/api/browser/react.md:292:17    - Unknown word (renderhooks) -- #### rerender {#renderhooks-rerender}
 docs/api/expect.md:1005:26   - Unknown word (tomatchfilesnapshot) -- toMatchFileSnapshot {#tomatchfilesnapshot}
-docs/api/expect.md:1034:88   - Unknown word (tomatcharisnapshot)  -- <Experimental /> {#tomatcharisnapshot}
-docs/api/expect.md:1054:94   - Unknown word (tomatchariainlinesnapshot) -- <Experimental /> {#tomatchariainlinesnapshot}
+docs/api/expect.md:1034:51   - Unknown word (tomatcharisnapshot)  -- Version>4.1.4</Version> {#tomatcharisnapshot}
+docs/api/expect.md:1054:57   - Unknown word (tomatchariainlinesnapshot) -- Version>4.1.4</Version> {#tomatchariainlinesnapshot}
 docs/api/expect.md:1475:51   - Unknown word (tohavebeenexhausted)       -- Version>5.0.0</Version> {#tohavebeenexhausted}
 docs/api/expect.md:1530:41   - Unknown word (callcount)                 -- Version>4.1.0</Version> {#callcount}
 docs/api/expect.md:1550:42   - Unknown word (calledwith)                -- Version>4.1.0</Version> {#calledwith}
@@ -86,22 +88,28 @@ docs/api/expect.md:1714:44   - Unknown word (returnedwith)              -- Versi
 docs/api/expect.md:1736:45   - Unknown word (returnedtimes)             -- Version>4.1.0</Version> {#returnedtimes}
 docs/api/expect.md:1800:44   - Unknown word (calledbefore)              -- Version>4.1.0</Version> {#calledbefore}
 docs/api/expect.md:1820:43   - Unknown word (calledafter)               -- Version>4.1.0</Version> {#calledafter}
-docs/api/expect.md:2091:28   - Unknown word (closeto)                   -- expect.closeTo {#expect-closeto}
-docs/api/expect.md:2232:23   - Unknown word (arktype)                   -- import { type } from 'arktype'
-docs/api/expect.md:2325:39   - Unknown word (addequalitytesters)        -- addEqualityTesters {#expect-addequalitytesters}
+docs/api/expect.md:2087:28   - Unknown word (closeto)                   -- expect.closeTo {#expect-closeto}
+docs/api/expect.md:2228:23   - Unknown word (arktype)                   -- import { type } from 'arktype'
+docs/api/expect.md:2321:39   - Unknown word (addequalitytesters)        -- addEqualityTesters {#expect-addequalitytesters}
 docs/api/expect.md:740:11    - Unknown word (applefruits) -- expect('applefruits').toMatch('fruit')
-docs/api/hooks.md:372:22    - Unknown word (ontestfinished) -- ## onTestFinished {#ontestfinished}
+docs/api/hooks.md:390:22    - Unknown word (ontestfinished) -- ## onTestFinished {#ontestfinished}
 docs/api/mock.md:163:7     - Unknown word (Nellies)    -- const NelliesBucket = mockFn(0)
 docs/api/mock.md:429:41    - Unknown word (mockthrow)  -- Version>4.1.0</Version> {#mockthrow}
 docs/api/mock.md:443:45    - Unknown word (mockthrowonce) -- Version>4.1.0</Version> {#mockthrowonce}
-docs/api/test.md:668:52    - Unknown word (aroundeach) -- .0</Version> {#test-aroundeach}
-docs/api/test.md:672:51    - Unknown word (aroundall)  -- .0</Version> {#test-aroundall}
+docs/api/random.md:34:159    - Unknown word (splitmix)   -- comes from 2 outputs of splitmix64 on the 64-bit seed
+docs/api/random.md:34:24     - Unknown word (xoshiro)    -- random source is a [`xoshiro128**`](https://prng
+docs/api/test.md:197:80    - Unknown word (fakerandom) -- perimental">5.2.0</Version> {#fakerandom}
+docs/api/test.md:726:52    - Unknown word (aroundeach) -- .0</Version> {#test-aroundeach}
+docs/api/test.md:730:51    - Unknown word (aroundall)  -- .0</Version> {#test-aroundall}
 docs/api/vi.md:1038:38   - Unknown word (advancetimerstonextframe) -- advanceTimersToNextFrame {#vi-advancetimerstonextframe}
-docs/api/vi.md:1240:55   - Unknown word (settimertickmode)         -- .1.0</Version> {#vi-settimertickmode}
-docs/api/vi.md:1247:98   - Unknown word (macrotask)                -- available timer after each macrotask.
-docs/api/vi.md:1280:26   - Unknown word (isfaketimers)             -- vi.isFakeTimers {#vi-isfaketimers}
-docs/api/vi.md:1369:35   - Unknown word (ECONNREFUSED)             -- server started: connect ECONNREFUSED
-docs/api/vi.md:1527:51   - Unknown word (definehelper)             -- .1.0</Version> {#vi-definehelper}
+docs/api/vi.md:1249:55   - Unknown word (settimertickmode)         -- .1.0</Version> {#vi-settimertickmode}
+docs/api/vi.md:1256:98   - Unknown word (macrotask)                -- available timer after each macrotask.
+docs/api/vi.md:1289:26   - Unknown word (isfaketimers)             -- vi.isFakeTimers {#vi-isfaketimers}
+docs/api/vi.md:1307:89   - Unknown word (usefakerandom)            -- .2.0</Version> {#vi-usefakerandom}
+docs/api/vi.md:1356:88   - Unknown word (isfakerandom)             -- .2.0</Version> {#vi-isfakerandom}
+docs/api/vi.md:1364:89   - Unknown word (userealrandom)            -- .2.0</Version> {#vi-userealrandom}
+docs/api/vi.md:1445:35   - Unknown word (ECONNREFUSED)             -- server started: connect ECONNREFUSED
+docs/api/vi.md:1639:51   - Unknown word (definehelper)             -- .1.0</Version> {#vi-definehelper}
 docs/api/vi.md:694:21    - Unknown word (stubenv)    -- ### vi.stubEnv {#vi-stubenv}
 docs/api/vi.md:703:126   - Unknown word (unstub)     -- value by calling `vi.unstubAllEnvs`.
 docs/api/vi.md:734:27    - Unknown word (unstuballenvs) -- vi.unstubAllEnvs {#vi-unstuballenvs}
@@ -136,24 +144,28 @@ docs/config/coverage.md:477:13    - Unknown word (instrumenter)    -- ## coverag
 docs/config/coverage.md:479:24    - Unknown word (Instrumenter)    -- *Type:** `(options: InstrumenterOptions) => CoverageInstrument
 docs/config/coverage.md:544:70    - Unknown word (autoattachsubprocess) -- Version> {#coverage-autoattachsubprocess}
 docs/config/deps.md:31:213    - Unknown word (rebundling) -- it directly or force rebundling with `deps.optimizer
-docs/config/experimental.md:135:55    - Unknown word (importdurationsprint) -- print {#experimental-importdurationsprint}
-docs/config/experimental.md:146:62    - Unknown word (importdurationsfailondanger) -- failOnDanger {#experimental-importdurationsfailondanger}
-docs/config/experimental.md:159:55    - Unknown word (importdurationslimit)        -- limit {#experimental-importdurationslimit}
-docs/config/experimental.md:166:60    - Unknown word (importdurationsthresholds)   -- thresholds {#experimental-importdurationsthresholds}
-docs/config/experimental.md:180:94    - Unknown word (vitemodulerunner)            -- Version> {#experimental-vitemodulerunner}
-docs/config/experimental.md:317:89    - Unknown word (vcsprovider)                 -- Version> {#experimental-vcsprovider}
-docs/config/experimental.md:420:96    - Unknown word (recorddependencies)          -- Version> {#experimental-recorddependencies}
-docs/config/experimental.md:463:91    - Unknown word (tracetimeline)               -- Version> {#experimental-tracetimeline}
-docs/config/experimental.md:496:88    - Unknown word (nodeloader)                  -- Version> {#experimental-nodeloader}
-docs/config/experimental.md:505:86    - Unknown word (preparse)                    -- Version> {#experimental-preparse}
-docs/config/experimental.md:82:93     - Unknown word (importdurations) -- Version> {#experimental-importdurations}
-docs/config/faketimers.md:69:59     - Unknown word (faketimers) -- Version>5.1.0</Version> {#faketimers-fakenodebuiltins}
-docs/config/faketimers.md:69:70     - Unknown word (fakenodebuiltins) -- Version> {#faketimers-fakenodebuiltins}
+docs/config/experimental.md:106:94    - Unknown word (vitemodulerunner)            -- Version> {#experimental-vitemodulerunner}
+docs/config/experimental.md:243:89    - Unknown word (vcsprovider)                 -- Version> {#experimental-vcsprovider}
+docs/config/experimental.md:346:96    - Unknown word (recorddependencies)          -- Version> {#experimental-recorddependencies}
+docs/config/experimental.md:389:91    - Unknown word (tracetimeline)               -- Version> {#experimental-tracetimeline}
+docs/config/experimental.md:420:88    - Unknown word (nodeloader)                  -- Version> {#experimental-nodeloader}
+docs/config/experimental.md:429:86    - Unknown word (preparse)                    -- Version> {#experimental-preparse}
+docs/config/experimental.md:61:55     - Unknown word (importdurationsprint) -- print {#experimental-importdurationsprint}
+docs/config/experimental.md:72:62     - Unknown word (importdurationsfailondanger) -- failOnDanger {#experimental-importdurationsfailondanger}
+docs/config/experimental.md:85:55     - Unknown word (importdurationslimit)        -- limit {#experimental-importdurationslimit}
+docs/config/experimental.md:8:93      - Unknown word (importdurations) -- Version> {#experimental-importdurations}
+docs/config/experimental.md:92:60     - Unknown word (importdurationsthresholds)   -- thresholds {#experimental-importdurationsthresholds}
+docs/config/faketimers.md:48:51     - Unknown word (faketimers) -- Version>5.2.0</Version> {#faketimers-tickmode}
+docs/config/faketimers.md:48:62     - Unknown word (tickmode)   -- Version> {#faketimers-tickmode}
+docs/config/faketimers.md:78:70     - Unknown word (fakenodebuiltins) -- Version> {#faketimers-fakenodebuiltins}
+docs/config/opentelemetry.md:45:42     - Unknown word (sdkpath)    -- sdkPath {#opentelemetry-sdkpath}
+docs/config/opentelemetry.md:88:49     - Unknown word (browsersdkpath) -- rowserSdkPath {#opentelemetry-browsersdkpath}
 docs/config/outputfile.md:6:26      - Unknown word (outputfile) -- outputFile <CRoot /> {#outputfile}
 docs/config/pool.md:16:104    - Unknown word (chdir)      -- APIs such as `process.chdir()`. Changing `process
 docs/config/pool.md:29:331    - Unknown word (teardowns)  -- emorylimit) repeatedly, these teardowns pile up and also slow
+docs/config/restorerandom.md:6:81      - Unknown word (restorerandom) -- perimental">5.2.0</Version> {#restorerandom}
 docs/config/retry.md:101:32    - Unknown word (ETIMEDOUT)  -- condition: /ECONNREFUSED|ETIMEDOUT/i, // Retry on connection
-docs/config/sequence.md:157:35    - Unknown word (setupfiles) -- setupFiles {#sequence-setupfiles}
+docs/config/sequence.md:154:35    - Unknown word (setupfiles) -- setupFiles {#sequence-setupfiles}
 docs/config/snippets/trace-timeline-failure.ansi:21:54     - Unknown word (msrc)       -- +2ms 120ms  [2msrc/search.test.ts:5:12
 docs/config/stricttags.md:16:61     - Unknown word (fortnend)   -- error because the tag `fortnend` has a typo (it should
 docs/config/stricttags.md:6:41      - Unknown word (stricttags) -- Version>4.1.0</Version> {#stricttags}
@@ -165,11 +177,11 @@ docs/guide/benchmarking.md:416:32    - Unknown word (deoptimization) -- mixed sh
 docs/guide/browser/component-testing.md:10:131    - Unknown word (Qwik)       -- Svelte, Lit, Preact, Qwik, Solid, Marko, and more
 docs/guide/browser/component-testing.md:10:144    - Unknown word (Marko)      -- Preact, Qwik, Solid, Marko, and more. This guide
 docs/guide/browser/component-testing.md:171:6     - Unknown word (marko)      -- - [`@marko/testing-library`](https
-docs/guide/browser/index.md:243:8     - Unknown word (qwik)       -- ```ts [qwik]
-docs/guide/browser/index.md:364:129   - Unknown word (headlessly) -- UI but have tests run headlessly, you can install the
+docs/guide/browser/index.md:259:8     - Unknown word (qwik)       -- ```ts [qwik]
 docs/guide/browser/index.md:36:1      - Unknown word (bunx)       -- bunx vitest init browser
-docs/guide/browser/index.md:586:6     - Unknown word (solidjs)    -- - [`@solidjs/testing-library`](https
-docs/guide/browser/snippets/trace-failure.ansi:21:34     - Unknown word (mget)       -- [36mgetByLabel('Email')
+docs/guide/browser/index.md:380:129   - Unknown word (headlessly) -- UI but have tests run headlessly, you can install the
+docs/guide/browser/index.md:602:6     - Unknown word (solidjs)    -- - [`@solidjs/testing-library`](https
+docs/guide/browser/snippets/trace-failure.ansi:21:26     - Unknown word (mget)       -- fill [36mgetByLabel('Email')
 docs/guide/browser/snippets/trace-failure.ansi:2:25      - Unknown word (mexpect)    -- m[1mError[22m: [2mexpect([22melement[2m).toHaveTextC
 docs/guide/browser/snippets/trace-failure.ansi:2:37      - Unknown word (melement)   -- 22m: [2mexpect([22melement[2m).toHaveTextContent
 docs/guide/browser/trace-view.md:141:48    - Unknown word (CSSOM)      -- through the browser's CSSOM. Readable `<style>`
@@ -178,16 +190,16 @@ docs/guide/browser/visual-regression-testing.md:273:16    - Unknown word (ssim) 
 docs/guide/browser/visual-regression-testing.md:274:16    - Unknown word (gmsd)       -- - [`@blazediff/gmsd`](https://blazediff
 docs/guide/browser/visual-regression-testing.md:274:75    - Unknown word (GMSD)       -- , a single-threaded GMSD (Gradient Magnitude
 docs/guide/browser/visual-regression-testing.md:280:15    - Unknown word (Ssim)       -- import type { SsimOptionsExtended } from
-docs/guide/browser/visual-regression-testing.md:900:15    - Unknown word (chromaui)   -- uses: chromaui/action@latest
-docs/guide/cli.md:172:10    - Unknown word (Autocompletions) -- ## Shell Autocompletions
-docs/guide/cli.md:174:23    - Unknown word (autocompletions) -- Vitest provides shell autocompletions for commands, options
-docs/guide/cli.md:73:9      - Unknown word (lintstagedrc) -- ```js [.lintstagedrc.js]
+docs/guide/browser/visual-regression-testing.md:904:15    - Unknown word (chromaui)   -- uses: chromaui/action@latest
+docs/guide/cli.md:174:10    - Unknown word (Autocompletions) -- ## Shell Autocompletions
+docs/guide/cli.md:176:23    - Unknown word (autocompletions) -- Vitest provides shell autocompletions for commands, options
+docs/guide/cli.md:75:9      - Unknown word (lintstagedrc) -- ```js [.lintstagedrc.js]
 docs/guide/common-errors.md:240:7     - Unknown word (extensionless) -- - use extensionless relative imports in
 docs/guide/comparisons.md:11:46     - Unknown word (sodatea)    -- Jest in Vite setups. [@sodatea](https://bsky.app/profile
 docs/guide/comparisons.md:31:140    - Unknown word (Vitesse)    -- their App's UI using [Vitesse](https://github.com
 docs/guide/comparisons.md:45:52     - Unknown word (remcovaes)  -- Vite project, use [@remcovaes/web-test-runner-vite
 docs/guide/coverage.md:292:24    - Unknown word (println)    -- this.contentWriter.println('Start of custom coverage
-docs/guide/features.md:301:26    - Unknown word (unhandledrejection) -- window.addEventListener('unhandledrejection', () => {
+docs/guide/features.md:299:26    - Unknown word (unhandledrejection) -- window.addEventListener('unhandledrejection', () => {
 docs/guide/ide.md:27:73     - Unknown word (webstorm)   -- dark'}.png`" w-60 alt="webstorm logo">
 docs/guide/index.md:12:25     - Unknown word (veetest)    -- Vitest (pronounced as _"veetest"_) is a next generation
 docs/guide/learn/snippets/debug-output-fail.ansi:14:25     - Unknown word (mtest)      -- m 6|[22m   [34mtest[39m([32m'sets the
@@ -199,12 +211,12 @@ docs/guide/migration/index.md:349:4     - Unknown word (Unawaited)  -- ## Unawai
 docs/guide/migration/index.md:556:74    - Unknown word (attachements) -- attachmentsdir)): `.vitest-attachements/` → `.vitest/attachments
 docs/guide/mocking/functions.md:22:46     - Unknown word (Testman)    -- test message', from: 'Testman' },
 docs/guide/mocking/globals.md:14:3      - Unknown word (unobserve)  -- unobserve = vi.fn()
-docs/guide/open-telemetry.md:162:96    - Unknown word (TRACESTATE) -- the `TRACEPARENT` and `TRACESTATE` environment variables
+docs/guide/open-telemetry.md:154:96    - Unknown word (TRACESTATE) -- the `TRACEPARENT` and `TRACESTATE` environment variables
 docs/guide/profiling-test-performance.md:243:4     - Unknown word (Speedscope)  -- - [Speedscope](https://www.speedscope
 docs/guide/profiling-test-performance.md:54:106    - Unknown word (heapprofile) -- test-runner-profile/*.heapprofile` files generated. See
 docs/guide/profiling-test-performance.md:54:67     - Unknown word (cpuprofile) -- test-runner-profile/*.cpuprofile` and `test-runner-profile
-docs/guide/recipes/db-transaction.md:38:76     - Unknown word (savepoints) -- nested transactions or savepoints, which covers most modern
-docs/guide/recipes/disable-isolation.md:41:24     - Unknown word (deisolate)  -- test file is safe to deisolate when it does not:
+docs/guide/recipes/db-transaction.md:39:76     - Unknown word (savepoints) -- nested transactions or savepoints, which covers most modern
+docs/guide/recipes/disable-isolation.md:42:24     - Unknown word (deisolate)  -- test file is safe to deisolate when it does not:
 docs/guide/reporters.md:420:5     - Unknown word (suitename)  -- - `{suitename}` – top-level `describe
 docs/guide/snippets/benchmark-per-project.ansi:4:193     - Unknown word (msamples)   -- [1m rme[22m  [1msamples[22m
 docs/guide/snippets/benchmark-per-project.ansi:4:7       - Unknown word (mname)      -- [1mname [22m  
@@ -221,7 +233,7 @@ docs/package.json:23:7      - Unknown word (iconify)    -- "@iconify-json/carbon
 docs/package.json:26:7      - Unknown word (shikijs)    -- "@shikijs/transformers": "^4.
 docs/package.json:28:7      - Unknown word (unocss)     -- "@unocss/reset": "catalog:",
 docs/package.json:32:7      - Unknown word (voidzero)   -- "@voidzero-dev/vitepress-theme
-docs/package.json:41:23     - Unknown word (llms)       -- "vitepress-plugin-llms": "^1.14.0",
+docs/package.json:42:23     - Unknown word (llms)       -- "vitepress-plugin-llms": "^1.15.0",
 docs/public/_headers:4:27      - Unknown word (nosniff)    -- Content-Type-Options: nosniff
 docs/public/_redirects:24:16     - Unknown word (webdriverio) -- /guide/browser/webdriverio /config/browser/webdriverio
 docs/public/bolt.svg:1:542     - Unknown word (evenodd)    -- "/><path fill-rule="evenodd" clip-rule="evenodd
@@ -240,8 +252,8 @@ netlify.toml:11:157    - Unknown word (nistp)      -- keytype":"ecdsa-sha2-nistp
 netlify.toml:11:75     - Unknown word (keyid)      -- -29T00:00:00.000Z","keyid":"SHA256:jl3bwswu80PjjokCgh
 netlify.toml:2:18      - Unknown word (vitepress)  -- publish = "docs/.vitepress/dist"
 package.json:36:6      - Unknown word (typebuild)  -- "typebuild": "node ./scripts/explain
-package.json:51:6      - Unknown word (bumpp)      -- "bumpp": "^12.3.0",
-package.json:52:6      - Unknown word (changelogithub) -- "changelogithub": "^15.0.5",
+package.json:52:6      - Unknown word (bumpp)      -- "bumpp": "^12.3.0",
+package.json:53:6      - Unknown word (changelogithub) -- "changelogithub": "^15.0.5",
 packages/browser-playwright/package.json:45:15     - Unknown word (premove)    -- "build": "premove dist && pnpm rollup
 packages/browser-playwright/package.json:60:6      - Unknown word (tinyrainbow) -- "tinyrainbow": "catalog:"
 packages/browser-playwright/src/commands/keyboard.ts:65:4      - Unknown word (Backquote)  -- 'Backquote',
@@ -260,35 +272,37 @@ packages/browser/package.json:96:6      - Unknown word (birpc)      -- "birpc": 
 packages/browser/src/client/client.ts:2:15      - Unknown word (Birpc)      -- import type { BirpcReturn } from 'birpc
 packages/browser/src/client/orchestrator.ts:241:36    - Unknown word (iframeerror) -- event = new CustomEvent('iframeerror', { detail: error }
 packages/browser/src/client/public/error-catcher.js:28:17     - Unknown word (Unhandler)  -- function throwUnhandlerError(e) {
-packages/browser/src/client/public/esm-client-injector.js:60:36     - Unknown word (gmix)       -- !/^(?!.*?(.).*?\1)[gmixXsuUAJ]+$/.test(m[3]
+packages/browser/src/client/public/esm-client-injector.js:62:36     - Unknown word (gmix)       -- !/^(?!.*?(.).*?\1)[gmixXsuUAJ]+$/.test(m[3]
 packages/browser/src/client/tester/expect/toHaveAccessibleErrorMessage.ts:19:47     - Unknown word (redent)     -- entFromUserInput, getMessage, redent } from './utils'
 packages/browser/src/client/tester/expect/utils.ts:253:44    - Unknown word (valuenow)   -- element.getAttribute('aria-valuenow'))
 packages/browser/src/client/tester/logger.ts:100:23    - Unknown word (WDIO)       -- if (args[0] === '[WDIO]') {
 packages/browser/src/client/tester/logger.ts:98:37     - Unknown word (wdio)       -- shadow root logs from wdio
-packages/browser/src/client/tester/mocker-interceptor.ts:33:18     - Unknown word (importmap)  -- script.type = 'importmap'
-packages/browser/src/client/tester/runner.ts:345:22    - Unknown word (browserv)   -- const query = `browserv=${hash}`
-packages/browser/src/client/tester/runner.ts:346:13    - Unknown word (importpath) -- const importpath = `${prefix}${filepath
+packages/browser/src/client/tester/mocker-interceptor.ts:39:18     - Unknown word (importmap)  -- script.type = 'importmap'
+packages/browser/src/client/tester/runner.ts:347:22    - Unknown word (browserv)   -- const query = `browserv=${hash}`
+packages/browser/src/client/tester/runner.ts:348:13    - Unknown word (importpath) -- const importpath = `${prefix}${filepath
 packages/browser/src/node/commands/screenshotMatcher/types.ts:15:6      - Unknown word (Promisable) -- type Promisable<T> = T | Promise<T>
-packages/browser/src/node/index.ts:502:29    - Unknown word (effectful)  -- msw is a large, side-effectful service-worker library
-packages/browser/src/node/mocks.ts:77:27     - Unknown word (Unmocks)    -- (await getStaticUnmocks(vite, mockResolver,
+packages/browser/src/node/index.ts:527:29    - Unknown word (effectful)  -- msw is a large, side-effectful service-worker library
+packages/browser/src/node/mocks.ts:174:66    - Unknown word (imba)       -- vue|marko|svelte|astro|imba|mdx)$/
+packages/browser/src/node/mocks.ts:79:27     - Unknown word (Unmocks)    -- (await getStaticUnmocks(vite, mockResolver,
 packages/browser/src/node/mocks.ts:9:3       - Unknown word (Autospied)  -- AutospiedModule,
 packages/browser/src/node/serverTester.ts:73:11     - Unknown word (indexhtml)  -- const indexhtml = await browserProject
 packages/coverage-istanbul/package.json:55:6      - Unknown word (magicast)   -- "magicast": "catalog:",
 packages/coverage-istanbul/package.json:56:6      - Unknown word (obug)       -- "obug": "catalog:",
 packages/coverage-istanbul/src/provider.ts:3:15      - Unknown word (Proxified)  -- import type { ProxifiedModule } from 'magicast
 packages/coverage-v8/package.json:57:7      - Unknown word (bcoe)       -- "@bcoe/v8-coverage": "^1.0
-packages/coverage-v8/src/provider.ts:8:21      - Unknown word (Covs)       -- import { mergeScriptCovs } from '@bcoe/v8-coverage
+packages/coverage-v8/src/provider.ts:15:21     - Unknown word (Covs)       -- import { mergeScriptCovs } from '@bcoe/v8-coverage
 packages/expect/rollup.config.js:36:5      - Unknown word (onwarn)     -- onwarn,
-packages/expect/src/jest-expect.ts:77:72     - Unknown word (ssfi)       -- error, utils.flag(this, 'ssfi'))
+packages/expect/src/jest-expect.ts:78:72     - Unknown word (ssfi)       -- error, utils.flag(this, 'ssfi'))
 packages/expect/src/types.ts:46:3      - Unknown word (dont)       -- dontThrow?: () => void
 packages/mocker/package.json:90:7      - Unknown word (jridgewell) -- "@jridgewell/trace-mapping": "catalog
 packages/mocker/src/browser/mocker.ts:1:54      - Unknown word (automocker) -- kInstanceProcedure } from '../automocker'
 packages/mocker/src/node/esmWalker.ts:14:18     - Unknown word (eswalk)     -- import { walk as eswalk } from 'estree-walker
-packages/mocker/src/node/hoistMocks.ts:663:17    - Unknown word (quasis)     -- return node.quasis[0].value.cooked ?? undefined
+packages/mocker/src/node/hoistMocks.ts:680:17    - Unknown word (quasis)     -- return node.quasis[0].value.cooked ?? undefined
 packages/mocker/src/node/hoistMocksPlugin.ts:79:7      - Unknown word (keeb)       -- // to keeb backwards compat
 packages/snapshot/src/port/inlineSnapshot.ts:122:11    - Unknown word (Oneline)    -- const isOneline = lines.length <= 1
-packages/spy/src/index.ts:123:7     - Unknown word (reparent)   -- reparentMockPrototype(
-packages/spy/src/index.ts:519:68    - Unknown word (Klass)      -- with vi.spyOn(obj, 'Klass')
+packages/spy/src/index.ts:144:7     - Unknown word (reparent)   -- reparentMockPrototype(
+packages/spy/src/index.ts:540:68    - Unknown word (Klass)      -- with vi.spyOn(obj, 'Klass')
+packages/spy/src/primordials.ts:5:7       - Unknown word (uncurry)    -- const uncurryThis: <T, A extends any
 packages/ui/client/components/BrowserIframe.vue:121:24    - Unknown word (splitpane)  -- margin-inline: var(--splitpane-handle-size);
 packages/ui/client/components/ModuleGraphImportBreakdown.vue:36:11     - Unknown word (raltive)    -- const raltiveModule = duration.external
 packages/ui/client/components/artifacts/visual-regression/SmallTabs.spec.ts:55:30     - Unknown word (labelledby) -- toHaveAttribute('aria-labelledby', firstTab.element(
@@ -297,10 +311,10 @@ packages/ui/client/components/trace/TraceView.vue:29:38     - Unknown word (rrwe
 packages/ui/client/components/trace/TraceView.vue:3:15      - Unknown word (Splitpanes) -- import type { SplitpanesResizedPayload } from
 packages/ui/client/components/trace/TraceView.vue:3:48      - Unknown word (splitpanes) -- itpanesResizedPayload } from 'splitpanes'
 packages/ui/client/components/views/ViewReportError.vue:25:13     - Unknown word (Showable)   -- const isDiffShowable = computed(() => {
-packages/ui/client/composables/client/static.ts:4:44      - Unknown word (fflate)     -- mpressSync, strFromU8 } from 'fflate'
+packages/ui/client/composables/client/static.ts:7:44      - Unknown word (fflate)     -- mpressSync, strFromU8 } from 'fflate'
 packages/ui/client/composables/codemirror.ts:16:33     - Unknown word (simplescrollbars) -- codemirror/addon/scroll/simplescrollbars'
 packages/ui/client/composables/explorer/collector.ts:1:15      - Unknown word (Arrayable)  -- import type { Arrayable } from '@vitest/utils
-packages/ui/client/composables/trace-view.ts:159:4     - Unknown word (Vueuse)     -- // Vueuse URL watcher pauses while
+packages/ui/client/composables/trace-view.ts:163:4     - Unknown word (Vueuse)     -- // Vueuse URL watcher pauses while
 packages/ui/client/styles/main.css:165:13    - Unknown word (simplescroll) -- .CodeMirror-simplescroll-horizontal,
 packages/ui/client/styles/main.css:16:54     - Unknown word (vitest)     -- too, for example the @vitest/istanbuljs html reporter
 packages/ui/client/styles/main.css:16:61     - Unknown word (istanbuljs) -- example the @vitest/istanbuljs html reporter */
@@ -374,29 +388,28 @@ packages/vitest/LICENSE.md:976:28    - Unknown word (Pinca)         -- Copyright
 packages/vitest/package.json:184:6     - Unknown word (tinyexec)   -- "tinyexec": "catalog:",
 packages/vitest/src/constants.ts:1:28      - Unknown word (jsdocs)     -- changed, update also jsdocs and docs
 packages/vitest/src/integrations/mock/timers.ts:13:11     - Unknown word (Timelike)   -- TemporalTimelike,
-packages/vitest/src/node/ast-collect.ts:615:34    - Unknown word (dfsjo)      -- pattern.replace(/%[i#dfsjo%]/g, (m) => kReplacers
+packages/vitest/src/node/ast-collect.ts:399:34    - Unknown word (dfsjo)      -- pattern.replace(/%[i#dfsjo%]/g, (m) => kReplacers
 packages/vitest/src/node/cache/cachedirTag.ts:8:7       - Unknown word (CACHEDIR)   -- const CACHEDIR_TAG = `Signature: 8a
 packages/vitest/src/node/cache/dependencies.ts:10:32     - Unknown word (cachedir)   -- tagCacheDir } from './cachedirTag'
 packages/vitest/src/node/config/apiToken.ts:21:24     - Unknown word (LOCALAPPDATA) -- return process.env.LOCALAPPDATA || join(homedir(),
-packages/vitest/src/node/coverage.ts:927:15    - Unknown word (magicast's) -- // Reduce magicast's verbose errors to readable
-packages/vitest/src/node/environments/transformService.ts:582:5     - Unknown word (SOURCEMAPPING) -- let SOURCEMAPPING_URL = 'sourceMa'
-packages/vitest/src/node/environments/transformService.ts:583:23    - Unknown word (pping)         -- SOURCEMAPPING_URL += 'ppingURL'
-packages/vitest/src/node/environments/transformService.ts:633:32    - Unknown word (CAAA)          -- sourceMap.mappings = `AAAA,CAAA${sourceMap.mappings
-packages/vitest/src/node/pool.ts:91:22     - Unknown word (Argvs)      -- const projectExecArgvs = new WeakMap<TestProject
-packages/vitest/src/node/pool.ts:9:13      - Unknown word (nodeos)     -- import * as nodeos from 'node:os'
+packages/vitest/src/node/coverage.ts:932:15    - Unknown word (magicast's) -- // Reduce magicast's verbose errors to readable
+packages/vitest/src/node/environments/transformService.ts:604:5     - Unknown word (SOURCEMAPPING) -- let SOURCEMAPPING_URL = 'sourceMa'
+packages/vitest/src/node/environments/transformService.ts:605:23    - Unknown word (pping)         -- SOURCEMAPPING_URL += 'ppingURL'
+packages/vitest/src/node/environments/transformService.ts:654:32    - Unknown word (CAAA)          -- sourceMap.mappings = `AAAA,CAAA${sourceMap.mappings
+packages/vitest/src/node/pool.ts:10:13     - Unknown word (nodeos)     -- import * as nodeos from 'node:os'
+packages/vitest/src/node/pool.ts:80:22     - Unknown word (Argvs)      -- const projectExecArgvs = new WeakMap<TestProject
 packages/vitest/src/node/pools/browser.ts:100:17    - Unknown word (Evictable)  -- function countEvictableWorkers(): number {
 packages/vitest/src/node/pools/browser.ts:10:10     - Unknown word (statfs)     -- import { statfsSync } from 'node:fs
-packages/vitest/src/node/pools/browser.ts:311:9     - Unknown word (docblocks)  -- const docblocks = await Promise.all
-packages/vitest/src/node/pools/browser.ts:818:31    - Unknown word (bavail)     -- available = fsStats.bavail * fsStats.bsize
-packages/vitest/src/node/pools/rpc.ts:45:5      - Unknown word (tmps)       -- tmps: {},
+packages/vitest/src/node/pools/browser.ts:326:9     - Unknown word (docblocks)  -- const docblocks = await Promise.all
+packages/vitest/src/node/pools/browser.ts:833:31    - Unknown word (bavail)     -- available = fsStats.bavail * fsStats.bsize
 packages/vitest/src/node/pools/workers/threadsWorker.ts:62:32     - Unknown word (readables)  -- message port into these readables; keep the pipes attached
 packages/vitest/src/node/pools/workers/utils.ts:4:63      - Unknown word (unpiping)   -- end`/`close` before unpiping ensures
-packages/vitest/src/node/projects/resolveProjects.ts:328:7     - Unknown word (realpaths)  -- /** realpaths of the config files
-packages/vitest/src/node/reporters/base.ts:1211:15   - Unknown word (ditor)      -- // ...ditor/features/link/__test
-packages/vitest/src/node/reporters/json.ts:18:11     - Unknown word (Callsite)   -- interface Callsite {
-packages/vitest/src/node/reporters/junit.ts:216:24    - Unknown word (apos)       -- .replace(/'/g, '&apos;')
-packages/vitest/src/node/types/config.ts:1543:39   - Unknown word (bpass)      -- means that Vite will bpass the package to native
-packages/vitest/src/node/types/coverage.ts:316:31    - Unknown word (instrumenters) -- allows using faster instrumenters (e.g., oxc-coverage
+packages/vitest/src/node/projects/resolveProjects.ts:329:7     - Unknown word (realpaths)  -- /** realpaths of the config files
+packages/vitest/src/node/reporters/base.ts:1275:15   - Unknown word (ditor)      -- // ...ditor/features/link/__test
+packages/vitest/src/node/reporters/json.ts:20:11     - Unknown word (Callsite)   -- interface Callsite {
+packages/vitest/src/node/reporters/junit.ts:222:24    - Unknown word (apos)       -- .replace(/'/g, '&apos;')
+packages/vitest/src/node/types/config.ts:1603:39   - Unknown word (bpass)      -- means that Vite will bpass the package to native
+packages/vitest/src/node/types/coverage.ts:332:31    - Unknown word (instrumenters) -- allows using faster instrumenters (e.g., oxc-coverage
 packages/vitest/src/node/vcs/git.ts:68:40     - Unknown word (cdup)       -- rev-parse', '--show-cdup']
 packages/vitest/src/runtime/benchmark.ts:491:20    - Unknown word (unrun)      -- // trigger the unrun-bench warning — the
 packages/vitest/src/runtime/detect-async-leaks.ts:10:4      - Unknown word (DNSCHANNEL) -- 'DNSCHANNEL',
@@ -420,7 +433,8 @@ packages/vitest/src/runtime/vm/types.ts:39:10     - Unknown word (contextified) 
 packages/vitest/src/runtime/vm/utils.ts:22:18     - Unknown word (Kets)       -- const defaultKets = Object.keys(mod.default
 packages/vitest/src/runtime/workers/init.ts:58:11     - Unknown word (acks)       -- // parent acks the previous one. The
 packages/vitest/src/runtime/workers/init.ts:61:62     - Unknown word (acked)      -- buffered chunk has been acked, so awaiting
-packages/vitest/src/types/general.ts:64:37     - Unknown word (Tinyrainbow's) -- to be compatible with Tinyrainbow's bg-colors, and CSS's
+packages/vitest/src/typecheck/typechecker.ts:542:8     - Unknown word (taskkill)   -- 'taskkill',
+packages/vitest/src/types/general.ts:92:37     - Unknown word (Tinyrainbow's) -- to be compatible with Tinyrainbow's bg-colors, and CSS's
 packages/vitest/src/types/jsdom-options.ts:14:118    - Unknown word (subresources) -- sent while fetching subresources.
 packages/vitest/src/types/jsdom-options.ts:16:70     - Unknown word (KHTML)        -- AppleWebKit/537.36 (KHTML, like Gecko) jsdom/
 packages/vitest/src/utils/memory-limit.ts:5:42      - Unknown word (jestjs)     -- the root directory of jestjs/jest GitHub project
@@ -433,25 +447,25 @@ packages/web-worker/src/shared-worker.ts:78:9      - Unknown word (onrtctransfor
 patches/@sinonjs__fake-timers@15.4.0.patch:8:33      - Unknown word (sinonjs)    -- globalObject = require("@sinonjs/commons").global;
 patches/rrweb-snapshot@2.1.1.patch:30:8      - Unknown word (SRCSET)     -- const SRCSET_NOT_SPACES = /^[^ \t
 patches/rrweb-snapshot@2.1.1.patch:32:22     - Unknown word (Srcset)     -- function getAbsoluteSrcsetString(doc, attributeValue
-pnpm-workspace.yaml:113:3     - Unknown word (edgedriver) -- edgedriver: true
-pnpm-workspace.yaml:114:3     - Unknown word (esbuild)    -- esbuild: true
-pnpm-workspace.yaml:115:3     - Unknown word (geckodriver) -- geckodriver: true
-pnpm-workspace.yaml:117:3     - Unknown word (protobufjs)  -- protobufjs: true
-pnpm-workspace.yaml:120:3     - Unknown word (workerd)     -- workerd: true
-pnpm-workspace.yaml:122:7     - Unknown word (asamuzakjp)  -- - '@asamuzakjp/dom-selector@10.0.4
+pnpm-workspace.yaml:101:3     - Unknown word (tinyspy)    -- tinyspy: ^4.0.6
+pnpm-workspace.yaml:116:3     - Unknown word (edgedriver) -- edgedriver: true
+pnpm-workspace.yaml:117:3     - Unknown word (esbuild)    -- esbuild: true
+pnpm-workspace.yaml:118:3     - Unknown word (geckodriver) -- geckodriver: true
+pnpm-workspace.yaml:120:3     - Unknown word (protobufjs)  -- protobufjs: true
+pnpm-workspace.yaml:123:3     - Unknown word (workerd)     -- workerd: true
+pnpm-workspace.yaml:125:7     - Unknown word (asamuzakjp)  -- - '@asamuzakjp/dom-selector@10.0.4
 pnpm-workspace.yaml:14:7      - Unknown word (trickfilm)  -- - '@trickfilm400/rollup-plugin-off
 pnpm-workspace.yaml:39:3      - Unknown word (mlly)       -- mlly: ^1.8.2
 pnpm-workspace.yaml:40:3      - Unknown word (rollup)     -- rollup: 'catalog:'
 pnpm-workspace.yaml:41:3      - Unknown word (vite)       -- vite: 'catalog:'
-pnpm-workspace.yaml:60:11     - Unknown word (estree)     -- '@types/estree': ^1.0.9
-pnpm-workspace.yaml:64:11     - Unknown word (yauzl)      -- '@types/yauzl': ^3.4.0
-pnpm-workspace.yaml:66:5      - Unknown word (vitejs)     -- '@vitejs/plugin-vue': ^6.0.1
-pnpm-workspace.yaml:71:3      - Unknown word (ansivision) -- ansivision: ^0.4.0
-pnpm-workspace.yaml:76:3      - Unknown word (knip)       -- knip: ^6.42.0
-pnpm-workspace.yaml:90:3      - Unknown word (sirv)       -- sirv: ^3.0.2
-pnpm-workspace.yaml:93:3      - Unknown word (tinybench)  -- tinybench: ^6.2.2
-pnpm-workspace.yaml:95:3      - Unknown word (tinyglobby) -- tinyglobby: ^0.2.17
-pnpm-workspace.yaml:98:3      - Unknown word (tinyspy)    -- tinyspy: ^4.0.6
+pnpm-workspace.yaml:61:11     - Unknown word (estree)     -- '@types/estree': ^1.0.10
+pnpm-workspace.yaml:65:11     - Unknown word (yauzl)      -- '@types/yauzl': ^3.4.0
+pnpm-workspace.yaml:68:5      - Unknown word (vitejs)     -- '@vitejs/plugin-vue': ^6.0.1
+pnpm-workspace.yaml:73:3      - Unknown word (ansivision) -- ansivision: ^0.4.0
+pnpm-workspace.yaml:79:3      - Unknown word (knip)       -- knip: ^6.48.0
+pnpm-workspace.yaml:93:3      - Unknown word (sirv)       -- sirv: ^3.0.2
+pnpm-workspace.yaml:96:3      - Unknown word (tinybench)  -- tinybench: ^6.2.4
+pnpm-workspace.yaml:98:3      - Unknown word (tinyglobby) -- tinyglobby: ^0.2.17
 test/browser/fixtures/browser-crash/vitest.config.ts:14:38     - Unknown word (crashcontent) -- context.page.goto('about:crashcontent')
 test/browser/fixtures/expect-dom/toHaveAccessibleErrorMessage.test.ts:171:20    - Unknown word (asdflkje)       -- const msg = 'asdflkje2984fguyvb bnafdsasfa
 test/browser/fixtures/expect-dom/toHaveAccessibleErrorMessage.test.ts:171:32    - Unknown word (fguyvb)         -- const msg = 'asdflkje2984fguyvb bnafdsasfa;lj'
@@ -567,7 +581,6 @@ test/e2e/fixtures/stacktraces/vite.config.ts:37:70     - Unknown word (CAAC)    
 test/e2e/fixtures/stacktraces/vite.config.ts:37:75     - Unknown word (QAAG)       -- QAAQ;;AAEjC,MAAM,CAAC,QAAG,CAAC,GAAG,IAAI,IAAI
 test/e2e/fixtures/stacktraces/vite.config.ts:37:85     - Unknown word (GAAG)       -- MAAM,CAAC,QAAG,CAAC,GAAG,IAAI,IAAI,CAAC;;CACtB
 test/e2e/fixtures/stacktraces/vite.config.ts:37:90     - Unknown word (IAAI)       -- CAAC,QAAG,CAAC,GAAG,IAAI,IAAI,CAAC;;CACtB,MAAM
-test/e2e/fixtures/stacktraces/vite.config.ts:5:24      - Unknown word (imba)       -- name: 'vite-plugin-imba',
 test/e2e/test/around-each.test.ts:167:9     - Unknown word (runtest)    -- 'no-runtest.test.ts': `
 test/e2e/test/benchmarking.test.ts:1328:35   - Unknown word (mreceived)   -- [2mexpect([22m[31mreceived[39m[2m).toBeFasterThan
 test/e2e/test/benchmarking.test.ts:1328:79   - Unknown word (mexpected)   -- toBeFasterThan([22m[32mexpected[39m[2m)[22m
@@ -577,24 +590,27 @@ test/e2e/test/benchmarking.test.ts:879:8     - Unknown word (nosamples)   -- 'no
 test/e2e/test/config/browser-configs.test.ts:235:15    - Unknown word (chrom)      -- project: 'chrom*',
 test/e2e/test/config/browser-configs.test.ts:403:47    - Unknown word (workspaced) -- works correctly in workspaced browser mode if instances
 test/e2e/test/config/browser-configs.test.ts:499:16    - Unknown word (myproject)  -- project: '!myproject',
-test/e2e/test/config/sequence-shuffle.test.ts:66:17     - Unknown word (unshuffle)  -- describe('unshuffle', { shuffle: false
+test/e2e/test/config/sequence-shuffle.test.ts:70:17     - Unknown word (unshuffle)  -- describe('unshuffle', { shuffle: false
 test/e2e/test/console-color.test.ts:19:36     - Unknown word (mtrue)      -- stdout).toContain('\x1B[33mtrue\x1B[39m\n')
+test/e2e/test/current-test-context.test.ts:77:80     - Unknown word (alic)       -- toMatchObject({ name: 'alic…
 test/e2e/test/detect-async-leaks.test.ts:240:5     - Unknown word (FSEVENTWRAP) -- FSEVENTWRAP leaking in packages
-test/e2e/test/git-changed.test.ts:104:25    - Unknown word (gpgsign)    -- git('config', 'commit.gpgsign', 'false')
-test/e2e/test/git-changed.test.ts:93:10     - Unknown word (größe)      -- 'src/größe.js': 'export const size
+test/e2e/test/git-changed.test.ts:117:10    - Unknown word (größe)      -- 'src/größe.js': 'export const size
+test/e2e/test/git-changed.test.ts:128:25    - Unknown word (gpgsign)    -- git('config', 'commit.gpgsign', 'false')
 test/e2e/test/location-filters.test.ts:129:36    - Unknown word (doesn)      -- fixturePath}/:a/file/that/doesn-t/exit:10`,
 test/e2e/test/mocker-redirect-traversal.test.ts:81:43     - Unknown word (inroot)     -- sterRedirect(port, 'traversal:inroot.js')
 test/e2e/test/mocking.test.ts:47:28     - Unknown word (autospied)  -- mockReset works with autospied Node modules', async
-test/e2e/test/no-unexpected-logging.test.ts:47:26     - Unknown word (stdtout)    -- function normalizeOutput(stdtout: string) {
+test/e2e/test/no-unexpected-logging.test.ts:49:26     - Unknown word (stdtout)    -- function normalizeOutput(stdtout: string) {
 test/e2e/test/print-error.test.ts:59:9      - Unknown word (uintarray)  -- uintarray: Uint8Array.from([1
 test/e2e/test/public-api.test.ts:21:27     - Unknown word (Metas)      -- const finishedTestCaseMetas: TaskMeta[] = []
 test/e2e/test/reporters/tree.test.ts:39:51     - Unknown word (testname)   -- when all passed with testname filter as a tree', async
-test/e2e/test/reporters/utils.ts:299:23    - Unknown word (merror)     -- content: '[33merror[39m',
+test/e2e/test/reporters/utils.ts:301:23    - Unknown word (merror)     -- content: '[33merror[39m',
 test/e2e/test/scoped-fixtures.test.ts:1705:81   - Unknown word (fixtu)      -- cannot access file-scoped fixtu…
 test/e2e/test/scoped-fixtures.test.ts:3131:77   - Unknown word (productio)  -- { scope: "file" }, "productio…
 test/e2e/test/server-runner.test.ts:14:31     - Unknown word (échec)      -- return new Error('échec').stack!
+test/e2e/test/stacktraces.test.ts:130:24    - Unknown word (AASA)       -- mappings: ';;AASA;;;AAUA',
+test/e2e/test/stacktraces.test.ts:130:31    - Unknown word (AAUA)       -- mappings: ';;AASA;;;AAUA',
 test/e2e/test/stacktraces.test.ts:58:24     - Unknown word (framestack) -- // expect to print framestack of foo.js
-test/e2e/test/test-tags.test.ts:850:28    - Unknown word (alid)       -- for(['!invalid', 'inv*alid', 'inv&alid', 'inv|alid
+test/e2e/test/test-tags.test.ts:872:28    - Unknown word (alid)       -- for(['!invalid', 'inv*alid', 'inv&alid', 'inv|alid
 test/e2e/test/vm-threads.test.ts:590:87    - Unknown word (QEAAAA)     -- application/wasm;base64,AGFzbQEAAAA="',
 test/e2e/test/watch/raw/snapshot-review-accepted.diff:14:7      - Unknown word (Snaushot)   -- -name=Snaushot catalogue
 test/e2e/test/watch/raw/snapshot-review-accepted.diff:20:84     - Unknown word (PNAPSHOT)   -- = `"CUSTOM EXTERNAL PNAPSHOT"`;
@@ -611,6 +627,7 @@ test/unit/deps/dep-cjs/package.json:5:8       - Unknown word (esmodule)   -- "./
 test/unit/src/mocks/external/default-cjs.cjs:1:33      - Unknown word (pseudoesm)  -- exports = require('./cjs-pseudoesm.cjs')
 test/unit/src/wasm/wasm-bindgen-no-cyclic/index_bg.js:105:49    - Unknown word (wbindgen)   -- assStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen
 test/unit/src/wasm/wasm-bindgen-no-cyclic/package.json:5:15      - Unknown word (bindgen)    -- "The wasm-bindgen Developers"
+test/unit/test/diff.test.ts:497:47    - Unknown word (Rivoli)     -- Paris', street: 'Rue de Rivoli', zip: '75001' },
 test/unit/test/environments/happy-dom.spec.ts:54:11     - Unknown word (contextification) -- // Node contextification reports this getter
 test/unit/test/error.test.ts:96:42     - Unknown word (nessage)    -- toJSON doesn't override nessage, stack and name if it
 test/unit/test/expect.test-d.ts:3:23      - Unknown word (asymmetrict) -- test('expect.* allows asymmetrict mattchers with different
@@ -618,18 +635,19 @@ test/unit/test/expect.test-d.ts:3:35      - Unknown word (mattchers)   -- allows
 test/unit/test/expect.test.ts:228:61    - Unknown word (Tatooine)   -- Skywalker', new Address('Tatooine'))
 test/unit/test/expect.test.ts:317:50    - Unknown word (inequal)    -- given iterator within inequal objects', () => {
 test/unit/test/fixtures/timers.suite.ts:1557:41   - Unknown word (immediates) -- isChildProcess)('includes immediates and ticks', () => {
-test/unit/test/injector-mock.test.ts:1838:140  - Unknown word (AAEF)       -- GAAG,KAAK,kBAAkB;EAC1B;AAEF,KAAK,mBAAmB;CACtB,IAAI
-test/unit/test/injector-mock.test.ts:1838:25   - Unknown word (UAAU)       -- 'AAAA,SAAS,MAAM,UAAU;;AAGzB,GAAG,KAAK,kBAAkB
-test/unit/test/injector-mock.test.ts:1838:65   - Unknown word (WAAW)       -- KAAK,kBAAkB;AAE1B,IAAI,WAAW;CACb,GAAG,KAAK,kBAAkB
+test/unit/test/injector-mock.test.ts:1879:140  - Unknown word (AAEF)       -- GAAG,KAAK,kBAAkB;EAC1B;AAEF,KAAK,mBAAmB;CACtB,IAAI
+test/unit/test/injector-mock.test.ts:1879:25   - Unknown word (UAAU)       -- 'AAAA,SAAS,MAAM,UAAU;;AAGzB,GAAG,KAAK,kBAAkB
+test/unit/test/injector-mock.test.ts:1879:65   - Unknown word (WAAW)       -- KAAK,kBAAkB;AAE1B,IAAI,WAAW;CACb,GAAG,KAAK,kBAAkB
 test/unit/test/isolate.test.ts:6:12      - Unknown word (fooooo)     -- expect(g.fooooo).toBe(undefined)
-test/unit/test/jest-expect.test.ts:1819:16   - Unknown word (Harkonnen)  -- lastName: 'Harkonnen',
-test/unit/test/jest-expect.test.ts:1822:51   - Unknown word (Atreides)   -- Jessica', lastName: 'Atreides', colors: ['red', 'green
+test/unit/test/jest-expect.test.ts:1828:16   - Unknown word (Harkonnen)  -- lastName: 'Harkonnen',
+test/unit/test/jest-expect.test.ts:1831:51   - Unknown word (Atreides)   -- Jessica', lastName: 'Atreides', colors: ['red', 'green
 test/unit/test/jest-mock.test.ts:369:7     - Unknown word (respyin)    -- it('respyin on a spy resets the
 test/unit/test/mocking/autospying.test.ts:4:51      - Unknown word (autospying) -- from '../../src/mocks/autospying-namespace/index.js'
 test/unit/test/mocking/vi-mockObject.test.ts:49:27     - Unknown word (respied)    -- vi.mockRestore() on respied method does not restore
-test/unit/test/mocking/vi-spyOn.test.ts:755:24    - Unknown word (respy)      -- test('vi.spyOn() can respy the metthod with new
-test/unit/test/mocking/vi-spyOn.test.ts:755:34    - Unknown word (metthod)    -- spyOn() can respy the metthod with new state when
+test/unit/test/mocking/vi-spyOn.test.ts:864:24    - Unknown word (respy)      -- test('vi.spyOn() can respy the metthod with new
+test/unit/test/mocking/vi-spyOn.test.ts:864:34    - Unknown word (metthod)    -- spyOn() can respy the metthod with new state when
 test/unit/test/module.test.ts:32:5      - Unknown word (extect)     -- it('extect vite.noExternal to be
 test/unit/test/pretty-format.test.ts:1159:19   - Unknown word (surragete)  -- test('truncates surragete pair correctly', ()
 test/unit/test/pretty-format.test.ts:520:27    - Unknown word (symval)     -- val[Symbol('sym')] = 'symval'
+test/unit/test/random-source.test.ts:42:30     - Unknown word (websrc)     -- deriveSeed([RUN_SEED, 'websrc', '/raft.test.ts'])
 test/unit/test/resolve-file-url.test.ts:4:48      - Unknown word (Edep)       -- ./resolve-file-url%7Edep.js', import.meta.url

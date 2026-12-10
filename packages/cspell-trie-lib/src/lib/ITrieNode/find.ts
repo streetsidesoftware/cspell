@@ -8,6 +8,12 @@ type Root = ITrieNodeRoot;
 
 const defaultLegacyMinCompoundLength = 3;
 
+/**
+ * How many times a legacy compound search backs up to an earlier compound boundary before it gives up.
+ * The possible splits of a word multiply at each boundary, while real words need about 100 retries at most.
+ */
+const maxLegacyCompoundRetries = 200;
+
 const _defaultFindOptions: FindOptions = {
     matchCase: false,
     compoundMode: 'compound',
@@ -286,6 +292,9 @@ function findLegacyCompoundNode(
     minCompoundLength: number,
     compoundSeparator: string,
 ): FindFullNodeResult {
+    // The search below reads the first letter before it checks the length.
+    if (!word) return { ...notFound, node: undefined };
+
     const root = roots[0];
     const numRoots = roots.length;
     // Approach - do a depth first search for the matching word.
@@ -299,6 +308,7 @@ function findLegacyCompoundNode(
     let caseMatched = true;
     let i = 0;
     let node: ITrieNode | undefined;
+    let retries = 0;
 
     while (true) {
         const s = stack[i];
@@ -328,7 +338,7 @@ function findLegacyCompoundNode(
                     break;
                 }
             }
-            if (i > 0 || stack[i].usedRoots < numRoots) {
+            if ((i > 0 || stack[i].usedRoots < numRoots) && retries++ < maxLegacyCompoundRetries) {
                 compoundUsed = i > 0;
                 const s = stack[i];
                 s.cr = roots[s.usedRoots++];
@@ -346,7 +356,7 @@ function findLegacyCompoundNode(
     }
 
     function extractWord(): string | false {
-        if (!word || i < word.length) return false;
+        if (i < word.length) return false;
 
         const letters: string[] = [];
 

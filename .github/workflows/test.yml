@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/test.yml'
       - '*-lock.yaml'
+      - '**/yarn.lock'
+      - '**/.yarnrc.yml'
       - 'examples/**/package.json'
       - 'package.json'
       - 'packages/**/*.cjs'
@@ -68,6 +70,9 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
+      - name: Setup Corepack
+        uses: ./.github/actions/setup-corepack
+
       - name: Test Yarn projects
         # Also installs the Yarn projects that the `CSPELL_TEST_YARN` tests need.
         run: pnpm run test:yarn
@@ -111,3 +116,5 @@ jobs:
       - name: Perf Tests
         run: |
           pnpm run test:perf
+
+# cspell:dictionaries npm

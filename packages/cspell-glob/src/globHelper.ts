@@ -1,6 +1,4 @@
 /* eslint-disable no-irregular-whitespace */
-import * as Path from 'node:path';
-
 import { FileUrlBuilder } from '@cspell/url';
 
 import type {
@@ -11,7 +9,6 @@ import type {
     PathInterface,
 } from './GlobMatcherTypes.ts';
 
-const { posix } = Path;
 // const relRegExp = /^\..?[\\/]/;
 /** test for glob patterns starting with `**` */
 const isGlobalPatternRegExp = /^!*[*]{2}/;
@@ -20,9 +17,15 @@ const hasGlobCharactersRegExp = /[*?{}[\]]/;
 
 const fileUrlBuilder = new FileUrlBuilder();
 
+/** The platform's path module: `path.win32` on Windows, `path.posix` elsewhere. */
+export const defaultPath: PathInterface = fileUrlBuilder.path;
+
 export const GlobPlaceHolders = {
     cwd: '${cwd}',
+    root: '${root}',
 };
+
+const globPlaceHolders: readonly string[] = Object.values(GlobPlaceHolders);
 
 export const GlobPatterns = {
     suffixAny: '/**',
@@ -35,7 +38,7 @@ export const GlobPatterns = {
 
 let cacheCalls = 0;
 let cacheMisses = 0;
-let cachePath: PathInterface = Path;
+let cachePath: PathInterface = defaultPath;
 let cacheRoot: string = '<>';
 const cache = new Map<GlobPattern, GlobPatternWithRoot>();
 const debugCache = false;
@@ -49,7 +52,7 @@ const debugCache = false;
 export function fileOrGlobToGlob(
     fileOrGlob: string | GlobPattern,
     root: string,
-    path: PathInterface = Path,
+    path: PathInterface = defaultPath,
 ): GlobPatternWithRoot {
     if (cacheRoot !== root || cachePath !== path) {
         cache.clear();
@@ -79,7 +82,7 @@ export function fileOrGlobToGlob(
 function _fileOrGlobToGlob(
     fileOrGlob: string | GlobPattern,
     root: string,
-    path: PathInterface = Path,
+    path: PathInterface = defaultPath,
 ): GlobPatternWithRoot {
     const toForwardSlash = path.sep === '\\' ? (p: string) => p.replaceAll('\\', '/') : (p: string) => p;
     const builder = urlBuilder(path);
@@ -111,9 +114,10 @@ function toGlobPatternWithRoot(glob: GlobPattern, root: string, builder: FileUrl
     }
     const pattern = toPattern();
 
-    if (pattern.glob.startsWith(GlobPlaceHolders.cwd)) {
-        pattern.root = GlobPlaceHolders.cwd;
-        pattern.glob = pattern.glob.replace(GlobPlaceHolders.cwd, '');
+    const placeHolder = leadingPlaceHolder(pattern.glob);
+    if (placeHolder) {
+        pattern.root = placeHolder;
+        pattern.glob = pattern.glob.slice(placeHolder.length);
     }
 
     return pattern;
@@ -143,29 +147,30 @@ export function isGlobPatternNormalizedToRoot(
     return g.root === options.root;
 }
 
-function urlBuilder(path: PathInterface = Path): FileUrlBuilder {
-    return path === Path ? fileUrlBuilder : new FileUrlBuilder({ path });
+function urlBuilder(path: PathInterface = defaultPath): FileUrlBuilder {
+    return path === defaultPath ? fileUrlBuilder : new FileUrlBuilder({ path });
 }
 
 /**
  * @param pattern glob pattern
  * @param nested when true add `**​/<glob>/​**`
+ * @param extendNested when nested, also match the files beneath `<glob>`.
  * @returns the set of matching globs.
  */
-function normalizePattern(pattern: string, nested: boolean): string[] {
+function normalizePattern(pattern: string, nested: boolean, extendNested: boolean): string[] {
     pattern = pattern.replace(/^(!!)+/, '');
     const isNeg = pattern.startsWith('!');
     const prefix = isNeg ? '!' : '';
     pattern = isNeg ? pattern.slice(1) : pattern;
-    const patterns = nested ? normalizePatternNested(pattern) : normalizePatternGeneral(pattern);
+    const patterns = nested ? normalizePatternNested(pattern, extendNested) : normalizePatternGeneral(pattern);
     return patterns.map((p) => prefix + p);
 }
 
-function normalizePatternNested(pattern: string): string[] {
+function normalizePatternNested(pattern: string, extendNested: boolean): string[] {
     // no slashes will match files names or folders
     if (!pattern.includes('/')) {
         if (pattern === '**') return ['**'];
-        return ['**/' + pattern, '**/' + pattern + '/**'];
+        return extendNested ? ['**/' + pattern, '**/' + pattern + '/**'] : ['**/' + pattern];
     }
     const hasLeadingSlash = pattern.startsWith('/');
     pattern = hasLeadingSlash ? pattern.slice(1) : pattern;
@@ -177,10 +182,11 @@ function normalizePatternNested(pattern: string): string[] {
     }
 
     if (pattern.endsWith('**')) {
-        return [pattern];
+        // `<dir>/**` also matches a file named `<dir>`, `<dir>/**/*` does not.
+        return extendNested || !pattern.endsWith('/**') ? [pattern] : [pattern + '/*'];
     }
 
-    return [pattern, pattern + '/**'];
+    return extendNested ? [pattern, pattern + '/**'] : [pattern];
 }
 
 function normalizePatternGeneral(pattern: string): [string] {
@@ -197,7 +203,17 @@ export interface NormalizeOptions {
      */
     nested: boolean;
     /**
+     * When `nested` is true, extend a glob to also match the files nested beneath a folder with that name.
+     *
+     * Example: `examples.ts` becomes `**​/examples.ts` and `**​/examples.ts/**` when `true`, and only
+     * `**​/examples.ts` when `false`. `src/**` becomes `src/**​/*` when `false`.
+     *
+     * @default true
+     */
+    extendNested?: boolean | undefined;
+    /**
      * This is the root to use for the glob if the glob does not already contain one.
+     * It is also the replacement for `${root}` in either the root or in the glob.
      */
     root: string;
 
@@ -223,7 +239,7 @@ export function normalizeGlobPatterns(patterns: GlobPattern[], options: Normaliz
             if (isGlobPatternNormalized(glob)) {
                 yield isGlobPatternNormalizedToRoot(glob, options)
                     ? glob
-                    : normalizeGlobToRoot(glob, options.root, options.nodePath || Path);
+                    : normalizeGlobToRoot(glob, options.root, options.nodePath || defaultPath);
                 continue;
             }
             yield* normalizeGlobPattern(glob, options);
@@ -234,7 +250,7 @@ export function normalizeGlobPatterns(patterns: GlobPattern[], options: Normaliz
 }
 
 export function normalizeGlobPattern(g: GlobPattern, options: NormalizeOptions): GlobPatternNormalized[] {
-    const { root, nodePath: path = Path, nested } = options;
+    const { root, nodePath: path = defaultPath, nested, extendNested = true } = options;
     const builder = urlBuilder(path);
     const cwd = options.cwd ?? path.resolve();
     const cwdUrl = builder.toFileDirURL(cwd);
@@ -249,20 +265,23 @@ export function normalizeGlobPattern(g: GlobPattern, options: NormalizeOptions):
     const rawGlob = g.glob;
 
     gr.glob = trimGlob(g.glob);
-    if (gr.glob.startsWith(GlobPlaceHolders.cwd)) {
-        gr.glob = gr.glob.replace(GlobPlaceHolders.cwd, '');
-        gr.root = GlobPlaceHolders.cwd;
+    const globPlaceHolder = leadingPlaceHolder(gr.glob);
+    if (globPlaceHolder) {
+        gr.glob = gr.glob.slice(globPlaceHolder.length);
+        gr.root = globPlaceHolder;
     }
-    if (gr.root.startsWith(GlobPlaceHolders.cwd)) {
-        const relRoot = gr.root.replace(GlobPlaceHolders.cwd, './');
-        const r = builder.toFileDirURL(relRoot, cwdUrl);
-        r.pathname = posix.normalize(r.pathname);
+    const rootPlaceHolder = leadingPlaceHolder(gr.root);
+    if (rootPlaceHolder) {
+        const relRoot = './' + gr.root.slice(rootPlaceHolder.length);
+        const r = builder.toFileDirURL(relRoot, rootPlaceHolder === GlobPlaceHolders.root ? rootUrl : cwdUrl);
+        // `${cwd}/dir` becomes `.//dir`. The URL has already resolved `.` and `..`.
+        r.pathname = r.pathname.replaceAll(/\/{2,}/g, '/');
         gr.root = builder.urlToFilePathOrHref(r);
     }
     const isGlobalPattern = gIsGlobalPattern ?? isGlobalGlob(gr.glob);
     gr.root = builder.urlToFilePathOrHref(builder.toFileDirURL(gr.root, rootUrl));
 
-    const globs = normalizePattern(gr.glob, nested);
+    const globs = normalizePattern(gr.glob, nested, extendNested);
     return globs.map((glob) => ({ ...gr, glob, rawGlob, rawRoot, isGlobalPattern }));
 }
 
@@ -319,7 +338,7 @@ export function normalizeGlobToRoot<Glob extends GlobPatternWithRoot>(
 
         return {
             ...glob,
-            glob: prefix + posix.join(relGlob, g),
+            glob: prefix + globInFolder(relGlob, g),
             root,
         };
     }
@@ -357,8 +376,9 @@ export function rebaseGlob(glob: string, fromRootToGlob: string, fromGlobToRoot:
 
     // console.warn('rebaseGlob 1: %o', { glob, fromRootToGlob, fromGlobToRoot, relToParts, relFromParts });
 
-    if (glob.startsWith(fromGlobToRoot) && fromRootToGlob === '../'.repeat(relToParts.length - 1)) {
-        return glob.slice(fromGlobToRoot.length);
+    const globToRoot = escapeGlobPath(fromGlobToRoot);
+    if (glob.startsWith(globToRoot) && fromRootToGlob === '../'.repeat(relToParts.length - 1)) {
+        return glob.slice(globToRoot.length);
     }
 
     const lastRelIdx = relToParts.findIndex((s) => s !== '..');
@@ -381,7 +401,7 @@ export function rebaseGlob(glob: string, fromRootToGlob: string, fromGlobToRoot:
         if (!relSeg || globSeg === '**') {
             return globParts.slice(i).join('/');
         }
-        if (relSeg !== globSeg && globSeg !== '*') {
+        if (escapeGlobPath(relSeg) !== globSeg && globSeg !== '*') {
             break;
         }
     }
@@ -468,8 +488,15 @@ interface SplitGlob {
 }
 
 function isGlobPart(part: string): boolean {
-    if (part === GlobPlaceHolders.cwd) return false;
+    if (globPlaceHolders.includes(part)) return false;
     return hasGlobCharacters(part);
+}
+
+/**
+ * @returns the placeholder that `value` starts with, if any.
+ */
+function leadingPlaceHolder(value: string): string | undefined {
+    return globPlaceHolders.find((placeHolder) => value.startsWith(placeHolder));
 }
 
 /**
@@ -524,7 +551,7 @@ function rootToUrl(root: string, builder: FileUrlBuilder): URL {
 
 function fixPatternRoot(glob: GlobPatternWithRoot, builder: FileUrlBuilder): GlobPatternWithRoot {
     // Gets resolved later.
-    if (glob.root.startsWith(GlobPlaceHolders.cwd)) {
+    if (leadingPlaceHolder(glob.root)) {
         return glob;
     }
 
@@ -551,7 +578,7 @@ function fixPatternGlob(glob: GlobPatternWithRoot, builder: FileUrlBuilder): voi
 }
 
 function fixPatternRelativeToRoot(glob: GlobPatternWithRoot, root: URL, builder: FileUrlBuilder): void {
-    if (glob.root.startsWith(GlobPlaceHolders.cwd)) return;
+    if (leadingPlaceHolder(glob.root)) return;
 
     const rel = builder.relative(root, builder.toFileDirURL(glob.root));
     if (rel.startsWith('/') || rel.startsWith('../')) return;
@@ -567,12 +594,57 @@ function filePathOrGlobToGlob(filePathOrGlob: string, root: URL, builder: FileUr
     return { root: builder.urlToFilePathOrHref(url), glob, isGlobalPattern };
 }
 
+/**
+ * Escape the glob symbols in a file path, so a glob made from it matches only that path.
+ *
+ * For example, the parentheses in `docs (old)` are escaped, so the glob does not also match `docs old`. To make a
+ * glob that matches inside a folder, use {@link globInFolder}.
+ *
+ * @param path - a file path that uses `/` as the separator.
+ * @returns the path with its glob symbols escaped.
+ */
+export function escapeGlobPath(path: string): string {
+    // Each symbol becomes a character class, such as `[(]`, because on Windows a `\` in a glob is turned into `/`.
+    // - A `]` needs no escape once every `[` is escaped.
+    // - `!`, `+`, and `@` are symbols only before `(`, except a `!` at the start, which negates the glob.
+    // - A `#` after a space would start a comment.
+    // - Whitespace at the start or the end would be trimmed.
+    return path
+        .replaceAll(/[()[{}*?|#]/g, '[$&]')
+        .replaceAll('\\', '[\\\\]')
+        .replace(/^!/, '@(!)')
+        .replace(/^\s/, '[$&]')
+        .replace(/\s$/, '[$&]');
+}
+
+/**
+ * Join a folder path and a glob, with the folder's glob symbols escaped.
+ *
+ * For example, `globInFolder('src/components', '*.ts')` gives `src/components/*.ts`. In a folder named `docs (old)`,
+ * the parentheses are escaped, so the glob matches only inside that folder and not inside `docs old`.
+ *
+ * @param folder - a folder path that uses `/` as the separator. An empty path gives the glob unchanged.
+ * @param glob - the glob to join to the folder.
+ * @returns the joined glob.
+ */
+export function globInFolder(folder: string, glob: string): string {
+    if (!folder) return glob;
+    const prefix = escapeGlobPath(folder.endsWith('/') ? folder.slice(0, -1) : folder);
+    return prefix + '/' + glob.replace(/^\.?\//, '');
+}
+
+/**
+ * Returns the glob unchanged.
+ *
+ * It used to work around a picomatch bug with folder names such as `constructor`. picomatch has fixed the bug, so
+ * the glob can be passed to picomatch as it is.
+ *
+ * @deprecated No longer needed. Pass the glob directly. It will be removed in a future major version.
+ * @param glob - a glob pattern.
+ * @returns the same glob.
+ */
 export function workaroundPicomatchBug(glob: string): string {
-    const obj: Record<string, string> = {};
-    return glob
-        .split('/')
-        .map((s) => (obj[s] ? `{${s},${s}}` : s))
-        .join('/');
+    return glob;
 }
 
 export const __testing__ = {

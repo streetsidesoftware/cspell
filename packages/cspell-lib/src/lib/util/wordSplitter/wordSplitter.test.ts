@@ -1,10 +1,10 @@
 import type { TextOffset } from '@cspell/cspell-types';
+import { autoResolve } from '@streetsidesoftware/auto-resolve-map';
 import { describe, expect, test, vi } from 'vitest';
 
 import { getDictionary } from '../../getDictionary.js';
 import { finalizeSettings, getDefaultConfigLoader, getDefaultSettings } from '../../Settings/index.js';
 import { calcSettingsForLanguageId } from '../../Settings/LanguageSettings.js';
-import { autoResolve } from '../AutoResolve.js';
 import { softHyphen } from './generateWordBreaks.js';
 import { __testing__, split } from './wordSplitter.js';
 
@@ -34,6 +34,19 @@ describe('Validate wordSplitter', () => {
         // cspell:ignore VQOZ Mfsptgkk ojid HAEN
         expect(words).toBe('Usf|u|VQOZ|m|u|Pf|Von|KR|EB|Xj|Pe|bj|Mbp|Fq|Mfsptgkk|M|ojid|N|Bx|Ya|T|HAEN');
         expect(result.words.filter((w) => !w.isFound).length).toBe(7);
+    });
+
+    test('issue #9469: word splitter misses dictionary word after long camelCase prefix', () => {
+        // cspell:ignore redirections
+        const testWords = new Set(['HTTPRedirectHandler', 'max_redirections', 'HTTP', 'Redirect', 'Handler', 'max']);
+        function isValidWord(t: TextOffset): boolean {
+            return testWords.has(t.text);
+        }
+        for (const sep of ['.', '-', '_']) {
+            const text = `HTTPRedirectHandler${sep}max_redirections`;
+            const result = split({ text, offset: 0 }, 0, isValidWord);
+            expect(result.words.filter((w) => !w.isFound).map((w) => w.text)).toEqual([]);
+        }
     });
 
     test.each`
@@ -220,9 +233,7 @@ describe('wordSplitter IntlSegmenter', async () => {
         // The following is an example of a very expensive split
         const sample = {
             locale: 'th-TH',
-            input: hyphenateThai(
-                'ถ้าคุณต้องการที่จะประสบความสำเร็จในการเรียนภาษาไทย คุณต้องมีความอดทนและฝึกฝนทุกวันอย่างสม่ำเสมอ',
-            ),
+            input: hyphenateThai('ถ้าคุณต้องการที่จะประสบความสำเร็จในการเรียนภาษาไทย คุณต้องมีความอดทนและฝึกฝนทุกวันอย่างสม่ำเสมอ'),
             expected:
                 'ถ้า คุณ ต้องการ ที่ จะ ประสบ ความ สำเร็จ ใน การ เรียน ภาษา ไทย คุณ ต้อง มี ความ อดทน และ ฝึกฝน ทุก วัน อย่าง สม่ำเสมอ',
         };
@@ -259,9 +270,7 @@ describe('wordSplitter IntlSegmenter', async () => {
                     'ไมล์ (160 กิโลเมตร) ซีแอตเทิลนับเป็นประตูการค้าหลักสู่เอเชีย โดยเป็นเมืองท่าที่ใหญ่เป็นอันดับที่ 4 ' +
                     'ในอเมริกาเหนือในแง่ของการรองรับตู้บรรจุสินค้าของปี ค.ศ. 2015',
             ),
-            expected: [
-                'ซีแอตเทิล ตั้ง อยู่ บน คอคอด ระ หว่าง พิว เจ็ต ซา วนด์ ใน มหาสมุทร แปซิฟิก และ ทะเลสาบ วอชิงตัน',
-            ],
+            expected: ['ซีแอตเทิล ตั้ง อยู่ บน คอคอด ระ หว่าง พิว เจ็ต ซา วนด์ ใน มหาสมุทร แปซิฟิก และ ทะเลสาบ วอชิงตัน'],
         };
         // cspell:enable
 
@@ -278,8 +287,7 @@ describe('wordSplitter IntlSegmenter', async () => {
         // Note this might break if Puget Sound is added to the Thai dictionary.
         expect(result.words.filter((w) => !w.isFound).map((w) => w.text)).toEqual(['พิว', 'วนด์']);
         expect(result.endOffset).toBe(
-            line.offset +
-                hyphenateThai('ซีแอตเทิลตั้งอยู่บนคอคอดระหว่างพิวเจ็ตซาวนด์ในมหาสมุทรแปซิฟิกและทะเลสาบวอชิงตัน').length,
+            line.offset + hyphenateThai('ซีแอตเทิลตั้งอยู่บนคอคอดระหว่างพิวเจ็ตซาวนด์ในมหาสมุทรแปซิฟิกและทะเลสาบวอชิงตัน').length,
         );
     });
 
@@ -332,6 +340,8 @@ describe('wordSplitter against dictionary', async () => {
         'QmFzZTY0IHN0cmluZyBvZiB0ZXh0IGhlcmU',
         'bool',
         'NSURL',
+        'HTTPRedirectHandler',
+        'max_redirections',
     );
     // cspell:enable
     const settings = calcSettingsForLanguageId(finalizeSettings(s), 'en,en-gb');
@@ -352,6 +362,9 @@ describe('wordSplitter against dictionary', async () => {
         ${'NSProgress_ffiVoidNSURLboolNSError_fnPtrTrampoline'} | ${'NS|Progress|<ffi>|Void|NSURL|bool|NS|Error|<fn>|<Ptr>|Trampoline' /* cspell:disable-line */}
         ${'To_EntityDto_And_To_DrivedEntityDto'}                | ${'To|Entity|<Dto>|And|To|<Drived>|Entity|<Dto>' /* cspell:disable-line */}
         ${'QmFzZTY0IHN0cmluZyBvZiB0ZXh0IGhlcmU.access'}         | ${'QmFzZTY0IHN0cmluZyBvZiB0ZXh0IGhlcmU|access' /* cspell:disable-line */}
+        ${'HTTPRedirectHandler.max_redirections'}               | ${'HTTP|Redirect|Handler|max_redirections' /* cspell:disable-line */}
+        ${'HTTPRedirectHandler-max_redirections'}               | ${'HTTP|Redirect|Handler|max_redirections' /* cspell:disable-line */}
+        ${'HTTPRedirectHandler_max_redirections'}               | ${'HTTP|Redirect|Handler|max_redirections' /* cspell:disable-line */}
     `('validate against dictionary', ({ text, expected }) => {
         expected = typeof expected === 'string' ? expected.split('|') : expected;
         const line = {

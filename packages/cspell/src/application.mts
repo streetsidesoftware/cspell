@@ -1,5 +1,6 @@
 import { opMap, opTap, pipeAsync, toAsyncIterable } from '@cspell/cspell-pipe';
 import type { CSpellReporter, CSpellSettings, RunResult } from '@cspell/cspell-types';
+import { toFileDirURL } from '@cspell/url';
 import type { CheckTextInfo, FeatureFlags, SuggestionsForWordResult, TraceWordResult } from 'cspell-lib';
 import {
     checkTextDocument,
@@ -16,14 +17,15 @@ import type { InitOptions } from './config/index.js';
 import { configInit } from './config/index.js';
 import { console } from './console.js';
 import type { TimedSuggestionsForWordResult } from './emitters/suggestionsEmitter.js';
+import { environmentKeys, getEnvironmentVariable } from './environment.js';
 import { getFeatureFlags, parseFeatureFlags } from './featureFlags/index.js';
-import { extractUnknownWordsConfig, LintRequest, runLint } from './lint/index.js';
+import { createLintRequest, extractUnknownWordsConfig, runLint } from './lint/index.js';
 import type { CSpellReporterConfiguration } from './models.js';
 import type { BaseOptions, LegacyOptions, LinterCliOptions, SuggestionOptions, TraceOptions } from './options.js';
 import { fixLegacy } from './options.js';
 import { simpleRepl } from './repl/index.js';
 import { finalizeReporter } from './reporters/index.js';
-import { readConfig } from './util/configFileHelper.js';
+import { readConfigOrThrow } from './util/configFileHelper.js';
 import { fileInfoToDocument, readFileInfo } from './util/fileHelper.js';
 import { readStdin } from './util/stdin.js';
 import { getTimeMeasurer } from './util/timer.js';
@@ -43,16 +45,24 @@ export interface AppError extends Error {
     syscall?: string | undefined;
 }
 
-export function lint(fileGlobs: string[], options: LinterCliOptions, reporter?: CSpellReporter): Promise<RunResult> {
+export async function lint(
+    fileGlobs: string[],
+    options: LinterCliOptions,
+    reporter?: CSpellReporter,
+): Promise<RunResult> {
     options = fixLegacy(options);
     const unknownWordsConfig = extractUnknownWordsConfig(options);
     const useOptions = { ...options, ...unknownWordsConfig };
+    // `CSPELL_ROOT` stays out of `options.root`: only `--root` sets `CSPELL_GLOB_ROOT`.
+    const root = options.root || getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
+    const rootOption = root ? { root } : undefined;
 
-    const reporterOptions: CSpellReporterConfiguration = { ...useOptions, console };
-    const cfg = new LintRequest(
+    const reporterOptions: CSpellReporterConfiguration = { ...useOptions, ...rootOption, console };
+    const cfg = await createLintRequest(
         fileGlobs,
         useOptions,
-        finalizeReporter(reporter) ?? getReporter({ ...useOptions, fileGlobs }, reporterOptions),
+        finalizeReporter(reporter) ?? getReporter({ ...useOptions, ...rootOption, fileGlobs }, reporterOptions),
+        root,
     );
     return runLint(cfg);
 }
@@ -61,7 +71,7 @@ export async function* trace(words: string[], options: TraceOptions): AsyncItera
     options = fixLegacy(options);
     const iWords = options.stdin ? toAsyncIterable(words, readStdin()) : words;
     const { languageId, locale, allowCompoundWords, ignoreCase } = options;
-    const configFile = await readConfig(options.config, undefined);
+    const configFile = await readConfigOrThrow(options.config, undefined);
     const loadDefault = options.defaultConfiguration ?? configFile.config.loadDefaultConfiguration ?? true;
     const additionalSettings: CSpellSettings = {};
     if (options.dictionary) {
@@ -81,19 +91,21 @@ export type CheckTextResult = CheckTextInfo;
 
 export async function checkText(filename: string, options: BaseOptions & LegacyOptions): Promise<CheckTextResult> {
     options = fixLegacy(options);
+    // Find the config the way `lint` does, from the current folder.
+    const configInfo = await readConfigOrThrow(options.config, process.cwd());
     const fileInfo = await readFileInfo(filename);
     const { locale, languageId, validateDirectives } = options;
     const doc = fileInfoToDocument(fileInfo, languageId, locale);
-    const checkOptions = {
-        configFile: options.config,
-        validateDirectives,
-    };
     const settingsFromCommandLine = util.clean({
         languageId,
         language: locale,
         loadDefaultConfiguration: options.defaultConfiguration,
     });
-    return checkTextDocument(doc, util.clean({ ...checkOptions }), settingsFromCommandLine);
+    const settings = mergeSettings(configInfo.config, settingsFromCommandLine);
+    const { stopConfigSearchAt } = configInfo;
+    const envRoot = getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
+    const root = envRoot ? toFileDirURL(envRoot) : undefined;
+    return checkTextDocument(doc, util.clean({ validateDirectives, stopConfigSearchAt, root }), settings);
 }
 
 export async function* suggestions(
@@ -101,7 +113,7 @@ export async function* suggestions(
     options: SuggestionOptions,
 ): AsyncIterable<TimedSuggestionsForWordResult> {
     options = fixLegacy(options);
-    const configFile = await readConfig(options.config, undefined);
+    const configFile = await readConfigOrThrow(options.config, undefined);
     let timer: undefined | (() => number);
     function tapStart() {
         timer = getTimeMeasurer();

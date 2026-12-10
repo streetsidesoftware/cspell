@@ -11,7 +11,6 @@ export {
 } from './FeatureFlags/index.js';
 export type { VFileSystemProvider, VirtualFS } from './fileSystem.js';
 export { FSCapabilityFlags, getVirtualFS } from './fileSystem.js';
-export { getLanguagesForBasename as getLanguageIdsForBaseFilename, getLanguagesForExt } from './fileTypes.js';
 export { getDictionary } from './getDictionary.js';
 export type {
     CreateTextDocumentParams,
@@ -22,12 +21,15 @@ export type {
 export { createTextDocument, updateTextDocument } from './Models/TextDocument.js';
 export type { PerfTimer } from './perf/index.js';
 export { createPerfTimer } from './perf/index.js';
+export { calcIgnorePathGlobs, isIgnoredByPresets } from './presets/index.js';
 export type {
     ConfigurationDependencies,
     CSpellConfigFile,
     DictionaryReferenceCollection,
     ICSpellConfigFile,
     ImportFileRefWithError,
+    RootFolderOptions,
+    StopAtLocation,
 } from './Settings/index.js';
 export {
     calcOverrideSettings,
@@ -59,6 +61,7 @@ export {
     readSettings,
     readSettingsFiles,
     resolveConfigFileImports,
+    resolveConfigFiles,
     searchForConfig,
     sectionCSpell,
     toCSpellSettingsWithOutSourceTrace,
@@ -110,6 +113,10 @@ export {
     type ValidationIssue,
 } from './validator.js';
 export * from '@cspell/cspell-types';
+export {
+    findMatchingFileTypes as getLanguageIdsForBaseFilename,
+    getFileTypesForExt as getLanguagesForExt,
+} from '@cspell/filetypes';
 export {
     asyncIterableToArray,
     readFileText as readFile,

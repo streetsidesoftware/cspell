@@ -22,7 +22,7 @@ export function opFirstAsync<T>(firstFn: (v: Awaited<T>) => boolean | Promise<bo
     }
 
     return fn;
-}
+};
 
 export function opFirstSync<T, S extends T>(firstFn: (v: T) => v is S): (iter: Iterable<T>) => Iterable<S>;
 export function opFirstSync<T>(firstFn: (v: T) => boolean): (iter: Iterable<T>) => Iterable<T>;

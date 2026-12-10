@@ -1,9 +1,10 @@
 import { pipe } from '@cspell/cspell-pipe/sync';
+import { AutoResolveWeakMap } from '@streetsidesoftware/auto-resolve-map';
 import type { CompoundWordsMethod, SuggestionCollector, SuggestionResult } from 'cspell-trie-lib';
 import { decodeTrie } from 'cspell-trie-lib';
 
-import { createAutoResolveWeakCache } from '../util/AutoResolve.js';
 import { mapperRemoveCaseAndAccents } from '../util/textMappers.js';
+import { sourceUrl } from '../util/util.js';
 import * as defaults from './defaults.js';
 import type {
     FindResult,
@@ -35,11 +36,15 @@ class SuggestDictionaryImpl implements SuggestDictionary {
      */
     private suggestions: Set<string>;
     private suggestionsLower: Set<string>;
+    readonly source: string;
+    readonly url: URL | undefined;
     constructor(
         readonly name: string,
-        readonly source: string,
+        source: string | URL,
         readonly typosDef: TyposDef,
     ) {
+        this.source = source.toString();
+        this.url = sourceUrl(source);
         this.size = Object.keys(typosDef).length;
         this.suggestions = extractAllSuggestions(typosDef);
         this.suggestionsLower = new Set(pipe(this.suggestions, mapperRemoveCaseAndAccents));
@@ -129,21 +134,21 @@ class SuggestDictionaryImpl implements SuggestDictionary {
     }
 }
 
-const createCache = createAutoResolveWeakCache<string[] | TyposDef | Iterable<TypoEntry>, SuggestDictionary>();
+const createCache = new AutoResolveWeakMap<string[] | TyposDef | Iterable<TypoEntry>, SuggestDictionary>();
 
 /**
  * Create a dictionary where all words are to be forbidden.
  * @param entries - list of Typos Entries
  * @param name - name of dictionary
- * @param source - source
+ * @param source - the dictionary's source: text, or the URL of the file it was created from.
  * @returns
  */
 export function createSuggestDictionary(
     entries: readonly string[] | TyposDef | Iterable<TypoEntry>,
     name: string,
-    source: string,
+    source: string | URL,
 ): SuggestDictionary {
-    return createCache.get(entries, () => {
+    return createCache.getOrInsertComputed(entries, () => {
         const def = processEntriesToTyposDef(entries);
         return new SuggestDictionaryImpl(name, source, def);
     });
@@ -153,13 +158,13 @@ export function createSuggestDictionary(
  * Create a suggestion dictionary from the contents of a trie file.
  * @param data - contents of a trie file.
  * @param name - name of dictionary
- * @param source - filename or uri
+ * @param source - the dictionary's source: text, or the URL of the file it was created from.
  * @returns SuggestDictionary
  */
 export function createSuggestDictionaryFromTrieFile(
     data: string | Uint8Array<ArrayBuffer>,
     name: string,
-    source: string,
+    source: string | URL,
 ): SuggestDictionary {
     const trie = decodeTrie(data);
     return createSuggestDictionary([...trie.words()], name, source);

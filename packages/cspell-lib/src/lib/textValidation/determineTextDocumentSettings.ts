@@ -1,10 +1,8 @@
-import * as path from 'node:path';
-
 import type { CSpellUserSettings } from '@cspell/cspell-types';
+import { findMatchingFileTypes } from '@cspell/filetypes';
 
-import { getLanguagesForBasename } from '../fileTypes.js';
 import type { TextDocument, TextDocumentRef } from '../Models/TextDocument.js';
-import type { CSpellSettingsInternal } from '../Settings/index.js';
+import type { CSpellSettingsInternal, RootFolderOptions } from '../Settings/index.js';
 import { calcOverrideSettings, getDefaultSettings, getGlobalSettingsAsync, mergeSettings } from '../Settings/index.js';
 import { combineTextAndLanguageSettings } from '../Settings/TextDocumentSettings.js';
 import { uriToFilePath } from '../util/Uri.js';
@@ -20,11 +18,13 @@ import { uriToFilePath } from '../util/Uri.js';
  *   `locale` - if defined will be used unless it is overridden by an in-document setting.
  *   `languageId` - if defined will be used to select appropriate file type dictionaries.
  * @param settings - The near final settings. Should already be the combination of all configuration files.
+ * @param options - The root folder used by the `overrides` globs.
  */
 
 export async function determineTextDocumentSettings(
     doc: TextDocument | TextDocumentRef,
     settings: CSpellUserSettings,
+    options?: RootFolderOptions,
 ): Promise<CSpellSettingsInternal> {
     const filename = uriToFilePath(doc.uri);
     const settingsWithDefaults = mergeSettings(
@@ -32,19 +32,14 @@ export async function determineTextDocumentSettings(
         await getGlobalSettingsAsync(),
         settings,
     );
-    const fileSettings = calcOverrideSettings(settingsWithDefaults, filename);
+    const fileSettings = calcOverrideSettings(settingsWithDefaults, filename, options);
     const languageIds = fileSettings?.languageId?.length
         ? fileSettings.languageId
         : doc.languageId
           ? doc.languageId
-          : getLanguageForFilename(filename);
+          : findMatchingFileTypes(filename);
     if (doc.locale) {
         fileSettings.language = doc.locale;
     }
     return combineTextAndLanguageSettings(fileSettings, doc.text, languageIds);
-}
-
-function getLanguageForFilename(filename: string): string[] {
-    const basename = path.basename(filename);
-    return getLanguagesForBasename(basename);
 }

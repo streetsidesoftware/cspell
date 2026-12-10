@@ -1,11 +1,11 @@
 import assert from 'node:assert';
 
+import { findMatchingFileTypes } from '@cspell/filetypes';
 import { TextDocument as VsTextDocument } from 'vscode-languageserver-textdocument';
 
 import { getFileSystem } from '../fileSystem.js';
-import { getLanguagesForBasename } from '../fileTypes.js';
 import type { DocumentUri } from '../util/IUri.js';
-import { basename, documentUriToURL, toUri } from '../util/Uri.js';
+import { documentUriToURL, toUri } from '../util/Uri.js';
 
 export { documentUriToURL } from '../util/Uri.js';
 
@@ -203,18 +203,12 @@ export interface TextDocumentContentChangeEvent {
     text: string;
 }
 
-export function createTextDocument({
-    uri,
-    content,
-    languageId,
-    locale,
-    version,
-}: CreateTextDocumentParams): TextDocument {
-    version = version ?? 1;
-    uri = toUri(uri);
-    languageId = languageId ?? getLanguagesForBasename(basename(uri));
-    languageId = languageId.length === 0 ? 'text' : languageId;
-    return new TextDocumentImpl(uri, content, languageId, locale, version);
+export function createTextDocument(params: CreateTextDocumentParams): TextDocument {
+    const version = params.version ?? 1;
+    const uri = toUri(params.uri);
+    const foundLanguageId = params.languageId ?? findMatchingFileTypes(uri.path);
+    const languageId = foundLanguageId.length === 0 ? 'text' : foundLanguageId;
+    return new TextDocumentImpl(uri, params.content, languageId, params.locale, version);
 }
 
 export function updateTextDocument(

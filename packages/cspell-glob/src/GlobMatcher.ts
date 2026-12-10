@@ -1,14 +1,12 @@
-import * as Path from 'node:path';
-
 import { FileUrlBuilder } from '@cspell/url';
 import pm from 'picomatch';
 
 import {
+    defaultPath,
     GlobPatterns,
     isRelativeValueNested,
     normalizeGlobPatterns,
     normalizeGlobToRoot,
-    workaroundPicomatchBug,
 } from './globHelper.ts';
 import type {
     GlobMatch,
@@ -50,6 +48,8 @@ interface NormalizedGlobMatchOptions {
     /**
      * The default directory from which a glob is relative.
      * Any globs that are not relative to the root will ignored.
+     *
+     * A glob or a glob root that starts with `${root}` is relative to this directory.
      * @default: process.cwd()
      */
     root: string;
@@ -73,6 +73,19 @@ interface NormalizedGlobMatchOptions {
      * @default: mode == 'exclude'
      */
     nested: boolean;
+
+    /**
+     * When `nested` is enabled, extend a glob to also match the files nested beneath a folder with that name.
+     *
+     * - `true`: `examples.ts` matches a file or folder named `examples.ts` and the files beneath it.
+     * - `false`: a glob matches only the path it names. `examples.ts` matches only a file named `examples.ts`, and
+     *   `src/**` matches only the files beneath `src`.
+     *
+     * It has no effect when `nested` is disabled.
+     *
+     * @default true
+     */
+    extendNested: boolean;
 
     /**
      * Mostly used for testing purposes. It allows explicitly specifying `path.win32` or `path.posix`.
@@ -142,11 +155,12 @@ export class GlobMatcher {
                 : (rootOrOptions ?? {});
         const mode = options.mode ?? 'exclude';
         const isExcludeMode = mode !== 'include';
-        const nodePath = options.nodePath ?? _nodePath ?? Path;
+        const nodePath = options.nodePath ?? _nodePath ?? defaultPath;
         this.path = nodePath;
         const cwd = options.cwd ?? nodePath.resolve();
         const dot = options.dot ?? isExcludeMode;
         const nested = options.nested ?? isExcludeMode;
+        const extendNested = options.extendNested ?? true;
         const nobrace = options.nobrace;
         const root = options.root ?? nodePath.resolve();
         const builder = new FileUrlBuilder({ path: nodePath });
@@ -154,7 +168,7 @@ export class GlobMatcher {
         const rootURL = builder.toFileDirURL(root);
         const normalizedRoot = builder.urlToFilePathOrHref(rootURL);
 
-        this.options = { root: normalizedRoot, dot, nodePath, nested, mode, nobrace, cwd };
+        this.options = { root: normalizedRoot, dot, nodePath, nested, extendNested, mode, nobrace, cwd };
 
         patterns = Array.isArray(patterns)
             ? patterns
@@ -227,7 +241,8 @@ function buildMatcherFn(
     // outputBuildMatcherFnPerfData(_id, patterns, options);
     const { nodePath, dot, nobrace } = options;
     const builder = new FileUrlBuilder({ path: nodePath });
-    const makeReOptions = { dot, nobrace };
+    // `posix: true` makes `[!a]` a negated bracket expression, like `.gitignore` and shell globs.
+    const makeReOptions = { dot, nobrace, posix: true };
     const suffixDir = GlobPatterns.suffixDir;
     const rules: GlobRule[] = patterns
         .map((pattern, index) => ({ pattern, index }))
@@ -237,7 +252,7 @@ function buildMatcherFn(
             const matchNeg = pattern.glob.match(/^!/);
             const glob = pattern.glob.replace(/^!/, '');
             const isNeg = (matchNeg && matchNeg[0].length & 1 && true) || false;
-            const reg = pm.makeRe(workaroundPicomatchBug(glob), makeReOptions);
+            const reg = pm.makeRe(glob, makeReOptions);
             const fn = pattern.glob.endsWith(suffixDir)
                 ? (filename: string) => {
                       // Note: this is a hack to get around the limitations of globs.

@@ -1,8 +1,7 @@
 import { promises as fsp } from 'node:fs';
-import * as os from 'node:os';
 import * as path from 'node:path';
 
-import { GlobMatcher } from 'cspell-glob';
+import { escapeGlobPath, GlobMatcher } from 'cspell-glob';
 import type { Glob } from 'cspell-lib';
 import type { Options as MicromatchOptions } from 'micromatch';
 import micromatch from 'micromatch';
@@ -10,7 +9,8 @@ import { minimatch } from 'minimatch';
 import { glob as tinyGlob, isDynamicPattern } from 'tinyglobby';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
-import { calcGlobs, normalizeGlobsToRoot } from './glob.js';
+import { createTempFolder } from '../test/test.helper.js';
+import { calcGlobs, globP, normalizeFileOrGlobsToRoot, normalizeGlobsToRoot } from './glob.js';
 
 interface MinimatchOptions {
     windowsPathsNoEscape?: boolean;
@@ -170,7 +170,7 @@ describe('Validate tinyglobby assumptions', () => {
     let canLinkFiles = true;
 
     beforeAll(async () => {
-        tmp = await fsp.mkdtemp(path.join(os.tmpdir(), 'cspell-tinyglobby-'));
+        tmp = await createTempFolder(import.meta.url);
         root = path.join(tmp, 'root');
         await fsp.mkdir(path.join(root, 'real'), { recursive: true });
         await fsp.mkdir(path.join(tmp, 'target'), { recursive: true });
@@ -178,6 +178,7 @@ describe('Validate tinyglobby assumptions', () => {
         await fsp.writeFile(path.join(root, 'real/b.txt'), 'b\n');
         await fsp.writeFile(path.join(tmp, 'target/c.txt'), 'c\n');
         await fsp.symlink(path.join(tmp, 'target'), path.join(root, 'linked-dir'), 'junction');
+        await fsp.symlink(path.join(tmp, 'missing'), path.join(root, 'broken-link'), 'junction');
         await fsp.symlink(path.join(root, 'real'), path.join(root, 'real/loop'), 'junction');
         try {
             await fsp.symlink(path.join(tmp, 'target/c.txt'), path.join(root, 'linked-file.txt'), 'file');
@@ -215,6 +216,76 @@ describe('Validate tinyglobby assumptions', () => {
     test('followSymbolicLinks: true follows a link to a parent directory once', async () => {
         const found = await find('real/**', true);
         expect(found).toEqual(['real/b.txt', 'real/loop/b.txt']);
+    });
+
+    test('the realpath adapter observes a broken link during a wildcard search', async () => {
+        const broken: string[] = [];
+        const files = await globP('**', { root, followSymlinks: true, onBrokenSymlink: (file) => broken.push(file) });
+        expect(broken).toEqual([path.join(root, 'broken-link')]);
+        expect(files).not.toContain('broken-link');
+    });
+
+    describe('escaped folder names', () => {
+        // Folder names with glob symbols, and names a wrong escape would match instead.
+        const folders = [
+            'a[b]',
+            'ab',
+            'wt (1)',
+            'wt 1',
+            'c{d,e}',
+            'cd',
+            '!imp',
+            'imp',
+            'h/!(i)',
+            'h/i',
+            '@(k)',
+            'k',
+            'l]m',
+            'v #w',
+            'v w',
+            ' a',
+            'a',
+            // Names of Object properties, which an old picomatch could not match.
+            'constructor',
+            '__proto__',
+        ];
+        // Names that Windows does not allow.
+        if (process.platform !== 'win32') folders.push('d*', 'da', 'e?', 'ef', 'f|g', 'x\\y', 'x/y');
+        let escRoot = '';
+
+        beforeAll(async () => {
+            escRoot = path.join(tmp, 'escaped');
+            for (const folder of folders) {
+                await fsp.mkdir(path.join(escRoot, folder), { recursive: true });
+                await fsp.writeFile(path.join(escRoot, folder, 'file.txt'), 'text\n');
+            }
+        });
+
+        async function findSkipped(ignore: string[]): Promise<string[]> {
+            const found = new Set(await tinyGlob(['**/file.txt'], { cwd: escRoot, ignore, dot: true }));
+            return folders.filter((folder) => !found.has(folder + '/file.txt'));
+        }
+
+        test.each(folders)('ignore the escaped folder "%s"', async (folder) => {
+            expect(await findSkipped([escapeGlobPath(folder) + '/**'])).toEqual([folder]);
+        });
+
+        test.runIf(process.platform !== 'win32')('ignore an escaped file name that ends in a space', async () => {
+            await fsp.writeFile(path.join(escRoot, 't '), 'text\n');
+            await fsp.writeFile(path.join(escRoot, 't'), 'text\n');
+            const found = await tinyGlob(['t*'], { cwd: escRoot, ignore: [escapeGlobPath('t ')] });
+            expect(found).toEqual(['t']);
+        });
+
+        test.each(['v #w', 'v w', ' a', 'a'])('the folder "%s" named on the command line', async (folder) => {
+            const globs = await normalizeFileOrGlobsToRoot([folder], escRoot);
+            expect(await tinyGlob(globs, { cwd: escRoot, dot: true })).toEqual([folder + '/file.txt']);
+        });
+
+        test.each(folders)('ignore a glob rooted in folder "%s"', async (folder) => {
+            const globs = normalizeGlobsToRoot([{ glob: '/**', root: path.join(escRoot, folder) }], escRoot, true);
+            expect(await findSkipped(globs)).toEqual([folder]);
+        });
     });
 
     test.each`

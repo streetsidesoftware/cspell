@@ -936,6 +936,1575 @@ Related: #8975, streetsidesoftware/vscode-spell-checker#3099, streetsidesoftware
 
 </details>
 
+## v10.7.0 (2026-12-02)
+
+### Features
+
+<details>
+<summary>feat: Specify multiple config files in the `check`, `trace`, `suggest`, and `dictionaries` commands (<a href="https://github.com/streetsidesoftware/cspell/pull/9761">#9761</a>)</summary>
+
+### feat: Specify multiple config files in the `check`, `trace`, `suggest`, and `dictionaries` commands ([#9761](https://github.com/streetsidesoftware/cspell/pull/9761))
+
+## Summary
+
+`cspell check`, `cspell trace`, `cspell suggest`, and `cspell dictionaries` now accept `--config` more than once, as `cspell lint` does. The files merge in the order given.
+
+## Feature
+
+- `-c, --config` can be repeated on `check`, `trace`, `suggest`, and `dictionaries`. Later files override earlier ones.
+- The matching API functions in `cspell` accept a list of config files for `config`.
+
+```sh
+cspell trace colour --config cspell.base.json --config ci/cspell.ci.json
+cspell check --config cspell.base.json --config ci/cspell.ci.json README.md
+```
+
+<details>
+<summary>Technical Details</summary>
+
+- The named files load and merge the same way as for `cspell lint`.
+- For `check`, the named files still replace the search for a config near the document, as a single `--config` does today.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>feat: Specify multiple config files in the lint API (<a href="https://github.com/streetsidesoftware/cspell/pull/9759">#9759</a>)</summary>
+
+### feat: Specify multiple config files in the lint API ([#9759](https://github.com/streetsidesoftware/cspell/pull/9759))
+
+## Summary
+
+The `lint` API in `cspell` now takes a list of config files. Integrations that call the API, such as the GitHub Action, can get the same result as `cspell lint --config a.json --config b.json`. `cspell-lib` resolves and merges the list.
+
+## Feature
+
+- The `config` option of the `lint` API accepts a list.
+  - Each entry is a file name or a config file object.
+  - The files merge in the order given. Later files override earlier ones.
+- `cspell-lib` adds `resolveConfigFiles`, which resolves the imports of each config file and merges the results in order.
+- The `cspell-lib` config loader has a matching `mergeConfigFilesWithImports` method.
+
+```ts
+import { lint } from 'cspell';
+
+await lint(['**/*.md'], { config: ['cspell.base.json', 'ci/cspell.ci.json'] });
+```
+
+```ts
+import { readConfigFile, resolveConfigFiles } from 'cspell-lib';
+
+const configFiles = await Promise.all(['cspell.base.json', 'ci/cspell.ci.json'].map((file) => readConfigFile(file)));
+const settings = await resolveConfigFiles(configFiles);
+```
+
+## Other changes
+
+- An empty config name, such as `--config ''`, now reports a configuration error instead of searching for a config. This applies to `lint`, `trace`, `suggest`, and `dictionaries`.
+
+<details>
+<summary>Technical Details</summary>
+
+- Each file in the list loads the same way a single config file does, including its imports and Yarn PnP setup. The results then merge in order.
+- `cspell lint` with more than one `--config` uses the same path.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>feat: Specify multiple config files in the `cspell lint` CLI (<a href="https://github.com/streetsidesoftware/cspell/pull/9757">#9757</a>)</summary>
+
+### feat: Specify multiple config files in the `cspell lint` CLI ([#9757](https://github.com/streetsidesoftware/cspell/pull/9757))
+
+## Summary
+
+The `cspell lint` CLI now takes multiple config files. Before, using more than one config meant writing a config that imports them.
+
+## Feature
+
+```sh
+cspell lint --config cspell.json --config cspell.ci.json "**"
+```
+
+- The named configs merge exactly as if one config imported them, in the order given.
+- The import rules cover every setting, including `files`, `ignorePaths`, `reporters`, and `cache`. Paths resolve against each config's own folder.
+- The config found for each file still merges on top. If `cspell.ci.json` sets `language: en` and `i18n/de/cspell.json` sets `language: de`, files in `i18n/de/` are checked as German.
+- A named config can also be the closer config for some files. It then merges on top again, as an imported config does today.
+- With one `--config`, nothing changes.
+
+Before, a repeated `--config` kept only the last file:
+
+```text
+cspell lint --config cspell.json --config cspell.ci.json "**"
+# only cspell.ci.json applies
+```
+
+After, both apply, with `cspell.ci.json` on top of `cspell.json`.
+
+`cspell lint -v -v` lists every named file under "Config Files Found".
+
+<details>
+<summary>Technical Details</summary>
+
+- Each named file is found and read exactly as a single `--config` is. An in-memory config then imports the files by their full paths, in the order given.
+- As with one named config, the search for each file's config stops at the root without looking in it. `--stop-config-search-at` works as before.
+- A missing or broken named file is a configuration error, like a failed import.
+- The cache key holds the named files in order, so changing the order checks the files again. Caches made with a single `--config` are rebuilt once.
+- `CSPELL_CONFIG_PATH`, `CSPELL_DEFAULT_CONFIG_PATH`, and the other commands still take one config file.
+
+</details>
+
+---
+
+</details>
+
+### Fixes
+
+<details>
+<summary>fix: Keep `--exclude` globs relative to the current folder (<a href="https://github.com/streetsidesoftware/cspell/pull/9776">#9776</a>)</summary>
+
+### fix: Keep `--exclude` globs relative to the current folder ([#9776](https://github.com/streetsidesoftware/cspell/pull/9776))
+
+## Summary
+
+`--exclude` globs now match the same files as `ignorePaths`: they are relative to the current folder. Before, running from inside an installed package, `--exclude node_modules/` skipped every file, because the `node_modules` folder above the current folder counted.
+
+- `node_modules/`, `node_modules`, `/**/node_modules/**`, and `${cwd}/**/node_modules/**` match only `node_modules` folders below the current folder.
+- A leading `/` ties a glob to the current folder: `--exclude /fixtures` skips `fixtures/sample.md`, but not `packages/app/fixtures/broken.md`.
+- A glob that starts with `**/`, such as `**/node_modules/**`, still matches folders above the current folder, as it does in `ignorePaths`.
+
+Before:
+
+```text
+$ cd node_modules/my-package
+$ cspell --exclude node_modules/ "**"
+No files found to check.
+```
+
+After:
+
+```text
+$ cd node_modules/my-package
+$ cspell --exclude node_modules/ "**"
+README.md:1:1 - Unknown word (helllo)
+```
+
+<details>
+<summary>Technical Details</summary>
+
+- Each `--exclude` glob is first resolved against the current folder. A glob such as `node_modules/` becomes `**/node_modules/**`, tied to the current folder.
+- That result was then written out as text and read again. Read as text, a glob that starts with `**/` matches folders above the current folder too, so the `node_modules` folder that holds the package counted.
+- The resolved globs are now used as they are, so they stay tied to the current folder.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>fix: cspell-tools: Split dashed camelCase words the same way every time (<a href="https://github.com/streetsidesoftware/cspell/pull/9773">#9773</a>)</summary>
+
+### fix: cspell-tools: Split dashed camelCase words the same way every time ([#9773](https://github.com/streetsidesoftware/cspell/pull/9773))
+
+With `split` enabled and `allowedSplitWords` set, a camelCase entry that also contains a dash, such as `fooBar-Baz`, was sometimes kept whole instead of being split into its parts. Whether it was split depended on the entry before it in the word list. Such entries are now split the same way every time.
+
+---
+
+</details>
+
+<details>
+<summary>fix: Use `--show-context` for cached results (<a href="https://github.com/streetsidesoftware/cspell/pull/9770">#9770</a>)</summary>
+
+### fix: Use `--show-context` for cached results ([#9770](https://github.com/streetsidesoftware/cspell/pull/9770))
+
+## Summary
+
+With `--cache`, a file whose result came from the cache ignored `--show-context`: it showed the context the stored result happened to have. Cached results now show the context the current run asks for, the same as a file that is checked again.
+
+For a file first checked without `--show-context`, then again with it:
+
+```sh
+cspell lint --cache --show-context 10 "*.md"
+```
+
+Before:
+
+```text
+a.md:2:5       - Unknown word (Helllo)     -- The Helllo wrold line is a long line with words.
+```
+
+After:
+
+```text
+a.md:2:5       - Unknown word (Helllo)     -- The Helllo wrold line is a long
+```
+
+The cache file also gets smaller.
+
+## Technical Details
+
+- The cache no longer stores what it can calculate when a result is loaded: an issue's column, its list of suggested words, and its context.
+- The cache stores a line's text only when it differs from the file. Otherwise the unchanged file still holds it, and a cache hit reads the file to get it. A cache hit reads a file again only when it has issues.
+
+---
+
+</details>
+
+<details>
+<summary>fix: `cspell check` uses the same config files as `cspell lint` (<a href="https://github.com/streetsidesoftware/cspell/pull/9767">#9767</a>)</summary>
+
+### fix: `cspell check` uses the same config files as `cspell lint` ([#9767](https://github.com/streetsidesoftware/cspell/pull/9767))
+
+## Summary
+
+`cspell check` now uses the same config files as `cspell lint`, so it shows what `cspell lint` reports for a file. It only differs in how it shows the result.
+
+Changes to `cspell check`:
+
+- It uses the config file named by `CSPELL_CONFIG_PATH`. When no config file is found, it uses `CSPELL_DEFAULT_CONFIG_PATH`.
+- Without `--config`, the config file found from the current folder applies, along with any config file closer to the file being checked.
+- With `--config`, config files near the file being checked, below the current folder, apply too.
+
+## Before and after
+
+A project allows extra words in `cspell.ci.json`:
+
+```sh
+CSPELL_CONFIG_PATH=cspell.ci.json cspell check README.md
+```
+
+Before: `cspell check` ignored `cspell.ci.json` and flagged the words it allows, while `cspell lint` accepted them.
+
+After: `cspell check` uses `cspell.ci.json` and flags the same words as `cspell lint`.
+
+---
+
+</details>
+
+<details>
+<summary>fix: Use `cacheStrategy` from the config file when `--cache-strategy` isn't given (<a href="https://github.com/streetsidesoftware/cspell/pull/9762">#9762</a>)</summary>
+
+### fix: Use `cacheStrategy` from the config file when `--cache-strategy` isn't given ([#9762](https://github.com/streetsidesoftware/cspell/pull/9762))
+
+`cspell lint` ignored the `cache.cacheStrategy` setting in a config file. It always used `content` unless `--cache-strategy` was given. Now the setting is used when the flag isn't given.
+
+The help for `cspell lint --root`, `cspell lint --report` and `cspell init --format` now shows the default the same way as other options:
+
+```text
+  -r, --root <root folder>       Root directory. (default: current directory)
+  --report <level>               Set how unknown words are reported (choices: "all", "simple", "typos", "flagged", default: "all")
+  --format <format>          Define the format of a new file. (choices: "yaml", "yml", "json", "jsonc", default: "yaml")
+```
+
+---
+
+</details>
+
+<details>
+<summary>fix: Don't reuse cached results between runs with different dictionary and file-skipping flags (<a href="https://github.com/streetsidesoftware/cspell/pull/9741">#9741</a>)</summary>
+
+### fix: Don't reuse cached results between runs with different dictionary and file-skipping flags ([#9741](https://github.com/streetsidesoftware/cspell/pull/9741))
+
+## Summary
+
+With `--cache`, `cspell lint` now checks a file again when one of these flags differs from the run that cached the file's result:
+
+- `--dictionary` and `--disable-dictionary`
+- `--no-default-configuration`
+- `--force-check`
+- `--max-file-size`
+
+Before this fix, a run could reuse the result of a run with different flags. For example:
+
+- Adding `--dictionary` showed the same issues as before, from the cache, as if the dictionary had no effect.
+- Dropping `--dictionary` showed the earlier run's result, so issues were missed and the run could pass.
+- A run without `--force-check` reported issues in a file it should skip.
+- A run with `--max-file-size` reported issues in a file larger than the limit.
+
+The first run after one of these flags changes checks the files again.
+
+---
+
+</details>
+
+<details>
+<summary>fix: Show broken symbolic links in verbose glob searches (<a href="https://github.com/streetsidesoftware/cspell/pull/9700">#9700</a>)</summary>
+
+### fix: Show broken symbolic links in verbose glob searches ([#9700](https://github.com/streetsidesoftware/cspell/pull/9700))
+
+## Summary
+
+When you run `cspell lint --glob-symlinks --verbose`, CSpell reports broken symbolic links that match a glob or block a path named in one. This helps explain why an expected file or directory was skipped.
+
+CSpell reports each link as an informational message and uses the normal lint result for its exit status.
+
+Fixes #9441.
+
+---
+
+</details>
+
+### Dictionary Updates
+
+<details>
+<summary>fix: Workflow Bot -- Update Dictionaries (main) (<a href="https://github.com/streetsidesoftware/cspell/pull/9754">#9754</a>)</summary>
+
+### fix: Workflow Bot -- Update Dictionaries (main) ([#9754](https://github.com/streetsidesoftware/cspell/pull/9754))
+
+# Update Dictionaries (main)
+
+## Summary
+
+```
+ packages/cspell-bundled-dicts/package.json |  2 +-
+ pnpm-lock.yaml                             | 12 ++++++------
+ 2 files changed, 7 insertions(+), 7 deletions(-)
+```
+
+---
+
+</details>
+
+## v10.6.0 (2026-11-28)
+
+### Features
+
+<details>
+<summary>feat: Make `--config` replace the configuration files where cspell runs (<a href="https://github.com/streetsidesoftware/cspell/pull/9640">#9640</a>)</summary>
+
+### feat: Make `--config` replace the configuration files where cspell runs ([#9640](https://github.com/streetsidesoftware/cspell/pull/9640))
+
+## Summary
+
+The `--config <file>` and `--stop-config-search-at <dir>` options now give more control over which configuration files cspell loads.
+
+When cspell checks a file, it uses the nearest configuration file it finds by searching up the directory tree from that file. The `--stop-config-search-at <dir>` option now limits how far up that search goes, for every file. The `--no-config-search` option turns the search off.
+
+Specifying `--config <file>` now prevents loading configuration files from the current directory and the directories above it. Configuration files in subdirectories still apply.
+
+## Feature
+
+A project with two configuration files in its top directory, and one more for its German docs:
+
+```text
+project/
+  cspell.json              { "flagWords": ["hello"] }
+  cspell.custom.json       {}
+  README.md                hello world
+  i18n/de/
+    cspell.json            { "flagWords": ["hallo"] }
+    README.md              hallo welt
+```
+
+Before, running cspell in `project/` still checked `README.md` with `cspell.json`:
+
+```text
+$ cspell lint --config cspell.custom.json "**/*.md"
+i18n/de/README.md:1:1 - Forbidden word (hallo)
+README.md:1:1 - Forbidden word (hello)
+CSpell: Files checked: 2, Issues found: 2 in 2 files.
+```
+
+After, only `cspell.custom.json` applies in the current directory, and `i18n/de/cspell.json` still applies to the German docs:
+
+```text
+$ cspell lint --config cspell.custom.json "**/*.md"
+i18n/de/README.md:1:1 - Forbidden word (hallo)
+CSpell: Files checked: 2, Issues found: 1 in 1 file.
+```
+
+- The same applies to a configuration file named with the `CSPELL_CONFIG_PATH` environment variable, or with cspell-action's `config` input.
+- To also include the configuration file in the current directory, add `--stop-config-search-at .` to the command.
+- To build on `cspell.json`, add `"import": ["./cspell.json"]` to the file you name. Then `cspell.json` applies to every file, and the file you name wins where the two disagree.
+
+To ignore configuration files above the current directory, such as one in your home directory:
+
+```sh
+cspell lint --stop-config-search-at . "**/*.md"
+```
+
+<details>
+<summary>Technical Details</summary>
+
+- In `cspell-lib`, a new option, `stopConfigSearchAt`, sets the directories where the search for a document's configuration file stops. The search looks in each of those directories, and no further up.
+- It's in `SpellCheckFileOptions` and `DocumentValidatorOptions`.
+- An entry can also be a `StopAtLocation`, a new type. With `exclusive: true`, the search stops below that directory, so a configuration file in it isn't used.
+- The lint cache now also records the configuration file you name, or the one cspell finds on its own, and the `--stop-config-search-at` directories. A run where either one differs rechecks its files.
+- They're stored as relative paths, so a shared cache still matches on another machine.
+
+</details>
+
+---
+
+</details>
+
+### Fixes
+
+<details>
+<summary>fix: Name the YAML single-quote substitution so it can be disabled (<a href="https://github.com/streetsidesoftware/cspell/pull/9733">#9733</a>)</summary>
+
+### fix: Name the YAML single-quote substitution so it can be disabled ([#9733](https://github.com/streetsidesoftware/cspell/pull/9733))
+
+## Summary
+
+The default handling of `''` in YAML single-quoted strings is now a named substitution, `yaml-single-quote`. You can disable it by redefining it with no entries.
+
+**`cspell.config.yaml`**
+
+```yaml
+substitutionDefinitions:
+  - name: yaml-single-quote
+    entries: []
+```
+
+With this, `'doesn''t'` in a YAML or Docker Compose file is checked as written again, and `doesn` is reported.
+
+The Remapping Characters page now lists the built-in substitutions, `yaml-single-quote` and `latex-accents`, and shows how to disable one.
+
+---
+
+</details>
+
+<details>
+<summary>fix: Combine substitutions and soft word breaks from all configs (<a href="https://github.com/streetsidesoftware/cspell/pull/9732">#9732</a>)</summary>
+
+### fix: Combine substitutions and soft word breaks from all configs ([#9732](https://github.com/streetsidesoftware/cspell/pull/9732))
+
+## Summary
+
+Substitutions and soft word breaks now add up across configs instead of the later config replacing the earlier one. This covers the default config, imported configs, your own config, and matching `overrides` and `languageSettings`.
+
+The settings affected:
+
+- `substitutionDefinitions` and `substitutions`
+- `softWordBreakDefinitions` and `softWordBreaks`
+
+This fixes three problems:
+
+- A config that defined its own `substitutionDefinitions` dropped the `latex-accents` definition that ships with the LaTeX dictionary. Every `.tex` file then failed to check.
+- A `languageSettings` entry for YAML with its own `substitutions` turned off the default handling of `''` in YAML single-quoted strings.
+- A config that defined its own soft word breaks dropped the ones from the configs it imports.
+
+## Substitutions
+
+**`cspell.config.yaml`**
+
+```yaml
+substitutionDefinitions:
+  - name: html-apostrophe
+    entries:
+      - ['&#39;', "'"]
+languageSettings:
+  - languageId: yaml
+    substitutions:
+      - html-apostrophe
+```
+
+**Before:**
+
+```text
+notes.yaml:3:9 - Unknown word (doesn)
+Failed to process "paper.tex" Error: Missing substitutions: latex-accents
+```
+
+**After:** both files are checked, and only real misspellings are reported.
+
+## Soft word breaks
+
+**`cspell.config.yaml`**
+
+```yaml
+import:
+  - ./shared.cspell.yaml # defines and enables `ptr: '^ptr|'`
+softWordBreakDefinitions:
+  my: '^my|'
+softWordBreaks:
+  my: true
+```
+
+**Before:** the imported `ptr` rule is lost.
+
+```text
+notes.txt:1:6 - Unknown word (ptrvalue)
+```
+
+**After:** both rules apply, so `ptrvalue` and `myvalue` are accepted.
+
+## What to know
+
+- A definition or soft word break replaces an earlier one with the same name. A substitution entry overrides an earlier entry with the same `find`.
+- An empty `substitutions` list no longer clears inherited substitutions. To turn one off, redefine it with no entries. For one written in place, map its `find` to itself where it is set, such as in a `languageSettings` entry for the same language.
+- To turn off an inherited soft word break, set it to `false` in `softWordBreaks`.
+
+---
+
+</details>
+
+<details>
+<summary>fix: Treat `''` in YAML as an escaped single quote (<a href="https://github.com/streetsidesoftware/cspell/pull/9731">#9731</a>)</summary>
+
+### fix: Treat `''` in YAML as an escaped single quote ([#9731](https://github.com/streetsidesoftware/cspell/pull/9731))
+
+## Summary
+
+In YAML single-quoted strings, `''` is an escaped single quote. CSpell now reads it that way, so `'doesn''t'` is checked as `doesn't` and no longer reports `doesn`.
+
+This applies to YAML and Docker Compose files.
+
+Fixes #5150
+
+**Before:**
+
+```text
+sample.yaml:3:29 - Unknown word (doesn)
+```
+
+**After:** no issue for `doesn''t`. Real misspellings in the same string are still reported, at the same position as before.
+
+<details>
+<summary>Technical Details</summary>
+
+- The default configuration adds a `languageSettings` entry for `yaml` and `dockercompose` with a substitution that replaces `''` with `'` before the text is checked.
+- An empty string, `''`, becomes a single `'`, which is not a word, so nothing new is reported.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>fix: Build `@cspell/strong-weak-map` on `@streetsidesoftware/auto-resolve-map` (<a href="https://github.com/streetsidesoftware/cspell/pull/9726">#9726</a>)</summary>
+
+### fix: Build `@cspell/strong-weak-map` on `@streetsidesoftware/auto-resolve-map` ([#9726](https://github.com/streetsidesoftware/cspell/pull/9726))
+
+## Summary
+
+`@cspell/strong-weak-map` now builds on the `StrongWeakMap` from [`@streetsidesoftware/auto-resolve-map`](https://www.npmjs.com/package/@streetsidesoftware/auto-resolve-map). New code should use that package instead, and the README now says so.
+
+## Changes
+
+- `StrongWeakMap` keeps `autoGet` and `cleanKeys`.
+- It gains `getOrInsert` and `getOrInsertComputed`.
+- The map removes the keys of released values on its own, some time after they are garbage collected. Calling `cleanKeys` is no longer needed.
+
+## Differences in behavior
+
+- `delete()` returns `true` only when the value hadn't been released. It used to return `true` whenever the key was there.
+- Reading a released value, with `get()` or by looping over the map, no longer removes its key at once. Until the map removes it, `size` and `keys()` still include it.
+- The constructor accepts any iterable of entries, not only an array.
+
+---
+
+</details>
+
+<details>
+<summary>fix: Make the list of dictionaries in a collection read-only (<a href="https://github.com/streetsidesoftware/cspell/pull/9721">#9721</a>)</summary>
+
+### fix: Make the list of dictionaries in a collection read-only ([#9721](https://github.com/streetsidesoftware/cspell/pull/9721))
+
+## Summary
+
+For users of the `cspell-lib` and `cspell-dictionary` APIs: the list of dictionaries in a `SpellingDictionaryCollection` is now read-only. Loading the dictionaries for the same settings with `getDictionary` can return the same collection more than once, and cspell uses it too. A change to its list would affect everyone using it.
+
+- TypeScript code that changes the list, such as `push` or `sort`, no longer compiles. Neither does code that assigns the list to a `SpellingDictionary[]` or passes it to a parameter of that type. Code that only reads it, such as `for…of` or `map`, still compiles.
+
+- A list that needs changing, or that has to be a `SpellingDictionary[]`, can be copied first:
+
+  ```ts
+  const dictionaries = [...collection.dictionaries];
+  ```
+
+- Creating a collection accepts a read-only list, and no longer reorders the list it is given. The function is `createCollection` in `cspell-dictionary` and `createSpellingDictionaryCollection` in `cspell-lib`.
+
+- The doc comment of `getDictionary` now says that the collection can be shared.
+
+---
+
+</details>
+
+<details>
+<summary>fix: Reuse in-memory config files given as a `URL` (<a href="https://github.com/streetsidesoftware/cspell/pull/9719">#9719</a>)</summary>
+
+### fix: Reuse in-memory config files given as a `URL` ([#9719](https://github.com/streetsidesoftware/cspell/pull/9719))
+
+## Summary
+
+`cspell-lib` remembers the config files it creates from settings in memory. A file given as a `URL` was never found again, so its imports were resolved and merged again on every call. Now the same settings for the same file are found, whether the file is given as a path, a `file:` string, or a `URL`.
+
+This affects:
+
+- `resolveConfigFileImports`, when it's given a config file object that `cspell-lib` didn't create.
+- The config loader's `resolveSettingsImports` and `createCSpellConfigFile`, when the file is given as a `URL`.
+
+---
+
+</details>
+
+<details>
+<summary>fix: Clear the stops `searchForConfig` remembers when the caches are cleared (<a href="https://github.com/streetsidesoftware/cspell/pull/9709">#9709</a>)</summary>
+
+### fix: Clear the stops `searchForConfig` remembers when the caches are cleared ([#9709](https://github.com/streetsidesoftware/cspell/pull/9709))
+
+`searchForConfig` remembers the stops it works out from `stopSearchAt`, for each options object it's given. Clearing cspell-lib's caches didn't clear them, so a program that reused an options object kept the stops from before.
+
+Working out a stop can depend on the disk: a path without a trailing slash is taken as a directory only if it is one. After such a directory was created and the caches were cleared, the search could still stop in the wrong place, and use the wrong configuration file.
+
+`clearCachedFiles()` and `clearCaches()` now clear these stops too.
+
+---
+
+</details>
+
+<details>
+<summary>fix: Check files faster by sharing word lookups between files (<a href="https://github.com/streetsidesoftware/cspell/pull/9699">#9699</a>)</summary>
+
+### fix: Check files faster by sharing word lookups between files ([#9699](https://github.com/streetsidesoftware/cspell/pull/9699))
+
+## Summary
+
+Check files faster. cspell remembers the words it has already looked up, but it started over with every file. Files that use the same dictionaries now share what it remembers.
+
+- `googleapis/google-cloud-cpp`: 31% faster, 59.4 s to 41.1 s for 22,223 files.
+- `flutter/samples`: 9% faster, 4.56 s to 4.15 s for 1,703 files.
+- `microsoft/TypeScript-Website`: 8% faster, 2.44 s to 2.25 s for 803 files.
+
+The issues found are the same, and so is the memory used. The more files share the same dictionaries, the bigger the gain: a repository where many files have dictionaries of their own sees little or no difference.
+
+<details>
+<summary>Technical Details</summary>
+
+- Looking up a word means searching every dictionary that applies to the file, so cspell keeps the results. Each file kept its own, even when another file used the same dictionaries.
+- Files with the same dictionaries now share the results. On `googleapis/google-cloud-cpp`, the dictionaries are searched 1.3 million times instead of 8.3 million.
+- Sharing the results doesn't keep dictionaries in memory. A repository with a lot of dictionaries can still release the ones it has finished with.
+- A dictionary that is reloaded, or a word list that changes, starts with no results.
+- For users of the `cspell-lib` API: loading the dictionaries for the same settings can return the same object more than once. Don't change the list of dictionaries in it.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>fix: Reuse dictionary definitions between files (<a href="https://github.com/streetsidesoftware/cspell/pull/9696">#9696</a>)</summary>
+
+### fix: Reuse dictionary definitions between files ([#9696](https://github.com/streetsidesoftware/cspell/pull/9696))
+
+## Summary
+
+Reuse dictionary definitions between files. A dictionary whose words are listed in a configuration file got a new copy of its definition for every file that was checked.
+
+- This includes bundled dictionaries, such as `software-term-suggestions` and `en-common-misspellings`.
+- It also applies when such a dictionary is named in `noSuggestDictionaries`.
+- The issues found are the same. The time is the same, within noise.
+
+Dictionaries loaded from files were already shared. Files now also share the dictionaries listed in a configuration file. On `googleapis/google-cloud-cpp`, 22,223 files use 6 sets of dictionaries, instead of one set per file.
+
+<details>
+<summary>Technical Details</summary>
+
+- A dictionary is looked up by its definition. With a new copy for each file, a dictionary whose words are in a configuration file was never found, so it was put together again. Its words were not loaded again: they were already kept.
+- For `noSuggestDictionaries`, the copy that a definition needs is kept, and used again until the setting changes for that dictionary.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>fix: Don't reuse cached results between runs with and without "--no-config-search" (<a href="https://github.com/streetsidesoftware/cspell/pull/9683">#9683</a>)</summary>
+
+### fix: Don't reuse cached results between runs with and without "--no-config-search" ([#9683](https://github.com/streetsidesoftware/cspell/pull/9683))
+
+## Summary
+
+With `--cache`, `cspell lint` no longer reuses a file's cached result between runs with and without `--no-config-search`.
+
+Before this fix:
+
+- A run with `--no-config-search` could reuse the result of a run that used configuration files found near the file.
+- A run without the flag could reuse the result of a run with `--no-config-search`, which didn't use them.
+
+Either way, the run could report issues it shouldn't, or miss issues it should report.
+
+---
+
+</details>
+
+<details>
+<summary>fix: Show what relative paths are relative to in "cspell lint --help --verbose" (<a href="https://github.com/streetsidesoftware/cspell/pull/9682">#9682</a>)</summary>
+
+### fix: Show what relative paths are relative to in "cspell lint --help --verbose" ([#9682](https://github.com/streetsidesoftware/cspell/pull/9682))
+
+## Summary
+
+The verbose help for `cspell lint` now ends with a table of its path options and what a relative path in each is relative to: the root or the current directory.
+
+- It appears in `cspell lint --help --verbose` and `cspell --help --verbose`.
+- How paths are resolved doesn't change, and the normal `--help` output stays the same.
+
+## Before
+
+```text
+Hidden Options:
+  ...
+  --debug                        Output information useful for debugging cspell.json files.
+  -f,--flag <flag:value>         Declare an execution flag value
+
+More Examples:
+  ...
+```
+
+## After
+
+```text
+Hidden Options:
+  ...
+  --debug                        Output information useful for debugging cspell.json files.
+  -f,--flag <flag:value>         Declare an execution flag value
+
+Relative Paths:
+  Option                    Relative to
+  [globs...]                the root
+  [file://<path>]           the root
+  [stdin://<path>]          the root
+  --file                    the root
+  --exclude                 the root
+  --cache-location          the root
+  --root                    the current directory
+  --config                  the current directory
+  --file-list               the current directory
+    each path in the list   the list file's directory
+  --stop-config-search-at   the current directory
+  --gitignore-root          the current directory
+  --reporter                the current directory
+
+More Examples:
+  ...
+```
+
+---
+
+</details>
+
+### Dictionary Updates
+
+<details>
+<summary>fix: Workflow Bot -- Update Dictionaries (main) (<a href="https://github.com/streetsidesoftware/cspell/pull/9704">#9704</a>)</summary>
+
+### fix: Workflow Bot -- Update Dictionaries (main) ([#9704](https://github.com/streetsidesoftware/cspell/pull/9704))
+
+# Update Dictionaries (main)
+
+## Summary
+
+```
+ .../snapshots/AdaDoom3/AdaDoom3/report.yaml        | 11 +---
+ .../snapshots/AdaDoom3/AdaDoom3/snapshot.txt       | 11 +---
+ .../MartinThoma/LaTeX-examples/report.yaml         |  3 +-
+ .../MartinThoma/LaTeX-examples/snapshot.txt        |  3 +-
+ .../snapshots/neovim/nvim-lspconfig/report.yaml    |  3 +-
+ .../snapshots/neovim/nvim-lspconfig/snapshot.txt   | 11 ++--
+ packages/cspell-bundled-dicts/package.json         | 12 ++--
+ pnpm-lock.yaml                                     | 70 +++++++++++++---------
+ 8 files changed, 57 insertions(+), 67 deletions(-)
+```
+
+---
+
+</details>
+
+## v10.5.2 (2026-11-18)
+
+### Fixes
+
+<details>
+<summary>fix: `--gitignore` skips nested repositories in ignored folders again (<a href="https://github.com/streetsidesoftware/cspell/pull/9648">#9648</a>)</summary>
+
+### fix: `--gitignore` skips nested repositories in ignored folders again ([#9648](https://github.com/streetsidesoftware/cspell/pull/9648))
+
+## Summary
+
+With `--gitignore` (`useGitignore`), cspell again skips a git repository kept in a folder that `.gitignore` excludes, such as a tool's cache of cloned dependencies. Since 10.4.0, these files were checked. A submodule in an ignored folder is still checked, as git does.
+
+Fixes #9645
+
+## Before and after
+
+A project with a clone in an ignored cache folder, and a submodule in an ignored `vendor/` folder:
+
+```text
+project/
+  .gitignore     .cache/ and vendor/
+  .gitmodules    lists vendor/lib
+  README.md
+  .cache/dep/    a clone, with its own .git
+  vendor/lib/    a submodule
+```
+
+Before, cspell checked the clone:
+
+```text
+$ cspell lint --gitignore --dot "**/*.md"
+.cache/dep/NOTES.md:1:1 - Unknown word (Thsi) fix: (This)
+.cache/dep/NOTES.md:1:9 - Unknown word (misspeled) fix: (misspelled)
+vendor/lib/NOTES.md:1:1 - Unknown word (Anothr) fix: (Another)
+vendor/lib/NOTES.md:1:8 - Unknown word (typpo) fix: (typo)
+CSpell: Files checked: 3, Issues found: 4 in 2 files.
+```
+
+After, it skips the clone and checks the submodule:
+
+```text
+$ cspell lint --gitignore --dot "**/*.md"
+vendor/lib/NOTES.md:1:1 - Unknown word (Anothr) fix: (Another)
+vendor/lib/NOTES.md:1:8 - Unknown word (typpo) fix: (typo)
+CSpell: Files checked: 2, Issues found: 2 in 1 file.
+```
+
+What to know:
+
+- A repository in an ignored folder is skipped with all its files, unless `.gitmodules` lists it as a submodule.
+- A repository added with plain `git add`, without a `.gitmodules` entry, is skipped too.
+- A worktree in an ignored folder is skipped too.
+- Running cspell inside the nested repository still checks its files.
+- In a folder that isn't ignored, the `.gitignore` files above a nested repository still don't apply to its files.
+
+<details>
+<summary>Technical Details</summary>
+
+- When the search for `.gitignore` files reaches a nested repository below `gitignoreRoot` (by default, the repository cspell runs in), it first asks the outer repository's `.gitignore` files whether the nested repository's folder is ignored. If it is, every file in it is ignored, whatever the `.gitignore` files inside it say.
+- Submodules are read from the outer repository's `.gitmodules` file. The submodules of an ignored repository are ignored with it.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>fix: Detect file types by folder, such as `.git/config` (<a href="https://github.com/streetsidesoftware/cspell/pull/9641">#9641</a>)</summary>
+
+### fix: Detect file types by folder, such as `.git/config` ([#9641](https://github.com/streetsidesoftware/cspell/pull/9641))
+
+## Summary
+
+File types can now be detected by the folder a file is in, not only by its name. The first two are git's own files, which had no file type before.
+
+- `.git/config` is detected as `properties`, like `.gitconfig`.
+- `.git/info/exclude` is detected as `ignore`, like `.gitignore`.
+
+<details>
+<summary>Technical Details</summary>
+
+- In `@cspell/filetypes`, an entry in a file type's `filenames` may now contain `/`. It matches the end of a path. A `\` in the path is read as `/`.
+- In such an entry, `*` stays within one folder, and `**` spans folders.
+- A match on the path wins over a match on the name or extension.
+- cspell-lib now passes the full path when it looks up a file's type.
+- `findMatchingFileTypes` could return no file type for a path, depending on the path given in the previous call. That is fixed.
+
+</details>
+
+---
+
+</details>
+
+## v10.5.1 (2026-11-14)
+
+### Fixes
+
+<details>
+<summary>fix: Let `--force-check` check files skipped by `ignorePathPresets` (<a href="https://github.com/streetsidesoftware/cspell/pull/9634">#9634</a>)</summary>
+
+### fix: Let `--force-check` check files skipped by `ignorePathPresets` ([#9634](https://github.com/streetsidesoftware/cspell/pull/9634))
+
+With `--force-check`, `cspell lint` now checks git's own files when they are named on the command line. Before, they were still skipped by the `git` preset of `ignorePathPresets`, even though `--force-check` already overrides `ignorePaths` and `--exclude`.
+
+```sh
+cspell lint --force-check --file .git/config
+```
+
+Before:
+
+```text
+CSpell: Files checked: 0, skipped: 1, Issues found: 0 in 0 files.
+No files found to check (1 skipped).
+```
+
+After:
+
+```text
+.git/config:1:1 - Unknown word (zqxword)
+CSpell: Files checked: 1, Issues found: 1 in 1 file.
+```
+
+This also covers the `.git` file that git puts in a worktree or a submodule.
+
+---
+
+</details>
+
+<details>
+<summary>fix: Spell check .env files like .env.\* files (<a href="https://github.com/streetsidesoftware/cspell/pull/9624">#9624</a>)</summary>
+
+### fix: Spell check .env files like .env.\* files ([#9624](https://github.com/streetsidesoftware/cspell/pull/9624))
+
+## Summary
+
+`.env` and `.env.*` files, such as `.env.local`, are now spell checked the same way. Before, `.env` was treated as a properties file, while `.env.*` files were treated as shell scripts. A word could pass in `.env.local` and be flagged in `.env`.
+
+Both now have both file types, `properties` and `shellscript`. So `.env` files now also use the shell, Bash, and Git dictionaries, and any `languageSettings` for either file type apply to both. `.envrc` is still a shell script only.
+
+---
+
+</details>
+
+<details>
+<summary>fix: Keep every locale in a locale directive followed by punctuation (<a href="https://github.com/streetsidesoftware/cspell/pull/9629">#9629</a>)</summary>
+
+### fix: Keep every locale in a locale directive followed by punctuation ([#9629](https://github.com/streetsidesoftware/cspell/pull/9629))
+
+## Summary
+
+A `locale` directive with punctuation right after a locale lost that locale and every locale after it. This was a regression in 10.4.1.
+
+For example, a Markdown guide that shows the directive in backticks:
+
+```markdown
+Use `cSpell:locale fr,en` here.
+```
+
+- 10.4.0: the locales are `fr,en`.
+- 10.4.1: the locale is `fr` only. English words in the file are reported as unknown.
+- Now: the locales are `fr,en` again.
+
+The fix for comment closers ([#9496](https://github.com/streetsidesoftware/cspell/pull/9496)) and the fix for locales that aren't valid ([#9501](https://github.com/streetsidesoftware/cspell/pull/9501)) still hold. Each of these gives `en`, or `fr,en` for the last one, because text after the locales that isn't a locale doesn't become one:
+
+```text
+<!-- cspell:locale en -->
+/* cspell:locale en*/
+cspell:locale fr,en -- the rest
+```
+
+<details>
+<summary>Technical Details</summary>
+
+A directive's text runs to the end of the line. Before, the locale list was split only on spaces and commas, and the list was cut at the first piece that didn't look like a locale. A piece like `` en` `` failed that check, so the list stopped at `fr`.
+
+Now the list ends at the first character that can't be part of a locale or a separator, such as a backtick or `*/`, or at `--`, as in `-->`. The rest is then split into pieces, and the list still ends at the first piece that isn't a locale.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>fix: Make `[!…]` in globs match characters that are not listed (<a href="https://github.com/streetsidesoftware/cspell/pull/9622">#9622</a>)</summary>
+
+### fix: Make `[!…]` in globs match characters that are not listed ([#9622](https://github.com/streetsidesoftware/cspell/pull/9622))
+
+## Summary
+
+A `[!…]` bracket in a glob now matches any character that is _not_ listed, as it does in git and shell globs. Before, `e[!a].txt` in `.gitignore` (with `useGitignore`) or `ignorePaths` matched `ea.txt` and `e!.txt` and skipped `eb.txt`, so cspell checked the files you meant to ignore and ignored the files you meant to check.
+
+- Applies to `ignorePaths`, `.gitignore` files read with `useGitignore`, `files`, and the `filename` globs in `overrides`.
+- `[^…]` already worked and is unchanged.
+
+Fixes #9621
+
+<details>
+<summary>Technical Details</summary>
+
+- `cspell-glob` now asks picomatch to read globs in POSIX mode. The only change this makes is that `[!` starts a negated bracket, like `[^`.
+- Include mode gets the same fix, so `[!a]` means the same thing in `files` and in `ignorePaths`.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>fix: Skip more lock files, including pnpm-lock.yaml (<a href="https://github.com/streetsidesoftware/cspell/pull/9619">#9619</a>)</summary>
+
+### fix: Skip more lock files, including pnpm-lock.yaml ([#9619](https://github.com/streetsidesoftware/cspell/pull/9619))
+
+## Summary
+
+cspell now recognizes more lock files. Lock files are generated, so cspell skips them when checking files, as it already does for `package-lock.json`, `yarn.lock`, and other files ending in `.lock`.
+
+Newly skipped:
+
+- `pnpm-lock.yaml` (pnpm)
+- `npm-shrinkwrap.json` (npm)
+- `bun.lockb` (Bun, before 1.2)
+- `packages.lock.json` (NuGet)
+- `Package.resolved` (Swift Package Manager)
+- `gradle.lockfile` (Gradle)
+- `.terraform.lock.hcl` (Terraform)
+- `go.sum` and `go.work.sum` (Go)
+
+---
+
+</details>
+
+## v10.5.0 (2026-11-13)
+
+### Features
+
+<details>
+<summary>feat: Skip nested git worktrees by default (<a href="https://github.com/streetsidesoftware/cspell/pull/9604">#9604</a>)</summary>
+
+### feat: Skip nested git worktrees by default ([#9604](https://github.com/streetsidesoftware/cspell/pull/9604))
+
+## Summary
+
+cspell now skips git worktrees inside the root folder, such as `.worktrees/feature` or `.claude/worktrees/feature`. A worktree is another checkout of the same repository, often of another branch, so its files are not the files being checked.
+
+A new preset in `ignorePathPresets`, `nestedWorktrees`, can disable this.
+
+Fixes #9515
+
+## Feature
+
+A repository with a worktree of its `feature` branch, made with `git worktree add worktrees/feature feature`:
+
+```text
+project/
+  README.md
+  worktrees/
+    feature/
+      README.md
+```
+
+Before, running cspell in `project/` checked both copies of `README.md`:
+
+```text
+$ cspell .
+README.md:3:21 - Unknown word (finshed) fix: (finished)
+worktrees/feature/README.md:3:21 - Unknown word (finshed) fix: (finished)
+CSpell: Files checked: 2, Issues found: 2 in 2 files.
+```
+
+After, it checks only the repository's own `README.md`:
+
+```text
+$ cspell .
+README.md:3:21 - Unknown word (finshed) fix: (finished)
+CSpell: Files checked: 1, Issues found: 1 in 1 file.
+```
+
+Running cspell in `worktrees/feature/` still checks that worktree.
+
+To check nested worktrees again:
+
+**`cspell.json`**
+
+```json
+{
+  "ignorePathPresets": { "nestedWorktrees": false }
+}
+```
+
+What the `nestedWorktrees` preset does:
+
+- It is enabled by default.
+- It skips the worktrees whether or not `.gitignore` excludes them, and with or without `--gitignore`.
+- It finds the worktrees in the repository's own records, in `.git/worktrees`. Finding them does not search the worktrees' folders, so it stays fast however many worktrees there are.
+- It skips only the worktrees of the repository that holds the root folder. Submodules and other repositories inside the root folder are still checked.
+- A run started inside a worktree checks that worktree's files.
+- When the path to the root folder goes through a symbolic link, it doesn't match the paths git recorded, so the worktrees are checked.
+- A file in a nested worktree named on the command line is skipped too, unless `--force-check` is given, as with `ignorePaths`.
+
+<details>
+<summary>Technical Details</summary>
+
+The worktree folders are added to the globs the file search ignores, so the search never enters them. Glob symbols in a folder's name, such as `(`, are escaped.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>feat: Add `ignorePathPresets` and skip git's own files by default (<a href="https://github.com/streetsidesoftware/cspell/pull/9600">#9600</a>)</summary>
+
+### feat: Add `ignorePathPresets` and skip git's own files by default ([#9600](https://github.com/streetsidesoftware/cspell/pull/9600))
+
+## Summary
+
+cspell now skips git's own files inside the root folder:
+
+- the `.git` file that git puts in a worktree or a submodule
+- the files inside `.git` folders
+
+Git's message files, such as `.git/COMMIT_EDITMSG`, are still checked, so a `commit-msg` hook that runs `cspell .git/COMMIT_EDITMSG` keeps working.
+
+A new setting, `ignorePathPresets`, can disable this.
+
+Fixes #9590
+
+## Feature
+
+cspell only reaches these files when dot files are checked (`--dot` or `enableGlobDot`), or when they are named on the command line.
+
+Before, checking a git worktree with `--dot` reported the words in its `.git` file:
+
+```text
+$ cspell --dot .
+.git:1:1 - Unknown word (gitdir)
+.git:1:31 - Unknown word (worktrees)
+CSpell: Files checked: 2, Issues found: 2 in 1 file.
+```
+
+After:
+
+```text
+$ cspell --dot .
+CSpell: Files checked: 1, skipped: 1, Issues found: 0 in 0 files.
+```
+
+No `ignorePaths` glob could do this before: one that ignores the `.git` file also ignores `.git/COMMIT_EDITMSG`. Rules you already have for `.git` keep working.
+
+To check git's own files again:
+
+**`cspell.json`**
+
+```json
+{
+  "ignorePathPresets": { "git": false }
+}
+```
+
+What the `git` preset does:
+
+- It is enabled by default.
+- It keeps git's message files: the files whose names end in `MSG`, such as `COMMIT_EDITMSG`, `MERGE_MSG`, and `TAG_EDITMSG`, and `EDIT_DESCRIPTION`. They are kept directly inside a `.git` folder, and inside a linked worktree's folder in `.git/worktrees`.
+- It skips only files inside the root folder. A hook in a worktree or a submodule that passes the message file with `--file` keeps working: git keeps that file in the main repository's `.git` folder, outside the root.
+- With the root inside a `.git` folder, the files there are checked.
+- A config that sets `ignorePathPresets` only changes the presets it names. Presets from imported configs are combined.
+
+<details>
+<summary>Technical Details</summary>
+
+The preset's globs are relative to the root, so they match only below it. The file search skips the files and folders inside a `.git` folder, except the message files and the folders that hold the message files of linked worktrees. A `.git` file it finds, or one named with `--file`, is reported as skipped.
+
+New exports:
+
+- `cspell-lib`: `calcIgnorePathGlobs`, which returns the globs of the enabled presets. The `cspell` command line adds them to the globs it ignores while searching.
+- `cspell-lib`: `isIgnoredByPresets`, which checks one file's URL against the enabled presets, relative to a root URL. The `cspell` command line uses it to skip a file such as the `.git` file.
+- `@cspell/cspell-types`: `IgnorePathPresets`, the type of the setting.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>feat: Add `features.overrideGlobsMatchFilesOnly` so override globs match only the path they name (<a href="https://github.com/streetsidesoftware/cspell/pull/9598">#9598</a>)</summary>
+
+### feat: Add `features.overrideGlobsMatchFilesOnly` so override globs match only the path they name ([#9598](https://github.com/streetsidesoftware/cspell/pull/9598))
+
+## Summary
+
+New feature option `features.overrideGlobsMatchFilesOnly`. When it is enabled, a `filename` glob in `overrides` matches only the path it names, not the files inside a folder with that name. It is disabled by default, so existing configs keep working.
+
+See #9590.
+
+## Feature
+
+Today an override glob also matches the files inside a folder with the same name. For example, `examples.ts` also matches every file inside a folder named `examples.ts`, and `src/**` also matches a file named `src`.
+
+With the option enabled, each glob matches only what it names. To apply an override to the files in a folder, end the glob with `/`.
+
+**`cspell.config.yaml`**
+
+```yaml
+features:
+  overrideGlobsMatchFilesOnly: true
+overrides:
+  # The files in every folder named `fixtures`.
+  - filename: 'fixtures/'
+    enabled: false
+```
+
+What a glob matches:
+
+| Glob          | Disabled (default)                                                    | Enabled                         |
+| ------------- | --------------------------------------------------------------------- | ------------------------------- |
+| `examples.ts` | A file named `examples.ts`, and the files in a folder with that name. | A file named `examples.ts`.     |
+| `/src`        | A file named `src` at the root, and the files in the `src` folder.    | A file named `src` at the root. |
+| `src/**`      | The files in the `src` folder, and a file named `src`.                | The files in the `src` folder.  |
+
+- The option can be set in an imported config. It applies to all overrides, including the ones from imported configs.
+- The default is planned to become `true` in v11.
+
+<details>
+<summary>Technical Details</summary>
+
+- `cspell-glob`: the glob matcher has a new option, `extendNested`. It defaults to `true`, which keeps today's behavior: a glob is extended to also match the files nested beneath a folder with that name. With `false`, the glob is not extended, and a glob ending in `/**` matches only the files beneath the folder.
+- With the feature enabled, override globs are matched with `extendNested: false`.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>fix: Add a Vim file type for .vim files and .vimrc (<a href="https://github.com/streetsidesoftware/cspell/pull/9579">#9579</a>)</summary>
+
+### fix: Add a Vim file type for .vim files and .vimrc ([#9579](https://github.com/streetsidesoftware/cspell/pull/9579))
+
+Adds a `vim` file type with the `.vim` extension and the filenames `.vimrc`, `_vimrc`, `vimrc`, `.gvimrc` and `_gvimrc`, as Jason3S confirmed on the issue. `filetypes.test.ts` checks each of them.
+
+Closes #9489
+
+---
+
+</details>
+
+### Fixes
+
+<details>
+<summary>fix: Check files in a folder whose name starts with a space (<a href="https://github.com/streetsidesoftware/cspell/pull/9608">#9608</a>)</summary>
+
+### fix: Check files in a folder whose name starts with a space ([#9608](https://github.com/streetsidesoftware/cspell/pull/9608))
+
+## Summary
+
+Files in a folder whose name starts with a space can now be checked. Before, cspell found the file but dropped the space from its path, then reported it as not found.
+
+This affects:
+
+- globs, such as `cspell "**/readme.txt"` or `cspell "./ notes/readme.txt"`
+- `--file` and `--file-list` entries, such as ` notes/readme.txt`
+
+Globs, such as those in `ignorePaths` and `overrides`, now match a file whose name ends with a space correctly. For a file named `b ` (with a trailing space):
+
+- `b` no longer matches it.
+- `b[ ]` now matches it.
+
+Before, with ` notes/readme.txt` (the folder name starts with a space):
+
+```text
+$ cspell --no-progress "**/readme.txt"
+Linter: File not found: "/projects/demo/notes/readme.txt"
+CSpell: Files checked: 0, skipped: 1, Issues found: 0 in 1 file with 1 error.
+```
+
+After:
+
+```text
+$ cspell --no-progress "**/readme.txt"
+ notes/readme.txt:1:12 - Unknown word (mispeling)
+CSpell: Files checked: 1, Issues found: 1 in 1 file.
+```
+
+Entries in `--file` and `--file-list` keep their leading spaces. Trailing spaces and Windows line endings are still removed.
+
+<details>
+<summary>Technical Details</summary>
+
+- Found paths and command-line paths are relative to the current folder, and cspell turns them into file URLs. The URL standard drops spaces and control characters from both ends of a relative URL, so ` notes/readme.txt` became `notes/readme.txt`. `@cspell/url` now encodes those characters before it builds the URL.
+- `--file` and `--file-list` entries were trimmed on both sides. Now only the end is trimmed.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>fix: Check folders named on the command line with `#` or a leading space (<a href="https://github.com/streetsidesoftware/cspell/pull/9610">#9610</a>)</summary>
+
+### fix: Check folders named on the command line with `#` or a leading space ([#9610](https://github.com/streetsidesoftware/cspell/pull/9610))
+
+## Summary
+
+A folder named on the command line is now checked when its name contains a `#` after a space, starts with `#`, or starts with a space. Before, cspell found no files in it, or checked a different folder.
+
+`cspell-glob` also exports `globInFolder`, to make a glob that matches inside a folder. The folder's glob symbols are escaped.
+
+## Fix
+
+A folder `notes #2` with `todo.md` inside.
+
+Before:
+
+```text
+$ cspell "notes #2"
+CSpell: Files checked: 0, Issues found: 0 in 0 files.
+No files found to check.
+```
+
+After:
+
+```text
+$ cspell "notes #2"
+notes #2/todo.md:1:25 - Unknown word (finshed) fix: (finished)
+CSpell: Files checked: 1, Issues found: 1 in 1 file.
+```
+
+Before, a folder named ` notes` (with a leading space) checked the folder `notes` instead.
+
+<details>
+<summary>Technical Details</summary>
+
+- When an argument names a folder, cspell adds `/**` to it. The folder name was used as glob text, so ` #2/**` was read as a comment, and a leading space was trimmed. The folder name is now escaped.
+- When cspell runs below a config file's folder, that config's globs are rebased to the new root. The folder names on the way are now escaped before they are compared with the globs, so globs with escaped folder names, such as `wt [(]1[)]/**`, are rebased fully. This only narrows the first pass of the file search; which files are checked does not change.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>fix: Glob symbols in a config folder's name no longer match other folders (<a href="https://github.com/streetsidesoftware/cspell/pull/9605">#9605</a>)</summary>
+
+### fix: Glob symbols in a config folder's name no longer match other folders ([#9605](https://github.com/streetsidesoftware/cspell/pull/9605))
+
+## Summary
+
+When a config file sits in a folder whose name has glob symbols, such as `docs (old)`, its `files` and `ignorePaths` globs could match files in other folders. The folder name was read as part of the glob, so `docs (old)` also matched `docs old`.
+
+Folder names are now escaped before they are added to a glob.
+
+`cspell-glob` also exports `escapeGlobPath`, to add a folder to a glob so that it matches only that folder.
+
+## Fix
+
+Files:
+
+- `docs (old)/cspell.json`: `{ "ignorePaths": ["*.md"] }`
+- `docs (old)/a.md`
+- `docs old/b.md`
+
+Before, `docs old/b.md` was skipped:
+
+```text
+$ cspell --no-progress --config "docs (old)/cspell.json" "**/*.md"
+CSpell: Files checked: 0, Issues found: 0 in 0 files.
+No files found to check.
+```
+
+After:
+
+```text
+$ cspell --no-progress --config "docs (old)/cspell.json" "**/*.md"
+docs old/b.md:1:1 - Unknown word (helo) fix: (hello)
+docs old/b.md:1:6 - Unknown word (wrold) fix: (world)
+CSpell: Files checked: 1, Issues found: 2 in 1 file.
+```
+
+With `{ "files": ["*.md"] }` in the same config, cspell used to check `docs old/b.md` instead of `docs (old)/a.md`. It now checks `docs (old)/a.md`.
+
+<details>
+<summary>Technical Details</summary>
+
+Each glob symbol in a folder name becomes a character class, such as `[(]`, so the escape also works on Windows, where a `\` in a glob becomes `/`. A `!` at the start becomes `@(!)`. Whitespace at the start or the end is escaped too, so it is not trimmed.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>fix: correct the `ignorePaths` default and its `.git/COMMIT_EDITMSG` advice (<a href="https://github.com/streetsidesoftware/cspell/pull/9599">#9599</a>)</summary>
+
+### fix: correct the `ignorePaths` default and its `.git/COMMIT_EDITMSG` advice ([#9599](https://github.com/streetsidesoftware/cspell/pull/9599))
+
+## Summary
+
+The documentation for `ignorePaths` (hover text, JSON schema, website) described a default and a `.git` workaround that don't match what cspell does. This corrects it. Nothing about how cspell works has changed.
+
+- The default is `[]`, not `["node_modules/"]`.
+- The `cspell` command line skips `node_modules/**` on its own, and only when no `--exclude` is given.
+- The warning about `.git/COMMIT_EDITMSG` now suggests `[".git/!(COMMIT_EDITMSG)"]`. It ignores everything in `.git` except the commit message. The old suggestion still let files such as `.git/config` and `.git/hooks/*` be checked.
+
+---
+
+</details>
+
+<details>
+<summary>fix: allow globs with `--file` again (<a href="https://github.com/streetsidesoftware/cspell/pull/9601">#9601</a>)</summary>
+
+### fix: allow globs with `--file` again ([#9601](https://github.com/streetsidesoftware/cspell/pull/9601))
+
+## Summary
+
+Since v10.2.0, `cspell lint` refused globs combined with `--file` or `--files`, with `error: mixing globs and --file is not supported`. That broke command lines that worked before, including two examples in `cspell lint --help`. They work again: the globs filter the files given with `--file`, as they did before v10.2.0.
+
+```sh
+cspell "/*.md" --no-must-find-files --files $FILES
+```
+
+This checks only the Markdown files at the root among `$FILES`, and exits without an error when none match.
+
+Globs combined with `--force-check` are still an error.
+
+---
+
+</details>
+
+<details>
+<summary>fix: Fix word splitter pruning for words following compound prefix joined by punctuation (<a href="https://github.com/streetsidesoftware/cspell/pull/9573">#9573</a>)</summary>
+
+### fix: Fix word splitter pruning for words following compound prefix joined by punctuation ([#9573](https://github.com/streetsidesoftware/cspell/pull/9573))
+
+## Summary
+
+When segmenting identifiers with internal punctuation (`.`, `-`, `_`), the word splitter previously pruned search branches against `parentCost` stored in `knownPathsByIndex`. Because `knownPathsByIndex` holds the cost of the first path that reached the index rather than the optimal suffix cost, a later branch exploring a compound or sub-segmented dictionary word (such as `max_redirections` after `HTTPRedirectHandler.`) was prematurely skipped.
+
+Only prune punctuation-separated breaks against `parentCost` when `parentCost === 0` (which cannot be improved upon), allowing valid dictionary words following punctuation separators to be matched.
+
+Fixes #9469
+
+---
+
+</details>
+
+<details>
+<summary>fix: Stop skipping files like console.log.ts as log files (<a href="https://github.com/streetsidesoftware/cspell/pull/9589">#9589</a>)</summary>
+
+### fix: Stop skipping files like console.log.ts as log files ([#9589](https://github.com/streetsidesoftware/cspell/pull/9589))
+
+## Summary
+
+File type patterns that contain `*` matched anywhere in a file name instead of the whole name, so some files got the wrong file type and were skipped or misread:
+
+- `console.log.ts` was treated as a log file, so `cspell lint` skipped it, even with `--force`.
+- `cspell.env.config.js` was treated as a shell script.
+- `README.ignore.md` was treated as an ignore file.
+
+Each of them now gets the file type of its extension. Patterns now have to match the whole file name, as in VS Code.
+
+<details>
+<summary>Technical Details</summary>
+
+- The log pattern is `*.log.?`, so `app.log.1` is still a log file, but `app.log.10` and `app.log.old` no longer are.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>fix: Add a Vim file type for .vim files and .vimrc (<a href="https://github.com/streetsidesoftware/cspell/pull/9579">#9579</a>)</summary>
+
+### fix: Add a Vim file type for .vim files and .vimrc ([#9579](https://github.com/streetsidesoftware/cspell/pull/9579))
+
+Adds a `vim` file type with the `.vim` extension and the filenames `.vimrc`, `_vimrc`, `vimrc`, `.gvimrc` and `_gvimrc`, as Jason3S confirmed on the issue. `filetypes.test.ts` checks each of them.
+
+Closes #9489
+
+---
+
+</details>
+
+<details>
+<summary>fix: Accept long words with many alternate characters (<a href="https://github.com/streetsidesoftware/cspell/pull/9574">#9574</a>)</summary>
+
+### fix: Accept long words with many alternate characters ([#9574](https://github.com/streetsidesoftware/cspell/pull/9574))
+
+## Summary
+
+Fixes long words being reported as unknown even though the dictionary accepts their spelling. This could happen when a dictionary's `repMap` allowed alternate characters in many places in a word, because cspell only tried some of the combinations.
+
+---
+
+</details>
+
+<details>
+<summary>fix: Stop `cspell trace` crashing on an empty word with compound words (<a href="https://github.com/streetsidesoftware/cspell/pull/9576">#9576</a>)</summary>
+
+### fix: Stop `cspell trace` crashing on an empty word with compound words ([#9576](https://github.com/streetsidesoftware/cspell/pull/9576))
+
+## Summary
+
+`cspell trace` no longer crashes when it is given an empty word and compound words are allowed. It now reports the word as not found in every dictionary, the same as any other unknown word.
+
+```sh
+cspell trace "" --allow-compound-words
+```
+
+Before:
+
+```text
+TypeError: Cannot read properties of undefined (reading 'length')
+```
+
+After:
+
+```text
+Word F Dictionary           Dictionary Location
+     - [flagWords]*         From Settings `flagWords`
+     - [ignoreWords]*       From Settings `ignoreWords`
+     ...
+```
+
+Code that uses `cspell-trie-lib` directly gets the same fix: looking up an empty word with legacy compounds now returns a not-found result instead of throwing.
+
+---
+
+</details>
+
+<details>
+<summary>fix: Avoid slow checks on non-ASCII words with many repMap matches (<a href="https://github.com/streetsidesoftware/cspell/pull/9564">#9564</a>)</summary>
+
+### fix: Avoid slow checks on non-ASCII words with many repMap matches ([#9564](https://github.com/streetsidesoftware/cspell/pull/9564))
+
+## Summary
+
+Checking a non-ASCII word no longer takes seconds when a dictionary's `repMap` has many matches for that word.
+
+- With the `nn-no-alt` dictionary, `é` followed by 12 `a`s took about 3 seconds. It now takes a few milliseconds.
+- For non-ASCII words, the result of a replacement is no longer replaced again. With `a` → `b` and `b` → `c`, `éa` no longer matches `éc`. ASCII words already work this way.
+
+---
+
+</details>
+
+<details>
+<summary>fix: Avoid running out of memory on words with many repMap matches (<a href="https://github.com/streetsidesoftware/cspell/pull/9543">#9543</a>)</summary>
+
+### fix: Avoid running out of memory on words with many repMap matches ([#9543](https://github.com/streetsidesoftware/cspell/pull/9543))
+
+## Summary
+
+Checking a word with many letters that match a dictionary's `repMap` no longer runs out of memory or fails with a `RangeError`.
+
+- Words with long runs of characters matching single-letter or multi-letter `repMap` entries (such as in `@cspell/dict-da-dk`, `@cspell/dict-de-de`, or custom `repMap` definitions) no longer crash `cspell`.
+- When a word has more than 256 replacement forms, only a sample of them is looked up, so a correct word can be reported as unknown. With `nn-no-alt`, this affected 65 of 34,077 words in a document with every `æ`, `ø`, and `å` written as `ae`, `oe`, and `aa`.
+
+Related to #9535
+
+<details>
+<summary>Technical Details</summary>
+
+- Keep at most 256 replacement forms at each letter of a word, instead of every combination. The kept forms are a sample across the full list, and they include the unedited word and one form with every match replaced.
+
+</details>
+
+---
+
+</details>
+
 ## v10.4.1 (2026-11-06)
 
 ### Fixes

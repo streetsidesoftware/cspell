@@ -37,14 +37,30 @@ describe('Validate LanguageIds', () => {
         ${'.cspellcache'}                    | ${['cache_files']}
         ${'Gemfile'}                         | ${['ruby']}
         ${'path/Gemfile'}                    | ${['ruby']}
-        ${'Cargo.lock'}                      | ${['lock', 'toml']}
+        ${'Cargo.lock'}                      | ${['lock']}
         ${'.errors.log.2'}                   | ${['log']}
+        ${'console.log.ts'}                  | ${['typescript']}
+        ${'cspell.env.config.js'}            | ${['javascript']}
+        ${'README.ignore.md'}                | ${['markdown']}
         ${'my-cert.pem'}                     | ${['pem']}
         ${'my-private-cert.private-key.pem'} | ${['pem', 'pem-private-key']}
         ${'Dockerfile'}                      | ${['dockerfile']}
         ${'Dockerfile.dev'}                  | ${['dockerfile']}
         ${'docker.aws.compose.yaml'}         | ${['dockercompose']}
-        ${'composer.lock'}                   | ${['json', 'lock']}
+        ${'composer.lock'}                   | ${['lock']}
+        ${'pnpm-lock.yaml'}                  | ${['lock']}
+        ${'yarn.lock'}                       | ${['lock']}
+        ${'.terraform.lock.hcl'}             | ${['lock']}
+        ${'Package.resolved'}                | ${['lock']}
+        ${'bun.lockb'}                       | ${['lock']}
+        ${'go.sum'}                          | ${['lock']}
+        ${'go.work.sum'}                     | ${['lock']}
+        ${'gradle.lockfile'}                 | ${['lock']}
+        ${'npm-shrinkwrap.json'}             | ${['lock']}
+        ${'packages.lock.json'}              | ${['lock']}
+        ${'.env'}                            | ${['properties', 'shellscript']}
+        ${'.env.local'}                      | ${['properties', 'shellscript']}
+        ${'.envrc'}                          | ${['shellscript'] /* cspell:ignore envrc */}
         ${'code.jl'}                         | ${['julia']}
         ${'code.m'}                          | ${['matlab', 'objective-c']}
         ${'script.matlab'}                   | ${['matlab']}
@@ -53,14 +69,65 @@ describe('Validate LanguageIds', () => {
         ${'solver.F90'}                      | ${['fortran', 'FortranFreeForm']}
         ${'kernel.cuf'}                      | ${['fortran', 'FortranFreeForm']}
         ${'legacy.FOR'}                      | ${['fortran', 'FortranFixedForm']}
+        ${'plugin.vim'}                      | ${['vim']}
+        ${'.vimrc'}                          | ${['vim'] /* cspell:ignore vimrc */}
+        ${'_vimrc'}                          | ${['vim']}
+        ${'vimrc'}                           | ${['vim']}
+        ${'.gvimrc'}                         | ${['vim'] /* cspell:ignore gvimrc */}
     `('getLanguagesForBasename $filename', ({ filename, expected }) => {
         expect(LangId.findMatchingFileTypes(filename)).toEqual(expected);
+    });
+
+    test.each`
+        filename                           | expected
+        ${'.git/config'}                   | ${['properties']}
+        ${'/repo/.git/config'}             | ${['properties']}
+        ${'/repo/.GIT/CONFIG'}             | ${['properties']}
+        ${String.raw`C:\repo\.git\config`} | ${['properties']}
+        ${'file:///repo/.git/config'}      | ${['properties']}
+        ${'/repo/.git/info/exclude'}       | ${['ignore']}
+        ${'/repo/config'}                  | ${[]}
+        ${'/repo/my.git/config'}           | ${[]}
+        ${'/repo/.git/config/README.md'}   | ${['markdown']}
+        ${'/repo/.git/modules/sub/config'} | ${[]}
+        ${'/repo/.git/info/exclude.md'}    | ${['markdown']}
+    `('findMatchingFileTypes path $filename', ({ filename, expected }) => {
+        expect(LangId.findMatchingFileTypes(filename)).toEqual(expected);
+    });
+
+    test('findMatchingFileTypes does not depend on the previous call', () => {
+        expect(LangId.findMatchingFileTypes('src/a/b.md')).toEqual(['markdown']);
+        expect(LangId.findMatchingFileTypes('src/Dockerfile')).toEqual(['dockerfile']);
+    });
+
+    test.each`
+        pattern                      | path                           | expected
+        ${'.git/config'}             | ${'.git/config'}               | ${true}
+        ${'.git/config'}             | ${'.git/configs'}              | ${false}
+        ${'.git/worktrees/*/HEAD'}   | ${'.git/worktrees/wt/HEAD'}    | ${true}
+        ${'.git/worktrees/*/HEAD'}   | ${'.git/worktrees/a/b/HEAD'}   | ${false}
+        ${'.git/refs/**'}            | ${'.git/refs/heads/feature/x'} | ${true}
+        ${'.git/**/HEAD'}            | ${'.git/HEAD'}                 | ${true}
+        ${'.git/**/HEAD'}            | ${'.git/logs/HEAD'}            | ${true}
+        ${'.git/**/HEAD'}            | ${'.git/logs/ORIG_HEAD'}       | ${false}
+        ${'.github/workflows/?.yml'} | ${'.github/workflows/a.yml'}   | ${true}
+        ${'.github/workflows/?.yml'} | ${'.github/workflows/ab.yml'}  | ${false}
+    `('pathPatternToRegExpSource $pattern $path', ({ pattern, path, expected }) => {
+        const regexp = new RegExp(`^${LangId.pathPatternToRegExpSource(pattern)}$`);
+        expect(regexp.test(path)).toBe(expected);
     });
 
     test('that all extensions start with a .', () => {
         for (const def of definitions) {
             const extsWithoutPeriod = def.extensions.filter((ext) => ext[0] !== '.');
             expect(extsWithoutPeriod).toEqual([]);
+        }
+    });
+
+    test('that no filename starts or ends with a /', () => {
+        for (const def of definitions) {
+            const filenames = def.filenames?.filter((f) => f.startsWith('/') || f.endsWith('/')) ?? [];
+            expect(filenames).toEqual([]);
         }
     });
 

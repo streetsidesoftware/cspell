@@ -1,2 +1,3 @@
+export { DEFAULT_CACHE_LOCATION, DEFAULT_CACHE_STRATEGY } from './cache/index.js';
 export { runLint } from './lint.js';
-export { extractUnknownWordsConfig, LintRequest } from './LintRequest.js';
+export { createLintRequest, extractUnknownWordsConfig } from './LintRequest.js';

@@ -4,9 +4,10 @@ import { Option as CommanderOption } from 'commander';
 
 import * as App from './application.mjs';
 import { checkText } from './application.mjs';
+import { collect } from './commandHelpers.js';
 import { console } from './console.js';
 import type { BaseOptions } from './options.js';
-import { CheckFailed } from './util/errors.js';
+import { CheckFailed, ConfigReadError } from './util/errors.js';
 
 type CheckCommandOptions = BaseOptions & { json: boolean };
 
@@ -16,7 +17,8 @@ export function commandCheck(prog: Command): Command {
         .description('Spell check file(s) and display the result. The full file is displayed in color.')
         .option(
             '-c, --config <cspell.json>',
-            'Configuration file to use.  By default cspell looks for cspell.json in the current directory.',
+            'Specify a configuration file to use. This option can be used multiple times.',
+            collect,
         )
         .option('--validate-directives', 'Validate in-document CSpell directives.')
         .option('--no-validate-directives', 'Do not validate in-document CSpell directives.')
@@ -52,30 +54,37 @@ export function commandCheck(prog: Command): Command {
 async function processRequestAnsi(files: string[], options: CheckCommandOptions): Promise<number> {
     let issueCount = 0;
     for (const filename of files) {
-        console.log(chalk.yellowBright(`Check file: ${filename}`));
-        console.log();
+        let result: App.CheckTextResult;
         try {
-            const result = await checkText(filename, options);
-            for (const item of result.items) {
-                const fn =
-                    item.flagIE === App.IncludeExcludeFlag.EXCLUDE
-                        ? chalk.gray
-                        : item.isError
-                          ? chalk.red
-                          : chalk.whiteBright;
-                const t = fn(item.text);
-                process.stdout.write(t);
-                issueCount += item.isError ? 1 : 0;
-            }
-            console.log();
+            result = await checkText(filename, options);
         } catch (e) {
+            if (e instanceof ConfigReadError) throw e;
+            logFileHeader(filename);
             const message = isErrNoEnt(e) ? 'File not found' : String(e);
             console.error(`${message} "${filename}"`);
             throw new CheckFailed(message, 1);
         }
+        logFileHeader(filename);
+        for (const item of result.items) {
+            const fn =
+                item.flagIE === App.IncludeExcludeFlag.EXCLUDE
+                    ? chalk.gray
+                    : item.isError
+                      ? chalk.red
+                      : chalk.whiteBright;
+            const t = fn(item.text);
+            process.stdout.write(t);
+            issueCount += item.isError ? 1 : 0;
+        }
+        console.log();
         console.log();
     }
     return issueCount;
+}
+
+function logFileHeader(filename: string): void {
+    console.log(chalk.yellowBright(`Check file: ${filename}`));
+    console.log();
 }
 
 interface FileResult {
@@ -100,6 +109,7 @@ async function processRequestJSON(files: string[], options: CheckCommandOptions)
                 issueCount += item.isError ? 1 : 0;
             }
         } catch (e) {
+            if (e instanceof ConfigReadError) throw e;
             const message = isErrNoEnt(e) ? 'File not found' : String(e);
             results.push({ filename, error: message });
             console.log(JSON.stringify(results, undefined, 2));

@@ -1,6 +1,6 @@
 ---
 # AUTO-GENERATED ALL CHANGES WILL BE LOST
-# See `_scripts/gen-help-lint.mts`
+# See `_scripts/gen-help.mts`
 title: 'cspell lint --help'
 format: md
 ---
@@ -29,18 +29,13 @@ Examples:
 Check spelling
 
 Options:
-  -c, --config <cspell.json>     Configuration file to use.  By default
-                                 cspell looks for cspell.json in the
-                                 current directory.
-  --no-config-search             Disable automatic searching for
-                                 additional configuration files in
-                                 parent directories. Only the specified
-                                 config file (if any) will be used.
-  --stop-config-search-at <dir>  Specify a directory at which to stop
-                                 searching for configuration files when
-                                 walking up from the files being
-                                 checked. Useful for limiting config
-                                 inheritance.
+  -c, --config <cspell.json>     Specify a configuration file to use.
+                                 This option can be used multiple times.
+  --no-config-search             Disable the search for configuration
+                                 near each file.
+  --stop-config-search-at <dir>  Prevent searching for configuration
+                                 files past <dir>. This option can be
+                                 used multiple times.
   -v, --verbose                  Display more information about the
                                  files being checked. Add more than one
                                  -v for increased verbosity.
@@ -78,8 +73,8 @@ Options:
                                  error.
   --continue-on-error            Continue processing files even if there
                                  is a configuration error.
-  -r, --root <root folder>       Root directory, defaults to current
-                                 directory.
+  -r, --root <root folder>       Root directory. (default: current
+                                 directory)
   --no-relative                  Issues are displayed with absolute path
                                  instead of relative to the root.
   --show-context                 Show the surrounding text around an
@@ -117,7 +112,7 @@ Options:
   --reporter <module|path>       Specify one or more reporters to use.
   --report <level>               Set how unknown words are reported
                                  (choices: "all", "simple", "typos",
-                                 "flagged")
+                                 "flagged", default: "all")
   --issue-template [template]    Use a custom issue template. See --help
                                  --issue-template for details.
   -h, --help                     display help for command
@@ -136,7 +131,7 @@ More Examples:
         Use a custom reporter. See API for details.
 
     cspell "*.md" --exclude CHANGELOG.md --files README.md CHANGELOG.md
-        Spell check only check "README.md" but NOT "CHANGELOG.md".
+        Spell check only "README.md" but NOT "CHANGELOG.md".
 
     cspell "/*.md" --no-must-find-files --files $FILES
         Only spell check the "/*.md" files in $FILES,

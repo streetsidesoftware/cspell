@@ -10,7 +10,8 @@ import resolveFrom from 'resolve-from';
 
 import { getFileSystem } from '../fileSystem.js';
 import { srcDirectory } from '../pkg-info.mjs';
-import { envToTemplateVars, replaceTemplate } from './templates.js';
+import { getEnv } from './env.js';
+import { replaceTemplate } from './templates.js';
 import {
     fileURLOrPathToPath,
     isDataURL,
@@ -45,10 +46,7 @@ const regExpStartsWidthNodeModules = /^node_modules[/\\]/;
 const debugMode = false;
 
 export class FileResolver {
-    constructor(
-        private fs: VFileSystem,
-        readonly templateReplacements: Record<string, string>,
-    ) {}
+    constructor(private fs: VFileSystem) {}
 
     /**
      * Resolve filename to absolute paths.
@@ -80,7 +78,7 @@ export class FileResolver {
     }
 
     async _resolveFile(filename: string, relativeTo: string | URL): Promise<ResolveFileResult> {
-        filename = patchFilename(filename, this.templateReplacements);
+        filename = patchFilename(filename);
         const steps: {
             filename: string;
             fn: (f: string, r: string | URL) => Promise<ResolveFileResult | undefined> | ResolveFileResult | undefined;
@@ -304,16 +302,25 @@ export class FileResolver {
     };
 }
 
-export function patchFilename(filename: string, templateReplacements: Record<string, string>): string {
-    const defaultReplacements = {
-        cwd: process.cwd(),
-        pathSeparator: path.sep,
-        userHome: os.homedir(),
-    };
+export function patchFilename(filename: string): string {
+    filename = filename.replace(/^~(?=[/\\])/, () => os.homedir());
+    return replaceTemplate(filename, templateValue);
+}
 
-    filename = filename.replace(/^~(?=[/\\])/, defaultReplacements.userHome);
-    filename = replaceTemplate(filename, { ...defaultReplacements, ...templateReplacements });
-    return filename;
+function templateValue(name: string): string | undefined {
+    if (name.startsWith('env:')) return getEnv(name.slice(4));
+    switch (name) {
+        case 'cwd': {
+            return process.cwd();
+        }
+        case 'pathSeparator': {
+            return path.sep;
+        }
+        case 'userHome': {
+            return os.homedir();
+        }
+    }
+    return undefined;
 }
 
 /**
@@ -323,16 +330,11 @@ export function patchFilename(filename: string, templateReplacements: Record<str
  * It will not resolve Node modules.
  * @param filename - a filename, path, relative path, or URL.
  * @param relativeTo - a path, or URL.
- * @param env - environment variables used to patch the filename.
  * @returns a URL
  */
-export function resolveRelativeTo(
-    filename: string | URL,
-    relativeTo: string | URL,
-    templateReplacements: Record<string, string> = envToTemplateVars(process.env),
-): URL {
+export function resolveRelativeTo(filename: string | URL, relativeTo: string | URL): URL {
     if (filename instanceof URL) return filename;
-    filename = patchFilename(filename, templateReplacements);
+    filename = patchFilename(filename);
     const relativeToUrl = toFileUrl(relativeTo);
     return resolveFileWithURL(filename, relativeToUrl);
 }
@@ -359,13 +361,10 @@ function pathFromRelativeTo(relativeTo: string | URL): string {
 
 const loaderCache = new WeakMap<VFileSystem, FileResolver>();
 
-export function createFileResolver(
-    fs: VFileSystem,
-    templateVariables: Record<string, string> = envToTemplateVars(process.env),
-): FileResolver {
+export function createFileResolver(fs: VFileSystem): FileResolver {
     let loader = loaderCache.get(fs);
     if (!loader) {
-        loader = new FileResolver(fs, templateVariables);
+        loader = new FileResolver(fs);
         loaderCache.set(fs, loader);
     }
     return loader;

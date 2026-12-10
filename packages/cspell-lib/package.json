@@ -1,6 +1,6 @@
 {
   "name": "cspell-lib",
-  "version": "10.4.1",
+  "version": "10.7.0",
   "description": "A library of useful functions used across various cspell tools.",
   "publishConfig": {
     "access": "public",
@@ -15,6 +15,24 @@
   "bugs": {
     "url": "https://github.com/streetsidesoftware/cspell/issues?q=is%3Aissue%20state%3Aopen%20label%3Acspell-lib"
   },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/streetsidesoftware"
+    },
+    {
+      "type": "opencollective",
+      "url": "https://opencollective.com/cspell"
+    },
+    {
+      "type": "thanks.dev",
+      "url": "https://thanks.dev/u/gh/streetsidesoftware"
+    },
+    {
+      "type": "corporate",
+      "url": "https://streetsidesoftware.com/sponsor/"
+    }
+  ],
   "keywords": [
     "spell",
     "checker",
@@ -56,6 +74,7 @@
     "!**/test*/**",
     "!**/test.*",
     "!**/*.test.*",
+    "!**/*.perf.*",
     "!**/*.spec.*",
     "!**/*.map"
   ],
@@ -83,8 +102,8 @@
     "@cspell/dynamic-import": "workspace:*",
     "@cspell/filetypes": "workspace:*",
     "@cspell/rpc": "workspace:*",
-    "@cspell/strong-weak-map": "workspace:*",
     "@cspell/url": "workspace:*",
+    "@streetsidesoftware/auto-resolve-map": "^1.0.0",
     "cspell-config-lib": "workspace:*",
     "cspell-dictionary": "workspace:*",
     "cspell-glob": "workspace:*",
@@ -100,7 +119,7 @@
     "xdg-basedir": "^5.1.0"
   },
   "devDependencies": {
-    "@cspell/dict-cpp": "^7.2.0",
+    "@cspell/dict-cpp": "^7.2.1",
     "@cspell/dict-csharp": "^4.0.8",
     "@cspell/dict-css": "^4.1.2",
     "@cspell/dict-en_us": "^4.4.43",
@@ -108,7 +127,7 @@
     "@cspell/dict-fr-fr": "^2.3.2",
     "@cspell/dict-html": "^4.0.16",
     "@cspell/dict-nl-nl": "^2.4.2",
-    "@cspell/dict-python": "^4.5.3",
+    "@cspell/dict-python": "^4.5.4",
     "@cspell/dict-th-th": "^1.0.4",
     "@cspell/dictionary-bundler-plugin": "workspace:*",
     "comment-json": "^5.0.0",

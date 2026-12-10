@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { resolve as r } from 'node:path';
@@ -5,13 +6,16 @@ import streamConsumers from 'node:stream/consumers';
 import { pathToFileURL } from 'node:url';
 
 import type { Issue, RunResult } from '@cspell/cspell-types';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import type { CheckTextInfo } from 'cspell-lib';
+import { clearCachedFiles } from 'cspell-lib';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import * as App from './application.mjs';
 import { console } from './console.js';
-import type { LinterCliOptions, LinterOptions, TraceOptions } from './options.js';
+import type { CSpellConfigFile, LinterCliOptions, LinterOptions, TraceOptions } from './options.js';
 import { pathPackageRoot, pathSamples } from './test/test.helper.js';
 import { asyncIterableToArray } from './util/async.js';
+import { ConfigReadError } from './util/errors.js';
 import { InMemoryReporter } from './util/InMemoryReporter.js';
 
 const packageRoot = pathPackageRoot;
@@ -170,6 +174,145 @@ describe('Validate the Application', () => {
         return;
     });
 
+    test('a root that is not an existing folder is an error', testOptions, async () => {
+        const options: LinterCliOptions = { root: j(searchRoot, 'missing-folder') };
+        await expect(App.lint(['*.md'], options, new InMemoryReporter())).rejects.toThrow(
+            'The root, given with --root or CSPELL_ROOT, must be an existing folder.',
+        );
+    });
+
+    describe('CSPELL_ROOT', () => {
+        // cspell:ignore zqxsrc zqxvendor zqxoverride
+        const globRoot = j(featuresRoot, 'glob-root');
+        const config = j(globRoot, 'configs', 'cspell.json');
+
+        afterEach(() => {
+            vi.unstubAllEnvs(); // cspell:ignore unstub
+        });
+
+        function reportedWords(reporter: InMemoryReporter): string[] {
+            return reporter.issues.map((issue) => issue.text).sort();
+        }
+
+        test('is the root when no root is given', testOptions, async () => {
+            vi.stubEnv('CSPELL_ROOT', j(globRoot, 'project'));
+            const reporter = new InMemoryReporter();
+            await App.lint(['**'], { config }, reporter);
+            expect(reportedWords(reporter)).toEqual(['zqxsrc', 'zqxvendor']);
+        });
+
+        test('is overridden by root', testOptions, async () => {
+            vi.stubEnv('CSPELL_ROOT', j(globRoot, 'project'));
+            const reporter = new InMemoryReporter();
+            await App.lint(['**'], { root: j(globRoot, 'configs', 'project'), config }, reporter);
+            expect(reportedWords(reporter)).toEqual(['zqxsrc']);
+        });
+
+        test('must be an existing folder', testOptions, async () => {
+            vi.stubEnv('CSPELL_ROOT', j(searchRoot, 'missing-folder'));
+            await expect(App.lint(['*.md'], {}, new InMemoryReporter())).rejects.toThrow(
+                'The root, given with --root or CSPELL_ROOT, must be an existing folder.',
+            );
+        });
+
+        test('is the root of check', testOptions, async () => {
+            vi.stubEnv('CSPELL_ROOT', j(globRoot, 'project'));
+            const checked = await App.checkText(j(globRoot, 'project', 'src', 'sample.md'), { config });
+            // The override for `${root}/src/**` allows `zqxoverride`.
+            expect(checkedWords(checked)).toEqual(['zqxsrc']);
+        });
+
+        test('check without it uses the current folder', testOptions, async () => {
+            const checked = await App.checkText(j(globRoot, 'project', 'src', 'sample.md'), { config });
+            expect(checkedWords(checked)).toEqual(['zqxoverride', 'zqxsrc']);
+        });
+
+        function checkedWords(checked: CheckTextInfo): string[] {
+            return checked.items
+                .filter((item) => item.isError)
+                .map((item) => item.text)
+                .sort();
+        }
+    });
+
+    describe('a configuration file without a version', () => {
+        // cspell:ignore zqxgenerated
+        const globRoot = j(featuresRoot, 'glob-root');
+        const config = j(globRoot, 'configs', 'cspell.no-version.json');
+
+        beforeEach(async () => {
+            // `--root` sets `CSPELL_GLOB_ROOT`, and the configuration file is cached with the glob root it read.
+            delete process.env['CSPELL_GLOB_ROOT'];
+            await clearCachedFiles();
+        });
+
+        afterEach(() => {
+            vi.unstubAllEnvs(); // cspell:ignore unstub
+            delete process.env['CSPELL_GLOB_ROOT'];
+        });
+
+        function reportedWords(reporter: InMemoryReporter): string[] {
+            return reporter.issues.map((issue) => issue.text);
+        }
+
+        test('has the root as its glob root', testOptions, async () => {
+            const reporter = new InMemoryReporter();
+            await App.lint(['**'], { root: j(globRoot, 'project'), config }, reporter);
+            // `/generated/**` is relative to the root.
+            expect(reportedWords(reporter)).not.toContain('zqxgenerated');
+        });
+
+        test('keeps its own glob root with CSPELL_ROOT', testOptions, async () => {
+            vi.stubEnv('CSPELL_ROOT', j(globRoot, 'project'));
+            const reporter = new InMemoryReporter();
+            await App.lint(['**'], { config }, reporter);
+            // `/generated/**` is relative to the configuration file.
+            expect(reportedWords(reporter)).toContain('zqxgenerated');
+        });
+    });
+
+    test('a stop that is not an existing folder is an error', testOptions, async () => {
+        const options: LinterCliOptions = { root: searchRoot, stopConfigSearchAt: [j(searchRoot, 'missing-folder')] };
+        await expect(App.lint(['*.md'], options, new InMemoryReporter())).rejects.toThrow(
+            'Each --stop-config-search-at path must be an existing folder.',
+        );
+    });
+
+    test('the root and a stop match in another letter case', testOptions, async ({ skip }) => {
+        const root = j(searchRoot, 'NAMED-config');
+        skip(!existsSync(root), 'the file system matches letter case');
+        const options: LinterCliOptions = {
+            root,
+            config: j(searchRoot, 'named-config', 'cspell.ci.json'),
+            stopConfigSearchAt: [j(searchRoot, 'Named-Config')],
+            report: 'flagged',
+        };
+        const reporter = new InMemoryReporter();
+        const result = await App.lint(['src/a.md'], options, reporter);
+        expect(reporter.errors).toEqual([]);
+        expect(result).toEqual(oc({ files: 1 }));
+        expect(reporter.issues.map((issue) => issue.text).sort()).toEqual(['ciword', 'rootword']);
+    });
+
+    test.each`
+        order                  | expected
+        ${'file, then object'} | ${['baseword', 'ciword', 'closeword', 'fooword', 'rootword']}
+        ${'object, then file'} | ${['baseword', 'ciword', 'closeword', 'colour', 'fooword', 'rootword']}
+    `('a list of config files merges in order: $order', testOptions, async ({ order, expected }) => {
+        const root = j(searchRoot, 'multiple-configs');
+        const base = j(root, 'cspell.base.json');
+        const ci: CSpellConfigFile = {
+            url: pathToFileURL(j(root, 'ci/cspell.ci.json')),
+            settings: { language: 'en-GB', flagWords: ['ciword'] },
+        };
+        const config = order === 'file, then object' ? [base, ci] : [ci, base];
+        const reporter = new InMemoryReporter();
+        const result = await App.lint(['src/text.md'], { root, config }, reporter);
+        expect(reporter.errors).toEqual([]);
+        expect(result).toEqual(oc({ files: 1 }));
+        expect(reporter.issues.map((issue) => issue.text).sort()).toEqual(expected);
+    });
+
     test('Tests running the application with no config search', testOptions, async () => {
         const files = ['**/*.txt'];
         const config = j(searchRoot, 'cspell.temp.json');
@@ -292,6 +435,89 @@ describe('Validate createInit', () => {
             return true;
         }
         expect(await worked()).toBe(true);
+    });
+});
+
+describe('checkText finds its config the way lint does', () => {
+    const root = j(searchRoot, 'config-layers');
+    const file = 'sub/text.md';
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.unstubAllEnvs(); // cspell:ignore unstub
+    });
+
+    test.each`
+        when                                     | config                 | envConfig            | expected
+        ${'no config is named'}                  | ${undefined}           | ${undefined}         | ${['envword', 'namedword']}
+        ${'a config is given'}                   | ${'cspell.named.json'} | ${undefined}         | ${['envword', 'rootword']}
+        ${'CSPELL_CONFIG_PATH is set'}           | ${undefined}           | ${'cspell.env.json'} | ${['namedword', 'rootword']}
+        ${'both are set'}                        | ${'cspell.named.json'} | ${'cspell.env.json'} | ${['envword', 'rootword']}
+        ${'CSPELL_CONFIG_PATH is set but empty'} | ${undefined}           | ${''}                | ${['envword', 'namedword']}
+    `('when $when', testOptions, async ({ config, envConfig, expected }) => {
+        vi.spyOn(process, 'cwd').mockReturnValue(root);
+        if (envConfig !== undefined) {
+            vi.stubEnv('CSPELL_CONFIG_PATH', envConfig && j(root, envConfig));
+        }
+        const options = config ? { config: j(root, config) } : {};
+
+        const reporter = new InMemoryReporter();
+        await App.lint([file], { ...options, root }, reporter);
+        const checked = await App.checkText(j(root, file), options);
+
+        const lintWords = reporter.issues.map((issue) => issue.text).sort();
+        const checkWords = checked.items
+            .filter((item) => item.isError)
+            .map((item) => item.text)
+            .sort();
+        expect(lintWords).toEqual(expected);
+        expect(checkWords).toEqual(expected);
+    });
+});
+
+describe('named config files that cannot be read', () => {
+    const missingConfig = r(samplesRoot, 'missing.json');
+    const importErrorConfig = r(fixturesRoot, 'import/import-errors/missing-import.yaml');
+    const goodConfig = r(searchRoot, 'multiple-configs/cspell.base.json');
+    const textFile = r(samplesRoot, 'text.txt');
+
+    const apiCalls = {
+        checkText: (options: TraceOptions) => App.checkText(textFile, options),
+        trace: (options: TraceOptions) => asyncIterableToArray(App.trace(['hello'], options)),
+        suggestions: (options: TraceOptions) => asyncIterableToArray(App.suggestions(['hello'], options)),
+        listDictionaries: (options: TraceOptions) => App.listDictionaries(options),
+    };
+
+    afterEach(() => {
+        vi.unstubAllEnvs(); // cspell:ignore unstub
+    });
+
+    test.each(Object.keys(apiCalls) as (keyof typeof apiCalls)[])(
+        '%s reports each config file it cannot read',
+        async (name) => {
+            const config = [missingConfig, goodConfig, importErrorConfig];
+            const result = apiCalls[name]({ config });
+            await expect(result).rejects.toBeInstanceOf(ConfigReadError);
+            await expect(result).rejects.toHaveProperty('errors', [
+                oc({ message: expect.stringContaining(missingConfig) }),
+                oc({ message: expect.stringContaining('missing.config.yaml') }),
+            ]);
+        },
+    );
+
+    test.each(Object.keys(apiCalls) as (keyof typeof apiCalls)[])('%s reports CSPELL_CONFIG_PATH', async (name) => {
+        vi.stubEnv('CSPELL_CONFIG_PATH', missingConfig);
+        const result = apiCalls[name]({});
+        await expect(result).rejects.toThrow(`Failed to read config file: "${missingConfig}"`);
+    });
+
+    test.each(Object.keys(apiCalls) as (keyof typeof apiCalls)[])('%s reads a good --config', async (name) => {
+        await expect(apiCalls[name]({ config: [goodConfig] })).resolves.toBeDefined();
+    });
+
+    test('checkText reads the config before the file', async () => {
+        const result = App.checkText(r(samplesRoot, 'missing.txt'), { config: [missingConfig] });
+        await expect(result).rejects.toBeInstanceOf(ConfigReadError);
     });
 });
 
@@ -419,6 +645,125 @@ describe('Linter File Caching', () => {
         }
     });
 
+    test('cached results follow the named config', async () => {
+        const cacheLocation = tempLocation('.cspellcache-named');
+        await fs.rm(cacheLocation, { recursive: true }).catch(() => undefined);
+        const root = path.join(searchRoot, 'named-config');
+        const ci: LinterCliOptions = { config: path.join(root, 'cspell.ci.json') };
+        const options: LinterCliOptions = { ...WithCache, cacheLocation, root, report: 'flagged' };
+
+        const runs: [LinterCliOptions, Partial<RunResult>, string][] = [
+            [{}, { cachedFiles: 0 }, 'rootword'],
+            [{}, { cachedFiles: 1 }, 'rootword'],
+            [ci, { cachedFiles: 0 }, 'ciword'],
+            [ci, { cachedFiles: 1 }, 'ciword'],
+            [{}, { cachedFiles: 0 }, 'rootword'],
+        ];
+
+        let r = 0;
+        for (const [runOptions, expected, word] of runs) {
+            ++r;
+            const reporter = new InMemoryReporter();
+            const result = await App.lint(['src/a.md'], { ...options, ...runOptions }, reporter);
+            expect(reporter.errors).toEqual([]);
+            expect(result, `run #${r} ${JSON.stringify(runOptions)}`).toEqual(oc({ files: 1, issues: 1, ...expected }));
+            expect(reporter.issues.map((issue) => issue.text)).toEqual([word]);
+        }
+    });
+
+    test('cached results follow whether the run searches for config files', async () => {
+        const cacheLocation = tempLocation('.cspellcache-no-search');
+        await fs.rm(cacheLocation, { recursive: true }).catch(() => undefined);
+        const root = path.join(searchRoot, 'named-config');
+        const noSearch: LinterCliOptions = { configSearch: false };
+        const search: LinterCliOptions = { configSearch: true };
+        const options: LinterCliOptions = { ...WithCache, cacheLocation, root, report: 'flagged' };
+
+        const runs: [LinterCliOptions, Partial<RunResult>, string[]][] = [
+            [{}, { cachedFiles: 0 }, ['rootword', 'nestedword']],
+            [{}, { cachedFiles: 1 }, ['rootword', 'nestedword']],
+            [noSearch, { cachedFiles: 0 }, ['rootword']],
+            [noSearch, { cachedFiles: 1 }, ['rootword']],
+            [{}, { cachedFiles: 0 }, ['rootword', 'nestedword']],
+            [search, { cachedFiles: 1 }, ['rootword', 'nestedword']],
+        ];
+
+        let r = 0;
+        for (const [runOptions, expected, words] of runs) {
+            ++r;
+            const reporter = new InMemoryReporter();
+            const result = await App.lint(['packages/nested/c.md'], { ...options, ...runOptions }, reporter);
+            expect(reporter.errors).toEqual([]);
+            expect(result, `run #${r} ${JSON.stringify(runOptions)}`).toEqual(
+                oc({ files: 1, issues: words.length, ...expected }),
+            );
+            expect(reporter.issues.map((issue) => issue.text)).toEqual(words);
+        }
+    });
+
+    const skipped = undefined;
+
+    test.each`
+        flag                                     | file             | plain              | withFlag
+        ${{ dictionary: ['extra-words'] }}       | ${'notes.md'}    | ${['zzextraword']} | ${[]}
+        ${{ dictionary: ['!team-words'] }}       | ${'notes.md'}    | ${['zzextraword']} | ${['zzextraword', 'zzteamword']}
+        ${{ disableDictionary: ['team-words'] }} | ${'notes.md'}    | ${['zzextraword']} | ${['zzextraword', 'zzteamword']}
+        ${{ defaultConfiguration: false }}       | ${'notes.md'}    | ${['zzextraword']} | ${['hello', 'zzextraword']}
+        ${{ maxFileSize: '1B' }}                 | ${'notes.md'}    | ${['zzextraword']} | ${skipped}
+        ${{ forceCheck: true }}                  | ${'disabled.md'} | ${skipped}         | ${['zzextraword']}
+    `('cached results follow the command-line flag $flag', async ({ flag, file, plain, withFlag }) => {
+        const cacheLocation = tempLocation('.cspellcache-flags');
+        await fs.rm(cacheLocation, { recursive: true }).catch(() => undefined);
+        const options: LinterCliOptions = { ...WithCache, cacheLocation, root: fr('cached-flags'), file: [file] };
+        // Only a checked file is cached. When the flag skips the file, the first run's entry is still there.
+        const flagChecksFile = withFlag !== skipped;
+        const plainChecksFile = plain !== skipped;
+
+        const runs: [LinterCliOptions, string[] | undefined, number][] = [
+            [{}, plain, 0],
+            [flag, withFlag, 0],
+            [flag, withFlag, flagChecksFile ? 1 : 0],
+            [{}, plain, plainChecksFile && !flagChecksFile ? 1 : 0],
+        ];
+
+        let r = 0;
+        for (const [runOptions, words, cachedFiles] of runs) {
+            ++r;
+            const reporter = new InMemoryReporter();
+            const result = await App.lint([], { ...options, ...runOptions }, reporter);
+            const expected = words ? { issues: words.length } : { skippedFiles: 1 };
+            expect(reporter.errors).toEqual([]);
+            expect(result, `run #${r} ${JSON.stringify(runOptions)}`).toEqual(
+                oc({ files: 1, cachedFiles, ...expected }),
+            );
+            expect(reporter.issues.map((issue) => issue.text)).toEqual(words ?? []);
+        }
+    });
+
+    test('cached results follow the stop folders', async () => {
+        const reporter = new InMemoryReporter();
+        const cacheLocation = tempLocation('.cspellcache-stops');
+        await fs.rm(cacheLocation, { recursive: true }).catch(() => undefined);
+        const root = path.join(searchRoot, 'stop-above', 'project');
+        const stop: LinterCliOptions = { stopConfigSearchAt: [root] };
+
+        const runs: [LinterCliOptions, Partial<RunResult>][] = [
+            [{}, { cachedFiles: 0, issues: 0 }],
+            [{}, { cachedFiles: 1, issues: 0 }],
+            [stop, { cachedFiles: 0, issues: 1 }],
+            [stop, { cachedFiles: 1, issues: 1 }],
+            [{}, { cachedFiles: 0, issues: 0 }],
+        ];
+
+        let r = 0;
+        for (const [options, expected] of runs) {
+            ++r;
+            const result = await App.lint(['notes.md'], { ...WithCache, ...options, cacheLocation, root }, reporter);
+            expect(reporter.errors).toEqual([]);
+            expect(result, `run #${r} ${JSON.stringify(options)}`).toEqual(oc({ files: 1, ...expected }));
+        }
+    });
+
     test('cached issues are reported at the folder the cache was moved to', async () => {
         const dirA = tempLocation('a');
         const dirB = tempLocation('b');
@@ -523,3 +868,5 @@ function sampleTests(): SampleTest[] {
     ];
     // cspell:enable
 }
+
+// cspell:ignore rootword ciword nestedword baseword closeword fooword colour zzextraword zzteamword envword namedword folderword

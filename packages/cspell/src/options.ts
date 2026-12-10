@@ -1,9 +1,6 @@
-import type { CSpellSettings, ReporterConfiguration } from '@cspell/cspell-types';
+import type { CacheFormat, CacheStrategy, CSpellSettings, ReporterConfiguration } from '@cspell/cspell-types';
 
-import type { CacheOptions } from './util/cache/index.js';
-
-export interface LinterOptions
-    extends Omit<BaseOptions, 'config'>, Omit<CacheOptions, 'version'>, ReporterConfiguration {
+export interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfiguration {
     /**
      * Display verbose information
      */
@@ -29,7 +26,9 @@ export interface LinterOptions
      */
     unique?: boolean;
     /**
-     * root directory, defaults to `cwd`
+     * The root directory.
+     *
+     * When not set, the `CSPELL_ROOT` environment variable is used, and then the current directory.
      */
     root?: string;
     /**
@@ -55,7 +54,7 @@ export interface LinterOptions
     gitignore?: boolean;
 
     /**
-     * Stop searching for a `.gitignore`s when a root is reached.
+     * Stop searching for `.gitignore` files when a root is reached.
      */
     gitignoreRoot?: string | string[];
 
@@ -141,17 +140,46 @@ export interface LinterOptions
     skipValidation?: boolean;
 
     /**
-     * Path to configuration file.
-     */
-    config?: string | CSpellConfigFile;
-
-    /**
      * Specify the maximum file size to be checked.
      * The value can include a units suffix: `KB`, `MB`, `B`, `GB`.
      * The numeric value can include a decimal.
      * Example: 1.5MB
      */
     maxFileSize?: string | undefined;
+}
+
+export interface CacheOptions {
+    /**
+     * Store the info about processed files in order to only operate on the changed ones.
+     */
+    cache?: boolean;
+
+    // cspell:word cspellcache
+    /**
+     * Path to the cache location. Can be a file or a directory.
+     * If none specified .cspellcache will be used.
+     * The file will be created in the directory where the cspell command is executed.
+     */
+    cacheLocation?: string;
+
+    /**
+     * Strategy to use for detecting changed files.
+     * @default 'content'
+     */
+    cacheStrategy?: CacheStrategy;
+
+    /**
+     * Resets the cache
+     */
+    cacheReset?: boolean;
+
+    /**
+     * Format of the cache file.
+     * - `legacy` - use absolute paths in the cache file
+     * - `universal` - use a sharable format.
+     * @default 'universal'
+     */
+    cacheFormat?: CacheFormat;
 }
 
 export interface TraceOptions extends BaseOptions {
@@ -230,9 +258,10 @@ export interface SuggestionOptions extends BaseOptions {
 
 export interface DictionariesOptions {
     /**
-     * Path to configuration file.
+     * The configuration file to use, or a list of them.
+     * A list merges in the order given: later files override earlier ones.
      */
-    config?: string;
+    config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
 
     /**
      * Load the default configuration
@@ -289,9 +318,10 @@ export type LegacyFixes = Pick<BaseOptions, 'locale'>;
 
 export interface BaseOptions {
     /**
-     * Path to configuration file.
+     * The configuration file to use, or a list of them.
+     * A list merges in the order given: later files override earlier ones.
      */
-    config?: string;
+    config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
     /**
      * Programming Language ID.
      */
@@ -430,7 +460,11 @@ export interface LinterCliOptions extends LinterOptions {
     report?: ReportChoices | undefined;
 }
 
-export interface LinterCliCommandOptions extends Omit<LinterCliOptions, 'verbose' | 'verboseLevel'> {
+export interface LinterCliCommandOptions extends Omit<LinterCliOptions, 'config' | 'verbose' | 'verboseLevel'> {
+    /**
+     * The `--config` files, in the order given.
+     */
+    config?: string[];
     /**
      * Display verbose information level.
      */

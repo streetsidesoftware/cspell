@@ -8,12 +8,12 @@ A Spell Checker for Code!
 
 <!--- @@inject: ../../static/sponsor.md --->
 
-If our spell checkers save you time, please consider supporting their development.
+If our tools save you time, please consider supporting their development.
 
 Please show your support through one of the following sites:
 
 <p align="left">
-  <a href="https://github.com/sponsors/streetsidesoftware" title="GitHub Sponsor"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cspell.org/img/sponsor/github-sponsor-dark.png" /><img alt="GitHub Sponsor" src="https://cspell.org/img/sponsor/github-sponsor.png" width="180" /></picture></a>&nbsp;<a href="https://www.paypal.com/donate/?hosted_button_id=26LNBP2Q6MKCY" title="PayPal"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cspell.org/img/sponsor/paypal-dark.png" /><img alt="PayPal" src="https://cspell.org/img/sponsor/paypal.png" width="180" /></picture></a> <a href="https://opencollective.com/cspell" title="Open Collective"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cspell.org/img/sponsor/open-collective-dark.png" /><img alt="Open Collective" src="https://cspell.org/img/sponsor/open-collective.png" width="180" /></picture></a>&nbsp;<a href="https://streetsidesoftware.com/sponsor/" title="Street Side Software"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cspell.org/img/sponsor/cspell-dark.png" /><img alt="CSpell" src="https://cspell.org/img/sponsor/cspell.png" width="180" /></picture></a>
+  <a href="https://github.com/sponsors/streetsidesoftware" title="GitHub Sponsor"><picture><source media="(prefers-color-scheme: dark)" srcset="https://streetsidesoftware.com/img/sponsor/github-sponsor-dark.png" /><img alt="GitHub Sponsor" src="https://streetsidesoftware.com/img/sponsor/github-sponsor.png" width="180" /></picture></a> &nbsp; <a href="https://thanks.dev/u/gh/streetsidesoftware" title="thanks.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="https://streetsidesoftware.com/img/sponsor/thanks-dev-dark.png" /><img alt="thanks.dev" src="https://streetsidesoftware.com/img/sponsor/thanks-dev.png" width="180" /></picture></a> &nbsp; <a href="https://opencollective.com/cspell" title="Open Collective"><picture><source media="(prefers-color-scheme: dark)" srcset="https://streetsidesoftware.com/img/sponsor/open-collective-dark.png" /><img alt="Open Collective" src="https://streetsidesoftware.com/img/sponsor/open-collective.png" width="180" /></picture></a> &nbsp; <a href="https://streetsidesoftware.com/sponsor/" title="Street Side Software"><picture><source media="(prefers-color-scheme: dark)" srcset="https://streetsidesoftware.com/img/sponsor/cspell-dark.png" /><img alt="CSpell" src="https://streetsidesoftware.com/img/sponsor/cspell.png" width="180" /></picture></a>
 </p>
 
 <!--- @@inject-end: ../../static/sponsor.md --->
@@ -31,16 +31,6 @@ Please show your support through one of the following sites:
 
 cspell was initially built as the spell checking service for the [spell checker extension](https://marketplace.visualstudio.com/items?itemName=streetsidesoftware.code-spell-checker) for
 [Visual Studio Code](https://code.visualstudio.com/).
-
-## CSpell for Enterprise
-
-<!--- @@inject: ../../static/tidelift.md --->
-
-Available as part of the Tidelift Subscription.
-
-The maintainers of cspell and thousands of other packages are working with Tidelift to deliver commercial support and maintenance for the open source packages you use to build your applications. Save time, reduce risk, and improve code health, while paying the maintainers of the exact packages you use. [Learn more.](https://tidelift.com/subscription/pkg/npm-cspell?utm_source=npm-cspell&utm_medium=referral&utm_campaign=enterprise&utm_term=repo)
-
-<!--- @@inject-end: ../../static/tidelift.md --->
 
 ## Installation
 
@@ -139,18 +129,13 @@ Examples:
 Check spelling
 
 Options:
-  -c, --config <cspell.json>     Configuration file to use.  By default
-                                 cspell looks for cspell.json in the
-                                 current directory.
-  --no-config-search             Disable automatic searching for
-                                 additional configuration files in
-                                 parent directories. Only the specified
-                                 config file (if any) will be used.
-  --stop-config-search-at <dir>  Specify a directory at which to stop
-                                 searching for configuration files when
-                                 walking up from the files being
-                                 checked. Useful for limiting config
-                                 inheritance.
+  -c, --config <cspell.json>     Specify a configuration file to use.
+                                 This option can be used multiple times.
+  --no-config-search             Disable the search for configuration
+                                 near each file.
+  --stop-config-search-at <dir>  Prevent searching for configuration
+                                 files past <dir>. This option can be
+                                 used multiple times.
   -v, --verbose                  Display more information about the
                                  files being checked. Add more than one
                                  -v for increased verbosity.
@@ -188,8 +173,8 @@ Options:
                                  error.
   --continue-on-error            Continue processing files even if there
                                  is a configuration error.
-  -r, --root <root folder>       Root directory, defaults to current
-                                 directory.
+  -r, --root <root folder>       Root directory. (default: current
+                                 directory)
   --no-relative                  Issues are displayed with absolute path
                                  instead of relative to the root.
   --show-context                 Show the surrounding text around an
@@ -214,7 +199,7 @@ Options:
                                  found in .gitignore files.
   --no-gitignore                 Do NOT use .gitignore files.
   --gitignore-root <path>        Prevent searching for .gitignore files
-                                 past root.
+                                 past <path>.
   --validate-directives          Validate in-document CSpell directives.
   --max-file-size <size>         Prevent checking large files. i.e 1MB,
                                  50KB, 1GB
@@ -227,7 +212,7 @@ Options:
   --reporter <module|path>       Specify one or more reporters to use.
   --report <level>               Set how unknown words are reported
                                  (choices: "all", "simple", "typos",
-                                 "flagged")
+                                 "flagged", default: "all")
   --issue-template [template]    Use a custom issue template. See --help
                                  --issue-template for details.
   -h, --help                     display help for command
@@ -246,7 +231,7 @@ More Examples:
         Use a custom reporter. See API for details.
 
     cspell "*.md" --exclude CHANGELOG.md --files README.md CHANGELOG.md
-        Spell check only check "README.md" but NOT "CHANGELOG.md".
+        Spell check only "README.md" but NOT "CHANGELOG.md".
 
     cspell "/*.md" --no-must-find-files --files $FILES
         Only spell check the "/*.md" files in $FILES,
@@ -299,9 +284,8 @@ Usage: cspell trace [options] [words...]
 Trace words -- Search for words in the configuration and dictionaries.
 
 Options:
-  -c, --config <cspell.json>  Configuration file to use.  By default
-                              cspell looks for cspell.json in the
-                              current directory.
+  -c, --config <cspell.json>  Specify a configuration file to use. This
+                              option can be used multiple times.
   --locale <locale>           Set language locales. i.e. "en,fr" for
                               English and French, or "en-GB" for British
                               English.
@@ -867,7 +851,7 @@ Example:
 
 ---
 
-<p align="center">Brought to you by<a href="https://streetsidesoftware.com" title="Street Side Software"><img width="16" alt="Street Side Software Logo" src="https://i.imgur.com/CyduuVY.png" /> Street Side Software</a></p>
+<p align="center">Brought to you by <a href="https://streetsidesoftware.com" title="Street Side Software"><img width="16" alt="Street Side Software Logo" src="https://i.imgur.com/CyduuVY.png" /> Street Side Software</a></p>
 
 <!--- @@inject-end: ../../static/footer.md --->
 

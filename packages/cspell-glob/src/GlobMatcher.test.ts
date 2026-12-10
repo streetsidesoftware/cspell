@@ -6,7 +6,7 @@ import mm from 'micromatch';
 import pp from 'picomatch';
 import { describe, expect, test } from 'vitest';
 
-import { fileOrGlobToGlob, workaroundPicomatchBug } from './globHelper.ts';
+import { escapeGlobPath, fileOrGlobToGlob, workaroundPicomatchBug } from './globHelper.ts';
 import type { GlobMatchOptions, MatcherMode } from './GlobMatcher.ts';
 import { GlobMatcher } from './GlobMatcher.ts';
 import type { GlobMatch, GlobPattern, GlobPatternNormalized, GlobPatternWithOptionalRoot, PathInterface } from './GlobMatcherTypes.ts';
@@ -131,8 +131,7 @@ describe('Validate Micromatch assumptions', () => {
         ${'constructor'} | ${'constructor'} | ${true}
         ${'__proto__'}   | ${'__proto__'}   | ${true}
         ${'toString'}    | ${'toString'}    | ${true}
-    `(`Workaround bugs in Micromatch glob: '$glob', filename: '$filename' expected: $expectedToMatch`, ({ glob, filename, expectedToMatch }) => {
-        glob = workaroundPicomatchBug(glob);
+    `(`Validate picomatch assumptions: names of Object properties, glob: '$glob', filename: '$filename' expected: $expectedToMatch`, ({ glob, filename, expectedToMatch }) => {
         const reg = mm.makeRe(glob);
         expect(reg.test(filename)).toEqual(expectedToMatch);
         expect(mm.isMatch(filename, glob, { windows: path.sep === '\\' })).toBe(expectedToMatch);
@@ -142,6 +141,38 @@ describe('Validate Micromatch assumptions', () => {
         const pmRegexp = pp.makeRe(glob);
         expect(pmRegexp.test(normalizedFilename)).toEqual(expectedToMatch);
         expect(picomatch(normalizedFilename)).toEqual(expectedToMatch);
+    });
+
+    test.each(['constructor', 'src/__proto__/*.ts', '**/toString/**'])('workaroundPicomatchBug returns %s unchanged', (glob) => {
+        expect(workaroundPicomatchBug(glob)).toBe(glob);
+    });
+});
+
+describe('Validate picomatch assumptions', () => {
+    // GlobMatcher compiles globs with `posix: true`, so `[!…]` negates a bracket the way `.gitignore` does.
+    test.each`
+        glob             | filename    | expectedToMatch
+        ${'e[!a].txt'}   | ${'eb.txt'} | ${true}
+        ${'e[!a].txt'}   | ${'e!.txt'} | ${true}
+        ${'e[!a].txt'}   | ${'ea.txt'} | ${false}
+        ${'e[!a]/x'}     | ${'e/b/x'}  | ${false}
+        ${'e[!a-c].txt'} | ${'ed.txt'} | ${true}
+        ${'e[!a-c].txt'} | ${'eb.txt'} | ${false}
+        ${'e[!!].txt'}   | ${'ea.txt'} | ${true}
+        ${'e[!!].txt'}   | ${'e!.txt'} | ${false}
+        ${'e[^a].txt'}   | ${'eb.txt'} | ${true}
+        ${'e[^a].txt'}   | ${'ea.txt'} | ${false}
+        ${'e[a!].txt'}   | ${'e!.txt'} | ${true}
+        ${'e[a!].txt'}   | ${'eb.txt'} | ${false}
+        ${'e[\\!a].txt'} | ${'e!.txt'} | ${true}
+        ${'e[\\!a].txt'} | ${'eb.txt'} | ${false}
+        ${'\\!a.txt'}    | ${'!a.txt'} | ${true}
+        ${'\\!a.txt'}    | ${'a.txt'}  | ${false}
+        ${'e!.txt'}      | ${'e!.txt'} | ${true}
+        ${'[[]!a]'}      | ${'[!a]'}   | ${true}
+        ${'[[]!a]'}      | ${'b'}      | ${false}
+    `('posix: true, glob: $glob, filename: $filename, expected: $expectedToMatch', ({ glob, filename, expectedToMatch }) => {
+        expect(pp.makeRe(glob, { posix: true }).test(filename)).toBe(expectedToMatch);
     });
 });
 
@@ -154,7 +185,7 @@ function resolveFilename(pathInstance: PathInterface, filename: string | undefin
     const cwd = usingWin32 ? defaultCwdWin32 : defaultCwdPosix;
 
     filename = filename.replace('${cwd}', cwd);
-    filename = filename.startsWith('/') ? pathInstance.join(rootPrefix, filename) : filename;
+    filename = filename.startsWith('/') ? rootPrefix + filename : filename;
     filename = pathInstance.resolve(pathInstance.normalize(filename));
 
     return filename;
@@ -475,6 +506,19 @@ describe('Validate GlobMatcher', () => {
             ${g('*.js', 'a/b')}          | ${'a'}       | ${'a/b/settings.js'}                        | ${'include'} | ${true}  | ${'Matches files, *.js'}
             ${g('*.js', 'a/b')}          | ${'a'}       | ${'a/settings.js'}                          | ${'include'} | ${false} | ${'Does not match parent files, *.js'}
             ${g('*.js', 'a')}            | ${'a/b'}     | ${'a/b/src/settings.js'}                    | ${'include'} | ${false} | ${'Does not match nested files, *.js'}
+            ${['e[!a].txt']}             | ${undefined} | ${'${cwd}/eb.txt'}                          | ${'exclude'} | ${true}  | ${'[!a] matches a char other than a'}
+            ${['e[!a].txt']}             | ${undefined} | ${'${cwd}/ea.txt'}                          | ${'exclude'} | ${false} | ${'[!a] does not match a'}
+            ${['e[!a].txt']}             | ${undefined} | ${'${cwd}/e!.txt'}                          | ${'exclude'} | ${true}  | ${'[!a] matches !'}
+            ${['e[!a].txt']}             | ${undefined} | ${'${cwd}/src/eb.txt'}                      | ${'exclude'} | ${true}  | ${'[!a] matches nested files'}
+            ${['e[!ab].txt']}            | ${undefined} | ${'${cwd}/eb.txt'}                          | ${'exclude'} | ${false} | ${'[!ab] does not match b'}
+            ${['e[!a-c].txt']}           | ${undefined} | ${'${cwd}/ed.txt'}                          | ${'exclude'} | ${true}  | ${'[!a-c] matches d'}
+            ${['e[!a-c].txt']}           | ${undefined} | ${'${cwd}/eb.txt'}                          | ${'exclude'} | ${false} | ${'[!a-c] does not match b'}
+            ${['e[^a].txt']}             | ${undefined} | ${'${cwd}/eb.txt'}                          | ${'exclude'} | ${true}  | ${'[^a] matches a char other than a'}
+            ${['e[^a].txt']}             | ${undefined} | ${'${cwd}/ea.txt'}                          | ${'exclude'} | ${false} | ${'[^a] does not match a'}
+            ${['e[ab].txt']}             | ${undefined} | ${'${cwd}/ea.txt'}                          | ${'exclude'} | ${true}  | ${'[ab] matches a'}
+            ${['e[!a].txt']}             | ${undefined} | ${'${cwd}/eb.txt'}                          | ${'include'} | ${true}  | ${'[!a] matches a char other than a'}
+            ${['e[!a].txt']}             | ${undefined} | ${'${cwd}/ea.txt'}                          | ${'include'} | ${false} | ${'[!a] does not match a'}
+            ${['e[!a]/x.txt']}           | ${undefined} | ${'${cwd}/e/b/x.txt'}                       | ${'include'} | ${false} | ${'[!a] does not match /'}
         `(`${os} $mode: $description, patterns: $patterns, filename: $filename, root: $root, $expected`, ({ filename, root, patterns, mode, expected }: TestCaseMatcher) => {
             root = resolveFilename(pathInstance, root);
             filename = resolveFilename(pathInstance, filename);
@@ -487,6 +531,17 @@ describe('Validate GlobMatcher', () => {
     }
 
     [pathWin32, pathPosix].forEach(runTestOn);
+
+    test.each`
+        glob                      | filename     | expected
+        ${'b'}                    | ${'/r/b '}   | ${false}
+        ${escapeGlobPath('b ')}   | ${'/r/b '}   | ${true}
+        ${'a/b'}                  | ${'/r/ a/b'} | ${false}
+        ${escapeGlobPath(' a/b')} | ${'/r/ a/b'} | ${true}
+    `('a name that starts or ends with a space: $glob $filename', ({ glob, filename, expected }) => {
+        const matcher = new GlobMatcher(glob, { root: '/r', nodePath: path.posix });
+        expect(matcher.match(filename)).toBe(expected);
+    });
 });
 
 describe('Validate GlobMatcher excludeMode patternsNormalizedToRoot', () => {
@@ -711,6 +766,16 @@ function tests(): TestCase[] {
         [['tests/*.test.ts'], '${cwd}', 'tests/code.test.ts', true, 'Relative file with Root'],
         [['tests/**/*.test.ts'], '${cwd}', 'tests/nested/code.test.ts', true, 'Relative file with Root'],
 
+        // `${root}` is the root of the matcher, not the root of the glob.
+        [{ glob: '${root}/dist/**', root: '/User/code/base' }, '/User/code/clone', '/User/code/clone/dist/a.md', true, '${root}/dist/**'],
+        [{ glob: '${root}/dist/**', root: '/User/code/base' }, '/User/code/clone', '/User/code/base/dist/a.md', false, '${root}/dist/**'],
+        [['${root}/dist/'], '/User/code/clone', '/User/code/clone/dist/a.md', true, '${root}/dist/'],
+        [['${root}/dist/'], '/User/code/clone', '/User/code/clone/src/dist/a.md', false, '${root}/dist/'],
+        [{ glob: 'vendor', root: '${root}' }, '/User/code/clone', '/User/code/clone/src/vendor/a.md', true, 'root: ${root}'],
+        [{ glob: 'vendor', root: '${root}' }, '/User/code/clone', '/User/code/base/vendor/a.md', false, 'root: ${root}'],
+        [{ glob: 'dist/**', root: '${root}/packages' }, '/User/code/clone', '/User/code/clone/packages/dist/a.md', true, 'root: ${root}/packages'],
+        [{ glob: 'dist/**', root: '${root}/packages' }, '/User/code/clone', '/User/code/clone/dist/a.md', false, 'root: ${root}/packages'],
+
         // With non matching Root
         [['*.json'], '/User/lib/src', '/User/code/src/settings.json', false, 'With non matching Root *.json'],
         [['.vscode'], '/User/lib/src', '/User/code/src/.vscode/settings.json', false, 'With non matching Root .vscode'],
@@ -845,3 +910,54 @@ function extractGlobsFromMatcher(globMatcher: GlobMatcher): string[] {
 function normalizeGlobsToRoot(globs: GlobPattern[], root: string, isExclude: boolean): string[] {
     return extractGlobsFromMatcher(buildGlobMatcherFromCommandLine(globs, root, isExclude));
 }
+
+describe('GlobMatcher extendNested', () => {
+    const root = path.resolve('/project');
+
+    function f(...parts: string[]): string {
+        return path.join(root, ...parts);
+    }
+
+    test.each`
+        glob                      | file                       | extended | notExtended
+        ${'examples.ts'}          | ${f('a/examples.ts')}      | ${true}  | ${true}
+        ${'examples.ts'}          | ${f('a/examples.ts/b.ts')} | ${true}  | ${false}
+        ${'/src'}                 | ${f('src')}                | ${true}  | ${true}
+        ${'/src'}                 | ${f('src/a.ts')}           | ${true}  | ${false}
+        ${'**/.git'}              | ${f('w/.git')}             | ${true}  | ${true}
+        ${'**/.git'}              | ${f('w/.git/NOTE')}        | ${true}  | ${false}
+        ${'/src/'}                | ${f('src')}                | ${false} | ${false}
+        ${'/src/'}                | ${f('src/a.ts')}           | ${true}  | ${true}
+        ${'src/**'}               | ${f('src')}                | ${true}  | ${false}
+        ${'src/**'}               | ${f('src/a/b.ts')}         | ${true}  | ${true}
+        ${'**/.git/**'}           | ${f('w/.git')}             | ${true}  | ${false}
+        ${'**/.git/**'}           | ${f('w/.git/NOTE')}        | ${true}  | ${true}
+        ${'*.json'}               | ${f('.vscode/a.json')}     | ${true}  | ${true}
+        ${['*.md', '!README.md']} | ${f('a/README.md')}        | ${false} | ${false}
+        ${['*.md', '!README.md']} | ${f('a/b.md')}             | ${true}  | ${true}
+    `('$glob $file extended: $extended, not extended: $notExtended', ({ glob, file, extended, notExtended }) => {
+        expect(new GlobMatcher(glob, { root }).match(file)).toBe(extended);
+        expect(new GlobMatcher(glob, { root, extendNested: true }).match(file)).toBe(extended);
+        expect(new GlobMatcher(glob, { root, extendNested: false }).match(file)).toBe(notExtended);
+    });
+
+    test('a glob without a slash stays relative to its root', () => {
+        const glob = { glob: 'examples.ts', root: f('sub') };
+        const m = new GlobMatcher([glob], { root, extendNested: false });
+        expect(m.match(f('examples.ts'))).toBe(false);
+        expect(m.match(f('sub/a/examples.ts'))).toBe(true);
+    });
+
+    test('a glob root above the matcher root', () => {
+        const glob = { glob: '/src', root };
+        const m = new GlobMatcher([glob], { root: f('sub'), extendNested: false });
+        expect(m.match(f('src'))).toBe(true);
+        expect(m.match(f('src/a.ts'))).toBe(false);
+        expect(m.match(f('sub/src'))).toBe(false);
+    });
+
+    test('options', () => {
+        expect(new GlobMatcher('*.md').options.extendNested).toBe(true);
+        expect(new GlobMatcher('*.md', { extendNested: false }).options.extendNested).toBe(false);
+    });
+});

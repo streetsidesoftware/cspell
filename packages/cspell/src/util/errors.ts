@@ -18,6 +18,15 @@ export class ApplicationError extends Error {
     }
 }
 
+/**
+ * Thrown when a named config file, or a file it imports, cannot be read.
+ */
+export class ConfigReadError extends ApplicationError {
+    constructor(readonly errors: Error[]) {
+        super(errors.map((e) => e.message).join('\n'));
+    }
+}
+
 export class IOError extends ApplicationError {
     constructor(
         message: string,
@@ -33,6 +42,13 @@ export class IOError extends ApplicationError {
     isNotFound(): boolean {
         return this.cause.code === 'ENOENT';
     }
+}
+
+/**
+ * For a user's mistake: the CLI prints only the message, with no stack.
+ */
+export function applicationAssert(value: unknown, message: string): asserts value {
+    if (!value) throw new ApplicationError(message);
 }
 
 export function toError(e: unknown): NodeError {

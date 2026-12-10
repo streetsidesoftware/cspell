@@ -1,13 +1,13 @@
-import { promises as fs } from 'node:fs';
+import { promises as fs, realpath } from 'node:fs';
 import * as path from 'node:path';
-import { posix } from 'node:path';
 
 import type { CSpellUserSettings, Glob } from '@cspell/cspell-types';
 import type { GlobPatternWithRoot } from 'cspell-glob';
-import { fileOrGlobToGlob, GlobMatcher, workaroundPicomatchBug } from 'cspell-glob';
+import { fileOrGlobToGlob, globInFolder, GlobMatcher } from 'cspell-glob';
 import type { GlobOptions as TinyGlobbyOptions } from 'tinyglobby';
 import { glob as tinyGlob } from 'tinyglobby';
 
+import { createSymlinkChecker, isMissingPathError } from './symlinks.js';
 import { clean } from './util.js';
 
 // cspell:ignore tinyglobby
@@ -25,6 +25,7 @@ export interface GlobOptions {
      * Follow symbolic links.
      */
     followSymlinks?: boolean | undefined;
+    onBrokenSymlink?: ((filename: string) => void) | undefined;
 }
 
 const defaultExcludeGlobs = ['node_modules/**'];
@@ -52,8 +53,36 @@ export async function globP(pattern: string | string[], options?: GlobOptions): 
         // debug: true,
     });
 
+    const onBrokenSymlink = options?.followSymlinks ? options.onBrokenSymlink : undefined;
+    const unresolvedLinks = onBrokenSymlink ? new Set<string>() : undefined;
+    if (unresolvedLinks) {
+        // The crawler resolves links with the two-argument, string-path form of realpath.
+        const observeRealpath = (filename: string, callback: Parameters<typeof realpath>[1]): void =>
+            realpath(filename, (error, resolvedPath) => {
+                if (isMissingPathError(error)) unresolvedLinks.add(path.resolve(filename));
+                callback(error, resolvedPath);
+            });
+        useOptions.fs = { realpath: observeRealpath as typeof realpath };
+    }
+
     const compare = new Intl.Collator('en').compare;
-    const absolutePaths = (await glob(patterns, useOptions)).sort(compare);
+    const absolutePaths = (await tinyGlob(patterns, useOptions)).sort(compare);
+    if (unresolvedLinks && onBrokenSymlink) {
+        const symlinks = createSymlinkChecker(cwd);
+        // Match the way the search does: a glob such as `../other/*.md` starts in `../other`, and `**` doesn't leave
+        // the folder a glob starts in.
+        const globs = patterns.map((glob) => ({ ...fileOrGlobToGlob(glob, cwd), isGlobalPattern: false }));
+        const matcher = new GlobMatcher(globs, { root: cwd, mode: 'include', dot: dot ?? false });
+        const broken = new Set<string>();
+        for (const filename of unresolvedLinks) {
+            if (matcher.matchEx(filename).matched && (await symlinks.isBrokenSymlink(filename))) broken.add(filename);
+        }
+        for (const glob of patterns) {
+            const filename = await symlinks.findBrokenSymlinkInGlob(glob);
+            if (filename) broken.add(filename);
+        }
+        [...broken].sort(compare).forEach(onBrokenSymlink);
+    }
     const relativePaths = absolutePaths.map((absFilename) => path.relative(cwd, absFilename));
     return relativePaths;
 }
@@ -173,7 +202,7 @@ async function adjustPossibleDirectory(glob: Glob, root: string): Promise<Glob> 
     try {
         const stat = await fs.stat(dirPath);
         if (stat.isDirectory()) {
-            const useGlob = posix.join(posixPath(g.glob), '**');
+            const useGlob = globInFolder(posixPath(g.glob), '**');
             return typeof glob === 'string' ? useGlob : { ...glob, glob: useGlob };
         }
     } catch {
@@ -190,12 +219,4 @@ function posixPath(p: string): string {
 export async function normalizeFileOrGlobsToRoot(globs: Glob[], root: string): Promise<string[]> {
     const adjustedGlobs = await Promise.all(globs.map((g) => adjustPossibleDirectory(g, root)));
     return normalizeGlobsToRoot(adjustedGlobs, root, false);
-}
-
-function glob(patterns: string | string[], options: TinyGlobbyOptions): Promise<string[]> {
-    patterns =
-        typeof patterns === 'string'
-            ? workaroundPicomatchBug(patterns)
-            : patterns.map((g) => workaroundPicomatchBug(g));
-    return tinyGlob(patterns, options);
 }

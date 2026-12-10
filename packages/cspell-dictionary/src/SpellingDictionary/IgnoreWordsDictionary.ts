@@ -1,8 +1,9 @@
 import { opFilter, opMap, pipe } from '@cspell/cspell-pipe/sync';
+import { AutoResolveWeakMap } from '@streetsidesoftware/auto-resolve-map';
 import type { CompoundWordsMethod, SuggestionResult } from 'cspell-trie-lib';
 import { parseDictionaryLines } from 'cspell-trie-lib';
 
-import { createAutoResolveWeakCache } from '../util/AutoResolve.js';
+import { sourceUrl } from '../util/util.js';
 import { createSpellingDictionary } from './createSpellingDictionary.js';
 import * as Defaults from './defaults.js';
 import type {
@@ -23,11 +24,15 @@ class IgnoreWordsDictionary implements SpellingDictionary {
     readonly options: SpellingDictionaryOptions = {};
     readonly type = 'ignore';
     readonly mapWord = undefined;
+    readonly source: string;
+    readonly url: URL | undefined;
     constructor(
         readonly name: string,
-        readonly source: string,
+        source: string | URL,
         words: Iterable<string>,
     ) {
+        this.source = source.toString();
+        this.url = sourceUrl(source);
         this.dict = new Set(words);
         this.dictNonStrict = new Set(
             pipe(
@@ -99,7 +104,7 @@ class IgnoreWordsDictionary implements SpellingDictionary {
     }
 }
 
-const createCache = createAutoResolveWeakCache<readonly string[], SpellingDictionary>();
+const createCache = new AutoResolveWeakMap<readonly string[], SpellingDictionary>();
 
 export interface CreateIgnoreWordsDictionaryOptions {
     supportNonStrictSearches?: boolean | undefined;
@@ -110,16 +115,16 @@ export interface CreateIgnoreWordsDictionaryOptions {
  * Ignored words override forbidden words.
  * @param wordList - list of words
  * @param name - name of dictionary
- * @param source - dictionary source
+ * @param source - the dictionary's source: text, or the URL of the file it was created from.
  * @returns
  */
 export function createIgnoreWordsDictionary(
     wordList: readonly string[],
     name: string,
-    source: string,
+    source: string | URL,
     options?: CreateIgnoreWordsDictionaryOptions,
 ): SpellingDictionary {
-    return createCache.get(wordList, () => {
+    return createCache.getOrInsertComputed(wordList, () => {
         const testSpecialCharacters = /[*+]/;
         const parseOptions = { stripCaseAndAccents: options?.supportNonStrictSearches ?? true };
 

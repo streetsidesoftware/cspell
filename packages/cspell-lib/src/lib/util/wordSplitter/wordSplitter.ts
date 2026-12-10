@@ -173,7 +173,8 @@ function removeSoftHyphen(word: TextOffsetWithValid): TextOffsetWithValid {
     return word;
 }
 
-function findNextWordText({ text, offset }: TextOffset): TextOffset {
+function findNextWordText(textOffset: TextOffset): TextOffset {
+    const { text, offset } = textOffset;
     const reg = new RegExp(regExWordsAndDigits);
     reg.lastIndex = offset;
     const m = reg.exec(text);
@@ -401,7 +402,8 @@ function splitIntoWords(
             const parentPath = knownPathsByIndex.get(j);
             const parentCost = parentPath?.c || 0;
 
-            if (parentCost + best.c >= maxCost) {
+            const isSeparator = i < j;
+            if ((!isSeparator || parentCost === 0) && parentCost + best.c >= maxCost) {
                 continue;
             }
 

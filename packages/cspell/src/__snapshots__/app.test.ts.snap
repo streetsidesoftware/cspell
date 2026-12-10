@@ -1,8 +1,521 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`Validate cli > app '--config beside the root config' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--config beside the root config' Expect Error: [Function CheckFailed] 2`] = `
+"error	1/3 packages/foo/src/b.md 0.00ms X
+error
+log	packages/foo/src/b.md:1:10 - Forbidden word (ciword)
+log
+log	packages/foo/src/b.md:1:17 - Forbidden word (packagesword)
+log
+error	2/3 packages/nested/c.md 0.00ms X
+error
+log	packages/nested/c.md:1:10 - Forbidden word (ciword)
+log
+log	packages/nested/c.md:1:41 - Forbidden word (nestedword)
+log
+error	3/3 src/a.md 0.00ms X
+error
+log	src/a.md:1:10 - Forbidden word (ciword)
+log
+error	CSpell: Files checked: 3, Issues found: 5 in 3 files.
+error"
+`;
+
+exports[`Validate cli > app '--config beside the root config' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app '--config in a subfolder' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--config in a subfolder' Expect Error: [Function CheckFailed] 2`] = `
+"error	1/3 packages/foo/src/b.md 0.00ms X
+error
+log	packages/foo/src/b.md:1:17 - Forbidden word (packagesword)
+log
+log	packages/foo/src/b.md:1:30 - Forbidden word (strictword)
+log
+error	2/3 packages/nested/c.md 0.00ms X
+error
+log	packages/nested/c.md:1:30 - Forbidden word (strictword)
+log
+log	packages/nested/c.md:1:41 - Forbidden word (nestedword)
+log
+error	3/3 src/a.md 0.00ms X
+error
+log	src/a.md:1:30 - Forbidden word (strictword)
+log
+error	CSpell: Files checked: 3, Issues found: 5 in 3 files.
+error"
+`;
+
+exports[`Validate cli > app '--config in a subfolder' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app '--config once --verbose --verbose' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--config once --verbose --verbose' Expect Error: [Function CheckFailed] 2`] = `
+"info
+info	cspell;
+info	Date: Sat, 03 Apr 2021 11:25:33 GMT
+info	Options:
+info	    verbose:   Yes
+info	    config:    ./samples/config-search/multiple-configs/cspell.base.json
+info	    exclude:   node_modules/**
+info	    files:     **/*.md
+info	    wordsOnly: No
+info	    unique:    No
+info
+info	Config Files Found:
+info	    samples/config-search/multiple-configs/cspell.base.json
+info
+info	Exclusion Globs:
+info	    Glob: /**/.git/!(*MSG|EDIT_DESCRIPTION|worktrees) from ignorePathPresets.git
+info	    Glob: /**/.git/worktrees/*/!(*MSG|EDIT_DESCRIPTION) from ignorePathPresets.git
+info	    Glob: node_modules/** from command line
+info
+info
+info	  File type: markdown, Language: en, Issues: 6 0.00ms
+info	  Config file Used: packages/close/cspell.json
+info	  Dictionaries Used:
+info	    aws, coding-compound-terms, companies, computing-acronyms,
+info	    cryptocurrencies, en-common-misspellings, en_us, filetypes, html,
+info	    html-symbol-entities, npm, public-licenses, software-term-suggestions,
+info	    software-tools, softwareTerms, web-services
+error	1/3 packages/close/text.md 0.00ms X
+error
+log	packages/close/text.md:1:1 - Unknown word (colour)
+log
+log	packages/close/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/close/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/close/text.md:1:26 - Unknown word (ciword)
+log
+log	packages/close/text.md:1:33 - Forbidden word (closeword)
+log
+log	packages/close/text.md:1:43 - Unknown word (fooword)
+log
+info
+info	  File type: markdown, Language: en-GB, Issues: 5 0.00ms
+info	  Config file Used: packages/foo/cspell.json
+info	  Dictionaries Used:
+info	    aws, coding-compound-terms, companies, computing-acronyms,
+info	    cryptocurrencies, en-common-misspellings, en-gb,
+info	    en-gb-common-misspellings, filetypes, html, html-symbol-entities, npm,
+info	    public-licenses, software-term-suggestions, software-tools,
+info	    softwareTerms, web-services
+error	2/3 packages/foo/text.md 0.00ms X
+error
+log	packages/foo/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/foo/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/foo/text.md:1:26 - Unknown word (ciword)
+log
+log	packages/foo/text.md:1:33 - Unknown word (closeword)
+log
+log	packages/foo/text.md:1:43 - Forbidden word (fooword)
+log
+info
+info	  File type: markdown, Language: en, Issues: 6 0.00ms
+info	  Config file Used: cspell.base.json
+info	  Dictionaries Used:
+info	    aws, coding-compound-terms, companies, computing-acronyms,
+info	    cryptocurrencies, en-common-misspellings, en_us, filetypes, html,
+info	    html-symbol-entities, npm, public-licenses, software-term-suggestions,
+info	    software-tools, softwareTerms, web-services
+error	3/3 src/text.md 0.00ms X
+error
+log	src/text.md:1:1 - Unknown word (colour)
+log
+log	src/text.md:1:8 - Unknown word (rootword)
+log
+log	src/text.md:1:17 - Forbidden word (baseword)
+log
+log	src/text.md:1:26 - Unknown word (ciword)
+log
+log	src/text.md:1:33 - Unknown word (closeword)
+log
+log	src/text.md:1:43 - Unknown word (fooword)
+log
+error	CSpell: Files checked: 3, Issues found: 17 in 3 files.
+error
+error	Elapsed Time: 0.00ms
+error"
+`;
+
+exports[`Validate cli > app '--config once --verbose --verbose' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app '--config twice --verbose --verbose' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--config twice --verbose --verbose' Expect Error: [Function CheckFailed] 2`] = `
+"info
+info	cspell;
+info	Date: Sat, 03 Apr 2021 11:25:33 GMT
+info	Options:
+info	    verbose:   Yes
+info	    config:    samples/config-search/multiple-configs/cspell.base.json, samples/config-search/multiple-configs/ci/cspell.ci.json
+info	    exclude:   node_modules/**
+info	    files:     **/*.md
+info	    wordsOnly: No
+info	    unique:    No
+info
+info	Config Files Found:
+info	    samples/config-search/multiple-configs/cspell.base.json
+info	    samples/config-search/multiple-configs/ci/cspell.ci.json
+info
+info	Exclusion Globs:
+info	    Glob: /**/.git/!(*MSG|EDIT_DESCRIPTION|worktrees) from ignorePathPresets.git
+info	    Glob: /**/.git/worktrees/*/!(*MSG|EDIT_DESCRIPTION) from ignorePathPresets.git
+info	    Glob: node_modules/** from command line
+info
+info
+info	  File type: markdown, Language: en, Issues: 6 0.00ms
+info	  Config file Used: packages/close/cspell.json
+info	  Dictionaries Used:
+info	    aws, coding-compound-terms, companies, computing-acronyms,
+info	    cryptocurrencies, en-common-misspellings, en_us, filetypes, html,
+info	    html-symbol-entities, npm, public-licenses, software-term-suggestions,
+info	    software-tools, softwareTerms, web-services
+error	1/3 packages/close/text.md 0.00ms X
+error
+log	packages/close/text.md:1:1 - Unknown word (colour)
+log
+log	packages/close/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/close/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/close/text.md:1:26 - Forbidden word (ciword)
+log
+log	packages/close/text.md:1:33 - Forbidden word (closeword)
+log
+log	packages/close/text.md:1:43 - Unknown word (fooword)
+log
+info
+info	  File type: markdown, Language: en-GB, Issues: 5 0.00ms
+info	  Config file Used: packages/foo/cspell.json
+info	  Dictionaries Used:
+info	    aws, coding-compound-terms, companies, computing-acronyms,
+info	    cryptocurrencies, en-common-misspellings, en-gb,
+info	    en-gb-common-misspellings, filetypes, html, html-symbol-entities, npm,
+info	    public-licenses, software-term-suggestions, software-tools,
+info	    softwareTerms, web-services
+error	2/3 packages/foo/text.md 0.00ms X
+error
+log	packages/foo/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/foo/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/foo/text.md:1:26 - Forbidden word (ciword)
+log
+log	packages/foo/text.md:1:33 - Unknown word (closeword)
+log
+log	packages/foo/text.md:1:43 - Forbidden word (fooword)
+log
+info
+info	  File type: markdown, Language: en-GB, Issues: 5 0.00ms
+info	  Config file Used: cspell.base.json, ci/cspell.ci.json
+info	  Dictionaries Used:
+info	    aws, coding-compound-terms, companies, computing-acronyms,
+info	    cryptocurrencies, en-common-misspellings, en-gb,
+info	    en-gb-common-misspellings, filetypes, html, html-symbol-entities, npm,
+info	    public-licenses, software-term-suggestions, software-tools,
+info	    softwareTerms, web-services
+error	3/3 src/text.md 0.00ms X
+error
+log	src/text.md:1:8 - Unknown word (rootword)
+log
+log	src/text.md:1:17 - Forbidden word (baseword)
+log
+log	src/text.md:1:26 - Forbidden word (ciword)
+log
+log	src/text.md:1:33 - Unknown word (closeword)
+log
+log	src/text.md:1:43 - Unknown word (fooword)
+log
+error	CSpell: Files checked: 3, Issues found: 16 in 3 files.
+error
+error	Elapsed Time: 0.00ms
+error"
+`;
+
+exports[`Validate cli > app '--config twice --verbose --verbose' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app '--config twice in reverse order' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--config twice in reverse order' Expect Error: [Function CheckFailed] 2`] = `
+"error	1/3 packages/close/text.md 0.00ms X
+error
+log	packages/close/text.md:1:1 - Unknown word (colour)
+log
+log	packages/close/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/close/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/close/text.md:1:26 - Forbidden word (ciword)
+log
+log	packages/close/text.md:1:33 - Forbidden word (closeword)
+log
+log	packages/close/text.md:1:43 - Unknown word (fooword)
+log
+error	2/3 packages/foo/text.md 0.00ms X
+error
+log	packages/foo/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/foo/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/foo/text.md:1:26 - Forbidden word (ciword)
+log
+log	packages/foo/text.md:1:33 - Unknown word (closeword)
+log
+log	packages/foo/text.md:1:43 - Forbidden word (fooword)
+log
+error	3/3 src/text.md 0.00ms X
+error
+log	src/text.md:1:1 - Unknown word (colour)
+log
+log	src/text.md:1:8 - Unknown word (rootword)
+log
+log	src/text.md:1:17 - Forbidden word (baseword)
+log
+log	src/text.md:1:26 - Forbidden word (ciword)
+log
+log	src/text.md:1:33 - Unknown word (closeword)
+log
+log	src/text.md:1:43 - Unknown word (fooword)
+log
+error	CSpell: Files checked: 3, Issues found: 17 in 3 files.
+error"
+`;
+
+exports[`Validate cli > app '--config twice in reverse order' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app '--config twice with a stop at the root' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--config twice with a stop at the root' Expect Error: [Function CheckFailed] 2`] = `
+"error	1/3 packages/close/text.md 0.00ms X
+error
+log	packages/close/text.md:1:1 - Unknown word (colour)
+log
+log	packages/close/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/close/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/close/text.md:1:26 - Forbidden word (ciword)
+log
+log	packages/close/text.md:1:33 - Forbidden word (closeword)
+log
+log	packages/close/text.md:1:43 - Unknown word (fooword)
+log
+error	2/3 packages/foo/text.md 0.00ms X
+error
+log	packages/foo/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/foo/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/foo/text.md:1:26 - Forbidden word (ciword)
+log
+log	packages/foo/text.md:1:33 - Unknown word (closeword)
+log
+log	packages/foo/text.md:1:43 - Forbidden word (fooword)
+log
+error	3/3 src/text.md 0.00ms X
+error
+log	src/text.md:1:8 - Forbidden word (rootword)
+log
+log	src/text.md:1:17 - Forbidden word (baseword)
+log
+log	src/text.md:1:26 - Forbidden word (ciword)
+log
+log	src/text.md:1:33 - Unknown word (closeword)
+log
+log	src/text.md:1:43 - Unknown word (fooword)
+log
+error	CSpell: Files checked: 3, Issues found: 16 in 3 files.
+error"
+`;
+
+exports[`Validate cli > app '--config twice with a stop at the root' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app '--config twice' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--config twice' Expect Error: [Function CheckFailed] 2`] = `
+"error	1/3 packages/close/text.md 0.00ms X
+error
+log	packages/close/text.md:1:1 - Unknown word (colour)
+log
+log	packages/close/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/close/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/close/text.md:1:26 - Forbidden word (ciword)
+log
+log	packages/close/text.md:1:33 - Forbidden word (closeword)
+log
+log	packages/close/text.md:1:43 - Unknown word (fooword)
+log
+error	2/3 packages/foo/text.md 0.00ms X
+error
+log	packages/foo/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/foo/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/foo/text.md:1:26 - Forbidden word (ciword)
+log
+log	packages/foo/text.md:1:33 - Unknown word (closeword)
+log
+log	packages/foo/text.md:1:43 - Forbidden word (fooword)
+log
+error	3/3 src/text.md 0.00ms X
+error
+log	src/text.md:1:8 - Unknown word (rootword)
+log
+log	src/text.md:1:17 - Forbidden word (baseword)
+log
+log	src/text.md:1:26 - Forbidden word (ciword)
+log
+log	src/text.md:1:33 - Unknown word (closeword)
+log
+log	src/text.md:1:43 - Unknown word (fooword)
+log
+error	CSpell: Files checked: 3, Issues found: 16 in 3 files.
+error"
+`;
+
+exports[`Validate cli > app '--config twice' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app '--config twice, one found again' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--config twice, one found again' Expect Error: [Function CheckFailed] 2`] = `
+"error	1/3 packages/close/text.md 0.00ms X
+error
+log	packages/close/text.md:1:1 - Unknown word (colour)
+log
+log	packages/close/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/close/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/close/text.md:1:26 - Unknown word (ciword)
+log
+log	packages/close/text.md:1:33 - Forbidden word (closeword)
+log
+log	packages/close/text.md:1:43 - Forbidden word (fooword)
+log
+error	2/3 packages/foo/text.md 0.00ms X
+error
+log	packages/foo/text.md:1:8 - Unknown word (rootword)
+log
+log	packages/foo/text.md:1:17 - Forbidden word (baseword)
+log
+log	packages/foo/text.md:1:26 - Unknown word (ciword)
+log
+log	packages/foo/text.md:1:33 - Unknown word (closeword)
+log
+log	packages/foo/text.md:1:43 - Forbidden word (fooword)
+log
+error	3/3 src/text.md 0.00ms X
+error
+log	src/text.md:1:1 - Unknown word (colour)
+log
+log	src/text.md:1:8 - Unknown word (rootword)
+log
+log	src/text.md:1:17 - Forbidden word (baseword)
+log
+log	src/text.md:1:26 - Unknown word (ciword)
+log
+log	src/text.md:1:33 - Unknown word (closeword)
+log
+log	src/text.md:1:43 - Forbidden word (fooword)
+log
+error	CSpell: Files checked: 3, Issues found: 17 in 3 files.
+error"
+`;
+
+exports[`Validate cli > app '--config twice, one found again' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app '--config twice, one missing' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--config twice, one missing' Expect Error: [Function CheckFailed] 2`] = `
+"error	Configuration Error: Failed to read config file: "./samples/config-search/multiple-configs/missing.json"
+error	  Failed to resolve configuration file: "samples/config-search/multiple-configs/missing.json" referenced from "./"
+error
+error	-------------------------------------------
+error
+error	CSpell: Files checked: 0, Issues found: 0 in 0 files with 1 error.
+error"
+`;
+
+exports[`Validate cli > app '--config twice, one missing' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app '--config with a stop at the root' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--config with a stop at the root' Expect Error: [Function CheckFailed] 2`] = `
+"error	1/3 packages/foo/src/b.md 0.00ms X
+error
+log	packages/foo/src/b.md:1:10 - Forbidden word (ciword)
+log
+log	packages/foo/src/b.md:1:17 - Forbidden word (packagesword)
+log
+error	2/3 packages/nested/c.md 0.00ms X
+error
+log	packages/nested/c.md:1:10 - Forbidden word (ciword)
+log
+log	packages/nested/c.md:1:41 - Forbidden word (nestedword)
+log
+error	3/3 src/a.md 0.00ms X
+error
+log	src/a.md:1:1 - Forbidden word (rootword)
+log
+log	src/a.md:1:10 - Forbidden word (ciword)
+log
+error	CSpell: Files checked: 3, Issues found: 6 in 3 files.
+error"
+`;
+
+exports[`Validate cli > app '--config with a stop at the root' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app '--config with a stop below the root' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--config with a stop below the root' Expect Error: [Function CheckFailed] 2`] = `
+"error	1/3 packages/foo/src/b.md 0.00ms X
+error
+log	packages/foo/src/b.md:1:10 - Forbidden word (ciword)
+log
+error	2/3 packages/nested/c.md 0.00ms X
+error
+log	packages/nested/c.md:1:10 - Forbidden word (ciword)
+log
+log	packages/nested/c.md:1:41 - Forbidden word (nestedword)
+log
+error	3/3 src/a.md 0.00ms X
+error
+log	src/a.md:1:10 - Forbidden word (ciword)
+log
+error	CSpell: Files checked: 3, Issues found: 4 in 3 files.
+error"
+`;
+
+exports[`Validate cli > app '--config with a stop below the root' Expect Error: [Function CheckFailed] 3`] = `""`;
+
 exports[`Validate cli > app '--continue-on-error - import & spelling' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app '--continue-on-error - import & spelling' Expect Error: [Function CheckFailed] 2`] = `
+"error	Configuration Configuration Loader Error: Failed to resolve configuration file: "./missing.config.yaml" referenced from "./fixtures/import/import-errors/missing-import.yaml"
+error
+error	Failed to process "./fixtures/import/import-errors/file.txt" Configuration Loader Error: Failed to resolve configuration file: "./missing.config.yaml" referenced from "./fixtures/import/import-errors/missing-import.yaml"
+error
+error	1/1 file.txt 0.00ms skipped X
+error
+error	-------------------------------------------
+error
+error	CSpell: Files checked: 0, skipped: 1, Issues found: 0 in 1 file with 1 error.
+error"
+`;
+
+exports[`Validate cli > app '--continue-on-error - import & spelling' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app '--continue-on-error - import & spelling, stop' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--continue-on-error - import & spelling, stop' Expect Error: [Function CheckFailed] 2`] = `
 "error	Configuration Configuration Loader Error: Failed to resolve configuration file: "./missing.config.yaml" referenced from "./fixtures/import/import-errors/missing-import.yaml"
 error
 error	1/1 file.txt 0.00ms X
@@ -15,7 +528,7 @@ error	CSpell: Files checked: 1, Issues found: 1 in 1 file with 1 error.
 error"
 `;
 
-exports[`Validate cli > app '--continue-on-error - import & spelling' Expect Error: [Function CheckFailed] 3`] = `""`;
+exports[`Validate cli > app '--continue-on-error - import & spelling, stop' Expect Error: [Function CheckFailed] 3`] = `""`;
 
 exports[`Validate cli > app '--continue-on-error - missing config' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
@@ -23,13 +536,14 @@ exports[`Validate cli > app '--continue-on-error - missing config' Expect Error:
 "error	Configuration Error: Failed to read config file: "./fixtures/import/import-errors/missing.yaml"
 error	  Failed to resolve configuration file: "./fixtures/import/import-errors/missing.yaml" referenced from "./"
 error
-error	1/1 file.txt 0.00ms X
+error	Failed to process "./fixtures/import/import-errors/file.txt" Error: Failed to read config file: "./fixtures/import/import-errors/missing.yaml"
+error	  Failed to resolve configuration file: "./fixtures/import/import-errors/missing.yaml" referenced from "./"
 error
-log	file.txt:1:21 - Unknown word (errrros)
-log
+error	1/1 file.txt 0.00ms skipped X
+error
 error	-------------------------------------------
 error
-error	CSpell: Files checked: 1, Issues found: 1 in 1 file with 1 error.
+error	CSpell: Files checked: 0, skipped: 1, Issues found: 0 in 1 file with 1 error.
 error"
 `;
 
@@ -55,11 +569,13 @@ exports[`Validate cli > app '--continue-on-error - missing import' Expect Error:
 exports[`Validate cli > app '--continue-on-error - missing import' Expect Error: [Function CheckFailed] 2`] = `
 "error	Configuration Configuration Loader Error: Failed to resolve configuration file: "./missing.config.yaml" referenced from "./fixtures/import/import-errors/missing-import.yaml"
 error
-error	1/1 README.md 0.00ms
+error	Failed to process "./fixtures/import/import-errors/README.md" Configuration Loader Error: Failed to resolve configuration file: "./missing.config.yaml" referenced from "./fixtures/import/import-errors/missing-import.yaml"
+error
+error	1/1 README.md 0.00ms skipped X
 error
 error	-------------------------------------------
 error
-error	CSpell: Files checked: 1, Issues found: 0 in 0 files with 1 error.
+error	CSpell: Files checked: 0, skipped: 1, Issues found: 0 in 1 file with 1 error.
 error"
 `;
 
@@ -146,6 +662,32 @@ error"
 `;
 
 exports[`Validate cli > app '--no-validate-directives over config' Expect Error: undefined 3`] = `""`;
+
+exports[`Validate cli > app '--stop-config-search-at nested file' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--stop-config-search-at nested file' Expect Error: [Function CheckFailed] 2`] = `
+"error	1/1 nested/notes.md 0.00ms X
+error
+log	nested/notes.md:1:1 - Unknown word (misspelledword)
+log
+error	CSpell: Files checked: 1, Issues found: 1 in 1 file.
+error"
+`;
+
+exports[`Validate cli > app '--stop-config-search-at nested file' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app '--stop-config-search-at skips ignorePaths above' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--stop-config-search-at skips ignorePaths above' Expect Error: [Function CheckFailed] 2`] = `
+"error	1/1 ignored/notes.md 0.00ms X
+error
+log	ignored/notes.md:1:1 - Unknown word (misspelledword)
+log
+error	CSpell: Files checked: 1, Issues found: 1 in 1 file.
+error"
+`;
+
+exports[`Validate cli > app '--stop-config-search-at skips ignorePaths above' Expect Error: [Function CheckFailed] 3`] = `""`;
 
 exports[`Validate cli > app '--validate-directives' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
@@ -3070,6 +3612,16 @@ exports[`Validate cli > app 'check --json missing' Expect Error: [Function Check
 
 exports[`Validate cli > app 'check --json missing' Expect Error: [Function CheckFailed] 3`] = `""`;
 
+exports[`Validate cli > app 'check --json with a missing config' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'check --json with a missing config' Expect Error: [Function CheckFailed] 2`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error"
+`;
+
+exports[`Validate cli > app 'check --json with a missing config' Expect Error: [Function CheckFailed] 3`] = `""`;
+
 exports[`Validate cli > app 'check --json with spelling errors' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app 'check --json with spelling errors' Expect Error: [Function CheckFailed] 2`] = `
@@ -5879,8 +6431,8 @@ exports[`Validate cli > app 'check help' Expect Error: 'outputHelp' 1`] = `
   "Spell check file(s) and display the result. The full file is displayed in color.",
   "",
   "Options:",
-  "  -c, --config <cspell.json>  Configuration file to use.  By default cspell",
-  "                              looks for cspell.json in the current directory.",
+  "  -c, --config <cspell.json>  Specify a configuration file to use. This option",
+  "                              can be used multiple times.",
   "  --validate-directives       Validate in-document CSpell directives.",
   "  --no-validate-directives    Do not validate in-document CSpell directives.",
   "  --no-color                  Turn off color.",
@@ -5910,6 +6462,16 @@ error"
 `;
 
 exports[`Validate cli > app 'check missing' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'check with a missing config' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'check with a missing config' Expect Error: [Function CheckFailed] 2`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error"
+`;
+
+exports[`Validate cli > app 'check with a missing config' Expect Error: [Function CheckFailed] 3`] = `""`;
 
 exports[`Validate cli > app 'check with spelling errors' Expect Error: [Function CheckFailed] 1`] = `
 [
@@ -6022,6 +6584,65 @@ log"
 `;
 
 exports[`Validate cli > app 'check with spelling errors' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'check with two configs reversed' Expect Error: [Function CheckFailed] 1`] = `
+[
+  "[31mcolour[39m[97m [39m[31mrootword[39m[97m [39m[31mbaseword[39m[97m [39m[31mciword[39m[97m [39m[31mcloseword[39m[97m [39m[31mfooword[39m[97m[39m",
+  "[97m[39m",
+]
+`;
+
+exports[`Validate cli > app 'check with two configs reversed' Expect Error: [Function CheckFailed] 2`] = `
+"log	Check file: ./samples/config-search/multiple-configs/src/text.md
+log
+log
+log
+log
+log
+log
+log"
+`;
+
+exports[`Validate cli > app 'check with two configs reversed' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'check with two configs' Expect Error: [Function CheckFailed] 1`] = `
+[
+  "[97mcolour [39m[31mrootword[39m[97m [39m[31mbaseword[39m[97m [39m[31mciword[39m[97m [39m[31mcloseword[39m[97m [39m[31mfooword[39m[97m[39m",
+  "[97m[39m",
+]
+`;
+
+exports[`Validate cli > app 'check with two configs' Expect Error: [Function CheckFailed] 2`] = `
+"log	Check file: ./samples/config-search/multiple-configs/src/text.md
+log
+log
+log
+log
+log
+log
+log"
+`;
+
+exports[`Validate cli > app 'check with two configs' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'check with two missing configs' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'check with two missing configs' Expect Error: [Function CheckFailed] 2`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error
+error	Configuration Error: Failed to read config file: "./missing2.json"
+error	  Failed to resolve configuration file: "./missing2.json" referenced from "./"
+error"
+`;
+
+exports[`Validate cli > app 'check with two missing configs' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'check' reports a missing CSPELL_CONFIG_PATH 1`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error"
+`;
 
 exports[`Validate cli > app 'cspell-bad.json' Expect Error: undefined 1`] = `[]`;
 
@@ -6139,6 +6760,8 @@ info	    Glob: package.json from ./cspell.json
 info	    Glob: .cspell.json from ./cspell.json
 info	    Glob: cspell.json from ./cspell.json
 info	    Glob: .vscode/** from ./cspell.json
+info	    Glob: /**/.git/!(*MSG|EDIT_DESCRIPTION|worktrees) from ignorePathPresets.git
+info	    Glob: /**/.git/worktrees/*/!(*MSG|EDIT_DESCRIPTION) from ignorePathPresets.git
 info	    Glob: node_modules/** from command line
 info
 info
@@ -6195,6 +6818,68 @@ error"
 
 exports[`Validate cli > app 'current_file' Expect Error: undefined 3`] = `""`;
 
+exports[`Validate cli > app 'dictionaries with a missing config' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'dictionaries with a missing config' Expect Error: [Function CheckFailed] 2`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error"
+`;
+
+exports[`Validate cli > app 'dictionaries with a missing config' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'dictionaries with two missing configs' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'dictionaries with two missing configs' Expect Error: [Function CheckFailed] 2`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error
+error	Configuration Error: Failed to read config file: "./missing2.json"
+error	  Failed to resolve configuration file: "./missing2.json" referenced from "./"
+error"
+`;
+
+exports[`Validate cli > app 'dictionaries with two missing configs' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'dictionaries' reports a missing CSPELL_CONFIG_PATH 1`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error"
+`;
+
+exports[`Validate cli > app 'globs filter --file' Expect Error: undefined 1`] = `[]`;
+
+exports[`Validate cli > app 'globs filter --file' Expect Error: undefined 2`] = `
+"error	1/1 checked.md 0.00ms
+error
+error	CSpell: Files checked: 1, skipped: 1, Issues found: 0 in 0 files.
+error"
+`;
+
+exports[`Validate cli > app 'globs filter --file' Expect Error: undefined 3`] = `""`;
+
+exports[`Validate cli > app 'globs filter out every --file' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'globs filter out every --file' Expect Error: [Function CheckFailed] 2`] = `
+"error	CSpell: Files checked: 0, skipped: 1, Issues found: 0 in 0 files.
+error
+error	No files found to check (1 skipped).
+error"
+`;
+
+exports[`Validate cli > app 'globs filter out every --file' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'globs replace files setting for --file' Expect Error: undefined 1`] = `[]`;
+
+exports[`Validate cli > app 'globs replace files setting for --file' Expect Error: undefined 2`] = `
+"error	1/1 not-in-files.txt 0.00ms
+error
+error	CSpell: Files checked: 1, Issues found: 0 in 0 files.
+error"
+`;
+
+exports[`Validate cli > app 'globs replace files setting for --file' Expect Error: undefined 3`] = `""`;
+
 exports[`Validate cli > app 'inline suggest' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app 'inline suggest' Expect Error: [Function CheckFailed] 2`] = `
@@ -6226,6 +6911,8 @@ info	Config Files Found:
 info	    fixtures/issue-2998/cspell.json
 info
 info	Exclusion Globs:
+info	    Glob: /**/.git/!(*MSG|EDIT_DESCRIPTION|worktrees) from ignorePathPresets.git
+info	    Glob: /**/.git/worktrees/*/!(*MSG|EDIT_DESCRIPTION) from ignorePathPresets.git
 info	    Glob: node_modules/** from command line
 info
 info
@@ -6283,6 +6970,19 @@ error"
 `;
 
 exports[`Validate cli > app 'issue-4811/*/README.md' Expect Error: undefined 3`] = `""`;
+
+exports[`Validate cli > app 'issue-5150' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'issue-5150' Expect Error: [Function CheckFailed] 2`] = `
+"log	compose.yaml:6:39 - Unknown word (untill) fix: (until)
+log
+log	sample.yaml:6:30 - Unknown word (corectly) fix: (correctly)
+log
+error	CSpell: Files checked: 3, Issues found: 2 in 2 files.
+error"
+`;
+
+exports[`Validate cli > app 'issue-5150' Expect Error: [Function CheckFailed] 3`] = `""`;
 
 exports[`Validate cli > app 'issue-6353' Expect Error: undefined 1`] = `[]`;
 
@@ -6383,6 +7083,8 @@ info	Config Files Found:
 info	    fixtures/issue-8200/cspell.config.yaml
 info
 info	Exclusion Globs:
+info	    Glob: /**/.git/!(*MSG|EDIT_DESCRIPTION|worktrees) from ignorePathPresets.git
+info	    Glob: /**/.git/worktrees/*/!(*MSG|EDIT_DESCRIPTION) from ignorePathPresets.git
 info	    Glob: node_modules/** from command line
 info
 info
@@ -6607,8 +7309,7 @@ exports[`Validate cli > app 'max-file-size 1meg' Expect Error: [Function Command
 exports[`Validate cli > app 'max-file-size bad' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app 'max-file-size bad' Expect Error: [Function CheckFailed] 2`] = `
-"error	Configuration Error: Failed to read config file: "./bad-size.cspell.config.yaml"
-error	  Failed to resolve configuration file: "bad-size.cspell.config.yaml" referenced from "./"
+"error	Linter Error: Invalid max file size: "500H"
 error
 error	-------------------------------------------
 error
@@ -6753,6 +7454,42 @@ error"
 
 exports[`Validate cli > app 'must find with error' Expect Error: [Function CheckFailed] 3`] = `""`;
 
+exports[`Validate cli > app 'named-config without --config' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'named-config without --config' Expect Error: [Function CheckFailed] 2`] = `
+"error	1/3 packages/foo/src/b.md 0.00ms X
+error
+log	packages/foo/src/b.md:1:1 - Forbidden word (rootword)
+log
+log	packages/foo/src/b.md:1:17 - Forbidden word (packagesword)
+log
+error	2/3 packages/nested/c.md 0.00ms X
+error
+log	packages/nested/c.md:1:1 - Forbidden word (rootword)
+log
+log	packages/nested/c.md:1:41 - Forbidden word (nestedword)
+log
+error	3/3 src/a.md 0.00ms X
+error
+log	src/a.md:1:1 - Forbidden word (rootword)
+log
+error	CSpell: Files checked: 3, Issues found: 5 in 3 files.
+error"
+`;
+
+exports[`Validate cli > app 'named-config without --config' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'nested file uses the parent config' Expect Error: undefined 1`] = `[]`;
+
+exports[`Validate cli > app 'nested file uses the parent config' Expect Error: undefined 2`] = `
+"error	1/1 nested/notes.md 0.00ms
+error
+error	CSpell: Files checked: 1, Issues found: 0 in 0 files.
+error"
+`;
+
+exports[`Validate cli > app 'nested file uses the parent config' Expect Error: undefined 3`] = `""`;
+
 exports[`Validate cli > app 'no-args' Expect Error: 'outputHelp' 1`] = `
 [
   "Usage: cspell lint [options] [globs...] [file://<path> ...]",
@@ -6778,16 +7515,12 @@ exports[`Validate cli > app 'no-args' Expect Error: 'outputHelp' 1`] = `
   "Check spelling",
   "",
   "Options:",
-  "  -c, --config <cspell.json>     Configuration file to use.  By default cspell",
-  "                                 looks for cspell.json in the current directory.",
-  "  --no-config-search             Disable automatic searching for additional",
-  "                                 configuration files in parent directories. Only",
-  "                                 the specified config file (if any) will be",
-  "                                 used.",
-  "  --stop-config-search-at <dir>  Specify a directory at which to stop searching",
-  "                                 for configuration files when walking up from",
-  "                                 the files being checked. Useful for limiting",
-  "                                 config inheritance.",
+  "  -c, --config <cspell.json>     Specify a configuration file to use. This",
+  "                                 option can be used multiple times.",
+  "  --no-config-search             Disable the search for configuration near each",
+  "                                 file.",
+  "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
+  "                                 <dir>. This option can be used multiple times.",
   "  -v, --verbose                  Display more information about the files being",
   "                                 checked. Add more than one -v for increased",
   "                                 verbosity.",
@@ -6821,7 +7554,7 @@ exports[`Validate cli > app 'no-args' Expect Error: 'outputHelp' 1`] = `
   "  --fail-fast                    Exit after first file with an issue or error.",
   "  --continue-on-error            Continue processing files even if there is a",
   "                                 configuration error.",
-  "  -r, --root <root folder>       Root directory, defaults to current directory.",
+  "  -r, --root <root folder>       Root directory. (default: current directory)",
   "  --no-relative                  Issues are displayed with absolute path instead",
   "                                 of relative to the root.",
   "  --show-context                 Show the surrounding text around an issue.",
@@ -6843,7 +7576,7 @@ exports[`Validate cli > app 'no-args' Expect Error: 'outputHelp' 1`] = `
   "                                 .gitignore files.",
   "  --no-gitignore                 Do NOT use .gitignore files.",
   "  --gitignore-root <path>        Prevent searching for .gitignore files past",
-  "                                 root.",
+  "                                 <path>.",
   "  --validate-directives          Validate in-document CSpell directives.",
   "  --max-file-size <size>         Prevent checking large files. i.e 1MB, 50KB,",
   "                                 1GB",
@@ -6855,7 +7588,8 @@ exports[`Validate cli > app 'no-args' Expect Error: 'outputHelp' 1`] = `
   "  --disable-dictionary <name>    Disable a dictionary by name.",
   "  --reporter <module|path>       Specify one or more reporters to use.",
   "  --report <level>               Set how unknown words are reported (choices:",
-  "                                 "all", "simple", "typos", "flagged")",
+  "                                 "all", "simple", "typos", "flagged", default:",
+  "                                 "all")",
   "  --issue-template [template]    Use a custom issue template. See --help",
   "                                 --issue-template for details.",
   "  -h, --help                     display help for command",
@@ -6874,7 +7608,7 @@ exports[`Validate cli > app 'no-args' Expect Error: 'outputHelp' 1`] = `
   "        Use a custom reporter. See API for details.",
   "",
   "    cspell "*.md" --exclude CHANGELOG.md --files README.md CHANGELOG.md",
-  "        Spell check only check "README.md" but NOT "CHANGELOG.md".",
+  "        Spell check only "README.md" but NOT "CHANGELOG.md".",
   "",
   "    cspell "/*.md" --no-must-find-files --files $FILES",
   "        Only spell check the "/*.md" files in $FILES,",
@@ -7590,6 +8324,59 @@ error"
 
 exports[`Validate cli > app 'samples/Dutch.txt' Expect Error: [Function CheckFailed] 3`] = `""`;
 
+exports[`Validate cli > app 'soft word breaks merged' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'soft word breaks merged' Expect Error: [Function CheckFailed] 2`] = `
+"log	notes.txt:2:6 - Unknown word (sentense) fix: (sentence)
+log
+error	CSpell: Files checked: 3, Issues found: 1 in 1 file.
+error"
+`;
+
+exports[`Validate cli > app 'soft word breaks merged' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'substitutions merged' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'substitutions merged' Expect Error: [Function CheckFailed] 2`] = `
+"log	notes.yaml:5:24 - Unknown word (corectly) fix: (correctly)
+log
+log	paper.tex:4:6 - Unknown word (sentense) fix: (sentence)
+log
+error	CSpell: Files checked: 3, Issues found: 2 in 2 files.
+error"
+`;
+
+exports[`Validate cli > app 'substitutions merged' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'suggest with a missing config' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'suggest with a missing config' Expect Error: [Function CheckFailed] 2`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error"
+`;
+
+exports[`Validate cli > app 'suggest with a missing config' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'suggest with two missing configs' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'suggest with two missing configs' Expect Error: [Function CheckFailed] 2`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error
+error	Configuration Error: Failed to read config file: "./missing2.json"
+error	  Failed to resolve configuration file: "./missing2.json" referenced from "./"
+error"
+`;
+
+exports[`Validate cli > app 'suggest with two missing configs' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'suggest' reports a missing CSPELL_CONFIG_PATH 1`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error"
+`;
+
 exports[`Validate cli > app 'trace café' Expect Error: undefined 1`] = `[]`;
 
 exports[`Validate cli > app 'trace café' Expect Error: undefined 2`] = `
@@ -7792,8 +8579,8 @@ exports[`Validate cli > app 'trace help' Expect Error: 'outputHelp' 1`] = `
   "Trace words -- Search for words in the configuration and dictionaries.",
   "",
   "Options:",
-  "  -c, --config <cspell.json>  Configuration file to use.  By default cspell",
-  "                              looks for cspell.json in the current directory.",
+  "  -c, --config <cspell.json>  Specify a configuration file to use. This option",
+  "                              can be used multiple times.",
   "  --locale <locale>           Set language locales. i.e. "en,fr" for English and",
   "                              French, or "en-GB" for British English.",
   "  --language-id <language>    Use programming language. i.e. "php" or "scala".",
@@ -7877,6 +8664,57 @@ notinanydictionaryx - softwareTerms*       node_modules/…/softwareTerms.txt.gz
 notinanydictionaryx - web-services*        node_modules/…/dict/webServices.txt
 notinanydictionaryx - workspace*           ../../cspell-dict.txt
 "
+`;
+
+exports[`Validate cli > app 'trace with a missing config' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'trace with a missing config' Expect Error: [Function CheckFailed] 2`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error"
+`;
+
+exports[`Validate cli > app 'trace with a missing config' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'trace with two configs reversed' Expect Error: undefined 1`] = `[]`;
+
+exports[`Validate cli > app 'trace with two configs reversed' Expect Error: undefined 2`] = `
+"Word   F Dictionary          Dictionary Location
+colour * cpp                 node_modules/@cspell/dict-cpp/dict/cpp.txt.gz
+colour * cpp-compound-words  node_modules/…/dict/cpp-compound-words.txt.gz
+colour * en-gb               node_modules/@cspell/dict-en-gb-mit/en_GB.trie.gz
+colour * python              node_modules/@cspell/dict-python/dict/python.txt
+"
+`;
+
+exports[`Validate cli > app 'trace with two configs' Expect Error: undefined 1`] = `[]`;
+
+exports[`Validate cli > app 'trace with two configs' Expect Error: undefined 2`] = `
+"Word   F Dictionary          Dictionary Location
+colour * cpp                 node_modules/@cspell/dict-cpp/dict/cpp.txt.gz
+colour * cpp-compound-words  node_modules/…/dict/cpp-compound-words.txt.gz
+colour * en-gb*              node_modules/@cspell/dict-en-gb-mit/en_GB.trie.gz
+colour * python              node_modules/@cspell/dict-python/dict/python.txt
+"
+`;
+
+exports[`Validate cli > app 'trace with two missing configs' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'trace with two missing configs' Expect Error: [Function CheckFailed] 2`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error
+error	Configuration Error: Failed to read config file: "./missing2.json"
+error	  Failed to resolve configuration file: "./missing2.json" referenced from "./"
+error"
+`;
+
+exports[`Validate cli > app 'trace with two missing configs' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'trace' reports a missing CSPELL_CONFIG_PATH 1`] = `
+"error	Configuration Error: Failed to read config file: "./missing.json"
+error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
+error"
 `;
 
 exports[`Validate cli > app 'typos --color' Expect Error: [Function CheckFailed] 1`] = `[]`;
@@ -9646,6 +10484,17 @@ error"
 
 exports[`Validate cli > app 'with spelling errors Dutch.txt' Expect Error: [Function CheckFailed] 3`] = `""`;
 
+exports[`Validate cli > app 'yaml quote disabled' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'yaml quote disabled' Expect Error: [Function CheckFailed] 2`] = `
+"log	notes.yaml:2:11 - Unknown word (doesn)
+log
+error	CSpell: Files checked: 2, Issues found: 1 in 1 file.
+error"
+`;
+
+exports[`Validate cli > app 'yaml quote disabled' Expect Error: [Function CheckFailed] 3`] = `""`;
+
 exports[`Validate cli > app --force-check 'lint --file package.json --force-check' Expect Error: undefined 1`] = `[]`;
 
 exports[`Validate cli > app --force-check 'lint --file package.json --force-check' Expect Error: undefined 2`] = `
@@ -9656,15 +10505,6 @@ error"
 `;
 
 exports[`Validate cli > app --force-check 'lint --file package.json --force-check' Expect Error: undefined 3`] = `""`;
-
-exports[`Validate cli > app --force-check 'lint README.md --file package.json' Expect Error: 'error: mixing globs and --file is not supported' 1`] = `[]`;
-
-exports[`Validate cli > app --force-check 'lint README.md --file package.json' Expect Error: 'error: mixing globs and --file is not supported' 2`] = `""`;
-
-exports[`Validate cli > app --force-check 'lint README.md --file package.json' Expect Error: 'error: mixing globs and --file is not supported' 3`] = `
-"error: mixing globs and --file is not supported
-"
-`;
 
 exports[`Validate cli > app --force-check 'lint README.md --file-list files.txt --force-check' Expect Error: 'error: mixing globs and --force-check is not supported' 1`] = `[]`;
 
@@ -9814,6 +10654,49 @@ software-tools*
 softwareTerms*
 web-services*
 workspace*
+"
+`;
+
+exports[`Validate cli > app dictionary [ 'dictionaries', '--enabled', '--no-show-location', '-c', …(3) ] 1`] = `[]`;
+
+exports[`Validate cli > app dictionary [ 'dictionaries', '--enabled', '--no-show-location', '-c', …(3) ] 2`] = `
+"Dictionary
+[flagWords]*
+aws*
+coding-compound-terms*
+companies*
+computing-acronyms*
+cryptocurrencies*
+en-common-misspellings*
+en-gb*
+en-gb-common-misspellings*
+filetypes*
+public-licenses*
+software-term-suggestions*
+software-tools*
+softwareTerms*
+web-services*
+"
+`;
+
+exports[`Validate cli > app dictionary [ 'dictionaries', '--enabled', '--no-show-location', '-c', …(3) ] 3`] = `[]`;
+
+exports[`Validate cli > app dictionary [ 'dictionaries', '--enabled', '--no-show-location', '-c', …(3) ] 4`] = `
+"Dictionary
+[flagWords]*
+aws*
+coding-compound-terms*
+companies*
+computing-acronyms*
+cryptocurrencies*
+en_us*
+en-common-misspellings*
+filetypes*
+public-licenses*
+software-term-suggestions*
+software-tools*
+softwareTerms*
+web-services*
 "
 `;
 
@@ -10027,16 +10910,12 @@ exports[`Validate cli > app help [ '--help' ] 1`] = `
   "  help [command]                        display help for command",
   "",
   "Options for "lint" (the default command):",
-  "  -c, --config <cspell.json>     Configuration file to use.  By default cspell",
-  "                                 looks for cspell.json in the current directory.",
-  "  --no-config-search             Disable automatic searching for additional",
-  "                                 configuration files in parent directories. Only",
-  "                                 the specified config file (if any) will be",
-  "                                 used.",
-  "  --stop-config-search-at <dir>  Specify a directory at which to stop searching",
-  "                                 for configuration files when walking up from",
-  "                                 the files being checked. Useful for limiting",
-  "                                 config inheritance.",
+  "  -c, --config <cspell.json>     Specify a configuration file to use. This",
+  "                                 option can be used multiple times.",
+  "  --no-config-search             Disable the search for configuration near each",
+  "                                 file.",
+  "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
+  "                                 <dir>. This option can be used multiple times.",
   "  -v, --verbose                  Display more information about the files being",
   "                                 checked. Add more than one -v for increased",
   "                                 verbosity.",
@@ -10070,7 +10949,7 @@ exports[`Validate cli > app help [ '--help' ] 1`] = `
   "  --fail-fast                    Exit after first file with an issue or error.",
   "  --continue-on-error            Continue processing files even if there is a",
   "                                 configuration error.",
-  "  -r, --root <root folder>       Root directory, defaults to current directory.",
+  "  -r, --root <root folder>       Root directory. (default: current directory)",
   "  --no-relative                  Issues are displayed with absolute path instead",
   "                                 of relative to the root.",
   "  --show-context                 Show the surrounding text around an issue.",
@@ -10092,7 +10971,7 @@ exports[`Validate cli > app help [ '--help' ] 1`] = `
   "                                 .gitignore files.",
   "  --no-gitignore                 Do NOT use .gitignore files.",
   "  --gitignore-root <path>        Prevent searching for .gitignore files past",
-  "                                 root.",
+  "                                 <path>.",
   "  --validate-directives          Validate in-document CSpell directives.",
   "  --max-file-size <size>         Prevent checking large files. i.e 1MB, 50KB,",
   "                                 1GB",
@@ -10104,7 +10983,8 @@ exports[`Validate cli > app help [ '--help' ] 1`] = `
   "  --disable-dictionary <name>    Disable a dictionary by name.",
   "  --reporter <module|path>       Specify one or more reporters to use.",
   "  --report <level>               Set how unknown words are reported (choices:",
-  "                                 "all", "simple", "typos", "flagged")",
+  "                                 "all", "simple", "typos", "flagged", default:",
+  "                                 "all")",
   "  --issue-template [template]    Use a custom issue template. See --help",
   "                                 --issue-template for details.",
   "",
@@ -10122,7 +11002,7 @@ exports[`Validate cli > app help [ '--help' ] 1`] = `
   "        Use a custom reporter. See API for details.",
   "",
   "    cspell "*.md" --exclude CHANGELOG.md --files README.md CHANGELOG.md",
-  "        Spell check only check "README.md" but NOT "CHANGELOG.md".",
+  "        Spell check only "README.md" but NOT "CHANGELOG.md".",
   "",
   "    cspell "/*.md" --no-must-find-files --files $FILES",
   "        Only spell check the "/*.md" files in $FILES,",
@@ -10166,16 +11046,12 @@ exports[`Validate cli > app help [ '--help', '--issue-template' ] 1`] = `
   "  help [command]                        display help for command",
   "",
   "Options for "lint" (the default command):",
-  "  -c, --config <cspell.json>     Configuration file to use.  By default cspell",
-  "                                 looks for cspell.json in the current directory.",
-  "  --no-config-search             Disable automatic searching for additional",
-  "                                 configuration files in parent directories. Only",
-  "                                 the specified config file (if any) will be",
-  "                                 used.",
-  "  --stop-config-search-at <dir>  Specify a directory at which to stop searching",
-  "                                 for configuration files when walking up from",
-  "                                 the files being checked. Useful for limiting",
-  "                                 config inheritance.",
+  "  -c, --config <cspell.json>     Specify a configuration file to use. This",
+  "                                 option can be used multiple times.",
+  "  --no-config-search             Disable the search for configuration near each",
+  "                                 file.",
+  "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
+  "                                 <dir>. This option can be used multiple times.",
   "  -v, --verbose                  Display more information about the files being",
   "                                 checked. Add more than one -v for increased",
   "                                 verbosity.",
@@ -10209,7 +11085,7 @@ exports[`Validate cli > app help [ '--help', '--issue-template' ] 1`] = `
   "  --fail-fast                    Exit after first file with an issue or error.",
   "  --continue-on-error            Continue processing files even if there is a",
   "                                 configuration error.",
-  "  -r, --root <root folder>       Root directory, defaults to current directory.",
+  "  -r, --root <root folder>       Root directory. (default: current directory)",
   "  --no-relative                  Issues are displayed with absolute path instead",
   "                                 of relative to the root.",
   "  --show-context                 Show the surrounding text around an issue.",
@@ -10231,7 +11107,7 @@ exports[`Validate cli > app help [ '--help', '--issue-template' ] 1`] = `
   "                                 .gitignore files.",
   "  --no-gitignore                 Do NOT use .gitignore files.",
   "  --gitignore-root <path>        Prevent searching for .gitignore files past",
-  "                                 root.",
+  "                                 <path>.",
   "  --validate-directives          Validate in-document CSpell directives.",
   "  --max-file-size <size>         Prevent checking large files. i.e 1MB, 50KB,",
   "                                 1GB",
@@ -10243,7 +11119,8 @@ exports[`Validate cli > app help [ '--help', '--issue-template' ] 1`] = `
   "  --disable-dictionary <name>    Disable a dictionary by name.",
   "  --reporter <module|path>       Specify one or more reporters to use.",
   "  --report <level>               Set how unknown words are reported (choices:",
-  "                                 "all", "simple", "typos", "flagged")",
+  "                                 "all", "simple", "typos", "flagged", default:",
+  "                                 "all")",
   "  --issue-template [template]    Use a custom issue template. See --help",
   "                                 --issue-template for details.",
   "",
@@ -10288,7 +11165,7 @@ exports[`Validate cli > app help [ '--help', '--issue-template' ] 1`] = `
   "        Use a custom reporter. See API for details.",
   "",
   "    cspell "*.md" --exclude CHANGELOG.md --files README.md CHANGELOG.md",
-  "        Spell check only check "README.md" but NOT "CHANGELOG.md".",
+  "        Spell check only "README.md" but NOT "CHANGELOG.md".",
   "",
   "    cspell "/*.md" --no-must-find-files --files $FILES",
   "        Only spell check the "/*.md" files in $FILES,",
@@ -10332,16 +11209,12 @@ exports[`Validate cli > app help [ '--help', '--verbose' ] 1`] = `
   "  help [command]                        display help for command",
   "",
   "Options for "lint" (the default command):",
-  "  -c, --config <cspell.json>     Configuration file to use.  By default cspell",
-  "                                 looks for cspell.json in the current directory.",
-  "  --no-config-search             Disable automatic searching for additional",
-  "                                 configuration files in parent directories. Only",
-  "                                 the specified config file (if any) will be",
-  "                                 used.",
-  "  --stop-config-search-at <dir>  Specify a directory at which to stop searching",
-  "                                 for configuration files when walking up from",
-  "                                 the files being checked. Useful for limiting",
-  "                                 config inheritance.",
+  "  -c, --config <cspell.json>     Specify a configuration file to use. This",
+  "                                 option can be used multiple times.",
+  "  --no-config-search             Disable the search for configuration near each",
+  "                                 file.",
+  "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
+  "                                 <dir>. This option can be used multiple times.",
   "  -v, --verbose                  Display more information about the files being",
   "                                 checked. Add more than one -v for increased",
   "                                 verbosity.",
@@ -10375,7 +11248,7 @@ exports[`Validate cli > app help [ '--help', '--verbose' ] 1`] = `
   "  --fail-fast                    Exit after first file with an issue or error.",
   "  --continue-on-error            Continue processing files even if there is a",
   "                                 configuration error.",
-  "  -r, --root <root folder>       Root directory, defaults to current directory.",
+  "  -r, --root <root folder>       Root directory. (default: current directory)",
   "  --no-relative                  Issues are displayed with absolute path instead",
   "                                 of relative to the root.",
   "  --show-context                 Show the surrounding text around an issue.",
@@ -10397,7 +11270,7 @@ exports[`Validate cli > app help [ '--help', '--verbose' ] 1`] = `
   "                                 .gitignore files.",
   "  --no-gitignore                 Do NOT use .gitignore files.",
   "  --gitignore-root <path>        Prevent searching for .gitignore files past",
-  "                                 root.",
+  "                                 <path>.",
   "  --validate-directives          Validate in-document CSpell directives.",
   "  --max-file-size <size>         Prevent checking large files. i.e 1MB, 50KB,",
   "                                 1GB",
@@ -10409,7 +11282,8 @@ exports[`Validate cli > app help [ '--help', '--verbose' ] 1`] = `
   "  --disable-dictionary <name>    Disable a dictionary by name.",
   "  --reporter <module|path>       Specify one or more reporters to use.",
   "  --report <level>               Set how unknown words are reported (choices:",
-  "                                 "all", "simple", "typos", "flagged")",
+  "                                 "all", "simple", "typos", "flagged", default:",
+  "                                 "all")",
   "  --issue-template [template]    Use a custom issue template. See --help",
   "                                 --issue-template for details.",
   "",
@@ -10442,6 +11316,22 @@ exports[`Validate cli > app help [ '--help', '--verbose' ] 1`] = `
   "                                 cspell.json files.",
   "  -f,--flag <flag:value>         Declare an execution flag value",
   "",
+  "Relative Paths:",
+  "  Option                    Relative to",
+  "  [globs...]                the root",
+  "  [file://<path>]           the root",
+  "  [stdin://<path>]          the root",
+  "  --file                    the root",
+  "  --exclude                 the root",
+  "  --cache-location          the root",
+  "  --root                    the current directory",
+  "  --config                  the current directory",
+  "  --file-list               the current directory",
+  "    each path in the list   the list file's directory",
+  "  --stop-config-search-at   the current directory",
+  "  --gitignore-root          the current directory",
+  "  --reporter                the current directory",
+  "",
   "More Examples:",
   "",
   "    cspell "**/*.js" --reporter @cspell/cspell-json-reporter",
@@ -10456,7 +11346,7 @@ exports[`Validate cli > app help [ '--help', '--verbose' ] 1`] = `
   "        Use a custom reporter. See API for details.",
   "",
   "    cspell "*.md" --exclude CHANGELOG.md --files README.md CHANGELOG.md",
-  "        Spell check only check "README.md" but NOT "CHANGELOG.md".",
+  "        Spell check only "README.md" but NOT "CHANGELOG.md".",
   "",
   "    cspell "/*.md" --no-must-find-files --files $FILES",
   "        Only spell check the "/*.md" files in $FILES,",
@@ -10482,8 +11372,8 @@ exports[`Validate cli > app help [ 'check', '--help' ] 1`] = `
   "Spell check file(s) and display the result. The full file is displayed in color.",
   "",
   "Options:",
-  "  -c, --config <cspell.json>  Configuration file to use.  By default cspell",
-  "                              looks for cspell.json in the current directory.",
+  "  -c, --config <cspell.json>  Specify a configuration file to use. This option",
+  "                              can be used multiple times.",
   "  --validate-directives       Validate in-document CSpell directives.",
   "  --no-validate-directives    Do not validate in-document CSpell directives.",
   "  --no-color                  Turn off color.",
@@ -10506,8 +11396,8 @@ exports[`Validate cli > app help [ 'dictionaries', '--help' ] 1`] = `
   "List dictionaries",
   "",
   "Options:",
-  "  -c, --config <cspell.json>  Configuration file to use.  By default cspell",
-  "                              looks for cspell.json in the current directory.",
+  "  -c, --config <cspell.json>  Specify a configuration file to use. This option",
+  "                              can be used multiple times.",
   "  --path-format <format>      Configure how to display the dictionary path.",
   "                              (choices: "hide", "short", "long", "full",",
   "                              default: Display most of the path.)",
@@ -10545,8 +11435,8 @@ exports[`Validate cli > app help [ 'init', '--help' ] 1`] = `
   "                             --output and --format.",
   "  -o, --output <path>        Define where to write a new file instead of using",
   "                             an existing config.",
-  "  --format <format>          Define the format of a new file. Default: yaml.",
-  "                             (choices: "yaml", "yml", "json", "jsonc")",
+  "  --format <format>          Define the format of a new file. (choices: "yaml",",
+  "                             "yml", "json", "jsonc", default: "yaml")",
   "  --import <path|package>    Import a configuration file or dictionary package.",
   "  --locale <locale>          Define the locale to use when spell checking (e.g.,",
   "                             en, en-US, de).",
@@ -10612,16 +11502,12 @@ exports[`Validate cli > app help [ 'lint', '--help' ] 1`] = `
   "Check spelling",
   "",
   "Options:",
-  "  -c, --config <cspell.json>     Configuration file to use.  By default cspell",
-  "                                 looks for cspell.json in the current directory.",
-  "  --no-config-search             Disable automatic searching for additional",
-  "                                 configuration files in parent directories. Only",
-  "                                 the specified config file (if any) will be",
-  "                                 used.",
-  "  --stop-config-search-at <dir>  Specify a directory at which to stop searching",
-  "                                 for configuration files when walking up from",
-  "                                 the files being checked. Useful for limiting",
-  "                                 config inheritance.",
+  "  -c, --config <cspell.json>     Specify a configuration file to use. This",
+  "                                 option can be used multiple times.",
+  "  --no-config-search             Disable the search for configuration near each",
+  "                                 file.",
+  "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
+  "                                 <dir>. This option can be used multiple times.",
   "  -v, --verbose                  Display more information about the files being",
   "                                 checked. Add more than one -v for increased",
   "                                 verbosity.",
@@ -10655,7 +11541,7 @@ exports[`Validate cli > app help [ 'lint', '--help' ] 1`] = `
   "  --fail-fast                    Exit after first file with an issue or error.",
   "  --continue-on-error            Continue processing files even if there is a",
   "                                 configuration error.",
-  "  -r, --root <root folder>       Root directory, defaults to current directory.",
+  "  -r, --root <root folder>       Root directory. (default: current directory)",
   "  --no-relative                  Issues are displayed with absolute path instead",
   "                                 of relative to the root.",
   "  --show-context                 Show the surrounding text around an issue.",
@@ -10677,7 +11563,7 @@ exports[`Validate cli > app help [ 'lint', '--help' ] 1`] = `
   "                                 .gitignore files.",
   "  --no-gitignore                 Do NOT use .gitignore files.",
   "  --gitignore-root <path>        Prevent searching for .gitignore files past",
-  "                                 root.",
+  "                                 <path>.",
   "  --validate-directives          Validate in-document CSpell directives.",
   "  --max-file-size <size>         Prevent checking large files. i.e 1MB, 50KB,",
   "                                 1GB",
@@ -10689,7 +11575,8 @@ exports[`Validate cli > app help [ 'lint', '--help' ] 1`] = `
   "  --disable-dictionary <name>    Disable a dictionary by name.",
   "  --reporter <module|path>       Specify one or more reporters to use.",
   "  --report <level>               Set how unknown words are reported (choices:",
-  "                                 "all", "simple", "typos", "flagged")",
+  "                                 "all", "simple", "typos", "flagged", default:",
+  "                                 "all")",
   "  --issue-template [template]    Use a custom issue template. See --help",
   "                                 --issue-template for details.",
   "  -h, --help                     display help for command",
@@ -10708,7 +11595,7 @@ exports[`Validate cli > app help [ 'lint', '--help' ] 1`] = `
   "        Use a custom reporter. See API for details.",
   "",
   "    cspell "*.md" --exclude CHANGELOG.md --files README.md CHANGELOG.md",
-  "        Spell check only check "README.md" but NOT "CHANGELOG.md".",
+  "        Spell check only "README.md" but NOT "CHANGELOG.md".",
   "",
   "    cspell "/*.md" --no-must-find-files --files $FILES",
   "        Only spell check the "/*.md" files in $FILES,",
@@ -10752,16 +11639,12 @@ exports[`Validate cli > app help [ 'lint', '--help', '--issue-template' ] 1`] = 
   "Check spelling",
   "",
   "Options:",
-  "  -c, --config <cspell.json>     Configuration file to use.  By default cspell",
-  "                                 looks for cspell.json in the current directory.",
-  "  --no-config-search             Disable automatic searching for additional",
-  "                                 configuration files in parent directories. Only",
-  "                                 the specified config file (if any) will be",
-  "                                 used.",
-  "  --stop-config-search-at <dir>  Specify a directory at which to stop searching",
-  "                                 for configuration files when walking up from",
-  "                                 the files being checked. Useful for limiting",
-  "                                 config inheritance.",
+  "  -c, --config <cspell.json>     Specify a configuration file to use. This",
+  "                                 option can be used multiple times.",
+  "  --no-config-search             Disable the search for configuration near each",
+  "                                 file.",
+  "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
+  "                                 <dir>. This option can be used multiple times.",
   "  -v, --verbose                  Display more information about the files being",
   "                                 checked. Add more than one -v for increased",
   "                                 verbosity.",
@@ -10795,7 +11678,7 @@ exports[`Validate cli > app help [ 'lint', '--help', '--issue-template' ] 1`] = 
   "  --fail-fast                    Exit after first file with an issue or error.",
   "  --continue-on-error            Continue processing files even if there is a",
   "                                 configuration error.",
-  "  -r, --root <root folder>       Root directory, defaults to current directory.",
+  "  -r, --root <root folder>       Root directory. (default: current directory)",
   "  --no-relative                  Issues are displayed with absolute path instead",
   "                                 of relative to the root.",
   "  --show-context                 Show the surrounding text around an issue.",
@@ -10817,7 +11700,7 @@ exports[`Validate cli > app help [ 'lint', '--help', '--issue-template' ] 1`] = 
   "                                 .gitignore files.",
   "  --no-gitignore                 Do NOT use .gitignore files.",
   "  --gitignore-root <path>        Prevent searching for .gitignore files past",
-  "                                 root.",
+  "                                 <path>.",
   "  --validate-directives          Validate in-document CSpell directives.",
   "  --max-file-size <size>         Prevent checking large files. i.e 1MB, 50KB,",
   "                                 1GB",
@@ -10829,7 +11712,8 @@ exports[`Validate cli > app help [ 'lint', '--help', '--issue-template' ] 1`] = 
   "  --disable-dictionary <name>    Disable a dictionary by name.",
   "  --reporter <module|path>       Specify one or more reporters to use.",
   "  --report <level>               Set how unknown words are reported (choices:",
-  "                                 "all", "simple", "typos", "flagged")",
+  "                                 "all", "simple", "typos", "flagged", default:",
+  "                                 "all")",
   "  --issue-template [template]    Use a custom issue template. See --help",
   "                                 --issue-template for details.",
   "  -h, --help                     display help for command",
@@ -10875,7 +11759,7 @@ exports[`Validate cli > app help [ 'lint', '--help', '--issue-template' ] 1`] = 
   "        Use a custom reporter. See API for details.",
   "",
   "    cspell "*.md" --exclude CHANGELOG.md --files README.md CHANGELOG.md",
-  "        Spell check only check "README.md" but NOT "CHANGELOG.md".",
+  "        Spell check only "README.md" but NOT "CHANGELOG.md".",
   "",
   "    cspell "/*.md" --no-must-find-files --files $FILES",
   "        Only spell check the "/*.md" files in $FILES,",
@@ -10919,16 +11803,12 @@ exports[`Validate cli > app help [ 'lint', '--help', '--verbose' ] 1`] = `
   "Check spelling",
   "",
   "Options:",
-  "  -c, --config <cspell.json>     Configuration file to use.  By default cspell",
-  "                                 looks for cspell.json in the current directory.",
-  "  --no-config-search             Disable automatic searching for additional",
-  "                                 configuration files in parent directories. Only",
-  "                                 the specified config file (if any) will be",
-  "                                 used.",
-  "  --stop-config-search-at <dir>  Specify a directory at which to stop searching",
-  "                                 for configuration files when walking up from",
-  "                                 the files being checked. Useful for limiting",
-  "                                 config inheritance.",
+  "  -c, --config <cspell.json>     Specify a configuration file to use. This",
+  "                                 option can be used multiple times.",
+  "  --no-config-search             Disable the search for configuration near each",
+  "                                 file.",
+  "  --stop-config-search-at <dir>  Prevent searching for configuration files past",
+  "                                 <dir>. This option can be used multiple times.",
   "  -v, --verbose                  Display more information about the files being",
   "                                 checked. Add more than one -v for increased",
   "                                 verbosity.",
@@ -10962,7 +11842,7 @@ exports[`Validate cli > app help [ 'lint', '--help', '--verbose' ] 1`] = `
   "  --fail-fast                    Exit after first file with an issue or error.",
   "  --continue-on-error            Continue processing files even if there is a",
   "                                 configuration error.",
-  "  -r, --root <root folder>       Root directory, defaults to current directory.",
+  "  -r, --root <root folder>       Root directory. (default: current directory)",
   "  --no-relative                  Issues are displayed with absolute path instead",
   "                                 of relative to the root.",
   "  --show-context                 Show the surrounding text around an issue.",
@@ -10984,7 +11864,7 @@ exports[`Validate cli > app help [ 'lint', '--help', '--verbose' ] 1`] = `
   "                                 .gitignore files.",
   "  --no-gitignore                 Do NOT use .gitignore files.",
   "  --gitignore-root <path>        Prevent searching for .gitignore files past",
-  "                                 root.",
+  "                                 <path>.",
   "  --validate-directives          Validate in-document CSpell directives.",
   "  --max-file-size <size>         Prevent checking large files. i.e 1MB, 50KB,",
   "                                 1GB",
@@ -10996,7 +11876,8 @@ exports[`Validate cli > app help [ 'lint', '--help', '--verbose' ] 1`] = `
   "  --disable-dictionary <name>    Disable a dictionary by name.",
   "  --reporter <module|path>       Specify one or more reporters to use.",
   "  --report <level>               Set how unknown words are reported (choices:",
-  "                                 "all", "simple", "typos", "flagged")",
+  "                                 "all", "simple", "typos", "flagged", default:",
+  "                                 "all")",
   "  --issue-template [template]    Use a custom issue template. See --help",
   "                                 --issue-template for details.",
   "  -h, --help                     display help for command",
@@ -11030,6 +11911,22 @@ exports[`Validate cli > app help [ 'lint', '--help', '--verbose' ] 1`] = `
   "                                 cspell.json files.",
   "  -f,--flag <flag:value>         Declare an execution flag value",
   "",
+  "Relative Paths:",
+  "  Option                    Relative to",
+  "  [globs...]                the root",
+  "  [file://<path>]           the root",
+  "  [stdin://<path>]          the root",
+  "  --file                    the root",
+  "  --exclude                 the root",
+  "  --cache-location          the root",
+  "  --root                    the current directory",
+  "  --config                  the current directory",
+  "  --file-list               the current directory",
+  "    each path in the list   the list file's directory",
+  "  --stop-config-search-at   the current directory",
+  "  --gitignore-root          the current directory",
+  "  --reporter                the current directory",
+  "",
   "More Examples:",
   "",
   "    cspell "**/*.js" --reporter @cspell/cspell-json-reporter",
@@ -11044,7 +11941,7 @@ exports[`Validate cli > app help [ 'lint', '--help', '--verbose' ] 1`] = `
   "        Use a custom reporter. See API for details.",
   "",
   "    cspell "*.md" --exclude CHANGELOG.md --files README.md CHANGELOG.md",
-  "        Spell check only check "README.md" but NOT "CHANGELOG.md".",
+  "        Spell check only "README.md" but NOT "CHANGELOG.md".",
   "",
   "    cspell "/*.md" --no-must-find-files --files $FILES",
   "        Only spell check the "/*.md" files in $FILES,",
@@ -11070,9 +11967,8 @@ exports[`Validate cli > app help [ 'suggest', '--help' ] 1`] = `
   "Spelling Suggestions for words.",
   "",
   "Options:",
-  "  -c, --config <cspell.json>            Configuration file to use.  By default",
-  "                                        cspell looks for cspell.json in the",
-  "                                        current directory.",
+  "  -c, --config <cspell.json>            Specify a configuration file to use.",
+  "                                        This option can be used multiple times.",
   "  --locale <locale>                     Set language locales. i.e. "en,fr" for",
   "                                        English and French, or "en-GB" for",
   "                                        British English.",
@@ -11111,8 +12007,8 @@ exports[`Validate cli > app help [ 'trace', '--help' ] 1`] = `
   "Trace words -- Search for words in the configuration and dictionaries.",
   "",
   "Options:",
-  "  -c, --config <cspell.json>  Configuration file to use.  By default cspell",
-  "                              looks for cspell.json in the current directory.",
+  "  -c, --config <cspell.json>  Specify a configuration file to use. This option",
+  "                              can be used multiple times.",
   "  --locale <locale>           Set language locales. i.e. "en,fr" for English and",
   "                              French, or "en-GB" for British English.",
   "  --language-id <language>    Use programming language. i.e. "php" or "scala".",
@@ -11205,9 +12101,8 @@ exports[`Validate cli > app suggest [ 'sug' ] 1`] = `
   "Spelling Suggestions for words.",
   "",
   "Options:",
-  "  -c, --config <cspell.json>            Configuration file to use.  By default",
-  "                                        cspell looks for cspell.json in the",
-  "                                        current directory.",
+  "  -c, --config <cspell.json>            Specify a configuration file to use.",
+  "                                        This option can be used multiple times.",
   "  --locale <locale>                     Set language locales. i.e. "en,fr" for",
   "                                        English and French, or "en-GB" for",
   "                                        British English.",
@@ -11416,6 +12311,15 @@ exports[`Validate cli > app suggest [ 'sug', 'mexico', '-d=en-us' ] 2`] = `""`;
 
 exports[`Validate cli > app suggest [ 'sug', 'mexico', '-d=en-us' ] 3`] = `
 "Unknown dictionary: "en-us"
+"
+`;
+
+exports[`Validate cli > app trace 'suggest with two configs' run with [ 'suggest', 'colour', '--num-suggestions=1', '--no-include-ties', '-c', …(3) ] 1`] = `[]`;
+
+exports[`Validate cli > app trace 'suggest with two configs' run with [ 'suggest', 'colour', '--num-suggestions=1', '--no-include-ties', '-c', …(3) ] 2`] = `
+"colour:
+
+ - colour
 "
 `;
 

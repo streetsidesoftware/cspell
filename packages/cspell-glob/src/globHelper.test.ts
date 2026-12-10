@@ -8,11 +8,15 @@ import { describe, expect, test } from 'vitest';
 import type { NormalizeOptions } from './globHelper.ts';
 import {
     __testing__,
+    defaultPath,
+    escapeGlobPath,
     fileOrGlobToGlob,
+    globInFolder,
     normalizeGlobPattern,
     normalizeGlobPatterns,
     normalizeGlobToRoot,
 } from './globHelper.ts';
+import { GlobMatcher } from './GlobMatcher.ts';
 import type {
     GlobPattern,
     GlobPatternNormalized,
@@ -88,18 +92,22 @@ describe('Validate fileOrGlobToGlob', () => {
     });
 
     test.each`
-        glob                                             | root       | path     | expected                               | comment
-        ${{ glob: '*.json' }}                            | ${'.'}     | ${posix} | ${g('*.json', pp('./'))}               | ${'posix'}
-        ${{ glob: '../*.json' }}                         | ${'.'}     | ${posix} | ${g('/*.json', pp('../'))}             | ${'posix'}
-        ${{ glob: '*.json', root: pp('./data') }}        | ${'.'}     | ${posix} | ${g('*.json', pp('./data/'))}          | ${'posix'}
-        ${{ glob: '**/*.json' }}                         | ${'.'}     | ${posix} | ${g('**/*.json', pp('./'), true)}      | ${'posix'}
-        ${{ glob: '**/*.json', root: pp('./data') }}     | ${'.'}     | ${posix} | ${g('**/*.json', pp('./data/'), true)} | ${'posix'}
-        ${{ glob: '**/*.json', isGlobalPattern: false }} | ${'.'}     | ${posix} | ${g('**/*.json', pp('./'))}            | ${'posix'}
-        ${{ glob: '../**/*.json' }}                      | ${'./a/b'} | ${posix} | ${g('**/*.json', pp('./a/'))}          | ${'posix'}
-        ${{ glob: '/**/*.json' }}                        | ${'.'}     | ${posix} | ${g('/**/*.json', pp('./'))}           | ${'posix'}
-        ${{ glob: '/**/*.json', root: pp('./data') }}    | ${'.'}     | ${posix} | ${g('/**/*.json', pp('./data/'))}      | ${'posix'}
-        ${{ glob: '*.json', root: '${cwd}' }}            | ${'.'}     | ${posix} | ${g('*.json', '${cwd}')}               | ${'posix'}
-        ${{ glob: '${cwd}/*.json', root: pp('./data') }} | ${'.'}     | ${posix} | ${g('/*.json', '${cwd}')}              | ${'posix'}
+        glob                                              | root       | path     | expected                               | comment
+        ${{ glob: '*.json' }}                             | ${'.'}     | ${posix} | ${g('*.json', pp('./'))}               | ${'posix'}
+        ${{ glob: '../*.json' }}                          | ${'.'}     | ${posix} | ${g('/*.json', pp('../'))}             | ${'posix'}
+        ${{ glob: '*.json', root: pp('./data') }}         | ${'.'}     | ${posix} | ${g('*.json', pp('./data/'))}          | ${'posix'}
+        ${{ glob: '**/*.json' }}                          | ${'.'}     | ${posix} | ${g('**/*.json', pp('./'), true)}      | ${'posix'}
+        ${{ glob: '**/*.json', root: pp('./data') }}      | ${'.'}     | ${posix} | ${g('**/*.json', pp('./data/'), true)} | ${'posix'}
+        ${{ glob: '**/*.json', isGlobalPattern: false }}  | ${'.'}     | ${posix} | ${g('**/*.json', pp('./'))}            | ${'posix'}
+        ${{ glob: '../**/*.json' }}                       | ${'./a/b'} | ${posix} | ${g('**/*.json', pp('./a/'))}          | ${'posix'}
+        ${{ glob: '/**/*.json' }}                         | ${'.'}     | ${posix} | ${g('/**/*.json', pp('./'))}           | ${'posix'}
+        ${{ glob: '/**/*.json', root: pp('./data') }}     | ${'.'}     | ${posix} | ${g('/**/*.json', pp('./data/'))}      | ${'posix'}
+        ${{ glob: '*.json', root: '${cwd}' }}             | ${'.'}     | ${posix} | ${g('*.json', '${cwd}')}               | ${'posix'}
+        ${{ glob: '${cwd}/*.json', root: pp('./data') }}  | ${'.'}     | ${posix} | ${g('/*.json', '${cwd}')}              | ${'posix'}
+        ${{ glob: '*.json', root: '${root}' }}            | ${'.'}     | ${posix} | ${g('*.json', '${root}')}              | ${'posix'}
+        ${{ glob: '*.json', root: '${root}/data' }}       | ${'.'}     | ${posix} | ${g('*.json', '${root}/data')}         | ${'posix'}
+        ${{ glob: '${root}/*.json', root: pp('./data') }} | ${'.'}     | ${posix} | ${g('/*.json', '${root}')}             | ${'posix'}
+        ${'${root}/dist/**'}                              | ${'.'}     | ${posix} | ${g('/dist/**', '${root}')}            | ${'posix'}
     `('fileOrGlobToGlob glob: $glob root: $root $comment', ({ glob, root, path, expected }) => {
         root = p(root, path);
         const r = fileOrGlobToGlob(glob, root, path);
@@ -118,7 +126,7 @@ describe('Validate Glob Normalization to root', () => {
         nodePath: PathInterface = Path,
     ): GlobPatternWithRoot {
         root = nodePath.normalize(nodePath.resolve(root || '.') + '/');
-        source = nodePath.join(root, source);
+        source = nodePath.resolve(root, source);
         pattern = typeof pattern === 'string' ? { glob: pattern } : pattern;
         const isGlobalPattern = isGlobalGlob(pattern.glob);
         root = nodePath.normalize((pattern.root ?? root) + nodePath.sep);
@@ -428,8 +436,8 @@ describe('Validate Glob Normalization to root', () => {
 
     function nOpts(opts: Partial<NormalizeOptions> = {}): Required<NormalizeOptions> {
         const { nodePath = pathPosix } = opts;
-        const { root = nodePath.resolve(), cwd = nodePath.resolve(), nested = false } = opts;
-        return { root, cwd, nested, nodePath };
+        const { root = nodePath.resolve(), cwd = nodePath.resolve(), nested = false, extendNested = true } = opts;
+        return { root, cwd, nested, extendNested, nodePath };
     }
 
     function gN(glob: string, root: string, rawGlob: string, rawRoot: string): GlobPatternNormalized {
@@ -438,18 +446,55 @@ describe('Validate Glob Normalization to root', () => {
     }
 
     test.each`
-        glob                                         | options                         | expected
-        ${'*.ts'}                                    | ${nOpts()}                      | ${[gN('*.ts', nOpts().root, '*.ts', nOpts().root)]}
-        ${'${cwd}/*.ts'}                             | ${nOpts()}                      | ${[gN('*.ts', nOpts().root, '${cwd}/*.ts', nOpts().root)]}
-        ${'${cwd}/*.ts'}                             | ${nOpts({ nested: true })}      | ${[gN('*.ts', nOpts().root, '${cwd}/*.ts', nOpts().root), gN('*.ts/**', nOpts().root, '${cwd}/*.ts', nOpts().root)]}
-        ${{ glob: '*.ts', root: '' }}                | ${nOpts()}                      | ${[gN('*.ts', nOpts().root, '*.ts', '')]}
-        ${{ glob: '*.ts', root: '${cwd}/a' }}        | ${nOpts()}                      | ${[gN('*.ts', nOpts().nodePath.resolve('a'), '*.ts', '${cwd}/a')]}
-        ${{ glob: '*.ts', root: '${cwd}/a' }}        | ${nOpts({ root: 'myRoot' })}    | ${[gN('*.ts', nOpts().nodePath.resolve('a'), '*.ts', '${cwd}/a')]}
-        ${{ glob: '*.ts', root: '${cwd}/a' }}        | ${nOpts({ cwd: 'myCwd' })}      | ${[gN('*.ts', nOpts().nodePath.resolve('myCwd/a'), '*.ts', '${cwd}/a')]}
-        ${{ glob: '${cwd}/*.ts', root: 'a' }}        | ${nOpts({ cwd: 'myCwd' })}      | ${[gN('*.ts', nOpts().nodePath.resolve('myCwd'), '${cwd}/*.ts', 'a')]}
-        ${{ glob: 'a/*.ts', root: '${cwd}/myRoot' }} | ${nOpts({ root: 'otherRoot' })} | ${[gN('a/*.ts', nOpts().nodePath.resolve('myRoot'), 'a/*.ts', '${cwd}/myRoot')]}
+        glob                                         | options                                    | expected
+        ${'*.ts'}                                    | ${nOpts()}                                 | ${[gN('*.ts', nOpts().root, '*.ts', nOpts().root)]}
+        ${'${cwd}/*.ts'}                             | ${nOpts()}                                 | ${[gN('*.ts', nOpts().root, '${cwd}/*.ts', nOpts().root)]}
+        ${'${cwd}/*.ts'}                             | ${nOpts({ nested: true })}                 | ${[gN('*.ts', nOpts().root, '${cwd}/*.ts', nOpts().root), gN('*.ts/**', nOpts().root, '${cwd}/*.ts', nOpts().root)]}
+        ${{ glob: '*.ts', root: '' }}                | ${nOpts()}                                 | ${[gN('*.ts', nOpts().root, '*.ts', '')]}
+        ${{ glob: '*.ts', root: '${cwd}/a' }}        | ${nOpts()}                                 | ${[gN('*.ts', nOpts().nodePath.resolve('a'), '*.ts', '${cwd}/a')]}
+        ${{ glob: '*.ts', root: '${cwd}/a' }}        | ${nOpts({ root: 'myRoot' })}               | ${[gN('*.ts', nOpts().nodePath.resolve('a'), '*.ts', '${cwd}/a')]}
+        ${{ glob: '*.ts', root: '${cwd}/a' }}        | ${nOpts({ cwd: 'myCwd' })}                 | ${[gN('*.ts', nOpts().nodePath.resolve('myCwd/a'), '*.ts', '${cwd}/a')]}
+        ${{ glob: '${cwd}/*.ts', root: 'a' }}        | ${nOpts({ cwd: 'myCwd' })}                 | ${[gN('*.ts', nOpts().nodePath.resolve('myCwd'), '${cwd}/*.ts', 'a')]}
+        ${{ glob: 'a/*.ts', root: '${cwd}/myRoot' }} | ${nOpts({ root: 'otherRoot' })}            | ${[gN('a/*.ts', nOpts().nodePath.resolve('myRoot'), 'a/*.ts', '${cwd}/myRoot')]}
+        ${{ glob: '*.ts', root: '${cwd}//a//b' }}    | ${nOpts()}                                 | ${[gN('*.ts', nOpts().nodePath.resolve('a/b'), '*.ts', '${cwd}//a//b')]}
+        ${'${root}/*.ts'}                            | ${nOpts({ root: 'myRoot' })}               | ${[gN('*.ts', nOpts().nodePath.resolve('myRoot'), '${root}/*.ts', 'myRoot')]}
+        ${{ glob: '*.ts', root: '${root}' }}         | ${nOpts({ root: 'myRoot' })}               | ${[gN('*.ts', nOpts().nodePath.resolve('myRoot'), '*.ts', '${root}')]}
+        ${{ glob: '*.ts', root: '${root}/a' }}       | ${nOpts({ root: 'myRoot' })}               | ${[gN('*.ts', nOpts().nodePath.resolve('myRoot/a'), '*.ts', '${root}/a')]}
+        ${{ glob: '${root}/*.ts', root: 'a' }}       | ${nOpts({ root: 'myRoot' })}               | ${[gN('*.ts', nOpts().nodePath.resolve('myRoot'), '${root}/*.ts', 'a')]}
+        ${{ glob: '${root}/*.ts', root: 'a' }}       | ${nOpts({ root: 'myRoot', cwd: 'myCwd' })} | ${[gN('*.ts', nOpts().nodePath.resolve('myCwd/myRoot'), '${root}/*.ts', 'a')]}
     `('normalizeGlobPattern glob: $glob, options: $options', ({ glob, options, expected }) => {
         expect(normalizeGlobPattern(glob, options)).toEqual(expected);
+    });
+
+    test.each`
+        glob              | extendNested | expected
+        ${'examples.ts'}  | ${true}      | ${['**/examples.ts', '**/examples.ts/**']}
+        ${'examples.ts'}  | ${false}     | ${['**/examples.ts']}
+        ${'/src'}         | ${true}      | ${['src', 'src/**']}
+        ${'/src'}         | ${false}     | ${['src']}
+        ${'**/.git'}      | ${false}     | ${['**/.git']}
+        ${'!lib/src'}     | ${false}     | ${['!lib/src']}
+        ${'/src/'}        | ${true}      | ${['src/**/*']}
+        ${'/src/'}        | ${false}     | ${['src/**/*']}
+        ${'examples.ts/'} | ${false}     | ${['**/examples.ts/**/*']}
+        ${'src/**'}       | ${true}      | ${['src/**']}
+        ${'src/**'}       | ${false}     | ${['src/**/*']}
+        ${'**/.git/**'}   | ${false}     | ${['**/.git/**/*']}
+        ${'!src/**'}      | ${false}     | ${['!src/**/*']}
+        ${'src/**/*'}     | ${false}     | ${['src/**/*']}
+        ${'**'}           | ${false}     | ${['**']}
+        ${'a**'}          | ${false}     | ${['**/a**']}
+    `('normalizeGlobPattern nested glob: $glob, extendNested: $extendNested', ({ glob, extendNested, expected }) => {
+        const options = nOpts({ nested: true, extendNested });
+        const r = normalizeGlobPattern(glob, options);
+        expect(r.map((p) => p.glob)).toEqual(expected);
+        expect(r.map((p) => p.isGlobalPattern)).toEqual(r.map(() => glob.replace(/^!/, '').startsWith('**')));
+    });
+
+    test('extendNested has no effect when not nested', () => {
+        const options = nOpts({ nested: false, extendNested: false });
+        expect(normalizeGlobPattern('src/**', options).map((p) => p.glob)).toEqual(['src/**']);
+        expect(normalizeGlobPattern('/src', options).map((p) => p.glob)).toEqual(['src']);
     });
 });
 
@@ -504,6 +549,147 @@ describe('Validate minimatch assumptions', () => {
     );
 });
 
+// Folder names with glob symbols, and names a wrong escape would match instead.
+const foldersWithSymbols = [
+    'a[b]',
+    'ab',
+    'wt (1)',
+    'wt 1',
+    'c{d,e}',
+    'cd',
+    'd*',
+    'da',
+    'e?',
+    'ef',
+    'f|g',
+    '!imp',
+    'imp',
+    'h/!i',
+    'h/!(i)',
+    'h/j',
+    '@(k)',
+    'k',
+    'l]m',
+    'v #w',
+    'v ',
+    ' a',
+    'a',
+    'b/c ',
+    'b/c',
+    'x/y',
+    // On Windows, `\` is a path separator.
+    ...(process.platform === 'win32' ? [] : ['x\\y']),
+];
+
+describe('escapeGlobPath', () => {
+    test.each`
+        path               | expected
+        ${''}              | ${''}
+        ${'src/code'}      | ${'src/code'}
+        ${'wt (1)'}        | ${'wt [(]1[)]'}
+        ${'a[b]'}          | ${'a[[]b]'}
+        ${'c{d,e}'}        | ${'c[{]d,e[}]'}
+        ${'d*/e?'}         | ${'d[*]/e[?]'}
+        ${'f|g'}           | ${'f[|]g'}
+        ${'v #w'}          | ${'v [#]w'}
+        ${'x\\y'}          | ${'x[\\\\]y'}
+        ${'!imp'}          | ${'@(!)imp'}
+        ${'h/!i'}          | ${'h/!i'}
+        ${'h/!(i)'}        | ${'h/![(]i[)]'}
+        ${'+(a)/@(b)'}     | ${'+[(]a[)]/@[(]b[)]'}
+        ${'l]m'}           | ${'l]m'}
+        ${' a/b '}         | ${'[ ]a/b[ ]'}
+        ${'\ta b\t'}       | ${'[\t]a b[\t]'}
+        ${' '}             | ${'[ ]'}
+        ${'.worktrees/wt'} | ${'.worktrees/wt'}
+    `('escapeGlobPath $path', ({ path, expected }) => {
+        expect(escapeGlobPath(path)).toBe(expected);
+    });
+});
+
+describe('Validate cspell-glob assumptions', () => {
+    test.each(foldersWithSymbols)('the escaped folder "%s" matches only itself', (folder) => {
+        const root = '/r';
+        const matcher = new GlobMatcher(escapeGlobPath(folder) + '/**', { root, nodePath: posix });
+        const matched = foldersWithSymbols.filter((f) => matcher.match(`${root}/${f}/file.txt`));
+        expect(matched).toEqual([folder]);
+    });
+
+    test.each([' b', 'b ', '\tb\t', ' '])('trimGlob keeps the escaped whitespace of "%s"', (name) => {
+        const escaped = escapeGlobPath(name);
+        expect(trimGlob(escaped)).toBe(escaped);
+    });
+});
+
+describe('Validate @cspell/url assumptions', () => {
+    test('the default FileUrlBuilder path is the platform path module', () => {
+        expect(defaultPath).toBe(process.platform === 'win32' ? win32 : posix);
+        expect(new FileUrlBuilder().path).toBe(defaultPath);
+    });
+});
+
+describe('globInFolder', () => {
+    test.each`
+        folder      | glob       | expected
+        ${''}       | ${'**'}    | ${'**'}
+        ${'src'}    | ${'**'}    | ${'src/**'}
+        ${'src/'}   | ${'*.md'}  | ${'src/*.md'}
+        ${'src'}    | ${'/*.md'} | ${'src/*.md'}
+        ${'src'}    | ${'./x'}   | ${'src/x'}
+        ${'a/b'}    | ${'**/x'}  | ${'a/b/**/x'}
+        ${'wt (1)'} | ${'**'}    | ${'wt [(]1[)]/**'}
+        ${'v #w'}   | ${'**'}    | ${'v [#]w/**'}
+        ${' a'}     | ${'**'}    | ${'[ ]a/**'}
+        ${'v '}     | ${'**'}    | ${'v[ ]/**'}
+        ${'!imp/'}  | ${'**'}    | ${'@(!)imp/**'}
+    `('globInFolder($folder, $glob)', ({ folder, glob, expected }) => {
+        expect(globInFolder(folder, glob)).toBe(expected);
+    });
+});
+
+describe('rebasing a glob to a root inside its folders', () => {
+    // The matcher's root is below the glob's root. The rebased globs are a first-pass filter for a file search.
+    test.each`
+        glob                 | rootFolder  | expected
+        ${'wt [(]1[)]/*.md'} | ${'wt (1)'} | ${'*.md'}
+        ${'wt [(]1[)]/*.md'} | ${'wt 1'}   | ${'../wt [(]1[)]/*.md'}
+        ${'src/*.md'}        | ${'src'}    | ${'*.md'}
+        ${'src/**/*.md'}     | ${'src'}    | ${'**/*.md'}
+        ${'[b]/*.md'}        | ${'b'}      | ${'../[b]/*.md'}
+    `('$glob rebased to the root $rootFolder is $expected', ({ glob, rootFolder, expected }) => {
+        const matcher = new GlobMatcher([{ glob, root: '/r' }], { root: `/r/${rootFolder}`, nodePath: posix });
+        expect(matcher.patternsNormalizedToRoot[0].glob).toBe(expected);
+    });
+
+    test.each`
+        glob                      | fromRootToGlob | fromGlobToRoot | expected
+        ${'wt [(]1[)]/*.md'}      | ${'../'}       | ${'wt (1)/'}   | ${'*.md'}
+        ${'v [#]w/src/*.md'}      | ${'../../'}    | ${'v #w/src/'} | ${'*.md'}
+        ${'a/wt [(]1[)]/**/*.md'} | ${'../../'}    | ${'a/wt (1)/'} | ${'**/*.md'}
+        ${'wt (1)/*.md'}          | ${'../'}       | ${'wt (1)/'}   | ${'../wt (1)/*.md'}
+    `('rebaseGlob($glob, $fromRootToGlob, $fromGlobToRoot)', ({ glob, fromRootToGlob, fromGlobToRoot, expected }) => {
+        expect(rebaseGlob(glob, fromRootToGlob, fromGlobToRoot)).toBe(expected);
+    });
+});
+
+describe('normalizeGlobToRoot escapes the folder it adds', () => {
+    test.each(foldersWithSymbols)('folder "%s"', (folder) => {
+        const root = '/r/';
+        const glob: GlobPatternWithRoot = { glob: '*.md', root: `${root}${folder}/`, isGlobalPattern: false };
+        const result = normalizeGlobToRoot(glob, root, posix);
+        expect(result).toEqual({ ...glob, glob: globInFolder(folder, '*.md'), root });
+
+        const matcher = new GlobMatcher(result.glob, { root, nodePath: posix });
+        const matched = foldersWithSymbols.filter((f) => matcher.match(`${root}${f}/readme.md`));
+        expect(matched).toEqual([folder]);
+    });
+
+    test('a negated glob', () => {
+        const glob: GlobPatternWithRoot = { glob: '!*.md', root: '/r/!imp/', isGlobalPattern: false };
+        expect(normalizeGlobToRoot(glob, '/r', posix)).toEqual({ ...glob, glob: '!@(!)imp/*.md', root: '/r/' });
+    });
+});
+
 function makePathInterface(nodePath: PathInterface, cwd: string): PathInterface {
     const prefix = nodePath.sep === '/' ? '/' : 'E:/';
     const root = nodePath.normalize(prefix + 'Users/user/project/cspell');
@@ -512,7 +698,6 @@ function makePathInterface(nodePath: PathInterface, cwd: string): PathInterface 
     return {
         sep: nodePath.sep,
         normalize: (p) => nodePath.normalize(p),
-        join: (...paths) => nodePath.join(...paths),
         isAbsolute: (p) => nodePath.isAbsolute(p),
         relative: (...p) => nodePath.relative(...p),
         parse: (...p) => nodePath.parse(...p),

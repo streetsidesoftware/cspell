@@ -1,7 +1,7 @@
 import type { SuggestionCollector, SuggestionResult } from 'cspell-trie-lib';
 import { CASE_INSENSITIVE_PREFIX, CompoundWordsMethod } from 'cspell-trie-lib';
 
-import { isDefined } from '../util/util.js';
+import { isDefined, sourceUrl } from '../util/util.js';
 import * as Defaults from './defaults.js';
 import type {
     FindResult,
@@ -15,7 +15,7 @@ import type { SuggestOptionsRO } from './SuggestOptions.js';
 
 export interface SpellingDictionaryCollection extends SpellingDictionary {
     readonly type: 'SpellingDictionaryCollection';
-    readonly dictionaries: SpellingDictionary[];
+    readonly dictionaries: readonly SpellingDictionary[];
     getErrors(): Error[];
 }
 
@@ -23,17 +23,20 @@ class SpellingDictionaryCollectionImpl implements SpellingDictionaryCollection {
     readonly options: SpellingDictionaryOptionsRO = { weightMap: undefined };
     readonly mapWord = undefined;
     readonly type = 'SpellingDictionaryCollection';
+    readonly dictionaries: readonly SpellingDictionary[];
     readonly source: string;
+    readonly url: URL | undefined;
     readonly isDictionaryCaseSensitive: boolean;
     readonly containsNoSuggestWords: boolean;
 
     constructor(
-        readonly dictionaries: SpellingDictionary[],
+        dictionaries: readonly SpellingDictionary[],
         readonly name: string,
-        source?: string,
+        source?: string | URL,
     ) {
-        this.dictionaries = this.dictionaries.sort((a, b) => b.size - a.size);
-        this.source = source || dictionaries.map((d) => d.name).join(', ');
+        this.dictionaries = [...dictionaries].sort((a, b) => b.size - a.size);
+        this.source = source?.toString() || this.dictionaries.map((d) => d.name).join(', ');
+        this.url = sourceUrl(source);
         this.isDictionaryCaseSensitive = this.dictionaries.reduce((a, b) => a || b.isDictionaryCaseSensitive, false);
         this.containsNoSuggestWords = this.dictionaries.reduce((a, b) => a || b.containsNoSuggestWords, false);
     }
@@ -121,15 +124,15 @@ class SpellingDictionaryCollectionImpl implements SpellingDictionaryCollection {
 }
 
 export function createCollection(
-    dictionaries: SpellingDictionary[],
+    dictionaries: readonly SpellingDictionary[],
     name: string,
-    source?: string,
+    source?: string | URL,
 ): SpellingDictionaryCollection {
     return new SpellingDictionaryCollectionImpl(dictionaries, name, source);
 }
 
 function isWordInAnyDictionary(
-    dicts: SpellingDictionary[],
+    dicts: readonly SpellingDictionary[],
     word: string,
     options: SearchOptionsRO,
 ): SpellingDictionary | undefined {
@@ -137,7 +140,7 @@ function isWordInAnyDictionary(
 }
 
 function findInAnyDictionary(
-    dicts: SpellingDictionary[],
+    dicts: readonly SpellingDictionary[],
     word: string,
     options: SearchOptionsRO,
 ): FindResult | undefined {
@@ -151,7 +154,7 @@ function findInAnyDictionary(
 }
 
 function isNoSuggestWordInAnyDictionary(
-    dicts: SpellingDictionary[],
+    dicts: readonly SpellingDictionary[],
     word: string,
     options: HasOptionsRO,
 ): SpellingDictionary | undefined {
@@ -159,7 +162,7 @@ function isNoSuggestWordInAnyDictionary(
 }
 
 function isWordForbiddenInAnyDictionary(
-    dicts: SpellingDictionary[],
+    dicts: readonly SpellingDictionary[],
     word: string,
     ignoreCase: boolean | undefined,
 ): SpellingDictionary | undefined {

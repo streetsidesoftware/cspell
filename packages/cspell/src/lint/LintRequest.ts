@@ -1,10 +1,12 @@
-import * as path from 'node:path';
-
 import type { CSpellUserSettings, UnknownWordsConfiguration } from '@cspell/cspell-types';
 import { unknownWordsChoices } from '@cspell/cspell-types';
+import { toFileDirURL } from '@cspell/url';
 
-import type { CSpellConfigFile, LinterCliOptions, LinterOptions } from '../options.js';
+import type { LinterCliOptions, LinterOptions } from '../options.js';
 import type { FinalizedReporter } from '../reporters/LintFileResult.js';
+import { resolveStopFolders } from '../util/configSearchStops.js';
+import { applicationAssert } from '../util/errors.js';
+import { createFolderLookup } from '../util/folderOnDisk.js';
 import type { GlobSrcInfo } from '../util/glob.js';
 import { calcExcludeGlobInfo } from '../util/glob.js';
 import { sizeToNumber } from '../util/unitNumbers.js';
@@ -16,12 +18,39 @@ interface Deprecated {
     local?: LinterOptions['locale'];
 }
 
+/**
+ * The root and the `--stop-config-search-at` folders, as found on disk.
+ */
+export interface LintFolders {
+    readonly root: string;
+    readonly stopConfigSearchAt: URL[] | undefined;
+}
+
+/**
+ * Look up the root and the `--stop-config-search-at` folders on disk, then create the request.
+ * @param root - the root folder. Default: `options.root`, then the current folder.
+ */
+export async function createLintRequest(
+    fileGlobs: string[],
+    options: LinterCliOptions & Deprecated,
+    reporter: FinalizedReporter,
+    root: string | undefined = options.root,
+): Promise<LintRequest> {
+    const lookup = createFolderLookup();
+    const rootFolder = await lookup.find(root || process.cwd());
+    applicationAssert(rootFolder, 'The root, given with --root or CSPELL_ROOT, must be an existing folder.');
+    const stopConfigSearchAt = await resolveStopFolders(options.stopConfigSearchAt, lookup);
+    return new LintRequest(fileGlobs, options, reporter, { root: rootFolder, stopConfigSearchAt });
+}
+
 export class LintRequest {
     readonly locale: string;
 
-    readonly configFile: string | CSpellConfigFile | undefined;
+    readonly configFile: LinterOptions['config'];
     readonly excludes: GlobSrcInfo[];
     readonly root: string;
+    readonly rootUrl: URL;
+    readonly stopConfigSearchAt: URL[] | undefined;
     readonly showContext: number;
     readonly enableGlobDot: boolean | undefined;
     readonly fileLists: string[];
@@ -33,8 +62,11 @@ export class LintRequest {
         readonly fileGlobs: string[],
         readonly options: LinterCliOptions & Deprecated,
         readonly reporter: FinalizedReporter,
+        folders: LintFolders,
     ) {
-        this.root = path.resolve(options.root || process.cwd());
+        this.root = folders.root;
+        this.rootUrl = toFileDirURL(folders.root);
+        this.stopConfigSearchAt = folders.stopConfigSearchAt;
         this.configFile = options.config;
         this.excludes = calcExcludeGlobInfo(this.root, options.exclude);
         this.locale = options.locale ?? options.local ?? '';
@@ -70,7 +102,7 @@ export class LintRequest {
 function mergeFiles(a: string[] | undefined, b: string[] | undefined): string[] | undefined {
     const files = merge(a, b);
     if (!files) return undefined;
-    return [...new Set(files.flatMap((a) => a.split('\n').map((a) => a.trim())).filter((a) => !!a))];
+    return [...new Set(files.flatMap((a) => a.split('\n').map((a) => a.trimEnd())).filter((a) => !!a))];
 }
 
 function merge<T>(a: T[] | undefined, b: T[] | undefined): T[] | undefined {

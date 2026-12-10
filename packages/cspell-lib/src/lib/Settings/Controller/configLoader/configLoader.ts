@@ -3,6 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { CSpellSettings, CSpellUserSettings, ImportFileRef, Source } from '@cspell/cspell-types';
+import type { CacheStats } from '@streetsidesoftware/auto-resolve-map';
+import { autoResolve, AutoResolveMap } from '@streetsidesoftware/auto-resolve-map';
 import type { CSpellConfigFileReaderWriter, ICSpellConfigFile, IO, TextFile } from 'cspell-config-lib';
 import { createReaderWriter, CSpellConfigFile, CSpellConfigFileWithErrors } from 'cspell-config-lib';
 import { CSPELL_VFS_PROTOCOL, isUrlLike, toFileURL } from 'cspell-io';
@@ -12,11 +14,9 @@ import { onClearCache } from '../../../events/index.js';
 import type { VFileSystem } from '../../../fileSystem.js';
 import { getVirtualFS } from '../../../fileSystem.js';
 import { srcDirectory } from '../../../pkg-info.mjs';
-import type { CacheStats } from '../../../util/AutoResolve.js';
-import { autoResolve, AutoResolveCache, autoResolveWeak } from '../../../util/AutoResolve.js';
+import { getEnv } from '../../../util/env.js';
 import { logError, logWarning } from '../../../util/logger.js';
 import { FileResolver } from '../../../util/resolveFile.js';
-import { envToTemplateVars } from '../../../util/templates.js';
 import {
     addTrailingSlash,
     cwdURL,
@@ -40,6 +40,7 @@ import { ImportError } from '../ImportError.js';
 import type { LoaderResult } from '../pnpLoader.js';
 import { pnpLoader } from '../pnpLoader.js';
 import { searchPlaces } from './configLocations.js';
+import type { StopAtLocation } from './configSearch.js';
 import { ConfigSearch } from './configSearch.js';
 import { configErrorToRawSettings, configToRawSettings } from './configToRawSettings.js';
 import { defaultSettings } from './defaultSettings.js';
@@ -158,6 +159,13 @@ export interface IConfigLoader {
     ): Promise<CSpellSettingsI>;
 
     /**
+     * Resolve the imports of each configuration file and merge the results in the order given.
+     * Later files override earlier ones.
+     * @param cfgFiles - configuration files to merge.
+     */
+    mergeConfigFilesWithImports(cfgFiles: readonly (CSpellConfigFile | ICSpellConfigFile)[]): Promise<CSpellSettingsI>;
+
+    /**
      * Create an in memory CSpellConfigFile.
      * @param filename - URL to the file. Used to resolve imports.
      * @param settings - settings to use.
@@ -207,13 +215,10 @@ export class ConfigLoader implements IConfigLoader {
      * Use `createConfigLoader`
      * @param virtualFs - virtual file system to use.
      */
-    protected constructor(
-        readonly fs: VFileSystem,
-        readonly templateVariables: Record<string, string> = envToTemplateVars(process.env),
-    ) {
+    protected constructor(readonly fs: VFileSystem) {
         this.configSearch = new ConfigSearch(searchPlaces, trustedSearch, fs);
         this.cspellConfigFileReaderWriter = createReaderWriter(undefined, undefined, createIO(fs));
-        this.fileResolver = new FileResolver(fs, this.templateVariables);
+        this.fileResolver = new FileResolver(fs);
         this.onReady = this.init();
         this.subscribeToEvents();
     }
@@ -224,8 +229,7 @@ export class ConfigLoader implements IConfigLoader {
 
     protected cachedConfig: Map<string, ImportedConfigEntry> = new Map();
     protected cachedConfigFiles: Map<string, CSpellConfigFile> = new Map();
-    protected cachedPendingConfigFile: AutoResolveCache<string, Promise<Error | CSpellConfigFile>> =
-        new AutoResolveCache();
+    protected cachedPendingConfigFile: AutoResolveMap<string, Promise<Error | CSpellConfigFile>> = new AutoResolveMap();
     protected cachedMergedConfig: WeakMap<CSpellConfigFile, CacheMergeConfigFileWithImports> = new WeakMap();
     protected cachedCSpellConfigFileInMemory: WeakMap<CSpellSettings, Map<string, CSpellConfigFile>> = new WeakMap();
     protected globalSettings: CSpellSettingsI | undefined;
@@ -256,7 +260,7 @@ export class ConfigLoader implements IConfigLoader {
         if (ref.error) return new ImportError(`Failed to read config file: "${ref.filename}"`, ref.error);
         const cached = this.cachedConfigFiles.get(href);
         if (cached) return cached;
-        return this.cachedPendingConfigFile.get(href, async () => {
+        return this.cachedPendingConfigFile.getOrInsertComputed(href, async () => {
             try {
                 const file = await this.cspellConfigFileReaderWriter.readConfig(href);
                 this.cachedConfigFiles.set(href, file);
@@ -273,7 +277,7 @@ export class ConfigLoader implements IConfigLoader {
 
     async searchForConfigFileLocation(
         searchFrom: URL | string | undefined,
-        stopSearchAt?: URL[] | undefined,
+        stopSearchAt?: readonly (URL | StopAtLocation)[] | undefined,
     ): Promise<URL | undefined> {
         const searchFromURL = (await this.#normalizeDirURL(searchFrom)) || cwdURL();
         return this.configSearch.searchForConfig(searchFromURL, stopSearchAt);
@@ -281,7 +285,7 @@ export class ConfigLoader implements IConfigLoader {
 
     async searchForConfigFile(
         searchFrom: URL | string | undefined,
-        stopSearchAt?: URL[],
+        stopSearchAt?: readonly (URL | StopAtLocation)[],
     ): Promise<CSpellConfigFile | CSpellConfigFileWithErrors | undefined> {
         const location = await this.searchForConfigFileLocation(searchFrom, stopSearchAt);
         if (!location) return undefined;
@@ -303,12 +307,23 @@ export class ConfigLoader implements IConfigLoader {
         options?: SearchForConfigOptions,
     ): Promise<CSpellSettingsI | undefined> {
         const stopAt = await this.#extractStopSearchAtURLs(options);
-        const configFile = await this.searchForConfigFile(searchFrom, stopAt);
+        return this.searchForConfigWithResolvedStops(searchFrom, stopAt, options);
+    }
+
+    /**
+     * Like `searchForConfig`, but the stops are already resolved, and some may be exclusive.
+     */
+    async searchForConfigWithResolvedStops(
+        searchFrom: URL | string | undefined,
+        stopSearchAt: readonly (URL | StopAtLocation)[] | undefined,
+        pnpSettings: PnPSettingsOptional | undefined,
+    ): Promise<CSpellSettingsI | undefined> {
+        const configFile = await this.searchForConfigFile(searchFrom, stopSearchAt);
         if (!configFile) return undefined;
         if (configFile instanceof CSpellConfigFileWithErrors) {
             return toInternalSettings(configFile.settings);
         }
-        return this.mergeConfigFileWithImports(configFile, options);
+        return this.mergeConfigFileWithImports(configFile, pnpSettings);
     }
 
     public getGlobalSettings(): CSpellSettingsI {
@@ -335,6 +350,7 @@ export class ConfigLoader implements IConfigLoader {
         this.cspellConfigFileReaderWriter.clearCachedFiles();
         this.cachedMergedConfig = new WeakMap();
         this.cachedCSpellConfigFileInMemory = new WeakMap();
+        this.stopSearchAtCache = new WeakMap();
         this.prefetchGlobalSettingsAsync();
         this.#knownVirtualFiles.clear();
     }
@@ -487,6 +503,16 @@ export class ConfigLoader implements IConfigLoader {
         return result;
     }
 
+    public async mergeConfigFilesWithImports(
+        cfgFiles: readonly (CSpellConfigFile | ICSpellConfigFile)[],
+    ): Promise<CSpellSettingsI> {
+        const settings = await Promise.all(
+            cfgFiles.map((cfgFile) => this.mergeConfigFileWithImports(cfgFile, undefined)),
+        );
+        if (!settings.length) return csi({});
+        return settings.reduce((merged, next) => mergeSettings(merged, next));
+    }
+
     private async _mergeConfigFileWithImports(
         cfgFile: CSpellConfigFile,
         pnpSettings: PnPSettingsOptional | undefined,
@@ -595,13 +621,14 @@ export class ConfigLoader implements IConfigLoader {
     }
 
     createCSpellConfigFile(filename: URL | string, settings: CSpellUserSettings): CSpellConfigFile {
-        const map = autoResolveWeak(
+        const url = toFileURL(filename);
+        const map = autoResolve(
             this.cachedCSpellConfigFileInMemory,
             settings,
             () => new Map<string, CSpellConfigFile>(),
         );
-        return autoResolve(map, filename, () =>
-            this.cspellConfigFileReaderWriter.toCSpellConfigFile({ url: toFileURL(filename), settings }),
+        return autoResolve(map, url.href, () =>
+            this.cspellConfigFileReaderWriter.toCSpellConfigFile({ url, settings }),
         );
     }
 
@@ -732,7 +759,7 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL): str
     const isNestedConfig = settingsFileDirName in nestedConfigDirectories;
     const isVSCode = settingsFileDirName === '.vscode';
     const settingsFileDir = (isNestedConfig ? UriUtils.dirname(uriSettingsFileDir) : uriSettingsFileDir).toString();
-    const envGlobRoot = process.env[ENV_CSPELL_GLOB_ROOT];
+    const envGlobRoot = getEnv(ENV_CSPELL_GLOB_ROOT);
     const defaultGlobRoot = envGlobRoot ?? '${cwd}';
     const rawRoot =
         settings.globRoot ??
@@ -742,7 +769,10 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL): str
             ? defaultGlobRoot
             : settingsFileDir);
 
-    const globRoot = rawRoot.startsWith('${cwd}') ? rawRoot : resolveFileWithURL(rawRoot, new URL(settingsFileDir));
+    const globRoot =
+        rawRoot.startsWith('${cwd}') || rawRoot.startsWith('${root}')
+            ? rawRoot
+            : resolveFileWithURL(rawRoot, new URL(settingsFileDir));
 
     return typeof globRoot === 'string'
         ? globRoot
