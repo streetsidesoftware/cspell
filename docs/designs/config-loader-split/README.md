@@ -60,8 +60,8 @@ A file reference holds:
 A path whose placeholders can't be replaced has no URL. A substituted local path that names a missing file has a URL
 and an error.
 
-Every path that can hold `${env:NAME}` gets one: imports, reporters, and a dictionary's `path` and `btrie`. A dictionary's raw path is its
-`path` or `btrie` joined with the legacy `file` field, as today.
+Every path that can hold `${env:NAME}` gets one: imports, reporters, and a dictionary's `path` and `btrie`. A
+dictionary's raw path is its `path` or `btrie` joined with the legacy `file` field, as today.
 
 ## Resolving
 

@@ -24,8 +24,9 @@ source of truth.
       Settings passed to the API (`CSpellSettingsServer.ts`, `_toInternalSettings`) get a resolver that rejects
       `${env:`, as `checkNoEnv` does today.
 - [ ] Remove `substituteDictPath`'s dummy return (`return { path: '' };`) and `rawPathToShow`.
-- [ ] The dictionary loader (`SpellingDictionary/DictionaryController/DictionaryLoader.ts`) reads the raw path and the error from the references: `CacheEntry.raw`, `loadEntry`,
-      `dictionaryFile`, `failedToLoadDictionary`, `failedRawDictionary`, `calcKey`, `loadPathErrorDict`.
+- [ ] The dictionary loader (`SpellingDictionary/DictionaryController/DictionaryLoader.ts`) reads the raw path and
+      the error from the references: `CacheEntry.raw`, `loadEntry`, `dictionaryFile`, `failedToLoadDictionary`,
+      `failedRawDictionary`, `calcKey`, `loadPathErrorDict`.
 - [ ] Move the existence check of substituted local files from `requireFile`/`checkFiles` to the loader, reading the
       references from the normalized definitions: top level, `languageSettings`, overrides and their
       `languageSettings`.
