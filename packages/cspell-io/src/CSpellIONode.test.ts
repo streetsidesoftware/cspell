@@ -82,6 +82,12 @@ describe('CSpellIONode', () => {
         await expect(cspellIo.readFile(filename)).rejects.toEqual(expected);
     });
 
+    test('readFile of a file URL that is not a valid local path rejects', async () => {
+        const cspellIo = new CSpellIONode();
+        const url = new URL('file:///a%2Fb.txt');
+        await expect(cspellIo.readFile(url)).rejects.toEqual(oc({ code: 'ERR_INVALID_FILE_URL_PATH' }));
+    });
+
     const urlCitiesNotFound =
         'https://raw.githubusercontent.com/streetsidesoftware/cspell/main/packages/cspell-io/samples/cities.not_found.txt';
     const urlCitiesNotFoundGz =
