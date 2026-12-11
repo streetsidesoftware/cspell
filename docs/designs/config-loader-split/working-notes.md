@@ -59,23 +59,22 @@ source of truth.
 - [ ] Simplify the graph cache entry in `importSettings`, which is filled in by callbacks and stores the read error
       twice.
 
-### Phase 6: `${root}` in paths
+### Phase 6: the context and `${root}` in paths
 
-- [ ] `getDefaultConfigLoader(root?)`, defaulting to the current working directory, with one loader per root in a
-      static map. The same option on `createConfigLoader`.
-- [ ] Key the map by the working directory when `getDefaultConfigLoader()` is called, not at the first call.
-- [ ] `clearCachedSettingsFiles()` clears every loader. The `onClearCache` event already reaches all of them.
+- [ ] Add the context type (the shape being explored is in Notes).
+- [ ] `setContext` on the shared loader sets the global context and flushes the loader's caches.
+- [ ] `createConfigLoader` takes a context, for a caller that needs its own.
+- [ ] The resolver reads `${env:NAME}` values, the working directory, and the root from the context, not from
+      `process.env` and `process.cwd()`.
 - [ ] The resolver replaces `${root}` like `${cwd}`, `${userHome}` and `${pathSeparator}`.
-- [ ] Callers that know the root pass it: `cspell lint`, `docValidator`, and the module-level wrappers in
-      `defaultConfigLoader.ts`.
+- [ ] `cspell lint` sets the global context at startup: its root, working directory, and environment.
 - [ ] Update [Placeholders in config paths](../config-placeholders/README.md).
 - [ ] Remove the `CSPELL_GLOB_ROOT` side channel:
-  - `cspell lint` passes the root to the loader in place of `setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, …)`
-    (`lint.ts`).
-  - `resolveGlobRoot` (`configLoader.ts`) takes the default glob root from the loader's root, not from `getEnv`. The
-    loader must know whether the caller gave the root or it's the default. Today the variable is set only for
-    `--root`, so the branch for a config with no version fires only then, and `.vscode` falls back to `${cwd}`. A root
-    that defaults to the cwd must not trigger them.
+  - `cspell lint` sets the context's root in place of `setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, …)` (`lint.ts`).
+  - `resolveGlobRoot` (`configLoader.ts`) takes the default glob root from the context's root, not from `getEnv`. Today
+    the variable is set only for `--root`, so the branch for a config with no version fires only then, and `.vscode`
+    falls back to `${cwd}`. Those branches fire only when the context has a root set, not when it defaults to the
+    working directory.
   - `_toInternalSettings` (`CSpellSettingsServer.ts`) stops reading `envCSpellGlobRoot` for the base of a dictionary
     path in settings without a source.
   - Drop `CSPELL_GLOB_ROOT` from `cspell/src/environment.ts`, the comment in `application.mts`, and the variables
@@ -99,8 +98,14 @@ source of truth.
   (`_toInternalSettings`, then `patchFilename`, with no loader and so no root).
 - Whether imports later share one type with the public `ImportFileRef` (`filename`, `error`, `referencedBy`). It stays
   as it is in phase 3.
-- What dictionary paths in settings passed to the API, with no source, resolve against once `CSPELL_GLOB_ROOT` is gone:
-  the current working directory, or a root the caller passes.
+- The context's environment variables: a record, or a lookup that can report "no access". In Deno, cspell-lib checks
+  permission before reading a variable, and the error says "no access", not "not set". A record leaves that check to
+  the caller.
+- When the context's working directory gets its default: read from `process.cwd()` on each use, as today, or captured
+  when the context is set.
+- How code outside the loader reaches the context: `_toInternalSettings` (the base of dictionary paths in settings
+  without a source, which reads `CSPELL_GLOB_ROOT` today), the glob matcher (which takes `root` through
+  `RootFolderOptions`), and `patchFilename` (`${cwd}` in names handed in directly).
 - What happens to `ENV_CSPELL_GLOB_ROOT`, exported by cspell-lib (`api.d.ts`), and to someone who sets
   `CSPELL_GLOB_ROOT` themselves. It isn't in the user docs, only in the API reference.
 
@@ -146,10 +151,32 @@ source of truth.
 
 - Definitions read through `env` skip the `internalDefs` cache in `mapDictDefToInternal`, so each read sees the current
   environment. Keep that in phase 2.
-- `cachedConfig` and `cachedMergedConfig` are keyed by file. With one root per loader, that stays correct in phase 6.
+- `cachedConfig` and `cachedMergedConfig` are keyed by file. With one context per loader, and a flush when the context
+  is set, that stays correct in phase 6. The caches aren't keyed by context, so no environment value ends up in a key.
+
+### The context
+
+The shape being explored, not final:
+
+```ts
+interface ConfigContext {
+    env: Record<string, string | undefined>;
+    cwd: URL | undefined; // defaults to process.cwd()
+    root: URL | undefined; // defaults to cwd
+}
+
+setContext(context: ConfigContext): void; // sets the context and flushes the caches
+```
+
+- `root: undefined` means no root was given, which is what the glob root branches in `resolveGlobRoot` need.
+- Never log the context or put it in an error: it holds environment values.
+- Callers of the shared loader today: the cspell CLI, through the module-level functions in `defaultConfigLoader.ts`
+  (`getDefaultConfigLoaderInternal`); cspell-lib's own `docValidator`, `cfgStore` and `GlobalSettings`; cspell-action,
+  through the lint API; the VS Code extension, which holds `getDefaultConfigLoader()` directly.
 
 ### The VS Code extension
 
 - It uses `getDefaultConfigLoader()` and calls `setIsTrusted` on it. It's the only caller of `setIsTrusted`.
 - It uses one root today: the first workspace folder. Per-folder handling is only for globs.
-- If it ever asks for a loader per folder, those loaders must share trust. Nothing is needed until then.
+- If it ever needs several contexts, it creates its own loaders and uses only functions that take a loader. Nothing is
+  needed until then.

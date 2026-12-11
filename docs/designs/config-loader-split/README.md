@@ -34,7 +34,8 @@ The loader is split by job, and a path written in a config file becomes a value 
   reads the errors from the file references it gets back. Nothing collects errors on the side.
 - **The reader** reads and caches config files, and knows which ones are trusted. Nothing in it depends on paths or
   placeholders.
-- **The root** belongs to the loader, so a path can use `${root}`.
+- **The context** holds what the run supplies: the environment variables, the working directory, and the root. The
+  loader uses it, so a path can use `${root}`, and cspell-lib stops reading these from the process on its own.
 
 The decisions:
 
@@ -79,24 +80,39 @@ A substituted dictionary path that names a local file is checked when the config
 design requires. That check needs the file system, so it happens once per config file, after normalizing, on the
 references that need it.
 
-## The root
+## The context
+
+The context holds what the run supplies to config loading: the environment variables that `${env:NAME}` reads, the
+working directory, and the root. Each loader has one.
 
 `${root}` stands for the root folder: the folder given with `--root` or `CSPELL_ROOT`, or else the current working
-directory. Globs already support it. Phase 6 adds it to paths.
+directory. Globs already support it. Phase 6 adds it to paths. The root comes from the run, not from the config file. A
+path with `${root}` must be resolved when the config file is read, because an import is read right away. So the same
+config file can resolve differently under two roots.
 
-The root comes from the run, not from the config file. A path with `${root}` must be resolved when the config file is
-read, because an import is read right away. So the same config file can resolve differently under two roots.
+### One global context
 
-Each loader has one root. The default loader takes the root as an option, which defaults to the current working
-directory, and one loader is kept for each root. The caches stay keyed by file.
+There is one global context, used by the shared loader and by the functions that load settings without being handed a
+loader. The shared loader exists because loading settings moved from the caller into the library. Most callers want
+the settings for a file, not the details of how a config file is found, read, and resolved, and spell checking uses
+only the flattened settings. Every known caller needs exactly one context.
 
-In almost every case there is exactly one root. The VS Code extension is the only case that might have more.
+The process owner, such as the CLI, sets the global context. Setting it flushes the shared loader's caches. Every other
+caller uses it without seeing it.
 
-The root reaches cspell-lib only from its caller, never through an environment variable. Today `cspell lint` hands
-`--root` to cspell-lib by setting `CSPELL_GLOB_ROOT`, and cspell-lib reads it back to pick the glob root of some config
-files and the folder that dictionary paths in settings passed to the API resolve against. That goes away. A variable
-set in the environment changes the settings of every API caller in the process, with nothing in the call to show why
-and no obvious way to opt out. `${env:NAME}` in a config file is different: whoever writes it asks for the value.
+A caller that needs more than one context, such as a language server with several workspace folders, creates its own
+loaders, each with its own context. It uses only the functions that take a loader, and keeping off the ones that use
+the global context is its own responsibility. The global loader doesn't try to serve both kinds of caller at once: that
+would add state to it that every caller pays for.
+
+### No environment variables as a channel
+
+The root reaches cspell-lib only through the context, never through an environment variable. Today `cspell lint`
+hands `--root` to cspell-lib by setting `CSPELL_GLOB_ROOT`, and cspell-lib reads it back to pick the glob root of some
+config files and the folder that dictionary paths in settings passed to the API resolve against. That goes away. A
+variable set in the environment changes the settings of every API caller in the process, with nothing in the call to
+show why and no obvious way to opt out. `${env:NAME}` in a config file is different: whoever writes it asks for the
+value.
 
 ## Phases
 
@@ -110,9 +126,10 @@ Each phase is one PR, and lands before the next starts.
 4. **Normalizing.** Normalizing a config file becomes a step of its own that returns the settings and their errors. The
    loader keeps the graph, the merge, and the rejection.
 5. **The reader.** Reading, caching, and trust move out of the loader. This phase doesn't depend on the others.
-6. **`${root}` in paths.** The loader gets its root, and the resolver replaces `${root}` like the other anchors. This
-   is a feature, and it updates [Placeholders in config paths](../config-placeholders/README.md), which says anchors
-   don't change.
+6. **The context and `${root}` in paths.** The loader gets its context. The resolver reads environment variables, the
+   working directory, and the root from it, and replaces `${root}` like the other anchors. `CSPELL_GLOB_ROOT` goes
+   away. This is a feature, and it updates [Placeholders in config paths](../config-placeholders/README.md), which says
+   anchors don't change.
 
 Phases 1 to 3 remove the collector. Phases 4 and 5 finish the split. Phase 6 needs the resolver from phases 1 to 3,
 but not phases 4 and 5.
