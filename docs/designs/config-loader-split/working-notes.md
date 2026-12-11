@@ -71,11 +71,12 @@ source of truth.
       `process.env` and `process.cwd()`.
 - [ ] The resolver replaces `${root}` like `${cwd}`, `${userHome}` and `${pathSeparator}`.
 - [ ] The CLI sets the global context once at startup, for every command that loads config (`lint`, `check`,
-      `trace`, `suggest`, `dictionaries`): its root, working directory, and environment. Today `check` takes its root
+      `trace`, `suggestions`, `dictionaries`): its root, working directory, and environment. Today `check` takes its root
       from `CSPELL_ROOT` (`application.mts`).
 - [ ] Update [Placeholders in config paths](../config-placeholders/README.md).
 - [ ] Remove the `CSPELL_GLOB_ROOT` side channel:
-  - `cspell lint` sets the context's root in place of `setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, …)` (`lint.ts`).
+  - Remove `setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, …)` from `lint.ts`. The root reaches the loader through the
+    context.
   - `resolveGlobRoot` (`configLoader.ts`) takes the default glob root from the context's root, not from `getEnv`. Today
     the variable is set only for `--root`, so the branch for a config with no version fires only then, and `.vscode`
     falls back to `${cwd}`. Those branches fire only when the context has a root set, not when it defaults to the
