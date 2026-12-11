@@ -59,8 +59,10 @@ source of truth.
 - [ ] Move the `normalize*` calls out of `mergeImports` into a step that takes the config file and its resolver and
       returns the settings and their errors.
 - [ ] Remove the catch around each config file's merge in `_mergeConfigFileWithImports` (added in cspell#9832), once
-      a config mistake no longer throws. While it stays, the first throw stops the remaining checks, a config mistake
-      and a cspell bug both show as "Failed to load", and messages such as "Invalid Reporter" don't name the path.
+      a config mistake no longer throws and `setupPnp` and `registerVirtualFiles` report their own errors as
+      rejections. This waits on the open question about errors that aren't about a path: a project's PnP file can
+      always throw. While the catch stays, the first throw stops the remaining checks, a config mistake and a cspell
+      bug both show as "Failed to load", and messages such as "Invalid Reporter" don't name the path.
 
 ### Phase 5: the reader
 
@@ -171,7 +173,7 @@ trust") pin this; keep it through the phases:
 
 - A rejected config file keeps its imports (`__imports`), so their errors are still reported.
 - An import's errors and the importing file's own errors are both reported.
-- An untrusted PnP setup rejects the config file instead of throwing.
+- A PnP file that throws during setup rejects the config file instead of throwing.
 
 ### Environment variables in cspell-lib
 
