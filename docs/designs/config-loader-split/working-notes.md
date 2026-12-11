@@ -62,12 +62,17 @@ source of truth.
 ### Phase 6: the context and `${root}` in paths
 
 - [ ] Add the context type (the shape being explored is in Notes).
-- [ ] `setContext` on the shared loader sets the global context and flushes the loader's caches.
+- [ ] `setContext` on the shared loader sets the global context and clears every cache that depends on it. That
+      includes `cacheInternalSettings` and `cwdResolver` in `CSpellSettingsServer.ts`, which today clear only on
+      `onClearCache`. `clearCachedSettingsFiles` doesn't emit that event.
+- [ ] Until it's set, the global context comes from the process: `process.env`, `process.cwd()`, and no root.
 - [ ] `createConfigLoader` takes a context, for a caller that needs its own.
 - [ ] The resolver reads `${env:NAME}` values, the working directory, and the root from the context, not from
       `process.env` and `process.cwd()`.
 - [ ] The resolver replaces `${root}` like `${cwd}`, `${userHome}` and `${pathSeparator}`.
-- [ ] `cspell lint` sets the global context at startup: its root, working directory, and environment.
+- [ ] The CLI sets the global context once at startup, for every command that loads config (`lint`, `check`,
+      `trace`, `suggest`, `dictionaries`): its root, working directory, and environment. Today `check` takes its root
+      from `CSPELL_ROOT` (`application.mts`).
 - [ ] Update [Placeholders in config paths](../config-placeholders/README.md).
 - [ ] Remove the `CSPELL_GLOB_ROOT` side channel:
   - `cspell lint` sets the context's root in place of `setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, …)` (`lint.ts`).
@@ -100,7 +105,14 @@ source of truth.
   as it is in phase 3.
 - The context's environment variables: a record, or a lookup that can report "no access". In Deno, cspell-lib checks
   permission before reading a variable, and the error says "no access", not "not set". A record leaves that check to
-  the caller.
+  the caller. The default global context comes from the process, so the check stays in cspell-lib at least for it.
+- What sets the context's root: `--root` only, or `CSPELL_ROOT` too. `${root}` in globs honors both today, but the
+  glob root of a config with no version, or in `.vscode`, changes only for `--root` (`application.mts`, `lint.ts`).
+  One root field can't keep both: either `CSPELL_ROOT` starts moving those glob roots, or `${root}` in config paths
+  ignores it. Keeping "given by `--root`" as its own fact would preserve both.
+- Whether the lint API (`lint()` in `lint.ts`, which cspell-action calls) sets the global context. Setting it there
+  changes process-wide state and clears caches on each call. Not setting it leaves cspell-action to set the context
+  itself.
 - When the context's working directory gets its default: read from `process.cwd()` on each use, as today, or captured
   when the context is set.
 - How code outside the loader reaches the context: `_toInternalSettings` (the base of dictionary paths in settings
@@ -171,8 +183,9 @@ setContext(context: ConfigContext): void; // sets the context and flushes the ca
 - `root: undefined` means no root was given, which is what the glob root branches in `resolveGlobRoot` need.
 - Never log the context or put it in an error: it holds environment values.
 - Callers of the shared loader today: the cspell CLI, through the module-level functions in `defaultConfigLoader.ts`
-  (`getDefaultConfigLoaderInternal`); cspell-lib's own `docValidator`, `cfgStore` and `GlobalSettings`; cspell-action,
-  through the lint API; the VS Code extension, which holds `getDefaultConfigLoader()` directly.
+  (`getDefaultConfigLoaderInternal`); inside cspell-lib, `docValidator`, `determineTextDocumentSettings`,
+  `suggestions`, `trace` and `readSettings`; cspell-action, through the lint API; the VS Code extension, which holds
+  `getDefaultConfigLoader()` directly.
 
 ### The VS Code extension
 

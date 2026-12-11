@@ -35,7 +35,7 @@ The loader is split by job, and a path written in a config file becomes a value 
 - **The reader** reads and caches config files, and knows which ones are trusted. Nothing in it depends on paths or
   placeholders.
 - **The context** holds what the run supplies: the environment variables, the working directory, and the root. The
-  loader uses it, so a path can use `${root}`, and cspell-lib stops reading these from the process on its own.
+  loader uses it, so a path can use `${root}`, and cspell-lib reads these only through the context.
 
 The decisions:
 
@@ -97,8 +97,9 @@ loader. The shared loader exists because loading settings moved from the caller 
 the settings for a file, not the details of how a config file is found, read, and resolved, and spell checking uses
 only the flattened settings. Every known caller needs exactly one context.
 
-The process owner, such as the CLI, sets the global context. Setting it flushes the shared loader's caches. Every other
-caller uses it without seeing it.
+The process owner, such as the CLI, sets the global context. Setting it clears every cache that depends on it. Every
+other caller uses it without seeing it. Until it's set, the global context comes from the process: its environment
+variables and working directory, with no root given. A caller that never sets it sees what it sees today.
 
 A caller that needs more than one context, such as a language server with several workspace folders, creates its own
 loaders, each with its own context. It uses only the functions that take a loader, and keeping off the ones that use
