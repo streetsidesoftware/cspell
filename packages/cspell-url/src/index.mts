@@ -6,6 +6,7 @@ export { FileUrlBuilder } from './FileUrlBuilder.mts';
 export {
     addTrailingSlash,
     basenameOfUrlPathname,
+    cleanUrl,
     fixUncUrl,
     hasProtocol,
     isNotUrlLike,

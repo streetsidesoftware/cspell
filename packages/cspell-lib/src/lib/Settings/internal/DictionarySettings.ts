@@ -13,7 +13,10 @@ import { WeakWeakMap } from '@streetsidesoftware/auto-resolve-map';
 import type { WeightMap } from 'cspell-trie-lib';
 import { mapDictionaryInformationToWeightMap } from 'cspell-trie-lib';
 
+import type { FilePathError } from '../../util/FilePathError.js';
 import { resolveRelativeTo } from '../../util/resolveFile.js';
+import type { EnvSubstitution } from '../../util/substituteEnv.js';
+import { checkNoEnv } from '../../util/substituteEnv.js';
 import type { RequireOptional, UnionFields } from '../../util/types.js';
 import { toFilePathOrHref } from '../../util/url.js';
 import { clean } from '../../util/util.js';
@@ -67,20 +70,28 @@ function fixDicPath(defPath: string | undefined, defFile: string | undefined): s
     return parts.length > 1 ? path.join(...parts) : parts[0] || '';
 }
 
-export function mapDictDefsToInternal(defs: undefined, pathToSettingsFile: URL): undefined;
+export function mapDictDefsToInternal(defs: undefined, pathToSettingsFile: URL, env?: EnvSubstitution): undefined;
 export function mapDictDefsToInternal(
     defs: DictionaryDefinition[],
     pathToSettingsFile: URL,
+    env?: EnvSubstitution,
 ): DictionaryDefinitionInternalWithSource[];
 export function mapDictDefsToInternal(
     defs: DictionaryDefinition[] | undefined,
     pathToSettingsFile: URL,
+    env?: EnvSubstitution,
 ): DictionaryDefinitionInternalWithSource[] | undefined;
+/**
+ * @param defs - the dictionary definitions.
+ * @param pathToSettingsFile - the config file, or where the settings came from.
+ * @param env - replaces `${env:NAME}` in the paths, when the definitions come from reading a config file.
+ */
 export function mapDictDefsToInternal(
     defs: DictionaryDefinition[] | undefined,
     pathToSettingsFile: URL,
+    env?: EnvSubstitution,
 ): DictionaryDefinitionInternalWithSource[] | undefined {
-    return defs?.map((def) => mapDictDefToInternal(def, pathToSettingsFile));
+    return defs?.map((def) => mapDictDefToInternal(def, pathToSettingsFile, env));
 }
 
 const internalDefs = new WeakWeakMap<DictionaryDefinition, DictionaryDefinitionInternalWithSource>();
@@ -88,13 +99,17 @@ const internalDefs = new WeakWeakMap<DictionaryDefinition, DictionaryDefinitionI
 export function mapDictDefToInternal(
     def: DictionaryDefinition,
     pathToSettingsFile: URL,
+    env?: EnvSubstitution,
 ): DictionaryDefinitionInternalWithSource {
+    // Not cached, so each read of a config file records its own failures.
+    if (env) return _mapDictDefToInternal(def, pathToSettingsFile, env);
     return internalDefs.getOrInsertComputed(def, (def) => _mapDictDefToInternal(def, pathToSettingsFile));
 }
 
 function _mapDictDefToInternal(
     def: DictionaryDefinition,
     pathToSettingsFile: URL,
+    env?: EnvSubstitution,
 ): DictionaryDefinitionInternalWithSource {
     if (isDictionaryDefinitionWithSource(def)) {
         return def;
@@ -104,7 +119,7 @@ function _mapDictDefToInternal(
         return { ...def, __source: source };
     }
 
-    return new _DictionaryDefinitionInternalWithSource(def, pathToSettingsFile);
+    return new _DictionaryDefinitionInternalWithSource(def, pathToSettingsFile, env);
 }
 
 function determineName(filename: string, options: DictionaryDefinition): string {
@@ -163,7 +178,10 @@ export function isDictionaryDefinitionInlineInternalWithSource(
     return isDictionaryDefinitionInlineInternal(def) && !!def.__source;
 }
 
-type DDI = Omit<RequireOptional<DictionaryFileDefinitionInternalWithSource>, '__source' | 'weightMap' | 'toJSON'>;
+type DDI = Omit<
+    RequireOptional<DictionaryFileDefinitionInternalWithSource>,
+    '__source' | '__rawPath' | '__rawBTrie' | '__pathError' | 'weightMap' | 'toJSON'
+>;
 
 class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitionInternalWithSource {
     private _weightMap: WeightMap | undefined;
@@ -180,12 +198,16 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
     readonly ignoreForbiddenWords?: boolean;
     readonly scope?: CustomDictionaryScope | CustomDictionaryScope[];
     readonly __source: string;
+    readonly __rawPath?: string | undefined;
+    readonly __rawBTrie?: string | undefined;
+    readonly __pathError?: FilePathError | undefined;
     #ddi: DDI;
     #def: DictionaryDefinition;
 
     constructor(
         def: DictionaryDefinition,
         readonly sourceURL: URL,
+        env?: EnvSubstitution,
     ) {
         this.#def = def;
         this.__source = sourceURL.href;
@@ -208,12 +230,20 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
             useCompounds,
         } = defAll;
         const defaultPath = sourceURL;
-        const filePath = fixDicPath(relPath, file);
-        const name = determineName(filePath, def);
+        const dictPath = substituteDictPath(relPath, file, env);
+        const filePath = dictPath.path;
+        const name = determineName(fixDicPath(relPath, file), def);
 
-        const resolvedPath = toFilePathOrHref(resolveRelativeTo(filePath, defaultPath));
-        let bTriePath = btrie ? fixDicPath(btrie, file) : undefined;
-        bTriePath = bTriePath ? toFilePathOrHref(resolveRelativeTo(bTriePath, defaultPath)) : undefined;
+        // A path that can't be used is kept as it is, and never parsed.
+        const resolvedURL = dictPath.error ? undefined : resolveRelativeTo(filePath, defaultPath);
+        const resolvedPath = resolvedURL ? toFilePathOrHref(resolvedURL) : filePath;
+        const bTrie = btrie ? substituteDictPath(btrie, file, env) : undefined;
+        const bTrieURL = bTrie?.path && !bTrie.error ? resolveRelativeTo(bTrie.path, defaultPath) : undefined;
+        const bTriePath = bTrieURL ? toFilePathOrHref(bTrieURL) : bTrie?.path || undefined;
+
+        this.__rawPath = rawPathToShow(dictPath.raw, resolvedURL, env);
+        this.__rawBTrie = rawPathToShow(bTrie?.raw, bTrieURL, env);
+        this.__pathError = dictPath.error || bTrie?.error;
 
         const ddi: DDI = {
             name,
@@ -254,4 +284,52 @@ class _DictionaryDefinitionInternalWithSource implements DictionaryFileDefinitio
     __getOriginalDefinition() {
         return this.#def;
     }
+}
+
+/**
+ * Joins a dictionary path with the legacy `file` field, then replaces `${env:NAME}` in the joined path as a whole.
+ * Without `env`, the joined path can't hold `${env:NAME}`.
+ * @returns the path to use, and the raw path when a substitution changed it or it can't be used.
+ */
+function substituteDictPath(
+    dir: string,
+    file: string,
+    env: EnvSubstitution | undefined,
+): { path: string; raw?: string | undefined; error?: FilePathError | undefined } {
+    const raw = joinRaw(dir, file);
+    if (!env) {
+        const error = checkNoEnv(raw);
+        return error ? { path: raw, raw, error } : { path: fixDicPath(dir, file) };
+    }
+    const substituted = raw ? env.substitute(raw) : raw;
+    if (substituted === raw) return { path: fixDicPath(dir, file) };
+    // The config file is rejected, so the path is never used.
+    if (substituted === undefined) return { path: '' };
+    return { path: substituted, raw };
+}
+
+/**
+ * Which raw path is kept:
+ * - none for a local file from a substitution: it's named as it resolves, so it must exist, and it's checked once the
+ *   config file is read;
+ * - for anything else, the raw path, which names the dictionary if it fails to load.
+ * @returns the raw path to keep, if any.
+ */
+function rawPathToShow(
+    raw: string | undefined,
+    url: URL | undefined,
+    env: EnvSubstitution | undefined,
+): string | undefined {
+    if (!raw) return undefined;
+    if (!env || url?.protocol !== 'file:') return raw;
+    env.requireFile(raw, url);
+    return undefined;
+}
+
+/**
+ * Joins without normalizing, so the result is still a raw path and a `..` can't remove a placeholder.
+ */
+function joinRaw(dir: string, file: string): string {
+    if (!dir || !file) return dir || file;
+    return /[/\\]$/.test(dir) ? dir + file : `${dir}/${file}`;
 }

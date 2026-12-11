@@ -1,7 +1,7 @@
 import type { SuggestionCollector, SuggestionResult } from 'cspell-trie-lib';
 import { CASE_INSENSITIVE_PREFIX, CompoundWordsMethod } from 'cspell-trie-lib';
 
-import { isDefined } from '../util/util.js';
+import { isDefined, sourceUrl } from '../util/util.js';
 import * as Defaults from './defaults.js';
 import type {
     FindResult,
@@ -25,16 +25,18 @@ class SpellingDictionaryCollectionImpl implements SpellingDictionaryCollection {
     readonly type = 'SpellingDictionaryCollection';
     readonly dictionaries: readonly SpellingDictionary[];
     readonly source: string;
+    readonly url: URL | undefined;
     readonly isDictionaryCaseSensitive: boolean;
     readonly containsNoSuggestWords: boolean;
 
     constructor(
         dictionaries: readonly SpellingDictionary[],
         readonly name: string,
-        source?: string,
+        source?: string | URL,
     ) {
         this.dictionaries = [...dictionaries].sort((a, b) => b.size - a.size);
-        this.source = source || this.dictionaries.map((d) => d.name).join(', ');
+        this.source = source?.toString() || this.dictionaries.map((d) => d.name).join(', ');
+        this.url = sourceUrl(source);
         this.isDictionaryCaseSensitive = this.dictionaries.reduce((a, b) => a || b.isDictionaryCaseSensitive, false);
         this.containsNoSuggestWords = this.dictionaries.reduce((a, b) => a || b.containsNoSuggestWords, false);
     }
@@ -124,7 +126,7 @@ class SpellingDictionaryCollectionImpl implements SpellingDictionaryCollection {
 export function createCollection(
     dictionaries: readonly SpellingDictionary[],
     name: string,
-    source?: string,
+    source?: string | URL,
 ): SpellingDictionaryCollection {
     return new SpellingDictionaryCollectionImpl(dictionaries, name, source);
 }

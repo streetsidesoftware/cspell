@@ -7,6 +7,9 @@ on:
     paths:
       - 'packages/cspell-types/**/*.ts'
       - 'website/_static/**'
+      - 'website/_snippets/**'
+  schedule:
+    - cron: '0 7 * * 1' # Monday at 7 UTC
   workflow_dispatch:
 
 permissions:

@@ -1,9 +1,11 @@
-import { toFileDirURL, toFilePathOrHref, toFileURL } from '@cspell/url';
+import { cleanUrl, isUrlLike, toFileDirURL, toFilePathOrHref, toFileURL, urlRelative } from '@cspell/url';
 
 import { srcDirectory } from '../pkg-info.mjs';
+import { hasEnvPlaceholder } from './placeholders.js';
 
 export {
     addTrailingSlash,
+    cleanUrl,
     isDataURL,
     isFileURL,
     isUrlLike as isURLLike,
@@ -37,6 +39,38 @@ export function cwdURL(): URL {
 
 export function toFileUrl(file: string | URL): URL {
     return toFileURL(file, cwdURL());
+}
+
+/**
+ * Name a file for a message.
+ * - A local file under the current working directory, or under a folder at most three levels above it: relative to it.
+ * - Any other file or URL: in full.
+ */
+export function relativeToCwd(file: string | URL): string {
+    const url = toFileUrl(file);
+    if (url.protocol !== 'file:' || url.host) return url.href;
+    let relPath: string;
+    try {
+        relPath = urlRelative(cwdURL(), url);
+    } catch {
+        // The path has an invalid escape.
+        return url.href;
+    }
+    if (relPath.startsWith('/') || relPath.startsWith('../../../../')) return toFilePathOrHref(url);
+    return relPath.startsWith('../') ? relPath : `./${relPath}`;
+}
+
+/**
+ * How to show the location of a dictionary file:
+ * - a raw path, which holds `${env:`, as text: it has no URL;
+ * - a path as the URL of the local file;
+ * - a URL without its user name, password, query or fragment;
+ * - an invalid URL as text.
+ */
+export function toDisplayFileLocation(path: string): URL | string {
+    if (hasEnvPlaceholder(path)) return path;
+    const url = isUrlLike(path) ? URL.parse(path) : toFileUrl(path);
+    return url ? cleanUrl(url) : path;
 }
 
 export function fileURLOrPathToPath(filenameOrURL: string | URL): string {

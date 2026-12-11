@@ -34,6 +34,18 @@ export interface DictionaryFileDefinitionInternal
     readonly weightMap?: WeightMap | undefined;
     /** The path to the config file that contains this dictionary definition */
     readonly __source?: string | undefined;
+    /**
+     * The raw `path` from the config file, kept when it can't be used or a substitution made it a URL that isn't a
+     * local file. It names the dictionary if it fails to load.
+     */
+    readonly __rawPath?: string | undefined;
+    /**
+     * The raw `btrie` path from the config file, kept when it can't be used or a substitution made it a URL that
+     * isn't a local file. It names the dictionary if it fails to load.
+     */
+    readonly __rawBTrie?: string | undefined;
+    /** Why a path of the dictionary can't be used. Its file is never read. */
+    readonly __pathError?: (Error & { readonly rawPath: string }) | undefined;
 }
 
 export interface DictionaryFileDefinitionInternalWithSource extends DictionaryFileDefinitionInternal {
