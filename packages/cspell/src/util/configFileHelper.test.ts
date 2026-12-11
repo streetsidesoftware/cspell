@@ -155,6 +155,7 @@ describe('readConfigOrThrow', () => {
     afterEach(() => {
         vi.restoreAllMocks();
         delete process.env[environmentKeys.CSPELL_CONFIG_PATH];
+        delete process.env[environmentKeys.CSPELL_DEFAULT_CONFIG_PATH];
     });
 
     test('a config named in CSPELL_CONFIG_PATH that cannot be read', async () => {
@@ -168,6 +169,16 @@ describe('readConfigOrThrow', () => {
         vi.spyOn(process, 'cwd').mockReturnValue(j(root, 'fixtures/import/searched-import-error'));
 
         await expect(readConfigOrThrow(undefined)).rejects.toThrow('"./missing.json"');
+    });
+
+    test('a config from CSPELL_DEFAULT_CONFIG_PATH that imports a missing file', async () => {
+        process.env[environmentKeys.CSPELL_DEFAULT_CONFIG_PATH] = j(
+            root,
+            'fixtures/import/import-errors/missing-import.yaml',
+        );
+        vi.mocked(searchForConfig).mockImplementationOnce(async () => undefined);
+
+        await expect(readConfigOrThrow(undefined)).rejects.toThrow('"./missing.config.yaml"');
     });
 });
 
