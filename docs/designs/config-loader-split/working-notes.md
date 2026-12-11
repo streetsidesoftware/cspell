@@ -69,6 +69,13 @@ source of truth.
 - [ ] Callers that know the root pass it: `cspell lint`, `docValidator`, and the module-level wrappers in
       `defaultConfigLoader.ts`.
 - [ ] Update [Placeholders in config paths](../config-placeholders/README.md).
+- [ ] Remove the `CSPELL_GLOB_ROOT` side channel:
+  - `cspell lint` passes the root to the loader in place of `setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, …)`
+    (`lint.ts`).
+  - `resolveGlobRoot` (`configLoader.ts`) takes the default glob root from the loader's root, not from `getEnv`.
+  - `_toInternalSettings` (`CSpellSettingsServer.ts`) stops reading `envCSpellGlobRoot` for the base of a dictionary
+    path in settings without a source.
+  - Drop `CSPELL_GLOB_ROOT` from `cspell/src/environment.ts` and the comment in `application.mts`.
 
 ### Finishing
 
@@ -88,8 +95,10 @@ source of truth.
   (`_toInternalSettings`, then `patchFilename`, with no loader and so no root).
 - Whether imports later share one type with the public `ImportFileRef` (`filename`, `error`, `referencedBy`). It stays
   as it is in phase 3.
-- Lint passes `--root` by setting `CSPELL_GLOB_ROOT` (`lint.ts`), which `resolveGlobRoot` and `CSpellSettingsServer`
-  read back. With the root on the loader, it could go. With phase 6, or after it.
+- What dictionary paths in settings passed to the API, with no source, resolve against once `CSPELL_GLOB_ROOT` is gone:
+  the current working directory, or a root the caller passes.
+- What happens to `ENV_CSPELL_GLOB_ROOT`, exported by cspell-lib (`api.d.ts`), and to someone who sets
+  `CSPELL_GLOB_ROOT` themselves. It isn't in the user docs, only in the API reference.
 
 ## Notes
 
@@ -117,6 +126,17 @@ source of truth.
   calls, and throws. File references merge the first three.
 - The two existence checks differ slightly: `isMissingLocalFile` strips the query and fragment itself; `requireFile`
   cleans the URL with `cleanUrl` before `isFile` sees it.
+
+### Environment variables in cspell-lib
+
+- `CSPELL_GLOB_ROOT` is read in two places:
+  - `resolveGlobRoot` (`configLoader.ts`): the default glob root of a config file with version 0.1, with no version
+    while the variable is set, or in `.vscode` with no version.
+  - `CSpellSettingsServer.ts`: a module-level copy, refreshed on `onClearCache`, used by `resolveCwd()` as the base of
+    dictionary paths in settings without a source.
+- `cspell lint` sets it only for `--root` (`lint.ts`). `CSPELL_ROOT` is read by the CLI and doesn't set it
+  (`application.mts`).
+- With it gone, cspell-lib reads environment variables only for `${env:NAME}` in a local config file.
 
 ### Caching
 

@@ -92,6 +92,12 @@ directory, and one loader is kept for each root. The caches stay keyed by file.
 
 In almost every case there is exactly one root. The VS Code extension is the only case that might have more.
 
+The root reaches cspell-lib only from its caller, never through an environment variable. Today `cspell lint` hands
+`--root` to cspell-lib by setting `CSPELL_GLOB_ROOT`, and cspell-lib reads it back to pick the glob root of some config
+files and the folder that dictionary paths in settings passed to the API resolve against. That goes away. A variable
+set in the environment changes the settings of every API caller in the process, with nothing in the call to show why
+and no obvious way to opt out. `${env:NAME}` in a config file is different: whoever writes it asks for the value.
+
 ## Phases
 
 Each phase is one PR, and lands before the next starts.
