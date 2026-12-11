@@ -47,7 +47,7 @@ The decisions:
 - **One resolver per config file.** Everything about a path depends on the file it's written in, plus the run. Handing
   normalizing one object for that replaces the config file URL plus the extra parameters it takes today.
 - **Refactors first, the feature last.** Each refactor lands on its own, with no change in behavior, so the existing
-  tests check it. `${root}` in paths is the only change users notice, and the root option only makes sense once
+  tests check it. `${root}` in paths is the only change users notice, and the context only makes sense once
   something uses it.
 
 ## File references
