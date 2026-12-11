@@ -7,6 +7,12 @@ source of truth.
 
 ## To do
 
+### Before phase 6: the glob root of a config with no version
+
+- [ ] In `resolveGlobRoot` (`configLoader.ts`), drop the branch that gives a config file with no version the default
+      glob root while `CSPELL_GLOB_ROOT` is set. That config's glob root is its own folder, as for version 0.2.
+- [ ] Its own `fix:` PR, from `main`.
+
 ### Phase 1: file references and the resolver, for reporters
 
 - [ ] Add the file reference type and the per-file resolver in `packages/cspell-lib/src/lib/util/`.
@@ -77,10 +83,9 @@ source of truth.
 - [ ] Remove the `CSPELL_GLOB_ROOT` side channel:
   - Remove `setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, …)` from `lint.ts`. The root reaches the loader through the
     context.
-  - `resolveGlobRoot` (`configLoader.ts`) takes the default glob root from the context's root, not from `getEnv`. Today
-    the variable is set only for `--root`, so the branch for a config with no version fires only then, and `.vscode`
-    falls back to `${cwd}`. Those branches fire only when the context has a root set, not when it defaults to the
-    working directory.
+  - `resolveGlobRoot` (`configLoader.ts`) takes the default glob root from the context's root, not from `getEnv`. The
+    default glob root applies to version 0.1 and to `.vscode` with no version, which falls back to `${cwd}` when no
+    root is set. Use the context's root only when one was set, not when it defaults to the working directory.
   - `_toInternalSettings` (`CSpellSettingsServer.ts`) stops reading `envCSpellGlobRoot` for the base of a dictionary
     path in settings without a source.
   - Drop `CSPELL_GLOB_ROOT` from `cspell/src/environment.ts`, the comment in `application.mts`, and the variables
@@ -107,10 +112,8 @@ source of truth.
 - The context's environment variables: a record, or a lookup that can report "no access". In Deno, cspell-lib checks
   permission before reading a variable, and the error says "no access", not "not set". A record leaves that check to
   the caller. The default global context comes from the process, so the check stays in cspell-lib at least for it.
-- What sets the context's root: `--root` only, or `CSPELL_ROOT` too. `${root}` in globs honors both today, but the
-  glob root of a config with no version, or in `.vscode`, changes only for `--root` (`application.mts`, `lint.ts`).
-  One root field can't keep both: either `CSPELL_ROOT` starts moving those glob roots, or `${root}` in config paths
-  ignores it. Keeping "given by `--root`" as its own fact would preserve both.
+- Whether the `.vscode` branch in `resolveGlobRoot` (a config in `.vscode` with no version takes the default glob
+  root) is deliberate or another accident.
 - Whether the lint API (`lint()` in `lint.ts`, which cspell-action calls) sets the global context. Setting it there
   changes process-wide state and clears caches on each call. Not setting it leaves cspell-action to set the context
   itself.
@@ -151,6 +154,8 @@ source of truth.
 
 ### Environment variables in cspell-lib
 
+- The context's root comes from `--root` or `CSPELL_ROOT`. They differ today only in the glob root of a config with
+  no version, which the fix before phase 6 removes.
 - `CSPELL_GLOB_ROOT` is read in two places:
   - `resolveGlobRoot` (`configLoader.ts`): the default glob root of a config file with version 0.1, with no version
     while the variable is set, or in `.vscode` with no version.
