@@ -71,8 +71,8 @@ source of truth.
       `process.env` and `process.cwd()`.
 - [ ] The resolver replaces `${root}` like `${cwd}`, `${userHome}` and `${pathSeparator}`.
 - [ ] The CLI sets the global context once at startup, for every command that loads config (`lint`, `check`,
-      `trace`, `suggestions`, `dictionaries`): its root, working directory, and environment. Today `check` takes its root
-      from `CSPELL_ROOT` (`application.mts`).
+      `trace`, `suggestions`, `dictionaries`): its root, working directory, and environment. Today `check` takes its
+      root from `CSPELL_ROOT` (`application.mts`).
 - [ ] Update [Placeholders in config paths](../config-placeholders/README.md).
 - [ ] Remove the `CSPELL_GLOB_ROOT` side channel:
   - Remove `setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, …)` from `lint.ts`. The root reaches the loader through the
