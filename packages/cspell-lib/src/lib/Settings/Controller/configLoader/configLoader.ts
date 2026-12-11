@@ -28,6 +28,7 @@ import {
     resolveFileWithURL,
     toFileDirURL,
     toFilePathOrHref,
+    toMessageFileName,
     windowsDriveLetterToUpper,
 } from '../../../util/url.js';
 import {
@@ -262,7 +263,8 @@ export class ConfigLoader implements IConfigLoader {
         const ref = await this.resolveFilename(filenameOrURL.toString(), relativeTo || toFileDirURL('./'));
         const url = toFileURL(ref.filename);
         const href = url.href;
-        if (ref.error) return new ImportError(`Failed to read config file: "${ref.filename}"`, ref.error);
+        if (ref.error)
+            return new ImportError(`Failed to read config file: "${toMessageFileName(ref.filename)}"`, ref.error);
         const cached = this.cachedConfigFiles.get(href);
         if (cached) return cached;
         return this.cachedPendingConfigFile.getOrInsertComputed(href, async () => {
@@ -273,7 +275,7 @@ export class ConfigLoader implements IConfigLoader {
                 return file;
             } catch (error) {
                 // console.warn('Debug: %o', { href, error });
-                return new ImportError(`Failed to read config file: "${ref.filename}"`, error);
+                return new ImportError(`Failed to read config file: "${toMessageFileName(ref.filename)}"`, error);
             } finally {
                 setTimeout(() => this.cachedPendingConfigFile.delete(href), 1);
             }

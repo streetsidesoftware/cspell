@@ -1,3 +1,5 @@
+import { cleanUrl } from '@cspell/url';
+
 export class FetchUrlError extends Error implements NodeJS.ErrnoException {
     constructor(
         message: string,
@@ -5,7 +7,8 @@ export class FetchUrlError extends Error implements NodeJS.ErrnoException {
         readonly status: number | undefined,
         readonly url: URL,
     ) {
-        super(message);
+        // Node's fetch puts the full URL in some messages.
+        super(message.replaceAll(url.href, cleanUrl(url).href));
         this.name = 'FetchUrlError';
     }
 

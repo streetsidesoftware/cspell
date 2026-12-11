@@ -605,6 +605,17 @@ describe('Validate search/load config files', () => {
         expect(cfg3).not.toBe(cfg);
     });
 
+    test('readConfigFile names a URL without its user name, password, query or fragment', async () => {
+        const loader = createConfigLoader();
+        const url = 'https://user:token@example.invalid/cspell.json?key=abc#part';
+        const result = await loader.readConfigFile(url);
+        assert(result instanceof Error);
+        const text = `${result.message}\n${String(result.cause)}`;
+        expect(result.message).toContain('Failed to read config file: "https://example.invalid/cspell.json"');
+        expect(text).not.toContain('token');
+        expect(text).not.toContain('key=abc');
+    });
+
     test('readConfigFile pending', async () => {
         const loader = getDefaultConfigLoader();
         const filename = rp('cspell.config.json');

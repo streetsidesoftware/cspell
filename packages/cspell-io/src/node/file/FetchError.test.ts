@@ -31,6 +31,21 @@ describe('FetchError', () => {
         expect(e.url).toBe(url);
     });
 
+    test('fromError names the URL without its user name, password, query or fragment', () => {
+        const url = new URL('https://user:token@example.com/words.txt?key=abc#part');
+        const error = new TypeError(`Request cannot be constructed from a URL that includes credentials: ${url.href}`);
+        const e = FetchUrlError.fromError(url, error);
+        expect(e.message).toBe(
+            'Request cannot be constructed from a URL that includes credentials: https://example.com/words.txt',
+        );
+    });
+
+    test('Validate Node fetch assumptions: a URL with credentials is in the message', async () => {
+        // FetchUrlError relies on the message holding `url.href` exactly.
+        const url = new URL('https://user:token@example.invalid/words.txt');
+        await expect(fetch(url)).rejects.toThrow(url.href);
+    });
+
     test.each`
         err                      | expected
         ${new Error('Not good')} | ${new Error('Not good')}

@@ -48,6 +48,16 @@ describe('cspellJson', () => {
     });
 
     test.each`
+        uri                                                     | content | expected
+        ${'https://user:token@example.com/cspell.json?key=abc'} | ${'[]'} | ${'Unable to parse https://example.com/cspell.json'}
+        ${'https://user:token@example.com/cspell.js?key=abc'}   | ${''}   | ${'Unable to parse config file: "https://example.com/cspell.js"'}
+    `('fail names the URL without its user name, password, query or fragment $uri', ({ uri, content, expected }) => {
+        expect(() => serializerCSpellJson.deserialize({ url: new URL(uri), content }, next)).toThrow(
+            expect.objectContaining({ message: expected }),
+        );
+    });
+
+    test.each`
         uri                  | content                   | expected
         ${'cspell.json'}     | ${'{\n\t"name": "name"}'} | ${json({ name: 'name' }, '\t')}
         ${'cspell.json?x=5'} | ${'{\n  "words":[]}'}     | ${json({ words: [] }, 2)}
