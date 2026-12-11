@@ -72,10 +72,14 @@ source of truth.
 - [ ] Remove the `CSPELL_GLOB_ROOT` side channel:
   - `cspell lint` passes the root to the loader in place of `setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, …)`
     (`lint.ts`).
-  - `resolveGlobRoot` (`configLoader.ts`) takes the default glob root from the loader's root, not from `getEnv`.
+  - `resolveGlobRoot` (`configLoader.ts`) takes the default glob root from the loader's root, not from `getEnv`. The
+    loader must know whether the caller gave the root or it's the default. Today the variable is set only for
+    `--root`, so the branch for a config with no version fires only then, and `.vscode` falls back to `${cwd}`. A root
+    that defaults to the cwd must not trigger them.
   - `_toInternalSettings` (`CSpellSettingsServer.ts`) stops reading `envCSpellGlobRoot` for the base of a dictionary
     path in settings without a source.
-  - Drop `CSPELL_GLOB_ROOT` from `cspell/src/environment.ts` and the comment in `application.mts`.
+  - Drop `CSPELL_GLOB_ROOT` from `cspell/src/environment.ts`, the comment in `application.mts`, and the variables
+    `integration-tests/src/check.ts` passes to its cspell runs.
 
 ### Finishing
 
