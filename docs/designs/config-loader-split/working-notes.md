@@ -51,11 +51,16 @@ source of truth.
 - [ ] Remove `EnvSubstitution` and the `env` parameter from `#loadImports`, `mergeImports`, the `normalize*`
       functions, and `DictionarySettings.ts`.
 - [ ] `rejectConfigFile` takes the errors gathered from the references.
+- [ ] `importSettings` fills a shared `ImportedConfigEntry` from async callbacks and stores the same read error twice
+      (the `mergeImports` callback and the check after `pCfgFile`). Store it once, on the reference.
 
 ### Phase 4: normalizing
 
 - [ ] Move the `normalize*` calls out of `mergeImports` into a step that takes the config file and its resolver and
       returns the settings and their errors.
+- [ ] Remove the catch around each config file's merge in `_mergeConfigFileWithImports` (added in cspell#9832), once
+      a config mistake no longer throws. While it stays, the first throw stops the remaining checks, a config mistake
+      and a cspell bug both show as "Failed to load", and messages such as "Invalid Reporter" don't name the path.
 
 ### Phase 5: the reader
 
@@ -115,6 +120,10 @@ source of truth.
 - Whether `CSPELL_ROOT` gets the same effects as `--root` in phase 6, in the three places listed under
   [Environment variables in cspell-lib](#environment-variables-in-cspell-lib). One root in the context does that;
   keeping them apart means the context records whether `--root` set the root. `CSPELL_ROOT` isn't in a release yet.
+- Where errors that aren't about a path go. They have no file reference and throw today: a reporter that isn't a
+  string or an array starting with one (`normalizeRawSettings.ts`), a bad `vfs` key (the `assert` in
+  `registerVirtualFiles`), and a PnP setup failure (`setupPnp`). The first could join normalizing's errors (phase 4);
+  the other two happen in the loader.
 - Whether the `.vscode` branch in `resolveGlobRoot` (a config in `.vscode` with no version takes the default glob
   root) is deliberate or another accident.
 - Whether the lint API (`lint()` in `lint.ts`, which cspell-action calls) sets the global context. Setting it there
@@ -154,6 +163,15 @@ source of truth.
   calls, and throws. File references merge the first three.
 - The two existence checks differ slightly: `isMissingLocalFile` strips the query and fragment itself; `requireFile`
   cleans the URL with `cleanUrl` before `isFile` sees it.
+
+### Behavior pinned since cspell#9832
+
+Tests in `configLoader.test.ts` ("placeholders in config paths", "normalizeSettings with Error", "Validate PnP zero
+trust") pin this; keep it through the phases:
+
+- A rejected config file keeps its imports (`__imports`), so their errors are still reported.
+- An import's errors and the importing file's own errors are both reported.
+- An untrusted PnP setup rejects the config file instead of throwing.
 
 ### Environment variables in cspell-lib
 
