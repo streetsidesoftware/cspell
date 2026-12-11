@@ -284,13 +284,10 @@ describe('Validate Glob resolution', () => {
 
         expect(settingsV.version).toEqual(currentSettingsFileVersion);
 
-        expect(settingsV1).toEqual(oc({ version: '0.1' }));
-        expect(settingsV).not.toEqual(sampleSettings);
+        expect(settingsV1).toEqual(oc({ version: '0.1', globRoot: rp('samples') }));
+        // A config file with no version keeps its own glob root.
+        expect(settingsV).toEqual(sampleSettings);
         expect(settingsV1).not.toEqual(sampleSettingsV1);
-
-        delete settingsV1.version;
-        delete settingsV.version;
-        expect(settingsV1).toEqual(settingsV);
     });
 
     test('globs with relative globRoot', async () => {
@@ -969,6 +966,26 @@ describe('Validate resolveGlobRoot', () => {
     `('resolveGlobRoot $globRoot, $cfgUrl', ({ globRoot, cfgUrl, expected }) => {
         const url = toFileUrl(cfgUrl);
         const r = resolveGlobRoot({ globRoot }, url);
+        expect(r).toEqual(expected);
+    });
+});
+
+describe('Validate resolveGlobRoot with CSPELL_GLOB_ROOT', () => {
+    const globRootEnv = rp('samples');
+
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
+    test.each`
+        version      | cfgUrl                                          | expected
+        ${undefined} | ${import.meta.url}                              | ${rp(fileURLToPath(u('.', import.meta.url)))}
+        ${'0.2'}     | ${import.meta.url}                              | ${rp(fileURLToPath(u('.', import.meta.url)))}
+        ${'0.1'}     | ${import.meta.url}                              | ${globRootEnv}
+        ${undefined} | ${uh('./.vscode/cspell.json', import.meta.url)} | ${globRootEnv}
+    `('resolveGlobRoot version: $version, $cfgUrl', ({ version, cfgUrl, expected }) => {
+        vi.stubEnv(ENV_CSPELL_GLOB_ROOT, globRootEnv);
+        const r = resolveGlobRoot({ version }, toFileUrl(cfgUrl));
         expect(r).toEqual(expected);
     });
 });

@@ -255,11 +255,11 @@ describe('Validate the Application', () => {
             return reporter.issues.map((issue) => issue.text);
         }
 
-        test('has the root as its glob root', testOptions, async () => {
+        test('keeps its own glob root with --root', testOptions, async () => {
             const reporter = new InMemoryReporter();
             await App.lint(['**'], { root: j(globRoot, 'project'), config }, reporter);
-            // `/generated/**` is relative to the root.
-            expect(reportedWords(reporter)).not.toContain('zqxgenerated');
+            // `/generated/**` is relative to the configuration file.
+            expect(reportedWords(reporter)).toContain('zqxgenerated');
         });
 
         test('keeps its own glob root with CSPELL_ROOT', testOptions, async () => {
