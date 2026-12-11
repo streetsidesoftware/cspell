@@ -132,9 +132,8 @@ Each phase is one PR, and lands before the next starts.
    away. This is a feature, and it updates [Placeholders in config paths](../config-placeholders/README.md), which says
    anchors don't change.
 
-Before phase 6, a fix stops `--root` from moving the glob root of a config file with no version. That rule was an
-accident, not a step in moving away from version 0.1. Without it, `--root` and `CSPELL_ROOT` set the same root, so the
-context holds one root, whatever set it.
+Before phase 6, a fix stops `--root` from moving the glob root of a config file with no version, outside `.vscode`.
+That rule was an accident, not a step in moving away from version 0.1.
 
 Phases 1 to 3 remove the collector. Phases 4 and 5 finish the split. Phase 6 needs the resolver from phases 1 to 3,
 but not phases 4 and 5.
