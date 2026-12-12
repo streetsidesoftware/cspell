@@ -51,9 +51,8 @@ The decisions:
   that reports or shows a path always has the raw one at hand, as the placeholders design requires.
 - **One resolver per config file.** Everything about a path depends on the file it's written in, plus the run. Handing
   normalizing one object for that replaces the config file URL plus the extra parameters it takes today.
-- **Glob roots first, then the split, then `${root}` in paths.** The glob root steps are small fixes that people notice,
-  and they don't touch path resolution. The split comes in phases small enough to review one at a time. `${root}` in
-  paths needs the resolver from the split, so it comes last.
+- **Glob roots and paths are separate tracks.** Each has its own steps, and neither waits on the other. The config
+  loader context is the only thing both use. See [Phases](#phases).
 
 ## File references
 
@@ -158,27 +157,31 @@ People want behavior that is consistent, predictable, and reliable. The decision
   the root, and it has a glob tied to its glob root. The fix is to add `"globRoot": "${root}"`, or to check the globs
   and disable the switch. A config the switch doesn't change gets no warning.
 
-The switch arrives before the split: see [Phases](#phases).
-
 ## Phases
 
-Each step is one PR, and lands before the next starts. cspell can be released after any of them.
+Each step is one PR, and cspell can be released after any of them. Glob roots and paths are separate tracks, and
+neither waits on the other. Within a track, each step lands before the next starts.
 
-Glob roots come first:
+The config loader context is the only point of contact. Glob roots step 2 needs it for the root and the switch. Paths
+phase 6 needs it for the root, the environment variables and the working directory. Whichever lands first creates it.
 
-- **The `.vscode` fix.** A config file in `.vscode` gets its glob root the way one in `.config` gets it.
-- **The config loader context.** The loader gets a context that holds the root and the legacy switch. The lint API sets
-  the global config loader context from its root and the switch, and the command line goes through it. That replaces
-  `CSPELL_GLOB_ROOT` in cspell-lib: the glob root rules ask the config loader context whether a root was given, and take
-  `${root}`, which the glob matcher resolves as it does today. Nothing reads the variable after this step, the command
-  line included: it was only the channel for `--root`. A relative dictionary path in settings passed to the API resolves
-  against the working directory, as it does today when the variable isn't set: resolving those paths is the caller's
-  job. The switch is enabled by default, so results don't change, unless someone set `CSPELL_GLOB_ROOT` by hand. An API
-  user who needs separate settings in one process creates their own loader.
-- **The switch's options and its warning.** The lint API and the command line get an option for the switch, and the
-  warning shows while it's enabled. cspell-action then releases with an input for it.
+### Glob roots
 
-Then the split:
+1. **The `.vscode` fix.** A config file in `.vscode` gets its glob root the way one in `.config` gets it.
+2. **The config loader context.** The loader gets a context that holds the root and the legacy switch. The lint API sets
+   the global config loader context from its root and the switch, and the command line goes through it. That replaces
+   `CSPELL_GLOB_ROOT` in cspell-lib: the glob root rules ask the config loader context whether a root was given, and
+   take `${root}`, which the glob matcher resolves as it does today. Nothing reads the variable after this step, the
+   command line included: it was only the channel for `--root`. A relative dictionary path in settings passed to the API
+   resolves against the working directory, as it does today when the variable isn't set: resolving those paths is the
+   caller's job. The switch is enabled by default, so results don't change, unless someone set `CSPELL_GLOB_ROOT` by
+   hand. An API user who needs separate settings in one process creates their own loader.
+3. **The switch's options and its warning.** The lint API and the command line get an option for the switch, and the
+   warning shows while it's enabled. cspell-action then releases with an input for it.
+
+In v11 the switch is disabled by default. In v12 it's removed.
+
+### Paths
 
 1. **File references and the resolver, for reporters.** Reporters are the smallest case, so the shape is reviewed
    without the rest in the way. Other paths keep the old route for now.
@@ -188,11 +191,9 @@ Then the split:
 4. **Normalizing.** Normalizing a config file becomes a step of its own that returns the settings and their errors. The
    loader keeps the graph, the merge, and the rejection.
 5. **The reader.** Reading, caching, and trust move out of the loader. This phase doesn't depend on the others.
-6. **`${root}` in paths.** The config loader context gains the environment variables and the working directory. The
+6. **`${root}` in paths.** The config loader context holds the environment variables and the working directory too. The
    resolver reads them and the root from it, and replaces `${root}` like the other anchors. This is a feature, and it
    updates [Placeholders in config paths](../config-placeholders/README.md), which says anchors don't change.
 
 Phases 1 to 3 remove the collector. Phases 4 and 5 finish the split. Phase 6 needs the resolver from phases 1 to 3,
 but not phases 4 and 5.
-
-In v11 the switch is disabled by default. In v12 it's removed.
