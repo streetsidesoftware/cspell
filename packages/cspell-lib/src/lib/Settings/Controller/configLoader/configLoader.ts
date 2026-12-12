@@ -846,7 +846,7 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL): str
     const globRoot =
         rawRoot.startsWith('${cwd}') || rawRoot.startsWith('${root}')
             ? rawRoot
-            : resolveFileWithURL(rawRoot, new URL(settingsFileDir));
+            : resolveFileWithURL(rawRoot, new URL(uriSettingsFileDir.toString()));
 
     return typeof globRoot === 'string'
         ? globRoot
