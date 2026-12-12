@@ -204,7 +204,8 @@ trust") pin this; keep it through the phases:
 
 - `--root` sets `CSPELL_GLOB_ROOT`; `CSPELL_ROOT` doesn't. After the `.vscode` fix and the config loader context, they
   differ in two places, where `--root` gives the default glob root and `CSPELL_ROOT` doesn't:
-  - the glob root of a config with no version, including one in `.config`, while the legacy rule applies;
+  - the glob root of a config with no version, including one in `.config` or `.vscode`, while the legacy rule
+    applies;
   - the glob root of a config with version 0.1.
 - `CSPELL_GLOB_ROOT` is read in two places:
   - `resolveGlobRoot` (`configLoader.ts`): the default glob root of a config file with version 0.1, with no version
