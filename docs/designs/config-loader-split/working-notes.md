@@ -12,8 +12,6 @@ source of truth.
 - [ ] Add the config loader context type (the shape being explored is in Notes). It holds what the step that creates it
       needs. The other step adds its own fields.
 - [ ] `setContext` on the shared loader sets the global config loader context and clears every cache that depends on it.
-      That includes `cacheInternalSettings` and `cwdResolver` in `CSpellSettingsServer.ts`, which today clear only on
-      `onClearCache`, and `clearCachedSettingsFiles` doesn't emit that event.
 - [ ] Until it's set, the global config loader context has no root, the switch enabled, and the environment variables
       and working directory of the process.
 - [ ] `createConfigLoader` takes a context, for a caller that needs its own.
@@ -28,11 +26,11 @@ source of truth.
 ### Step 2: the config loader context
 
 - [ ] The config loader context holds the root and the `legacyGlobBehavior` switch, enabled by default.
-- [ ] The lint API (`lint()` in `lint.ts`, which cspell-action calls) sets the global config loader context from its
-      root when one was given (not the working directory default) and the switch. The CLI passes `--root`, else
-      `CSPELL_ROOT`, as its root. Update the comment in `application.mts`, which says `CSPELL_ROOT` stays out. The CLI
-      goes through it. Results don't change, unless someone set `CSPELL_GLOB_ROOT` by hand. Setting the config loader
-      context clears the caches that depend on it.
+- [ ] The lint API (`lint()` in `application.mts`, which cspell-action calls; `runLint` in `lint.ts` sets it) sets the
+      global config loader context from its root when one was given (not the working directory default) and the switch.
+      The CLI passes `--root`, else `CSPELL_ROOT`, as its root. Update the comment in `application.mts`, which says
+      `CSPELL_ROOT` stays out. The CLI goes through it. Results don't change, unless someone set `CSPELL_GLOB_ROOT` by
+      hand. Setting the config loader context clears the caches that depend on it.
 - [ ] A config with no `version` and no `globRoot` takes `${root}` as its glob root only when the switch is enabled and
       a root was given.
 - [ ] Remove the `CSPELL_GLOB_ROOT` side channel:
@@ -122,6 +120,9 @@ source of truth.
 
 ### Phase 6: `${root}` in paths
 
+- [ ] Setting the config loader context also clears `cacheInternalSettings` and `cwdResolver` in
+      `CSpellSettingsServer.ts`, which depend on the working directory. Today they clear only on `onClearCache`, and
+      `clearCachedSettingsFiles` doesn't emit that event.
 - [ ] The config loader context holds the environment variables and the working directory too. Until it's set, they
       come from the process: `process.env` and `process.cwd()`.
 - [ ] The resolver reads `${env:NAME}` values, the working directory, and the root from the config loader context, not
