@@ -49,6 +49,8 @@ source of truth.
     `cspell/src/environment.ts`, the comment in `application.mts`, and the variables `integration-tests/src/check.ts`
     passes to its cspell runs. Someone who set it by hand sets `"globRoot"` to that folder in the config instead.
   - Mark `ENV_CSPELL_GLOB_ROOT` in cspell-lib's API deprecated: cspell-lib no longer reads it.
+- [ ] Update the `globRoot` doc comment (`CSpellSettingsDef.ts`), which says version 0.1 defaults to `${cwd}`: it's
+      `${root}` when a root was given, else `${cwd}`. Regenerate the schema.
 
 ### Step 3: the switch's options and the warning
 
