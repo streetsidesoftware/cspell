@@ -74,6 +74,9 @@ one of them.
   too. A boolean that only enables one effect gets a sentence that says what `true` does.
 - Don't write a paragraph full of `code` references. Split it into sentences or a list.
 - Leave out alternatives you rejected.
+- Give a `@param` for every parameter, in order, or for none. Write them only when every parameter needs more than its
+  name and type say. Otherwise, explain the parameters in the comment's text, in no more words than a `@param` would
+  take. The comment is still about what the function does.
 - Keep comment lines to 140 characters or fewer.
 - In tests, the test name states the intent. Comment only on setup that isn't obvious.
 - Follow the [Word choice](./writing-for-users.md#word-choice) rules, in internal comments too.
@@ -100,7 +103,7 @@ Leave out:
 A comment never takes longer to read than the code it describes. Give a reason once, not in every place it applies.
 
 Most internal code needs no doc comment. Add one only when it carries something from the list above. Internal terms are
-fine here. When one argument needs explaining, say it in the comment's text, not in a lone `@param`.
+fine here.
 
 A name and its comment don't restate what the file and the code around them make clear. A comment that's hard to write
 can mean the name is wrong. Fix the name first.
@@ -166,7 +169,7 @@ throws, and what to use instead.
 ### Tags
 
 - `@default` on a line of its own for a default: `@default true`. Quote a string: `@default "utf-8"`.
-- `@param` for every parameter, or for none. `@returns` only when it adds something.
+- `@returns` only when it adds something.
 - No `@throws`. It goes stale and misleads.
 - Name another exported function or type with `{@link name}`, so the hover links to it.
 - `@example` when the summary and the types don't show how to call it. An example shows the call, then its result as
@@ -191,8 +194,8 @@ When behavior changes, or a fact needs adding:
 
 1. Reread the whole comment: the summary, the details, every `@param` and every example. Then reread the code behind
    that behavior.
-2. Find where the new fact belongs: the summary, a details paragraph, a list, a `@param`, or an example. Rewrite that
-   place so the fact fits, instead of appending it to the nearest sentence.
+2. Find where the new fact belongs: the summary, a details paragraph, a list, a `@param` when the comment has them, or
+   an example. Rewrite that place so the fact fits, instead of appending it to the nearest sentence.
 3. Update every example whose result changed.
 4. After renaming a parameter or an option, search the package's README, the website and the other doc comments for the
    old name.
@@ -228,7 +231,8 @@ export function spellCheckFile(
 ): Promise<SpellCheckFileResult>;
 ```
 
-After: one paragraph each for the file, the settings, the result, and the alternative. The `@param` lines are gone.
+After: one paragraph each for the file, the settings, the result, and the alternative. Only the file needed
+explaining, so it gets a paragraph, and the `@param` lines are gone.
 
 ```ts
 /**
