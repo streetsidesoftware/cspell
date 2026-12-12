@@ -98,6 +98,20 @@ Fitted. A config file that fails to load is reported instead of crashing ([#9832
 the failure into a rejected config file. The config loader design ([#9833], 2026-12) keeps it as the backstop, so
 users never see a stack trace, and records each error where it happens.
 
+## 2026-12: A config in `.vscode` with no version uses the folder above
+
+Deliberate. A config in `.vscode` takes the folder above as its glob root, as one in `.config` does ([#9838]). That
+ends the 2021-04 rule that sent a `.vscode` config with no `version` to the working directory. While `CSPELL_GLOB_ROOT`
+is set, a config with no version still takes the root, so a run with `--root` gives the same result as before.
+
+## 2026-12: `--root` works as if cspell ran from that folder
+
+Deliberate. The maintainer set the goal for `--root`: `cspell --root <folder>` works as if cspell ran from `<folder>`.
+`--root` runs cspell against another location without changing the current directory. Paths typed on the command line
+to control the run, such as `--config` and `--file-list`, stay relative to the current directory. The goal was first
+stated in 2026-11, and the config loader design records it ([#9833]). The 2021-02 rule where a root moves the glob root
+of a config with no version breaks it.
+
 [#921]: https://github.com/streetsidesoftware/cspell/issues/921
 [#924]: https://github.com/streetsidesoftware/cspell/issues/924
 [#946]: https://github.com/streetsidesoftware/cspell/issues/946
@@ -115,4 +129,5 @@ users never see a stack trace, and records each error where it happens.
 [#9819]: https://github.com/streetsidesoftware/cspell/issues/9819
 [#9832]: https://github.com/streetsidesoftware/cspell/issues/9832
 [#9833]: https://github.com/streetsidesoftware/cspell/issues/9833
+[#9838]: https://github.com/streetsidesoftware/cspell/issues/9838
 [d1a7fa7875]: https://github.com/streetsidesoftware/cspell/commit/d1a7fa78759257d692598bf712254201ed0dd126
