@@ -95,5 +95,5 @@ version, with version 0.1, or in `.vscode`. The PR doesn't record why `CSPELL_RO
 ## 2026-12: A config file that fails to load is reported
 
 Fitted. A config file that fails to load is reported instead of crashing (cspell#9832). A catch-all in the loader turns
-the failure into a rejected config file. The config loader design (2026-12) plans to remove it once each error is
-reported where it happens.
+the failure into a rejected config file. The config loader design (cspell#9833, 2026-12) plans to remove it once each
+error is reported where it happens.
