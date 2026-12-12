@@ -64,8 +64,9 @@ export interface FileSettings extends ExtendableSettings, CommandLineSettings {
     /**
      * The root to use for glob patterns found in this configuration.
      *
-     * The location of a configuration file is the folder that holds it.
-     * For a configuration file in a `.config` or `.vscode` folder, it is the folder above.
+     * Globs are relative to the location of the configuration file that defines them.
+     * The exception is a configuration file directly in a `.config` or `.vscode` folder:
+     * its globs are relative to the folder that holds `.config` or `.vscode`.
      *
      * Default: location of the configuration file.
      *   For compatibility reasons, for config files with version 0.1, the glob root will
