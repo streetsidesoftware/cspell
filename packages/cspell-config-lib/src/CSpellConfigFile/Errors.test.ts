@@ -1,3 +1,5 @@
+import { inspect } from 'node:util';
+
 import { describe, expect, test } from 'vitest';
 
 import { assertParsed, ParseError } from './Errors.js';
@@ -13,6 +15,13 @@ describe('Errors', () => {
         const err = new ParseError(url, reason);
         expect(err.message).toBe(expected);
         expect(err.url).toBe(url);
+    });
+
+    test('ParseError keeps the url but leaves it out of a display of the error', () => {
+        const err = new ParseError(url);
+        expect(err.url).toBe(url);
+        expect(Object.keys(err)).not.toContain('url');
+        expect(inspect(err)).not.toContain('token');
     });
 
     test('assertParsed accepts a valid value', () => {

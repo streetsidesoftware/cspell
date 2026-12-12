@@ -950,14 +950,17 @@ function rejectConfigFile(
 }
 
 export class ConfigurationLoaderError extends Error {
-    constructor(
-        message: string,
-        public readonly configurationFile?: string,
-        public readonly relativeTo?: string | URL | undefined,
-        cause?: unknown,
-    ) {
+    declare readonly configurationFile?: string;
+    declare readonly relativeTo?: string | URL | undefined;
+
+    constructor(message: string, configurationFile?: string, relativeTo?: string | URL | undefined, cause?: unknown) {
         super(message);
         this.name = 'Configuration Loader Error';
+        // Not enumerable, so a display of the error leaves them out.
+        Object.defineProperties(this, {
+            configurationFile: { value: configurationFile },
+            relativeTo: { value: relativeTo },
+        });
         if (cause) {
             this.cause = cause;
         }
@@ -965,11 +968,10 @@ export class ConfigurationLoaderError extends Error {
 }
 
 export class ConfigurationLoaderFailedToResolveError extends ConfigurationLoaderError {
-    constructor(
-        public readonly configurationFile: string,
-        public readonly relativeTo: string | URL,
-        cause?: unknown,
-    ) {
+    declare readonly configurationFile: string;
+    declare readonly relativeTo: string | URL;
+
+    constructor(configurationFile: string, relativeTo: string | URL, cause?: unknown) {
         const relSource = relativeToCwd(relativeTo);
 
         const message = `Failed to resolve configuration file: "${configurationFile}" referenced from "${relSource}"`;

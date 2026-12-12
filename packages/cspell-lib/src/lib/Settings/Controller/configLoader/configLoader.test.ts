@@ -2,6 +2,7 @@ import { promises as fsp } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { inspect } from 'node:util';
 
 import type {
     CSpellSettingsWithSourceTrace,
@@ -686,6 +687,15 @@ describe('Validate search/load config files', () => {
     `('validateRawConfigVersion $config', ({ config, mocked, expected }) => {
         validateRawConfigVersion(cf('filename', config));
         expect(mocked).toHaveBeenCalledWith(expected);
+    });
+
+    test('ConfigurationLoaderFailedToResolveError keeps its fields but leaves them out of a display of the error', () => {
+        const relativeTo = new URL('https://user:token@example.invalid/cspell.json?key=abc#part');
+        const error = new ConfigurationLoaderFailedToResolveError('./missing.json', relativeTo);
+        expect(error.configurationFile).toBe('./missing.json');
+        expect(error.relativeTo).toBe(relativeTo);
+        expect(Object.keys(error)).not.toContain('relativeTo');
+        expect(inspect(error)).not.toContain('token');
     });
 
     test('validateRawConfigVersion names a URL without its user name, password, query or fragment', () => {

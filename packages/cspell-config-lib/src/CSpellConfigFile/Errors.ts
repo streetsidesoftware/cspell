@@ -1,12 +1,12 @@
 import { cleanUrl } from '@cspell/url';
 
 export class ParseError extends Error {
-    constructor(
-        readonly url: URL,
-        reason = 'Unable to parse',
-        options?: ErrorOptions,
-    ) {
+    declare readonly url: URL;
+
+    constructor(url: URL, reason = 'Unable to parse', options?: ErrorOptions) {
         super(`${reason} ${cleanUrl(url).href}`, options);
+        // Not enumerable, so a display of the error leaves it out.
+        Object.defineProperty(this, 'url', { value: url });
     }
 }
 
