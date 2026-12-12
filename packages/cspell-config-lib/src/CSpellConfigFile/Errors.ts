@@ -1,18 +1,14 @@
-import { cleanUrl } from '@cspell/url';
+import { ErrorWithUrlCleaned } from '../ErrorWithUrl.js';
 
-export class ParseError extends Error {
-    declare readonly url: URL;
-
+export class ParseError extends ErrorWithUrlCleaned {
     constructor(url: URL, reason = 'Unable to parse', options?: ErrorOptions) {
-        super(`${reason} ${cleanUrl(url).href}`, options);
-        // Not enumerable, so a display of the error leaves it out.
-        Object.defineProperty(this, 'url', { value: url });
+        super(`${reason} ${url.href}`, url, options);
     }
 }
 
-export class SerializeError extends Error {
-    constructor(readonly url: URL) {
-        super(`Unable to serialize config file: ${cleanUrl(url).href}`);
+export class SerializeError extends ErrorWithUrlCleaned {
+    constructor(url: URL) {
+        super(`Unable to serialize config file: ${url.href}`, url);
     }
 }
 

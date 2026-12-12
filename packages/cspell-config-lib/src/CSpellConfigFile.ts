@@ -1,6 +1,6 @@
 import type { CSpellSettings } from '@cspell/cspell-types';
-import { cleanUrl } from '@cspell/url';
 
+import { ErrorWithUrlCleaned } from './ErrorWithUrl.js';
 import type { ValueOf1 } from './types.js';
 import type { RCfgNode } from './UpdateConfig/CfgTree.js';
 
@@ -176,9 +176,9 @@ export function satisfiesCSpellConfigFile(obj: unknown): obj is ICSpellConfigFil
     return r;
 }
 
-export class ReadonlyConfigFileError extends Error {
-    constructor(readonly url: URL) {
-        super(`Config file is readonly: ${cleanUrl(url).href}`);
+export class ReadonlyConfigFileError extends ErrorWithUrlCleaned {
+    constructor(url: URL) {
+        super(`Config file is readonly: ${url.href}`, url);
     }
 }
 
