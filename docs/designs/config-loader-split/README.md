@@ -34,8 +34,9 @@ The loader is split by job, and a path written in a config file becomes a value 
   reads the errors from the file references it gets back. Nothing collects errors on the side.
 - **The reader** reads and caches config files, and knows which ones are trusted. Nothing in it depends on paths or
   placeholders.
-- **The context** holds what the run supplies: the environment variables, the working directory, and the root. The
-  loader uses it, so a path can use `${root}`, and cspell-lib reads these only through the context.
+- **The context** holds what the run supplies: the environment variables, the working directory, the root, and
+  whether the legacy glob behavior is enabled. The loader uses it, so a path can use `${root}`, and cspell-lib reads
+  these only through the context.
 
 The decisions:
 
@@ -83,7 +84,8 @@ references that need it.
 ## The context
 
 The context holds what the run supplies to config loading: the environment variables that `${env:NAME}` reads, the
-working directory, and the root. Each loader has one.
+working directory, the root, and whether the legacy glob behavior is enabled (see [Glob roots](#glob-roots)). Each
+loader has one.
 
 `${root}` stands for the root folder: the folder given with `--root` or `CSPELL_ROOT`, or else the current working
 directory. Globs already support it. Phase 6 adds it to paths. The root comes from the run, not from the config file. A
@@ -115,6 +117,34 @@ variable set in the environment changes the settings of every API caller in the 
 show why and no obvious way to opt out. `${env:NAME}` in a config file is different: whoever writes it asks for the
 value.
 
+## Glob roots
+
+When a root is given, a config file with no `version` and no `globRoot` takes the root as its glob root, instead of
+its own folder. That was an accident, not a step in moving away from version 0.1. It changes a result only when the
+config's own glob root isn't the root. Few people pass `--root` on the command line, but cspell-action always passes a
+root.
+
+A config in `.vscode` with no version takes the working directory as its glob root, or the root when one is given.
+That's the least predictable rule of all. The same config gives one result from the repo root and another from each
+workspace folder, and it makes no sense for nested workspaces.
+
+People want behavior that is consistent, predictable, and reliable. The decisions:
+
+- **`.vscode` behaves like `.config`.** A config in either folder takes the folder above as its glob root. This is a
+  fix, made now.
+- **The accident moves behind a switch, `legacyGlobBehavior`.** It's enabled by default in v10, disabled by default in
+  v11, and removed in v12. Marking the change as breaking and leaving people to work out what moved isn't a way
+  through. The switch and its warning are.
+- **The switch comes from the run, like the root.** It's part of the context. The command line gets an option for it,
+  so a local run can match CI, and cspell-action keeps passing the root as today and passes the switch from an input.
+  It isn't a config setting: someone who edits their config sets `"globRoot": "${root}"` instead.
+- **A warning shows the way.** While the switch is enabled, it warns for each config file whose globs it moves, and
+  names the file. That's a config with no `version` and no `globRoot`, when a root was given, its own glob root isn't
+  the root, and it has a glob that doesn't start with `**`. The fix is to add `"globRoot": "${root}"`, or to check the
+  globs and disable the switch. A config the switch doesn't change gets no warning.
+
+When the switch and its warning arrive is still open.
+
 ## Phases
 
 Each phase is one PR, and lands before the next starts.
@@ -132,8 +162,7 @@ Each phase is one PR, and lands before the next starts.
    away. This is a feature, and it updates [Placeholders in config paths](../config-placeholders/README.md), which says
    anchors don't change.
 
-Before phase 6, a fix stops `--root` from moving the glob root of a config file with no version, outside `.vscode`.
-That rule was an accident, not a step in moving away from version 0.1.
+Before phase 6, a fix gives a config file in `.vscode` its glob root the way one in `.config` gets it.
 
 Phases 1 to 3 remove the collector. Phases 4 and 5 finish the split. Phase 6 needs the resolver from phases 1 to 3,
 but not phases 4 and 5.

@@ -7,11 +7,23 @@ source of truth.
 
 ## To do
 
-### Before phase 6: the glob root of a config with no version
+### Before phase 6: the glob root of a config in `.vscode`
 
-- [ ] In `resolveGlobRoot` (`configLoader.ts`), drop the branch that gives a config file with no version the default
-      glob root while `CSPELL_GLOB_ROOT` is set. That config's glob root is its own folder, as for version 0.2.
+- [ ] In `resolveGlobRoot` (`configLoader.ts`), drop the `.vscode` branch. A config in `.vscode` with no version
+      takes the folder above as its glob root, as one in `.config` does. While `CSPELL_GLOB_ROOT` is set, both still
+      take the root.
 - [ ] Its own `fix:` PR, from `main`.
+
+### The `legacyGlobBehavior` switch (timing open)
+
+- [ ] The switch: enabled by default in v10, disabled by default in v11, removed in v12. It's part of the context.
+- [ ] A config with no `version` and no `globRoot` takes the root as its glob root only when the switch is enabled
+      and a root was given.
+- [ ] The warning, once per config file, naming the file: a root was given, no `version`, no `globRoot`, its own glob
+      root isn't the root, and it has a glob that doesn't start with `**`. It says to add `"globRoot": "${root}"`, or
+      to check the globs and disable the switch.
+- [ ] A command-line option for the switch, and the lint API takes it.
+- [ ] cspell-action: an input for the switch (another repo).
 
 ### Phase 1: file references and the resolver, for reporters
 
@@ -91,8 +103,9 @@ source of truth.
   - Remove `setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, …)` from `lint.ts`. The root reaches the loader through the
     context.
   - `resolveGlobRoot` (`configLoader.ts`) takes the default glob root from the context's root, not from `getEnv`. The
-    default glob root applies to version 0.1 and to `.vscode` with no version. Both fall back to `${cwd}` when no root
-    is set. Use the context's root only when one was set, not when it defaults to the working directory.
+    default glob root applies to version 0.1, and to a config with no version while the legacy switch applies.
+    Version 0.1 falls back to `${cwd}` when no root is set. Use the context's root only when one was set, not when it
+    defaults to the working directory.
   - `_toInternalSettings` (`CSpellSettingsServer.ts`) stops reading `envCSpellGlobRoot` for the base of a dictionary
     path in settings without a source.
   - Drop `CSPELL_GLOB_ROOT` from `cspell/src/environment.ts`, the comment in `application.mts`, and the variables
@@ -126,8 +139,7 @@ source of truth.
   string or an array starting with one (`normalizeRawSettings.ts`), a bad `vfs` key (the `assert` in
   `registerVirtualFiles`), and a PnP setup failure (`setupPnp`). The first could join normalizing's errors (phase 4);
   the other two happen in the loader.
-- Whether the `.vscode` branch in `resolveGlobRoot` (a config in `.vscode` with no version takes the default glob
-  root) is deliberate or another accident.
+- When the `legacyGlobBehavior` switch and its warning arrive: with the context in phase 6, or before it.
 - Whether the lint API (`lint()` in `lint.ts`, which cspell-action calls) sets the global context. Setting it there
   changes process-wide state and clears caches on each call. Not setting it leaves cspell-action to set the context
   itself.
@@ -177,10 +189,11 @@ trust") pin this; keep it through the phases:
 
 ### Environment variables in cspell-lib
 
-- `--root` sets `CSPELL_GLOB_ROOT`; `CSPELL_ROOT` doesn't. After the fix before phase 6, they still differ in three
-  places, where `--root` gives the root and `CSPELL_ROOT` gives the working directory:
+- `--root` sets `CSPELL_GLOB_ROOT`; `CSPELL_ROOT` doesn't. After the `.vscode` fix before phase 6, they differ in
+  three places, where `--root` gives the root and `CSPELL_ROOT` doesn't:
+  - the glob root of a config with no version, including one in `.config` or `.vscode`, while the legacy rule
+    applies;
   - the glob root of a config with version 0.1;
-  - the glob root of a config in `.vscode` with no version;
   - the base of dictionary paths in settings without a source (`resolveCwd()` in `CSpellSettingsServer.ts`).
 - `CSPELL_GLOB_ROOT` is read in two places:
   - `resolveGlobRoot` (`configLoader.ts`): the default glob root of a config file with version 0.1, with no version
