@@ -266,8 +266,9 @@ describe('Validate the Application', () => {
 
         test('ignores CSPELL_GLOB_ROOT', testOptions, async () => {
             vi.stubEnv('CSPELL_GLOB_ROOT', j(globRoot, 'project'));
+            vi.stubEnv('CSPELL_ROOT', j(globRoot, 'configs', 'project'));
             const reporter = new InMemoryReporter();
-            await App.lint(['**'], { root: j(globRoot, 'configs', 'project'), config }, reporter);
+            await App.lint(['**'], { config }, reporter);
             // `/generated/**` is relative to the root, `configs/project`, not to `CSPELL_GLOB_ROOT`.
             expect(reportedWords(reporter)).not.toContain('zqxgenerated');
         });
