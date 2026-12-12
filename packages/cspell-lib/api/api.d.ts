@@ -332,23 +332,6 @@ interface ResolveFileResult {
 export declare function resolveFile(filename: string | URL, relativeTo: string | URL, fs?: VFileSystem$1): Promise<ResolveFileResult>;
 type LoaderResult = URL | undefined;
 /**
- * A directory where the search for a configuration file stops.
- */
-interface StopAtLocation {
-  /**
-   * The directory.
-   *
-   * A URL that doesn't end in `/` is taken as a file, and the search stops at its directory.
-   */
-  url: URL;
-  /**
-   * Stop without looking for a configuration file in the directory.
-   *
-   * By default, a configuration file in the directory is still found.
-   */
-  exclusive?: boolean | undefined;
-}
-/**
  * What the run supplies to a config loader, such as the root given on the command line.
  */
 interface ConfigLoaderContext {
@@ -364,6 +347,23 @@ interface ConfigLoaderContext {
    * @defaultValue true
    */
   readonly legacyGlobBehavior?: boolean | undefined;
+}
+/**
+ * A directory where the search for a configuration file stops.
+ */
+interface StopAtLocation {
+  /**
+   * The directory.
+   *
+   * A URL that doesn't end in `/` is taken as a file, and the search stops at its directory.
+   */
+  url: URL;
+  /**
+   * Stop without looking for a configuration file in the directory.
+   *
+   * By default, a configuration file in the directory is still found.
+   */
+  exclusive?: boolean | undefined;
 }
 type PnPSettingsOptional = OptionalOrUndefined<PnPSettings>;
 type CSpellSettingsWST = CSpellSettingsWithSourceTrace;
