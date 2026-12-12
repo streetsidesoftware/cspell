@@ -19,7 +19,7 @@ export class ApplicationError extends Error {
 }
 
 /**
- * Thrown when a named config file, or a file it imports, cannot be read.
+ * Thrown when a config file, or a file it imports, cannot be read.
  */
 export class ConfigReadError extends ApplicationError {
     constructor(readonly errors: Error[]) {

@@ -7,7 +7,7 @@ import * as Util from 'node:util';
 import { toFileDirURL } from '@cspell/url';
 import chalk from 'chalk';
 import * as Commander from 'commander';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 
 import * as app from './app.mjs';
 import { console } from './console.js';
@@ -381,6 +381,22 @@ describe('Validate cli', () => {
         ${'suggest'}      | ${['suggest', 'hello']}
     `('app $command reports a missing CSPELL_CONFIG_PATH', async ({ testArgs }: { testArgs: string[] }) => {
         vi.stubEnv('CSPELL_CONFIG_PATH', pathRoot('missing.json'));
+        const result = app.run(getCommander(), argv(...testArgs));
+        await expect(result).rejects.toThrow(app.CheckFailed);
+        expect(log).not.toHaveBeenCalled();
+        expect(logger.normalizedHistory()).toMatchSnapshot();
+    });
+
+    test.each`
+        command           | testArgs
+        ${'check'}        | ${['check', pathRoot('LICENSE')]}
+        ${'check --json'} | ${['check', '--json', pathRoot('LICENSE')]}
+        ${'dictionaries'} | ${['dictionaries']}
+        ${'trace'}        | ${['trace', 'hello']}
+        ${'suggest'}      | ${['suggest', 'hello']}
+    `('app $command reports a broken config found by searching', async ({ testArgs }: { testArgs: string[] }) => {
+        const cwd = vi.spyOn(process, 'cwd').mockReturnValue(pathFix('import/searched-import-error'));
+        onTestFinished(() => cwd.mockRestore());
         const result = app.run(getCommander(), argv(...testArgs));
         await expect(result).rejects.toThrow(app.CheckFailed);
         expect(log).not.toHaveBeenCalled();

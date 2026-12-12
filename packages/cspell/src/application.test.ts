@@ -475,10 +475,11 @@ describe('checkText finds its config the way lint does', () => {
     });
 });
 
-describe('named config files that cannot be read', () => {
+describe('config files that cannot be read', () => {
     const missingConfig = r(samplesRoot, 'missing.json');
     const importErrorConfig = r(fixturesRoot, 'import/import-errors/missing-import.yaml');
     const goodConfig = r(searchRoot, 'multiple-configs/cspell.base.json');
+    const searchedImportError = r(fixturesRoot, 'import/searched-import-error');
     const textFile = r(samplesRoot, 'text.txt');
 
     const apiCalls = {
@@ -489,6 +490,7 @@ describe('named config files that cannot be read', () => {
     };
 
     afterEach(() => {
+        vi.restoreAllMocks();
         vi.unstubAllEnvs(); // cspell:ignore unstub
     });
 
@@ -510,6 +512,18 @@ describe('named config files that cannot be read', () => {
         const result = apiCalls[name]({});
         await expect(result).rejects.toThrow(`Failed to read config file: "${missingConfig}"`);
     });
+
+    test.each(Object.keys(apiCalls) as (keyof typeof apiCalls)[])(
+        '%s reports a broken config found by searching',
+        async (name) => {
+            vi.spyOn(process, 'cwd').mockReturnValue(searchedImportError);
+            const result = apiCalls[name]({});
+            await expect(result).rejects.toBeInstanceOf(ConfigReadError);
+            await expect(result).rejects.toHaveProperty('errors', [
+                oc({ message: expect.stringContaining('missing.json') }),
+            ]);
+        },
+    );
 
     test.each(Object.keys(apiCalls) as (keyof typeof apiCalls)[])('%s reads a good --config', async (name) => {
         await expect(apiCalls[name]({ config: [goodConfig] })).resolves.toBeDefined();

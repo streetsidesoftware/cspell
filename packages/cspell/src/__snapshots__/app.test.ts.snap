@@ -6384,6 +6384,11 @@ cspell:language en,nl
 
 exports[`Validate cli > app 'check --json with spelling errors' Expect Error: [Function CheckFailed] 3`] = `""`;
 
+exports[`Validate cli > app 'check --json' reports a broken config found by searching 1`] = `
+"error	Configuration Configuration Loader Error: Failed to resolve configuration file: "./missing.json" referenced from "./fixtures/import/searched-import-error/cspell.json"
+error"
+`;
+
 exports[`Validate cli > app 'check LICENSE' Expect Error: undefined 1`] = `
 [
   "[97mMIT License[39m",
@@ -6638,6 +6643,11 @@ error"
 
 exports[`Validate cli > app 'check with two missing configs' Expect Error: [Function CheckFailed] 3`] = `""`;
 
+exports[`Validate cli > app 'check' reports a broken config found by searching 1`] = `
+"error	Configuration Configuration Loader Error: Failed to resolve configuration file: "./missing.json" referenced from "./fixtures/import/searched-import-error/cspell.json"
+error"
+`;
+
 exports[`Validate cli > app 'check' reports a missing CSPELL_CONFIG_PATH 1`] = `
 "error	Configuration Error: Failed to read config file: "./missing.json"
 error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
@@ -6840,6 +6850,11 @@ error"
 `;
 
 exports[`Validate cli > app 'dictionaries with two missing configs' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'dictionaries' reports a broken config found by searching 1`] = `
+"error	Configuration Configuration Loader Error: Failed to resolve configuration file: "./missing.json" referenced from "./fixtures/import/searched-import-error/cspell.json"
+error"
+`;
 
 exports[`Validate cli > app 'dictionaries' reports a missing CSPELL_CONFIG_PATH 1`] = `
 "error	Configuration Error: Failed to read config file: "./missing.json"
@@ -8371,6 +8386,11 @@ error"
 
 exports[`Validate cli > app 'suggest with two missing configs' Expect Error: [Function CheckFailed] 3`] = `""`;
 
+exports[`Validate cli > app 'suggest' reports a broken config found by searching 1`] = `
+"error	Configuration Configuration Loader Error: Failed to resolve configuration file: "./missing.json" referenced from "./fixtures/import/searched-import-error/cspell.json"
+error"
+`;
+
 exports[`Validate cli > app 'suggest' reports a missing CSPELL_CONFIG_PATH 1`] = `
 "error	Configuration Error: Failed to read config file: "./missing.json"
 error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
@@ -8710,6 +8730,11 @@ error"
 `;
 
 exports[`Validate cli > app 'trace with two missing configs' Expect Error: [Function CheckFailed] 3`] = `""`;
+
+exports[`Validate cli > app 'trace' reports a broken config found by searching 1`] = `
+"error	Configuration Configuration Loader Error: Failed to resolve configuration file: "./missing.json" referenced from "./fixtures/import/searched-import-error/cspell.json"
+error"
+`;
 
 exports[`Validate cli > app 'trace' reports a missing CSPELL_CONFIG_PATH 1`] = `
 "error	Configuration Error: Failed to read config file: "./missing.json"
