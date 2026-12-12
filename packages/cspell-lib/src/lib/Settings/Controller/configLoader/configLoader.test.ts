@@ -1049,6 +1049,8 @@ describe.each(['.vscode', '.config'])('resolveGlobRoot for a config file in %s',
         ${{ globRoot: 'docs' }}                   | ${{}}                                  | ${path.join(cfgFolder, 'docs')}
         ${{ globRoot: '../other' }}               | ${{}}                                  | ${path.join(folderAbove, 'other')}
         ${{}}                                     | ${{ legacyGlobBehavior: false }}       | ${folderAbove}
+        ${{}}                                     | ${{ root: null }}                      | ${folderAbove}
+        ${{ version: '0.1' }}                     | ${{ root: null }}                      | ${'${cwd}'}
         ${{}}                                     | ${{ root }}                            | ${'${root}'}
         ${{ version: '0.1' }}                     | ${{ root }}                            | ${'${root}'}
         ${{ version: '0.2' }}                     | ${{ root }}                            | ${folderAbove}

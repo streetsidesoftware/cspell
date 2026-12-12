@@ -851,7 +851,7 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL, cont
 
     const isNestedConfig = settingsFileDirName in nestedConfigDirectories;
     const settingsFileDir = (isNestedConfig ? UriUtils.dirname(uriSettingsFileDir) : uriSettingsFileDir).toString();
-    const hasRoot = context.root !== undefined;
+    const hasRoot = !!context.root;
     const defaultGlobRoot = hasRoot ? '${root}' : '${cwd}';
     const useDefaultGlobRoot =
         settings.version === configSettingsFileVersion0_1 ||
