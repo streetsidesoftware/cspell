@@ -139,9 +139,9 @@ from each workspace folder, and it makes no sense for nested workspaces.
 A glob root is resolved when files are matched, not when the config file is read. That keeps it apart from path
 resolution. A glob root that starts with `${cwd}` or `${root}` keeps the placeholder, and the glob matcher resolves it
 when files are matched: `${root}` against the root its caller gives it, and `${cwd}` against the working directory. Lint
-gives its root, or else the working directory. The legacy rules keep that timing. Version 0.1, and a config with no
-version while the switch applies, take `${root}` as their glob root. The loader only asks whether a root was given,
-never for its value.
+gives its root, or else the working directory. The legacy rules keep that timing. Version 0.1 takes `${root}` when a
+root was given, else `${cwd}`, as today. A config with no version takes `${root}` while the switch applies and a root
+was given. The loader only asks whether a root was given, never for its value.
 
 People want behavior that is consistent, predictable, and reliable. The decisions:
 

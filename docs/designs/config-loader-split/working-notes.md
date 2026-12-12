@@ -33,10 +33,10 @@ source of truth.
 - [ ] Remove the `CSPELL_GLOB_ROOT` side channel:
   - Remove `setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, …)` from `lint.ts`. The root reaches the loader through the
     config loader context.
-  - `resolveGlobRoot` (`configLoader.ts`) stops reading `getEnv`. Version 0.1 takes `${root}`: the glob matcher resolves
-    it to the root, or else the working directory, as today. A config with no version takes `${root}` while the switch
-    applies and the config loader context says a root was given. It never reads the root's value: glob roots are
-    resolved when files are matched.
+  - `resolveGlobRoot` (`configLoader.ts`) stops reading `getEnv`. Version 0.1 takes `${root}` when the config loader
+    context says a root was given, else `${cwd}`, as today, so a caller that gives the glob matcher its own root sees no
+    change. A config with no version takes `${root}` while the switch applies and the config loader context says a root
+    was given. It never reads the root's value: glob roots are resolved when files are matched.
   - `_toInternalSettings` (`CSpellSettingsServer.ts`) resolves a dictionary path in settings without a source against
     the working directory, not `envCSpellGlobRoot`. Resolving those paths is the caller's job. The CLI and
     cspell-action never pass settings without a source that hold dictionary definitions.
