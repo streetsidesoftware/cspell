@@ -20,10 +20,10 @@ source of truth.
 
 ### Step 1: the `.vscode` fix
 
-- [ ] In `resolveGlobRoot` (`configLoader.ts`), drop the `.vscode` branch. A config in `.vscode` with no version
+- [x] In `resolveGlobRoot` (`configLoader.ts`), drop the `.vscode` branch. A config in `.vscode` with no version
       takes the folder above as its glob root, as one in `.config` does. While `CSPELL_GLOB_ROOT` is set, both still
       take the root.
-- [ ] Its own `fix:` PR, from `main`.
+- [x] Its own `fix:` PR, from `main`: [#9838].
 
 ### Step 2: the config loader context
 
@@ -259,3 +259,4 @@ setContext(context: ConfigLoaderContext): void; // sets the context and flushes 
   needed until then.
 
 [#9832]: https://github.com/streetsidesoftware/cspell/issues/9832
+[#9838]: https://github.com/streetsidesoftware/cspell/issues/9838
