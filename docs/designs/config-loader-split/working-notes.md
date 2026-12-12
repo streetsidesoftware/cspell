@@ -36,7 +36,8 @@ source of truth.
     applies. Version 0.1 falls back to `${cwd}` when no root is set. Use the config loader context's root only when one
     was set, not when it defaults to the working directory.
   - `_toInternalSettings` (`CSpellSettingsServer.ts`) resolves a dictionary path in settings without a source against
-    the working directory, not `envCSpellGlobRoot`. API callers resolve their own paths, and never set the variable.
+    the working directory, not `envCSpellGlobRoot`. Resolving those paths is the caller's job. The CLI and
+    cspell-action never pass settings without a source that hold dictionary definitions.
   - Drop `CSPELL_GLOB_ROOT` from `cspell/src/environment.ts`, the comment in `application.mts`, and the variables
     `integration-tests/src/check.ts` passes to its cspell runs.
 
