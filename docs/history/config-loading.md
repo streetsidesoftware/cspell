@@ -107,10 +107,10 @@ is set, a config with no version still takes the root, so a run with `--root` gi
 ## 2026-12: `--root` works as if cspell ran from that folder
 
 Deliberate. The maintainer set the goal for `--root`: `cspell --root <folder>` works as if cspell ran from `<folder>`.
-`--root` runs cspell against another location without changing the current directory. Paths typed on the command line
-to control the run, such as `--config` and `--file-list`, stay relative to the current directory. The goal was first
-stated in 2026-11, and the config loader design records it ([#9833]). The 2021-02 rule where a root moves the glob root
-of a config with no version breaks it.
+The `--root` flag runs cspell against another location without changing the current directory. Paths typed on the
+command line to control the run, such as `--config` and `--file-list`, stay relative to the current directory. The goal
+was first stated in 2026-11, and the config loader design records it ([#9833]). The 2021-02 rule where a root moves the
+glob root of a config with no version breaks the goal.
 
 [#921]: https://github.com/streetsidesoftware/cspell/issues/921
 [#924]: https://github.com/streetsidesoftware/cspell/issues/924
