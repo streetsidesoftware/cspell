@@ -158,9 +158,11 @@ source of truth.
   when the context is set.
 - How code outside the loader reaches the context: `_toInternalSettings` (the base of dictionary paths in settings
   without a source, which reads `CSPELL_GLOB_ROOT` today), the glob matcher (which takes `root` through
-  `RootFolderOptions`), and `patchFilename` (`${cwd}` in names handed in directly).
+  `RootFolderOptions`), and `patchFilename` (`${cwd}` in names handed in directly). Glob roots 2 needs the answer for
+  `_toInternalSettings`. The other two can wait for phase 6.
 - What happens to `ENV_CSPELL_GLOB_ROOT`, exported by cspell-lib (`api.d.ts`), and to someone who sets
-  `CSPELL_GLOB_ROOT` themselves. It isn't in the user docs, only in the API reference.
+  `CSPELL_GLOB_ROOT` themselves. It isn't in the user docs, only in the API reference. Glob roots 2 removes the
+  read, so it needs the answer.
 
 ## Notes
 
@@ -200,8 +202,8 @@ trust") pin this; keep it through the phases:
 
 ### Environment variables in cspell-lib
 
-- `--root` sets `CSPELL_GLOB_ROOT`; `CSPELL_ROOT` doesn't. After the `.vscode` fix, they differ in
-  three places, where `--root` gives the root and `CSPELL_ROOT` doesn't:
+- `--root` sets `CSPELL_GLOB_ROOT`; `CSPELL_ROOT` doesn't. After the `.vscode` fix, they differ in three places,
+  where `--root` gives the root and `CSPELL_ROOT` doesn't:
   - the glob root of a config with no version, including one in `.config` or `.vscode`, while the legacy rule
     applies;
   - the glob root of a config with version 0.1;
