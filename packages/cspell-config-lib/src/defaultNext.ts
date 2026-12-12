@@ -8,5 +8,5 @@ export const defaultNextDeserializer: DeserializerNext = (content: DeserializerP
 };
 
 export const defaultNextSerializer: SerializerNext = (file: ICSpellConfigFile) => {
-    throw new Error(`Unable to serialize config file: "${file.url}"`);
+    throw new Error(`Unable to serialize config file: "${cleanUrl(file.url)}"`);
 };

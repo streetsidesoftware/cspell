@@ -1,4 +1,5 @@
 import type { CSpellSettings } from '@cspell/cspell-types';
+import { cleanUrl } from '@cspell/url';
 
 import type { ValueOf1 } from './types.js';
 import type { RCfgNode } from './UpdateConfig/CfgTree.js';
@@ -120,14 +121,14 @@ export abstract class ImplCSpellConfigFile extends CSpellConfigFile {
 
     removeAllComments(): this {
         if (this.readonly) {
-            throw new Error(`Config file is readonly: ${this.url.href}`);
+            throw new Error(`Config file is readonly: ${cleanUrl(this.url).href}`);
         }
         // do nothing
         return this;
     }
 
     addWords(words: string[]): this {
-        if (this.readonly) throw new Error(`Config file is readonly: ${this.url.href}`);
+        if (this.readonly) throw new Error(`Config file is readonly: ${cleanUrl(this.url).href}`);
         const w = this.settings.words || [];
         this.settings.words = w;
         addUniqueWordsToListAndSort(w, words);
@@ -135,13 +136,13 @@ export abstract class ImplCSpellConfigFile extends CSpellConfigFile {
     }
 
     setComment(_key: keyof CSpellSettings, _comment: string, _inline?: boolean): this {
-        if (this.readonly) throw new Error(`Config file is readonly: ${this.url.href}`);
+        if (this.readonly) throw new Error(`Config file is readonly: ${cleanUrl(this.url).href}`);
         // do nothing
         return this;
     }
 
     setValue<K extends keyof CSpellSettings>(key: K, value: CSpellSettings[K]): this {
-        if (this.readonly) throw new Error(`Config file is readonly: ${this.url.href}`);
+        if (this.readonly) throw new Error(`Config file is readonly: ${cleanUrl(this.url).href}`);
         this.settings[key] = value;
         return this;
     }

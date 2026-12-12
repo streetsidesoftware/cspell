@@ -5,7 +5,7 @@ import { describe, expect, test, vi } from 'vitest';
 
 import { CSpellConfigFile } from './CSpellConfigFile.js';
 import { CSpellConfigFileInMemory, CSpellConfigFileJavaScript } from './CSpellConfigFile/index.js';
-import { CSpellConfigFileReaderWriterImpl } from './CSpellConfigFileReaderWriter.js';
+import { CSpellConfigFileReaderWriterImpl, UntrustedUrlError } from './CSpellConfigFileReaderWriter.js';
 import type { IO } from './IO.js';
 import { defaultLoaders } from './loaders/index.js';
 import { defaultDeserializers } from './serializers/index.js';
@@ -15,6 +15,11 @@ import { json } from './test-helpers/util.js';
 const oc = (...params: Parameters<typeof expect.objectContaining>) => expect.objectContaining(...params);
 
 describe('CSpellConfigFileReaderWriter', () => {
+    test('UntrustedUrlError names a URL without its user name, password, query or fragment', () => {
+        const err = new UntrustedUrlError(new URL('https://user:token@example.invalid/cspell.config.js?key=abc#part'));
+        expect(err.message).toBe('Untrusted URL: "https://example.invalid/cspell.config.js"');
+    });
+
     test.each`
         uri                       | content                                               | expected
         ${'file:///package.json'} | ${json({ name: 'name', cspell: { words: ['one'] } })} | ${oc({ url: new URL('file:///package.json'), settings: { words: ['one'] } })}

@@ -1,6 +1,7 @@
 import assert from 'node:assert';
 
 import type { CSpellSettings } from '@cspell/cspell-types';
+import { cleanUrl } from '@cspell/url';
 import type { Node as YamlNode, Pair } from 'yaml';
 import {
     Document as YamlDocument,
@@ -263,7 +264,7 @@ export function parseCSpellConfigFileYaml(file: TextFile): CSpellConfigFileYaml 
             doc.contents = new YAMLMap();
         }
         if (!isMap(doc.contents)) {
-            throw new ParseError(url, `Invalid YAML content ${url}`);
+            throw new ParseError(url, `Invalid YAML content ${cleanUrl(url)}`);
         }
         const indent = detectIndentAsNum(content);
         return new CSpellConfigFileYaml(url, doc, indent);
