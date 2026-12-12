@@ -100,11 +100,14 @@ describe('url', () => {
         const localFile = path.resolve('samples/cspell.json');
 
         test.each`
-            file                                                         | expected
-            ${localFile}                                                 | ${localFile}
-            ${'samples/cspell.json'}                                     | ${'samples/cspell.json'}
-            ${'https://example.com/cspell.json'}                         | ${'https://example.com/cspell.json'}
-            ${'https://user:token@example.com/cspell.json?key=abc#part'} | ${'https://example.com/cspell.json'}
+            file                                                                  | expected
+            ${localFile}                                                          | ${localFile}
+            ${'samples/cspell.json'}                                              | ${'samples/cspell.json'}
+            ${pathToFileURL(localFile)}                                           | ${localFile}
+            ${pathToFileURL(localFile).href}                                      | ${localFile}
+            ${'https://example.com/cspell.json'}                                  | ${'https://example.com/cspell.json'}
+            ${'https://user:token@example.com/cspell.json?key=abc#part'}          | ${'https://example.com/cspell.json'}
+            ${new URL('https://user:token@example.com/cspell.json?key=abc#part')} | ${'https://example.com/cspell.json'}
         `('toMessageFileName $file', ({ file, expected }) => {
             expect(toMessageFileName(file)).toEqual(expected);
         });

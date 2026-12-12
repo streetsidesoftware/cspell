@@ -5,3 +5,4 @@ export { CSpellConfigFilePackageJson, parseCSpellConfigFilePackageJson } from '.
 export { CSpellConfigFileToml, parseCSpellConfigFileToml } from './CSpellConfigFileToml.js';
 export { CSpellConfigFileWithErrors } from './CSpellConfigFileWithErrors.js';
 export { CSpellConfigFileYaml, parseCSpellConfigFileYaml } from './CSpellConfigFileYaml.js';
+export { ParseError, SerializeError } from './Errors.js';

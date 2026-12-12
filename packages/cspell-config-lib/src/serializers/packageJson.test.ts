@@ -23,10 +23,10 @@ describe('packageJson', () => {
 
     test.each`
         url                                                               | content             | expected
-        ${'file:///'}                                                     | ${''}               | ${'Unable to parse config file: "file:///"'}
-        ${'file:///cspell.js'}                                            | ${''}               | ${'Unable to parse config file: "file:///cspell.js"'}
-        ${'file:///cspell.json'}                                          | ${''}               | ${'Unable to parse config file: "file:///cspell.json"'}
-        ${'file:///cspell.yaml'}                                          | ${''}               | ${'Unable to parse config file: "file:///cspell.yaml"'}
+        ${'file:///'}                                                     | ${''}               | ${'Unable to parse config file: file:///'}
+        ${'file:///cspell.js'}                                            | ${''}               | ${'Unable to parse config file: file:///cspell.js'}
+        ${'file:///cspell.json'}                                          | ${''}               | ${'Unable to parse config file: file:///cspell.json'}
+        ${'file:///cspell.yaml'}                                          | ${''}               | ${'Unable to parse config file: file:///cspell.yaml'}
         ${'file:///package.json'}                                         | ${''}               | ${'Unexpected end of JSON input'}
         ${'file:///package.json'}                                         | ${'[]'}             | ${'Unable to parse file:///package.json'}
         ${'file:///package.json'}                                         | ${'{"cspell": []}'} | ${'Unable to parse file:///package.json'}

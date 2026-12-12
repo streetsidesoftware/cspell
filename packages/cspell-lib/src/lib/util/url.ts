@@ -62,11 +62,15 @@ export function relativeToCwd(file: string | URL): string {
 }
 
 /**
- * Name a file for a message: a URL without its user name, password, query or fragment, and a path as given.
+ * Name a file for a message:
+ * - a local file URL: its path;
+ * - any other URL: without its user name, password, query or fragment;
+ * - anything else: as given.
  */
-export function toMessageFileName(file: string): string {
-    const url = isUrlLike(file) ? URL.parse(file) : undefined;
-    return url ? cleanUrl(url).href : file;
+export function toMessageFileName(file: string | URL): string {
+    const url = file instanceof URL ? file : isUrlLike(file) ? URL.parse(file) : undefined;
+    if (!url) return file.toString();
+    return url.protocol === 'file:' ? toFilePathOrHref(url) : cleanUrl(url).href;
 }
 
 /**

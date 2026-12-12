@@ -688,6 +688,14 @@ describe('Validate search/load config files', () => {
         expect(mocked).toHaveBeenCalledWith(expected);
     });
 
+    test('validateRawConfigVersion names a URL without its user name, password, query or fragment', () => {
+        const url = new URL('https://user:token@example.invalid/cspell.json?key=abc#part');
+        validateRawConfigVersion(cf(url, { version: '0.1' }));
+        expect(mockedLogWarning).toHaveBeenCalledWith(
+            'Legacy config file version found: "0.1", upgrade to "0.2"\n  File: "https://example.invalid/cspell.json"',
+        );
+    });
+
     test('create', () => {
         const loader = getDefaultConfigLoader();
         const cfgFile = loader.createCSpellConfigFile(import.meta.url, {});

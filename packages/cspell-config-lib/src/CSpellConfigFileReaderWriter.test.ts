@@ -4,7 +4,7 @@ import type { CSpellSettings } from '@cspell/cspell-types';
 import { describe, expect, test, vi } from 'vitest';
 
 import { CSpellConfigFile, ReadonlyConfigFileError } from './CSpellConfigFile.js';
-import { CSpellConfigFileInMemory, CSpellConfigFileJavaScript } from './CSpellConfigFile/index.js';
+import { CSpellConfigFileInMemory, CSpellConfigFileJavaScript, ParseError } from './CSpellConfigFile/index.js';
 import { CSpellConfigFileReaderWriterImpl, UntrustedUrlError } from './CSpellConfigFileReaderWriter.js';
 import type { IO } from './IO.js';
 import { defaultLoaders } from './loaders/index.js';
@@ -33,15 +33,15 @@ describe('CSpellConfigFileReaderWriter', () => {
     });
 
     test.each`
-        uri                    | content | expected
-        ${'file:///cspell.js'} | ${''}   | ${new Error('Unable to parse config file: "file:///cspell.js"')}
-    `('fail to read .js config without a loader', async ({ uri, content, expected }) => {
+        uri                    | content
+        ${'file:///cspell.js'} | ${''}
+    `('fail to read .js config without a loader', async ({ uri, content }) => {
         const io: IO = {
             readFile: vi.fn((url) => Promise.resolve({ url, content })),
             writeFile: vi.fn(),
         };
         const rw = new CSpellConfigFileReaderWriterImpl(io, defaultDeserializers, []);
-        await expect(rw.readConfig(uri)).rejects.toEqual(expected);
+        await expect(rw.readConfig(uri)).rejects.toEqual(new ParseError(new URL(uri), 'Unable to parse config file:'));
     });
 
     test.each`
@@ -86,7 +86,7 @@ describe('CSpellConfigFileReaderWriter', () => {
 
         const rw = new CSpellConfigFileReaderWriterImpl(io, defaultDeserializers, []);
         const cf = new Cfg(new URL('file:///cspell.js'), {});
-        await expect(rw.writeConfig(cf)).rejects.toThrowError('Unable to serialize config file: "file:///cspell.js"');
+        await expect(rw.writeConfig(cf)).rejects.toThrowError('Unable to serialize config file: file:///cspell.js');
     });
 
     test('clearCachedFiles', async () => {

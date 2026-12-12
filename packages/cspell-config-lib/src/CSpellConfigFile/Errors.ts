@@ -10,6 +10,12 @@ export class ParseError extends Error {
     }
 }
 
+export class SerializeError extends Error {
+    constructor(readonly url: URL) {
+        super(`Unable to serialize config file: ${cleanUrl(url).href}`);
+    }
+}
+
 export function assertParsed<T>(
     value: unknown,
     isValid: (value: unknown) => value is T,

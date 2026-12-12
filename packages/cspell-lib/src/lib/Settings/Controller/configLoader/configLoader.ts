@@ -41,7 +41,7 @@ import {
 import { getMergeStats, mergeSettings, toInternalSettings } from '../../CSpellSettingsServer.js';
 import { getGlobalConfig } from '../../GlobalSettings.js';
 import { createCSpellSettingsInternal as csi } from '../../internal/index.js';
-import { ImportError } from '../ImportError.js';
+import { ConfigFileReadError, ImportError } from '../ImportError.js';
 import type { LoaderResult } from '../pnpLoader.js';
 import { pnpLoader } from '../pnpLoader.js';
 import { searchPlaces } from './configLocations.js';
@@ -263,8 +263,7 @@ export class ConfigLoader implements IConfigLoader {
         const ref = await this.resolveFilename(filenameOrURL.toString(), relativeTo || toFileDirURL('./'));
         const url = toFileURL(ref.filename);
         const href = url.href;
-        if (ref.error)
-            return new ImportError(`Failed to read config file: "${toMessageFileName(ref.filename)}"`, ref.error);
+        if (ref.error) return new ConfigFileReadError(ref.filename, ref.error);
         const cached = this.cachedConfigFiles.get(href);
         if (cached) return cached;
         return this.cachedPendingConfigFile.getOrInsertComputed(href, async () => {
@@ -275,7 +274,7 @@ export class ConfigLoader implements IConfigLoader {
                 return file;
             } catch (error) {
                 // console.warn('Debug: %o', { href, error });
-                return new ImportError(`Failed to read config file: "${toMessageFileName(ref.filename)}"`, error);
+                return new ConfigFileReadError(ref.filename, error);
             } finally {
                 setTimeout(() => this.cachedPendingConfigFile.delete(href), 1);
             }
@@ -860,7 +859,7 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL): str
 }
 
 function validationMessage(msg: string, url: URL) {
-    return msg + `\n  File: "${toFilePathOrHref(url)}"`;
+    return msg + `\n  File: "${toMessageFileName(url)}"`;
 }
 
 function validateRawConfigVersion(config: CSpellConfigFile): void {

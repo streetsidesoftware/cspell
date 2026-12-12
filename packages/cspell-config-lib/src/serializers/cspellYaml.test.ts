@@ -33,9 +33,9 @@ words:
 
     test.each`
         uri                                                              | content       | expected
-        ${''}                                                            | ${''}         | ${'Unable to parse config file: "file:///"'}
-        ${'cspell.js'}                                                   | ${''}         | ${'Unable to parse config file: "file:///cspell.js"'}
-        ${'cspell.json'}                                                 | ${''}         | ${'Unable to parse config file: "file:///cspell.json"'}
+        ${''}                                                            | ${''}         | ${'Unable to parse config file: file:///'}
+        ${'cspell.js'}                                                   | ${''}         | ${'Unable to parse config file: file:///cspell.js'}
+        ${'cspell.json'}                                                 | ${''}         | ${'Unable to parse config file: file:///cspell.json'}
         ${'cspell.yaml'}                                                 | ${'"version'} | ${'Invalid YAML content file:///cspell.yaml'}
         ${'cspell.yaml'}                                                 | ${'[]'}       | ${'Invalid YAML content file:///cspell.yaml'}
         ${'https://user:token@example.invalid/cspell.yaml?key=abc#part'} | ${'[]'}       | ${'Invalid YAML content https://example.invalid/cspell.yaml'}
