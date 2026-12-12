@@ -40,7 +40,8 @@ source of truth.
     cspell-action never pass settings without a source that hold dictionary definitions.
   - The CLI reads `CSPELL_GLOB_ROOT` (`cspell/src/environment.ts`) when `--root` isn't given, and passes it on as the
     default glob root only. Lint's root and `${root}` never see it. cspell-lib honors the variable in every command
-    today, so the CLI passes it for every command. Update the comment in `application.mts`.
+    today, so the CLI passes it for every command: `lint` through the lint API, and `check`, `trace`, `suggestions`
+    and `dictionaries` by setting the global config loader context itself. Update the comment in `application.mts`.
   - Mark `ENV_CSPELL_GLOB_ROOT` in cspell-lib's API deprecated: cspell-lib no longer reads it.
 
 ### Glob roots 3: the switch's options and the warning
@@ -151,10 +152,9 @@ source of truth.
   cspell-lib checks permission before reading a variable, and the error says "no access", not "not set". A record leaves
   that check to the caller. The default global config loader context comes from the process, so the check stays in
   cspell-lib at least for it.
-- Whether `CSPELL_ROOT` gets the same effects as `--root` once the config loader context holds the root, in the three
-  places listed under [Environment variables in cspell-lib](#environment-variables-in-cspell-lib). One root in the
-  config loader context does that; keeping them apart means the config loader context records whether `--root` set the
-  root. `CSPELL_ROOT` isn't in a release yet.
+- Whether `CSPELL_ROOT` also sets the default glob root, as `--root` does, in the two places listed under
+  [Environment variables in cspell-lib](#environment-variables-in-cspell-lib). If it does, which one applies when
+  `CSPELL_GLOB_ROOT` is set too and `--root` isn't given. `CSPELL_ROOT` isn't in a release yet.
 - Where errors that aren't about a path go. They have no file reference and throw today: a reporter that isn't a
   string or an array starting with one (`normalizeRawSettings.ts`), a bad `vfs` key (the `assert` in
   `registerVirtualFiles`), and a PnP setup failure (`setupPnp`). The first could join normalizing's errors (phase 4);
@@ -202,12 +202,10 @@ trust") pin this; keep it through the phases:
 
 ### Environment variables in cspell-lib
 
-- `--root` sets `CSPELL_GLOB_ROOT`; `CSPELL_ROOT` doesn't. After the `.vscode` fix, they differ in three places,
-  where `--root` gives the root and `CSPELL_ROOT` doesn't:
-  - the glob root of a config with no version, including one in `.config` or `.vscode`, while the legacy rule
-    applies;
-  - the glob root of a config with version 0.1;
-  - the base of dictionary paths in settings without a source (`resolveCwd()` in `CSpellSettingsServer.ts`).
+- `--root` sets `CSPELL_GLOB_ROOT`; `CSPELL_ROOT` doesn't. After the `.vscode` fix and the config loader context, they
+  differ in two places, where `--root` gives the default glob root and `CSPELL_ROOT` doesn't:
+  - the glob root of a config with no version, including one in `.config`, while the legacy rule applies;
+  - the glob root of a config with version 0.1.
 - `CSPELL_GLOB_ROOT` is read in two places:
   - `resolveGlobRoot` (`configLoader.ts`): the default glob root of a config file with version 0.1, with no version
     while the variable is set, or in `.vscode` with no version.

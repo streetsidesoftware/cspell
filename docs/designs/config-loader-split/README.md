@@ -85,9 +85,8 @@ references that need it.
 
 The config loader context holds what the run supplies to config loading: the environment variables that `${env:NAME}`
 reads, the working directory, the root, the default glob root, and whether the legacy glob behavior is enabled (see
-[Glob roots](#glob-roots)). The root supplies the default glob root when one is given. The default glob root never
-supplies the root.
-Each loader has one.
+[Glob roots](#glob-roots)). `--root` supplies the default glob root. The default glob root never supplies the root. Each
+loader has one.
 
 `${root}` stands for the root folder: the folder given with `--root` or `CSPELL_ROOT`, or else the current working
 directory. Globs already support it. Phase 6 adds it to paths. The root comes from the run, not from the config file. A
