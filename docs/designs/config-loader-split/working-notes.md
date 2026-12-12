@@ -13,7 +13,7 @@ source of truth.
       needs. The other step adds its own fields.
 - [ ] `setContext` on the shared loader sets the global config loader context and clears every cache that depends on it.
       That includes `cacheInternalSettings` and `cwdResolver` in `CSpellSettingsServer.ts`, which today clear only on
-      `onClearCache`. `clearCachedSettingsFiles` doesn't emit that event.
+      `onClearCache`, and `clearCachedSettingsFiles` doesn't emit that event.
 - [ ] Until it's set, the global config loader context has no root, the switch enabled, and the environment variables
       and working directory of the process.
 - [ ] `createConfigLoader` takes a context, for a caller that needs its own.
@@ -92,8 +92,8 @@ source of truth.
       take it in place of `(name, raw)`.
 - [ ] Names handed to the loader directly (`readConfigFile`, `readSettingsAsync`/`loadConfig`, `--config`) call
       `resolveFilename` with no config file. They get a resolver with no `${env:` substitution, relative to the given
-      `relativeTo` or the current working directory. `resolveConfigFileLocation` calls `FileResolver` directly and is
-      unaffected.
+      `relativeTo` or the current working directory. The `resolveConfigFileLocation` function calls `FileResolver`
+      directly and is unaffected.
 - [ ] Fold `isMissingLocalFile` (`configLoader.ts`) and `isFile` (`substituteEnv.ts`) into one existence check in the
       resolver.
 - [ ] Remove `EnvSubstitution` and the `env` parameter from `#loadImports`, `mergeImports`, the `normalize*`
@@ -171,10 +171,10 @@ source of truth.
 
 ### What the loader does today
 
-`configLoader.ts` has 1,052 lines and six caches.
+The file `configLoader.ts` has 1,052 lines and six caches.
 
 1. Find config files: `searchForConfig*`, `#extractStopSearchAtURLs`, `#normalizeDirURL`, `resolveDefaultConfig`,
-   `getGlobalSettingsAsync`. `ConfigSearch` already holds part of it.
+   `getGlobalSettingsAsync`. The `ConfigSearch` class already holds part of it.
 2. Read config files: `readConfigFile`, trust, in-memory files, `registerVirtualFiles`.
 3. Resolve paths: `resolveFilename`, `#readImport` and `isMissingLocalFile` for imports; the dictionary definition's
    constructor; `normalizeReporters`.

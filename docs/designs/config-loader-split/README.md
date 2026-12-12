@@ -94,10 +94,10 @@ The config loader context holds what the run supplies to config loading: the env
 reads, the working directory, the root, and whether the legacy glob behavior is enabled (see [Glob roots](#glob-roots)).
 Each loader has one.
 
-`${root}` stands for the root folder: the folder given with `--root` or `CSPELL_ROOT`, or else the current working
-directory. Globs already support it. Phase 6 adds it to paths. The root comes from the run, not from the config file. A
-path with `${root}` must be resolved when the config file is read, because an import is read right away. So the same
-config file can resolve differently under two roots.
+The placeholder `${root}` stands for the root folder: the folder given with `--root` or `CSPELL_ROOT`, or else the
+current working directory. Globs already support it. Phase 6 adds it to paths. The root comes from the run, not from the
+config file. A path with `${root}` must be resolved when the config file is read, because an import is read right away.
+So the same config file can resolve differently under two roots.
 
 There is one root. `--root` and `CSPELL_ROOT` give it the same way, as the release notes for `CSPELL_ROOT` say. When no
 root is given, `${root}` in a path is the working directory.
