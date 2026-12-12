@@ -3,7 +3,6 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { findRepoRoot } from 'cspell-gitignore';
-import { ENV_CSPELL_GLOB_ROOT } from 'cspell-lib';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 
 import { lint } from '../application.mjs';
@@ -53,7 +52,6 @@ describe('the default .gitignore root follows the root', () => {
 
     afterEach(() => {
         vi.unstubAllEnvs();
-        delete process.env[ENV_CSPELL_GLOB_ROOT];
     });
 
     async function write(file: string, content: string) {

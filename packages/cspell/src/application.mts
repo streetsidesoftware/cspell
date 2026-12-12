@@ -52,17 +52,15 @@ export async function lint(
 ): Promise<RunResult> {
     options = fixLegacy(options);
     const unknownWordsConfig = extractUnknownWordsConfig(options);
-    const useOptions = { ...options, ...unknownWordsConfig };
-    // `CSPELL_ROOT` stays out of `options.root`: only `--root` sets `CSPELL_GLOB_ROOT`.
     const root = options.root || getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
     const rootOption = root ? { root } : undefined;
+    const useOptions = { ...options, ...unknownWordsConfig, ...rootOption };
 
-    const reporterOptions: CSpellReporterConfiguration = { ...useOptions, ...rootOption, console };
+    const reporterOptions: CSpellReporterConfiguration = { ...useOptions, console };
     const cfg = await createLintRequest(
         fileGlobs,
         useOptions,
-        finalizeReporter(reporter) ?? getReporter({ ...useOptions, ...rootOption, fileGlobs }, reporterOptions),
-        root,
+        finalizeReporter(reporter) ?? getReporter({ ...useOptions, fileGlobs }, reporterOptions),
     );
     return runLint(cfg);
 }

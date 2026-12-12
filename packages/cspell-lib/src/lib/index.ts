@@ -23,6 +23,7 @@ export type { PerfTimer } from './perf/index.js';
 export { createPerfTimer } from './perf/index.js';
 export { calcIgnorePathGlobs, isIgnoredByPresets } from './presets/index.js';
 export type {
+    ConfigLoaderContext,
     ConfigurationDependencies,
     CSpellConfigFile,
     DictionaryDefinitionInfo,
@@ -41,7 +42,6 @@ export {
     defaultConfigFilenames,
     defaultFileName,
     defaultFileName as defaultSettingsFilename,
-    ENV_CSPELL_GLOB_ROOT,
     extractDependencies,
     extractImportErrors,
     finalizeSettings,
