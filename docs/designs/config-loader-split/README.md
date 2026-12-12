@@ -157,10 +157,10 @@ Glob roots come first:
 - **The config loader context.** The loader gets a context that holds the root and the legacy switch. The lint API sets
   the global config loader context from its root and the switch, and the command line goes through it. That replaces
   `CSPELL_GLOB_ROOT` in cspell-lib: the glob root reads the root from the config loader context instead. The command
-  line reads the variable when `--root` isn't given, and uses it as the root. A relative
-  dictionary path in settings passed to the API resolves against the working directory, as it does today when the
-  variable isn't set: resolving those paths is the caller's job. The switch is enabled by default, so results don't
-  change. An API user who needs separate settings in one process creates their own loader.
+  line reads the variable when `--root` isn't given, and uses it as the root. A relative dictionary path in settings
+  passed to the API resolves against the working directory, as it does today when the variable isn't set: resolving
+  those paths is the caller's job. The switch is enabled by default, so results don't change. An API user who needs
+  separate settings in one process creates their own loader.
 - **The switch's options and its warning.** The lint API and the command line get an option for the switch, and the
   warning shows while it's enabled. cspell-action then releases with an input for it.
 
