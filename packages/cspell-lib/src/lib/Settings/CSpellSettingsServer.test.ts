@@ -4,9 +4,10 @@ import { MessageChannel } from 'node:worker_threads';
 import type { CSpellUserSettings, SubstitutionDefinition } from '@cspell/cspell-types';
 import type { CSpellConfigFile } from 'cspell-config-lib';
 import { CSpellConfigFileInMemory } from 'cspell-config-lib';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { pathPackageRoot, pathPackageSamples } from '../../test-util/test.locations.js';
+import { dispatchClearCache } from '../events/index.js';
 import { toURL } from '../util/url.js';
 import { calcOverrideSettings } from './calcOverrideSettings.js';
 import { checkFilenameMatchesGlob } from './checkFilenameMatchesGlob.js';
@@ -29,6 +30,7 @@ import {
     mergeSettings,
     toCSpellSettingsWithOutSourceTrace,
     toCSpellSettingsWithSourceTrace,
+    toInternalSettings,
 } from './CSpellSettingsServer.js';
 import { _defaultSettings, getDefaultBundledSettingsAsync } from './DefaultSettings.js';
 import { createCSpellSettingsInternal as csi } from './internal/index.js';
@@ -363,6 +365,19 @@ describe('Validate CSpellSettingsServer', () => {
     test('getMergeStats', () => {
         const stats = getMergeStats();
         expect(stats).toHaveProperty('cacheMergeListUnique');
+    });
+});
+
+describe('toInternalSettings', () => {
+    afterEach(() => {
+        vi.unstubAllEnvs(); // cspell:ignore unstub
+    });
+
+    test('a dictionary path in settings without a source resolves against the working directory', () => {
+        vi.stubEnv('CSPELL_GLOB_ROOT', samplesDir);
+        dispatchClearCache();
+        const settings = toInternalSettings({ dictionaryDefinitions: [{ name: 'words', path: 'words.txt' }] });
+        expect(settings.dictionaryDefinitions).toEqual([oc({ name: 'words', path: path.resolve('words.txt') })]);
     });
 });
 

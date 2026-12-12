@@ -244,8 +244,8 @@ describe('Validate CSpellSettingsServer loadConfig', () => {
 });
 
 describe('Validate Glob resolution', () => {
-    beforeEach(() => {
-        delete process.env[ENV_CSPELL_GLOB_ROOT];
+    afterEach(() => {
+        vi.unstubAllEnvs();
     });
 
     test('normalized settings', () => {
@@ -265,33 +265,52 @@ describe('Validate Glob resolution', () => {
         );
     });
 
-    test('Using ENV_CSPELL_GLOB_ROOT', async () => {
-        process.env[ENV_CSPELL_GLOB_ROOT] = path.dirname(srcSampleSettingsFilename);
-        const settingsV = await cc(rawSampleSettings, srcSampleSettingsFilename);
-        const settingsV1 = await cc(rawSampleSettingsV1, srcSampleSettingsFilename);
-
-        expect(settingsV).toEqual(sampleSettings);
-        expect(settingsV1).not.toEqual(sampleSettingsV1);
-
-        delete settingsV1.version;
-        const { version: _, ...sample } = sampleSettings;
-        expect(settingsV1).toEqual(sample);
-    });
-
-    test('Using ENV_CSPELL_GLOB_ROOT as without shared hierarchy', async () => {
-        process.env[ENV_CSPELL_GLOB_ROOT] = rp('samples');
-        const settingsV = await cc(rawSampleSettings, srcSampleSettingsFilename);
-        const settingsV1 = await cc(rawSampleSettingsV1, srcSampleSettingsFilename);
+    test('a root given in the context', async () => {
+        const loader = createConfigLoader(undefined, { root: pathToFileURL(rp('samples/')) });
+        const settingsV = await loader.mergeConfigFileWithImports(cf(srcSampleSettingsFilename, rawSampleSettings), {});
+        const settingsV1 = await loader.mergeConfigFileWithImports(
+            cf(srcSampleSettingsFilename, rawSampleSettingsV1),
+            {},
+        );
 
         expect(settingsV.version).toEqual(currentSettingsFileVersion);
-
         expect(settingsV1).toEqual(oc({ version: '0.1' }));
-        expect(settingsV).not.toEqual(sampleSettings);
-        expect(settingsV1).not.toEqual(sampleSettingsV1);
+        // The glob matcher resolves `${root}` when files are matched.
+        expect(settingsV.globRoot).toBe('${root}');
+        expect(settingsV1.globRoot).toBe('${root}');
+        expect(settingsV.ignorePaths).toEqual(
+            expect.arrayContaining([{ glob: 'node_modules', root: '${root}', source: srcSampleSettingsFilename }]),
+        );
 
         delete settingsV1.version;
         delete settingsV.version;
         expect(settingsV1).toEqual(settingsV);
+    });
+
+    test('a root given in the context with legacyGlobBehavior disabled', async () => {
+        const root = pathToFileURL(rp('samples/'));
+        const loader = createConfigLoader(undefined, { root, legacyGlobBehavior: false });
+        const settingsV = await loader.mergeConfigFileWithImports(cf(srcSampleSettingsFilename, rawSampleSettings), {});
+        const settingsV1 = await loader.mergeConfigFileWithImports(
+            cf(srcSampleSettingsFilename, rawSampleSettingsV1),
+            {},
+        );
+
+        expect(settingsV).toEqual(sampleSettings);
+        expect(settingsV1.globRoot).toBe('${root}');
+    });
+
+    test('CSPELL_GLOB_ROOT is not read', async () => {
+        vi.stubEnv(ENV_CSPELL_GLOB_ROOT, rp('samples'));
+        const loader = createConfigLoader();
+        const settingsV = await loader.mergeConfigFileWithImports(cf(srcSampleSettingsFilename, rawSampleSettings), {});
+        const settingsV1 = await loader.mergeConfigFileWithImports(
+            cf(srcSampleSettingsFilename, rawSampleSettingsV1),
+            {},
+        );
+
+        expect(settingsV).toEqual(sampleSettings);
+        expect(settingsV1).toEqual(sampleSettingsV1);
     });
 
     test('globs with relative globRoot', async () => {
@@ -996,7 +1015,7 @@ describe('Validate resolveGlobRoot', () => {
         ${'${cwd}/docs'}                | ${import.meta.url}                                                     | ${'${cwd}/docs'}
     `('resolveGlobRoot $globRoot, $cfgUrl', ({ globRoot, cfgUrl, expected }) => {
         const url = toFileUrl(cfgUrl);
-        const r = resolveGlobRoot({ globRoot }, url);
+        const r = resolveGlobRoot({ globRoot }, url, {});
         expect(r).toEqual(expected);
     });
 });
@@ -1004,27 +1023,77 @@ describe('Validate resolveGlobRoot', () => {
 describe.each(['.vscode', '.config'])('resolveGlobRoot for a config file in %s', (folder) => {
     const cfgUrl = toFileUrl(uh(`./${folder}/cspell.json`, import.meta.url));
     const folderAbove = rp(fileURLToPath(u('.', import.meta.url)));
-    const envRoot = rp('samples');
-
-    afterEach(() => {
-        vi.unstubAllEnvs();
-    });
+    const root = pathToFileURL(rp('samples/'));
 
     test.each`
-        settings                                  | env          | expected
-        ${{}}                                     | ${undefined} | ${folderAbove}
-        ${{ version: '0.2' }}                     | ${undefined} | ${folderAbove}
-        ${{ version: '0.1' }}                     | ${undefined} | ${'${cwd}'}
-        ${{ globRoot: '${cwd}' }}                 | ${undefined} | ${'${cwd}'}
-        ${{ globRoot: '${root}' }}                | ${undefined} | ${'${root}'}
-        ${{}}                                     | ${envRoot}   | ${envRoot}
-        ${{ version: '0.2' }}                     | ${envRoot}   | ${folderAbove}
-        ${{ globRoot: '${cwd}' }}                 | ${envRoot}   | ${'${cwd}'}
-        ${{ version: '0.2', globRoot: '${cwd}' }} | ${envRoot}   | ${'${cwd}'}
-        ${{ globRoot: '${root}' }}                | ${envRoot}   | ${'${root}'}
-    `('settings: $settings, CSPELL_GLOB_ROOT: $env', ({ settings, env, expected }) => {
-        vi.stubEnv(ENV_CSPELL_GLOB_ROOT, env);
-        expect(resolveGlobRoot(settings, cfgUrl)).toEqual(expected);
+        settings                                  | context                                | expected
+        ${{}}                                     | ${{}}                                  | ${folderAbove}
+        ${{ version: '0.2' }}                     | ${{}}                                  | ${folderAbove}
+        ${{ version: '0.1' }}                     | ${{}}                                  | ${'${cwd}'}
+        ${{ globRoot: '${cwd}' }}                 | ${{}}                                  | ${'${cwd}'}
+        ${{ globRoot: '${root}' }}                | ${{}}                                  | ${'${root}'}
+        ${{}}                                     | ${{ legacyGlobBehavior: false }}       | ${folderAbove}
+        ${{}}                                     | ${{ root }}                            | ${'${root}'}
+        ${{ version: '0.1' }}                     | ${{ root }}                            | ${'${root}'}
+        ${{ version: '0.2' }}                     | ${{ root }}                            | ${folderAbove}
+        ${{ globRoot: '${cwd}' }}                 | ${{ root }}                            | ${'${cwd}'}
+        ${{ version: '0.2', globRoot: '${cwd}' }} | ${{ root }}                            | ${'${cwd}'}
+        ${{ globRoot: '${root}' }}                | ${{ root }}                            | ${'${root}'}
+        ${{}}                                     | ${{ root, legacyGlobBehavior: true }}  | ${'${root}'}
+        ${{}}                                     | ${{ root, legacyGlobBehavior: false }} | ${folderAbove}
+        ${{ version: '0.1' }}                     | ${{ root, legacyGlobBehavior: false }} | ${'${root}'}
+        ${{ globRoot: '${cwd}' }}                 | ${{ root, legacyGlobBehavior: false }} | ${'${cwd}'}
+    `('settings: $settings, context: $context', ({ settings, context, expected }) => {
+        expect(resolveGlobRoot(settings, cfgUrl, context)).toEqual(expected);
+    });
+
+    test('CSPELL_GLOB_ROOT is not read', () => {
+        vi.stubEnv(ENV_CSPELL_GLOB_ROOT, rp('samples'));
+        expect(resolveGlobRoot({}, cfgUrl, {})).toEqual(folderAbove);
+        expect(resolveGlobRoot({ version: '0.1' }, cfgUrl, {})).toEqual('${cwd}');
+        vi.unstubAllEnvs();
+    });
+});
+
+describe('setContext', () => {
+    async function writeConfig(name: string): Promise<string> {
+        const tempDir = await createTempFolder(import.meta.url, name);
+        const filename = path.join(tempDir, 'cspell.json');
+        await fsp.writeFile(filename, JSON.stringify({ ignorePaths: ['/generated/**'] }));
+        return filename;
+    }
+
+    test('a new root clears the cached config files', async () => {
+        const filename = await writeConfig('set-context-root');
+        const loader = createConfigLoader();
+        const before = await loader.readSettingsAsync(filename);
+        expect(before.globRoot).toBe(path.dirname(filename));
+
+        loader.setContext({ root: pathToFileURL(rp('samples/')) });
+        const after = await loader.readSettingsAsync(filename);
+        expect(after.globRoot).toBe('${root}');
+
+        loader.setContext({});
+        expect((await loader.readSettingsAsync(filename)).globRoot).toBe(path.dirname(filename));
+    });
+
+    test('disabling legacyGlobBehavior clears the cached config files', async () => {
+        const filename = await writeConfig('set-context-legacy');
+        const root = pathToFileURL(rp('samples/'));
+        const loader = createConfigLoader(undefined, { root });
+        expect((await loader.readSettingsAsync(filename)).globRoot).toBe('${root}');
+
+        loader.setContext({ root, legacyGlobBehavior: false });
+        expect((await loader.readSettingsAsync(filename)).globRoot).toBe(path.dirname(filename));
+    });
+
+    test('the same context keeps the cached config files', async () => {
+        const filename = await writeConfig('set-context-same');
+        const loader = createConfigLoader(undefined, { root: pathToFileURL(rp('samples/')) });
+        const before = await loader.readSettingsAsync(filename);
+
+        loader.setContext({ root: pathToFileURL(rp('samples/')), legacyGlobBehavior: true });
+        expect(await loader.readSettingsAsync(filename)).toBe(before);
     });
 });
 

@@ -2,7 +2,12 @@ export type { RootFolderOptions } from './calcOverrideSettings.js';
 export { calcOverrideSettings } from './calcOverrideSettings.js';
 export { checkFilenameMatchesGlob } from './checkFilenameMatchesGlob.js';
 export { currentSettingsFileVersion, ENV_CSPELL_GLOB_ROOT } from './constants.js';
-export type { CSpellConfigFile, ICSpellConfigFile, StopAtLocation } from './Controller/configLoader/index.js';
+export type {
+    ConfigLoaderContext,
+    CSpellConfigFile,
+    ICSpellConfigFile,
+    StopAtLocation,
+} from './Controller/configLoader/index.js';
 export {
     clearCachedSettingsFiles,
     createConfigLoader,

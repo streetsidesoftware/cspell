@@ -14,7 +14,6 @@ import { onClearCache } from '../../../events/index.js';
 import type { VFileSystem } from '../../../fileSystem.js';
 import { getVirtualFS } from '../../../fileSystem.js';
 import { srcDirectory } from '../../../pkg-info.mjs';
-import { getEnv } from '../../../util/env.js';
 import { toError } from '../../../util/errors.js';
 import type { FilePathError, PlaceholderIssue } from '../../../util/FilePathError.js';
 import { formatPlaceholderIssue, PlaceholderSubstitutionError } from '../../../util/FilePathError.js';
@@ -36,7 +35,6 @@ import {
     configSettingsFileVersion0_2,
     currentSettingsFileVersion,
     defaultConfigFileModuleRef,
-    ENV_CSPELL_GLOB_ROOT,
 } from '../../constants.js';
 import { getMergeStats, mergeSettings, toInternalSettings } from '../../CSpellSettingsServer.js';
 import { getGlobalConfig } from '../../GlobalSettings.js';
@@ -44,6 +42,8 @@ import { createCSpellSettingsInternal as csi } from '../../internal/index.js';
 import { ConfigFileReadError, ImportError } from '../ImportError.js';
 import type { LoaderResult } from '../pnpLoader.js';
 import { pnpLoader } from '../pnpLoader.js';
+import type { ConfigLoaderContext } from './ConfigLoaderContext.js';
+import { isLegacyGlobBehaviorEnabled, isSameConfigLoaderContext } from './ConfigLoaderContext.js';
 import { searchPlaces } from './configLocations.js';
 import type { StopAtLocation } from './configSearch.js';
 import { ConfigSearch } from './configSearch.js';
@@ -197,6 +197,13 @@ export interface IConfigLoader {
     setIsTrusted(isTrusted: boolean): void;
 
     isTrustedUrl(url: URL): boolean;
+
+    /**
+     * Set what the run supplies to the loader, such as the root.
+     * Cached configuration files are cleared when the context changes.
+     * @param context - the new context.
+     */
+    setContext(context: ConfigLoaderContext): void;
 }
 
 const defaultExtensions = ['.json', '.yaml', '.yml', '.jsonc', '.toml'];
@@ -214,14 +221,20 @@ export class ConfigLoader implements IConfigLoader {
     public onReady: Promise<void>;
     readonly fileResolver: FileResolver;
     #isTrusted = true;
+    #context: ConfigLoaderContext;
     /** the href of known dictionary files that have been added to the cspell-vfs:// */
     #knownVirtualFiles = new Set<string>();
 
     /**
      * Use `createConfigLoader`
      * @param virtualFs - virtual file system to use.
+     * @param context - what the run supplies to the loader.
      */
-    protected constructor(readonly fs: VFileSystem) {
+    protected constructor(
+        readonly fs: VFileSystem,
+        context: ConfigLoaderContext = {},
+    ) {
+        this.#context = context;
         this.configSearch = new ConfigSearch(searchPlaces, trustedSearch, fs);
         this.cspellConfigFileReaderWriter = createReaderWriter(undefined, undefined, createIO(fs));
         this.fileResolver = new FileResolver(fs);
@@ -615,7 +628,7 @@ export class ConfigLoader implements IConfigLoader {
         const settings = {
             version: defaultSettings.version,
             ...rawSettings,
-            globRoot: resolveGlobRoot(rawSettings, cfgFile.url),
+            globRoot: resolveGlobRoot(rawSettings, cfgFile.url, this.#context),
             languageSettings: normalizeLanguageSettings(rawSettings.languageSettings),
         };
 
@@ -763,6 +776,12 @@ export class ConfigLoader implements IConfigLoader {
         this.cspellConfigFileReaderWriter.setUntrustedExtensions(isTrusted ? [] : defaultJsExtensions);
     }
 
+    setContext(context: ConfigLoaderContext): void {
+        if (isSameConfigLoaderContext(this.#context, context)) return;
+        this.#context = context;
+        this.clearCachedSettingsFiles();
+    }
+
     public isTrustedUrl(url: URL): boolean {
         if (!this.#isTrusted) {
             const ext = path.extname(url.pathname).toLowerCase();
@@ -805,8 +824,8 @@ export class ConfigLoader implements IConfigLoader {
 }
 
 class ConfigLoaderInternal extends ConfigLoader {
-    constructor(vfs: VFileSystem) {
-        super(vfs);
+    constructor(vfs: VFileSystem, context?: ConfigLoaderContext) {
+        super(vfs, context);
     }
 
     get _cachedFiles(): Map<string, ImportedConfigEntry> {
@@ -827,7 +846,10 @@ const nestedConfigDirectories: Record<string, true> = {
     '.config': true, // this should be removed in the future, but it is a breaking change.
 };
 
-function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL): string {
+/**
+ * @param context - only asked whether a root was given. `${root}` is resolved when files are matched.
+ */
+function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL, context: ConfigLoaderContext): string {
     const urlSettingsFileDir = new URL('.', urlSettingsFile);
     const uriSettingsFileDir = URI.parse(urlSettingsFileDir.href);
 
@@ -835,13 +857,12 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL): str
 
     const isNestedConfig = settingsFileDirName in nestedConfigDirectories;
     const settingsFileDir = (isNestedConfig ? UriUtils.dirname(uriSettingsFileDir) : uriSettingsFileDir).toString();
-    const envGlobRoot = getEnv(ENV_CSPELL_GLOB_ROOT);
-    const defaultGlobRoot = envGlobRoot ?? '${cwd}';
-    const rawRoot =
-        settings.globRoot ??
-        (settings.version === configSettingsFileVersion0_1 || (envGlobRoot && !settings.version)
-            ? defaultGlobRoot
-            : settingsFileDir);
+    const hasRoot = context.root !== undefined;
+    const defaultGlobRoot = hasRoot ? '${root}' : '${cwd}';
+    const useDefaultGlobRoot =
+        settings.version === configSettingsFileVersion0_1 ||
+        (hasRoot && !settings.version && isLegacyGlobBehaviorEnabled(context));
+    const rawRoot = settings.globRoot ?? (useDefaultGlobRoot ? defaultGlobRoot : settingsFileDir);
 
     const globRoot =
         rawRoot.startsWith('${cwd}') || rawRoot.startsWith('${root}')
@@ -884,12 +905,17 @@ function validateRawConfigVersion(config: CSpellConfigFile): void {
     logWarning(validationMessage(msg, config.url));
 }
 
-function createConfigLoaderInternal(fs?: VFileSystem) {
-    return new ConfigLoaderInternal(fs ?? getVirtualFS().fs);
+function createConfigLoaderInternal(fs?: VFileSystem, context?: ConfigLoaderContext) {
+    return new ConfigLoaderInternal(fs ?? getVirtualFS().fs, context);
 }
 
-export function createConfigLoader(fs?: VFileSystem): IConfigLoader {
-    return createConfigLoaderInternal(fs);
+/**
+ * Create a config loader with its own caches.
+ * @param fs - the file system to read from. Default: the shared virtual file system.
+ * @param context - what the run supplies to the loader, such as the root. Default: no root.
+ */
+export function createConfigLoader(fs?: VFileSystem, context?: ConfigLoaderContext): IConfigLoader {
+    return createConfigLoaderInternal(fs, context);
 }
 
 export function getDefaultConfigLoaderInternal(): ConfigLoaderInternal {

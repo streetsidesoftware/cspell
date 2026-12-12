@@ -14,11 +14,10 @@ import type {
 import { autoResolve, AutoResolveWeakMap } from '@streetsidesoftware/auto-resolve-map';
 
 import { onClearCache } from '../events/index.js';
-import { getEnv } from '../util/env.js';
 import type { OptionalOrUndefined } from '../util/types.js';
 import { toFileUrl } from '../util/url.js';
 import * as util from '../util/util.js';
-import { configSettingsFileVersion0_1, ENV_CSPELL_GLOB_ROOT } from './constants.js';
+import { configSettingsFileVersion0_1 } from './constants.js';
 import type { CSpellSettingsInternal, CSpellSettingsInternalFinalized } from './internal/index.js';
 import {
     calcDictionaryDefsToLoad,
@@ -55,7 +54,6 @@ const parserCache = new AutoResolveWeakMap<
 >();
 const emptyParserMap = new Map<string, Parser | DocumentParser>();
 const cwdResolver = new CwdUrlResolver();
-let envCSpellGlobRoot = getEnv(ENV_CSPELL_GLOB_ROOT);
 
 onClearCache(() => {
     parserCache.clear();
@@ -64,7 +62,6 @@ onClearCache(() => {
     mergeCache.clear();
     cacheInternalSettings.clear();
     cwdResolver.reset();
-    envCSpellGlobRoot = getEnv(ENV_CSPELL_GLOB_ROOT);
 });
 
 function _mergeWordsCached(left: string[], right: string[]): string[] {
@@ -398,7 +395,7 @@ export function extractDependencies(settings: CSpellSettingsWSTO | CSpellSetting
 }
 
 function resolveCwd(): URL {
-    return cwdResolver.resolveUrl(envCSpellGlobRoot);
+    return cwdResolver.resolveUrl();
 }
 
 function resolveParser(settings: CSpellSettingsI): DocumentParser | Parser | undefined {

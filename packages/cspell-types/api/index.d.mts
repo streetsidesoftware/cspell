@@ -1731,7 +1731,7 @@ interface FileSettings extends ExtendableSettings, CommandLineSettings {
    * The root to use for glob patterns found in this configuration.
    * Default: location of the configuration file.
    *   For compatibility reasons, for config files with version 0.1, the glob root will
-   *   default to be `${cwd}`.
+   *   default to be `${root}` when a root folder is given, or else `${cwd}`.
    *
    * Use `globRoot` to define a different location.
    * `globRoot` can be relative to the location of this configuration file.

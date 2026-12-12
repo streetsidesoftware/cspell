@@ -1,5 +1,6 @@
 export type {
     CheckTextInfo,
+    ConfigLoaderContext,
     ConfigurationDependencies,
     CreateTextDocumentParams,
     CSpellConfigFile,
