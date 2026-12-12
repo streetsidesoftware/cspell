@@ -834,15 +834,12 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL): str
     const settingsFileDirName = UriUtils.basename(uriSettingsFileDir);
 
     const isNestedConfig = settingsFileDirName in nestedConfigDirectories;
-    const isVSCode = settingsFileDirName === '.vscode';
     const settingsFileDir = (isNestedConfig ? UriUtils.dirname(uriSettingsFileDir) : uriSettingsFileDir).toString();
     const envGlobRoot = getEnv(ENV_CSPELL_GLOB_ROOT);
     const defaultGlobRoot = envGlobRoot ?? '${cwd}';
     const rawRoot =
         settings.globRoot ??
-        (settings.version === configSettingsFileVersion0_1 ||
-        (envGlobRoot && !settings.version) ||
-        (isVSCode && !settings.version)
+        (settings.version === configSettingsFileVersion0_1 || (envGlobRoot && !settings.version)
             ? defaultGlobRoot
             : settingsFileDir);
 
