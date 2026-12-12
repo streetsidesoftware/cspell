@@ -67,6 +67,13 @@ the flattened values."
 Deliberate. A config in `.config` takes the folder above as its folder, as one in `.vscode` does ([#4291]). The
 `.vscode` rule for a config with no version doesn't apply to it. The PR doesn't record why.
 
+## 2023-12: A relative `globRoot` in `.config` or `.vscode` resolves one folder higher
+
+Accident. URL support for glob roots ([#5054]) built the folder above a config in `.config` or `.vscode` without a
+trailing slash. A relative `globRoot` then resolved against the folder above that one: for `/repo/.config/cspell.json`,
+`"globRoot": "."` gave `/`. Until then, it resolved from the folder above: since 2021-04 in `.vscode` ([#1116]), and
+since 2023-03 in `.config` ([#4291]).
+
 ## 2023-12: `${env:NAME}` in paths
 
 Deliberate. Config paths can use `${env:NAME}` ([#5078]). The need came from [#924]: a GitHub Action wanted
@@ -107,10 +114,16 @@ is set, a config with no version still takes the root, so a run with `--root` gi
 ## 2026-12: `--root` works as if cspell ran from that folder
 
 Deliberate. The maintainer set the goal for `--root`: `cspell --root <folder>` works as if cspell ran from `<folder>`.
-`--root` runs cspell against another location without changing the current directory. Paths typed on the command line
-to control the run, such as `--config` and `--file-list`, stay relative to the current directory. The goal was first
-stated in 2026-11, and the config loader design records it ([#9833]). The 2021-02 rule where a root moves the glob root
-of a config with no version breaks it.
+The `--root` flag runs cspell against another location without changing the current directory. Paths typed on the
+command line to control the run, such as `--config` and `--file-list`, stay relative to the current directory. The goal
+was first stated in 2026-11, and the config loader design records it ([#9833]). The 2021-02 rule where a root moves the
+glob root of a config with no version breaks the goal.
+
+## 2026-12: A relative `globRoot` resolves from the config file's folder
+
+Deliberate. A relative `globRoot` in a config in `.config` or `.vscode` resolves from the folder that holds the config
+file, as the documentation always said ([#9840]). The folder above is only the default glob root. The maintainer's
+reason: the code was badly broken for this case, so it follows the documentation.
 
 [#921]: https://github.com/streetsidesoftware/cspell/issues/921
 [#924]: https://github.com/streetsidesoftware/cspell/issues/924
@@ -123,6 +136,7 @@ of a config with no version breaks it.
 [#3535]: https://github.com/streetsidesoftware/cspell/issues/3535
 [#4291]: https://github.com/streetsidesoftware/cspell/issues/4291
 [#5032]: https://github.com/streetsidesoftware/cspell/issues/5032
+[#5054]: https://github.com/streetsidesoftware/cspell/issues/5054
 [#5078]: https://github.com/streetsidesoftware/cspell/issues/5078
 [#5127]: https://github.com/streetsidesoftware/cspell/issues/5127
 [#9791]: https://github.com/streetsidesoftware/cspell/issues/9791
@@ -130,4 +144,5 @@ of a config with no version breaks it.
 [#9832]: https://github.com/streetsidesoftware/cspell/issues/9832
 [#9833]: https://github.com/streetsidesoftware/cspell/issues/9833
 [#9838]: https://github.com/streetsidesoftware/cspell/issues/9838
+[#9840]: https://github.com/streetsidesoftware/cspell/issues/9840
 [d1a7fa7875]: https://github.com/streetsidesoftware/cspell/commit/d1a7fa78759257d692598bf712254201ed0dd126
