@@ -160,7 +160,8 @@ Glob roots come first:
   loader context instead. Nothing reads the variable after this step, the command line included: it was only the channel
   for `--root`. A relative dictionary path in settings passed to the API resolves against the working directory, as it
   does today when the variable isn't set: resolving those paths is the caller's job. The switch is enabled by default,
-  so results don't change. An API user who needs separate settings in one process creates their own loader.
+  so results don't change, unless someone set `CSPELL_GLOB_ROOT` by hand. An API user who needs separate settings in one
+  process creates their own loader.
 - **The switch's options and its warning.** The lint API and the command line get an option for the switch, and the
   warning shows while it's enabled. cspell-action then releases with an input for it.
 

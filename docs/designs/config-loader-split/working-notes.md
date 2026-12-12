@@ -25,8 +25,8 @@ source of truth.
 - [ ] `createConfigLoader` takes a context, for a caller that needs its own.
 - [ ] The lint API (`lint()` in `lint.ts`, which cspell-action calls) sets the global config loader context from its
       root and the switch, as `CSPELL_GLOB_ROOT` is set today. Its root sets both the root and the default glob root.
-      The CLI goes through it. Results don't change. Setting the config loader context clears the caches that depend on
-      it.
+      The CLI goes through it. Results don't change, unless someone set `CSPELL_GLOB_ROOT` by hand. Setting the config
+      loader context clears the caches that depend on it.
 - [ ] A config with no `version` and no `globRoot` takes the default glob root as its glob root only when the switch
       is enabled and a default glob root was given.
 - [ ] Remove the `CSPELL_GLOB_ROOT` side channel:
@@ -40,7 +40,7 @@ source of truth.
     cspell-action never pass settings without a source that hold dictionary definitions.
   - Nothing reads `CSPELL_GLOB_ROOT` any more, the CLI included: it was only the channel for `--root`. Drop it from
     `cspell/src/environment.ts`, the comment in `application.mts`, and the variables `integration-tests/src/check.ts`
-    passes to its cspell runs. Someone who set it by hand uses `--root`, or `"globRoot": "${root}"` in the config.
+    passes to its cspell runs. Someone who set it by hand sets `"globRoot"` to that folder in the config instead.
   - Mark `ENV_CSPELL_GLOB_ROOT` in cspell-lib's API deprecated: cspell-lib no longer reads it.
 
 ### Glob roots 3: the switch's options and the warning
@@ -151,9 +151,8 @@ source of truth.
   cspell-lib checks permission before reading a variable, and the error says "no access", not "not set". A record leaves
   that check to the caller. The default global config loader context comes from the process, so the check stays in
   cspell-lib at least for it.
-- Whether `CSPELL_ROOT` also sets the default glob root, as `--root` does, in the two places listed under
-  [Environment variables in cspell-lib](#environment-variables-in-cspell-lib). If it does, which one applies when
-  `CSPELL_GLOB_ROOT` is set too and `--root` isn't given. `CSPELL_ROOT` isn't in a release yet.
+- Whether `CSPELL_ROOT` also sets the default glob root, as `--root` does, in the two places listed under [Environment
+  variables in cspell-lib](#environment-variables-in-cspell-lib). `CSPELL_ROOT` isn't in a release yet.
 - Where errors that aren't about a path go. They have no file reference and throw today: a reporter that isn't a
   string or an array starting with one (`normalizeRawSettings.ts`), a bad `vfs` key (the `assert` in
   `registerVirtualFiles`), and a PnP setup failure (`setupPnp`). The first could join normalizing's errors (phase 4);
