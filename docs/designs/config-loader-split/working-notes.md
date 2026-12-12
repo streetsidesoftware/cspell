@@ -7,6 +7,17 @@ source of truth.
 
 ## To do
 
+### The config loader context: whichever of step 2 and phase 6 lands first
+
+- [ ] Add the config loader context type (the shape being explored is in Notes). It holds what the step that creates it
+      needs. The other step adds its own fields.
+- [ ] `setContext` on the shared loader sets the global config loader context and clears every cache that depends on it.
+      That includes `cacheInternalSettings` and `cwdResolver` in `CSpellSettingsServer.ts`, which today clear only on
+      `onClearCache`. `clearCachedSettingsFiles` doesn't emit that event.
+- [ ] Until it's set, the global config loader context has no root, the switch enabled, and the environment variables
+      and working directory of the process.
+- [ ] `createConfigLoader` takes a context, for a caller that needs its own.
+
 ### Step 1: the `.vscode` fix
 
 - [ ] In `resolveGlobRoot` (`configLoader.ts`), drop the `.vscode` branch. A config in `.vscode` with no version
@@ -16,13 +27,7 @@ source of truth.
 
 ### Step 2: the config loader context
 
-- [ ] Add the config loader context type, holding the root and the `legacyGlobBehavior` switch (the shape being explored
-      is in Notes). The switch is enabled by default.
-- [ ] `setContext` on the shared loader sets the global config loader context and clears every cache that depends on it.
-      That includes `cacheInternalSettings` and `cwdResolver` in `CSpellSettingsServer.ts`, which today clear only on
-      `onClearCache`. `clearCachedSettingsFiles` doesn't emit that event.
-- [ ] Until it's set, the global config loader context has no root and the switch enabled.
-- [ ] `createConfigLoader` takes a context, for a caller that needs its own.
+- [ ] The config loader context holds the root and the `legacyGlobBehavior` switch, enabled by default.
 - [ ] The lint API (`lint()` in `lint.ts`, which cspell-action calls) sets the global config loader context from its
       root when one was given (not the working directory default) and the switch. The CLI passes `--root`, else
       `CSPELL_ROOT`, as its root. Update the comment in `application.mts`, which says `CSPELL_ROOT` stays out. The CLI
@@ -115,8 +120,8 @@ source of truth.
 
 ### Phase 6: `${root}` in paths
 
-- [ ] The config loader context gains the environment variables and the working directory. Until it's set, they come
-      from the process: `process.env` and `process.cwd()`.
+- [ ] The config loader context holds the environment variables and the working directory too. Until it's set, they
+      come from the process: `process.env` and `process.cwd()`.
 - [ ] The resolver reads `${env:NAME}` values, the working directory, and the root from the config loader context, not
       from `process.env` and `process.cwd()`.
 - [ ] The resolver replaces `${root}` like `${cwd}`, `${userHome}` and `${pathSeparator}`.
