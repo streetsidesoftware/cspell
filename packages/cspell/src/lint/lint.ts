@@ -32,7 +32,7 @@ import type { FinalizedReporter } from '../reporters/index.js';
 import { LintReporter } from '../reporters/index.js';
 import type { ConfigInfo } from '../util/configFileHelper.js';
 import { readConfig } from '../util/configFileHelper.js';
-import { ApplicationError, CheckFailed, toApplicationError } from '../util/errors.js';
+import { applicationAssert, CheckFailed, toApplicationError } from '../util/errors.js';
 import { findFiles, isFile, isNotDir, readFileListFiles, relativeToCwd, resolveFilename } from '../util/fileHelper.js';
 import type { GlobOptions } from '../util/glob.js';
 import {
@@ -255,7 +255,7 @@ function checkGlobs(globs: string[], reporter: FinalizedReporter): void {
 async function determineGlobs(configInfo: ConfigInfo, cfg: LintRequest): Promise<AppGlobInfo> {
     const useGitignore = cfg.options.gitignore ?? configInfo.config.useGitignore ?? false;
     const gitignoreRoots = cfg.options.gitignoreRoot ?? configInfo.config.gitignoreRoot;
-    const gitIgnore = useGitignore ? await generateGitIgnore(gitignoreRoots) : undefined;
+    const gitIgnore = useGitignore ? await generateGitIgnore(gitignoreRoots, cfg.root) : undefined;
 
     const cliGlobs: string[] = cfg.fileGlobs;
     const allGlobs: Glob[] =
@@ -346,11 +346,11 @@ async function determineFilesToCheck(
         if (!followSymlinks) {
             for (const fileList of fileLists) {
                 if (fileList === 'stdin') continue;
-                if (await symlinks.isReachedThroughSymlink(path.resolve(fileList))) {
-                    throw new ApplicationError(
-                        `Error reading file list from: "${fileList}". It is referenced by a symbolic link, use --follow-symlinks to read it.`,
-                    );
-                }
+                const reachedThroughSymlink = await symlinks.isReachedThroughSymlink(path.resolve(fileList));
+                applicationAssert(
+                    !reachedThroughSymlink,
+                    `Error reading file list from: "${fileList}". It is referenced by a symbolic link, use --follow-symlinks to read it.`,
+                );
             }
         }
         const { gitIgnore, allGlobs } = globInfo;
@@ -537,14 +537,10 @@ function getLoggerFromReporter(reporter: Pick<FinalizedReporter, 'info' | 'error
     };
 }
 
-async function generateGitIgnore(roots: string | string[] | undefined): Promise<GitIgnore> {
-    const root = (typeof roots === 'string' ? [roots].filter((r) => !!r) : roots) || [];
-    if (!root?.length) {
-        const cwd = process.cwd();
-        const repo = (await findRepoRoot(cwd)) || cwd;
-        root.push(repo);
-    }
-    return new GitIgnore(root?.map((p) => path.resolve(p)));
+async function generateGitIgnore(roots: string | string[] | undefined, root: string): Promise<GitIgnore> {
+    const given = (typeof roots === 'string' ? [roots] : roots || []).filter((r) => !!r);
+    const gitignoreRoots = given.length ? given : [(await findRepoRoot(root)) || root];
+    return new GitIgnore(gitignoreRoots.map((p) => path.resolve(p)));
 }
 
 async function useFileLists(

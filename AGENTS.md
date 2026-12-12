@@ -59,6 +59,8 @@ Read the doc before changing that area. These are written for people.
 - [`docs/releasing.md`](docs/releasing.md): release-drafter, labels, the Prepare Release PR, prerelease mode.
 - [`docs/design-principles.md`](docs/design-principles.md): weigh every behavior change against these.
 - [`docs/glossary.md`](docs/glossary.md): config resolution, dictionaries, and other terms.
+- [`docs/history/config-loading.md`](docs/history/config-loading.md): how config loading got its shape, and which
+  parts were deliberate.
 - [`docs/code-style.md`](docs/code-style.md): formatting, invisible characters.
 - [`docs/writing-comments.md`](docs/writing-comments.md): comments and doc comments, public and internal.
 - [`docs/writing-for-users.md`](docs/writing-for-users.md): READMEs, the website, doc comments, published PRs,

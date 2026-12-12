@@ -3,10 +3,13 @@ Repository: microsoft/TypeScript-Website
 Url: "https://github.com/microsoft/TypeScript-Website.git"
 Args: ["--config=../../../../config/repositories/microsoft/TypeScript-Website/cspell.json","--stop-config-search-at=../../../../repositories","**/*.*"]
 Lines:
- CSpell: Files checked: 808, skipped: 6, Issues found: 916 in 188 files.
+ CSpell: Files checked: 811, skipped: 6, Issues found: 922 in 191 files.
  exit code: 1
 SECURITY.md:13:72     - Unknown word (MSRC)       -- Security Response Center (MSRC) at [https://msrc.microsoft
 SECURITY.md:17:205    - Unknown word (msrc)       -- found at [microsoft.com/msrc](https://aka.ms/opensource
+build/azure-pipelines/changesets.mjs:48:25     - Unknown word (setsecret)  -- console.log(`##vso[task.setsecret]${basicAuth}`);
+build/azure-pipelines/changesets.yml:10:19     - Unknown word (Golz)       -- value: Iv23li4GolzJSEp1mzHI
+build/azure-pipelines/changesets.yml:33:24     - Unknown word (pipefail)   -- set -euo pipefail
 build/azure-pipelines/pack-changed-packages.mjs:122:42    - Unknown word (SOURCEBRANCH)             -- = process.env.BUILD_SOURCEBRANCH;
 build/azure-pipelines/pack-changed-packages.mjs:136:8     - Unknown word (ESRP)                     -- // ESRP publishes to the publishConfi
 build/azure-pipelines/pack-changed-packages.mjs:195:27    - Unknown word (setvariable)              -- console.log(`##vso[task.setvariable variable=PublishStage
@@ -15,9 +18,10 @@ build/azure-pipelines/pack-changed-packages.mjs:202:28    - Unknown word (update
 build/azure-pipelines/pack-changed-packages.mjs:8:139     - Unknown word (ARTIFACTSTAGINGDIRECTORY) -- | process.env.BUILD_ARTIFACTSTAGINGDIRECTORY;
 build/azure-pipelines/release.yml:35:15     - Unknown word (ESPT)       -- image: 1ESPT-Ubuntu22.04
 build/azure-pipelines/release.yml:39:7      - Unknown word (binskim)    -- binskim:
-build/azure-pipelines/release.yml:77:28     - Unknown word (pipefail)   -- set -euo pipefail
 build/azure-pipelines/release.yml:92:36     - Unknown word (userconfig) -- npm install -g --userconfig "$PWD/.npmrc" "$(node
 build/azure-pipelines/release.yml:99:60     - Unknown word (npmjs)      -- fetches from registry.npmjs.org, which network
+build/azure-pipelines/steps/create-github-app-token.yml:40:19     - Unknown word (pscore)     -- scriptType: pscore
+build/azure-pipelines/steps/create-github-app-token.yml:416:38    - Unknown word (ENOENT)     -- (error["code"] === "ENOENT") {
 docs/New TypeScript Version.md:116:3     - Unknown word (Shippit)    -- # Shippit
 packages/ata/src/apis.ts:17:17     - Unknown word (Filetree)   -- export const getFiletreeForModuleWithVersion
 packages/ata/src/index.ts:159:19    - Unknown word (strat)      -- * npm versioning strat too if someone opts

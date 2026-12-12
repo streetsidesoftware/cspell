@@ -86,10 +86,10 @@
     "clean-build": "pnpm run clean && pnpm run build",
     "coverage": "echo coverage",
     "test": "pnpm run test-eslint && pnpm run test-samples",
-    "test-eslint": "npx mocha --timeout 10000 \"dist/**/*.test.mjs\"",
+    "test-eslint": "mocha --timeout 10000 \"dist/**/*.test.mjs\"",
     "test-samples": "pnpm -r --filter @internal/eslint-plugin-fixtures-simple test",
     "test-watch": "pnpm run test -- --watch",
-    "test-yaml": "npx mocha --timeout 10000 \"dist/**/yaml.test.mjs\"",
+    "test-yaml": "mocha --timeout 10000 \"dist/**/yaml.test.mjs\"",
     "watch": "tsc -b ./tsconfig.json --watch -f"
   },
   "dependencies": {
@@ -104,8 +104,8 @@
     "@internal/cspell-eslint-plugin-scripts": "workspace:*",
     "@types/estree": "^1.0.11",
     "@types/mocha": "^10.0.10",
-    "@typescript-eslint/parser": "^8.74.0",
-    "@typescript-eslint/types": "^8.74.0",
+    "@typescript-eslint/parser": "^8.75.0",
+    "@typescript-eslint/types": "^8.75.0",
     "eslint": "^10.16.0",
     "eslint-plugin-jsonc": "^3.4.2",
     "eslint-plugin-mdx": "^3.10.1",
@@ -113,12 +113,12 @@
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "eslint-plugin-yml": "^3.10.1",
-    "globals": "^17.14.0",
+    "globals": "^17.15.0",
     "jsonc-eslint-parser": "^3.3.2",
     "mocha": "^12.0.3",
     "ts-json-schema-generator": "2.10.0",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.74.0",
+    "typescript-eslint": "^8.75.0",
     "yaml-eslint-parser": "^2.1.0"
   },
   "peerDependencies": {

@@ -115,6 +115,8 @@ export interface DictionaryInfo {
     readonly name: string;
     /** The source, filename or URI */
     readonly source: string;
+    /** The URL of the file the dictionary was created from, when its source was given as a URL. */
+    readonly url?: URL | undefined;
     /** Options */
     readonly options: SpellingDictionaryOptions;
 }

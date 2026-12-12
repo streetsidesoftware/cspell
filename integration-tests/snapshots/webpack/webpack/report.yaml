@@ -3,33 +3,37 @@ Repository: webpack/webpack
 Url: https://github.com/webpack/webpack.git
 Args: '["{.github,benchmark,bin,examples,hot,lib,schemas,setup,tooling}/**/*.{md,yml,yaml,js,json}","*.md"]'
 Summary:
-  files: 1592
-  filesWithIssues: 13
-  issues: 57
+  files: 1615
+  filesWithIssues: 18
+  issues: 67
   errors: 0
 Errors: []
 
 issues:
-  - "AGENTS.md:34:67         unrequested     U       that solves the ask: no unrequested feature, no abstraction"
+  - "AGENTS.md:38:67         unrequested     U       that solves the ask: no unrequested feature, no abstraction"
+  - "examples/wasm-shared-memory/template.md:16:14       Embedder    U       Cross-Origin-Embedder-Policy: require-corp"
   - "lib/cache/PackFileCacheStrategy.js:1146:13      Unrestorable    U       const dropUnrestorable = (err) => {"
-  - "lib/css/syntax-parser.js:3840:7         UNKEYED         U       const UNKEYED = \"\";"
-  - "lib/css/syntax-parser.js:5749:19        sublayer        U       // block whose sublayer it names notes that"
-  - "lib/css/syntax-parser.js:5992:43        unkeyed         U       qualified rule's span: an unkeyed one is a condition's"
-  - "lib/css/syntax-parser.js:17253:69       sublayers       U       declarations outrank its sublayers"
+  - "lib/css/syntax-editor.js:573:17         UNWRITABLE      U       const URL_TOKEN_UNWRITABLE_RE ="
+  - "lib/css/syntax-parser.js:4289:7         UNKEYED         U       const UNKEYED = \"\";"
+  - "lib/css/syntax-parser.js:6198:19        sublayer        U       // block whose sublayer it names notes that"
+  - "lib/css/syntax-parser.js:6441:43        unkeyed         U       qualified rule's span: an unkeyed one is a condition's"
+  - "lib/css/syntax-parser.js:17719:69       sublayers       U       declarations outrank its sublayers"
   - "lib/define/DotenvPlugin.js:69:61        rescanned       U       so blank runs are not rescanned per line"
-  - "lib/dependencies/html/HtmlCssModuleNamesDependency.js:27:91         Rescan      U       undefined, CssModuleNamesRescan | undefined]>} ObjectDeserial"
-  - "lib/dependencies/html/HtmlCssModuleNamesDependency.js:313:46        rescan      U       oduleNamesRescan | undefined} rescan what its parse knew"
-  - "lib/html/syntax-parser.js:7850:15       Charsets        U       if (S._markedCharsets.length !== 0 && source"
-  - "lib/html/syntax-parser.js:19281:7       stopless        U       // A stopless gradient inherits the"
-  - "lib/html/syntax-parser.js:19333:14      rasterizes      U       * Chromium rasterizes filtered solid paint"
+  - "lib/dependencies/html/HtmlCssModuleNamesDependency.js:30:91         Rescan      U       undefined, CssModuleNamesRescan | undefined, boolean"
+  - "lib/dependencies/html/HtmlCssModuleNamesDependency.js:364:46        rescan      U       oduleNamesRescan | undefined} rescan what its parse knew"
+  - "lib/html/HtmlModulesPlugin.js:686:279       Boms    U       string, string>, htmlAssetBoms: Set<string>, htmlAssetMarker"
+  - "lib/html/syntax-parser.js:7888:15       Charsets        U       if (S._markedCharsets.length !== 0 && source"
+  - "lib/html/syntax-parser.js:19370:7       stopless        U       // A stopless gradient inherits the"
+  - "lib/html/syntax-parser.js:19422:14      rasterizes      U       * Chromium rasterizes filtered solid paint"
   - "lib/html/syntax-tokenizer.js:3099:48        rescans     U       memoized, so neither rescans per character."
-  - "lib/javascript/JavascriptParser.js:8944:62      recompiles      U       sorts them, which also recompiles"
-  - "lib/javascript/syntax-printer.js:2392:95        spidermonkey    U       boolean, code?: boolean, spidermonkey?: boolean }} DriverFormatOpti"
-  - "lib/javascript/syntax-printer.js:6709:8         anded           U       const andedIfs = new Set();"
-  - "lib/javascript/syntax-printer.js:8313:8         reassociates    U       const reassociates = (node, parent, operator"
-  - "lib/javascript/syntax-printer.js:22965:12       Untaken         U       const markUntakenInits = (statement)"
-  - "lib/javascript/syntax-printer.js:37241:13       Anded           U       const printAndedBody = (node) => {"
-  - "lib/javascript/syntax-printer.js:58233:15       UNARIES         U       ? !LIFTED_UNARIES.includes("
-  - "lib/template/RuntimeTemplate.js:327:36      unpadded    U       stand-in's payload as unpadded base64url, the alphabet"
-  - "TESTING_DOCS.md:86:908      reparses    U       meaning` that the output reparses to what its source says"
+  - "lib/javascript/JavascriptParser.js:8976:62      recompiles      U       sorts them, which also recompiles"
+  - "lib/javascript/syntax-printer.js:2414:95        spidermonkey    U       boolean, code?: boolean, spidermonkey?: boolean }} DriverFormatOpti"
+  - "lib/javascript/syntax-printer.js:6835:8         anded           U       const andedIfs = new Set();"
+  - "lib/javascript/syntax-printer.js:8489:8         reassociates    U       const reassociates = (node, parent, operator"
+  - "lib/javascript/syntax-printer.js:24442:12       Untaken         U       const markUntakenInits = (statement)"
+  - "lib/javascript/syntax-printer.js:40179:13       Anded           U       const printAndedBody = (node) => {"
+  - "lib/javascript/syntax-printer.js:63751:15       UNARIES         U       ? !LIFTED_UNARIES.includes("
+  - "lib/template/RuntimeTemplate.js:332:36      unpadded    U       stand-in's payload as unpadded base64url, the alphabet"
+  - "lib/worker/WorkerChild.js:400:10        unwritable      U       // an unwritable cache directory only"
+  - "TESTING_DOCS.md:87:908      reparses    U       meaning` that the output reparses to what its source says"
   - "tooling/COMPARE_TOOLS.md:12:1206        unregenerated       U       leaves a bump's lockfile unregenerated — exactly what `npm"

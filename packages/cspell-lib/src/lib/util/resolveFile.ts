@@ -10,8 +10,7 @@ import resolveFrom from 'resolve-from';
 
 import { getFileSystem } from '../fileSystem.js';
 import { srcDirectory } from '../pkg-info.mjs';
-import { getEnv } from './env.js';
-import { replaceTemplate } from './templates.js';
+import { replacePlaceholders } from './placeholders.js';
 import {
     fileURLOrPathToPath,
     isDataURL,
@@ -21,6 +20,7 @@ import {
     toFileDirURL,
     toFilePathOrHref,
     toFileUrl,
+    toMessageFileName,
     toURL,
 } from './url.js';
 
@@ -50,8 +50,8 @@ export class FileResolver {
 
     /**
      * Resolve filename to absolute paths.
-     * - Replaces `${env:NAME}` with the value of the environment variable `NAME`.
-     * - Replaces `~` with the user's home directory.
+     * - Replaces a leading `~` with the user's home directory.
+     * - Replaces `${cwd}`, `${userHome}` and `${pathSeparator}`.
      * It tries to look for local files as well as node_modules
      * @param filename an absolute path, relative path, `~` path, a node_module, or URL.
      * @param relativeTo absolute path
@@ -69,7 +69,7 @@ export class FileResolver {
         const match = filename.match(regExpStartsWidthNodeModules);
 
         if (match) {
-            result.warning ??= `Import of '${filename}' should not start with '${match[0]}' in '${toFilePathOrHref(
+            result.warning ??= `Import of '${filename}' should not start with '${match[0]}' in '${toMessageFileName(
                 relativeTo,
             )}'. Use '${filename.replace(regExpStartsWidthNodeModules, '')}' or a relative path instead.`;
         }
@@ -304,11 +304,10 @@ export class FileResolver {
 
 export function patchFilename(filename: string): string {
     filename = filename.replace(/^~(?=[/\\])/, () => os.homedir());
-    return replaceTemplate(filename, templateValue);
+    return replacePlaceholders(filename, placeholderValue);
 }
 
-function templateValue(name: string): string | undefined {
-    if (name.startsWith('env:')) return getEnv(name.slice(4));
+function placeholderValue(name: string): string | undefined {
     switch (name) {
         case 'cwd': {
             return process.cwd();
@@ -325,8 +324,8 @@ function templateValue(name: string): string | undefined {
 
 /**
  * Resolve filename to a URL
- * - Replaces `${env:NAME}` with the value of the environment variable `NAME`.
- * - Replaces `~` with the user's home directory.
+ * - Replaces a leading `~` with the user's home directory.
+ * - Replaces `${cwd}`, `${userHome}` and `${pathSeparator}`.
  * It will not resolve Node modules.
  * @param filename - a filename, path, relative path, or URL.
  * @param relativeTo - a path, or URL.

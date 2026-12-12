@@ -16,6 +16,9 @@ import tsEslint from 'typescript-eslint';
 
 const checkSpelling = !!process.env.CSPELL_CHECK_SPELLING;
 
+const browserOnly = 'This package must work in the browser.';
+const nodeGlobals = ['Buffer', 'global', 'process', 'require', 'setImmediate', '__dirname', '__filename'];
+
 export default defineConfig(
     eslint.configs.recommended,
     nodePlugin.configs['flat/recommended'],
@@ -311,6 +314,25 @@ export default defineConfig(
                 { prefer: 'type-imports', fixStyle: 'separate-type-imports', disallowTypeAnnotations: false },
             ],
             'no-useless-assignment': 'off',
+        },
+    },
+    {
+        // These packages must work in the browser. The test packages also bundle them for the browser.
+        files: ['packages/cspell-dictionary/src/**', 'packages/cspell-trie-lib/src/**'],
+        ignores: ['**/__mocks__/**', '**/*.spec.*', '**/*.test.*', '**/perf/**', '**/*.perf.*', '**/test*/**'],
+        rules: {
+            'no-restricted-imports': [
+                'error',
+                {
+                    patterns: [{ group: ['node:*'], message: browserOnly }],
+                    paths: [{ name: '@cspell/url', message: 'It imports Node.js modules.' }],
+                },
+            ],
+            'no-restricted-globals': ['error', ...nodeGlobals.map((name) => ({ name, message: browserOnly }))],
+            'no-restricted-properties': [
+                'error',
+                ...nodeGlobals.map((property) => ({ object: 'globalThis', property, message: browserOnly })),
+            ],
         },
     },
     {
