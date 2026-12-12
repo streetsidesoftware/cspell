@@ -957,7 +957,7 @@ describe('Validate resolveGlobRoot', () => {
         globRoot                        | cfgUrl                                                                 | expected
         ${undefined}                    | ${import.meta.url}                                                     | ${rp(fileURLToPath(u('.', import.meta.url)))}
         ${undefined}                    | ${uh('../not/found/cfg.json', import.meta.url)}                        | ${fileURLToPath(u('../not/found', import.meta.url))}
-        ${undefined}                    | ${uh('./.vscode/cspell.json', import.meta.url)}                        | ${'${cwd}'}
+        ${undefined}                    | ${uh('./.vscode/cspell.json', import.meta.url)}                        | ${rp(fileURLToPath(u('.', import.meta.url)))}
         ${undefined}                    | ${uh('./.config/.cspell.json', import.meta.url)}                       | ${rp(fileURLToPath(u('.', import.meta.url)))}
         ${undefined}                    | ${cUrl(import.meta.url, { scheme: 'vscode-vfs' }).href}                | ${uh('.', cUrl(import.meta.url, { scheme: 'vscode-vfs' }))}
         ${undefined}                    | ${uh('vscode-vfs://github/streetsidesoftware/cspell-dicts/README.md')} | ${'vscode-vfs://github/streetsidesoftware/cspell-dicts/'}
@@ -970,6 +970,33 @@ describe('Validate resolveGlobRoot', () => {
         const url = toFileUrl(cfgUrl);
         const r = resolveGlobRoot({ globRoot }, url);
         expect(r).toEqual(expected);
+    });
+});
+
+describe('resolveGlobRoot for a config file in .vscode', () => {
+    const vscodeCfg = toFileUrl(uh('./.vscode/cspell.json', import.meta.url));
+    const folderAbove = rp(fileURLToPath(u('.', import.meta.url)));
+    const envRoot = rp('samples');
+
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
+    test.each`
+        settings                                  | env          | expected
+        ${{}}                                     | ${undefined} | ${folderAbove}
+        ${{ version: '0.2' }}                     | ${undefined} | ${folderAbove}
+        ${{ version: '0.1' }}                     | ${undefined} | ${'${cwd}'}
+        ${{ globRoot: '${cwd}' }}                 | ${undefined} | ${'${cwd}'}
+        ${{ globRoot: '${root}' }}                | ${undefined} | ${'${root}'}
+        ${{}}                                     | ${envRoot}   | ${envRoot}
+        ${{ version: '0.2' }}                     | ${envRoot}   | ${folderAbove}
+        ${{ globRoot: '${cwd}' }}                 | ${envRoot}   | ${'${cwd}'}
+        ${{ version: '0.2', globRoot: '${cwd}' }} | ${envRoot}   | ${'${cwd}'}
+        ${{ globRoot: '${root}' }}                | ${envRoot}   | ${'${root}'}
+    `('settings: $settings, CSPELL_GLOB_ROOT: $env', ({ settings, env, expected }) => {
+        vi.stubEnv(ENV_CSPELL_GLOB_ROOT, env);
+        expect(resolveGlobRoot(settings, vscodeCfg)).toEqual(expected);
     });
 });
 
