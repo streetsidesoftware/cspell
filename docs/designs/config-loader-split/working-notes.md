@@ -106,7 +106,7 @@ source of truth.
 
 - [ ] Move the `normalize*` calls out of `mergeImports` into a step that takes the config file and its resolver and
       returns the settings and their errors.
-- [ ] Keep the catch around each config file's merge in `_mergeConfigFileWithImports` (added in cspell#9832) as the
+- [ ] Keep the catch around each config file's merge in `_mergeConfigFileWithImports` (added in [#9832]) as the
       backstop: anything that still throws rejects the file, and users never see a stack trace.
 - [ ] Record each config mistake where it's found instead of throwing it. An error that isn't about a path (a bad
       reporter, a bad `vfs` key, a PnP setup failure) is an error of the config file being loaded: it's reported against
@@ -194,7 +194,7 @@ source of truth.
 - The two existence checks differ slightly: `isMissingLocalFile` strips the query and fragment itself; `requireFile`
   cleans the URL with `cleanUrl` before `isFile` sees it.
 
-### Behavior pinned since cspell#9832
+### Behavior pinned since [#9832]
 
 Tests in `configLoader.test.ts` ("placeholders in config paths", "normalizeSettings with Error", "Validate PnP zero
 trust") pin this; keep it through the phases:
@@ -257,3 +257,5 @@ setContext(context: ConfigLoaderContext): void; // sets the context and flushes 
 - It uses one root today: the first workspace folder. Per-folder handling is only for globs.
 - If it ever needs several contexts, it creates its own loaders and uses only functions that take a loader. Nothing is
   needed until then.
+
+[#9832]: https://github.com/streetsidesoftware/cspell/issues/9832
