@@ -339,7 +339,9 @@ interface ConfigLoaderContext {
    * When enabled and a root is given, a config file with no `version` and no `globRoot` uses the root as its glob
    * root, instead of its own location.
    *
-   * @defaultValue true
+   * The default changes to disabled in v11.
+   *
+   * @default true
    */
   readonly legacyGlobBehavior?: boolean | undefined;
 }
