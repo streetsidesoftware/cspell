@@ -834,7 +834,9 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL): str
     const settingsFileDirName = UriUtils.basename(uriSettingsFileDir);
 
     const isNestedConfig = settingsFileDirName in nestedConfigDirectories;
-    const settingsFileDir = (isNestedConfig ? UriUtils.dirname(uriSettingsFileDir) : uriSettingsFileDir).toString();
+    const settingsFileDir = isNestedConfig
+        ? addTrailingSlash(new URL(UriUtils.dirname(uriSettingsFileDir).toString())).href
+        : uriSettingsFileDir.toString();
     const envGlobRoot = getEnv(ENV_CSPELL_GLOB_ROOT);
     const defaultGlobRoot = envGlobRoot ?? '${cwd}';
     const rawRoot =
