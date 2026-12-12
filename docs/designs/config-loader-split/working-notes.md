@@ -138,8 +138,8 @@ source of truth.
 
 - Whether a file reference carries the file it's named in. It would replace the separate `relativeTo` of
   `ConfigurationLoaderFailedToResolveError`, the config URL `rejectConfigFile` takes, and the `__source` a file
-  dictionary keeps.
-- The name. `FileRef` is close to `ImportFileRef` in cspell-types and `FileReference` in cspell-io.
+  dictionary keeps. Settle in phase 1.
+- The name. `FileRef` is close to `ImportFileRef` in cspell-types and `FileReference` in cspell-io. Settle in phase 1.
 - `FileRef` becomes visible in `api.d.ts` through `DictionaryDefinitionInternal`, which the public settings types
   reference. Settle in phase 2.
 - Which paths get `${root}` in phase 6. Some don't go through the resolver: `cache.cacheLocation` and `gitignoreRoot`
