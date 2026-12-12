@@ -158,6 +158,10 @@ source of truth.
   cspell-lib checks permission before reading a variable, and the error says "no access", not "not set". A record leaves
   that check to the caller. The default global config loader context comes from the process, so the check stays in
   cspell-lib at least for it.
+- The `--root` goal: `${cwd}` in a config stays the process's working directory, so with `--root <folder>` from
+  elsewhere it isn't `<folder>`. The `globRoot` doc comment already tells people to prefer `${root}`.
+- The `--root` goal: only `lint` takes `--root` (`commandLint.ts`). `check`, `trace`, `suggestions` and `dictionaries`
+  load config too, and `check` reads only `CSPELL_ROOT` (`application.mts`).
 - How code outside the loader reaches the config loader context: the glob matcher (which takes `root` through
   `RootFolderOptions`) and `patchFilename` (`${cwd}` in names handed in directly). Both can wait for phase 6.
 

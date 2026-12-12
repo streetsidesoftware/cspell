@@ -20,6 +20,10 @@ the next change, `${root}` in paths, would add more of the same.
 This work changes the structure that carries paths, reports each config error, changes some glob root rules, and then
 adds `${root}` to paths.
 
+One goal runs through it: `cspell --root <folder>` works as if cspell ran from `<folder>`. `--root` runs cspell against
+another location without changing the current directory. Paths typed on the command line to control the run, such as
+`--config` and `--file-list`, stay relative to the current directory.
+
 ## Overview
 
 The loader is split by job, and a path written in a config file becomes a value of its own:
@@ -126,10 +130,10 @@ value. The command line is the boundary: it reads variables such as `CSPELL_ROOT
 
 ## Glob roots
 
-When `--root` is given, a config file with no `version` and no `globRoot` takes the root as its glob root, instead
-of its own folder. That was an accident, not a step in moving away from version 0.1. It changes a result only when the
-config's own glob root isn't the root. Few people pass `--root` on the command line, but cspell-action always passes a
-root.
+When `--root` is given, a config file with no `version` and no `globRoot` takes the root as its glob root, instead of
+its own folder. That was an accident, not a step in moving away from version 0.1. It breaks the `--root` goal: run from
+`<folder>`, the same config takes its own folder. It changes a result only when the config's own glob root isn't the
+root. Few people pass `--root` on the command line, but cspell-action always passes a root.
 
 A config in `.vscode` with no version takes the working directory as its glob root, or the `--root` folder when one
 is given. That's the least predictable rule of all. The same config gives one result from the repo root and another
