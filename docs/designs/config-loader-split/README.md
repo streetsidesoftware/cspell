@@ -136,7 +136,8 @@ its own folder. That was an accident, not a step in moving away from version 0.1
 root. Few people pass `--root` on the command line, but cspell-action always passes a root.
 
 A config in `.vscode` with no version took the working directory as its glob root, or the `--root` folder when one was
-given, until [#9838] fixed it. That was the least predictable rule of all. The same config gave one result from the repo root and another from each workspace folder, and it made no sense for nested workspaces.
+given, until [#9838] fixed it. That was the least predictable rule of all. The same config gave one result from the repo
+root and another from each workspace folder, and it made no sense for nested workspaces.
 
 A glob root is resolved when files are matched, not when the config file is read. That keeps it apart from path
 resolution. A glob root that starts with `${cwd}` or `${root}` keeps the placeholder, and the glob matcher resolves it
