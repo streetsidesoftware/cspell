@@ -847,7 +847,8 @@ const nestedConfigDirectories: Record<string, true> = {
 };
 
 /**
- * @param context - only asked whether a root was given. `${root}` is resolved when files are matched.
+ * A glob root that depends on the root stays `${root}`, so the glob matcher resolves it when files are matched.
+ * Only whether a root was given is read here, never its value.
  */
 function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL, context: ConfigLoaderContext): string {
     const urlSettingsFileDir = new URL('.', urlSettingsFile);
