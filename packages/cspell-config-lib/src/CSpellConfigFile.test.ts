@@ -32,6 +32,13 @@ describe('CSpellConfigFile', () => {
         const cfg = new Cfg(new URL('file:///cspell.json'), { readonly: true });
         expect(() => cfg.addWords(['one'])).toThrowError('Config file is readonly: file:///cspell.json');
     });
+
+    test('ImplCSpellConfigFile readonly names a URL without its user name, password, query or fragment', () => {
+        const cfg = new Cfg(new URL('https://user:token@example.invalid/cspell.json?key=abc#part'), { readonly: true });
+        expect(() => cfg.addWords(['one'])).toThrowError(
+            'Config file is readonly: https://example.invalid/cspell.json',
+        );
+    });
 });
 
 function toStr(obj: unknown): string {

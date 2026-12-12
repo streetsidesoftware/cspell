@@ -1,3 +1,5 @@
+import { cleanUrl } from '@cspell/url';
+
 export interface VFSErrorOptions {
     url?: URL | string | undefined;
     cause?: unknown;
@@ -17,7 +19,7 @@ export class VFSError extends Error {
 
 export class VFSNotSupported extends VFSError {
     constructor(methodName: string, url: URL) {
-        super(`Method ${methodName} is not supported for ${url.href}`, { url });
+        super(`Method ${methodName} is not supported for ${cleanUrl(url).href}`, { url });
     }
 }
 
@@ -29,7 +31,7 @@ export class VFSNotImplemented extends VFSError {
 
 export class VFSNotFoundError extends VFSError {
     constructor(url: URL, options?: VFSErrorOptions) {
-        super(`Not found: ${url.href}`, { ...options, url, code: options?.code ?? 'ENOENT' });
+        super(`Not found: ${cleanUrl(url).href}`, { ...options, url, code: options?.code ?? 'ENOENT' });
     }
 }
 
