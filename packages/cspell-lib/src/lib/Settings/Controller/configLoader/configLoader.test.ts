@@ -986,7 +986,6 @@ describe('Validate resolveGlobRoot', () => {
         globRoot                        | cfgUrl                                                                 | expected
         ${undefined}                    | ${import.meta.url}                                                     | ${rp(fileURLToPath(u('.', import.meta.url)))}
         ${undefined}                    | ${uh('../not/found/cfg.json', import.meta.url)}                        | ${fileURLToPath(u('../not/found', import.meta.url))}
-        ${undefined}                    | ${uh('./.vscode/cspell.json', import.meta.url)}                        | ${rp(fileURLToPath(u('.', import.meta.url)))}
         ${undefined}                    | ${uh('./.config/.cspell.json', import.meta.url)}                       | ${rp(fileURLToPath(u('.', import.meta.url)))}
         ${undefined}                    | ${cUrl(import.meta.url, { scheme: 'vscode-vfs' }).href}                | ${uh('.', cUrl(import.meta.url, { scheme: 'vscode-vfs' }))}
         ${undefined}                    | ${uh('vscode-vfs://github/streetsidesoftware/cspell-dicts/README.md')} | ${'vscode-vfs://github/streetsidesoftware/cspell-dicts/'}
@@ -1002,8 +1001,8 @@ describe('Validate resolveGlobRoot', () => {
     });
 });
 
-describe('resolveGlobRoot for a config file in .vscode', () => {
-    const vscodeCfg = toFileUrl(uh('./.vscode/cspell.json', import.meta.url));
+describe.each(['.vscode', '.config'])('resolveGlobRoot for a config file in %s', (folder) => {
+    const cfgUrl = toFileUrl(uh(`./${folder}/cspell.json`, import.meta.url));
     const folderAbove = rp(fileURLToPath(u('.', import.meta.url)));
     const envRoot = rp('samples');
 
@@ -1025,7 +1024,7 @@ describe('resolveGlobRoot for a config file in .vscode', () => {
         ${{ globRoot: '${root}' }}                | ${envRoot}   | ${'${root}'}
     `('settings: $settings, CSPELL_GLOB_ROOT: $env', ({ settings, env, expected }) => {
         vi.stubEnv(ENV_CSPELL_GLOB_ROOT, env);
-        expect(resolveGlobRoot(settings, vscodeCfg)).toEqual(expected);
+        expect(resolveGlobRoot(settings, cfgUrl)).toEqual(expected);
     });
 });
 
