@@ -38,8 +38,9 @@ source of truth.
   - `_toInternalSettings` (`CSpellSettingsServer.ts`) resolves a dictionary path in settings without a source against
     the working directory, not `envCSpellGlobRoot`. Resolving those paths is the caller's job. The CLI and
     cspell-action never pass settings without a source that hold dictionary definitions.
-  - Drop `CSPELL_GLOB_ROOT` from `cspell/src/environment.ts`, the comment in `application.mts`, and the variables
-    `integration-tests/src/check.ts` passes to its cspell runs.
+  - The CLI reads `CSPELL_GLOB_ROOT` (`cspell/src/environment.ts`) when `--root` isn't given, and passes it to the
+    lint API as the root. Update the comment in `application.mts`.
+  - Mark `ENV_CSPELL_GLOB_ROOT` in cspell-lib's API deprecated: cspell-lib no longer reads it.
 
 ### Glob roots 3: the switch's options and the warning
 
@@ -124,6 +125,7 @@ source of truth.
 ### Later
 
 - [ ] v11: the switch is disabled by default.
+- [ ] v11: remove `ENV_CSPELL_GLOB_ROOT` from cspell-lib's API.
 - [ ] v12: the switch is removed.
 
 ### Finishing
@@ -160,9 +162,6 @@ source of truth.
   or captured when the config loader context is set.
 - How code outside the loader reaches the config loader context: the glob matcher (which takes `root` through
   `RootFolderOptions`) and `patchFilename` (`${cwd}` in names handed in directly). Both can wait for phase 6.
-- What happens to `ENV_CSPELL_GLOB_ROOT`, exported by cspell-lib (`api.d.ts`), and to someone who sets
-  `CSPELL_GLOB_ROOT` themselves. It isn't in the user docs, only in the API reference. Glob roots 2 removes the
-  read, so it needs the answer.
 
 ## Notes
 
