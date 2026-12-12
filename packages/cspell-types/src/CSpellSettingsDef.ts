@@ -72,7 +72,7 @@ export interface FileSettings extends ExtendableSettings, CommandLineSettings {
      *   default to be `${cwd}`.
      *
      * Use `globRoot` to define a different location.
-     * It can be relative to the location of this configuration file.
+     * The path stored in `globRoot` can be relative to the location of this configuration file.
      * Defining globRoot does not impact imported configurations.
      *
      * Special Values:
