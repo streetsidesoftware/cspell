@@ -843,10 +843,6 @@ const nestedConfigDirectories: Record<string, true> = {
     '.config': true, // this should be removed in the future, but it is a breaking change.
 };
 
-/**
- * A glob root that depends on the root stays `${root}`, so the glob matcher resolves it when files are matched.
- * Only whether a root was given is read here, never its value.
- */
 function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL, context: ConfigLoaderContext): string {
     const urlSettingsFileDir = new URL('.', urlSettingsFile);
     const uriSettingsFileDir = URI.parse(urlSettingsFileDir.href);
