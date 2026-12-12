@@ -33,7 +33,7 @@ format: md
 | [files](#settings-files)                                       | [`Glob`](#glob)&ZeroWidthSpace;`[]`                                       | Glob patterns of files to be checked.                                                                                                                                |
 | [flagWords](#settings-flagwords)                               | `string`&ZeroWidthSpace;`[]`                                              | List of words to always be considered incorrect. Words found in `flagWords` override `words`.                                                                        |
 | [gitignoreRoot](#settings-gitignoreroot)                       | [`FsPath`](#fspath)<br/>[`FsPath`](#fspath)&ZeroWidthSpace;`[]`           | Tells the spell checker to stop searching for `.gitignore` files when it reaches a matching root.                                                                    |
-| [globRoot](#settings-globroot)                                 | [`FSPathResolvable`](#fspathresolvable)                                   | The root to use for glob patterns found in this configuration.                                                                                                       |
+| [globRoot](#settings-globroot)                                 | [`FSPathResolvable`](#fspathresolvable)                                   | The folder that the globs in this configuration are relative to.                                                                                                     |
 | [id](#settings-id)                                             | `string`                                                                  | Optional identifier.                                                                                                                                                 |
 | [ignorePathPresets](#settings-ignorepathpresets)               | [`IgnorePathPresets`](#ignorepathpresets)                                 | Skip well-known files that are not meant to be spell checked, such as git's own files and nested git worktrees.                                                      |
 | [ignorePaths](#settings-ignorepaths)                           | [`Glob`](#glob)&ZeroWidthSpace;`[]`                                       | Glob patterns of files to be ignored.                                                                                                                                |
@@ -597,19 +597,23 @@ Tells the spell checker to stop searching for `.gitignore` files when it reaches
 <dt>Description</dt>
 <dd>
 
-The root to use for glob patterns found in this configuration.
-Default: location of the configuration file.
-For compatibility reasons, for config files with version 0.1, the glob root will
-default to be `${cwd}`.
+The folder that the globs in this configuration are relative to.
 
-Use `globRoot` to define a different location.
-`globRoot` can be relative to the location of this configuration file.
-Defining globRoot does not impact imported configurations.
+Default: the folder that holds this configuration file, with these exceptions:
 
-Special Values:
+- A configuration file directly in a `.config` or `.vscode` folder: the folder that holds `.config` or `.vscode`.
+- A configuration file with version 0.1: `${cwd}`.
 
-- `${cwd}` - will be replaced with the current working directory.
-- `.` - will be the location of the containing configuration file.
+A relative path is relative to the folder that holds this configuration file.
+
+Special values:
+
+- `${root}` - the root folder: the folder given with `--root` or the `CSPELL_ROOT`
+  environment variable, or else the current working directory. Use it rather than `${cwd}` in most cases.
+- `${cwd}` - the current working directory, even when a root folder is given.
+- `.` - the folder that holds this configuration file.
+
+Setting `globRoot` does not change the glob root of imported configurations.
 
 </dd>
 

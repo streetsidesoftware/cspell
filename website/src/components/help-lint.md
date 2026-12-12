@@ -99,7 +99,7 @@ Options:
                                  found in .gitignore files.
   --no-gitignore                 Do NOT use .gitignore files.
   --gitignore-root <path>        Prevent searching for .gitignore files
-                                 past root.
+                                 past <path>.
   --validate-directives          Validate in-document CSpell directives.
   --max-file-size <size>         Prevent checking large files. i.e 1MB,
                                  50KB, 1GB
