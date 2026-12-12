@@ -983,6 +983,7 @@ function uh(url: string | URL, ref?: string | URL): string {
 
 describe('Validate resolveGlobRoot', () => {
     const vfsDicts = 'vscode-vfs://github/streetsidesoftware/cspell-dicts/';
+    const vfsScoped = 'vscode-vfs://github/o/r/packages/@scope/x/';
 
     test.each`
         globRoot                        | cfgUrl                                                                 | expected
@@ -1000,6 +1001,8 @@ describe('Validate resolveGlobRoot', () => {
         ${'docs'}                       | ${uh('.config/cspell.json', vfsDicts)}                                 | ${vfsDicts + '.config/docs/'}
         ${'.'}                          | ${uh('.vscode/cspell.json', vfsDicts)}                                 | ${vfsDicts + '.vscode/'}
         ${'../other'}                   | ${uh('.vscode/cspell.json', vfsDicts)}                                 | ${vfsDicts + 'other/'}
+        ${undefined}                    | ${uh('cspell.json', vfsScoped)}                                        | ${'vscode-vfs://github/o/r/packages/%40scope/x/'}
+        ${'.'}                          | ${uh('cspell.json', vfsScoped)}                                        | ${'vscode-vfs://github/o/r/packages/%40scope/x/'}
         ${'${root}'}                    | ${import.meta.url}                                                     | ${'${root}'}
         ${'${root}/docs'}               | ${import.meta.url}                                                     | ${'${root}/docs'}
         ${'${cwd}/docs'}                | ${import.meta.url}                                                     | ${'${cwd}/docs'}
