@@ -982,6 +982,8 @@ function uh(url: string | URL, ref?: string | URL): string {
 }
 
 describe('Validate resolveGlobRoot', () => {
+    const vfsDicts = 'vscode-vfs://github/streetsidesoftware/cspell-dicts/';
+
     test.each`
         globRoot                        | cfgUrl                                                                 | expected
         ${undefined}                    | ${import.meta.url}                                                     | ${rp(fileURLToPath(u('.', import.meta.url)))}
@@ -991,44 +993,19 @@ describe('Validate resolveGlobRoot', () => {
         ${undefined}                    | ${uh('vscode-vfs://github/streetsidesoftware/cspell-dicts/README.md')} | ${'vscode-vfs://github/streetsidesoftware/cspell-dicts/'}
         ${'..'}                         | ${uh('vscode-vfs://github/streetsidesoftware/cspell-dicts/README.md')} | ${'vscode-vfs://github/streetsidesoftware/'}
         ${'..' + path.sep + 'frontend'} | ${uh('vscode-vfs://github/streetsidesoftware/cspell-dicts/README.md')} | ${'vscode-vfs://github/streetsidesoftware/frontend/'}
+        ${'.'}                          | ${import.meta.url}                                                     | ${rp(fileURLToPath(u('.', import.meta.url)))}
+        ${'docs'}                       | ${import.meta.url}                                                     | ${rp(fileURLToPath(u('docs', import.meta.url)))}
+        ${'../other'}                   | ${import.meta.url}                                                     | ${rp(fileURLToPath(u('../other', import.meta.url)))}
+        ${'.'}                          | ${uh('.config/cspell.json', vfsDicts)}                                 | ${vfsDicts}
+        ${'docs'}                       | ${uh('.config/cspell.json', vfsDicts)}                                 | ${vfsDicts + 'docs/'}
+        ${'.'}                          | ${uh('.vscode/cspell.json', vfsDicts)}                                 | ${vfsDicts}
+        ${'../other'}                   | ${uh('.vscode/cspell.json', vfsDicts)}                                 | ${'vscode-vfs://github/streetsidesoftware/other/'}
         ${'${root}'}                    | ${import.meta.url}                                                     | ${'${root}'}
         ${'${root}/docs'}               | ${import.meta.url}                                                     | ${'${root}/docs'}
         ${'${cwd}/docs'}                | ${import.meta.url}                                                     | ${'${cwd}/docs'}
     `('resolveGlobRoot $globRoot, $cfgUrl', ({ globRoot, cfgUrl, expected }) => {
         const url = toFileUrl(cfgUrl);
         const r = resolveGlobRoot({ globRoot }, url);
-        expect(r).toEqual(expected);
-    });
-
-    const vfsRepo = 'vscode-vfs://github/streetsidesoftware/repo/';
-    test.each`
-        cfg                           | globRoot      | expected
-        ${'repo/cspell.json'}         | ${'.'}        | ${'repo'}
-        ${'repo/cspell.json'}         | ${'docs'}     | ${'repo/docs'}
-        ${'repo/cspell.json'}         | ${'../other'} | ${'other'}
-        ${'repo/.config/cspell.json'} | ${'.'}        | ${'repo'}
-        ${'repo/.config/cspell.json'} | ${'docs'}     | ${'repo/docs'}
-        ${'repo/.config/cspell.json'} | ${'../other'} | ${'other'}
-        ${'repo/.config/cspell.json'} | ${undefined}  | ${'repo'}
-        ${'repo/.vscode/cspell.json'} | ${'.'}        | ${'repo'}
-        ${'repo/.vscode/cspell.json'} | ${'docs'}     | ${'repo/docs'}
-        ${'repo/.vscode/cspell.json'} | ${'../other'} | ${'other'}
-    `('resolveGlobRoot relative $globRoot, $cfg', ({ cfg, globRoot, expected }) => {
-        const url = u(cfg, import.meta.url);
-        const r = resolveGlobRoot({ globRoot, version: '0.2' }, url);
-        expect(r).toEqual(rp(fileURLToPath(u(expected, import.meta.url))));
-    });
-
-    test.each`
-        cfg                      | globRoot      | expected
-        ${'.config/cspell.json'} | ${undefined}  | ${vfsRepo}
-        ${'.config/cspell.json'} | ${'.'}        | ${vfsRepo}
-        ${'.config/cspell.json'} | ${'docs'}     | ${vfsRepo + 'docs/'}
-        ${'.vscode/cspell.json'} | ${'.'}        | ${vfsRepo}
-        ${'.vscode/cspell.json'} | ${'../other'} | ${'vscode-vfs://github/streetsidesoftware/other/'}
-    `('resolveGlobRoot relative $globRoot, $cfg in vscode-vfs', ({ cfg, globRoot, expected }) => {
-        const url = u(cfg, vfsRepo);
-        const r = resolveGlobRoot({ globRoot, version: '0.2' }, url);
         expect(r).toEqual(expected);
     });
 });
@@ -1049,6 +1026,9 @@ describe.each(['.vscode', '.config'])('resolveGlobRoot for a config file in %s',
         ${{ version: '0.1' }}                     | ${undefined} | ${'${cwd}'}
         ${{ globRoot: '${cwd}' }}                 | ${undefined} | ${'${cwd}'}
         ${{ globRoot: '${root}' }}                | ${undefined} | ${'${root}'}
+        ${{ globRoot: '.' }}                      | ${undefined} | ${folderAbove}
+        ${{ globRoot: 'docs' }}                   | ${undefined} | ${path.join(folderAbove, 'docs')}
+        ${{ globRoot: '../other' }}               | ${undefined} | ${path.resolve(folderAbove, '../other')}
         ${{}}                                     | ${envRoot}   | ${envRoot}
         ${{ version: '0.2' }}                     | ${envRoot}   | ${folderAbove}
         ${{ globRoot: '${cwd}' }}                 | ${envRoot}   | ${'${cwd}'}
