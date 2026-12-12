@@ -7,14 +7,14 @@ source of truth.
 
 ## To do
 
-### Glob roots 1: the `.vscode` fix
+### Step 1: the `.vscode` fix
 
 - [ ] In `resolveGlobRoot` (`configLoader.ts`), drop the `.vscode` branch. A config in `.vscode` with no version
       takes the folder above as its glob root, as one in `.config` does. While `CSPELL_GLOB_ROOT` is set, both still
       take the root.
 - [ ] Its own `fix:` PR, from `main`.
 
-### Glob roots 2: the config loader context
+### Step 2: the config loader context
 
 - [ ] Add the config loader context type, holding the root and the `legacyGlobBehavior` switch (the shape being explored
       is in Notes). The switch is enabled by default.
@@ -44,7 +44,7 @@ source of truth.
     passes to its cspell runs. Someone who set it by hand sets `"globRoot"` to that folder in the config instead.
   - Mark `ENV_CSPELL_GLOB_ROOT` in cspell-lib's API deprecated: cspell-lib no longer reads it.
 
-### Glob roots 3: the switch's options and the warning
+### Step 3: the switch's options and the warning
 
 - [ ] The warning, once per config file, naming the file: a root was given, no `version`, no `globRoot`, its own glob
       root isn't the root, and it has a glob tied to its glob root. That's a glob that doesn't start with `**` (after
@@ -152,8 +152,6 @@ source of truth.
   cspell-lib checks permission before reading a variable, and the error says "no access", not "not set". A record leaves
   that check to the caller. The default global config loader context comes from the process, so the check stays in
   cspell-lib at least for it.
-- When the config loader context's working directory gets its default: read from `process.cwd()` on each use, as today,
-  or captured when the config loader context is set.
 - How code outside the loader reaches the config loader context: the glob matcher (which takes `root` through
   `RootFolderOptions`) and `patchFilename` (`${cwd}` in names handed in directly). Both can wait for phase 6.
 
@@ -224,7 +222,7 @@ The shape being explored, not final:
 ```ts
 interface ConfigLoaderContext {
     env: Record<string, string | undefined>;
-    cwd: URL | undefined; // defaults to process.cwd()
+    cwd: URL | undefined; // undefined: read process.cwd() on each use, as today
     root: URL | undefined; // --root, else CSPELL_ROOT; undefined when none is given
     legacyGlobBehavior: boolean; // enabled by default in v10
 }
