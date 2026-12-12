@@ -74,9 +74,9 @@ one of them.
   too. A boolean that only enables one effect gets a sentence that says what `true` does.
 - Don't write a paragraph full of `code` references. Split it into sentences or a list.
 - Leave out alternatives you rejected.
-- A function's doc comment says what the function does, then what it needs. Give a `@param` for every parameter, in
-  order, or for none. Write them only when every parameter needs more than its name and type say. Otherwise, explain
-  the parameters that need it in the text.
+- A function's doc comment says what the function does, then what it needs. When one parameter needs explaining, say
+  it in the text. When more do, give every parameter a `@param`, in order, and keep the obvious ones short. A short
+  `@param` reads better than a description crowded with parameters.
 - Keep comment lines to 140 characters or fewer.
 - In tests, the test name states the intent. Comment only on setup that isn't obvious.
 - Follow the [Word choice](./writing-for-users.md#word-choice) rules, in internal comments too.
@@ -231,8 +231,8 @@ export function spellCheckFile(
 ): Promise<SpellCheckFileResult>;
 ```
 
-After: one paragraph each for the file, the settings, the result, and the alternative. Not every parameter needs
-explaining, so there are no `@param` lines.
+After: one paragraph each for the file, the settings, the result, and the alternative. Only the file needs
+explaining, so it gets a sentence in the text, not a `@param`.
 
 ```ts
 /**
