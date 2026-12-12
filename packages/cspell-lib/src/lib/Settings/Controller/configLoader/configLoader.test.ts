@@ -1001,6 +1001,9 @@ function uh(url: string | URL, ref?: string | URL): string {
 }
 
 describe('Validate resolveGlobRoot', () => {
+    const vfsDicts = 'vscode-vfs://github/streetsidesoftware/cspell-dicts/';
+    const vfsScoped = 'vscode-vfs://github/o/r/packages/@scope/x/';
+
     test.each`
         globRoot                        | cfgUrl                                                                 | expected
         ${undefined}                    | ${import.meta.url}                                                     | ${rp(fileURLToPath(u('.', import.meta.url)))}
@@ -1010,6 +1013,15 @@ describe('Validate resolveGlobRoot', () => {
         ${undefined}                    | ${uh('vscode-vfs://github/streetsidesoftware/cspell-dicts/README.md')} | ${'vscode-vfs://github/streetsidesoftware/cspell-dicts/'}
         ${'..'}                         | ${uh('vscode-vfs://github/streetsidesoftware/cspell-dicts/README.md')} | ${'vscode-vfs://github/streetsidesoftware/'}
         ${'..' + path.sep + 'frontend'} | ${uh('vscode-vfs://github/streetsidesoftware/cspell-dicts/README.md')} | ${'vscode-vfs://github/streetsidesoftware/frontend/'}
+        ${'.'}                          | ${import.meta.url}                                                     | ${rp(fileURLToPath(u('.', import.meta.url)))}
+        ${'docs'}                       | ${import.meta.url}                                                     | ${rp(fileURLToPath(u('docs', import.meta.url)))}
+        ${'../other'}                   | ${import.meta.url}                                                     | ${rp(fileURLToPath(u('../other', import.meta.url)))}
+        ${'.'}                          | ${uh('.config/cspell.json', vfsDicts)}                                 | ${vfsDicts + '.config/'}
+        ${'docs'}                       | ${uh('.config/cspell.json', vfsDicts)}                                 | ${vfsDicts + '.config/docs/'}
+        ${'.'}                          | ${uh('.vscode/cspell.json', vfsDicts)}                                 | ${vfsDicts + '.vscode/'}
+        ${'../other'}                   | ${uh('.vscode/cspell.json', vfsDicts)}                                 | ${vfsDicts + 'other/'}
+        ${undefined}                    | ${uh('cspell.json', vfsScoped)}                                        | ${'vscode-vfs://github/o/r/packages/%40scope/x/'}
+        ${'.'}                          | ${uh('cspell.json', vfsScoped)}                                        | ${'vscode-vfs://github/o/r/packages/%40scope/x/'}
         ${'${root}'}                    | ${import.meta.url}                                                     | ${'${root}'}
         ${'${root}/docs'}               | ${import.meta.url}                                                     | ${'${root}/docs'}
         ${'${cwd}/docs'}                | ${import.meta.url}                                                     | ${'${cwd}/docs'}
@@ -1023,6 +1035,7 @@ describe('Validate resolveGlobRoot', () => {
 describe.each(['.vscode', '.config'])('resolveGlobRoot for a config file in %s', (folder) => {
     const cfgUrl = toFileUrl(uh(`./${folder}/cspell.json`, import.meta.url));
     const folderAbove = rp(fileURLToPath(u('.', import.meta.url)));
+    const cfgFolder = path.join(folderAbove, folder);
     const root = pathToFileURL(rp('samples/'));
 
     test.each`
@@ -1032,6 +1045,9 @@ describe.each(['.vscode', '.config'])('resolveGlobRoot for a config file in %s',
         ${{ version: '0.1' }}                     | ${{}}                                  | ${'${cwd}'}
         ${{ globRoot: '${cwd}' }}                 | ${{}}                                  | ${'${cwd}'}
         ${{ globRoot: '${root}' }}                | ${{}}                                  | ${'${root}'}
+        ${{ globRoot: '.' }}                      | ${{}}                                  | ${cfgFolder}
+        ${{ globRoot: 'docs' }}                   | ${{}}                                  | ${path.join(cfgFolder, 'docs')}
+        ${{ globRoot: '../other' }}               | ${{}}                                  | ${path.join(folderAbove, 'other')}
         ${{}}                                     | ${{ legacyGlobBehavior: false }}       | ${folderAbove}
         ${{}}                                     | ${{ root }}                            | ${'${root}'}
         ${{ version: '0.1' }}                     | ${{ root }}                            | ${'${root}'}
