@@ -308,11 +308,6 @@ export declare function calcOverrideSettings(settings: CSpellSettingsWSTO, filen
 export declare function checkFilenameMatchesGlob(filename: string, globs: Glob | Glob[]): boolean;
 declare const configSettingsFileVersion0_2 = "0.2";
 export declare const currentSettingsFileVersion: typeof configSettingsFileVersion0_2;
-/**
- * @deprecated cspell-lib no longer reads this environment variable. Use `globRoot` in the config file, or give the
- * root to the config loader with `setContext`.
- */
-export declare const ENV_CSPELL_GLOB_ROOT = "CSPELL_GLOB_ROOT";
 interface ResolveFileResult {
   /**
    * Absolute path or URL to the file.

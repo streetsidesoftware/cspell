@@ -42,7 +42,6 @@ export {
     defaultConfigFilenames,
     defaultFileName,
     defaultFileName as defaultSettingsFilename,
-    ENV_CSPELL_GLOB_ROOT,
     extractDependencies,
     extractImportErrors,
     finalizeSettings,

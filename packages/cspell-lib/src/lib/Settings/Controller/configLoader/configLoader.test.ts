@@ -37,7 +37,7 @@ import {
     toFilePathOrHref,
     toFileUrl,
 } from '../../../util/url.js';
-import { currentSettingsFileVersion, defaultConfigFileModuleRef, ENV_CSPELL_GLOB_ROOT } from '../../constants.js';
+import { currentSettingsFileVersion, defaultConfigFileModuleRef } from '../../constants.js';
 import type { ImportFileRefWithError } from '../../CSpellSettingsServer.js';
 import { extractDependencies, getSources, mergeSettings } from '../../CSpellSettingsServer.js';
 import { _defaultSettings, getDefaultBundledSettingsAsync } from '../../DefaultSettings.js';
@@ -301,7 +301,7 @@ describe('Validate Glob resolution', () => {
     });
 
     test('CSPELL_GLOB_ROOT is not read', async () => {
-        vi.stubEnv(ENV_CSPELL_GLOB_ROOT, rp('samples'));
+        vi.stubEnv('CSPELL_GLOB_ROOT', rp('samples'));
         const loader = createConfigLoader();
         const settingsV = await loader.mergeConfigFileWithImports(cf(srcSampleSettingsFilename, rawSampleSettings), {});
         const settingsV1 = await loader.mergeConfigFileWithImports(
@@ -1048,7 +1048,7 @@ describe.each(['.vscode', '.config'])('resolveGlobRoot for a config file in %s',
     });
 
     test('CSPELL_GLOB_ROOT is not read', () => {
-        vi.stubEnv(ENV_CSPELL_GLOB_ROOT, rp('samples'));
+        vi.stubEnv('CSPELL_GLOB_ROOT', rp('samples'));
         expect(resolveGlobRoot({}, cfgUrl, {})).toEqual(folderAbove);
         expect(resolveGlobRoot({ version: '0.1' }, cfgUrl, {})).toEqual('${cwd}');
         vi.unstubAllEnvs();

@@ -65,7 +65,6 @@ export {
     defaultSettingsFilename,
     determineFinalDocumentSettings,
     DocumentValidator,
-    ENV_CSPELL_GLOB_ROOT,
     ExclusionHelper,
     extractDependencies,
     extractImportErrors,
