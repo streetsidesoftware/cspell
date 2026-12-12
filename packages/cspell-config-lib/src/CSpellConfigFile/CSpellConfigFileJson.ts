@@ -5,6 +5,7 @@ import { ImplCSpellConfigFile } from '../CSpellConfigFile.js';
 import { detectIndent } from '../serializers/util.js';
 import type { TextFile } from '../TextFile.js';
 import { assertParsed, ParseError } from './Errors.js';
+import { isCSpellSettings } from './guards.js';
 
 export class CSpellConfigFileJson extends ImplCSpellConfigFile {
     public indent: string | number = 2;
@@ -81,8 +82,4 @@ function parseJson(content: string): unknown {
 
 export function parseCSpellConfigFileJson(file: TextFile): CSpellConfigFileJson {
     return CSpellConfigFileJson.parse(file);
-}
-
-function isCSpellSettings(cfg: unknown): cfg is CSpellSettings {
-    return !(!cfg || typeof cfg !== 'object' || Array.isArray(cfg));
 }

@@ -5,6 +5,7 @@ import type { SerializeSettingsFn } from '../Serializer.js';
 import { detectIndent } from '../serializers/util.js';
 import type { TextFile } from '../TextFile.js';
 import { assertParsed } from './Errors.js';
+import { isCSpellSettings, isObject } from './guards.js';
 
 export class CSpellConfigFilePackageJson extends ImplCSpellConfigFile {
     constructor(
@@ -36,12 +37,4 @@ export function parseCSpellConfigFilePackageJson(file: TextFile): CSpellConfigFi
     }
 
     return new CSpellConfigFilePackageJson(url, cspell, serialize);
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-    return !!value && typeof value === 'object' && !Array.isArray(value);
-}
-
-function isCSpellSettings(cfg: unknown): cfg is CSpellSettings {
-    return isObject(cfg);
 }
