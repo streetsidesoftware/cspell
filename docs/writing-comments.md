@@ -75,8 +75,8 @@ one of them.
 - Don't write a paragraph full of `code` references. Split it into sentences or a list.
 - Leave out alternatives you rejected.
 - Give a `@param` for every parameter, in order, or for none. Write them only when every parameter needs more than its
-  name and type say. Otherwise, explain the parameters in the comment's text. A comment that explains a parameter opens
-  with what the function does, and the parameter takes a sentence after it.
+  name and type say. Otherwise, explain the ones that need it in the comment's text. A comment that explains a
+  parameter opens with what the function does, and the parameter takes a sentence after it.
 - Keep comment lines to 140 characters or fewer.
 - In tests, the test name states the intent. Comment only on setup that isn't obvious.
 - Follow the [Word choice](./writing-for-users.md#word-choice) rules, in internal comments too.
@@ -231,8 +231,8 @@ export function spellCheckFile(
 ): Promise<SpellCheckFileResult>;
 ```
 
-After: one paragraph each for the file, the settings, the result, and the alternative. Only the file needed
-explaining, so it gets a paragraph, and the `@param` lines are gone.
+After: one paragraph each for the file, the settings, the result, and the alternative. Not every parameter needs
+explaining, so there are no `@param` lines.
 
 ```ts
 /**
