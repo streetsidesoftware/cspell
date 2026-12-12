@@ -2,6 +2,7 @@ import { promises as fsp } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { inspect } from 'node:util';
 
 import type {
     CSpellSettingsWithSourceTrace,
@@ -605,6 +606,17 @@ describe('Validate search/load config files', () => {
         expect(cfg3).not.toBe(cfg);
     });
 
+    test('readConfigFile names a URL without its user name, password, query or fragment', async () => {
+        const loader = createConfigLoader();
+        const url = 'https://user:token@example.invalid/cspell.json?key=abc#part';
+        const result = await loader.readConfigFile(url);
+        assert(result instanceof Error);
+        const text = `${result.message}\n${String(result.cause)}`;
+        expect(result.message).toContain('Failed to read config file: "https://example.invalid/cspell.json"');
+        expect(text).not.toContain('token');
+        expect(text).not.toContain('key=abc');
+    });
+
     test('readConfigFile pending', async () => {
         const loader = getDefaultConfigLoader();
         const filename = rp('cspell.config.json');
@@ -675,6 +687,23 @@ describe('Validate search/load config files', () => {
     `('validateRawConfigVersion $config', ({ config, mocked, expected }) => {
         validateRawConfigVersion(cf('filename', config));
         expect(mocked).toHaveBeenCalledWith(expected);
+    });
+
+    test('ConfigurationLoaderFailedToResolveError keeps its fields but leaves them out of a display of the error', () => {
+        const relativeTo = new URL('https://user:token@example.invalid/cspell.json?key=abc#part');
+        const error = new ConfigurationLoaderFailedToResolveError('./missing.json', relativeTo);
+        expect(error.configurationFile).toBe('./missing.json');
+        expect(error.relativeTo).toBe(relativeTo);
+        expect(Object.keys(error)).not.toContain('relativeTo');
+        expect(inspect(error)).not.toContain('token');
+    });
+
+    test('validateRawConfigVersion names a URL without its user name, password, query or fragment', () => {
+        const url = new URL('https://user:token@example.invalid/cspell.json?key=abc#part');
+        validateRawConfigVersion(cf(url, { version: '0.1' }));
+        expect(mockedLogWarning).toHaveBeenCalledWith(
+            'Legacy config file version found: "0.1", upgrade to "0.2"\n  File: "https://example.invalid/cspell.json"',
+        );
     });
 
     test('create', () => {
