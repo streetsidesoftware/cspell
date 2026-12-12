@@ -435,15 +435,14 @@ interface IConfigLoader {
   /**
    * Set what the run supplies to the loader, such as the root.
    * Cached configuration files are cleared when the context changes.
-   * @param context - the new context.
    */
   setContext(context: ConfigLoaderContext): void;
 }
 export declare function loadPnP(pnpSettings: PnPSettingsOptional, searchFrom: URL): Promise<LoaderResult>;
 /**
  * Create a config loader with its own caches.
- * @param fs - the file system to read from. Default: the shared virtual file system.
- * @param context - what the run supplies to the loader, such as the root. Default: no root.
+ * @param fs - Default: the shared virtual file system.
+ * @param context - Default: no root.
  */
 export declare function createConfigLoader(fs?: VFileSystem, context?: ConfigLoaderContext): IConfigLoader;
 export declare const defaultConfigFilenames: readonly string[];

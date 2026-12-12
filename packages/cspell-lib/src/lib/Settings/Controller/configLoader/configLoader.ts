@@ -201,7 +201,6 @@ export interface IConfigLoader {
     /**
      * Set what the run supplies to the loader, such as the root.
      * Cached configuration files are cleared when the context changes.
-     * @param context - the new context.
      */
     setContext(context: ConfigLoaderContext): void;
 }
@@ -227,8 +226,6 @@ export class ConfigLoader implements IConfigLoader {
 
     /**
      * Use `createConfigLoader`
-     * @param virtualFs - virtual file system to use.
-     * @param context - what the run supplies to the loader.
      */
     protected constructor(
         readonly fs: VFileSystem,
@@ -912,8 +909,8 @@ function createConfigLoaderInternal(fs?: VFileSystem, context?: ConfigLoaderCont
 
 /**
  * Create a config loader with its own caches.
- * @param fs - the file system to read from. Default: the shared virtual file system.
- * @param context - what the run supplies to the loader, such as the root. Default: no root.
+ * @param fs - Default: the shared virtual file system.
+ * @param context - Default: no root.
  */
 export function createConfigLoader(fs?: VFileSystem, context?: ConfigLoaderContext): IConfigLoader {
     return createConfigLoaderInternal(fs, context);
