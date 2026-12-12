@@ -35,8 +35,8 @@ The loader is split by job, and a path written in a config file becomes a value 
 - **The reader** reads and caches config files, and knows which ones are trusted. Nothing in it depends on paths or
   placeholders.
 - **The config loader context** holds what the run supplies: the environment variables, the working directory, the root,
-  and whether the legacy glob behavior is enabled. The loader uses it, so a path can use `${root}`, and cspell-lib reads
-  these only through the config loader context.
+  the default glob root, and whether the legacy glob behavior is enabled. The loader uses it, so a path can use
+  `${root}`, and cspell-lib reads these only through the config loader context.
 
 The decisions:
 
@@ -84,7 +84,9 @@ references that need it.
 ## The config loader context
 
 The config loader context holds what the run supplies to config loading: the environment variables that `${env:NAME}`
-reads, the working directory, the root, and whether the legacy glob behavior is enabled (see [Glob roots](#glob-roots)).
+reads, the working directory, the root, the default glob root, and whether the legacy glob behavior is enabled (see
+[Glob roots](#glob-roots)). The root supplies the default glob root when one is given. The default glob root never
+supplies the root.
 Each loader has one.
 
 `${root}` stands for the root folder: the folder given with `--root` or `CSPELL_ROOT`, or else the current working
@@ -154,13 +156,13 @@ Each step is one PR, and lands before the next starts. cspell can be released af
 Glob roots come first:
 
 - **The `.vscode` fix.** A config file in `.vscode` gets its glob root the way one in `.config` gets it.
-- **The config loader context.** The loader gets a context that holds the root and the legacy switch. The lint API sets
-  the global config loader context from its root and the switch, and the command line goes through it. That replaces
-  `CSPELL_GLOB_ROOT` in cspell-lib: the glob root reads the root from the config loader context instead. The command
-  line reads the variable when `--root` isn't given, and uses it as the root. A relative dictionary path in settings
-  passed to the API resolves against the working directory, as it does today when the variable isn't set: resolving
-  those paths is the caller's job. The switch is enabled by default, so results don't change. An API user who needs
-  separate settings in one process creates their own loader.
+- **The config loader context.** The loader gets a context that holds the root, the default glob root and the legacy
+  switch. The lint API sets the global config loader context from its root and the switch, and the command line goes
+  through it. That replaces `CSPELL_GLOB_ROOT` in cspell-lib: the glob root reads the default glob root from the config
+  loader context instead. The command line reads the variable when `--root` isn't given, and uses it as the default glob
+  root only. A relative dictionary path in settings passed to the API resolves against the working directory, as it does
+  today when the variable isn't set: resolving those paths is the caller's job. The switch is enabled by default, so
+  results don't change. An API user who needs separate settings in one process creates their own loader.
 - **The switch's options and its warning.** The lint API and the command line get an option for the switch, and the
   warning shows while it's enabled. cspell-action then releases with an input for it.
 

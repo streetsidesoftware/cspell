@@ -16,30 +16,31 @@ source of truth.
 
 ### Glob roots 2: the config loader context
 
-- [ ] Add the config loader context type, holding the root and the `legacyGlobBehavior` switch (the shape being explored
-      is in Notes). The switch is enabled by default.
+- [ ] Add the config loader context type, holding the root, the default glob root and the `legacyGlobBehavior` switch
+      (the shape being explored is in Notes). The switch is enabled by default.
 - [ ] `setContext` on the shared loader sets the global config loader context and clears every cache that depends on it.
       That includes `cacheInternalSettings` and `cwdResolver` in `CSpellSettingsServer.ts`, which today clear only on
       `onClearCache`. `clearCachedSettingsFiles` doesn't emit that event.
-- [ ] Until it's set, the global config loader context has no root and the switch enabled.
+- [ ] Until it's set, the global config loader context has no root, no default glob root, and the switch enabled.
 - [ ] `createConfigLoader` takes a context, for a caller that needs its own.
 - [ ] The lint API (`lint()` in `lint.ts`, which cspell-action calls) sets the global config loader context from its
-      root and the switch, as `CSPELL_GLOB_ROOT` is set today. The CLI goes through it. Results don't change. Setting
-      the config loader context clears the caches that depend on it.
-- [ ] A config with no `version` and no `globRoot` takes the root as its glob root only when the switch is enabled
-      and a root was given.
+      root and the switch, as `CSPELL_GLOB_ROOT` is set today. Its root sets both the root and the default glob root. It
+      also takes a default glob root, used when no root is given, so the CLI can pass `CSPELL_GLOB_ROOT`. The CLI goes
+      through it. Results don't change. Setting the config loader context clears the caches that depend on it.
+- [ ] A config with no `version` and no `globRoot` takes the default glob root as its glob root only when the switch
+      is enabled and a default glob root was given.
 - [ ] Remove the `CSPELL_GLOB_ROOT` side channel:
   - Remove `setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, …)` from `lint.ts`. The root reaches the loader through the
     config loader context.
-  - `resolveGlobRoot` (`configLoader.ts`) takes the default glob root from the config loader context's root, not from
+  - `resolveGlobRoot` (`configLoader.ts`) takes the default glob root from the config loader context, not from
     `getEnv`. The default glob root applies to version 0.1, and to a config with no version while the legacy switch
-    applies. Version 0.1 falls back to `${cwd}` when no root is set. Use the config loader context's root only when one
-    was set, not when it defaults to the working directory.
+    applies. Version 0.1 falls back to `${cwd}` when no default glob root was given.
   - `_toInternalSettings` (`CSpellSettingsServer.ts`) resolves a dictionary path in settings without a source against
     the working directory, not `envCSpellGlobRoot`. Resolving those paths is the caller's job. The CLI and
     cspell-action never pass settings without a source that hold dictionary definitions.
-  - The CLI reads `CSPELL_GLOB_ROOT` (`cspell/src/environment.ts`) when `--root` isn't given, and passes it to the
-    lint API as the root. Update the comment in `application.mts`.
+  - The CLI reads `CSPELL_GLOB_ROOT` (`cspell/src/environment.ts`) when `--root` isn't given, and passes it on as the
+    default glob root only. Lint's root and `${root}` never see it. cspell-lib honors the variable in every command
+    today, so the CLI passes it for every command. Update the comment in `application.mts`.
   - Mark `ENV_CSPELL_GLOB_ROOT` in cspell-lib's API deprecated: cspell-lib no longer reads it.
 
 ### Glob roots 3: the switch's options and the warning
@@ -233,13 +234,16 @@ interface ConfigLoaderContext {
     env: Record<string, string | undefined>;
     cwd: URL | undefined; // defaults to process.cwd()
     root: URL | undefined; // defaults to cwd
+    defaultGlobRoot: URL | undefined; // the root when one is given, else CSPELL_GLOB_ROOT from the CLI
     legacyGlobBehavior: boolean; // enabled by default in v10
 }
 
 setContext(context: ConfigLoaderContext): void; // sets the context and flushes the caches
 ```
 
-- `root: undefined` means no root was given, which is what the glob root branches in `resolveGlobRoot` need.
+- The root is for `${root}`. The default glob root is for the glob root rules in `resolveGlobRoot`. When it's
+  undefined, none was given: version 0.1 uses `${cwd}`, and the legacy rule doesn't apply. The root supplies the default
+  glob root, never the other way. The name keeps it apart from the `globRoot` setting in a config file.
 - Never log the config loader context or put it in an error: it holds environment values.
 - Callers of the shared loader today: the cspell CLI, through the module-level functions in `defaultConfigLoader.ts`
   (`getDefaultConfigLoaderInternal`); inside cspell-lib, `docValidator`, `determineTextDocumentSettings`,
