@@ -63,13 +63,16 @@ export interface FileSettings extends ExtendableSettings, CommandLineSettings {
 
     /**
      * The root to use for glob patterns found in this configuration.
+     *
+     * The location of a configuration file is the folder that holds it.
+     * For a configuration file in a `.config` or `.vscode` folder, it is the folder above.
+     *
      * Default: location of the configuration file.
      *   For compatibility reasons, for config files with version 0.1, the glob root will
      *   default to be `${cwd}`.
      *
      * Use `globRoot` to define a different location.
      * It can be relative to the location of this configuration file.
-     * For a configuration file in a `.config` or `.vscode` folder, that location is the folder above.
      * Defining globRoot does not impact imported configurations.
      *
      * Special Values:
@@ -77,7 +80,6 @@ export interface FileSettings extends ExtendableSettings, CommandLineSettings {
      *   environment variable, or else the current working directory. Use it rather than `${cwd}` in most cases.
      * - `${cwd}` - will be replaced with the current working directory, even when a root folder is given.
      * - `.` - will be the location of the containing configuration file.
-     *   For a configuration file in a `.config` or `.vscode` folder, it is the folder above.
      *
      */
     globRoot?: FSPathResolvable;
