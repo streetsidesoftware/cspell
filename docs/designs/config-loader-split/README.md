@@ -119,12 +119,13 @@ value.
 
 ## Glob roots
 
-When a root is given, a config file with no `version` and no `globRoot` takes the root as its glob root, instead of
-its own folder. That was an accident, not a step in moving away from version 0.1. It changes a result only when the
+When `--root` is given, a config file with no `version` and no `globRoot` takes the root as its glob root, instead
+of its own folder. That was an accident, not a step in moving away from version 0.1. It changes a result only when the
 config's own glob root isn't the root. Few people pass `--root` on the command line, but cspell-action always passes a
 root.
 
-A config in `.vscode` with no version takes the working directory as its glob root, or the root when one is given.
+A config in `.vscode` with no version takes the working directory as its glob root, or the `--root` folder when one
+is given.
 That's the least predictable rule of all. The same config gives one result from the repo root and another from each
 workspace folder, and it makes no sense for nested workspaces.
 
@@ -140,8 +141,8 @@ People want behavior that is consistent, predictable, and reliable. The decision
   It isn't a config setting: someone who edits their config sets `"globRoot": "${root}"` instead.
 - **A warning shows the way.** While the switch is enabled, it warns for each config file whose globs it moves, and
   names the file. That's a config with no `version` and no `globRoot`, when a root was given, its own glob root isn't
-  the root, and it has a glob that doesn't start with `**`. The fix is to add `"globRoot": "${root}"`, or to check the
-  globs and disable the switch. A config the switch doesn't change gets no warning.
+  the root, and it has a glob tied to its glob root. The fix is to add `"globRoot": "${root}"`, or to check the globs
+  and disable the switch. A config the switch doesn't change gets no warning.
 
 When the switch and its warning arrive is still open.
 

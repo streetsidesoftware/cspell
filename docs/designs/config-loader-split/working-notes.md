@@ -20,8 +20,9 @@ source of truth.
 - [ ] A config with no `version` and no `globRoot` takes the root as its glob root only when the switch is enabled
       and a root was given.
 - [ ] The warning, once per config file, naming the file: a root was given, no `version`, no `globRoot`, its own glob
-      root isn't the root, and it has a glob that doesn't start with `**`. It says to add `"globRoot": "${root}"`, or
-      to check the globs and disable the switch.
+      root isn't the root, and it has a glob tied to its glob root. That's a glob that doesn't start with `**` (after
+      any `!`), `${cwd}` or `${root}`. It says to add `"globRoot": "${root}"`, or to check the globs and disable the
+      switch.
 - [ ] A command-line option for the switch, and the lint API takes it.
 - [ ] cspell-action: an input for the switch (another repo).
 
