@@ -28,6 +28,7 @@ import {
     resolveFileWithURL,
     toFileDirURL,
     toFilePathOrHref,
+    toMessageFileName,
     windowsDriveLetterToUpper,
 } from '../../../util/url.js';
 import {
@@ -40,7 +41,7 @@ import {
 import { getMergeStats, mergeSettings, toInternalSettings } from '../../CSpellSettingsServer.js';
 import { getGlobalConfig } from '../../GlobalSettings.js';
 import { createCSpellSettingsInternal as csi } from '../../internal/index.js';
-import { ImportError } from '../ImportError.js';
+import { ConfigFileReadError, ImportError } from '../ImportError.js';
 import type { LoaderResult } from '../pnpLoader.js';
 import { pnpLoader } from '../pnpLoader.js';
 import { searchPlaces } from './configLocations.js';
@@ -262,7 +263,7 @@ export class ConfigLoader implements IConfigLoader {
         const ref = await this.resolveFilename(filenameOrURL.toString(), relativeTo || toFileDirURL('./'));
         const url = toFileURL(ref.filename);
         const href = url.href;
-        if (ref.error) return new ImportError(`Failed to read config file: "${ref.filename}"`, ref.error);
+        if (ref.error) return new ConfigFileReadError(ref.filename, ref.error);
         const cached = this.cachedConfigFiles.get(href);
         if (cached) return cached;
         return this.cachedPendingConfigFile.getOrInsertComputed(href, async () => {
@@ -273,7 +274,7 @@ export class ConfigLoader implements IConfigLoader {
                 return file;
             } catch (error) {
                 // console.warn('Debug: %o', { href, error });
-                return new ImportError(`Failed to read config file: "${ref.filename}"`, error);
+                return new ConfigFileReadError(ref.filename, error);
             } finally {
                 setTimeout(() => this.cachedPendingConfigFile.delete(href), 1);
             }
@@ -855,7 +856,7 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL): str
 }
 
 function validationMessage(msg: string, url: URL) {
-    return msg + `\n  File: "${toFilePathOrHref(url)}"`;
+    return msg + `\n  File: "${toMessageFileName(url)}"`;
 }
 
 function validateRawConfigVersion(config: CSpellConfigFile): void {
@@ -946,14 +947,17 @@ function rejectConfigFile(
 }
 
 export class ConfigurationLoaderError extends Error {
-    constructor(
-        message: string,
-        public readonly configurationFile?: string,
-        public readonly relativeTo?: string | URL | undefined,
-        cause?: unknown,
-    ) {
+    declare readonly configurationFile?: string;
+    declare readonly relativeTo?: string | URL | undefined;
+
+    constructor(message: string, configurationFile?: string, relativeTo?: string | URL | undefined, cause?: unknown) {
         super(message);
         this.name = 'Configuration Loader Error';
+        // Not enumerable, so a display of the error leaves them out.
+        Object.defineProperties(this, {
+            configurationFile: { value: configurationFile },
+            relativeTo: { value: relativeTo },
+        });
         if (cause) {
             this.cause = cause;
         }
@@ -961,11 +965,10 @@ export class ConfigurationLoaderError extends Error {
 }
 
 export class ConfigurationLoaderFailedToResolveError extends ConfigurationLoaderError {
-    constructor(
-        public readonly configurationFile: string,
-        public readonly relativeTo: string | URL,
-        cause?: unknown,
-    ) {
+    declare readonly configurationFile: string;
+    declare readonly relativeTo: string | URL;
+
+    constructor(configurationFile: string, relativeTo: string | URL, cause?: unknown) {
         const relSource = relativeToCwd(relativeTo);
 
         const message = `Failed to resolve configuration file: "${configurationFile}" referenced from "${relSource}"`;

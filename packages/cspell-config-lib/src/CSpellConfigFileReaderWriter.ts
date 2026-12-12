@@ -1,8 +1,9 @@
 import { extname } from 'node:path/posix';
 
 import type { ICSpellConfigFile } from './CSpellConfigFile.js';
-import { CSpellConfigFile } from './CSpellConfigFile.js';
+import { assertWritable, CSpellConfigFile } from './CSpellConfigFile.js';
 import { CSpellConfigFileInMemory } from './CSpellConfigFile/index.js';
+import { ErrorWithUrlCleaned } from './ErrorWithUrl.js';
 import type { FileLoaderMiddleware } from './FileLoader.js';
 import type { IO } from './IO.js';
 import { getDeserializer, getLoader, getSerializer } from './middlewareHelper.js';
@@ -95,7 +96,7 @@ export class CSpellConfigFileReaderWriterImpl implements CSpellConfigFileReaderW
     }
 
     async writeConfig(configFile: ICSpellConfigFile): Promise<TextFileRef> {
-        if (configFile.readonly) throw new Error(`Config file is readonly: ${configFile.url.href}`);
+        assertWritable(configFile);
         const content = this.serialize(configFile);
         const ref = await this.io.writeFile({ url: configFile.url, content });
         return { url: ref.url };
@@ -134,8 +135,8 @@ function isTrusted(url: URL, trustedUrls: string[], untrustedExtensions: Set<str
     return trustedUrls.some((trustedUrl) => href.startsWith(trustedUrl));
 }
 
-export class UntrustedUrlError extends Error {
+export class UntrustedUrlError extends ErrorWithUrlCleaned {
     constructor(url: URL) {
-        super(`Untrusted URL: "${url.href}"`);
+        super(`Untrusted URL: "${url.href}"`, url);
     }
 }
