@@ -67,6 +67,12 @@ the flattened values."
 Deliberate. A config in `.config` takes the folder above as its folder, as one in `.vscode` does ([#4291]). The
 `.vscode` rule for a config with no version doesn't apply to it. The PR doesn't record why.
 
+## 2023-12: A relative `globRoot` in a nested config resolves one folder higher
+
+Accident. URL support for glob roots ([#5054]) built the folder above a config in `.config` or `.vscode` without a
+trailing slash. A relative `globRoot` then resolved against the folder above that one: for `/repo/.config/cspell.json`,
+`"globRoot": "."` gave `/`. From 2021-04 ([#1116]) until then, it resolved from the folder above.
+
 ## 2023-12: `${env:NAME}` in paths
 
 Deliberate. Config paths can use `${env:NAME}` ([#5078]). The need came from [#924]: a GitHub Action wanted
@@ -112,6 +118,12 @@ command line to control the run, such as `--config` and `--file-list`, stay rela
 was first stated in 2026-11, and the config loader design records it ([#9833]). The 2021-02 rule where a root moves the
 glob root of a config with no version breaks the goal.
 
+## 2026-12: A relative `globRoot` resolves from the config file's folder
+
+Deliberate. A relative `globRoot` resolves from the folder that holds the config file, as the documentation always
+said, also in `.config` and `.vscode` ([#9840]). The folder above is only the default glob root. The maintainer's
+reason: the code was badly broken for this case, so it follows the documentation.
+
 [#921]: https://github.com/streetsidesoftware/cspell/issues/921
 [#924]: https://github.com/streetsidesoftware/cspell/issues/924
 [#946]: https://github.com/streetsidesoftware/cspell/issues/946
@@ -123,6 +135,7 @@ glob root of a config with no version breaks the goal.
 [#3535]: https://github.com/streetsidesoftware/cspell/issues/3535
 [#4291]: https://github.com/streetsidesoftware/cspell/issues/4291
 [#5032]: https://github.com/streetsidesoftware/cspell/issues/5032
+[#5054]: https://github.com/streetsidesoftware/cspell/issues/5054
 [#5078]: https://github.com/streetsidesoftware/cspell/issues/5078
 [#5127]: https://github.com/streetsidesoftware/cspell/issues/5127
 [#9791]: https://github.com/streetsidesoftware/cspell/issues/9791
@@ -130,4 +143,5 @@ glob root of a config with no version breaks the goal.
 [#9832]: https://github.com/streetsidesoftware/cspell/issues/9832
 [#9833]: https://github.com/streetsidesoftware/cspell/issues/9833
 [#9838]: https://github.com/streetsidesoftware/cspell/issues/9838
+[#9840]: https://github.com/streetsidesoftware/cspell/issues/9840
 [d1a7fa7875]: https://github.com/streetsidesoftware/cspell/commit/d1a7fa78759257d692598bf712254201ed0dd126
