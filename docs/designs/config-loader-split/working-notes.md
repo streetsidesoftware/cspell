@@ -14,29 +14,29 @@ source of truth.
       take the root.
 - [ ] Its own `fix:` PR, from `main`.
 
-### Glob roots 2: the context
+### Glob roots 2: the config loader context
 
-- [ ] Add the context type, holding the root and the `legacyGlobBehavior` switch (the shape being explored is in
-      Notes). The switch is enabled by default.
-- [ ] `setContext` on the shared loader sets the global context and clears every cache that depends on it. That
-      includes `cacheInternalSettings` and `cwdResolver` in `CSpellSettingsServer.ts`, which today clear only on
+- [ ] Add the config loader context type, holding the root and the `legacyGlobBehavior` switch (the shape being explored
+      is in Notes). The switch is enabled by default.
+- [ ] `setContext` on the shared loader sets the global config loader context and clears every cache that depends on it.
+      That includes `cacheInternalSettings` and `cwdResolver` in `CSpellSettingsServer.ts`, which today clear only on
       `onClearCache`. `clearCachedSettingsFiles` doesn't emit that event.
-- [ ] Until it's set, the global context has no root and the switch enabled.
+- [ ] Until it's set, the global config loader context has no root and the switch enabled.
 - [ ] `createConfigLoader` takes a context, for a caller that needs its own.
-- [ ] The lint API (`lint()` in `lint.ts`, which cspell-action calls) sets the global context from its root and the
-      switch, as `CSPELL_GLOB_ROOT` is set today. The CLI goes through it. Results don't change. Setting the context
-      clears the caches that depend on it.
+- [ ] The lint API (`lint()` in `lint.ts`, which cspell-action calls) sets the global config loader context from its
+      root and the switch, as `CSPELL_GLOB_ROOT` is set today. The CLI goes through it. Results don't change. Setting
+      the config loader context clears the caches that depend on it.
 - [ ] A config with no `version` and no `globRoot` takes the root as its glob root only when the switch is enabled
       and a root was given.
 - [ ] Remove the `CSPELL_GLOB_ROOT` side channel:
   - Remove `setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, …)` from `lint.ts`. The root reaches the loader through the
-    context.
-  - `resolveGlobRoot` (`configLoader.ts`) takes the default glob root from the context's root, not from `getEnv`. The
-    default glob root applies to version 0.1, and to a config with no version while the legacy switch applies.
-    Version 0.1 falls back to `${cwd}` when no root is set. Use the context's root only when one was set, not when it
-    defaults to the working directory.
+    config loader context.
+  - `resolveGlobRoot` (`configLoader.ts`) takes the default glob root from the config loader context's root, not from
+    `getEnv`. The default glob root applies to version 0.1, and to a config with no version while the legacy switch
+    applies. Version 0.1 falls back to `${cwd}` when no root is set. Use the config loader context's root only when one
+    was set, not when it defaults to the working directory.
   - `_toInternalSettings` (`CSpellSettingsServer.ts`) takes the base of a dictionary path in settings without a source
-    from the context's root, not from `envCSpellGlobRoot`.
+    from the config loader context's root, not from `envCSpellGlobRoot`.
   - Drop `CSPELL_GLOB_ROOT` from `cspell/src/environment.ts`, the comment in `application.mts`, and the variables
     `integration-tests/src/check.ts` passes to its cspell runs.
 
@@ -110,14 +110,14 @@ source of truth.
 
 ### Phase 6: `${root}` in paths
 
-- [ ] The context gains the environment variables and the working directory. Until it's set, they come from the
-      process: `process.env` and `process.cwd()`.
-- [ ] The resolver reads `${env:NAME}` values, the working directory, and the root from the context, not from
-      `process.env` and `process.cwd()`.
+- [ ] The config loader context gains the environment variables and the working directory. Until it's set, they come
+      from the process: `process.env` and `process.cwd()`.
+- [ ] The resolver reads `${env:NAME}` values, the working directory, and the root from the config loader context, not
+      from `process.env` and `process.cwd()`.
 - [ ] The resolver replaces `${root}` like `${cwd}`, `${userHome}` and `${pathSeparator}`.
-- [ ] The CLI sets the global context once at startup, for every command that loads config (`lint`, `check`,
-      `trace`, `suggestions`, `dictionaries`): its root, working directory, and environment. Today `check` takes its
-      root from `CSPELL_ROOT` (`application.mts`).
+- [ ] The CLI sets the global config loader context once at startup, for every command that loads config (`lint`,
+      `check`, `trace`, `suggestions`, `dictionaries`): its root, working directory, and environment. Today `check`
+      takes its root from `CSPELL_ROOT` (`application.mts`).
 - [ ] Update [Placeholders in config paths](../config-placeholders/README.md).
 
 ### Later
@@ -143,21 +143,22 @@ source of truth.
   (`_toInternalSettings`, then `patchFilename`, with no loader and so no root).
 - Whether imports later share one type with the public `ImportFileRef` (`filename`, `error`, `referencedBy`). It stays
   as it is in phase 3.
-- The context's environment variables: a record, or a lookup that can report "no access". In Deno, cspell-lib checks
-  permission before reading a variable, and the error says "no access", not "not set". A record leaves that check to
-  the caller. The default global context comes from the process, so the check stays in cspell-lib at least for it.
-- Whether `CSPELL_ROOT` gets the same effects as `--root` once the context holds the root, in the three places listed
-  under [Environment variables in cspell-lib](#environment-variables-in-cspell-lib). One root in the context does
-  that; keeping them apart means the context records whether `--root` set the root. `CSPELL_ROOT` isn't in a release
-  yet.
+- The config loader context's environment variables: a record, or a lookup that can report "no access". In Deno,
+  cspell-lib checks permission before reading a variable, and the error says "no access", not "not set". A record leaves
+  that check to the caller. The default global config loader context comes from the process, so the check stays in
+  cspell-lib at least for it.
+- Whether `CSPELL_ROOT` gets the same effects as `--root` once the config loader context holds the root, in the three
+  places listed under [Environment variables in cspell-lib](#environment-variables-in-cspell-lib). One root in the
+  config loader context does that; keeping them apart means the config loader context records whether `--root` set the
+  root. `CSPELL_ROOT` isn't in a release yet.
 - Where errors that aren't about a path go. They have no file reference and throw today: a reporter that isn't a
   string or an array starting with one (`normalizeRawSettings.ts`), a bad `vfs` key (the `assert` in
   `registerVirtualFiles`), and a PnP setup failure (`setupPnp`). The first could join normalizing's errors (phase 4);
   the other two happen in the loader.
-- When the context's working directory gets its default: read from `process.cwd()` on each use, as today, or captured
-  when the context is set.
-- How code outside the loader reaches the context: `_toInternalSettings` (the base of dictionary paths in settings
-  without a source, which reads `CSPELL_GLOB_ROOT` today), the glob matcher (which takes `root` through
+- When the config loader context's working directory gets its default: read from `process.cwd()` on each use, as today,
+  or captured when the config loader context is set.
+- How code outside the loader reaches the config loader context: `_toInternalSettings` (the base of dictionary paths in
+  settings without a source, which reads `CSPELL_GLOB_ROOT` today), the glob matcher (which takes `root` through
   `RootFolderOptions`), and `patchFilename` (`${cwd}` in names handed in directly). Glob roots 2 needs the answer for
   `_toInternalSettings`. The other two can wait for phase 6.
 - What happens to `ENV_CSPELL_GLOB_ROOT`, exported by cspell-lib (`api.d.ts`), and to someone who sets
@@ -221,11 +222,11 @@ trust") pin this; keep it through the phases:
 
 - Definitions read through `env` skip the `internalDefs` cache in `mapDictDefToInternal`, so each read sees the current
   environment. Keep that in phase 2.
-- `cachedConfig` and `cachedMergedConfig` are keyed by file. With one context per loader, and a flush when the context
-  is set, that stays correct once the context is added. The caches aren't keyed by context, so no environment value
-  ends up in a key.
+- `cachedConfig` and `cachedMergedConfig` are keyed by file. With one context per loader, and a flush when the config
+  loader context is set, that stays correct once the config loader context is added. The caches aren't keyed by context,
+  so no environment value ends up in a key.
 
-### The context
+### The config loader context
 
 The shape being explored, not final:
 
@@ -241,7 +242,7 @@ setContext(context: ConfigLoaderContext): void; // sets the context and flushes 
 ```
 
 - `root: undefined` means no root was given, which is what the glob root branches in `resolveGlobRoot` need.
-- Never log the context or put it in an error: it holds environment values.
+- Never log the config loader context or put it in an error: it holds environment values.
 - Callers of the shared loader today: the cspell CLI, through the module-level functions in `defaultConfigLoader.ts`
   (`getDefaultConfigLoaderInternal`); inside cspell-lib, `docValidator`, `determineTextDocumentSettings`,
   `suggestions`, `trace` and `readSettings`; cspell-action, through the lint API; the VS Code extension, which holds

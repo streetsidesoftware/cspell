@@ -34,9 +34,9 @@ The loader is split by job, and a path written in a config file becomes a value 
   reads the errors from the file references it gets back. Nothing collects errors on the side.
 - **The reader** reads and caches config files, and knows which ones are trusted. Nothing in it depends on paths or
   placeholders.
-- **The context** holds what the run supplies: the environment variables, the working directory, the root, and
-  whether the legacy glob behavior is enabled. The loader uses it, so a path can use `${root}`, and cspell-lib reads
-  these only through the context.
+- **The config loader context** holds what the run supplies: the environment variables, the working directory, the root,
+  and whether the legacy glob behavior is enabled. The loader uses it, so a path can use `${root}`, and cspell-lib reads
+  these only through the config loader context.
 
 The decisions:
 
@@ -48,8 +48,8 @@ The decisions:
 - **One resolver per config file.** Everything about a path depends on the file it's written in, plus the run. Handing
   normalizing one object for that replaces the config file URL plus the extra parameters it takes today.
 - **Glob roots first, then refactors, then `${root}` in paths.** The glob root is read in one place and needs no
-  resolver, so the context and the switch don't wait for the split. Each refactor lands on its own, with no change in
-  behavior, so the existing tests check it. `${root}` in paths comes last.
+  resolver, so the config loader context and the switch don't wait for the split. Each refactor lands on its own, with
+  no change in behavior, so the existing tests check it. `${root}` in paths comes last.
 
 ## File references
 
@@ -81,38 +81,39 @@ A substituted dictionary path that names a local file is checked when the config
 design requires. That check needs the file system, so it happens once per config file, after normalizing, on the
 references that need it.
 
-## The context
+## The config loader context
 
-The context holds what the run supplies to config loading: the environment variables that `${env:NAME}` reads, the
-working directory, the root, and whether the legacy glob behavior is enabled (see [Glob roots](#glob-roots)). Each
-loader has one.
+The config loader context holds what the run supplies to config loading: the environment variables that `${env:NAME}`
+reads, the working directory, the root, and whether the legacy glob behavior is enabled (see [Glob roots](#glob-roots)).
+Each loader has one.
 
 `${root}` stands for the root folder: the folder given with `--root` or `CSPELL_ROOT`, or else the current working
 directory. Globs already support it. Phase 6 adds it to paths. The root comes from the run, not from the config file. A
 path with `${root}` must be resolved when the config file is read, because an import is read right away. So the same
 config file can resolve differently under two roots.
 
-### One global context
+### One global config loader context
 
-There is one global context, used by the shared loader and by the functions that load settings without being handed a
-loader. The shared loader exists because loading settings moved from the caller into the library. Most callers want
-the settings for a file, not the details of how a config file is found, read, and resolved, and spell checking uses
-only the flattened settings. Every known caller needs exactly one context.
+There is one global config loader context, used by the shared loader and by the functions that load settings without
+being handed a loader. The shared loader exists because loading settings moved from the caller into the library. Most
+callers want the settings for a file, not the details of how a config file is found, read, and resolved, and spell
+checking uses only the flattened settings. Every known caller needs exactly one context.
 
-The process owner, such as the CLI, sets the global context. Setting it clears every cache that depends on it. Every
-other caller uses it without seeing it. Until it's set, the global context comes from the process: its environment
-variables and working directory, with no root given. A caller that never sets it sees what it sees today.
+The process owner, such as the CLI, sets the global config loader context. Setting it clears every cache that depends on
+it. Every other caller uses it without seeing it. Until it's set, the global config loader context comes from the
+process: its environment variables and working directory, with no root given. A caller that never sets it sees what it
+sees today.
 
 A caller that needs more than one context, such as a language server with several workspace folders, creates its own
-loaders, each with its own context. It uses only the functions that take a loader, and keeping off the ones that use
-the global context is its own responsibility. The global loader doesn't try to serve both kinds of caller at once: that
-would add state to it that every caller pays for.
+loaders, each with its own context. It uses only the functions that take a loader, and keeping off the ones that use the
+global config loader context is its own responsibility. The global loader doesn't try to serve both kinds of caller at
+once: that would add state to it that every caller pays for.
 
 ### No environment variables as a channel
 
-The root reaches cspell-lib only through the context, never through an environment variable. Today `cspell lint`
-hands `--root` to cspell-lib by setting `CSPELL_GLOB_ROOT`, and cspell-lib reads it back to pick the glob root of some
-config files and the folder that dictionary paths in settings passed to the API resolve against. That goes away. A
+The root reaches cspell-lib only through the config loader context, never through an environment variable. Today `cspell
+lint` hands `--root` to cspell-lib by setting `CSPELL_GLOB_ROOT`, and cspell-lib reads it back to pick the glob root of
+some config files and the folder that dictionary paths in settings passed to the API resolve against. That goes away. A
 variable set in the environment changes the settings of every API caller in the process, with nothing in the call to
 show why and no obvious way to opt out. `${env:NAME}` in a config file is different: whoever writes it asks for the
 value.
@@ -135,9 +136,9 @@ People want behavior that is consistent, predictable, and reliable. The decision
 - **The accident moves behind a switch, `legacyGlobBehavior`.** It's enabled by default in v10, disabled by default in
   v11, and removed in v12. Marking the change as breaking and leaving people to work out what moved isn't a way
   through. The switch and its warning are.
-- **The switch comes from the run, like the root.** It's part of the context. The command line gets an option for it,
-  so a local run can match CI, and cspell-action keeps passing the root as today and passes the switch from an input.
-  It isn't a config setting: someone who edits their config sets `"globRoot": "${root}"` instead.
+- **The switch comes from the run, like the root.** It's part of the config loader context. The command line gets an
+  option for it, so a local run can match CI, and cspell-action keeps passing the root as today and passes the switch
+  from an input. It isn't a config setting: someone who edits their config sets `"globRoot": "${root}"` instead.
 - **A warning shows the way.** While the switch is enabled, it warns for each config file whose globs it moves, and
   names the file. That's a config with no `version` and no `globRoot`, when a root was given, its own glob root isn't
   the root, and it has a glob tied to its glob root. The fix is to add `"globRoot": "${root}"`, or to check the globs
@@ -152,10 +153,11 @@ Each step is one PR, and lands before the next starts. cspell can be released af
 Glob roots come first:
 
 - **The `.vscode` fix.** A config file in `.vscode` gets its glob root the way one in `.config` gets it.
-- **The context.** The loader gets a context that holds the root and the legacy switch. The lint API sets the global
-  context from its root and the switch, and the command line goes through it. That replaces `CSPELL_GLOB_ROOT`, which
-  goes away: everything that read the variable reads the root from the context instead. The switch is enabled by
-  default, so results don't change. An API user who needs separate settings in one process creates their own loader.
+- **The config loader context.** The loader gets a context that holds the root and the legacy switch. The lint API sets
+  the global config loader context from its root and the switch, and the command line goes through it. That replaces
+  `CSPELL_GLOB_ROOT`, which goes away: everything that read the variable reads the root from the config loader context
+  instead. The switch is enabled by default, so results don't change. An API user who needs separate settings in one
+  process creates their own loader.
 - **The switch's options and its warning.** The lint API and the command line get an option for the switch, and the
   warning shows while it's enabled. cspell-action then releases with an input for it.
 
@@ -169,9 +171,9 @@ Then the split:
 4. **Normalizing.** Normalizing a config file becomes a step of its own that returns the settings and their errors. The
    loader keeps the graph, the merge, and the rejection.
 5. **The reader.** Reading, caching, and trust move out of the loader. This phase doesn't depend on the others.
-6. **`${root}` in paths.** The context gains the environment variables and the working directory. The resolver reads
-   them and the root from it, and replaces `${root}` like the other anchors. This is a feature, and it updates
-   [Placeholders in config paths](../config-placeholders/README.md), which says anchors don't change.
+6. **`${root}` in paths.** The config loader context gains the environment variables and the working directory. The
+   resolver reads them and the root from it, and replaces `${root}` like the other anchors. This is a feature, and it
+   updates [Placeholders in config paths](../config-placeholders/README.md), which says anchors don't change.
 
 Phases 1 to 3 remove the collector. Phases 4 and 5 finish the split. Phase 6 needs the resolver from phases 1 to 3,
 but not phases 4 and 5.
