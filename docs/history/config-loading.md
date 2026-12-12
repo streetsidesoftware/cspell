@@ -39,7 +39,7 @@ so the rule is in effect on every action run.
 ## 2021-03: A guess at the glob root, reverted
 
 Fitted, then reverted. A commit tried to "support the 'assumed' behavior": when the config's folder and the default root
-were nested, it used the config's folder (d1a7fa7875). It was reverted four days later after a report ([#1040]).
+were nested, it used the config's folder ([d1a7fa7875]). It was reverted four days later after a report ([#1040]).
 
 ## 2021-04: A config in `.vscode` with no version uses the working directory
 
@@ -115,3 +115,4 @@ users never see a stack trace, and records each error where it happens.
 [#9819]: https://github.com/streetsidesoftware/cspell/issues/9819
 [#9832]: https://github.com/streetsidesoftware/cspell/issues/9832
 [#9833]: https://github.com/streetsidesoftware/cspell/issues/9833
+[d1a7fa7875]: https://github.com/streetsidesoftware/cspell/commit/d1a7fa78759257d692598bf712254201ed0dd126
