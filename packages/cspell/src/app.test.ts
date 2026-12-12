@@ -657,7 +657,6 @@ describe('Validate cli', () => {
     });
 
     describe('relative globRoot in a nested config file', () => {
-        // cspell:ignore zqxgenerated zqxsrc zqxoverride
         test.each`
             folder
             ${'dot-config'}
