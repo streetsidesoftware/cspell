@@ -75,8 +75,8 @@ one of them.
 - Don't write a paragraph full of `code` references. Split it into sentences or a list.
 - Leave out alternatives you rejected.
 - Give a `@param` for every parameter, in order, or for none. Write them only when every parameter needs more than its
-  name and type say. Otherwise, explain the parameters in the comment's text, in no more words than a `@param` would
-  take. The comment is still about what the function does.
+  name and type say. Otherwise, explain the parameters in the comment's text. A comment that explains a parameter opens
+  with what the function does, and the parameter takes a sentence after it.
 - Keep comment lines to 140 characters or fewer.
 - In tests, the test name states the intent. Comment only on setup that isn't obvious.
 - Follow the [Word choice](./writing-for-users.md#word-choice) rules, in internal comments too.
