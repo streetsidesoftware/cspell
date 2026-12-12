@@ -154,6 +154,57 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 </details>
 
+## v10.8.0 (2026-12-12)
+
+### Features
+
+- feat: Add `${root}` to globs and a `CSPELL_ROOT` environment variable (<a href="https://github.com/streetsidesoftware/cspell/pull/9791">#9791</a>)
+
+### Fixes
+
+- fix: Resolve a relative `globRoot` in `.config` and `.vscode` from the config file's folder (<a href="https://github.com/streetsidesoftware/cspell/pull/9840">#9840</a>)
+- fix: Resolve globs in a `.vscode` config file from the folder above it (<a href="https://github.com/streetsidesoftware/cspell/pull/9838">#9838</a>)
+
+---
+
+</details>
+
+- fix: Leave the user name, password and query out of URLs in error messages (<a href="https://github.com/streetsidesoftware/cspell/pull/9835">#9835</a>)
+- fix: Report a config file that fails to load instead of crashing (<a href="https://github.com/streetsidesoftware/cspell/pull/9832">#9832</a>)
+
+- fix: Reject a config file when an `${env:NAME}` substitution fails (<a href="https://github.com/streetsidesoftware/cspell/pull/9819">#9819</a>)
+- fix: Don't skip files when a dictionary at an unusual file URL fails to load (<a href="https://github.com/streetsidesoftware/cspell/pull/9823">#9823</a>)
+
+---
+
+</details>
+
+- fix: Report an unreadable `CSPELL_CONFIG_PATH` config in `check`, `dictionaries`, `trace`, `suggest` and their API (<a href="https://github.com/streetsidesoftware/cspell/pull/9809">#9809</a>)
+
+---
+
+</details>
+
+- fix: report an unreadable `--config` in `check`, `dictionaries`, `trace` and `suggest` (<a href="https://github.com/streetsidesoftware/cspell/pull/9769">#9769</a>)
+
+## How it was tested
+
+- Added rows to the CLI test table in `packages/cspell/src/app.test.ts` for `check`, `dictionaries`, `trace` and `suggest` with a missing `--config` file, asserting the error output and exit code 1. No existing snapshot changed.
+- `pnpm --filter cspell test` and `pnpm run lint-ci` pass.
+
+---
+
+</details>
+
+- fix: Base the default `.gitignore` root on `--root`, not the current directory (<a href="https://github.com/streetsidesoftware/cspell/pull/9799">#9799</a>)
+- fix: Find a config file in the top folder of a disk or virtual file system (<a href="https://github.com/streetsidesoftware/cspell/pull/9797">#9797</a>)
+
+---
+
+</details>
+
+- fix: Export `urlRemoveFilename` from `@cspell/url` (<a href="https://github.com/streetsidesoftware/cspell/pull/9788">#9788</a>)
+
 ## v10.7.0 (2026-12-02)
 
 ### Features

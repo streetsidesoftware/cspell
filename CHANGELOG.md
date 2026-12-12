@@ -936,6 +936,491 @@ Related: #8975, streetsidesoftware/vscode-spell-checker#3099, streetsidesoftware
 
 </details>
 
+## v10.8.0 (2026-12-12)
+
+### Features
+
+<details>
+<summary>feat: Add `${root}` to globs and a `CSPELL_ROOT` environment variable (<a href="https://github.com/streetsidesoftware/cspell/pull/9791">#9791</a>)</summary>
+
+### feat: Add `${root}` to globs and a `CSPELL_ROOT` environment variable ([#9791](https://github.com/streetsidesoftware/cspell/pull/9791))
+
+## Summary
+
+Globs in a configuration file can now start with `${root}`, and `globRoot` can be set to `${root}`. `${root}` is the root folder. A new `CSPELL_ROOT` environment variable sets the root folder when `--root` is not given. Together, they let a configuration file that is kept outside the folder it checks point at the top of that folder.
+
+## Feature
+
+### `${root}`
+
+- Start a glob with `${root}` to make that glob relative to the root folder.
+- Set `"globRoot": "${root}"` to make all the globs in a configuration file relative to the root folder.
+- The root folder is the folder given with `--root` or `CSPELL_ROOT`, or else the current folder.
+
+Use `${root}` rather than `${cwd}` in most cases. `${cwd}` stays the current folder, even when `--root` gives another root folder.
+
+Example: a shared configuration file checks a folder next to it.
+
+**`shared/cspell.json`**
+
+```json
+{
+  "version": "0.2",
+  "ignorePaths": ["${root}/dist/**"]
+}
+```
+
+```sh
+cspell lint --root project --config shared/cspell.json "**"
+```
+
+This skips `project/dist`. Without `${root}`, `/dist/**` points at `shared/dist`, so `project/dist` is checked.
+
+To make every glob in the file relative to the root folder:
+
+```json
+{
+  "version": "0.2",
+  "globRoot": "${root}",
+  "ignorePaths": ["/dist/**", "vendor"]
+}
+```
+
+This skips `project/dist` and the `vendor` folders in `project`.
+
+### `CSPELL_ROOT`
+
+Set `CSPELL_ROOT` to choose the root folder without `--root`. `--root` overrides it.
+
+```sh
+CSPELL_ROOT=project cspell lint --config shared/cspell.json "**"
+```
+
+This checks the files in `project`.
+
+`cspell check` also uses `CSPELL_ROOT` as the folder `${root}` stands for.
+
+## Technical Details
+
+- cspell-lib: the document check options and `calcOverrideSettings` take an optional `root` URL. It is the folder `${root}` stands for, and the root of a glob that has none. Without it, `${root}` is the current folder. The check options are shared by `spellCheckDocument`, `spellCheckFile`, `DocumentValidator`, `shouldCheckDocument` and `checkTextDocument`.
+
+---
+
+</details>
+
+### Fixes
+
+<details>
+<summary>fix: Resolve a relative `globRoot` in `.config` and `.vscode` from the config file's folder (<a href="https://github.com/streetsidesoftware/cspell/pull/9840">#9840</a>)</summary>
+
+### fix: Resolve a relative `globRoot` in `.config` and `.vscode` from the config file's folder ([#9840](https://github.com/streetsidesoftware/cspell/pull/9840))
+
+## Summary
+
+A relative `globRoot` in a config file directly in a `.config` or `.vscode` folder now resolves from the config file's own folder, as the `globRoot` documentation says. Before, it resolved from two folders higher.
+
+For `my-project/.config/cspell.json`, with `"globRoot": "."`, `".."` or `"docs"`:
+
+Before:
+
+```text
+"."    -> the folder that holds my-project
+".."   -> two folders above my-project
+"docs" -> docs, next to my-project
+```
+
+After:
+
+```text
+"."    -> my-project/.config
+".."   -> my-project
+"docs" -> my-project/.config/docs
+```
+
+A config file in any other folder is not affected. Neither are `${cwd}` and `${root}`. A config file in `.config` or `.vscode` with no `globRoot` still uses the folder that holds `.config` or `.vscode`.
+
+The `globRoot` documentation is rewritten. It lists the default glob root, with the exception for `.config` and `.vscode`, and says that a relative `globRoot` is relative to the config file's own folder.
+
+---
+
+</details>
+
+<details>
+<summary>fix: Resolve globs in a `.vscode` config file from the folder above it (<a href="https://github.com/streetsidesoftware/cspell/pull/9838">#9838</a>)</summary>
+
+### fix: Resolve globs in a `.vscode` config file from the folder above it ([#9838](https://github.com/streetsidesoftware/cspell/pull/9838))
+
+## Summary
+
+A config file in a `.vscode` folder now resolves its globs from the folder that holds `.vscode`, the same way a config file in `.config` does. Before, a `.vscode` config file without a `version` resolved its globs from the current working directory, so the same config gave different results depending on where cspell ran.
+
+## Example
+
+```text
+my-project/
+├── .vscode/cspell.json    { "ignorePaths": ["dist/**"] }
+├── dist/
+└── packages/app/dist/
+```
+
+Before, running cspell in `my-project/packages/app`:
+
+```text
+dist/** matched my-project/packages/app/dist/**
+```
+
+After:
+
+```text
+dist/** matches my-project/dist/**
+```
+
+## Migration
+
+A `.vscode` config file that relied on globs matching from where cspell runs can keep that behavior by setting `globRoot`:
+
+```json
+{
+  "globRoot": "${root}",
+  "ignorePaths": ["dist/**"]
+}
+```
+
+`${root}` is the folder given with `--root` or `CSPELL_ROOT`, or else the current working directory.
+
+<details><summary>Technical Details</summary>
+
+A `.vscode` config file with a `version` already resolved its globs from the folder above, like one in `.config`. Without a `version`, one more rule sent its glob root to the working directory. That rule is gone. A `globRoot` setting and `"version": "0.1"` still work as before.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>fix: Leave the user name, password and query out of URLs in error messages (<a href="https://github.com/streetsidesoftware/cspell/pull/9835">#9835</a>)</summary>
+
+### fix: Leave the user name, password and query out of URLs in error messages ([#9835](https://github.com/streetsidesoftware/cspell/pull/9835))
+
+## Summary
+
+Error messages and warnings now name a URL without its user name, password, query or fragment, the same way cspell
+already shows dictionary locations. This covers the errors and warnings about config files and dictionaries that are
+read from a URL, including config file version warnings.
+
+Before:
+
+```text
+Configuration Error: Failed to read config file: "https://<user>:<token>@example.com/cspell.json?key=<key>"
+  Request cannot be constructed from a URL that includes credentials: https://<user>:<token>@example.com/cspell.json?key=<key>
+Dictionary Error with (remote) FetchUrlError: Request cannot be constructed from a URL that includes credentials: https://<user>:<token>@example.com/words.txt?key=<key>
+```
+
+After:
+
+```text
+Configuration Error: Failed to read config file: "https://example.com/cspell.json"
+  Request cannot be constructed from a URL that includes credentials: https://example.com/cspell.json
+Dictionary Error with (remote) FetchUrlError: Request cannot be constructed from a URL that includes credentials: https://example.com/words.txt
+```
+
+With `--debug`, the details printed for these errors leave out the URL as well.
+
+The "Unable to parse config file" and "Unable to serialize config file" messages no longer put quotes around the URL.
+
+---
+
+</details>
+
+<details>
+<summary>fix: Report a config file that fails to load instead of crashing (<a href="https://github.com/streetsidesoftware/cspell/pull/9832">#9832</a>)</summary>
+
+### fix: Report a config file that fails to load instead of crashing ([#9832](https://github.com/streetsidesoftware/cspell/pull/9832))
+
+## Summary
+
+A config file that fails to load is now reported as a configuration error, with every problem found in it. Before, some problems stopped cspell with a stack trace: a reporter that can't be found, an invalid reporter setting, a dictionary path that isn't a valid URL, or any of these in an imported config file.
+
+## Before and after
+
+A config file with a reporter that doesn't exist:
+
+```json
+{ "reporters": ["./missing-reporter.mjs"] }
+```
+
+Before:
+
+```text
+Error: Not found: "./missing-reporter.mjs"
+    at resolve (.../normalizeRawSettings.js:54:19)
+    at async Promise.all (index 0)
+    ...
+```
+
+After:
+
+```text
+Configuration Configuration Loader Error: Failed to load "./cspell.json":
+- Not found: "./missing-reporter.mjs"
+-------------------------------------------
+CSpell: Files checked: 0, Issues found: 0 in 0 files with 1 error.
+```
+
+Also:
+
+- A config file with both a path whose `${env:NAME}` placeholder fails to resolve and another problem now lists both. Before, only the path was listed.
+- When a config file is rejected, the errors of the config files it imports are still reported.
+- A config import written as a `file:` URL that isn't a valid local path now gives the reason, such as `File URL path must not include encoded / characters`, in place of `Unhandled Error in Handler: fs:readFile`.
+
+---
+
+</details>
+
+<details>
+<summary>fix: Reject a config file when an `${env:NAME}` substitution fails (<a href="https://github.com/streetsidesoftware/cspell/pull/9819">#9819</a>)</summary>
+
+### fix: Reject a config file when an `${env:NAME}` substitution fails ([#9819](https://github.com/streetsidesoftware/cspell/pull/9819))
+
+## Summary
+
+In a config path, `${env:NAME}` is now replaced only when a local config file is read: in `import`, `reporters`, and a dictionary's `path` and `btrie`. If a substitution fails, the config file is rejected with one error. It names the config file and lists each path that failed, by its original path before placeholder substitution. Each placeholder that couldn't be replaced is listed once, with its reason. A substituted dictionary path that names a local file that doesn't exist also rejects the config file. CSpell no longer looks for a file whose path in a config file still has `${env:NAME}` in it, and a failed substitution no longer stops it with a stack trace.
+
+CSpell no longer replaces `${env:NAME}`:
+
+- in the name of a config file given with `--config`, `CSPELL_CONFIG_PATH` or `CSPELL_DEFAULT_CONFIG_PATH`;
+- in config file names passed to the cspell-lib API.
+
+A path written as a URL, and any path in a config file loaded from a URL, can't have `${env:NAME}` in it: the config file is rejected. A dictionary path with `${env:NAME}` in settings passed to the cspell-lib API without an `import` fails to load.
+
+A variable can still supply a URL, as in `${env:BASE}/words.txt`. That variable must start the path, and no other `${` can appear in the path or in the variable's value. Otherwise the config file is rejected.
+
+In errors, CSpell names a path with a substitution by its original path, before placeholder substitution, unless it resolves to a local file that exists. A config file loaded through a substitution is named by where it was loaded from, and so are the paths resolved relative to it.
+
+`cspell dictionaries` and `cspell trace` show each dictionary's location: a local file by its path, and a URL without its user name, password, query or fragment, whether the URL was written in the config file or came from a variable. A dictionary whose path can't be used, or whose substituted URL fails to load, is shown by its original path.
+
+The new cspell-lib function `getDictionaryDefinitionInfo` returns information about the dictionaries in a set of settings: each dictionary's path, and the location to show for it. A trace result gives the location to show in a new field, `dictDisplaySource`. The location to show is a URL, or text to show as it is, such as a path that can't be used.
+
+Anchors such as `~` and `${cwd}` work as before.
+
+The design is in [Placeholders in config paths](https://github.com/streetsidesoftware/cspell/blob/main/docs/designs/config-placeholders/README.md).
+
+---
+
+</details>
+
+<details>
+<summary>fix: Don't skip files when a dictionary at an unusual file URL fails to load (<a href="https://github.com/streetsidesoftware/cspell/pull/9823">#9823</a>)</summary>
+
+### fix: Don't skip files when a dictionary at an unusual file URL fails to load ([#9823](https://github.com/streetsidesoftware/cspell/pull/9823))
+
+## Summary
+
+A dictionary at a file URL that can't be turned into a path made cspell skip every file that used it. CSpell now reports the dictionary error and checks the file, as it does for any dictionary it can't read.
+
+Such URLs include:
+
+- a URL with a host, such as `file://server/share/words.txt`, on macOS and Linux;
+- a URL with an encoded `/`, on any system.
+
+Before:
+
+```text
+Failed to process "sample.txt" TypeError [ERR_INVALID_FILE_URL_HOST]: File URL host must be "localhost" or empty on darwin
+CSpell: Files checked: 0, skipped: 1, Issues found: 0 in 1 file with 1 error.
+```
+
+After:
+
+```text
+Dictionary Error with (remote-share) Error: Unhandled Error in Handler: fs:readFile
+sample.txt:1:7 - Unknown word (wordz)
+CSpell: Files checked: 1, Issues found: 1 in 1 file with 1 error.
+```
+
+<details>
+<summary>Technical Details</summary>
+
+- A dictionary that fails to load now keeps its source as given. cspell-dictionary no longer turns a file URL into a path, which is the step that failed. `cspell trace` still shows a local file as a path, because cspell-lib does that when it shows the dictionary.
+- cspell-dictionary no longer imports any Node.js module.
+- A dictionary created with cspell-dictionary can now keep the URL of the file it was created from. The dictionary factories accept a URL as the source, and the dictionary keeps it as `url`. An upcoming change uses it to show where each dictionary comes from.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>fix: Report an unreadable `CSPELL_CONFIG_PATH` config in `check`, `dictionaries`, `trace`, `suggest` and their API (<a href="https://github.com/streetsidesoftware/cspell/pull/9809">#9809</a>)</summary>
+
+### fix: Report an unreadable `CSPELL_CONFIG_PATH` config in `check`, `dictionaries`, `trace`, `suggest` and their API ([#9809](https://github.com/streetsidesoftware/cspell/pull/9809))
+
+## Summary
+
+`cspell check`, `dictionaries`, `trace` and `suggest` now report a config file named by `CSPELL_CONFIG_PATH` that can't be read, and exit with 1, as `cspell lint` does. The `cspell` API functions behind these commands report it too.
+
+- **`CSPELL_CONFIG_PATH`:** these commands used to ignore an unreadable file named here. It is now reported, the same way as one given with `--config`.
+- **API:** `checkText`, `trace`, `suggestions` and `listDictionaries` now reject with an error when a config file named in `config` or in `CSPELL_CONFIG_PATH` can't be read, or can't read a file it imports. They used to ignore it.
+- Each file that can't be read is reported once, including when several `--config` files are given.
+
+Configs found by searching, when no config is named, are unchanged.
+
+Before:
+
+```text
+$ CSPELL_CONFIG_PATH=missing.json cspell trace hello
+Word  F Dictionary           Dictionary Location
+hello - [flagWords]*         From Settings `flagWords`
+...
+$ echo $?
+0
+```
+
+After:
+
+```text
+$ CSPELL_CONFIG_PATH=missing.json cspell trace hello
+Configuration Error: Failed to read config file: ".../missing.json"
+  Failed to resolve configuration file: "missing.json" referenced from "./"
+$ echo $?
+1
+```
+
+The message for an unreadable `--config` file is unchanged.
+
+<details>
+<summary>Technical Details</summary>
+
+- The check moved from the commands into the API functions they call, so the commands and integrations that use the API behave the same.
+- The commands no longer read the config a second time just to check it.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>fix: report an unreadable `--config` in `check`, `dictionaries`, `trace` and `suggest` (<a href="https://github.com/streetsidesoftware/cspell/pull/9769">#9769</a>)</summary>
+
+### fix: report an unreadable `--config` in `check`, `dictionaries`, `trace` and `suggest` ([#9769](https://github.com/streetsidesoftware/cspell/pull/9769))
+
+Fixes #9763
+
+## Summary
+
+When `--config` names a configuration file that cannot be read, `cspell check`, `dictionaries`, `trace` and `suggest` carried on as if no configuration file had been given: no error, exit code 0. All four commands now report the configuration error and exit with 1, the same as `cspell lint`.
+
+```text
+$ cspell check --config missing.json README.md
+Configuration Error: Failed to read config file: "./missing.json"
+```
+
+The error is reported once, before any other work, and it applies when any of the given `--config` files cannot be read. Exit code 1 matches how `cspell lint` fails on a configuration error.
+
+The issue expected `trace` and `suggest` to already report this error. Testing on `main` showed they also exit 0, so the same fix covers them.
+
+<details>
+<summary>Technical Details</summary>
+
+- Each command reads the named configuration files up front and checks them for read errors, before doing any other work. `cspell lint` already reported these errors through its reporter; the other commands do not use a reporter, so they print the error and fail directly.
+- The helper reads the named config files once more before the command runs. That keeps the change small and leaves each command's existing config load untouched. I am happy to move the check into each command's existing config load instead if that is preferred.
+- The error text is the same "Configuration Error" line the other commands print.
+
+</details>
+
+## How it was tested
+
+- Added rows to the CLI test table in `packages/cspell/src/app.test.ts` for `check`, `dictionaries`, `trace` and `suggest` with a missing `--config` file, asserting the error output and exit code 1. No existing snapshot changed.
+- `pnpm --filter cspell test` and `pnpm run lint-ci` pass.
+
+---
+
+</details>
+
+<details>
+<summary>fix: Base the default `.gitignore` root on `--root`, not the current directory (<a href="https://github.com/streetsidesoftware/cspell/pull/9799">#9799</a>)</summary>
+
+### fix: Base the default `.gitignore` root on `--root`, not the current directory ([#9799](https://github.com/streetsidesoftware/cspell/pull/9799))
+
+## Summary
+
+When `.gitignore` support is enabled and neither `--gitignore-root` nor `gitignoreRoot` is set, `cspell lint` now takes the default `.gitignore` root from the root of the run instead of the current directory. So `cspell lint --root <path>` skips the same files as running `cspell lint` from `<path>`.
+
+The root of the run is the folder given with `--root` or the `CSPELL_ROOT` environment variable, or else the current directory. The default `.gitignore` root is the git repository that holds it, or the root itself when it isn't in a repository.
+
+## What changes
+
+`CSPELL_ROOT` and the `root` option of the `lint()` API have the same effect as `--root`. Runs that set no root don't change. Neither do runs with a root in a subfolder of the current repository, or in another repository.
+
+- `--root` at a repository kept in a folder the current repository ignores, such as a worktree in `.worktrees/`: its files are checked, with its own `.gitignore` files. Before, every file was skipped, and no reason was given.
+- `--root` outside any git repository: `.gitignore` files above the root no longer apply.
+- A repository below the root, in a folder the root's repository ignores, is skipped unless it's a submodule, as in a run from the root.
+
+An explicit `--gitignore-root` or `gitignoreRoot` still replaces the default. An empty one no longer does: `--gitignore-root ""` now uses the default, where before it meant the current directory. In a config file, `"gitignoreRoot": [""]` now means the same as `"gitignoreRoot": ""`.
+
+For example, a project's config enables `useGitignore`, its `.gitignore` lists `.worktrees/`, and a worktree is checked from the main checkout.
+
+Before:
+
+```text
+$ cspell lint --root .worktrees/feature "docs/*.md"
+CSpell: Files checked: 0, Issues found: 0 in 0 files.
+No files found to check.
+```
+
+After:
+
+```text
+$ cspell lint --root .worktrees/feature "docs/*.md"
+CSpell: Files checked: 12, Issues found: 0 in 0 files.
+```
+
+---
+
+</details>
+
+<details>
+<summary>fix: Find a config file in the top folder of a disk or virtual file system (<a href="https://github.com/streetsidesoftware/cspell/pull/9797">#9797</a>)</summary>
+
+### fix: Find a config file in the top folder of a disk or virtual file system ([#9797](https://github.com/streetsidesoftware/cspell/pull/9797))
+
+## Summary
+
+cspell now finds a config file, such as `.cspell.json`, placed directly in the top folder of a file system. Before, it only found `package.json` there.
+
+This affected:
+
+- the top folder of a disk, such as `/.cspell.json` or `C:\cspell.json`
+- a folder that a `cspell-lib` virtual file system maps to the root of a URL, such as `virtual-fs://github/`
+
+<details>
+<summary>Technical Details</summary>
+
+- To check a config file name, the search lists the folder's files, and for a name in a subfolder, such as `.vscode/cspell.json`, it first checks that the subfolder exists in its parent's listing.
+- A top folder is its own parent. Once its listing was read, the search looked for the folder's own name in that listing, found nothing, and skipped every later name directly in the folder.
+
+</details>
+
+---
+
+</details>
+
+<details>
+<summary>fix: Export `urlRemoveFilename` from `@cspell/url` (<a href="https://github.com/streetsidesoftware/cspell/pull/9788">#9788</a>)</summary>
+
+### fix: Export `urlRemoveFilename` from `@cspell/url` ([#9788](https://github.com/streetsidesoftware/cspell/pull/9788))
+
+## Summary
+
+`@cspell/url` now exports `urlRemoveFilename`. Given the URL of a file, it returns the URL of the directory that holds it. A URL that already ends in `/` is returned as is.
+
+---
+
+</details>
+
 ## v10.7.0 (2026-12-02)
 
 ### Features
