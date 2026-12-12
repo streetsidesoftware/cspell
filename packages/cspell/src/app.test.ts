@@ -656,6 +656,23 @@ describe('Validate cli', () => {
         });
     });
 
+    describe('relative globRoot in a nested config file', () => {
+        // cspell:ignore zqxgenerated zqxsrc zqxoverride
+        test.each`
+            folder
+            ${'dot-config'}
+            ${'dot-vscode'}
+        `('lint uses a globRoot relative to the config file in $folder', async ({ folder }) => {
+            const cmd = argv('lint', '--root', pathFeat('glob-root-nested', folder), '--no-progress', '**');
+            const result = app.run(getCommander(), cmd);
+            await expect(result).rejects.toThrow(app.CheckFailed);
+            const output = JSON.stringify(logger.normalizedHistory());
+            expect(output.includes('zqxsrc')).toBe(true);
+            expect(output.includes('zqxgenerated')).toBe(false);
+            expect(output.includes('zqxoverride')).toBe(false);
+        });
+    });
+
     test.each`
         cmdArgs
         ${['--help']}
