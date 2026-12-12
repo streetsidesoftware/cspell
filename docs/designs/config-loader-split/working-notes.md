@@ -212,8 +212,8 @@ trust") pin this; keep it through the phases:
     applies;
   - the glob root of a config with version 0.1.
 - `CSPELL_GLOB_ROOT` is read in two places:
-  - `resolveGlobRoot` (`configLoader.ts`): the default glob root of a config file with version 0.1, with no version
-    while the variable is set, or in `.vscode` with no version.
+  - `resolveGlobRoot` (`configLoader.ts`): the default glob root of a config file with version 0.1, or with no version
+    while the variable is set.
   - `CSpellSettingsServer.ts`: a module-level copy, refreshed on `onClearCache`, used by `resolveCwd()` as the base of
     dictionary paths in settings without a source.
 - `cspell lint` sets it only for `--root` (`lint.ts`). `CSPELL_ROOT` is read by the CLI and doesn't set it
