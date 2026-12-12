@@ -47,6 +47,8 @@ pull request, see [Development](./docs/development.md).
 - [Designing a feature](./docs/feature-design.md): thinking a feature through before and while you build it
 - [Releasing](./docs/releasing.md): release-drafter, the Prepare Release PR, prerelease mode, fixing an entry
 - [Glossary](./docs/glossary.md)
+- [Config loading history](./docs/history/config-loading.md): how config loading got its shape, and which parts
+  were deliberate
 
 ## Links
 
