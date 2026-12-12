@@ -28,14 +28,15 @@ source of truth.
       `CSPELL_ROOT`, as its root. Update the comment in `application.mts`, which says `CSPELL_ROOT` stays out. The CLI
       goes through it. Results don't change, unless someone set `CSPELL_GLOB_ROOT` by hand. Setting the config loader
       context clears the caches that depend on it.
-- [ ] A config with no `version` and no `globRoot` takes the root as its glob root only when the switch is enabled and a
-      root was given.
+- [ ] A config with no `version` and no `globRoot` takes `${root}` as its glob root only when the switch is enabled and
+      a root was given.
 - [ ] Remove the `CSPELL_GLOB_ROOT` side channel:
   - Remove `setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, …)` from `lint.ts`. The root reaches the loader through the
     config loader context.
-  - `resolveGlobRoot` (`configLoader.ts`) takes the root from the config loader context, not from `getEnv`. The root
-    applies to version 0.1, and to a config with no version while the legacy switch applies. Version 0.1 falls back to
-    `${cwd}` when no root was given.
+  - `resolveGlobRoot` (`configLoader.ts`) stops reading `getEnv`. Version 0.1 takes `${root}`: the glob matcher resolves
+    it to the root, or else the working directory, as today. A config with no version takes `${root}` while the switch
+    applies and the config loader context says a root was given. It never reads the root's value: glob roots are
+    resolved when files are matched.
   - `_toInternalSettings` (`CSpellSettingsServer.ts`) resolves a dictionary path in settings without a source against
     the working directory, not `envCSpellGlobRoot`. Resolving those paths is the caller's job. The CLI and
     cspell-action never pass settings without a source that hold dictionary definitions.
@@ -143,9 +144,9 @@ source of truth.
 - `FileRef` becomes visible in `api.d.ts` through `DictionaryDefinitionInternal`, which the public settings types
   reference. Settle in phase 2.
 - Which paths get `${root}` in phase 6. Some don't go through the resolver: `cache.cacheLocation` and `gitignoreRoot`
-  (`resolveFilePath` in `normalizeRawSettings.ts`, which replaces the first `${cwd}` and a leading `~`), `globRoot`
-  (`resolveGlobRoot`, which keeps `${root}` for the glob matcher), and dictionary paths in settings passed to the API
-  (`_toInternalSettings`, then `patchFilename`, with no loader and so no root).
+  (`resolveFilePath` in `normalizeRawSettings.ts`, which replaces the first `${cwd}` and a leading `~`), and dictionary
+  paths in settings passed to the API (`_toInternalSettings`, then `patchFilename`, with no loader and so no root).
+  `globRoot` isn't one of them: it's a glob root, which the glob matcher resolves when files are matched.
 - Whether imports later share one type with the public `ImportFileRef` (`filename`, `error`, `referencedBy`). It stays
   as it is in phase 3.
 - The config loader context's environment variables: a record, or a lookup that can report "no access". In Deno,
@@ -230,8 +231,9 @@ interface ConfigLoaderContext {
 setContext(context: ConfigLoaderContext): void; // sets the context and flushes the caches
 ```
 
-- `root: undefined` means no root was given. `${root}` then resolves to the working directory where it's used, version
-  0.1 uses `${cwd}`, and the legacy rule doesn't apply.
+- `root: undefined` means no root was given. Path resolution uses the root's value, or else the working directory (phase
+  6). The glob root rules only ask whether a root was given. The glob matcher resolves `${root}` in a glob root when
+  files are matched.
 - Never log the config loader context or put it in an error: it holds environment values.
 - Callers of the shared loader today: the cspell CLI, through the module-level functions in `defaultConfigLoader.ts`
   (`getDefaultConfigLoaderInternal`); inside cspell-lib, `docValidator`, `determineTextDocumentSettings`,

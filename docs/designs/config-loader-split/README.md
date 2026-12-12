@@ -17,7 +17,8 @@ path travels as a separate parameter beside the resolved one, and code that hits
 caller can keep going. Each fix to how a failed path is reported has added parameters. The code is hard to follow, and
 the next change, `${root}` in paths, would add more of the same.
 
-The behavior is settled. This work changes the structure that carries it, and then adds `${root}`.
+This work changes the structure that carries paths, reports each config error, changes some glob root rules, and then
+adds `${root}` to paths.
 
 ## Overview
 
@@ -35,8 +36,8 @@ The loader is split by job, and a path written in a config file becomes a value 
 - **The reader** reads and caches config files, and knows which ones are trusted. Nothing in it depends on paths or
   placeholders.
 - **The config loader context** holds what the run supplies: the environment variables, the working directory, the root,
-  and whether the legacy glob behavior is enabled. The loader uses it, so a path can use `${root}`, and cspell-lib reads
-  these only through the config loader context.
+  and whether the legacy glob behavior is enabled. Path resolution uses it, so a path can use `${root}`. The glob root
+  rules only ask it whether a root was given. cspell-lib reads these only through the config loader context.
 
 The decisions:
 
@@ -50,9 +51,9 @@ The decisions:
   that reports or shows a path always has the raw one at hand, as the placeholders design requires.
 - **One resolver per config file.** Everything about a path depends on the file it's written in, plus the run. Handing
   normalizing one object for that replaces the config file URL plus the extra parameters it takes today.
-- **Glob roots first, then refactors, then `${root}` in paths.** The glob root is read in one place and needs no
-  resolver, so the config loader context and the switch don't wait for the split. Each refactor lands on its own, with
-  no change in behavior, so the existing tests check it. `${root}` in paths comes last.
+- **Glob roots first, then the split, then `${root}` in paths.** The glob root steps are small fixes that people notice,
+  and they don't touch path resolution. The split comes in phases small enough to review one at a time. `${root}` in
+  paths needs the resolver from the split, so it comes last.
 
 ## File references
 
@@ -95,10 +96,8 @@ directory. Globs already support it. Phase 6 adds it to paths. The root comes fr
 path with `${root}` must be resolved when the config file is read, because an import is read right away. So the same
 config file can resolve differently under two roots.
 
-There is one root. `--root` and `CSPELL_ROOT` give it the same way, as the release notes for `CSPELL_ROOT` say, and the
-glob root rules for version 0.1 and the legacy switch read the same root as `${root}`. When no root is given, `${root}`
-is the working directory, version 0.1 uses the working directory, and the rule for a config with no version doesn't
-apply.
+There is one root. `--root` and `CSPELL_ROOT` give it the same way, as the release notes for `CSPELL_ROOT` say. When no
+root is given, `${root}` in a path is the working directory.
 
 ### One global config loader context
 
@@ -137,6 +136,12 @@ A config in `.vscode` with no version takes the working directory as its glob ro
 is given. That's the least predictable rule of all. The same config gives one result from the repo root and another
 from each workspace folder, and it makes no sense for nested workspaces.
 
+A glob root is resolved when files are matched, not when the config file is read. That keeps it apart from path
+resolution. A glob root that starts with `${cwd}` or `${root}` keeps the placeholder, and the glob matcher resolves it
+against the run: `${root}` is the root, or else the working directory. The legacy rules keep that timing. Version 0.1,
+and a config with no version while the switch applies, take `${root}` as their glob root. The loader only asks whether a
+root was given, never for its value.
+
 People want behavior that is consistent, predictable, and reliable. The decisions:
 
 - **`.vscode` behaves like `.config`.** A config in either folder takes the folder above as its glob root. This is a
@@ -163,12 +168,12 @@ Glob roots come first:
 - **The `.vscode` fix.** A config file in `.vscode` gets its glob root the way one in `.config` gets it.
 - **The config loader context.** The loader gets a context that holds the root and the legacy switch. The lint API sets
   the global config loader context from its root and the switch, and the command line goes through it. That replaces
-  `CSPELL_GLOB_ROOT` in cspell-lib: the glob root rules read the root from the config loader context instead. Nothing
-  reads the variable after this step, the command line included: it was only the channel for `--root`. A relative
-  dictionary path in settings passed to the API resolves against the working directory, as it does today when the
-  variable isn't set: resolving those paths is the caller's job. The switch is enabled by default, so results don't
-  change, unless someone set `CSPELL_GLOB_ROOT` by hand. An API user who needs separate settings in one process creates
-  their own loader.
+  `CSPELL_GLOB_ROOT` in cspell-lib: the glob root rules ask the config loader context whether a root was given, and take
+  `${root}`, which the glob matcher resolves as it does today. Nothing reads the variable after this step, the command
+  line included: it was only the channel for `--root`. A relative dictionary path in settings passed to the API resolves
+  against the working directory, as it does today when the variable isn't set: resolving those paths is the caller's
+  job. The switch is enabled by default, so results don't change, unless someone set `CSPELL_GLOB_ROOT` by hand. An API
+  user who needs separate settings in one process creates their own loader.
 - **The switch's options and its warning.** The lint API and the command line get an option for the switch, and the
   warning shows while it's enabled. cspell-action then releases with an input for it.
 
