@@ -98,11 +98,11 @@ source of truth.
 
 - [ ] Move the `normalize*` calls out of `mergeImports` into a step that takes the config file and its resolver and
       returns the settings and their errors.
-- [ ] Remove the catch around each config file's merge in `_mergeConfigFileWithImports` (added in cspell#9832), once a
-      config mistake no longer throws. An error that isn't about a path (a bad reporter, a bad `vfs` key, a PnP setup
-      failure) is an error of the config file being loaded: it's reported against that file, and the file is rejected.
-      While the catch stays, the first throw stops the remaining checks, a config mistake and a cspell bug both show as
-      "Failed to load", and messages such as "Invalid Reporter" don't name the path.
+- [ ] Keep the catch around each config file's merge in `_mergeConfigFileWithImports` (added in cspell#9832) as the
+      backstop: anything that still throws rejects the file, and users never see a stack trace.
+- [ ] Record each config mistake where it's found instead of throwing it. An error that isn't about a path (a bad
+      reporter, a bad `vfs` key, a PnP setup failure) is an error of the config file being loaded: it's reported against
+      that file and its setting, and the file is rejected. Every mistake in a file is reported, not only the first.
 
 ### Phase 5: the reader
 
