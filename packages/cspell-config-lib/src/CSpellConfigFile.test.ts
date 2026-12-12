@@ -36,7 +36,7 @@ describe('CSpellConfigFile', () => {
     test('ImplCSpellConfigFile readonly names a URL without its user name, password, query or fragment', () => {
         const cfg = new Cfg(new URL('https://user:token@example.invalid/cspell.json?key=abc#part'), { readonly: true });
         expect(() => cfg.addWords(['one'])).toThrowError(
-            new Error('Config file is readonly: https://example.invalid/cspell.json'),
+            'Config file is readonly: https://example.invalid/cspell.json',
         );
     });
 });

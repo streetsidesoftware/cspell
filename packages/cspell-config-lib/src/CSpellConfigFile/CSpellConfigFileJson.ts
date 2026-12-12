@@ -4,7 +4,7 @@ import { parse, stringify } from 'comment-json';
 import { ImplCSpellConfigFile } from '../CSpellConfigFile.js';
 import { detectIndent } from '../serializers/util.js';
 import type { TextFile } from '../TextFile.js';
-import { ParseError } from './Errors.js';
+import { assertParsed, ParseError } from './Errors.js';
 
 export class CSpellConfigFileJson extends ImplCSpellConfigFile {
     public indent: string | number = 2;
@@ -50,9 +50,7 @@ export class CSpellConfigFileJson extends ImplCSpellConfigFile {
     public static parse(file: TextFile): CSpellConfigFileJson {
         try {
             const cspell: CSpellSettings | unknown = parseJson(file.content);
-            if (!isCSpellSettings(cspell)) {
-                throw new ParseError(file.url);
-            }
+            assertParsed(cspell, isCSpellSettings, file.url);
 
             const indent = detectIndent(file.content);
             const cfg = new CSpellConfigFileJson(file.url, cspell);

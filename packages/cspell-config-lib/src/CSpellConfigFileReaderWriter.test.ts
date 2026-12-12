@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 import type { CSpellSettings } from '@cspell/cspell-types';
 import { describe, expect, test, vi } from 'vitest';
 
-import { CSpellConfigFile } from './CSpellConfigFile.js';
+import { CSpellConfigFile, ReadonlyConfigFileError } from './CSpellConfigFile.js';
 import { CSpellConfigFileInMemory, CSpellConfigFileJavaScript } from './CSpellConfigFile/index.js';
 import { CSpellConfigFileReaderWriterImpl, UntrustedUrlError } from './CSpellConfigFileReaderWriter.js';
 import type { IO } from './IO.js';
@@ -75,7 +75,7 @@ describe('CSpellConfigFileReaderWriter', () => {
         const cf = url.pathname.endsWith('.js')
             ? new CSpellConfigFileJavaScript(url, settings)
             : new Cfg(url, settings);
-        await expect(rw.writeConfig(cf)).rejects.toEqual(new Error(`Config file is readonly: ${uri}`));
+        await expect(rw.writeConfig(cf)).rejects.toEqual(new ReadonlyConfigFileError(url));
     });
 
     test('Fail to serialize', async () => {

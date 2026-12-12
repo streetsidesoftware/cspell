@@ -120,15 +120,13 @@ export abstract class ImplCSpellConfigFile extends CSpellConfigFile {
     }
 
     removeAllComments(): this {
-        if (this.readonly) {
-            throw new Error(`Config file is readonly: ${cleanUrl(this.url).href}`);
-        }
+        assertWritable(this);
         // do nothing
         return this;
     }
 
     addWords(words: string[]): this {
-        if (this.readonly) throw new Error(`Config file is readonly: ${cleanUrl(this.url).href}`);
+        assertWritable(this);
         const w = this.settings.words || [];
         this.settings.words = w;
         addUniqueWordsToListAndSort(w, words);
@@ -136,13 +134,13 @@ export abstract class ImplCSpellConfigFile extends CSpellConfigFile {
     }
 
     setComment(_key: keyof CSpellSettings, _comment: string, _inline?: boolean): this {
-        if (this.readonly) throw new Error(`Config file is readonly: ${cleanUrl(this.url).href}`);
+        assertWritable(this);
         // do nothing
         return this;
     }
 
     setValue<K extends keyof CSpellSettings>(key: K, value: CSpellSettings[K]): this {
-        if (this.readonly) throw new Error(`Config file is readonly: ${cleanUrl(this.url).href}`);
+        assertWritable(this);
         this.settings[key] = value;
         return this;
     }
@@ -176,6 +174,16 @@ export function satisfiesCSpellConfigFile(obj: unknown): obj is ICSpellConfigFil
             !!obj.settings &&
             typeof obj.settings === 'object');
     return r;
+}
+
+export class ReadonlyConfigFileError extends Error {
+    constructor(readonly url: URL) {
+        super(`Config file is readonly: ${cleanUrl(url).href}`);
+    }
+}
+
+export function assertWritable(file: ICSpellConfigFile): void {
+    if (file.readonly) throw new ReadonlyConfigFileError(file.url);
 }
 
 export const cspellConfigFileSchema =

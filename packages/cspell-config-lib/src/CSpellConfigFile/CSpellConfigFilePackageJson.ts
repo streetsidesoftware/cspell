@@ -4,6 +4,7 @@ import { ImplCSpellConfigFile } from '../CSpellConfigFile.js';
 import type { SerializeSettingsFn } from '../Serializer.js';
 import { detectIndent } from '../serializers/util.js';
 import type { TextFile } from '../TextFile.js';
+import { assertParsed } from './Errors.js';
 
 export class CSpellConfigFilePackageJson extends ImplCSpellConfigFile {
     constructor(
@@ -22,14 +23,10 @@ export class CSpellConfigFilePackageJson extends ImplCSpellConfigFile {
 export function parseCSpellConfigFilePackageJson(file: TextFile): CSpellConfigFilePackageJson {
     const { url, content } = file;
     const packageJson = JSON.parse(content);
-    if (!packageJson || typeof packageJson !== 'object' || Array.isArray(packageJson)) {
-        throw new Error(`Unable to parse ${url}`);
-    }
+    assertParsed(packageJson, isObject, url);
     packageJson['cspell'] = packageJson['cspell'] || {};
     const cspell = packageJson['cspell'];
-    if (typeof cspell !== 'object' || Array.isArray(cspell)) {
-        throw new TypeError(`Unable to parse ${url}`);
-    }
+    assertParsed(cspell, isCSpellSettings, url);
 
     const indent = detectIndent(content);
 
@@ -39,4 +36,12 @@ export function parseCSpellConfigFilePackageJson(file: TextFile): CSpellConfigFi
     }
 
     return new CSpellConfigFilePackageJson(url, cspell, serialize);
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+    return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isCSpellSettings(cfg: unknown): cfg is CSpellSettings {
+    return isObject(cfg);
 }
