@@ -24,9 +24,9 @@ source of truth.
 - [ ] Until it's set, the global config loader context has no root, no default glob root, and the switch enabled.
 - [ ] `createConfigLoader` takes a context, for a caller that needs its own.
 - [ ] The lint API (`lint()` in `lint.ts`, which cspell-action calls) sets the global config loader context from its
-      root and the switch, as `CSPELL_GLOB_ROOT` is set today. Its root sets both the root and the default glob root. It
-      also takes a default glob root, used when no root is given, so the CLI can pass `CSPELL_GLOB_ROOT`. The CLI goes
-      through it. Results don't change. Setting the config loader context clears the caches that depend on it.
+      root and the switch, as `CSPELL_GLOB_ROOT` is set today. Its root sets both the root and the default glob root.
+      The CLI goes through it. Results don't change. Setting the config loader context clears the caches that depend on
+      it.
 - [ ] A config with no `version` and no `globRoot` takes the default glob root as its glob root only when the switch
       is enabled and a default glob root was given.
 - [ ] Remove the `CSPELL_GLOB_ROOT` side channel:
@@ -38,10 +38,9 @@ source of truth.
   - `_toInternalSettings` (`CSpellSettingsServer.ts`) resolves a dictionary path in settings without a source against
     the working directory, not `envCSpellGlobRoot`. Resolving those paths is the caller's job. The CLI and
     cspell-action never pass settings without a source that hold dictionary definitions.
-  - The CLI reads `CSPELL_GLOB_ROOT` (`cspell/src/environment.ts`) when `--root` isn't given, and passes it on as the
-    default glob root only. Lint's root and `${root}` never see it. cspell-lib honors the variable in every command
-    today, so the CLI passes it for every command: `lint` through the lint API, and `check`, `trace`, `suggestions`
-    and `dictionaries` by setting the global config loader context itself. Update the comment in `application.mts`.
+  - Nothing reads `CSPELL_GLOB_ROOT` any more, the CLI included: it was only the channel for `--root`. Drop it from
+    `cspell/src/environment.ts`, the comment in `application.mts`, and the variables `integration-tests/src/check.ts`
+    passes to its cspell runs. Someone who set it by hand uses `--root`, or `"globRoot": "${root}"` in the config.
   - Mark `ENV_CSPELL_GLOB_ROOT` in cspell-lib's API deprecated: cspell-lib no longer reads it.
 
 ### Glob roots 3: the switch's options and the warning
@@ -233,7 +232,7 @@ interface ConfigLoaderContext {
     env: Record<string, string | undefined>;
     cwd: URL | undefined; // defaults to process.cwd()
     root: URL | undefined; // defaults to cwd
-    defaultGlobRoot: URL | undefined; // the root when one is given, else CSPELL_GLOB_ROOT from the CLI
+    defaultGlobRoot: URL | undefined; // the root when one is given; whether it stays apart from root is open
     legacyGlobBehavior: boolean; // enabled by default in v10
 }
 

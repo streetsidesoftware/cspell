@@ -117,8 +117,7 @@ lint` hands `--root` to cspell-lib by setting `CSPELL_GLOB_ROOT`, and cspell-lib
 some config files and the folder that dictionary paths in settings passed to the API resolve against. That goes away. A
 variable set in the environment changes the settings of every API caller in the process, with nothing in the call to
 show why and no obvious way to opt out. `${env:NAME}` in a config file is different: whoever writes it asks for the
-value. The command line is the boundary: it reads variables such as `CSPELL_ROOT` and `CSPELL_GLOB_ROOT` as user input,
-and passes them on.
+value. The command line is the boundary: it reads variables such as `CSPELL_ROOT` as user input, and passes them on.
 
 ## Glob roots
 
@@ -158,10 +157,10 @@ Glob roots come first:
 - **The config loader context.** The loader gets a context that holds the root, the default glob root and the legacy
   switch. The lint API sets the global config loader context from its root and the switch, and the command line goes
   through it. That replaces `CSPELL_GLOB_ROOT` in cspell-lib: the glob root reads the default glob root from the config
-  loader context instead. The command line reads the variable when `--root` isn't given, and uses it as the default glob
-  root only. A relative dictionary path in settings passed to the API resolves against the working directory, as it does
-  today when the variable isn't set: resolving those paths is the caller's job. The switch is enabled by default, so
-  results don't change. An API user who needs separate settings in one process creates their own loader.
+  loader context instead. Nothing reads the variable after this step, the command line included: it was only the channel
+  for `--root`. A relative dictionary path in settings passed to the API resolves against the working directory, as it
+  does today when the variable isn't set: resolving those paths is the caller's job. The switch is enabled by default,
+  so results don't change. An API user who needs separate settings in one process creates their own loader.
 - **The switch's options and its warning.** The lint API and the command line get an option for the switch, and the
   warning shows while it's enabled. cspell-action then releases with an input for it.
 
