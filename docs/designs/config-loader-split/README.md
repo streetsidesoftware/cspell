@@ -125,9 +125,8 @@ config's own glob root isn't the root. Few people pass `--root` on the command l
 root.
 
 A config in `.vscode` with no version takes the working directory as its glob root, or the `--root` folder when one
-is given.
-That's the least predictable rule of all. The same config gives one result from the repo root and another from each
-workspace folder, and it makes no sense for nested workspaces.
+is given. That's the least predictable rule of all. The same config gives one result from the repo root and another
+from each workspace folder, and it makes no sense for nested workspaces.
 
 People want behavior that is consistent, predictable, and reliable. The decisions:
 
