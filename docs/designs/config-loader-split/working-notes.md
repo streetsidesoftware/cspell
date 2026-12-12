@@ -230,14 +230,14 @@ trust") pin this; keep it through the phases:
 The shape being explored, not final:
 
 ```ts
-interface ConfigContext {
+interface ConfigLoaderContext {
     env: Record<string, string | undefined>;
     cwd: URL | undefined; // defaults to process.cwd()
     root: URL | undefined; // defaults to cwd
     legacyGlobBehavior: boolean; // enabled by default in v10
 }
 
-setContext(context: ConfigContext): void; // sets the context and flushes the caches
+setContext(context: ConfigLoaderContext): void; // sets the context and flushes the caches
 ```
 
 - `root: undefined` means no root was given, which is what the glob root branches in `resolveGlobRoot` need.
