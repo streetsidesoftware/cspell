@@ -62,26 +62,21 @@ export interface FileSettings extends ExtendableSettings, CommandLineSettings {
     import?: FsPath | FsPath[];
 
     /**
-     * The root to use for glob patterns found in this configuration.
+     * The folder that the globs in this configuration are relative to.
      *
-     * Globs are relative to the location of the configuration file that defines them.
-     * The exception is a configuration file directly in a `.config` or `.vscode` folder:
-     * its globs are relative to the folder that holds `.config` or `.vscode`.
+     * Default: the folder that holds this configuration file, with these exceptions:
+     * - A configuration file directly in a `.config` or `.vscode` folder: the folder that holds `.config` or `.vscode`.
+     * - A configuration file with version 0.1: `${cwd}`.
      *
-     * Default: location of the configuration file.
-     *   For compatibility reasons, for config files with version 0.1, the glob root will
-     *   default to be `${cwd}`.
+     * A relative path is relative to the folder that holds this configuration file,
+     * even in a `.config` or `.vscode` folder. For example, `.` is that folder.
      *
-     * Use `globRoot` to define a different location.
-     * The path stored in `globRoot` can be relative to the location of this configuration file.
-     * Defining globRoot does not impact imported configurations.
-     *
-     * Special Values:
-     * - `${root}` - will be replaced with the root folder: the folder given with `--root` or the `CSPELL_ROOT`
+     * Special values:
+     * - `${root}` - the root folder: the folder given with `--root` or the `CSPELL_ROOT`
      *   environment variable, or else the current working directory. Use it rather than `${cwd}` in most cases.
-     * - `${cwd}` - will be replaced with the current working directory, even when a root folder is given.
-     * - `.` - will be the location of the containing configuration file.
+     * - `${cwd}` - the current working directory, even when a root folder is given.
      *
+     * Setting `globRoot` does not change the glob root of imported configurations.
      */
     globRoot?: FSPathResolvable;
 
