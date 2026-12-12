@@ -155,9 +155,10 @@ Glob roots come first:
 - **The `.vscode` fix.** A config file in `.vscode` gets its glob root the way one in `.config` gets it.
 - **The config loader context.** The loader gets a context that holds the root and the legacy switch. The lint API sets
   the global config loader context from its root and the switch, and the command line goes through it. That replaces
-  `CSPELL_GLOB_ROOT`, which goes away: everything that read the variable reads the root from the config loader context
-  instead. The switch is enabled by default, so results don't change. An API user who needs separate settings in one
-  process creates their own loader.
+  `CSPELL_GLOB_ROOT`, which goes away: the glob root reads the root from the config loader context instead. A relative
+  dictionary path in settings passed to the API resolves against the working directory, as it does today when the
+  variable isn't set: resolving those paths is the caller's job. The switch is enabled by default, so results don't
+  change. An API user who needs separate settings in one process creates their own loader.
 - **The switch's options and its warning.** The lint API and the command line get an option for the switch, and the
   warning shows while it's enabled. cspell-action then releases with an input for it.
 

@@ -35,8 +35,8 @@ source of truth.
     `getEnv`. The default glob root applies to version 0.1, and to a config with no version while the legacy switch
     applies. Version 0.1 falls back to `${cwd}` when no root is set. Use the config loader context's root only when one
     was set, not when it defaults to the working directory.
-  - `_toInternalSettings` (`CSpellSettingsServer.ts`) takes the base of a dictionary path in settings without a source
-    from the config loader context's root, not from `envCSpellGlobRoot`.
+  - `_toInternalSettings` (`CSpellSettingsServer.ts`) resolves a dictionary path in settings without a source against
+    the working directory, not `envCSpellGlobRoot`. API callers resolve their own paths, and never set the variable.
   - Drop `CSPELL_GLOB_ROOT` from `cspell/src/environment.ts`, the comment in `application.mts`, and the variables
     `integration-tests/src/check.ts` passes to its cspell runs.
 
@@ -157,10 +157,8 @@ source of truth.
   the other two happen in the loader.
 - When the config loader context's working directory gets its default: read from `process.cwd()` on each use, as today,
   or captured when the config loader context is set.
-- How code outside the loader reaches the config loader context: `_toInternalSettings` (the base of dictionary paths in
-  settings without a source, which reads `CSPELL_GLOB_ROOT` today), the glob matcher (which takes `root` through
-  `RootFolderOptions`), and `patchFilename` (`${cwd}` in names handed in directly). Glob roots 2 needs the answer for
-  `_toInternalSettings`. The other two can wait for phase 6.
+- How code outside the loader reaches the config loader context: the glob matcher (which takes `root` through
+  `RootFolderOptions`) and `patchFilename` (`${cwd}` in names handed in directly). Both can wait for phase 6.
 - What happens to `ENV_CSPELL_GLOB_ROOT`, exported by cspell-lib (`api.d.ts`), and to someone who sets
   `CSPELL_GLOB_ROOT` themselves. It isn't in the user docs, only in the API reference. Glob roots 2 removes the
   read, so it needs the answer.
