@@ -1732,7 +1732,7 @@ interface FileSettings extends ExtendableSettings, CommandLineSettings {
    *
    * Default: the folder that holds this configuration file, with these exceptions:
    * - A configuration file directly in a `.config` or `.vscode` folder: the folder that holds `.config` or `.vscode`.
-   * - A configuration file with version 0.1: `${cwd}`.
+   * - A configuration file with version 0.1: `${root}` when a root folder is given, or else `${cwd}`.
    *
    * A relative path is relative to the folder that holds this configuration file.
    *
