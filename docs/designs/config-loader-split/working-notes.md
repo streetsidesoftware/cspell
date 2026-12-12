@@ -46,7 +46,8 @@ source of truth.
   - Nothing reads `CSPELL_GLOB_ROOT` any more, the CLI included: it was only the channel for `--root`. Drop it from
     `cspell/src/environment.ts`, the comment in `application.mts`, and the variables `integration-tests/src/check.ts`
     passes to its cspell runs. Someone who set it by hand sets `"globRoot"` to that folder in the config instead.
-  - Mark `ENV_CSPELL_GLOB_ROOT` in cspell-lib's API deprecated: cspell-lib no longer reads it.
+  - Remove `ENV_CSPELL_GLOB_ROOT` from cspell-lib's API. A caller that set it gets a build error, which prompts a fix,
+    instead of code that silently stops working.
 - [ ] Update the `globRoot` doc comment (`CSpellSettingsDef.ts`), which says version 0.1 defaults to `${cwd}`: it's
       `${root}` when a root was given, else `${cwd}`. Regenerate the schema.
 
@@ -136,7 +137,6 @@ source of truth.
 ### Later
 
 - [ ] v11: the switch is disabled by default.
-- [ ] v11: remove `ENV_CSPELL_GLOB_ROOT` from cspell-lib's API.
 - [ ] v12: the switch is removed.
 
 ### Finishing
