@@ -47,9 +47,9 @@ The decisions:
   that reports or shows a path always has the raw one at hand, as the placeholders design requires.
 - **One resolver per config file.** Everything about a path depends on the file it's written in, plus the run. Handing
   normalizing one object for that replaces the config file URL plus the extra parameters it takes today.
-- **Refactors first, the feature last.** Each refactor lands on its own, with no change in behavior, so the existing
-  tests check it. `${root}` in paths is the only change users notice, and the context only makes sense once
-  something uses it.
+- **Glob roots first, then refactors, then `${root}` in paths.** The glob root is read in one place and needs no
+  resolver, so the context and the switch don't wait for the split. Each refactor lands on its own, with no change in
+  behavior, so the existing tests check it. `${root}` in paths comes last.
 
 ## File references
 
@@ -143,11 +143,22 @@ People want behavior that is consistent, predictable, and reliable. The decision
   the root, and it has a glob tied to its glob root. The fix is to add `"globRoot": "${root}"`, or to check the globs
   and disable the switch. A config the switch doesn't change gets no warning.
 
-When the switch and its warning arrive is still open.
+The switch arrives before the split: see [Phases](#phases).
 
 ## Phases
 
-Each phase is one PR, and lands before the next starts.
+Each step is one PR, and lands before the next starts. cspell can be released after any of them.
+
+Glob roots come first:
+
+- **The `.vscode` fix.** A config file in `.vscode` gets its glob root the way one in `.config` gets it.
+- **The context.** The loader gets a context that holds the root and the legacy switch. Lint sets it, in place of
+  `CSPELL_GLOB_ROOT`, which goes away: everything that read the variable reads the root from the context instead. The
+  switch is enabled by default, so results don't change.
+- **The switch's options and its warning.** The lint API and the command line get an option for the switch, and the
+  warning shows while it's enabled. cspell-action then releases with an input for it.
+
+Then the split:
 
 1. **File references and the resolver, for reporters.** Reporters are the smallest case, so the shape is reviewed
    without the rest in the way. Other paths keep the old route for now.
@@ -157,12 +168,11 @@ Each phase is one PR, and lands before the next starts.
 4. **Normalizing.** Normalizing a config file becomes a step of its own that returns the settings and their errors. The
    loader keeps the graph, the merge, and the rejection.
 5. **The reader.** Reading, caching, and trust move out of the loader. This phase doesn't depend on the others.
-6. **The context and `${root}` in paths.** The loader gets its context. The resolver reads environment variables, the
-   working directory, and the root from it, and replaces `${root}` like the other anchors. `CSPELL_GLOB_ROOT` goes
-   away. This is a feature, and it updates [Placeholders in config paths](../config-placeholders/README.md), which says
-   anchors don't change.
-
-Before phase 6, a fix gives a config file in `.vscode` its glob root the way one in `.config` gets it.
+6. **`${root}` in paths.** The context gains the environment variables and the working directory. The resolver reads
+   them and the root from it, and replaces `${root}` like the other anchors. This is a feature, and it updates
+   [Placeholders in config paths](../config-placeholders/README.md), which says anchors don't change.
 
 Phases 1 to 3 remove the collector. Phases 4 and 5 finish the split. Phase 6 needs the resolver from phases 1 to 3,
 but not phases 4 and 5.
+
+In v11 the switch is disabled by default. In v12 it's removed.

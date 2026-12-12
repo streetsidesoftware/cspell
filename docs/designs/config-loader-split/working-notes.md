@@ -7,24 +7,46 @@ source of truth.
 
 ## To do
 
-### Before phase 6: the glob root of a config in `.vscode`
+### Glob roots 1: the `.vscode` fix
 
 - [ ] In `resolveGlobRoot` (`configLoader.ts`), drop the `.vscode` branch. A config in `.vscode` with no version
       takes the folder above as its glob root, as one in `.config` does. While `CSPELL_GLOB_ROOT` is set, both still
       take the root.
 - [ ] Its own `fix:` PR, from `main`.
 
-### The `legacyGlobBehavior` switch (timing open)
+### Glob roots 2: the context
 
-- [ ] The switch: enabled by default in v10, disabled by default in v11, removed in v12. It's part of the context.
+- [ ] Add the context type, holding the root and the `legacyGlobBehavior` switch (the shape being explored is in
+      Notes). The switch is enabled by default.
+- [ ] `setContext` on the shared loader sets the global context and clears every cache that depends on it. That
+      includes `cacheInternalSettings` and `cwdResolver` in `CSpellSettingsServer.ts`, which today clear only on
+      `onClearCache`. `clearCachedSettingsFiles` doesn't emit that event.
+- [ ] Until it's set, the global context has no root and the switch enabled.
+- [ ] `createConfigLoader` takes a context, for a caller that needs its own.
+- [ ] Lint sets the context: the root from `--root`, as `CSPELL_GLOB_ROOT` is set today, and the switch. Results
+      don't change.
 - [ ] A config with no `version` and no `globRoot` takes the root as its glob root only when the switch is enabled
       and a root was given.
+- [ ] Remove the `CSPELL_GLOB_ROOT` side channel:
+  - Remove `setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, …)` from `lint.ts`. The root reaches the loader through the
+    context.
+  - `resolveGlobRoot` (`configLoader.ts`) takes the default glob root from the context's root, not from `getEnv`. The
+    default glob root applies to version 0.1, and to a config with no version while the legacy switch applies.
+    Version 0.1 falls back to `${cwd}` when no root is set. Use the context's root only when one was set, not when it
+    defaults to the working directory.
+  - `_toInternalSettings` (`CSpellSettingsServer.ts`) takes the base of a dictionary path in settings without a source
+    from the context's root, not from `envCSpellGlobRoot`.
+  - Drop `CSPELL_GLOB_ROOT` from `cspell/src/environment.ts`, the comment in `application.mts`, and the variables
+    `integration-tests/src/check.ts` passes to its cspell runs.
+
+### Glob roots 3: the switch's options and the warning
+
 - [ ] The warning, once per config file, naming the file: a root was given, no `version`, no `globRoot`, its own glob
       root isn't the root, and it has a glob tied to its glob root. That's a glob that doesn't start with `**` (after
       any `!`), `${cwd}` or `${root}`. It says to add `"globRoot": "${root}"`, or to check the globs and disable the
       switch.
 - [ ] A command-line option for the switch, and the lint API takes it.
-- [ ] cspell-action: an input for the switch (another repo).
+- [ ] cspell-action: an input for the switch (another repo), released after this step.
 
 ### Phase 1: file references and the resolver, for reporters
 
@@ -85,14 +107,10 @@ source of truth.
 - [ ] Simplify the graph cache entry in `importSettings`, which is filled in by callbacks and stores the read error
       twice.
 
-### Phase 6: the context and `${root}` in paths
+### Phase 6: `${root}` in paths
 
-- [ ] Add the context type (the shape being explored is in Notes).
-- [ ] `setContext` on the shared loader sets the global context and clears every cache that depends on it. That
-      includes `cacheInternalSettings` and `cwdResolver` in `CSpellSettingsServer.ts`, which today clear only on
-      `onClearCache`. `clearCachedSettingsFiles` doesn't emit that event.
-- [ ] Until it's set, the global context comes from the process: `process.env`, `process.cwd()`, and no root.
-- [ ] `createConfigLoader` takes a context, for a caller that needs its own.
+- [ ] The context gains the environment variables and the working directory. Until it's set, they come from the
+      process: `process.env` and `process.cwd()`.
 - [ ] The resolver reads `${env:NAME}` values, the working directory, and the root from the context, not from
       `process.env` and `process.cwd()`.
 - [ ] The resolver replaces `${root}` like `${cwd}`, `${userHome}` and `${pathSeparator}`.
@@ -100,17 +118,11 @@ source of truth.
       `trace`, `suggestions`, `dictionaries`): its root, working directory, and environment. Today `check` takes its
       root from `CSPELL_ROOT` (`application.mts`).
 - [ ] Update [Placeholders in config paths](../config-placeholders/README.md).
-- [ ] Remove the `CSPELL_GLOB_ROOT` side channel:
-  - Remove `setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, …)` from `lint.ts`. The root reaches the loader through the
-    context.
-  - `resolveGlobRoot` (`configLoader.ts`) takes the default glob root from the context's root, not from `getEnv`. The
-    default glob root applies to version 0.1, and to a config with no version while the legacy switch applies.
-    Version 0.1 falls back to `${cwd}` when no root is set. Use the context's root only when one was set, not when it
-    defaults to the working directory.
-  - `_toInternalSettings` (`CSpellSettingsServer.ts`) stops reading `envCSpellGlobRoot` for the base of a dictionary
-    path in settings without a source.
-  - Drop `CSPELL_GLOB_ROOT` from `cspell/src/environment.ts`, the comment in `application.mts`, and the variables
-    `integration-tests/src/check.ts` passes to its cspell runs.
+
+### Later
+
+- [ ] v11: the switch is disabled by default.
+- [ ] v12: the switch is removed.
 
 ### Finishing
 
@@ -133,14 +145,14 @@ source of truth.
 - The context's environment variables: a record, or a lookup that can report "no access". In Deno, cspell-lib checks
   permission before reading a variable, and the error says "no access", not "not set". A record leaves that check to
   the caller. The default global context comes from the process, so the check stays in cspell-lib at least for it.
-- Whether `CSPELL_ROOT` gets the same effects as `--root` in phase 6, in the three places listed under
-  [Environment variables in cspell-lib](#environment-variables-in-cspell-lib). One root in the context does that;
-  keeping them apart means the context records whether `--root` set the root. `CSPELL_ROOT` isn't in a release yet.
+- Whether `CSPELL_ROOT` gets the same effects as `--root` once the context holds the root, in the three places listed
+  under [Environment variables in cspell-lib](#environment-variables-in-cspell-lib). One root in the context does
+  that; keeping them apart means the context records whether `--root` set the root. `CSPELL_ROOT` isn't in a release
+  yet.
 - Where errors that aren't about a path go. They have no file reference and throw today: a reporter that isn't a
   string or an array starting with one (`normalizeRawSettings.ts`), a bad `vfs` key (the `assert` in
   `registerVirtualFiles`), and a PnP setup failure (`setupPnp`). The first could join normalizing's errors (phase 4);
   the other two happen in the loader.
-- When the `legacyGlobBehavior` switch and its warning arrive: with the context in phase 6, or before it.
 - Whether the lint API (`lint()` in `lint.ts`, which cspell-action calls) sets the global context. Setting it there
   changes process-wide state and clears caches on each call. Not setting it leaves cspell-action to set the context
   itself.
@@ -190,7 +202,7 @@ trust") pin this; keep it through the phases:
 
 ### Environment variables in cspell-lib
 
-- `--root` sets `CSPELL_GLOB_ROOT`; `CSPELL_ROOT` doesn't. After the `.vscode` fix before phase 6, they differ in
+- `--root` sets `CSPELL_GLOB_ROOT`; `CSPELL_ROOT` doesn't. After the `.vscode` fix, they differ in
   three places, where `--root` gives the root and `CSPELL_ROOT` doesn't:
   - the glob root of a config with no version, including one in `.config` or `.vscode`, while the legacy rule
     applies;
@@ -210,7 +222,8 @@ trust") pin this; keep it through the phases:
 - Definitions read through `env` skip the `internalDefs` cache in `mapDictDefToInternal`, so each read sees the current
   environment. Keep that in phase 2.
 - `cachedConfig` and `cachedMergedConfig` are keyed by file. With one context per loader, and a flush when the context
-  is set, that stays correct in phase 6. The caches aren't keyed by context, so no environment value ends up in a key.
+  is set, that stays correct once the context is added. The caches aren't keyed by context, so no environment value
+  ends up in a key.
 
 ### The context
 
@@ -221,6 +234,7 @@ interface ConfigContext {
     env: Record<string, string | undefined>;
     cwd: URL | undefined; // defaults to process.cwd()
     root: URL | undefined; // defaults to cwd
+    legacyGlobBehavior: boolean; // enabled by default in v10
 }
 
 setContext(context: ConfigContext): void; // sets the context and flushes the caches
