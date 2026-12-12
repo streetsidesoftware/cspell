@@ -67,11 +67,12 @@ the flattened values."
 Deliberate. A config in `.config` takes the folder above as its folder, as one in `.vscode` does ([#4291]). The
 `.vscode` rule for a config with no version doesn't apply to it. The PR doesn't record why.
 
-## 2023-12: A relative `globRoot` in a nested config resolves one folder higher
+## 2023-12: A relative `globRoot` in `.config` or `.vscode` resolves one folder higher
 
 Accident. URL support for glob roots ([#5054]) built the folder above a config in `.config` or `.vscode` without a
 trailing slash. A relative `globRoot` then resolved against the folder above that one: for `/repo/.config/cspell.json`,
-`"globRoot": "."` gave `/`. From 2021-04 ([#1116]) until then, it resolved from the folder above.
+`"globRoot": "."` gave `/`. Until then, it resolved from the folder above: since 2021-04 in `.vscode` ([#1116]), and
+since 2023-03 in `.config` ([#4291]).
 
 ## 2023-12: `${env:NAME}` in paths
 
@@ -120,8 +121,8 @@ glob root of a config with no version breaks the goal.
 
 ## 2026-12: A relative `globRoot` resolves from the config file's folder
 
-Deliberate. A relative `globRoot` resolves from the folder that holds the config file, as the documentation always
-said, also in `.config` and `.vscode` ([#9840]). The folder above is only the default glob root. The maintainer's
+Deliberate. A relative `globRoot` in a config in `.config` or `.vscode` resolves from the folder that holds the config
+file, as the documentation always said ([#9840]). The folder above is only the default glob root. The maintainer's
 reason: the code was badly broken for this case, so it follows the documentation.
 
 [#921]: https://github.com/streetsidesoftware/cspell/issues/921
