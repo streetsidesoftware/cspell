@@ -98,11 +98,11 @@ source of truth.
 
 - [ ] Move the `normalize*` calls out of `mergeImports` into a step that takes the config file and its resolver and
       returns the settings and their errors.
-- [ ] Remove the catch around each config file's merge in `_mergeConfigFileWithImports` (added in cspell#9832), once
-      a config mistake no longer throws and `setupPnp` and `registerVirtualFiles` report their own errors as
-      rejections. This waits on the open question about errors that aren't about a path: a project's PnP file can
-      always throw. While the catch stays, the first throw stops the remaining checks, a config mistake and a cspell
-      bug both show as "Failed to load", and messages such as "Invalid Reporter" don't name the path.
+- [ ] Remove the catch around each config file's merge in `_mergeConfigFileWithImports` (added in cspell#9832), once a
+      config mistake no longer throws. An error that isn't about a path (a bad reporter, a bad `vfs` key, a PnP setup
+      failure) is an error of the config file being loaded: it's reported against that file, and the file is rejected.
+      While the catch stays, the first throw stops the remaining checks, a config mistake and a cspell bug both show as
+      "Failed to load", and messages such as "Invalid Reporter" don't name the path.
 
 ### Phase 5: the reader
 
@@ -152,10 +152,6 @@ source of truth.
   cspell-lib checks permission before reading a variable, and the error says "no access", not "not set". A record leaves
   that check to the caller. The default global config loader context comes from the process, so the check stays in
   cspell-lib at least for it.
-- Where errors that aren't about a path go. They have no file reference and throw today: a reporter that isn't a
-  string or an array starting with one (`normalizeRawSettings.ts`), a bad `vfs` key (the `assert` in
-  `registerVirtualFiles`), and a PnP setup failure (`setupPnp`). The first could join normalizing's errors (phase 4);
-  the other two happen in the loader.
 - When the config loader context's working directory gets its default: read from `process.cwd()` on each use, as today,
   or captured when the config loader context is set.
 - How code outside the loader reaches the config loader context: the glob matcher (which takes `root` through

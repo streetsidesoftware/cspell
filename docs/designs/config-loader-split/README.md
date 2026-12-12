@@ -42,7 +42,9 @@ The decisions:
 
 - **Errors ride on the data.** A failure is recorded on the file reference that has it. The functions between the
   resolver and the loader pass references along and don't need to know about errors. The loader gathers them once, at
-  the end. A flag or a collector passed down the same calls would keep the problem this design removes.
+  the end. A flag or a collector passed down the same calls would keep the problem this design removes. An error that
+  isn't about a path, such as a bad setting value, is an error of the config file being read: it's reported against that
+  file, and the file is rejected.
 - **The raw path and the resolved path are a pair.** A substituted path never travels without its raw path, so code
   that reports or shows a path always has the raw one at hand, as the placeholders design requires.
 - **One resolver per config file.** Everything about a path depends on the file it's written in, plus the run. Handing
