@@ -20,9 +20,9 @@ the next change, `${root}` in paths, would add more of the same.
 This work changes the structure that carries paths, reports each config error, changes some glob root rules, and then
 adds `${root}` to paths.
 
-One goal runs through it: `cspell --root <folder>` works as if cspell ran from `<folder>`. `--root` runs cspell against
-another location without changing the current directory. Paths typed on the command line to control the run, such as
-`--config` and `--file-list`, stay relative to the current directory.
+One goal runs through it: `cspell --root <folder>` works as if cspell ran from `<folder>`. The `--root` flag runs cspell
+against another location without changing the current directory. Paths typed on the command line to control the run,
+such as `--config` and `--file-list`, stay relative to the current directory.
 
 ## Overview
 
