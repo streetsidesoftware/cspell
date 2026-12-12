@@ -24,10 +24,10 @@ source of truth.
 - [ ] Until it's set, the global config loader context has no root and the switch enabled.
 - [ ] `createConfigLoader` takes a context, for a caller that needs its own.
 - [ ] The lint API (`lint()` in `lint.ts`, which cspell-action calls) sets the global config loader context from its
-      root and the switch, as `CSPELL_GLOB_ROOT` is set today. The CLI passes `--root`, else `CSPELL_ROOT`, as its root.
-      Update the comment in `application.mts`, which says `CSPELL_ROOT` stays out. The CLI goes through it. Results
-      don't change, unless someone set `CSPELL_GLOB_ROOT` by hand. Setting the config loader context clears the caches
-      that depend on it.
+      root when one was given (not the working directory default) and the switch. The CLI passes `--root`, else
+      `CSPELL_ROOT`, as its root. Update the comment in `application.mts`, which says `CSPELL_ROOT` stays out. The CLI
+      goes through it. Results don't change, unless someone set `CSPELL_GLOB_ROOT` by hand. Setting the config loader
+      context clears the caches that depend on it.
 - [ ] A config with no `version` and no `globRoot` takes the root as its glob root only when the switch is enabled and a
       root was given.
 - [ ] Remove the `CSPELL_GLOB_ROOT` side channel:

@@ -92,9 +92,10 @@ directory. Globs already support it. Phase 6 adds it to paths. The root comes fr
 path with `${root}` must be resolved when the config file is read, because an import is read right away. So the same
 config file can resolve differently under two roots.
 
-There is one root. `--root` and `CSPELL_ROOT` give it the same way, and the glob root rules for version 0.1 and the
-legacy switch read the same root as `${root}`. When no root is given, `${root}` is the working directory, version 0.1
-uses the working directory, and the rule for a config with no version doesn't apply.
+There is one root. `--root` and `CSPELL_ROOT` give it the same way, as the release notes for `CSPELL_ROOT` say, and the
+glob root rules for version 0.1 and the legacy switch read the same root as `${root}`. When no root is given, `${root}`
+is the working directory, version 0.1 uses the working directory, and the rule for a config with no version doesn't
+apply.
 
 ### One global config loader context
 
