@@ -996,10 +996,10 @@ describe('Validate resolveGlobRoot', () => {
         ${'.'}                          | ${import.meta.url}                                                     | ${rp(fileURLToPath(u('.', import.meta.url)))}
         ${'docs'}                       | ${import.meta.url}                                                     | ${rp(fileURLToPath(u('docs', import.meta.url)))}
         ${'../other'}                   | ${import.meta.url}                                                     | ${rp(fileURLToPath(u('../other', import.meta.url)))}
-        ${'.'}                          | ${uh('.config/cspell.json', vfsDicts)}                                 | ${vfsDicts}
-        ${'docs'}                       | ${uh('.config/cspell.json', vfsDicts)}                                 | ${vfsDicts + 'docs/'}
-        ${'.'}                          | ${uh('.vscode/cspell.json', vfsDicts)}                                 | ${vfsDicts}
-        ${'../other'}                   | ${uh('.vscode/cspell.json', vfsDicts)}                                 | ${'vscode-vfs://github/streetsidesoftware/other/'}
+        ${'.'}                          | ${uh('.config/cspell.json', vfsDicts)}                                 | ${vfsDicts + '.config/'}
+        ${'docs'}                       | ${uh('.config/cspell.json', vfsDicts)}                                 | ${vfsDicts + '.config/docs/'}
+        ${'.'}                          | ${uh('.vscode/cspell.json', vfsDicts)}                                 | ${vfsDicts + '.vscode/'}
+        ${'../other'}                   | ${uh('.vscode/cspell.json', vfsDicts)}                                 | ${vfsDicts + 'other/'}
         ${'${root}'}                    | ${import.meta.url}                                                     | ${'${root}'}
         ${'${root}/docs'}               | ${import.meta.url}                                                     | ${'${root}/docs'}
         ${'${cwd}/docs'}                | ${import.meta.url}                                                     | ${'${cwd}/docs'}
@@ -1013,6 +1013,7 @@ describe('Validate resolveGlobRoot', () => {
 describe.each(['.vscode', '.config'])('resolveGlobRoot for a config file in %s', (folder) => {
     const cfgUrl = toFileUrl(uh(`./${folder}/cspell.json`, import.meta.url));
     const folderAbove = rp(fileURLToPath(u('.', import.meta.url)));
+    const cfgFolder = path.join(folderAbove, folder);
     const envRoot = rp('samples');
 
     afterEach(() => {
@@ -1026,9 +1027,9 @@ describe.each(['.vscode', '.config'])('resolveGlobRoot for a config file in %s',
         ${{ version: '0.1' }}                     | ${undefined} | ${'${cwd}'}
         ${{ globRoot: '${cwd}' }}                 | ${undefined} | ${'${cwd}'}
         ${{ globRoot: '${root}' }}                | ${undefined} | ${'${root}'}
-        ${{ globRoot: '.' }}                      | ${undefined} | ${folderAbove}
-        ${{ globRoot: 'docs' }}                   | ${undefined} | ${path.join(folderAbove, 'docs')}
-        ${{ globRoot: '../other' }}               | ${undefined} | ${path.resolve(folderAbove, '../other')}
+        ${{ globRoot: '.' }}                      | ${undefined} | ${cfgFolder}
+        ${{ globRoot: 'docs' }}                   | ${undefined} | ${path.join(cfgFolder, 'docs')}
+        ${{ globRoot: '../other' }}               | ${undefined} | ${path.join(folderAbove, 'other')}
         ${{}}                                     | ${envRoot}   | ${envRoot}
         ${{ version: '0.2' }}                     | ${envRoot}   | ${folderAbove}
         ${{ globRoot: '${cwd}' }}                 | ${envRoot}   | ${'${cwd}'}
