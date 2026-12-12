@@ -152,9 +152,10 @@ Each step is one PR, and lands before the next starts. cspell can be released af
 Glob roots come first:
 
 - **The `.vscode` fix.** A config file in `.vscode` gets its glob root the way one in `.config` gets it.
-- **The context.** The loader gets a context that holds the root and the legacy switch. Lint sets it, in place of
-  `CSPELL_GLOB_ROOT`, which goes away: everything that read the variable reads the root from the context instead. The
-  switch is enabled by default, so results don't change.
+- **The context.** The loader gets a context that holds the root and the legacy switch. The lint API sets the global
+  context from its root and the switch, and the command line goes through it. That replaces `CSPELL_GLOB_ROOT`, which
+  goes away: everything that read the variable reads the root from the context instead. The switch is enabled by
+  default, so results don't change. An API user who needs separate settings in one process creates their own loader.
 - **The switch's options and its warning.** The lint API and the command line get an option for the switch, and the
   warning shows while it's enabled. cspell-action then releases with an input for it.
 

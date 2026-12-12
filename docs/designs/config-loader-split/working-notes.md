@@ -23,8 +23,9 @@ source of truth.
       `onClearCache`. `clearCachedSettingsFiles` doesn't emit that event.
 - [ ] Until it's set, the global context has no root and the switch enabled.
 - [ ] `createConfigLoader` takes a context, for a caller that needs its own.
-- [ ] Lint sets the context: the root from `--root`, as `CSPELL_GLOB_ROOT` is set today, and the switch. Results
-      don't change.
+- [ ] The lint API (`lint()` in `lint.ts`, which cspell-action calls) sets the global context from its root and the
+      switch, as `CSPELL_GLOB_ROOT` is set today. The CLI goes through it. Results don't change. Setting the context
+      clears the caches that depend on it.
 - [ ] A config with no `version` and no `globRoot` takes the root as its glob root only when the switch is enabled
       and a root was given.
 - [ ] Remove the `CSPELL_GLOB_ROOT` side channel:
@@ -153,9 +154,6 @@ source of truth.
   string or an array starting with one (`normalizeRawSettings.ts`), a bad `vfs` key (the `assert` in
   `registerVirtualFiles`), and a PnP setup failure (`setupPnp`). The first could join normalizing's errors (phase 4);
   the other two happen in the loader.
-- Whether the lint API (`lint()` in `lint.ts`, which cspell-action calls) sets the global context. Setting it there
-  changes process-wide state and clears caches on each call. Not setting it leaves cspell-action to set the context
-  itself.
 - When the context's working directory gets its default: read from `process.cwd()` on each use, as today, or captured
   when the context is set.
 - How code outside the loader reaches the context: `_toInternalSettings` (the base of dictionary paths in settings
