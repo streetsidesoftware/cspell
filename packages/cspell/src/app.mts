@@ -4,6 +4,7 @@ import { satisfies as semverSatisfies } from 'semver';
 
 import { commandCheck } from './commandCheck.js';
 import { commandDictionaries } from './commandDictionaries.js';
+import { formatOptionGroups } from './commandHelpers.js';
 import { commandInit } from './commandInit.js';
 import { commandLink } from './commandLink.js';
 import { commandLint, lintHelpForProgram } from './commandLint.js';
@@ -66,20 +67,11 @@ export async function run(command?: Command, argv?: string[]): Promise<void> {
  * so list the default command's options here.
  */
 function defaultCommandOptionsHelp(context: AddHelpTextContext, defaultCommand: Command): string {
+    const helpWidth = getOutputWidth(context.error ? process.stderr : process.stdout) ?? 80;
     const helper = defaultCommand.createHelp();
-    helper.prepareContext({ helpWidth: getOutputWidth(context.error ? process.stderr : process.stdout) ?? 80 });
     const termWidth = helper.longestOptionTermLength(defaultCommand, helper);
-    const items = helper
-        .visibleOptions(defaultCommand)
-        .filter((option) => option.long !== '--help')
-        .map((option) =>
-            helper.formatItem(
-                helper.styleOptionTerm(helper.optionTerm(option)),
-                termWidth,
-                helper.styleOptionDescription(helper.optionDescription(option)),
-                helper,
-            ),
-        );
+    const options = helper.visibleOptions(defaultCommand).filter((option) => option.long !== '--help');
     const heading = `Options for "${defaultCommand.name()}" (the default command):`;
-    return '\n' + helper.formatItemList(heading, items, helper).join('\n');
+    const lines = formatOptionGroups(defaultCommand, heading, options, helpWidth, termWidth);
+    return '\n' + [...lines, ''].join('\n');
 }

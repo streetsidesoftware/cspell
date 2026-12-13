@@ -2,7 +2,7 @@ import { unindent } from '@streetsidesoftware/unindent';
 import type { AddHelpTextContext, Command, CommandOptions } from 'commander';
 
 import * as App from './application.mjs';
-import { collect, crOpt, dropDefaults, prefixCollect } from './commandHelpers.js';
+import { collect, crOpt, dropDefaults, formatOptionGroups, prefixCollect } from './commandHelpers.js';
 import { console } from './console.js';
 import { DEFAULT_CACHE_LOCATION, DEFAULT_CACHE_STRATEGY } from './lint/index.js';
 import type { LinterCliCommandOptions, LinterCliOptions } from './options.js';
@@ -86,6 +86,52 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
     const spellCheckCommand = prog.command('lint', opts);
     spellCheckCommand
         .description('Check spelling')
+        .optionsGroup('File Options:')
+        .addOption(crOpt('-r, --root <root folder>', 'Root directory.').default('.', 'current directory'))
+        .option(
+            '-e, --exclude <glob>',
+            'Exclude files matching the glob pattern. This option can be used multiple times to add multiple globs. ',
+            collect,
+        )
+        // .option('--include <glob>', 'Include files matching the glob pattern. This option can be used multiple times.', collect)
+        .option('--gitignore', 'Ignore files matching glob patterns found in .gitignore files.')
+        .option('--no-gitignore', 'Do NOT use .gitignore files.')
+        .option('--gitignore-root <path>', 'Prevent searching for .gitignore files past <path>.', collect)
+        .option('--file [file...]', 'Specify files to spell check. They are filtered by the [globs...].', collect)
+        .addOption(crOpt('--files [file...]', 'Alias of "--file". Files to spell check.', collect).hideHelp())
+        .option(
+            '--file-list <path or stdin>',
+            'Specify a list of files to be spell checked.' +
+                ' The list is filtered against the glob file patterns.' +
+                ' Note: the format is 1 file path per line.',
+            collect,
+        )
+        .option(
+            '--force-check',
+            'Force the --file or --file-list documents to be checked even if it would normally be excluded.',
+        )
+        .option('--follow-symlinks', 'Allow checking --file and --file-list documents referenced by symbolic links.')
+        .addOption(
+            crOpt('--no-follow-symlinks', 'Skip documents referenced by symbolic links.').default(undefined).hideHelp(),
+        )
+        // The --filter-files option is still under design review.
+        // .option('--filter-files', 'Use the `files` configuration to filter files found.')
+        // .option(
+        //     '--no-filter-files',
+        //     'Do NOT use the `files` configuration to filter files (Only applies to --files options).',
+        // )
+        .option('--max-file-size <size>', 'Prevent checking large files. i.e 1MB, 50KB, 1GB')
+
+        .optionsGroup('Glob Options:')
+        .option('--dot', 'Include files and directories starting with `.` (period) when matching globs.')
+        .option('--glob-symlinks', 'Follow symbolic links when matching globs.')
+        .addOption(
+            crOpt('--no-glob-symlinks', 'Do not follow symbolic links when matching globs.')
+                .default(undefined)
+                .hideHelp(),
+        )
+
+        .optionsGroup('Configuration Options:')
         .option(
             '-c, --config <cspell.json>',
             'Specify a configuration file to use. This option can be used multiple times.',
@@ -98,12 +144,10 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
             'Prevent searching for configuration files past <dir>. This option can be used multiple times.',
             collect,
         )
-        .option(
-            '-v, --verbose',
-            'Display more information about the files being checked. Add more than one -v for increased verbosity.',
-            increaseVerbosity,
-            0,
-        )
+        .addOption(crOpt('--default-configuration', 'Load the default configuration and dictionaries.').hideHelp())
+        .addOption(crOpt('--no-default-configuration', 'Do not load the default configuration and dictionaries.'))
+
+        .optionsGroup('Spell Checking Options:')
         .option(
             '--locale <locale>',
             'Set language locales. i.e. "en,fr" for English and French, or "en-GB" for British English.',
@@ -115,65 +159,55 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
                 'Alias of "--language-id". Force programming language for unknown extensions. i.e. "php" or "scala"',
             ).hideHelp(),
         )
-        .option('--words-only', 'Only output the words not found in the dictionaries.')
-        .addOption(crOpt('--wordsOnly', 'Only output the words not found in the dictionaries.').hideHelp())
-        .option('-u, --unique', 'Only output the first instance of a word not found in the dictionaries.')
-        .option(
-            '-e, --exclude <glob>',
-            'Exclude files matching the glob pattern. This option can be used multiple times to add multiple globs. ',
-            collect,
-        )
-        // .option('--include <glob>', 'Include files matching the glob pattern. This option can be used multiple times.', collect)
-        .option(
-            '--file-list <path or stdin>',
-            'Specify a list of files to be spell checked.' +
-                ' The list is filtered against the glob file patterns.' +
-                ' Note: the format is 1 file path per line.',
-            collect,
-        )
-        .option('--file [file...]', 'Specify files to spell check. They are filtered by the [globs...].', collect)
-        .addOption(crOpt('--files [file...]', 'Alias of "--file". Files to spell check.', collect).hideHelp())
-        .option(
-            '--force-check',
-            'Force the --file or --file-list documents to be checked even if it would normally be excluded.',
-        )
-        .option('--follow-symlinks', 'Allow checking --file and --file-list documents referenced by symbolic links.')
+        .option('--dictionary <name>', 'Enable a dictionary by name.', collect)
         .addOption(
-            crOpt('--no-follow-symlinks', 'Skip documents referenced by symbolic links.').default(undefined).hideHelp(),
+            crOpt(
+                '--no-dictionary <name>',
+                'Disable a dictionary by name. Can be used multiple times.',
+                prefixCollect('!'),
+            ).hideHelp(),
         )
+        .option('--disable-dictionary <name>', 'Disable a dictionary by name.', collect)
+        .addOption(
+            crOpt('--report <level>', 'Set how unknown words are reported').choices(ReportChoicesAll).default('all'),
+        )
+        .option('--validate-directives', 'Validate in-document CSpell directives.')
+        .addOption(crOpt('--no-validate-directives', 'Do not validate in-document CSpell directives.').hideHelp())
+
+        .optionsGroup('Output Options:')
         .option('--no-issues', 'Do not show the spelling errors.')
         .option('--no-progress', 'Turn off progress messages')
         .option('--no-summary', 'Turn off summary message in console.')
         .option('-s, --silent', 'Silent mode, suppress error messages.')
-        .option('--no-exit-code', 'Do not return an exit code if issues are found.')
         .addOption(
             crOpt('--quiet', 'Only show spelling issues or errors.').implies({
                 summary: false,
                 progress: false,
             }),
         )
-        .option('--fail-fast', 'Exit after first file with an issue or error.')
-        .addOption(crOpt('--no-fail-fast', 'Process all files even if there is an error.').hideHelp())
-        .option('--continue-on-error', 'Continue processing files even if there is a configuration error.')
-        .addOption(crOpt('-r, --root <root folder>', 'Root directory.').default('.', 'current directory'))
+        .option('--words-only', 'Only output the words not found in the dictionaries.')
+        .addOption(crOpt('--wordsOnly', 'Only output the words not found in the dictionaries.').hideHelp())
+        .option('-u, --unique', 'Only output the first instance of a word not found in the dictionaries.')
         .addOption(crOpt('--relative', 'Issues are displayed relative to the root.').default(true).hideHelp())
         .option('--no-relative', 'Issues are displayed with absolute path instead of relative to the root.')
         .option('--show-context', 'Show the surrounding text around an issue.')
         .option('--show-suggestions', 'Show spelling suggestions.')
         .addOption(crOpt('--no-show-suggestions', 'Do not show spelling suggestions or fixes.').default(undefined))
+        .option('--issue-template [template]', 'Use a custom issue template. See --help --issue-template for details.')
+        .addOption(crOpt('--color', 'Force color.').default(undefined))
+        .addOption(crOpt('--no-color', 'Turn off color.').default(undefined))
+        .option('--reporter <module|path>', 'Specify one or more reporters to use.', collect)
+        .addOption(crOpt('--issues-summary-report', 'Output a summary of issues found.').hideHelp())
+
+        .optionsGroup('Exit Options:')
+        .option('--no-exit-code', 'Do not return an exit code if issues are found.')
         .addOption(crOpt('--must-find-files', 'Error if no files are found.').default(true).hideHelp())
         .option('--no-must-find-files', 'Do not error if no files are found.')
-        // The --filter-files option is still under design review.
-        // .option('--filter-files', 'Use the `files` configuration to filter files found.')
-        // .option(
-        //     '--no-filter-files',
-        //     'Do NOT use the `files` configuration to filter files (Only applies to --files options).',
-        // )
-        // The following options are planned features
-        // .option('-w, --watch', 'Watch for any changes to the matching files and report any errors')
-        // .option('--force', 'Force the exit value to always be 0')
-        .addOption(crOpt('--legacy', 'Legacy output').hideHelp())
-        .addOption(crOpt('--local <local>', 'Deprecated -- Use: --locale').hideHelp())
+        .option('--fail-fast', 'Exit after first file with an issue or error.')
+        .addOption(crOpt('--no-fail-fast', 'Process all files even if there is an error.').hideHelp())
+        .option('--continue-on-error', 'Continue processing files even if there is a configuration error.')
+
+        .optionsGroup('Cache Options:')
         .option('--cache', 'Use cache to only check changed files.')
         .option('--no-cache', 'Do not use cache.')
         .option('--cache-reset', 'Reset the cache file.')
@@ -185,45 +219,32 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .addOption(
             crOpt('--cache-location <path>', 'Path to the cache file or directory.').default(DEFAULT_CACHE_LOCATION),
         )
-        .option('--dot', 'Include files and directories starting with `.` (period) when matching globs.')
-        .option('--glob-symlinks', 'Follow symbolic links when matching globs.')
-        .addOption(
-            crOpt('--no-glob-symlinks', 'Do not follow symbolic links when matching globs.')
-                .default(undefined)
-                .hideHelp(),
-        )
-        .option('--gitignore', 'Ignore files matching glob patterns found in .gitignore files.')
-        .option('--no-gitignore', 'Do NOT use .gitignore files.')
-        .option('--gitignore-root <path>', 'Prevent searching for .gitignore files past <path>.', collect)
-        .option('--validate-directives', 'Validate in-document CSpell directives.')
-        .addOption(crOpt('--no-validate-directives', 'Do not validate in-document CSpell directives.').hideHelp())
-        .option('--max-file-size <size>', 'Prevent checking large files. i.e 1MB, 50KB, 1GB')
-        .addOption(crOpt('--color', 'Force color.').default(undefined))
-        .addOption(crOpt('--no-color', 'Turn off color.').default(undefined))
-        .addOption(crOpt('--default-configuration', 'Load the default configuration and dictionaries.').hideHelp())
-        .addOption(crOpt('--no-default-configuration', 'Do not load the default configuration and dictionaries.'))
-        .option('--dictionary <name>', 'Enable a dictionary by name.', collect)
-        .addOption(
-            crOpt(
-                '--no-dictionary <name>',
-                'Disable a dictionary by name. Can be used multiple times.',
-                prefixCollect('!'),
-            ).hideHelp(),
-        )
-        .option('--disable-dictionary <name>', 'Disable a dictionary by name.', collect)
-        .option('--reporter <module|path>', 'Specify one or more reporters to use.', collect)
-        .addOption(
-            crOpt('--report <level>', 'Set how unknown words are reported').choices(ReportChoicesAll).default('all'),
-        )
+
+        .optionsGroup('Performance Options:')
+        .addOption(crOpt('--show-perf-summary', 'Output a performance summary report.').hideHelp())
         .addOption(
             crOpt('--skip-validation', 'Collect and process documents, but do not spell check.')
                 .implies({ cache: false })
                 .hideHelp(),
         )
-        .addOption(crOpt('--issues-summary-report', 'Output a summary of issues found.').hideHelp())
-        .addOption(crOpt('--show-perf-summary', 'Output a performance summary report.').hideHelp())
-        .option('--issue-template [template]', 'Use a custom issue template. See --help --issue-template for details.')
+
+        // The help option has no group, so it shows under "Options:".
+        // Options added later, such as the global ones, get this group.
+        .optionsGroup('Options:')
+        .option(
+            '-v, --verbose',
+            'Display more information about the files being checked. Add more than one -v for increased verbosity.',
+            increaseVerbosity,
+            0,
+        )
         .addOption(crOpt('--debug', 'Output information useful for debugging cspell.json files.').hideHelp())
+
+        // Legacy options are listed last. They set their own group, so "Options:" stays the default.
+        .addOption(crOpt('--legacy', 'Legacy output').helpGroup('Legacy Options:').hideHelp())
+        .addOption(crOpt('--local <local>', 'Deprecated -- Use: --locale').helpGroup('Legacy Options:').hideHelp())
+        // The following options are planned features
+        // .option('-w, --watch', 'Watch for any changes to the matching files and report any errors')
+        // .option('--force', 'Force the exit value to always be 0')
         // Planned options
         // .option('--import', 'Import a configuration file.', collect)
         .usage(usage)
@@ -335,20 +356,19 @@ function lintHelpAfterOptions(command: Command, hiddenOptionsHeading: string): s
     const output: string[] = [];
     const opts = command.opts();
     const showHidden = !!opts.verbose;
-    const hiddenHelp: string[] = [];
-    const help = command.createHelp();
-    help.helpWidth = getOutputWidth() || 80;
-    const hiddenOptions = command.options.filter((opt) => opt.hidden && showHidden);
-    const flagColWidth = Math.max(...command.options.map((opt) => opt.flags.length), 0);
-    // const indent = flagColWidth + 4;
-    for (const options of hiddenOptions) {
-        if (!hiddenHelp.length) {
-            hiddenHelp.push('\n' + hiddenOptionsHeading);
-        }
-        hiddenHelp.push(help.formatItem(options.flags, flagColWidth, options.description, help));
-    }
-    output.push(...hiddenHelp);
     if (showHidden) {
+        const hiddenOptions = command.options.filter((opt) => opt.hidden);
+        const flagColWidth = Math.max(...command.options.map((opt) => opt.flags.length), 0);
+        const hiddenHelp = formatOptionGroups(
+            command,
+            hiddenOptionsHeading,
+            hiddenOptions,
+            getOutputWidth() || 80,
+            flagColWidth,
+        );
+        if (hiddenHelp.length) {
+            output.push('\n' + hiddenHelp.join('\n'));
+        }
         output.push(relativePaths);
     }
     output.push(advanced);

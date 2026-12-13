@@ -65,3 +65,43 @@ export function dropDefaults<T extends object>(command: Command, options: T, key
     }
     return result;
 }
+
+const groupIndent = '  ';
+
+/**
+ * Format options under a section heading, split by their help group headings.
+ * The group headings and the options are indented one level below the section heading.
+ * @param command - the command the options belong to. Its option order sets the order of the groups.
+ * @param heading - the section heading.
+ * @param options - the options to list.
+ * @param helpWidth - the width to wrap the text to.
+ * @param termWidth - the width of the option column.
+ * @returns the lines of the section, or no lines when there are no options.
+ */
+export function formatOptionGroups(
+    command: Command,
+    heading: string,
+    options: CommanderOption[],
+    helpWidth: number,
+    termWidth: number,
+): string[] {
+    if (!options.length) return [];
+    const helper = command.createHelp();
+    helper.prepareContext({ helpWidth: helpWidth - groupIndent.length });
+    const groups = helper.groupItems([...command.options], options, (option) => option.helpGroupHeading ?? 'Options:');
+    const lines = [helper.styleTitle(heading)];
+    for (const [groupHeading, groupOptions] of groups) {
+        if (!groupOptions.length) continue;
+        lines.push(groupIndent + helper.styleTitle(groupHeading));
+        for (const option of groupOptions) {
+            const item = helper.formatItem(
+                helper.styleOptionTerm(helper.optionTerm(option)),
+                termWidth,
+                helper.styleOptionDescription(helper.optionDescription(option)),
+                helper,
+            );
+            lines.push(item.replaceAll(/^/gm, groupIndent));
+        }
+    }
+    return lines;
+}
