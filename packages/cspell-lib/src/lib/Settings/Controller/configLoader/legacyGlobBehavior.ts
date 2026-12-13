@@ -9,10 +9,10 @@ import type { CSpellSettingsWST } from './types.js';
 /**
  * Return the legacy glob root of a config file that sets no `globRoot`, or `undefined` when the legacy glob root
  * doesn't apply.
+ *
+ * A `version: '0.1'` config file always has one.
  * @param settings - The config file's settings, before they are normalized.
  * @param context - The run's context.
- * @returns `${root}` or `${cwd}` for a `version: '0.1'` config file, `${root}` when the legacy glob behavior applies,
- *   otherwise `undefined`.
  */
 export function calculateLegacyGlobRoot(
     settings: CSpellSettingsWST,
