@@ -2,7 +2,7 @@ import type { Glob } from '@cspell/cspell-types';
 
 import type { ConfigLoaderContext } from './ConfigLoaderContext.js';
 import { isLegacyGlobBehaviorEnabled } from './ConfigLoaderContext.js';
-import { calculateGlobRootForUrl, formatGlobRoot } from './globRoot.js';
+import { calculateRelativeGlobRoot, formatGlobRoot } from './globRoot.js';
 import type { CSpellSettingsWST } from './types.js';
 
 /**
@@ -31,7 +31,7 @@ export function shouldWarnAboutLegacyGlobs(
     context: ConfigLoaderContext,
 ): boolean {
     if (typeof settings.globRoot === 'string' || !usesLegacyGlobRoot(settings, context)) return false;
-    const globRootUrl = new URL(calculateGlobRootForUrl(urlSettingsFile), urlSettingsFile);
+    const globRootUrl = new URL(calculateRelativeGlobRoot(urlSettingsFile), urlSettingsFile);
     if (formatGlobRoot(globRootUrl) === formatGlobRoot(context.root)) return false;
     return hasTiedGlob(settings);
 }

@@ -17,7 +17,7 @@ const nestedConfigDirectories: Record<string, true> = {
  * @param urlSettingsFile - The config file.
  * @returns `..` for a config file in a `.vscode` or `.config` folder, otherwise `.`.
  */
-export function calculateGlobRootForUrl(urlSettingsFile: URL): '.' | '..' {
+export function calculateRelativeGlobRoot(urlSettingsFile: URL): '.' | '..' {
     const dir = new URL('.', urlSettingsFile);
     return path.posix.basename(dir.pathname) in nestedConfigDirectories ? '..' : '.';
 }

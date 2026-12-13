@@ -49,7 +49,7 @@ import { ConfigSearch } from './configSearch.js';
 import { configErrorToRawSettings, configToRawSettings } from './configToRawSettings.js';
 import { defaultSettings } from './defaultSettings.js';
 import { extractImports } from './extractImportErrors.js';
-import { calculateGlobRootForUrl, formatGlobRoot } from './globRoot.js';
+import { calculateRelativeGlobRoot, formatGlobRoot } from './globRoot.js';
 import { shouldWarnAboutLegacyGlobs, usesLegacyGlobRoot } from './legacyGlobBehavior.js';
 import {
     normalizeCacheSettings,
@@ -623,7 +623,7 @@ export class ConfigLoader implements IConfigLoader {
         assert(source);
 
         if (shouldWarnAboutLegacyGlobs(rawSettings, url, this.#context)) {
-            logWarning(validationMessage(legacyGlobBehaviorMessage(calculateGlobRootForUrl(url)), url));
+            logWarning(validationMessage(legacyGlobBehaviorMessage(calculateRelativeGlobRoot(url)), url));
         }
 
         // Fix up dictionaryDefinitions
@@ -851,7 +851,7 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL, cont
     const useLegacyGlobRoot =
         settings.version === configSettingsFileVersion0_1 || usesLegacyGlobRoot(settings, context);
     const rawRoot =
-        settings.globRoot ?? (useLegacyGlobRoot ? legacyGlobRoot : calculateGlobRootForUrl(urlSettingsFile));
+        settings.globRoot ?? (useLegacyGlobRoot ? legacyGlobRoot : calculateRelativeGlobRoot(urlSettingsFile));
 
     const globRoot =
         rawRoot.startsWith('${cwd}') || rawRoot.startsWith('${root}')
