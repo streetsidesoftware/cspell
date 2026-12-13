@@ -64,7 +64,8 @@ function toFolderPath(url: URL): string {
 
 function hasTiedGlob(settings: CSpellSettingsWST): boolean {
     const overrideGlobs = settings.overrides?.flatMap((override) => override.filename) ?? [];
-    return [settings.files, settings.ignorePaths, overrideGlobs].some((globs) => globs?.some(isTiedGlob));
+    if (settings.files?.some(isTiedGlob)) return true;
+    return [settings.ignorePaths, overrideGlobs].some((globs) => globs?.some(isTiedNestedGlob));
 }
 
 /**
@@ -74,4 +75,13 @@ function hasTiedGlob(settings: CSpellSettingsWST): boolean {
 function isTiedGlob(glob: Glob): boolean {
     if (typeof glob !== 'string') return glob.root === undefined && isTiedGlob(glob.glob);
     return !/^!*(?:\*\*|\$\{cwd\}|\$\{root\})/.test(glob);
+}
+
+/**
+ * `ignorePaths` and `overrides` globs match at any depth when their only slash is a trailing one,
+ * such as `node_modules` or `generated/`, so they aren't tied either.
+ */
+function isTiedNestedGlob(glob: Glob): boolean {
+    if (typeof glob !== 'string') return glob.root === undefined && isTiedNestedGlob(glob.glob);
+    return isTiedGlob(glob) && glob.replace(/\/$/, '').includes('/');
 }

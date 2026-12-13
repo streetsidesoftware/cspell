@@ -1,7 +1,9 @@
+import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { describe, expect, test } from 'vitest';
 
+import { getGlobMatcherForExcluding } from '../../../globs/getGlobMatcher.js';
 import { legacyGlobBehaviorMovesGlobs, ownGlobRootValue } from './legacyGlobBehavior.js';
 
 describe('legacyGlobBehaviorMovesGlobs', () => {
@@ -27,6 +29,11 @@ describe('legacyGlobBehaviorMovesGlobs', () => {
         ${{ ignorePaths: [{ glob: '/generated/**' }] }}                | ${{ root }}                            | ${true}
         ${{ overrides: [{ filename: '**/*.md' }] }}                    | ${{ root }}                            | ${false}
         ${{ overrides: [{ filename: ['**/*.md', 'docs/**'] }] }}       | ${{ root }}                            | ${true}
+        ${{ ignorePaths: ['node_modules', '!keep', 'generated/'] }}    | ${{ root }}                            | ${false}
+        ${{ ignorePaths: ['/generated/'] }}                            | ${{ root }}                            | ${true}
+        ${{ ignorePaths: [{ glob: 'node_modules' }] }}                 | ${{ root }}                            | ${false}
+        ${{ overrides: [{ filename: '*.md' }] }}                       | ${{ root }}                            | ${false}
+        ${{ files: ['*.md'] }}                                         | ${{ root }}                            | ${true}
     `('settings: $settings, context: $context', ({ settings, context, expected }) => {
         expect(legacyGlobBehaviorMovesGlobs(settings, cfgUrl, context)).toBe(expected);
     });
@@ -52,5 +59,21 @@ describe('ownGlobRootValue', () => {
         ${'/repo/packages/.vscode/cspell.json'} | ${'..'}
     `('a config file at $config', ({ config, expected }) => {
         expect(ownGlobRootValue(pathToFileURL(config))).toBe(expected);
+    });
+});
+
+describe('Validate cspell-glob assumptions', () => {
+    const globRoot = path.resolve('/repo/sub');
+    const nestedFile = path.join(globRoot, 'a/b/generated/node_modules/file.js');
+
+    test.each`
+        glob              | expected
+        ${'node_modules'} | ${true}
+        ${'generated/'}   | ${true}
+        ${'/generated/'}  | ${false}
+        ${'a/generated/'} | ${false}
+    `('an ignorePaths glob $glob matches at any depth: $expected', ({ glob, expected }) => {
+        const matcher = getGlobMatcherForExcluding([glob], pathToFileURL(globRoot + path.sep));
+        expect(matcher.match(nestedFile)).toBe(expected);
     });
 });
