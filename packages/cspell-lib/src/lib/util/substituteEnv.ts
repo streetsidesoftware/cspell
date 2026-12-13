@@ -107,13 +107,11 @@ function substituteEnv(raw: string, configUrl: URL): string | FilePathError {
     return substituted;
 
     function envValue(variable: string): string | undefined {
-        if (!canReadEnv(variable)) {
-            issues.set(variable, { name: variable, issue: 'noAccess' });
-            return undefined;
-        }
         const value = getEnv(variable);
-        if (value === undefined) issues.set(variable, { name: variable, issue: 'notSet' });
-        return value;
+        if (value !== undefined) return value;
+        const issue = canReadEnv(variable) ? 'notSet' : 'noAccess';
+        issues.set(variable, { name: variable, issue });
+        return undefined;
     }
 }
 
