@@ -1,10 +1,9 @@
-import type { AddHelpTextContext, Command } from 'commander';
+import type { Command } from 'commander';
 import { program } from 'commander';
 import { satisfies as semverSatisfies } from 'semver';
 
 import { commandCheck } from './commandCheck.js';
 import { commandDictionaries } from './commandDictionaries.js';
-import { formatOptionGroups } from './commandHelpers.js';
 import { commandInit } from './commandInit.js';
 import { commandLink } from './commandLink.js';
 import { commandLint, lintHelpForProgram } from './commandLint.js';
@@ -39,10 +38,7 @@ export async function run(command?: Command, argv?: string[]): Promise<void> {
     );
 
     const lintCommand = addGlobalOptionsToAction(commandLint(prog, { isDefault: true }));
-    prog.addHelpText(
-        'after',
-        (context) => defaultCommandOptionsHelp(context, lintCommand) + lintHelpForProgram(context, lintCommand),
-    );
+    prog.addHelpText('after', (context) => lintHelpForProgram(context, lintCommand));
     addGlobalOptionsToAction(commandTrace(prog));
     addGlobalOptionsToAction(commandCheck(prog));
     addGlobalOptionsToAction(commandSuggestion(prog));
@@ -60,18 +56,4 @@ export async function run(command?: Command, argv?: string[]): Promise<void> {
         e.errors.forEach((error) => console.error('Configuration', error.toString()));
         throw new CheckFailed('Configuration Error', 1);
     }
-}
-
-/**
- * `cspell --help` is answered by the program, not the default command,
- * so list the default command's options here.
- */
-function defaultCommandOptionsHelp(context: AddHelpTextContext, defaultCommand: Command): string {
-    const helpWidth = getOutputWidth(context.error ? process.stderr : process.stdout) ?? 80;
-    const helper = defaultCommand.createHelp();
-    const termWidth = helper.longestOptionTermLength(defaultCommand, helper);
-    const options = helper.visibleOptions(defaultCommand).filter((option) => option.long !== '--help');
-    const heading = `Options for "${defaultCommand.name()}" (the default command):`;
-    const lines = formatOptionGroups(defaultCommand, heading, options, helpWidth, termWidth);
-    return '\n' + lines.join('\n') + '\n';
 }

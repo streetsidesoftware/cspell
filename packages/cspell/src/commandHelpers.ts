@@ -1,4 +1,4 @@
-import type { Command } from 'commander';
+import type { Command, Help } from 'commander';
 import { Option as CommanderOption } from 'commander';
 
 /**
@@ -74,25 +74,35 @@ const groupIndent = '  ';
 export const groupIndentWidth: number = groupIndent.length;
 
 /**
+ * Create the help formatter for {@link formatOptionGroups}.
+ * It wraps text to the output width less the extra indent, so the indented lines still fit.
+ * @param command - the command whose options are listed.
+ * @param helpWidth - the width of the output.
+ * @returns the help formatter.
+ */
+export function createNestedHelp(command: Command, helpWidth: number): Help {
+    const helper = command.createHelp();
+    helper.helpWidth = helpWidth - groupIndentWidth;
+    return helper;
+}
+
+/**
  * Format options under a section heading, split by their help group headings.
  * The group headings and the options are indented one level below the section heading.
+ * @param helper - the help formatter, from {@link createNestedHelp}.
  * @param command - the command the options belong to. Its option order sets the order of the groups.
  * @param heading - the section heading.
  * @param options - the options to list.
- * @param helpWidth - the width to wrap the text to.
  * @param termWidth - the width of the option column.
- * @returns the lines of the section, or no lines when there are no options.
+ * @returns the lines of the section.
  */
 export function formatOptionGroups(
+    helper: Help,
     command: Command,
     heading: string,
     options: CommanderOption[],
-    helpWidth: number,
     termWidth: number,
 ): string[] {
-    if (!options.length) return [];
-    const helper = command.createHelp();
-    helper.prepareContext({ helpWidth: helpWidth - groupIndentWidth });
     const groups = helper.groupItems([...command.options], options, (option) => option.helpGroupHeading ?? 'Options:');
     const lines = [helper.styleTitle(heading)];
     for (const [groupHeading, groupOptions] of groups) {

@@ -1,8 +1,16 @@
 import { unindent } from '@streetsidesoftware/unindent';
-import type { AddHelpTextContext, Command, CommandOptions } from 'commander';
+import type { AddHelpTextContext, Command, CommandOptions, Help } from 'commander';
 
 import * as App from './application.mjs';
-import { collect, crOpt, dropDefaults, formatOptionGroups, groupIndentWidth, prefixCollect } from './commandHelpers.js';
+import {
+    collect,
+    createNestedHelp,
+    crOpt,
+    dropDefaults,
+    formatOptionGroups,
+    groupIndentWidth,
+    prefixCollect,
+} from './commandHelpers.js';
 import { console } from './console.js';
 import { DEFAULT_CACHE_LOCATION, DEFAULT_CACHE_STRATEGY } from './lint/index.js';
 import type { LinterCliCommandOptions, LinterCliOptions } from './options.js';
@@ -336,42 +344,56 @@ function helpIssueTemplate(opts: LinterCliOptions): string {
  * When the verbose flag is set, show the hidden options.
  * @param context - the lint command's help context.
  */
-function augmentCommandHelp(context: AddHelpTextContext) {
+function augmentCommandHelp(context: AddHelpTextContext): string {
     const command = context.command;
-    const help = command.createHelp();
+    const opts = command.opts<LinterCliOptions>();
+    if (!opts.verbose) return lintHelpAfterOptions(opts, []);
+    const helper = createNestedHelp(command, getOutputWidth() ?? 80);
     // The hidden options are indented one level deeper, so narrow their column to line up with the options above.
-    const termWidth = help.padWidth(command, help) - groupIndentWidth;
-    return lintHelpAfterOptions(command, 'Hidden Options:', termWidth);
+    const termWidth = helper.padWidth(command, helper) - groupIndentWidth;
+    return lintHelpAfterOptions(opts, hiddenOptionsHelp(helper, command, 'Hidden Options:', termWidth));
 }
 
 /**
- * The extra lint help for `cspell --help`.
- * The program answers `--help` before the lint options are parsed, so parse them from its arguments.
+ * The lint help for `cspell --help`.
+ * The program answers `--help`, not the lint command, and before the lint options are parsed.
+ * So list the lint options here, and parse them from the program's arguments.
  * @param context - the program's help context.
  * @param lintCommand - the lint command.
  */
 export function lintHelpForProgram(context: AddHelpTextContext, lintCommand: Command): string {
     lintCommand.parseOptions(context.command.args);
-    const termWidth = Math.max(...lintCommand.options.map((opt) => opt.flags.length), 0);
-    return lintHelpAfterOptions(lintCommand, `Hidden options for "${lintCommand.name()}":`, termWidth);
+    const opts = lintCommand.opts<LinterCliOptions>();
+    const helper = createNestedHelp(lintCommand, getOutputWidth() ?? 80);
+    // One column width for the visible and the hidden options, so they line up.
+    const termWidth = Math.max(...lintCommand.options.map((opt) => opt.flags.length));
+    const options = helper.visibleOptions(lintCommand).filter((option) => option.long !== '--help');
+    const heading = `Options for "${lintCommand.name()}" (the default command):`;
+    const optionsHelp = formatOptionGroups(helper, lintCommand, heading, options, termWidth);
+    const hiddenHelp = opts.verbose
+        ? hiddenOptionsHelp(helper, lintCommand, `Hidden options for "${lintCommand.name()}":`, termWidth)
+        : [];
+    return '\n' + optionsHelp.join('\n') + '\n' + lintHelpAfterOptions(opts, hiddenHelp);
 }
 
-function lintHelpAfterOptions(command: Command, hiddenOptionsHeading: string, termWidth: number): string {
-    const output: string[] = [];
-    const opts = command.opts();
-    const showHidden = !!opts.verbose;
-    if (showHidden) {
-        const hiddenOptions = command.options.filter((opt) => opt.hidden);
-        const hiddenHelp = formatOptionGroups(
-            command,
-            hiddenOptionsHeading,
-            hiddenOptions,
-            getOutputWidth() || 80,
-            termWidth,
-        );
-        if (hiddenHelp.length) {
-            output.push('\n' + hiddenHelp.join('\n'));
-        }
+/**
+ * List the hidden options, after a blank line.
+ * @returns the lines, or none when the command has no hidden options.
+ */
+function hiddenOptionsHelp(helper: Help, command: Command, heading: string, termWidth: number): string[] {
+    const hiddenOptions = command.options.filter((opt) => opt.hidden);
+    if (!hiddenOptions.length) return [];
+    return ['', ...formatOptionGroups(helper, command, heading, hiddenOptions, termWidth)];
+}
+
+/**
+ * The help after the options: the issue template, the hidden options, the relative paths, and more examples.
+ * @param opts - the parsed lint options.
+ * @param hiddenHelp - the lines from {@link hiddenOptionsHelp}, or none.
+ */
+function lintHelpAfterOptions(opts: LinterCliOptions, hiddenHelp: string[]): string {
+    const output = [...hiddenHelp];
+    if (opts.verbose) {
         output.push(relativePaths);
     }
     output.push(advanced);
