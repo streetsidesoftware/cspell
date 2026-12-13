@@ -131,9 +131,10 @@ value. The command line is the boundary: it reads variables such as `CSPELL_ROOT
 ## Glob roots
 
 When `--root` is given, a config file with no `version` and no `globRoot` takes the root as its glob root, instead of
-its own folder. That was an accident, not a step in moving away from version 0.1. It breaks the `--root` goal: run from
-`<folder>`, the same config takes its own folder. It changes a result only when the config's own glob root isn't the
-root. Few people pass `--root` on the command line, but cspell-action always passes a root.
+making its globs relative to the config file. That was an accident, not a step in moving away from version 0.1. It
+breaks the `--root` goal: run from `<folder>`, the same config's globs are relative to the config file. It changes a
+result only when the glob root the config takes without `--root` isn't the root. Few people pass `--root` on the command
+line, but cspell-action always passes a root.
 
 A config in `.vscode` with no version took the working directory as its glob root, or the `--root` folder when one was
 given, until [#9838] fixed it. That was the least predictable rule of all. The same config gave one result from the repo
@@ -156,12 +157,12 @@ People want behavior that is consistent, predictable, and reliable. The decision
 - **The switch comes from the run, like the root.** It's part of the config loader context. The command line gets an
   option for it, so a local run can match CI, and cspell-action keeps passing the root as today and passes the switch
   from an input. It isn't a config setting: someone who edits their config sets `"globRoot": "${root}"` instead.
-- **A warning shows the way.** While the switch is enabled, it warns once for each config file whose globs it moves,
-  and names the file. That's a config with no `version` and no `globRoot`, when a root was given, its own glob root
-  isn't the root, and it has a glob whose matches depend on its glob root. A config the switch doesn't change gets no
-  warning, so a glob that matches at any depth, such as `**/*.md` or an ignore glob like `node_modules`, doesn't count.
-  The warning gives both fixes: `"globRoot": "${root}"` keeps the legacy behavior, and a `globRoot` that names the
-  folder used without the switch, such as `.`, takes the new one.
+- **A warning shows the way.** While the switch is enabled, it warns once for each config file whose globs it moves, and
+  names the file. That's a config with no `version` and no `globRoot`, when a root was given, the glob root it takes
+  without the switch isn't the root, and it has a glob whose matches depend on its glob root. A config the switch
+  doesn't change gets no warning, so a glob that matches at any depth, such as `**/*.md` or an ignore glob like
+  `node_modules`, doesn't count. The warning gives both fixes: `"globRoot": "${root}"` keeps the legacy behavior, and a
+  `globRoot` that names the folder used without the switch, such as `.`, takes the new one.
 
 ## Phases
 
