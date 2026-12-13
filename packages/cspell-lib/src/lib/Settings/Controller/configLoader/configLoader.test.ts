@@ -1105,6 +1105,23 @@ describe('setContext', () => {
         expect((await loader.readSettingsAsync(filename)).globRoot).toBe(path.dirname(filename));
     });
 
+    test('warns once for a config file whose globs the legacy glob behavior moves', async () => {
+        mockedLogWarning.mockClear();
+        const filename = await writeConfig('set-context-warning');
+        const root = pathToFileURL(rp('samples/'));
+        const loader = createConfigLoader(undefined, { root });
+        await loader.readSettingsAsync(filename);
+        await loader.readSettingsAsync(filename);
+        expect(mockedLogWarning).toHaveBeenCalledTimes(1);
+        expect(mockedLogWarning).toHaveBeenLastCalledWith(expect.stringContaining('"globRoot": "${root}"'));
+        expect(mockedLogWarning).toHaveBeenLastCalledWith(expect.stringContaining('set-context-warning'));
+
+        mockedLogWarning.mockClear();
+        loader.setContext({ root, legacyGlobBehavior: false });
+        await loader.readSettingsAsync(filename);
+        expect(mockedLogWarning).not.toHaveBeenCalled();
+    });
+
     test('the same context keeps the cached config files', async () => {
         const filename = await writeConfig('set-context-same');
         const loader = createConfigLoader(undefined, { root: pathToFileURL(rp('samples/')) });

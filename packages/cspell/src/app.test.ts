@@ -684,6 +684,25 @@ describe('Validate cli', () => {
         });
     });
 
+    describe('the legacy glob behavior warning', () => {
+        // cspell:ignore zqxgenerated zqxsrc
+        test.each`
+            flags                            | warns
+            ${[]}                            | ${true}
+            ${['--no-legacy-glob-behavior']} | ${false}
+        `('lint --root with a nested config file without a version $flags', async ({ flags, warns }) => {
+            const cmd = argv('lint', '--root', pathFeat('legacy-glob-warning'), ...flags, '--no-progress', '**');
+            const result = app.run(getCommander(), cmd);
+            await expect(result).rejects.toThrow(app.CheckFailed);
+            const output = JSON.stringify(logger.normalizedHistory());
+            expect(output.includes('zqxsrc')).toBe(true);
+            // `/generated/**` in `sub/cspell.json` misses `sub/generated` while it's relative to the root.
+            expect(output.includes('zqxgenerated')).toBe(warns);
+            expect(output.includes('add \\"globRoot\\": \\"${root}\\"')).toBe(warns);
+            expect(/sub[\\/]+cspell\.json/.test(output)).toBe(warns);
+        });
+    });
+
     describe('relative globRoot in a nested config file', () => {
         test.each`
             folder

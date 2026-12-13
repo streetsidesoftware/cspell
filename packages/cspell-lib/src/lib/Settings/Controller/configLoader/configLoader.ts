@@ -50,6 +50,7 @@ import { ConfigSearch } from './configSearch.js';
 import { configErrorToRawSettings, configToRawSettings } from './configToRawSettings.js';
 import { defaultSettings } from './defaultSettings.js';
 import { extractImports } from './extractImportErrors.js';
+import { legacyGlobBehaviorMovesGlobs, nestedConfigDirectories } from './legacyGlobBehavior.js';
 import {
     normalizeCacheSettings,
     normalizeDictionaryDefs,
@@ -621,6 +622,10 @@ export class ConfigLoader implements IConfigLoader {
 
         assert(source);
 
+        if (legacyGlobBehaviorMovesGlobs(rawSettings, url, this.#context)) {
+            logWarning(validationMessage(legacyGlobBehaviorMessage, url));
+        }
+
         // Fix up dictionaryDefinitions
         const settings = {
             version: defaultSettings.version,
@@ -838,11 +843,6 @@ export function loadPnP(pnpSettings: PnPSettingsOptional, searchFrom: URL): Prom
     return loader.load(searchFrom);
 }
 
-const nestedConfigDirectories: Record<string, true> = {
-    '.vscode': true,
-    '.config': true, // this should be removed in the future, but it is a breaking change.
-};
-
 function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL, context: ConfigLoaderContext): string {
     const urlSettingsFileDir = new URL('.', urlSettingsFile);
     const uriSettingsFileDir = URI.parse(urlSettingsFileDir.href);
@@ -869,6 +869,11 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL, cont
           ? windowsDriveLetterToUpper(path.resolve(fileURLToPath(globRoot)))
           : addTrailingSlash(globRoot).href;
 }
+
+const legacyGlobBehaviorMessage =
+    'Globs in this config file are relative to the root, because it has no "version" and no "globRoot". ' +
+    'This changes in v11. To keep it, add "globRoot": "${root}". ' +
+    'Otherwise, check the globs and disable legacyGlobBehavior (--no-legacy-glob-behavior).';
 
 function validationMessage(msg: string, url: URL) {
     return msg + `\n  File: "${toMessageFileName(url)}"`;
