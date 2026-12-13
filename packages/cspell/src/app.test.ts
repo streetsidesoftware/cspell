@@ -656,6 +656,34 @@ describe('Validate cli', () => {
         });
     });
 
+    describe('--no-legacy-glob-behavior', () => {
+        // cspell:ignore zqxgenerated
+        const pathGlobRoot = (...parts: string[]) => pathFeat('glob-root', ...parts);
+
+        test.each`
+            flags                            | generated
+            ${[]}                            | ${false}
+            ${['--legacy-glob-behavior']}    | ${false}
+            ${['--no-legacy-glob-behavior']} | ${true}
+        `('lint --root with a config file without a version $flags', async ({ flags, generated }) => {
+            const cmd = argv(
+                'lint',
+                '--root',
+                pathGlobRoot('project'),
+                '--config',
+                pathGlobRoot('configs', 'cspell.no-version.json'),
+                ...flags,
+                '--no-progress',
+                '**',
+            );
+            const result = app.run(getCommander(), cmd);
+            await expect(result).rejects.toThrow(app.CheckFailed);
+            const output = JSON.stringify(logger.normalizedHistory());
+            // `/generated/**` is relative to the root unless the switch is disabled.
+            expect(output.includes('zqxgenerated')).toBe(generated);
+        });
+    });
+
     describe('relative globRoot in a nested config file', () => {
         test.each`
             folder

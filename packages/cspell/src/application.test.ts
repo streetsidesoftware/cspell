@@ -264,6 +264,13 @@ describe('Validate the Application', () => {
             expect(reportedWords(reporter)).not.toContain('zqxgenerated');
         });
 
+        test('has its own location as its glob root with legacyGlobBehavior disabled', testOptions, async () => {
+            const reporter = new InMemoryReporter();
+            await App.lint(['**'], { root: j(globRoot, 'project'), config, legacyGlobBehavior: false }, reporter);
+            // `/generated/**` is relative to the config file.
+            expect(reportedWords(reporter)).toContain('zqxgenerated');
+        });
+
         test('ignores CSPELL_GLOB_ROOT', testOptions, async () => {
             vi.stubEnv('CSPELL_GLOB_ROOT', j(globRoot, 'project'));
             vi.stubEnv('CSPELL_ROOT', j(globRoot, 'configs', 'project'));
@@ -279,14 +286,14 @@ describe('Validate the Application', () => {
             await App.lint(['**/*.zqx'], { root, config }, new InMemoryReporter());
             vi.stubEnv('CSPELL_ROOT', root);
             await App.lint(['**/*.zqx'], { config }, new InMemoryReporter());
-            const expected = { root: pathToFileURL(root + path.sep), legacyGlobBehavior: true };
+            const expected = { root: pathToFileURL(root + path.sep), legacyGlobBehavior: undefined };
             expect(setContext.mock.calls).toEqual([[expected], [expected]]);
         });
 
         test('a run without a root gives the config loader no root', testOptions, async () => {
             const setContext = vi.spyOn(getDefaultConfigLoader(), 'setContext');
             await App.lint(['**/*.zqx'], { config }, new InMemoryReporter());
-            expect(setContext).toHaveBeenLastCalledWith({ root: undefined, legacyGlobBehavior: true });
+            expect(setContext).toHaveBeenLastCalledWith({ root: undefined, legacyGlobBehavior: undefined });
         });
     });
 
