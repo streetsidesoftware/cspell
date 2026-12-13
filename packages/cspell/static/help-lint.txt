@@ -28,7 +28,7 @@ File Options:
                                  multiple times to add multiple globs.
   --gitignore                    Ignore files matching glob patterns
                                  found in .gitignore files.
-  --no-gitignore                 Do NOT use .gitignore files.
+  --no-gitignore                 Do not use .gitignore files.
   --gitignore-root <path>        Prevent searching for .gitignore files
                                  past <path>.
   --file [file...]               Specify files to spell check. They are
@@ -42,8 +42,8 @@ File Options:
                                  would normally be excluded.
   --follow-symlinks              Allow checking --file and --file-list
                                  documents referenced by symbolic links.
-  --max-file-size <size>         Prevent checking large files. i.e 1MB,
-                                 50KB, 1GB
+  --max-file-size <size>         Prevent checking files larger than
+                                 <size>, e.g. 1MB, 50KB, 1GB.
 
 Glob Options:
   --dot                          Include files and directories starting
@@ -63,22 +63,23 @@ Configuration Options:
                                  and dictionaries.
 
 Spell Checking Options:
-  --locale <locale>              Set language locales. i.e. "en,fr" for
+  --locale <locale>              Set language locales, e.g. "en,fr" for
                                  English and French, or "en-GB" for
                                  British English.
   --language-id <file-type>      Force programming language for unknown
-                                 extensions. i.e. "php" or "scala"
+                                 extensions, e.g. "php" or "scala".
   --dictionary <name>            Enable a dictionary by name.
   --disable-dictionary <name>    Disable a dictionary by name.
-  --report <level>               Set how unknown words are reported
+  --report <level>               Set how unknown words are reported.
                                  (choices: "all", "simple", "typos",
                                  "flagged", default: "all")
   --validate-directives          Validate in-document CSpell directives.
 
 Output Options:
   --no-issues                    Do not show the spelling errors.
-  --no-progress                  Turn off progress messages
-  --no-summary                   Turn off summary message in console.
+  --no-progress                  Disable progress messages.
+  --no-summary                   Disable the summary message in the
+                                 console.
   -s, --silent                   Silent mode, suppress error messages.
   --quiet                        Only show spelling issues or errors.
   --words-only                   Only output the words not found in the
@@ -95,7 +96,7 @@ Output Options:
   --issue-template [template]    Use a custom issue template. See --help
                                  --issue-template for details.
   --color                        Force color.
-  --no-color                     Turn off color.
+  --no-color                     Disable color.
   --reporter <module|path>       Specify one or more reporters to use.
 
 Exit Options:

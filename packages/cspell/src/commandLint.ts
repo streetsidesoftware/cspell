@@ -98,7 +98,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .addOption(crOpt('-r, --root <root folder>', 'Root directory.').default('.', 'current directory'))
         .option(
             '-e, --exclude <glob>',
-            'Exclude files matching the glob pattern. This option can be used multiple times to add multiple globs. ',
+            'Exclude files matching the glob pattern. This option can be used multiple times to add multiple globs.',
             collect,
         )
         // .option(
@@ -107,7 +107,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         //     collect,
         // )
         .option('--gitignore', 'Ignore files matching glob patterns found in .gitignore files.')
-        .option('--no-gitignore', 'Do NOT use .gitignore files.')
+        .option('--no-gitignore', 'Do not use .gitignore files.')
         .option('--gitignore-root <path>', 'Prevent searching for .gitignore files past <path>.', collect)
         .option('--file [file...]', 'Specify files to spell check. They are filtered by the [globs...].', collect)
         .addOption(crOpt('--files [file...]', 'Alias of "--file". Files to spell check.', collect).hideHelp())
@@ -132,7 +132,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         //     '--no-filter-files',
         //     'Do NOT use the `files` configuration to filter files (Only applies to --files options).',
         // )
-        .option('--max-file-size <size>', 'Prevent checking large files. i.e 1MB, 50KB, 1GB')
+        .option('--max-file-size <size>', 'Prevent checking files larger than <size>, e.g. 1MB, 50KB, 1GB.')
 
         .optionsGroup('Glob Options:')
         .option('--dot', 'Include files and directories starting with `.` (period) when matching globs.')
@@ -162,13 +162,16 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .optionsGroup('Spell Checking Options:')
         .option(
             '--locale <locale>',
-            'Set language locales. i.e. "en,fr" for English and French, or "en-GB" for British English.',
+            'Set language locales, e.g. "en,fr" for English and French, or "en-GB" for British English.',
         )
-        .option('--language-id <file-type>', 'Force programming language for unknown extensions. i.e. "php" or "scala"')
+        .option(
+            '--language-id <file-type>',
+            'Force programming language for unknown extensions, e.g. "php" or "scala".',
+        )
         .addOption(
             crOpt(
                 '--languageId <file-type>',
-                'Alias of "--language-id". Force programming language for unknown extensions. i.e. "php" or "scala"',
+                'Alias of "--language-id". Force programming language for unknown extensions, e.g. "php" or "scala".',
             ).hideHelp(),
         )
         .option('--dictionary <name>', 'Enable a dictionary by name.', collect)
@@ -181,15 +184,15 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         )
         .option('--disable-dictionary <name>', 'Disable a dictionary by name.', collect)
         .addOption(
-            crOpt('--report <level>', 'Set how unknown words are reported').choices(ReportChoicesAll).default('all'),
+            crOpt('--report <level>', 'Set how unknown words are reported.').choices(ReportChoicesAll).default('all'),
         )
         .option('--validate-directives', 'Validate in-document CSpell directives.')
         .addOption(crOpt('--no-validate-directives', 'Do not validate in-document CSpell directives.').hideHelp())
 
         .optionsGroup('Output Options:')
         .option('--no-issues', 'Do not show the spelling errors.')
-        .option('--no-progress', 'Turn off progress messages')
-        .option('--no-summary', 'Turn off summary message in console.')
+        .option('--no-progress', 'Disable progress messages.')
+        .option('--no-summary', 'Disable the summary message in the console.')
         .option('-s, --silent', 'Silent mode, suppress error messages.')
         .addOption(
             crOpt('--quiet', 'Only show spelling issues or errors.').implies({
@@ -207,7 +210,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .addOption(crOpt('--no-show-suggestions', 'Do not show spelling suggestions or fixes.').default(undefined))
         .option('--issue-template [template]', 'Use a custom issue template. See --help --issue-template for details.')
         .addOption(crOpt('--color', 'Force color.').default(undefined))
-        .addOption(crOpt('--no-color', 'Turn off color.').default(undefined))
+        .addOption(crOpt('--no-color', 'Disable color.').default(undefined))
         .option('--reporter <module|path>', 'Specify one or more reporters to use.', collect)
         .addOption(crOpt('--issues-summary-report', 'Output a summary of issues found.').hideHelp())
 
@@ -252,8 +255,8 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .addOption(crOpt('--debug', 'Output information useful for debugging cspell.json files.').hideHelp())
 
         // Legacy options are listed last. They set their own group, so "Options:" stays the default.
-        .addOption(crOpt('--legacy', 'Legacy output').helpGroup('Legacy Options:').hideHelp())
-        .addOption(crOpt('--local <local>', 'Deprecated -- Use: --locale').helpGroup('Legacy Options:').hideHelp())
+        .addOption(crOpt('--legacy', 'Legacy output.').helpGroup('Legacy Options:').hideHelp())
+        .addOption(crOpt('--local <local>', 'Deprecated: use --locale.').helpGroup('Legacy Options:').hideHelp())
         // The following options are planned features
         // .option('-w, --watch', 'Watch for any changes to the matching files and report any errors')
         // .option('--force', 'Force the exit value to always be 0')
