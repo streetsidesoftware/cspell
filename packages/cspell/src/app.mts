@@ -73,5 +73,5 @@ function defaultCommandOptionsHelp(context: AddHelpTextContext, defaultCommand: 
     const options = helper.visibleOptions(defaultCommand).filter((option) => option.long !== '--help');
     const heading = `Options for "${defaultCommand.name()}" (the default command):`;
     const lines = formatOptionGroups(defaultCommand, heading, options, helpWidth, termWidth);
-    return '\n' + [...lines, ''].join('\n');
+    return '\n' + lines.join('\n') + '\n';
 }
