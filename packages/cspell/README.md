@@ -128,7 +128,38 @@ Examples:
 
 Check spelling
 
-Options:
+File Options:
+  -r, --root <root folder>       Root directory. (default: current
+                                 directory)
+  -e, --exclude <glob>           Exclude files matching the glob
+                                 pattern. This option can be used
+                                 multiple times to add multiple globs.
+  --gitignore                    Ignore files matching glob patterns
+                                 found in .gitignore files.
+  --no-gitignore                 Do not use .gitignore files.
+  --gitignore-root <path>        Prevent searching for .gitignore files
+                                 past <path>.
+  --file [file...]               Specify files to spell check. They are
+                                 filtered by the [globs...].
+  --file-list <path or stdin>    Specify a list of files to be spell
+                                 checked. The list is filtered against
+                                 the glob file patterns. Note: the
+                                 format is 1 file path per line.
+  --force-check                  Check the --file and --file-list files
+                                 even when they would normally be
+                                 excluded.
+  --follow-symlinks              Allow checking --file and --file-list
+                                 files referenced by symbolic links.
+  --max-file-size <size>         Prevent checking files larger than
+                                 <size>, e.g. 1MB, 50KB, 1GB.
+
+Glob Options:
+  --dot                          Include files and directories starting
+                                 with `.` (period) when matching globs.
+  --glob-symlinks                Follow symbolic links when matching
+                                 globs.
+
+Configuration Options:
   -c, --config <cspell.json>     Specify a configuration file to use.
                                  This option can be used multiple times.
   --no-config-search             Disable the search for configuration
@@ -136,53 +167,56 @@ Options:
   --stop-config-search-at <dir>  Prevent searching for configuration
                                  files past <dir>. This option can be
                                  used multiple times.
-  -v, --verbose                  Display more information about the
-                                 files being checked. Add more than one
-                                 -v for increased verbosity.
-  --locale <locale>              Set language locales. i.e. "en,fr" for
+  --no-default-configuration     Do not load the default configuration
+                                 and dictionaries.
+
+Spell Checking Options:
+  --locale <locale>              Set language locales, e.g. "en,fr" for
                                  English and French, or "en-GB" for
                                  British English.
   --language-id <file-type>      Force programming language for unknown
-                                 extensions. i.e. "php" or "scala"
+                                 extensions, e.g. "php" or "scala".
+  --dictionary <name>            Enable a dictionary by name.
+  --disable-dictionary <name>    Disable a dictionary by name.
+  --report <level>               Set how unknown words are reported.
+                                 (choices: "all", "simple", "typos",
+                                 "flagged", default: "all")
+  --validate-directives          Validate in-document CSpell directives.
+
+Output Options:
+  --no-issues                    Do not show the spelling issues.
+  --no-progress                  Disable progress messages.
+  --no-summary                   Disable the summary message in the
+                                 console.
+  -s, --silent                   Silent mode, suppress error messages.
+  --quiet                        Only show spelling issues or errors.
   --words-only                   Only output the words not found in the
                                  dictionaries.
   -u, --unique                   Only output the first instance of a
                                  word not found in the dictionaries.
-  -e, --exclude <glob>           Exclude files matching the glob
-                                 pattern. This option can be used
-                                 multiple times to add multiple globs.
-  --file-list <path or stdin>    Specify a list of files to be spell
-                                 checked. The list is filtered against
-                                 the glob file patterns. Note: the
-                                 format is 1 file path per line.
-  --file [file...]               Specify files to spell check. They are
-                                 filtered by the [globs...].
-  --force-check                  Force the --file or --file-list
-                                 documents to be checked even if it
-                                 would normally be excluded.
-  --follow-symlinks              Allow checking --file and --file-list
-                                 documents referenced by symbolic links.
-  --no-issues                    Do not show the spelling errors.
-  --no-progress                  Turn off progress messages
-  --no-summary                   Turn off summary message in console.
-  -s, --silent                   Silent mode, suppress error messages.
-  --no-exit-code                 Do not return an exit code if issues
-                                 are found.
-  --quiet                        Only show spelling issues or errors.
-  --fail-fast                    Exit after first file with an issue or
-                                 error.
-  --continue-on-error            Continue processing files even if there
-                                 is a configuration error.
-  -r, --root <root folder>       Root directory. (default: current
-                                 directory)
-  --no-relative                  Issues are displayed with absolute path
-                                 instead of relative to the root.
+  --no-relative                  Issues are displayed with absolute
+                                 paths instead of relative to the root.
   --show-context                 Show the surrounding text around an
                                  issue.
   --show-suggestions             Show spelling suggestions.
   --no-show-suggestions          Do not show spelling suggestions or
                                  fixes.
+  --issue-template [template]    Use a custom issue template. See --help
+                                 --issue-template for details.
+  --color                        Force color.
+  --no-color                     Disable color.
+  --reporter <module|path>       Specify one or more reporters to use.
+
+Exit Options:
+  --no-exit-code                 Do not return an exit code if issues
+                                 are found.
   --no-must-find-files           Do not error if no files are found.
+  --fail-fast                    Exit after first file with an issue or
+                                 error.
+  --continue-on-error            Continue processing files even if there
+                                 is a configuration error.
+
+Cache Options:
   --cache                        Use cache to only check changed files.
   --no-cache                     Do not use cache.
   --cache-reset                  Reset the cache file.
@@ -191,30 +225,11 @@ Options:
                                  default: "content")
   --cache-location <path>        Path to the cache file or directory.
                                  (default: ".cspellcache")
-  --dot                          Include files and directories starting
-                                 with `.` (period) when matching globs.
-  --glob-symlinks                Follow symbolic links when matching
-                                 globs.
-  --gitignore                    Ignore files matching glob patterns
-                                 found in .gitignore files.
-  --no-gitignore                 Do NOT use .gitignore files.
-  --gitignore-root <path>        Prevent searching for .gitignore files
-                                 past <path>.
-  --validate-directives          Validate in-document CSpell directives.
-  --max-file-size <size>         Prevent checking large files. i.e 1MB,
-                                 50KB, 1GB
-  --color                        Force color.
-  --no-color                     Turn off color.
-  --no-default-configuration     Do not load the default configuration
-                                 and dictionaries.
-  --dictionary <name>            Enable a dictionary by name.
-  --disable-dictionary <name>    Disable a dictionary by name.
-  --reporter <module|path>       Specify one or more reporters to use.
-  --report <level>               Set how unknown words are reported
-                                 (choices: "all", "simple", "typos",
-                                 "flagged", default: "all")
-  --issue-template [template]    Use a custom issue template. See --help
-                                 --issue-template for details.
+
+Options:
+  -v, --verbose                  Display more information about the
+                                 files being checked. Add more than one
+                                 -v for increased verbosity.
   -h, --help                     display help for command
 
 More Examples:
