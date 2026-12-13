@@ -101,7 +101,11 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
             'Exclude files matching the glob pattern. This option can be used multiple times to add multiple globs. ',
             collect,
         )
-        // .option('--include <glob>', 'Include files matching the glob pattern. This option can be used multiple times.', collect)
+        // .option(
+        //     '--include <glob>',
+        //     'Include files matching the glob pattern. This option can be used multiple times.',
+        //     collect,
+        // )
         .option('--gitignore', 'Ignore files matching glob patterns found in .gitignore files.')
         .option('--no-gitignore', 'Do NOT use .gitignore files.')
         .option('--gitignore-root <path>', 'Prevent searching for .gitignore files past <path>.', collect)
@@ -340,7 +344,7 @@ function helpIssueTemplate(opts: LinterCliOptions): string {
 }
 
 /**
- * Add additional help text to the lint command's help.
+ * Add the text after the options to `cspell lint --help`.
  * When the verbose flag is set, show the hidden options.
  */
 function augmentCommandHelp(context: AddHelpTextContext): string {
@@ -354,7 +358,7 @@ function augmentCommandHelp(context: AddHelpTextContext): string {
 }
 
 /**
- * The lint help for `cspell --help`.
+ * Format the lint options and the help after them, for `cspell --help`.
  * The program answers `--help`, not the lint command, and before the lint options are parsed.
  * So list the lint options here, and parse them from the program's arguments.
  */
@@ -384,7 +388,7 @@ function hiddenOptionsHelp(helper: Help, command: Command, heading: string, term
 }
 
 /**
- * The help after the options: the issue template, the hidden options, the relative paths, and more examples.
+ * Format the help after the options: the issue template, the hidden options, the relative paths, and more examples.
  * The hidden options and the relative paths show only when the verbose flag is set,
  * so `listHiddenOptions` is called only then.
  */

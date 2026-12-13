@@ -112,7 +112,9 @@ export function formatOptionGroups(
                 helper.styleOptionDescription(helper.optionDescription(option)),
                 helper,
             );
-            lines.push(item.replaceAll(/^/gm, groupIndent));
+            for (const line of item.split('\n')) {
+                lines.push(groupIndent + line);
+            }
         }
     }
     return lines;

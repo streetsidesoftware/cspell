@@ -63,11 +63,14 @@ describe('formatOptionGroups', () => {
         const description = 'word '.repeat(30).trim();
         const command = new Command().optionsGroup('Group:').option('--long', description);
         const helper = createNestedHelp(command, 60);
-        const lines = formatOptionGroups(helper, command, 'Section:', [...command.options], 6)
-            .join('\n')
-            .split('\n');
-        expect(lines.length).toBeGreaterThan(3);
-        expect(lines.every((line) => line.length <= 60)).toBe(true);
+        expect(formatOptionGroups(helper, command, 'Section:', [...command.options], 6)).toEqual([
+            'Section:',
+            '  Group:',
+            '    --long  word word word word word word word word word',
+            '            word word word word word word word word word',
+            '            word word word word word word word word word',
+            '            word word word',
+        ]);
     });
 });
 
