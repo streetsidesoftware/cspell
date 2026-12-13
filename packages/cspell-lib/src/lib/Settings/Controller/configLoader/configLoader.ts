@@ -28,7 +28,6 @@ import {
     toFileDirURL,
     toFilePathOrHref,
     toMessageFileName,
-    windowsDriveLetterToUpper,
 } from '../../../util/url.js';
 import {
     configSettingsFileVersion0_1,
@@ -42,7 +41,6 @@ import { createCSpellSettingsInternal as csi } from '../../internal/index.js';
 import { ConfigFileReadError, ImportError } from '../ImportError.js';
 import type { LoaderResult } from '../pnpLoader.js';
 import { pnpLoader } from '../pnpLoader.js';
-import { calculateGlobRootForUrl } from './calculateGlobRootForUrl.js';
 import type { ConfigLoaderContext } from './ConfigLoaderContext.js';
 import { isLegacyGlobBehaviorEnabled, isSameConfigLoaderContext } from './ConfigLoaderContext.js';
 import { searchPlaces } from './configLocations.js';
@@ -51,6 +49,7 @@ import { ConfigSearch } from './configSearch.js';
 import { configErrorToRawSettings, configToRawSettings } from './configToRawSettings.js';
 import { defaultSettings } from './defaultSettings.js';
 import { extractImports } from './extractImportErrors.js';
+import { calculateGlobRootForUrl, formatGlobRoot } from './globRoot.js';
 import { legacyGlobBehaviorMovesGlobs } from './legacyGlobBehavior.js';
 import {
     normalizeCacheSettings,
@@ -860,11 +859,7 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL, cont
             ? rawRoot
             : resolveFileWithURL(rawRoot, new URL(uriSettingsFileDir.toString()));
 
-    return typeof globRoot === 'string'
-        ? globRoot
-        : globRoot.protocol === 'file:'
-          ? windowsDriveLetterToUpper(path.resolve(fileURLToPath(globRoot)))
-          : addTrailingSlash(globRoot).href;
+    return typeof globRoot === 'string' ? globRoot : formatGlobRoot(globRoot);
 }
 
 function legacyGlobBehaviorMessage(newGlobRoot: string): string {

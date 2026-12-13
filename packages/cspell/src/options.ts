@@ -32,8 +32,8 @@ export interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfig
      */
     root?: string;
     /**
-     * When enabled and a root is given, a config file with no `version` and no `globRoot` uses the root as its glob
-     * root, instead of its own location. Add `"globRoot": "${root}"` to a config file to keep the root as its glob
+     * When enabled and a root is given, globs in a config file with no `version` and no `globRoot` are relative to the
+     * root, not to the config file. Add `"globRoot": "${root}"` to a config file to keep its globs relative to the
      * root.
      *
      * The default changes to disabled in v11, and the option is removed in v12.

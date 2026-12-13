@@ -1,12 +1,8 @@
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import type { Glob } from '@cspell/cspell-types';
 
-import { windowsDriveLetterToUpper } from '../../../util/url.js';
-import { calculateGlobRootForUrl } from './calculateGlobRootForUrl.js';
 import type { ConfigLoaderContext } from './ConfigLoaderContext.js';
 import { isLegacyGlobBehaviorEnabled } from './ConfigLoaderContext.js';
+import { calculateGlobRootForUrl, formatGlobRoot } from './globRoot.js';
 import type { CSpellSettingsWST } from './types.js';
 
 /**
@@ -21,29 +17,16 @@ export function legacyGlobBehaviorMovesGlobs(
     urlSettingsFile: URL,
     context: ConfigLoaderContext,
 ): boolean {
-    const { root } = context;
-    if (!root || !isLegacyGlobBehaviorEnabled(context)) return false;
+    if (!context.root || !isLegacyGlobBehaviorEnabled(context)) return false;
     if (settings.version || settings.globRoot !== undefined) return false;
-    if (isSameFolder(new URL(calculateGlobRootForUrl(urlSettingsFile), urlSettingsFile), root)) return false;
+    const ownGlobRoot = new URL(calculateGlobRootForUrl(urlSettingsFile), urlSettingsFile);
+    if (formatGlobRoot(ownGlobRoot) === formatGlobRoot(context.root)) return false;
     return hasTiedGlob(settings);
 }
 
-function isSameFolder(a: URL, b: URL): boolean {
-    if (a.protocol !== 'file:' || b.protocol !== 'file:') return withSlash(a.href) === withSlash(b.href);
-    return toFolderPath(a) === toFolderPath(b);
-}
-
-function withSlash(href: string): string {
-    return href.endsWith('/') ? href : href + '/';
-}
-
-function toFolderPath(url: URL): string {
-    return windowsDriveLetterToUpper(path.resolve(fileURLToPath(url)));
-}
-
 function hasTiedGlob(settings: CSpellSettingsWST): boolean {
-    const overrideGlobs = settings.overrides?.flatMap((override) => override.filename) ?? [];
     if (settings.files?.some(isTiedGlob)) return true;
+    const overrideGlobs = settings.overrides?.flatMap((override) => override.filename) ?? [];
     return [settings.ignorePaths, overrideGlobs].some((globs) => globs?.some(isTiedNestedGlob));
 }
 

@@ -1,4 +1,7 @@
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { addTrailingSlash, windowsDriveLetterToUpper } from '../../../util/url.js';
 
 /**
  * A config file in one of these folders takes the folder above as its glob root.
@@ -16,4 +19,14 @@ const nestedConfigDirectories: Record<string, true> = {
 export function calculateGlobRootForUrl(urlSettingsFile: URL): '.' | '..' {
     const dir = new URL('.', urlSettingsFile);
     return path.posix.basename(dir.pathname) in nestedConfigDirectories ? '..' : '.';
+}
+
+/**
+ * The glob root of a folder, as settings hold it: a path for a local folder, otherwise a URL ending in `/`.
+ * @param urlFolder - The folder.
+ */
+export function formatGlobRoot(urlFolder: URL): string {
+    return urlFolder.protocol === 'file:'
+        ? windowsDriveLetterToUpper(path.resolve(fileURLToPath(urlFolder)))
+        : addTrailingSlash(urlFolder).href;
 }
