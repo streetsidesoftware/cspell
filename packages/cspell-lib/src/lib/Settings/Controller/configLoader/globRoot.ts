@@ -12,8 +12,8 @@ const nestedConfigDirectories: Record<string, true> = {
 };
 
 /**
- * Return the glob root, relative to the config file's folder, that a config file uses when its globs aren't relative
- * to the root.
+ * Return the glob root, relative to the config file's folder, that a config file with no `globRoot` uses when the
+ * legacy glob root doesn't apply.
  * @param urlSettingsFile - The config file.
  * @returns `..` for a config file in a `.vscode` or `.config` folder, otherwise `.`.
  */
