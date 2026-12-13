@@ -16,7 +16,7 @@ export function commandCheck(prog: Command): Command {
         .command('check <files...>')
         .description('Spell check file(s) and display the result. The full file is displayed in color.')
         .option(
-            '-c, --config <cspell.json>',
+            '-c, --config <file>',
             'Specify a configuration file to use. This option can be used multiple times.',
             collect,
         )

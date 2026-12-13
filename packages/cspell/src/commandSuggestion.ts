@@ -39,7 +39,7 @@ export function commandSuggestion(prog: Command): Command {
         .aliases(['sug', 'suggest'])
         .description('Spelling Suggestions for words.')
         .option(
-            '-c, --config <cspell.json>',
+            '-c, --config <file>',
             'Specify a configuration file to use. This option can be used multiple times.',
             collectValues,
         )
