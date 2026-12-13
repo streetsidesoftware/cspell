@@ -54,11 +54,16 @@ source of truth.
 
 ### Step 3: the switch's options and the warning
 
-- [ ] The warning, once per config file, naming the file: a root was given, no `version`, no `globRoot`, its own glob
+- [x] The warning, once per config file, naming the file: a root was given, no `version`, no `globRoot`, its own glob
       root isn't the root, and it has a glob tied to its glob root. That's a glob that doesn't start with `**` (after
-      any `!`), `${cwd}` or `${root}`. It says to add `"globRoot": "${root}"`, or to check the globs and disable the
-      switch.
-- [ ] A command-line option for the switch, and the lint API takes it.
+      any `!`), `${cwd}` or `${root}`. An `ignorePaths` or `overrides` glob whose only slash is a trailing one matches
+      at any depth, so it isn't tied. It says to use `"globRoot": "${root}"` to keep the legacy behavior, or `"."`
+      (`".."` in `.vscode` or `.config`) for the new one.
+- [x] A command-line option for the switch, `--no-legacy-glob-behavior` under "Legacy Options:", and the lint API
+      takes it. Disabling it changes the lint cache's context tag.
+- [x] Its own PR: [#9847].
+- [ ] The warning for the main config file goes to `console.warn`. A list of warnings on the import reference lets
+      lint report it through the reporter. Its own PR.
 - [ ] cspell-action: an input for the switch (another repo), released after this step.
 
 ### Phase 1: file references and the resolver, for reporters
@@ -137,11 +142,14 @@ source of truth.
 
 ### Later
 
-- [ ] v11: the switch is disabled by default.
+- [ ] v11: the switch is disabled by default. The lint cache's context tag and the form of the flag `--help` shows flip
+      with it.
 - [ ] v12: the switch is removed.
 
 ### Finishing
 
+- [ ] Write one summary in [the config loading history](../../history/config-loading.md) of what changed and why,
+      in [#9841].
 - [ ] Remove this folder and its line in `docs/designs/README.md`.
 
 ## Open questions
@@ -262,4 +270,6 @@ setContext(context: ConfigLoaderContext): void; // sets the context and flushes 
 
 [#9832]: https://github.com/streetsidesoftware/cspell/issues/9832
 [#9838]: https://github.com/streetsidesoftware/cspell/issues/9838
+[#9841]: https://github.com/streetsidesoftware/cspell/issues/9841
 [#9842]: https://github.com/streetsidesoftware/cspell/issues/9842
+[#9847]: https://github.com/streetsidesoftware/cspell/issues/9847

@@ -156,10 +156,12 @@ People want behavior that is consistent, predictable, and reliable. The decision
 - **The switch comes from the run, like the root.** It's part of the config loader context. The command line gets an
   option for it, so a local run can match CI, and cspell-action keeps passing the root as today and passes the switch
   from an input. It isn't a config setting: someone who edits their config sets `"globRoot": "${root}"` instead.
-- **A warning shows the way.** While the switch is enabled, it warns for each config file whose globs it moves, and
-  names the file. That's a config with no `version` and no `globRoot`, when a root was given, its own glob root isn't
-  the root, and it has a glob tied to its glob root. The fix is to add `"globRoot": "${root}"`, or to check the globs
-  and disable the switch. A config the switch doesn't change gets no warning.
+- **A warning shows the way.** While the switch is enabled, it warns once for each config file whose globs it moves,
+  and names the file. That's a config with no `version` and no `globRoot`, when a root was given, its own glob root
+  isn't the root, and it has a glob whose matches depend on its glob root. A config the switch doesn't change gets no
+  warning, so a glob that matches at any depth, such as `**/*.md` or an ignore glob like `node_modules`, doesn't count.
+  The warning gives both fixes: `"globRoot": "${root}"` keeps the legacy behavior, and a `globRoot` that names the
+  folder used without the switch, such as `.`, takes the new one.
 
 ## Phases
 
