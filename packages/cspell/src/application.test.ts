@@ -264,7 +264,7 @@ describe('Validate the Application', () => {
             expect(reportedWords(reporter)).not.toContain('zqxgenerated');
         });
 
-        test('has its own location as its glob root with legacyGlobBehavior disabled', testOptions, async () => {
+        test('makes globs relative to the config file with legacyGlobBehavior disabled', testOptions, async () => {
             const reporter = new InMemoryReporter();
             await App.lint(['**'], { root: j(globRoot, 'project'), config, legacyGlobBehavior: false }, reporter);
             // `/generated/**` is relative to the config file.

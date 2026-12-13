@@ -34,8 +34,8 @@ export interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfig
     /**
      * Makes the globs in a config file with no `version` and no `globRoot` relative to the root, when a root is given.
      *
-     * Disable it to make those globs relative to the config file's own location. To keep the root for one config file,
-     * set `"globRoot": "${root}"` in it.
+     * Disable it to make those globs relative to the config file. To keep the root for one config file, set
+     * `"globRoot": "${root}"` in it.
      *
      * The default changes to disabled in v11, and the option is removed in v12.
      *
