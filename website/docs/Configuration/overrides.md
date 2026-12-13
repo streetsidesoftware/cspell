@@ -47,7 +47,7 @@ settings (see [Merge Rules](#merge-rules) below for how array-like settings are 
 
 1. **Default Configuration** -- the settings built into `cspell` (disable with `--no-default-configuration`).
 1. **The configuration loaded at start up** -- the same configuration file used in Step 1, found by searching
-   upward from the current directory (or `--root` or `CSPELL_ROOT`), or given explicitly with `--config <path>` or
+   upward from the current directory (or `--root` or `CSPELL_ROOT`), or given explicitly with `--config <file>` or
    the `CSPELL_CONFIG_PATH` environment variable. Any files it `import`s are merged in first, with the file's own
    settings merged in last, so they override the settings it imports. A few CLI flags adjust these settings
    directly: `--dictionary <name>` / `--disable-dictionary <name>` (enable/disable dictionaries) and
@@ -59,7 +59,7 @@ settings (see [Merge Rules](#merge-rules) below for how array-like settings are 
 
 Where the search for the nearest configuration stops:
 
-- With `--config <path>` or `CSPELL_CONFIG_PATH`, the search stops at the root (the current directory, `--root`, or
+- With `--config <file>` or `CSPELL_CONFIG_PATH`, the search stops at the root (the current directory, `--root`, or
   `CSPELL_ROOT`) without looking in it. The configuration files in the root and the folders above it aren't loaded.
   Configuration files deeper in the project still apply.
 - With `--stop-config-search-at <dir>`, the search stops at `<dir>`, after looking in it. With `--config`, a `<dir>`

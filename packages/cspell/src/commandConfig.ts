@@ -8,7 +8,7 @@ export function commandInit(prog: Command): Command {
     const command = prog
         .command('config')
         .description('Update a CSpell configuration file.')
-        .option('-c, --config <path>', 'Path to the CSpell configuration file.')
+        .option('-c, --config <file>', 'Path to the CSpell configuration file.')
         .option('--import <path|package>', 'Import a configuration file or dictionary package.', collect)
         .option('--locale <locale>', 'Define the locale to use when spell checking (e.g., en, en-US, de).')
         .addOption(crOpt('--dictionary <dictionary>', 'Enable a dictionary.', collect).default(undefined))

@@ -142,7 +142,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
 
         .optionsGroup('Configuration Options:')
         .option(
-            '-c, --config <cspell.json>',
+            '-c, --config <file>',
             'Specify a configuration file to use. This option can be used multiple times.',
             collect,
         )

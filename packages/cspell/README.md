@@ -160,7 +160,7 @@ Glob Options:
                                  globs.
 
 Configuration Options:
-  -c, --config <cspell.json>     Specify a configuration file to use.
+  -c, --config <file>            Specify a configuration file to use.
                                  This option can be used multiple times.
   --no-config-search             Disable the search for configuration
                                  near each file.
@@ -299,7 +299,7 @@ Usage: cspell trace [options] [words...]
 Trace words -- Search for words in the configuration and dictionaries.
 
 Options:
-  -c, --config <cspell.json>  Specify a configuration file to use. This
+  -c, --config <file>         Specify a configuration file to use. This
                               option can be used multiple times.
   --locale <locale>           Set language locales. i.e. "en,fr" for
                               English and French, or "en-GB" for British
@@ -613,7 +613,7 @@ _cspell_'s behavior can be controlled through a config file. By default it looks
 - `cspell.yaml`
 - `cspell.yml`
 
-Or you can specify a path to a config file with the `--config <path>` argument on the command line.
+Or you can specify a path to a config file with the `--config <file>` argument on the command line.
 
 ### How Configuration Is Determined
 
