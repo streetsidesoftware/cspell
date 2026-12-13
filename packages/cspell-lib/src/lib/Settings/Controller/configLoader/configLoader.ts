@@ -847,11 +847,11 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL, cont
     const urlSettingsFileDir = new URL('.', urlSettingsFile);
     const uriSettingsFileDir = URI.parse(urlSettingsFileDir.href);
     const hasRoot = !!context.root;
-    const defaultGlobRoot = hasRoot ? '${root}' : '${cwd}';
-    const useDefaultGlobRoot =
+    const legacyGlobRoot = hasRoot ? '${root}' : '${cwd}';
+    const useLegacyGlobRoot =
         settings.version === configSettingsFileVersion0_1 || usesLegacyGlobRoot(settings, context);
     const rawRoot =
-        settings.globRoot ?? (useDefaultGlobRoot ? defaultGlobRoot : calculateGlobRootForUrl(urlSettingsFile));
+        settings.globRoot ?? (useLegacyGlobRoot ? legacyGlobRoot : calculateGlobRootForUrl(urlSettingsFile));
 
     const globRoot =
         rawRoot.startsWith('${cwd}') || rawRoot.startsWith('${root}')
