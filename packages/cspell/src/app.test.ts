@@ -57,6 +57,10 @@ function pathFeat(...parts: string[]): string {
     return pathFix('features', ...parts);
 }
 
+function pathGlobRoot(...parts: string[]): string {
+    return pathFeat('glob-root', ...parts);
+}
+
 function pTestFix(...parts: string[]): string {
     return Path.join(repoRoot, 'test-fixtures', ...parts);
 }
@@ -627,7 +631,6 @@ describe('Validate cli', () => {
 
     describe('${root}', () => {
         // cspell:ignore zqxgenerated zqxvendor zqxsrc zqxoverride
-        const pathGlobRoot = (...parts: string[]) => pathFeat('glob-root', ...parts);
 
         test.each`
             layout                      | root                 | config                     | generated | vendor
@@ -653,6 +656,49 @@ describe('Validate cli', () => {
             expect(output.includes('zqxsrc')).toBe(true);
             // The override applies to the root's `src` folder.
             expect(output.includes('zqxoverride')).toBe(false);
+        });
+    });
+
+    describe('--no-legacy-glob-behavior', () => {
+        test.each`
+            flags                            | generated
+            ${[]}                            | ${false}
+            ${['--legacy-glob-behavior']}    | ${false}
+            ${['--no-legacy-glob-behavior']} | ${true}
+        `('lint --root with a config file without a version $flags', async ({ flags, generated }) => {
+            const cmd = argv(
+                'lint',
+                '--root',
+                pathGlobRoot('project'),
+                '--config',
+                pathGlobRoot('configs', 'cspell.no-version.json'),
+                ...flags,
+                '--no-progress',
+                '**',
+            );
+            const result = app.run(getCommander(), cmd);
+            await expect(result).rejects.toThrow(app.CheckFailed);
+            const output = JSON.stringify(logger.normalizedHistory());
+            // `/generated/**` is relative to the root unless the switch is disabled.
+            expect(output.includes('zqxgenerated')).toBe(generated);
+        });
+    });
+
+    describe('the legacy glob behavior warning', () => {
+        test.each`
+            flags                            | warns
+            ${[]}                            | ${true}
+            ${['--no-legacy-glob-behavior']} | ${false}
+        `('lint --root with a nested config file without a version $flags', async ({ flags, warns }) => {
+            const cmd = argv('lint', '--root', pathFeat('legacy-glob-warning'), ...flags, '--no-progress', '**');
+            const result = app.run(getCommander(), cmd);
+            await expect(result).rejects.toThrow(app.CheckFailed);
+            const output = JSON.stringify(logger.normalizedHistory());
+            expect(output.includes('zqxsrc')).toBe(true);
+            // `/generated/**` in `sub/cspell.json` misses `sub/generated` while it's relative to the root.
+            expect(output.includes('zqxgenerated')).toBe(warns);
+            expect(output.includes('Use \\"globRoot\\": \\"${root}\\"')).toBe(warns);
+            expect(/sub[\\/]+cspell\.json/.test(output)).toBe(warns);
         });
     });
 

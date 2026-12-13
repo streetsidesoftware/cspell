@@ -1074,10 +1074,10 @@ describe.each(['.vscode', '.config'])('resolveGlobRoot for a config file in %s',
 });
 
 describe('setContext', () => {
-    async function writeConfig(name: string): Promise<string> {
+    async function writeConfig(name: string, settings?: CSpellUserSettings): Promise<string> {
         const tempDir = await createTempFolder(import.meta.url, name);
         const filename = path.join(tempDir, 'cspell.json');
-        await fsp.writeFile(filename, JSON.stringify({ ignorePaths: ['/generated/**'] }));
+        await fsp.writeFile(filename, JSON.stringify(settings ?? { ignorePaths: ['/generated/**'] }));
         return filename;
     }
 
@@ -1103,6 +1103,36 @@ describe('setContext', () => {
 
         loader.setContext({ root, legacyGlobBehavior: false });
         expect((await loader.readSettingsAsync(filename)).globRoot).toBe(path.dirname(filename));
+    });
+
+    test('warns once for a config file whose globs the legacy glob behavior moves', async () => {
+        mockedLogWarning.mockClear();
+        const filename = await writeConfig('set-context-warning');
+        const root = pathToFileURL(rp('samples/'));
+        const loader = createConfigLoader(undefined, { root });
+        await loader.readSettingsAsync(filename);
+        await loader.readSettingsAsync(filename);
+        expect(mockedLogWarning).toHaveBeenCalledTimes(1);
+        expect(mockedLogWarning).toHaveBeenLastCalledWith(expect.stringContaining('"globRoot": "${root}"'));
+        expect(mockedLogWarning).toHaveBeenLastCalledWith(expect.stringContaining('"globRoot": "."'));
+        expect(mockedLogWarning).toHaveBeenLastCalledWith(expect.stringContaining('set-context-warning'));
+
+        mockedLogWarning.mockClear();
+        loader.setContext({ root, legacyGlobBehavior: false });
+        await loader.readSettingsAsync(filename);
+        expect(mockedLogWarning).not.toHaveBeenCalled();
+    });
+
+    test.each`
+        name                           | settings
+        ${'set-context-single-ignore'} | ${{ ignorePaths: 'generated/**' }}
+        ${'set-context-single-files'}  | ${{ files: 'src/**' }}
+        ${'set-context-no-filename'}   | ${{ overrides: [{ words: ['zqxword'] }] }}
+    `('loads a config file with $settings under the legacy glob behavior', async ({ name, settings }) => {
+        const filename = await writeConfig(name, settings);
+        const loader = createConfigLoader(undefined, { root: pathToFileURL(rp('samples/')) });
+        const result = await loader.readSettingsAsync(filename);
+        expect(result.__importRef?.error).toBeUndefined();
     });
 
     test('the same context keeps the cached config files', async () => {
@@ -2020,4 +2050,4 @@ function iRef(filenameOrRef: string | ImportFileRef | ImportFileRefWithError | U
     return typeof filenameOrRef === 'string' ? { filename: filenameOrRef } : filenameOrRef;
 }
 
-// cspell:ignore unstub
+// cspell:ignore unstub zqxword
