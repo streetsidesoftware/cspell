@@ -872,7 +872,8 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL, cont
 
 function legacyGlobBehaviorMessage(newGlobRoot: string): string {
     return (
-        'The `--root` option causes globs in this config file to use legacy behavior that will change in an upcoming version. ' +
+        'The `--root` option causes globs in this config file to use legacy behavior ' +
+        'that will change in an upcoming version. ' +
         'Use "globRoot": "${root}" to keep the legacy behavior and ' +
         `"globRoot": "${newGlobRoot}" to use the new behavior.`
     );
