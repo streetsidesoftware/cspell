@@ -9,17 +9,17 @@ import { shouldWarnAboutLegacyGlobs } from './legacyGlobBehavior.js';
 describe('shouldWarnAboutLegacyGlobs', () => {
     const root = pathToFileURL('/repo/');
     const cfgUrl = pathToFileURL('/repo/packages/a/cspell.json');
-    const tied = { ignorePaths: ['/generated/**'] };
+    const withDependentGlob = { ignorePaths: ['/generated/**'] };
 
     test.each`
         settings                                                       | context                                | expected
-        ${tied}                                                        | ${{ root }}                            | ${true}
-        ${tied}                                                        | ${{ root, legacyGlobBehavior: true }}  | ${true}
-        ${tied}                                                        | ${{ root, legacyGlobBehavior: false }} | ${false}
-        ${tied}                                                        | ${{}}                                  | ${false}
-        ${{ ...tied, version: '0.2' }}                                 | ${{ root }}                            | ${false}
-        ${{ ...tied, version: '0.1' }}                                 | ${{ root }}                            | ${false}
-        ${{ ...tied, globRoot: '${cwd}' }}                             | ${{ root }}                            | ${false}
+        ${withDependentGlob}                                           | ${{ root }}                            | ${true}
+        ${withDependentGlob}                                           | ${{ root, legacyGlobBehavior: true }}  | ${true}
+        ${withDependentGlob}                                           | ${{ root, legacyGlobBehavior: false }} | ${false}
+        ${withDependentGlob}                                           | ${{}}                                  | ${false}
+        ${{ ...withDependentGlob, version: '0.2' }}                    | ${{ root }}                            | ${false}
+        ${{ ...withDependentGlob, version: '0.1' }}                    | ${{ root }}                            | ${false}
+        ${{ ...withDependentGlob, globRoot: '${cwd}' }}                | ${{ root }}                            | ${false}
         ${{}}                                                          | ${{ root }}                            | ${false}
         ${{ files: ['src/**'] }}                                       | ${{ root }}                            | ${true}
         ${{ files: ['**/*.md'] }}                                      | ${{ root }}                            | ${false}
@@ -32,7 +32,7 @@ describe('shouldWarnAboutLegacyGlobs', () => {
         ${{ ignorePaths: '/generated/**' }}                            | ${{ root }}                            | ${true}
         ${{ files: 'src/**' }}                                         | ${{ root }}                            | ${true}
         ${{ overrides: [{ words: ['x'] }] }}                           | ${{ root }}                            | ${false}
-        ${{ ...tied, globRoot: null }}                                 | ${{ root }}                            | ${true}
+        ${{ ...withDependentGlob, globRoot: null }}                    | ${{ root }}                            | ${true}
         ${{ ignorePaths: ['node_modules', '!keep', 'generated/'] }}    | ${{ root }}                            | ${false}
         ${{ ignorePaths: ['/generated/'] }}                            | ${{ root }}                            | ${true}
         ${{ ignorePaths: [{ glob: 'node_modules' }] }}                 | ${{ root }}                            | ${false}
@@ -50,7 +50,7 @@ describe('shouldWarnAboutLegacyGlobs', () => {
         ${'/repo/packages/.vscode/cspell.json'} | ${true}
         ${'/repo/docs/cspell.json'}             | ${true}
     `('a config file at $config', ({ config, expected }) => {
-        expect(shouldWarnAboutLegacyGlobs(tied, pathToFileURL(config), { root })).toBe(expected);
+        expect(shouldWarnAboutLegacyGlobs(withDependentGlob, pathToFileURL(config), { root })).toBe(expected);
     });
 });
 

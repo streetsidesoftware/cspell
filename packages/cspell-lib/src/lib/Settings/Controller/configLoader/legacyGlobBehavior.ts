@@ -33,13 +33,13 @@ export function shouldWarnAboutLegacyGlobs(
     if (typeof settings.globRoot === 'string' || !usesLegacyGlobRoot(settings, context)) return false;
     const globRootUrl = new URL(calculateRelativeGlobRoot(urlSettingsFile), urlSettingsFile);
     if (formatGlobRoot(globRootUrl) === formatGlobRoot(context.root)) return false;
-    return hasTiedGlob(settings);
+    return hasGlobDependentUponGlobRoot(settings);
 }
 
-function hasTiedGlob(settings: CSpellSettingsWST): boolean {
-    if (someGlob(settings.files, isTiedGlob)) return true;
-    if (someGlob(settings.ignorePaths, isTiedNestedGlob)) return true;
-    return !!settings.overrides?.some((override) => someGlob(override.filename, isTiedNestedGlob));
+function hasGlobDependentUponGlobRoot(settings: CSpellSettingsWST): boolean {
+    if (someGlob(settings.files, isGlobDependentUponGlobRoot)) return true;
+    if (someGlob(settings.ignorePaths, isNestedGlobDependentUponGlobRoot)) return true;
+    return !!settings.overrides?.some((override) => someGlob(override.filename, isNestedGlobDependentUponGlobRoot));
 }
 
 /**
@@ -54,8 +54,8 @@ function someGlob(globs: Glob | Glob[] | undefined, test: (glob: Glob) => boolea
  * Tell whether a glob changes what it matches when its glob root moves.
  * A glob that starts with `**`, `${cwd}` or `${root}`, after any `!`, doesn't.
  */
-function isTiedGlob(glob: Glob): boolean {
-    if (typeof glob !== 'string') return glob.root === undefined && isTiedGlob(glob.glob);
+function isGlobDependentUponGlobRoot(glob: Glob): boolean {
+    if (typeof glob !== 'string') return glob.root === undefined && isGlobDependentUponGlobRoot(glob.glob);
     return !/^!*(?:\*\*|\$\{cwd\}|\$\{root\})/.test(glob);
 }
 
@@ -63,7 +63,7 @@ function isTiedGlob(glob: Glob): boolean {
  * Tell whether an `ignorePaths` or `overrides` glob changes what it matches when its glob root moves.
  * These globs match at any depth when their only slash is a trailing one, such as `node_modules` or `generated/`.
  */
-function isTiedNestedGlob(glob: Glob): boolean {
-    if (typeof glob !== 'string') return glob.root === undefined && isTiedNestedGlob(glob.glob);
-    return isTiedGlob(glob) && glob.replace(/\/$/, '').includes('/');
+function isNestedGlobDependentUponGlobRoot(glob: Glob): boolean {
+    if (typeof glob !== 'string') return glob.root === undefined && isNestedGlobDependentUponGlobRoot(glob.glob);
+    return isGlobDependentUponGlobRoot(glob) && glob.replace(/\/$/, '').includes('/');
 }
