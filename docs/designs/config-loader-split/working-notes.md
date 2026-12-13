@@ -9,12 +9,12 @@ source of truth.
 
 ### The config loader context: whichever of step 2 and phase 6 lands first
 
-- [ ] Add the config loader context type (the shape being explored is in Notes). It holds what the step that creates it
+- [x] Add the config loader context type (the shape being explored is in Notes). It holds what the step that creates it
       needs. The other step adds its own fields.
-- [ ] `setContext` on the shared loader sets the global config loader context and clears every cache that depends on it.
-- [ ] Until it's set, the global config loader context has no root, the switch enabled, and the environment variables
+- [x] `setContext` on the shared loader sets the global config loader context and clears every cache that depends on it.
+- [x] Until it's set, the global config loader context has no root, the switch enabled, and the environment variables
       and working directory of the process.
-- [ ] `createConfigLoader` takes a context, for a caller that needs its own.
+- [x] `createConfigLoader` takes a context, for a caller that needs its own.
 
 ### Step 1: the `.vscode` fix
 
@@ -25,15 +25,15 @@ source of truth.
 
 ### Step 2: the config loader context
 
-- [ ] The config loader context holds the root and the `legacyGlobBehavior` switch, enabled by default.
-- [ ] The lint API (`lint()` in `application.mts`, which cspell-action calls; `runLint` in `lint.ts` sets it) sets the
+- [x] The config loader context holds the root and the `legacyGlobBehavior` switch, enabled by default.
+- [x] The lint API (`lint()` in `application.mts`, which cspell-action calls; `runLint` in `lint.ts` sets it) sets the
       global config loader context from its root when one was given (not the working directory default) and the switch.
       The CLI passes `--root`, else `CSPELL_ROOT`, as its root. Update the comment in `application.mts`, which says
       `CSPELL_ROOT` stays out. The CLI goes through it. Results don't change, unless someone set `CSPELL_GLOB_ROOT` by
       hand. Setting the config loader context clears the caches that depend on it.
-- [ ] A config with no `version` and no `globRoot` takes `${root}` as its glob root only when the switch is enabled and
+- [x] A config with no `version` and no `globRoot` takes `${root}` as its glob root only when the switch is enabled and
       a root was given.
-- [ ] Remove the `CSPELL_GLOB_ROOT` side channel:
+- [x] Remove the `CSPELL_GLOB_ROOT` side channel:
   - Remove `setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, …)` from `lint.ts`. The root reaches the loader through the
     config loader context.
   - `resolveGlobRoot` (`configLoader.ts`) stops reading `getEnv`. Version 0.1 takes `${root}` when the config loader
@@ -48,8 +48,9 @@ source of truth.
     passes to its cspell runs. Someone who set it by hand sets `"globRoot"` to that folder in the config instead.
   - Remove `ENV_CSPELL_GLOB_ROOT` from cspell-lib's API. A caller that set it gets a build error, which prompts a fix,
     instead of code that silently stops working.
-- [ ] Update the `globRoot` doc comment (`CSpellSettingsDef.ts`), which says version 0.1 defaults to `${cwd}`: it's
+- [x] Update the `globRoot` doc comment (`CSpellSettingsDef.ts`), which says version 0.1 defaults to `${cwd}`: it's
       `${root}` when a root was given, else `${cwd}`. Regenerate the schema.
+- [x] Its own `fix:` PR, from `main`: [#9842]. The config loader context landed with it.
 
 ### Step 3: the switch's options and the warning
 
@@ -261,3 +262,4 @@ setContext(context: ConfigLoaderContext): void; // sets the context and flushes 
 
 [#9832]: https://github.com/streetsidesoftware/cspell/issues/9832
 [#9838]: https://github.com/streetsidesoftware/cspell/issues/9838
+[#9842]: https://github.com/streetsidesoftware/cspell/issues/9842
