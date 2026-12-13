@@ -50,7 +50,7 @@ import { ConfigSearch } from './configSearch.js';
 import { configErrorToRawSettings, configToRawSettings } from './configToRawSettings.js';
 import { defaultSettings } from './defaultSettings.js';
 import { extractImports } from './extractImportErrors.js';
-import { legacyGlobBehaviorMovesGlobs, nestedConfigDirectories } from './legacyGlobBehavior.js';
+import { legacyGlobBehaviorMovesGlobs, nestedConfigDirectories, ownGlobRootValue } from './legacyGlobBehavior.js';
 import {
     normalizeCacheSettings,
     normalizeDictionaryDefs,
@@ -623,7 +623,7 @@ export class ConfigLoader implements IConfigLoader {
         assert(source);
 
         if (legacyGlobBehaviorMovesGlobs(rawSettings, url, this.#context)) {
-            logWarning(validationMessage(legacyGlobBehaviorMessage, url));
+            logWarning(validationMessage(legacyGlobBehaviorMessage(ownGlobRootValue(url)), url));
         }
 
         // Fix up dictionaryDefinitions
@@ -870,10 +870,13 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL, cont
           : addTrailingSlash(globRoot).href;
 }
 
-const legacyGlobBehaviorMessage =
-    'Globs in this config file are relative to the root, because it has no "version" and no "globRoot". ' +
-    'This changes in v11. To keep it, add "globRoot": "${root}". ' +
-    'Otherwise, check the globs and disable legacyGlobBehavior (--no-legacy-glob-behavior).';
+function legacyGlobBehaviorMessage(newGlobRoot: string): string {
+    return (
+        'The `--root` option causes globs in this config file to use legacy behavior that will change in an upcoming version. ' +
+        'Use "globRoot": "${root}" to keep the legacy behavior and ' +
+        `"globRoot": "${newGlobRoot}" to use the new behavior.`
+    );
+}
 
 function validationMessage(msg: string, url: URL) {
     return msg + `\n  File: "${toMessageFileName(url)}"`;

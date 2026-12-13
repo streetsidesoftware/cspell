@@ -2,7 +2,7 @@ import { pathToFileURL } from 'node:url';
 
 import { describe, expect, test } from 'vitest';
 
-import { legacyGlobBehaviorMovesGlobs } from './legacyGlobBehavior.js';
+import { legacyGlobBehaviorMovesGlobs, ownGlobRootValue } from './legacyGlobBehavior.js';
 
 describe('legacyGlobBehaviorMovesGlobs', () => {
     const root = pathToFileURL('/repo/');
@@ -40,5 +40,17 @@ describe('legacyGlobBehaviorMovesGlobs', () => {
         ${'/repo/docs/cspell.json'}             | ${true}
     `('a config file at $config', ({ config, expected }) => {
         expect(legacyGlobBehaviorMovesGlobs(tied, pathToFileURL(config), { root })).toBe(expected);
+    });
+});
+
+describe('ownGlobRootValue', () => {
+    test.each`
+        config                                  | expected
+        ${'/repo/cspell.json'}                  | ${'.'}
+        ${'/repo/docs/cspell.json'}             | ${'.'}
+        ${'/repo/.config/cspell.json'}          | ${'..'}
+        ${'/repo/packages/.vscode/cspell.json'} | ${'..'}
+    `('a config file at $config', ({ config, expected }) => {
+        expect(ownGlobRootValue(pathToFileURL(config))).toBe(expected);
     });
 });

@@ -1114,6 +1114,7 @@ describe('setContext', () => {
         await loader.readSettingsAsync(filename);
         expect(mockedLogWarning).toHaveBeenCalledTimes(1);
         expect(mockedLogWarning).toHaveBeenLastCalledWith(expect.stringContaining('"globRoot": "${root}"'));
+        expect(mockedLogWarning).toHaveBeenLastCalledWith(expect.stringContaining('"globRoot": "."'));
         expect(mockedLogWarning).toHaveBeenLastCalledWith(expect.stringContaining('set-context-warning'));
 
         mockedLogWarning.mockClear();

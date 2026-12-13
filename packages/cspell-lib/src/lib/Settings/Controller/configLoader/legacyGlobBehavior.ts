@@ -36,12 +36,17 @@ export function legacyGlobBehaviorMovesGlobs(
 }
 
 /**
- * The glob root a config file with no `version` and no `globRoot` takes when the legacy glob behavior doesn't apply.
+ * The `globRoot` value, relative to the config file, that a config file with no `version` and no `globRoot` takes
+ * when the legacy glob behavior doesn't apply.
+ * @param urlSettingsFile - The config file.
  */
-function ownGlobRoot(urlSettingsFile: URL): URL {
+export function ownGlobRootValue(urlSettingsFile: URL): '.' | '..' {
     const dir = new URL('.', urlSettingsFile);
-    const dirName = path.posix.basename(dir.pathname);
-    return dirName in nestedConfigDirectories ? new URL('..', dir) : dir;
+    return path.posix.basename(dir.pathname) in nestedConfigDirectories ? '..' : '.';
+}
+
+function ownGlobRoot(urlSettingsFile: URL): URL {
+    return new URL(ownGlobRootValue(urlSettingsFile), urlSettingsFile);
 }
 
 function isSameFolder(a: URL, b: URL): boolean {
