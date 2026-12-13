@@ -1,8 +1,7 @@
+import { canReadEnv, getEnv } from '@streetsidesoftware/env-toolkit';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-import { getEnv } from './env.js';
-
-describe('getEnv', () => {
+describe('Validate @streetsidesoftware/env-toolkit assumptions', () => {
     afterEach(() => {
         vi.unstubAllEnvs();
         vi.unstubAllGlobals();
@@ -10,6 +9,7 @@ describe('getEnv', () => {
 
     test('reads the variable without Deno', () => {
         vi.stubEnv('CSPELL_TEST_ENV', 'value');
+        expect(canReadEnv('CSPELL_TEST_ENV')).toBe(true);
         expect(getEnv('CSPELL_TEST_ENV')).toBe('value');
     });
 
@@ -23,14 +23,15 @@ describe('getEnv', () => {
     });
 
     test.each`
-        state        | expected
-        ${'granted'} | ${'value'}
-        ${'prompt'}  | ${undefined}
-        ${'denied'}  | ${undefined}
-    `('Deno permission $state', ({ state, expected }) => {
+        state        | canRead  | expected
+        ${'granted'} | ${true}  | ${'value'}
+        ${'prompt'}  | ${false} | ${undefined}
+        ${'denied'}  | ${false} | ${undefined}
+    `('Deno permission $state', ({ state, canRead, expected }) => {
         vi.stubEnv('CSPELL_TEST_ENV', 'value');
         const querySync = vi.fn(() => ({ state }));
         vi.stubGlobal('Deno', { permissions: { querySync } });
+        expect(canReadEnv('CSPELL_TEST_ENV')).toBe(canRead);
         expect(getEnv('CSPELL_TEST_ENV')).toBe(expected);
         expect(querySync).toHaveBeenCalledWith({ name: 'env', variable: 'CSPELL_TEST_ENV' });
     });

@@ -1,7 +1,8 @@
 import { fileURLToPath } from 'node:url';
 
+import { canReadEnv, getEnv } from '@streetsidesoftware/env-toolkit';
+
 import type { VFileSystem } from '../fileSystem.js';
-import { canReadEnv, getEnv } from './env.js';
 import type { PlaceholderIssue } from './FilePathError.js';
 import { FilePathError, PlaceholderSubstitutionError } from './FilePathError.js';
 import {
