@@ -9,11 +9,11 @@ const nestedConfigDirectories: Record<string, true> = {
 };
 
 /**
- * The glob root, relative to the config file's folder, that a config file takes when its globs are relative to its
- * own location.
+ * The glob root a config file uses when it sets none, relative to the config file's folder.
  * @param urlSettingsFile - The config file.
+ * @returns `..` for a config file in a `.vscode` or `.config` folder, otherwise `.`.
  */
-export function ownGlobRootValue(urlSettingsFile: URL): '.' | '..' {
+export function calculateGlobRootForUrl(urlSettingsFile: URL): '.' | '..' {
     const dir = new URL('.', urlSettingsFile);
     return path.posix.basename(dir.pathname) in nestedConfigDirectories ? '..' : '.';
 }

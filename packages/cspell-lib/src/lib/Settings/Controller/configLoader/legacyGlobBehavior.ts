@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url';
 import type { Glob } from '@cspell/cspell-types';
 
 import { windowsDriveLetterToUpper } from '../../../util/url.js';
+import { calculateGlobRootForUrl } from './calculateGlobRootForUrl.js';
 import type { ConfigLoaderContext } from './ConfigLoaderContext.js';
 import { isLegacyGlobBehaviorEnabled } from './ConfigLoaderContext.js';
-import { ownGlobRootValue } from './ownGlobRoot.js';
 import type { CSpellSettingsWST } from './types.js';
 
 /**
@@ -24,12 +24,8 @@ export function legacyGlobBehaviorMovesGlobs(
     const { root } = context;
     if (!root || !isLegacyGlobBehaviorEnabled(context)) return false;
     if (settings.version || settings.globRoot !== undefined) return false;
-    if (isSameFolder(ownGlobRoot(urlSettingsFile), root)) return false;
+    if (isSameFolder(new URL(calculateGlobRootForUrl(urlSettingsFile), urlSettingsFile), root)) return false;
     return hasTiedGlob(settings);
-}
-
-function ownGlobRoot(urlSettingsFile: URL): URL {
-    return new URL(ownGlobRootValue(urlSettingsFile), urlSettingsFile);
 }
 
 function isSameFolder(a: URL, b: URL): boolean {

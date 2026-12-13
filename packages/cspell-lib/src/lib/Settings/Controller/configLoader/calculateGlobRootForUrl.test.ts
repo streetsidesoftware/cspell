@@ -2,9 +2,9 @@ import { pathToFileURL } from 'node:url';
 
 import { describe, expect, test } from 'vitest';
 
-import { ownGlobRootValue } from './ownGlobRoot.js';
+import { calculateGlobRootForUrl } from './calculateGlobRootForUrl.js';
 
-describe('ownGlobRootValue', () => {
+describe('calculateGlobRootForUrl', () => {
     test.each`
         config                                  | expected
         ${'/repo/cspell.json'}                  | ${'.'}
@@ -12,6 +12,6 @@ describe('ownGlobRootValue', () => {
         ${'/repo/.config/cspell.json'}          | ${'..'}
         ${'/repo/packages/.vscode/cspell.json'} | ${'..'}
     `('a config file at $config', ({ config, expected }) => {
-        expect(ownGlobRootValue(pathToFileURL(config))).toBe(expected);
+        expect(calculateGlobRootForUrl(pathToFileURL(config))).toBe(expected);
     });
 });

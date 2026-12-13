@@ -42,6 +42,7 @@ import { createCSpellSettingsInternal as csi } from '../../internal/index.js';
 import { ConfigFileReadError, ImportError } from '../ImportError.js';
 import type { LoaderResult } from '../pnpLoader.js';
 import { pnpLoader } from '../pnpLoader.js';
+import { calculateGlobRootForUrl } from './calculateGlobRootForUrl.js';
 import type { ConfigLoaderContext } from './ConfigLoaderContext.js';
 import { isLegacyGlobBehaviorEnabled, isSameConfigLoaderContext } from './ConfigLoaderContext.js';
 import { searchPlaces } from './configLocations.js';
@@ -61,7 +62,6 @@ import {
     normalizeReporters,
     normalizeSettingsGlobs,
 } from './normalizeRawSettings.js';
-import { ownGlobRootValue } from './ownGlobRoot.js';
 import type { PnPSettingsOptional } from './PnPSettings.js';
 import { defaultPnPSettings, normalizePnPSettings } from './PnPSettings.js';
 import type { CSpellSettingsI, CSpellSettingsWST } from './types.js';
@@ -624,7 +624,7 @@ export class ConfigLoader implements IConfigLoader {
         assert(source);
 
         if (legacyGlobBehaviorMovesGlobs(rawSettings, url, this.#context)) {
-            logWarning(validationMessage(legacyGlobBehaviorMessage(ownGlobRootValue(url)), url));
+            logWarning(validationMessage(legacyGlobBehaviorMessage(calculateGlobRootForUrl(url)), url));
         }
 
         // Fix up dictionaryDefinitions
@@ -852,7 +852,8 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL, cont
     const useDefaultGlobRoot =
         settings.version === configSettingsFileVersion0_1 ||
         (hasRoot && !settings.version && isLegacyGlobBehaviorEnabled(context));
-    const rawRoot = settings.globRoot ?? (useDefaultGlobRoot ? defaultGlobRoot : ownGlobRootValue(urlSettingsFile));
+    const rawRoot =
+        settings.globRoot ?? (useDefaultGlobRoot ? defaultGlobRoot : calculateGlobRootForUrl(urlSettingsFile));
 
     const globRoot =
         rawRoot.startsWith('${cwd}') || rawRoot.startsWith('${root}')
