@@ -59,8 +59,8 @@ source of truth.
       any `!`), `${cwd}` or `${root}`. An `ignorePaths` or `overrides` glob with no slash, or only a trailing one,
       matches at any depth, so it isn't tied. It says to use `"globRoot": "${root}"` to keep the legacy behavior, or
       `"."` (`".."` in `.vscode` or `.config`) for the new one.
-- [ ] A command-line option for the switch, `--no-legacy-glob-behavior` under "Legacy Options:", and the lint API
-      takes it. Disabling it changes the lint cache's context tag.
+- [ ] A command-line option for the switch, `--no-legacy-glob-behavior` under "Legacy Options:", and the lint API takes
+      it. The lint cache's context tag records the switch as given.
 - [ ] Its own PR: [#9847].
 - [ ] The warnings for the main config file and its imports go to `console.warn`, because lint reads them before it
       hands the logger to the reporter. Config files found next to the documents are read later, and their warnings
@@ -144,8 +144,7 @@ source of truth.
 
 ### Later
 
-- [ ] v11: the switch is disabled by default. The lint cache's context tag and the form of the flag `--help` shows flip
-      with it.
+- [ ] v11: the switch is disabled by default. The form of the flag `--help` shows flips with it.
 - [ ] v12: the switch is removed.
 
 ### Finishing
