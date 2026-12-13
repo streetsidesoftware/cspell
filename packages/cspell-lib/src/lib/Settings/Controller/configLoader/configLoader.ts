@@ -8,7 +8,7 @@ import { autoResolve, AutoResolveMap } from '@streetsidesoftware/auto-resolve-ma
 import type { CSpellConfigFileReaderWriter, ICSpellConfigFile, IO, TextFile } from 'cspell-config-lib';
 import { createReaderWriter, CSpellConfigFile, CSpellConfigFileWithErrors } from 'cspell-config-lib';
 import { CSPELL_VFS_PROTOCOL, isUrlLike, toFileURL } from 'cspell-io';
-import { URI, Utils as UriUtils } from 'vscode-uri';
+import { URI } from 'vscode-uri';
 
 import { onClearCache } from '../../../events/index.js';
 import type { VFileSystem } from '../../../fileSystem.js';
@@ -50,7 +50,7 @@ import { ConfigSearch } from './configSearch.js';
 import { configErrorToRawSettings, configToRawSettings } from './configToRawSettings.js';
 import { defaultSettings } from './defaultSettings.js';
 import { extractImports } from './extractImportErrors.js';
-import { legacyGlobBehaviorMovesGlobs, nestedConfigDirectories, ownGlobRootValue } from './legacyGlobBehavior.js';
+import { legacyGlobBehaviorMovesGlobs } from './legacyGlobBehavior.js';
 import {
     normalizeCacheSettings,
     normalizeDictionaryDefs,
@@ -61,6 +61,7 @@ import {
     normalizeReporters,
     normalizeSettingsGlobs,
 } from './normalizeRawSettings.js';
+import { ownGlobRootValue } from './ownGlobRoot.js';
 import type { PnPSettingsOptional } from './PnPSettings.js';
 import { defaultPnPSettings, normalizePnPSettings } from './PnPSettings.js';
 import type { CSpellSettingsI, CSpellSettingsWST } from './types.js';
@@ -846,17 +847,12 @@ export function loadPnP(pnpSettings: PnPSettingsOptional, searchFrom: URL): Prom
 function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL, context: ConfigLoaderContext): string {
     const urlSettingsFileDir = new URL('.', urlSettingsFile);
     const uriSettingsFileDir = URI.parse(urlSettingsFileDir.href);
-
-    const settingsFileDirName = UriUtils.basename(uriSettingsFileDir);
-
-    const isNestedConfig = settingsFileDirName in nestedConfigDirectories;
-    const settingsFileDir = (isNestedConfig ? UriUtils.dirname(uriSettingsFileDir) : uriSettingsFileDir).toString();
     const hasRoot = !!context.root;
     const defaultGlobRoot = hasRoot ? '${root}' : '${cwd}';
     const useDefaultGlobRoot =
         settings.version === configSettingsFileVersion0_1 ||
         (hasRoot && !settings.version && isLegacyGlobBehaviorEnabled(context));
-    const rawRoot = settings.globRoot ?? (useDefaultGlobRoot ? defaultGlobRoot : settingsFileDir);
+    const rawRoot = settings.globRoot ?? (useDefaultGlobRoot ? defaultGlobRoot : ownGlobRootValue(urlSettingsFile));
 
     const globRoot =
         rawRoot.startsWith('${cwd}') || rawRoot.startsWith('${root}')

@@ -6,15 +6,8 @@ import type { Glob } from '@cspell/cspell-types';
 import { windowsDriveLetterToUpper } from '../../../util/url.js';
 import type { ConfigLoaderContext } from './ConfigLoaderContext.js';
 import { isLegacyGlobBehaviorEnabled } from './ConfigLoaderContext.js';
+import { ownGlobRootValue } from './ownGlobRoot.js';
 import type { CSpellSettingsWST } from './types.js';
-
-/**
- * A config file in one of these folders takes the folder above as its glob root.
- */
-export const nestedConfigDirectories: Record<string, true> = {
-    '.vscode': true,
-    '.config': true, // this should be removed in the future, but it is a breaking change.
-};
 
 /**
  * Whether the legacy glob behavior moves a config file's glob root to the root, and the file has globs that move with
@@ -33,16 +26,6 @@ export function legacyGlobBehaviorMovesGlobs(
     if (settings.version || settings.globRoot !== undefined) return false;
     if (isSameFolder(ownGlobRoot(urlSettingsFile), root)) return false;
     return hasTiedGlob(settings);
-}
-
-/**
- * The `globRoot` value, relative to the config file, that a config file with no `version` and no `globRoot` takes
- * when the legacy glob behavior doesn't apply.
- * @param urlSettingsFile - The config file.
- */
-export function ownGlobRootValue(urlSettingsFile: URL): '.' | '..' {
-    const dir = new URL('.', urlSettingsFile);
-    return path.posix.basename(dir.pathname) in nestedConfigDirectories ? '..' : '.';
 }
 
 function ownGlobRoot(urlSettingsFile: URL): URL {
