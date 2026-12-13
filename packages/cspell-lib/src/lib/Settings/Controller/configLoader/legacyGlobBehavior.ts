@@ -6,7 +6,8 @@ import { calculateGlobRootForUrl, formatGlobRoot } from './globRoot.js';
 import type { CSpellSettingsWST } from './types.js';
 
 /**
- * Whether a config file that sets no `globRoot` takes the root as its glob root, because of the legacy glob behavior.
+ * Tell whether a config file that sets no `globRoot` takes the root as its glob root, because of the legacy glob
+ * behavior.
  * @param settings - The config file's settings, before they are normalized.
  * @param context - The run's context.
  */
@@ -18,8 +19,8 @@ export function usesLegacyGlobRoot(
 }
 
 /**
- * Whether the legacy glob behavior moves a config file's glob root to the root, and the file has globs that move with
- * it.
+ * Tell whether the legacy glob behavior moves a config file's glob root to the root, and the file has globs that move
+ * with it.
  * @param settings - The config file's settings, before they are normalized.
  * @param urlSettingsFile - The config file.
  * @param context - The run's context.
@@ -42,7 +43,7 @@ function hasTiedGlob(settings: CSpellSettingsWST): boolean {
 }
 
 /**
- * Config files take a single glob or a list, and the value can be missing.
+ * Test a config file's globs, which can be a single glob, a list, or missing.
  */
 function someGlob(globs: Glob | Glob[] | undefined, test: (glob: Glob) => boolean): boolean {
     if (!globs) return false;
@@ -50,8 +51,8 @@ function someGlob(globs: Glob | Glob[] | undefined, test: (glob: Glob) => boolea
 }
 
 /**
- * A glob tied to its glob root changes what it matches when the glob root moves.
- * A glob that starts with `**`, `${cwd}` or `${root}`, after any `!`, isn't tied.
+ * Tell whether a glob changes what it matches when its glob root moves.
+ * A glob that starts with `**`, `${cwd}` or `${root}`, after any `!`, doesn't.
  */
 function isTiedGlob(glob: Glob): boolean {
     if (typeof glob !== 'string') return glob.root === undefined && isTiedGlob(glob.glob);
@@ -59,8 +60,8 @@ function isTiedGlob(glob: Glob): boolean {
 }
 
 /**
- * `ignorePaths` and `overrides` globs match at any depth when their only slash is a trailing one,
- * such as `node_modules` or `generated/`, so they aren't tied either.
+ * Tell whether an `ignorePaths` or `overrides` glob changes what it matches when its glob root moves.
+ * These globs match at any depth when their only slash is a trailing one, such as `node_modules` or `generated/`.
  */
 function isTiedNestedGlob(glob: Glob): boolean {
     if (typeof glob !== 'string') return glob.root === undefined && isTiedNestedGlob(glob.glob);

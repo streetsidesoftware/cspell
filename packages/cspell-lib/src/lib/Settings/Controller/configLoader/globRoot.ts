@@ -12,7 +12,8 @@ const nestedConfigDirectories: Record<string, true> = {
 };
 
 /**
- * The glob root, relative to the config file's folder, of a config file whose globs are relative to its own location.
+ * Return the glob root, relative to the config file's folder, of a config file whose globs are relative to its own
+ * location.
  * @param urlSettingsFile - The config file.
  * @returns `..` for a config file in a `.vscode` or `.config` folder, otherwise `.`.
  */
@@ -22,7 +23,7 @@ export function calculateGlobRootForUrl(urlSettingsFile: URL): '.' | '..' {
 }
 
 /**
- * The glob root of a folder, as settings hold it: a path for a local folder, otherwise a URL ending in `/`.
+ * Format a folder as settings hold a glob root: a path for a local folder, otherwise a URL ending in `/`.
  * @param urlFolder - The folder.
  */
 export function formatGlobRoot(urlFolder: URL): string {
