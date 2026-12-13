@@ -31,8 +31,8 @@ export function shouldWarnAboutLegacyGlobs(
     context: ConfigLoaderContext,
 ): boolean {
     if (typeof settings.globRoot === 'string' || !usesLegacyGlobRoot(settings, context)) return false;
-    const ownGlobRoot = new URL(calculateGlobRootForUrl(urlSettingsFile), urlSettingsFile);
-    if (formatGlobRoot(ownGlobRoot) === formatGlobRoot(context.root)) return false;
+    const globRootUrl = new URL(calculateGlobRootForUrl(urlSettingsFile), urlSettingsFile);
+    if (formatGlobRoot(globRootUrl) === formatGlobRoot(context.root)) return false;
     return hasTiedGlob(settings);
 }
 
