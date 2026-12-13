@@ -18,6 +18,8 @@ export interface FingerprintOptions {
     configSearch?: boolean;
     /** Whether the run loads cspell's default configuration. */
     defaultConfiguration?: boolean;
+    /** Whether a config file with no version and no globRoot takes the root as its glob root. */
+    legacyGlobBehavior?: boolean | undefined;
     dictionary?: string[] | undefined;
     disableDictionary?: string[] | undefined;
     forceCheck?: boolean;
@@ -39,6 +41,7 @@ export function calcCacheFingerprint(options: FingerprintOptions, root: string):
         configUrls,
         configSearch,
         defaultConfiguration,
+        legacyGlobBehavior,
         dictionary,
         disableDictionary,
         forceCheck,
@@ -54,6 +57,7 @@ export function calcCacheFingerprint(options: FingerprintOptions, root: string):
         config: configUrls?.length ? configUrls.map((url) => relativeConfigPath(url, root)) : undefined,
         configSearch: configSearch === false ? false : undefined,
         defaultConfiguration: defaultConfiguration === false ? false : undefined,
+        legacyGlobBehavior: legacyGlobBehavior === false ? false : undefined,
         dictionary: dictionary?.length ? dictionary : undefined,
         disableDictionary: disableDictionary?.length ? disableDictionary : undefined,
         forceCheck: forceCheck || undefined,
