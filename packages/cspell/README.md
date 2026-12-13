@@ -613,7 +613,7 @@ _cspell_'s behavior can be controlled through a config file. By default it looks
 - `cspell.yaml`
 - `cspell.yml`
 
-Or you can specify a path to a config file with the `--config <path>` argument on the command line.
+Or you can specify a path to a config file with the `--config <file>` argument on the command line.
 
 ### How Configuration Is Determined
 
