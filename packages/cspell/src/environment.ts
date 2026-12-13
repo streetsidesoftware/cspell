@@ -16,7 +16,6 @@ export interface CSpellEnvironmentVariables {
      * - value: the result of the check
      */
     CSPELL_ENABLE_DICTIONARY_LOG_FIELDS?: string;
-    CSPELL_GLOB_ROOT?: string;
     /**
      * The root folder, used when `--root` is not given.
      */
@@ -53,7 +52,6 @@ export const environmentKeys: EnvironmentKeyNames = {
     CSPELL_ENABLE_DICTIONARY_LOGGING: 'CSPELL_ENABLE_DICTIONARY_LOGGING',
     CSPELL_ENABLE_DICTIONARY_LOG_FILE: 'CSPELL_ENABLE_DICTIONARY_LOG_FILE',
     CSPELL_ENABLE_DICTIONARY_LOG_FIELDS: 'CSPELL_ENABLE_DICTIONARY_LOG_FIELDS',
-    CSPELL_GLOB_ROOT: 'CSPELL_GLOB_ROOT',
     CSPELL_ROOT: 'CSPELL_ROOT',
     CSPELL_CONFIG_PATH: 'CSPELL_CONFIG_PATH',
     CSPELL_DEFAULT_CONFIG_PATH: 'CSPELL_DEFAULT_CONFIG_PATH',
@@ -63,10 +61,6 @@ export const environmentKeys: EnvironmentKeyNames = {
 
 export function getEnvironmentVariables(): CSpellEnvironmentVariables {
     return process.env as CSpellEnvironmentVariables;
-}
-
-export function setEnvironmentVariable<K extends EnvironmentKeys>(key: K, value: CSpellEnvironmentVariables[K]): void {
-    process.env[key] = value;
 }
 
 export function getEnvironmentVariable<K extends EnvironmentKeys>(key: K): CSpellEnvironmentVariables[K] | undefined {
