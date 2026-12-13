@@ -74,9 +74,9 @@ one of them.
   too. A boolean that only enables one effect gets a sentence that says what `true` does.
 - Don't write a paragraph full of `code` references. Split it into sentences or a list.
 - Leave out alternatives you rejected.
-- A function's doc comment says what the function does, then what it needs. When one parameter needs explaining, say
-  it in the text. When more do, give every parameter a `@param`, in order, and keep the obvious ones short. A short
-  `@param` reads better than a description crowded with parameters.
+- A function's doc comment says what the function does, then what it needs. When only one of several parameters needs
+  explaining, say it in the text. When more do, give every parameter a `@param`, in order, and keep the obvious ones
+  short. A short `@param` reads better than a description crowded with parameters.
 - Keep comment lines to 140 characters or fewer.
 - In tests, the test name states the intent. Comment only on setup that isn't obvious.
 - Follow the [Word choice](./writing-for-users.md#word-choice) rules, in internal comments too.
@@ -369,13 +369,13 @@ After: the contract, with the cases that return the glob unchanged, and why they
 async function adjustPossibleDirectory(glob: Glob, root: string): Promise<Glob>;
 ```
 
-Good as it is: what it does, why some locales disappear, and what `undefined` means. The function has the `export`
-keyword, but cspell-lib's entry file doesn't export it, so it's internal.
+Good: what it does, which locales are dropped, what it accepts, and what `undefined` means. Its only parameter gets a
+`@param`. The function has the `export` keyword, but cspell-lib's entry file doesn't export it, so it's internal.
 
 ```ts
 /**
- * Normalize a locale for use with `Intl` and `toLocaleLowerCase`. Locales that `Intl` rejects are dropped.
- * @param locale - a locale or a list of locales, for example `en,tr_TR`.
+ * Normalize locales for use with `Intl` and `toLocaleLowerCase`. Locales that `Intl` rejects are dropped.
+ * @param locale - one or more locales, as an array or a comma-separated string, such as `en,tr_TR`.
  * @returns the valid locales, or `undefined` if there are none.
  */
 export function normalizeLocaleForIntl(locale: LocaleId | LocaleId[] | undefined): string | string[] | undefined;
