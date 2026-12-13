@@ -2,7 +2,7 @@ import { unindent } from '@streetsidesoftware/unindent';
 import type { AddHelpTextContext, Command, CommandOptions } from 'commander';
 
 import * as App from './application.mjs';
-import { collect, crOpt, dropDefaults, formatOptionGroups, prefixCollect } from './commandHelpers.js';
+import { collect, crOpt, dropDefaults, formatOptionGroups, groupIndentWidth, prefixCollect } from './commandHelpers.js';
 import { console } from './console.js';
 import { DEFAULT_CACHE_LOCATION, DEFAULT_CACHE_STRATEGY } from './lint/index.js';
 import type { LinterCliCommandOptions, LinterCliOptions } from './options.js';
@@ -334,11 +334,14 @@ function helpIssueTemplate(opts: LinterCliOptions): string {
 /**
  * Add additional help text to the command.
  * When the verbose flag is set, show the hidden options.
- * @param context
- * @returns
+ * @param context - the lint command's help context.
  */
 function augmentCommandHelp(context: AddHelpTextContext) {
-    return lintHelpAfterOptions(context.command, 'Hidden Options:');
+    const command = context.command;
+    const help = command.createHelp();
+    // The hidden options are indented one level deeper, so narrow their column to line up with the options above.
+    const termWidth = help.padWidth(command, help) - groupIndentWidth;
+    return lintHelpAfterOptions(command, 'Hidden Options:', termWidth);
 }
 
 /**
@@ -349,22 +352,22 @@ function augmentCommandHelp(context: AddHelpTextContext) {
  */
 export function lintHelpForProgram(context: AddHelpTextContext, lintCommand: Command): string {
     lintCommand.parseOptions(context.command.args);
-    return lintHelpAfterOptions(lintCommand, `Hidden options for "${lintCommand.name()}":`);
+    const termWidth = Math.max(...lintCommand.options.map((opt) => opt.flags.length), 0);
+    return lintHelpAfterOptions(lintCommand, `Hidden options for "${lintCommand.name()}":`, termWidth);
 }
 
-function lintHelpAfterOptions(command: Command, hiddenOptionsHeading: string): string {
+function lintHelpAfterOptions(command: Command, hiddenOptionsHeading: string, termWidth: number): string {
     const output: string[] = [];
     const opts = command.opts();
     const showHidden = !!opts.verbose;
     if (showHidden) {
         const hiddenOptions = command.options.filter((opt) => opt.hidden);
-        const flagColWidth = Math.max(...command.options.map((opt) => opt.flags.length), 0);
         const hiddenHelp = formatOptionGroups(
             command,
             hiddenOptionsHeading,
             hiddenOptions,
             getOutputWidth() || 80,
-            flagColWidth,
+            termWidth,
         );
         if (hiddenHelp.length) {
             output.push('\n' + hiddenHelp.join('\n'));

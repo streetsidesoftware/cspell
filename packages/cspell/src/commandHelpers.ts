@@ -69,6 +69,11 @@ export function dropDefaults<T extends object>(command: Command, options: T, key
 const groupIndent = '  ';
 
 /**
+ * How far {@link formatOptionGroups} indents the groups and their options, beyond commander's own indent.
+ */
+export const groupIndentWidth: number = groupIndent.length;
+
+/**
  * Format options under a section heading, split by their help group headings.
  * The group headings and the options are indented one level below the section heading.
  * @param command - the command the options belong to. Its option order sets the order of the groups.
