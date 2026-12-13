@@ -68,7 +68,7 @@ export async function readConfig(
  * Read the config for a command that has no reporter to report config errors.
  * Without a named config, search from the current folder, as `lint` does when no root is given.
  *
- * @throws ConfigReadError if the config file, or a file it imports, cannot be read.
+ * @throws ConfigReadError if a config file, or a file it imports, cannot be read.
  */
 export async function readConfigOrThrow(configFile: BaseOptions['config']): Promise<ConfigInfo> {
     const configInfo = await readConfig(configFile, process.cwd());
