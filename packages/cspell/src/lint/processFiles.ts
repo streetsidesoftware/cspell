@@ -115,6 +115,7 @@ export interface ProcessFilesOptions {
     readonly useColor: boolean;
     readonly cfg: LintRequest;
     readonly configErrors: Set<string>;
+    readonly configWarnings: Set<string>;
     readonly chalk: ChalkInstance;
     readonly userSettings: CSpellSettingsWithSourceTrace;
     readonly cacheSettings: LintCacheSettings;
@@ -154,6 +155,7 @@ export async function processFiles(
         verboseLevel: options.verboseLevel,
         useColor: options.useColor,
         configErrors: options.configErrors,
+        configWarnings: options.configWarnings,
         // We could use the cli settings here but it is much slower.
         // userSettings: cfg.cspellSettingsFromCliOptions,
         userSettings: options.configInfo.config,

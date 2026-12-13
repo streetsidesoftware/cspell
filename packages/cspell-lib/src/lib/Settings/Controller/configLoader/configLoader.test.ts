@@ -1105,22 +1105,22 @@ describe('setContext', () => {
         expect((await loader.readSettingsAsync(filename)).globRoot).toBe(path.dirname(filename));
     });
 
-    test('warns once for a config file whose globs the legacy glob behavior moves', async () => {
+    test('records a warning on a config file whose globs the legacy glob behavior moves', async () => {
         mockedLogWarning.mockClear();
         const filename = await writeConfig('set-context-warning');
         const root = pathToFileURL(rp('samples/'));
         const loader = createConfigLoader(undefined, { root });
-        await loader.readSettingsAsync(filename);
-        await loader.readSettingsAsync(filename);
-        expect(mockedLogWarning).toHaveBeenCalledTimes(1);
-        expect(mockedLogWarning).toHaveBeenLastCalledWith(expect.stringContaining('"globRoot": "${root}"'));
-        expect(mockedLogWarning).toHaveBeenLastCalledWith(expect.stringContaining('"globRoot": "."'));
-        expect(mockedLogWarning).toHaveBeenLastCalledWith(expect.stringContaining('set-context-warning'));
-
-        mockedLogWarning.mockClear();
-        loader.setContext({ root, legacyGlobBehavior: false });
-        await loader.readSettingsAsync(filename);
+        const settings = await loader.readSettingsAsync(filename);
+        expect(settings.__importRef?.warnings).toEqual([
+            {
+                code: 'legacy-glob-behavior',
+                message: expect.stringMatching(/"globRoot": "\$\{root\}".*"globRoot": "\."/),
+            },
+        ]);
         expect(mockedLogWarning).not.toHaveBeenCalled();
+
+        loader.setContext({ root, legacyGlobBehavior: false });
+        expect((await loader.readSettingsAsync(filename)).__importRef?.warnings).toBeUndefined();
     });
 
     test.each`

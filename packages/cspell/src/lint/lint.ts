@@ -50,7 +50,7 @@ import { writeFileOrStream } from '../util/writeFile.js';
 import { calcCacheSettings } from './cache/index.js';
 import type { LintRequest } from './LintRequest.js';
 import type { ProcessFileOptions } from './processFile.js';
-import { countConfigErrors } from './processFile.js';
+import { countConfigErrors, reportConfigWarnings } from './processFile.js';
 import type { ProcessFilesOptions } from './processFiles.js';
 import { processFiles, runResult } from './processFiles.js';
 import type { FileToProcess } from './types.js';
@@ -64,6 +64,7 @@ const { opFilterAsync } = operators;
 export async function runLint(cfg: LintRequest): Promise<RunResult> {
     const reporter = new LintReporter(cfg.reporter, cfg.options);
     const configErrors = new Set<string>();
+    const configWarnings = new Set<string>();
     const verboseLevel = calcVerboseLevel(cfg.options);
     const useColor = cfg.options.color ?? true;
 
@@ -136,6 +137,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
             reporter.info(`Config Files Found:\n    ${configFiles}\n`, MessageTypes.Info);
         }
 
+        reportConfigWarnings(reporter, configInfo.config, processFileOptions);
         const configErrorCount = countConfigErrors(reporter, configInfo, processFileOptions);
         if (configErrorCount && cfg.options.exitCode !== false && !cfg.options.continueOnError) {
             return runResult({ errors: configErrorCount });
@@ -161,6 +163,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
                 verboseLevel,
                 useColor,
                 configErrors,
+                configWarnings,
                 userSettings: configInfo.config,
                 lintReporter: reporter,
                 cacheSettings,
@@ -220,6 +223,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
             verboseLevel,
             useColor,
             configErrors,
+            configWarnings,
             userSettings: configInfo.config,
         };
         return processFileOptionsGeneral;

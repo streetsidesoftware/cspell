@@ -271,6 +271,21 @@ describe('Validate the Application', () => {
             expect(reportedWords(reporter)).toContain('zqxgenerated');
         });
 
+        test.each`
+            legacyGlobBehavior | warns
+            ${undefined}       | ${true}
+            ${false}           | ${false}
+        `(
+            'reports the legacy glob behavior warning for the config file with legacyGlobBehavior $legacyGlobBehavior',
+            testOptions,
+            async ({ legacyGlobBehavior, warns }) => {
+                const reporter = new InMemoryReporter();
+                await App.lint(['**'], { root: j(globRoot, 'project'), config, legacyGlobBehavior }, reporter);
+                const warnings = reporter.log.filter((line) => line.includes('The `--root` option causes globs'));
+                expect(warnings).toEqual(warns ? [expect.stringContaining('cspell.no-version.json')] : []);
+            },
+        );
+
         test('ignores CSPELL_GLOB_ROOT', testOptions, async () => {
             vi.stubEnv('CSPELL_GLOB_ROOT', j(globRoot, 'project'));
             vi.stubEnv('CSPELL_ROOT', j(globRoot, 'configs', 'project'));

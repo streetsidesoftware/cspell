@@ -51,7 +51,7 @@ import { extractImports } from './extractImportErrors.js';
 import { calculateRelativeGlobRoot, formatGlobRoot } from './globRoot.js';
 import {
     calculateLegacyGlobRoot,
-    legacyGlobBehaviorMessage,
+    legacyGlobBehaviorWarning,
     shouldWarnAboutLegacyGlobs,
 } from './legacyGlobBehavior.js';
 import {
@@ -620,14 +620,13 @@ export class ConfigLoader implements IConfigLoader {
         const rawSettings = configToRawSettings(cfgFile);
 
         const url = cfgFile.url;
+        if (rawSettings.__importRef && shouldWarnAboutLegacyGlobs(rawSettings, url, this.#context)) {
+            rawSettings.__importRef = { ...rawSettings.__importRef, warnings: [legacyGlobBehaviorWarning(url)] };
+        }
         const fileRef = rawSettings.__importRef;
         const source = rawSettings.source;
 
         assert(source);
-
-        if (shouldWarnAboutLegacyGlobs(rawSettings, url, this.#context)) {
-            logWarning(validationMessage(legacyGlobBehaviorMessage(url), url));
-        }
 
         // Fix up dictionaryDefinitions
         const settings = {

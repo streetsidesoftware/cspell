@@ -1,4 +1,4 @@
-import type { Glob } from '@cspell/cspell-types';
+import type { Glob, ImportFileWarning } from '@cspell/cspell-types';
 
 import { configSettingsFileVersion0_1 } from '../../constants.js';
 import type { ConfigLoaderContext } from './ConfigLoaderContext.js';
@@ -89,11 +89,11 @@ function isExcludeGlobDependentUponGlobRoot(glob: Glob): boolean {
  * Return the warning for a config file whose glob root the legacy glob behavior moves.
  * @param urlSettingsFile - The config file.
  */
-export function legacyGlobBehaviorMessage(urlSettingsFile: URL): string {
-    return (
+export function legacyGlobBehaviorWarning(urlSettingsFile: URL): ImportFileWarning {
+    const message =
         'The `--root` option causes globs in this config file to use legacy behavior ' +
         'that will change in an upcoming version. ' +
         'Use "globRoot": "${root}" to keep the legacy behavior and ' +
-        `"globRoot": "${calculateRelativeGlobRoot(urlSettingsFile)}" to use the new behavior.`
-    );
+        `"globRoot": "${calculateRelativeGlobRoot(urlSettingsFile)}" to use the new behavior.`;
+    return { code: 'legacy-glob-behavior', message };
 }

@@ -61,6 +61,7 @@ export type {
     GlobDef,
     IgnorePathPresets,
     ImportFileRef,
+    ImportFileWarning,
     InMemorySource,
     LanguageId,
     LanguageIdMultiple,

@@ -15,6 +15,7 @@ import type {
 import {
     extractDependencies,
     extractImportErrors,
+    extractImportWarnings,
     MessageTypes,
     spellCheckDocument,
     Text as cspellText,
@@ -40,6 +41,7 @@ export interface ProcessFileOptions {
     readonly useColor: boolean;
     readonly cfg: LintRequest;
     readonly configErrors: Set<string>;
+    readonly configWarnings: Set<string>;
     readonly chalk: ChalkInstance;
     readonly userSettings: CSpellSettingsWithSourceTrace;
 }
@@ -130,6 +132,7 @@ export async function processFile(
     );
 
     result.configErrors += reportSpellingResultConfigErrors(reporter, spellResult, processFileOptions);
+    reportConfigWarnings(reporter, config, processFileOptions);
 
     reportCheckResult(result, doc, spellResult, config, processFileOptions);
 
@@ -251,4 +254,23 @@ export function countConfigErrors(
     processFileOptions: ProcessFileOptions,
 ): number {
     return reportConfigurationErrors(reporter, configInfo.config, processFileOptions);
+}
+
+/**
+ * Report each config file's warnings once per run.
+ */
+export function reportConfigWarnings(
+    reporter: ProcessFileReporter,
+    config: CSpellSettingsWithSourceTrace,
+    processFileOptions: ProcessFileOptions,
+): void {
+    const { configWarnings } = processFileOptions;
+    for (const ref of extractImportWarnings(config)) {
+        for (const warning of ref.warnings) {
+            const key = ref.filename + '\n' + warning.code + '\n' + warning.message;
+            if (configWarnings.has(key)) continue;
+            configWarnings.add(key);
+            reporter.info(`${warning.message}\n  File: "${relativeToCwd(ref.filename)}"`, MessageTypes.Warning);
+        }
+    }
 }

@@ -30,6 +30,7 @@ export type {
     DictionaryReferenceCollection,
     ICSpellConfigFile,
     ImportFileRefWithError,
+    ImportFileRefWithWarnings,
     RootFolderOptions,
     StopAtLocation,
 } from './Settings/index.js';
@@ -44,6 +45,7 @@ export {
     defaultFileName as defaultSettingsFilename,
     extractDependencies,
     extractImportErrors,
+    extractImportWarnings,
     finalizeSettings,
     getCachedFileSize,
     getDefaultBundledSettingsAsync,

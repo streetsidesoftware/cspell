@@ -1,10 +1,15 @@
-import type { ImportFileRef } from '@cspell/cspell-types';
+import type { ImportFileRef, ImportFileWarning } from '@cspell/cspell-types';
 
 import type { CSpellSettingsWST } from './types.js';
 
 export function extractImportErrors(settings: CSpellSettingsWST): ImportFileRefWithError[] {
     const imports = mergeImportRefs(settings);
     return !imports ? [] : [...imports.values()].filter(isImportFileRefWithError);
+}
+
+export function extractImportWarnings(settings: CSpellSettingsWST): ImportFileRefWithWarnings[] {
+    const imports = mergeImportRefs(settings);
+    return !imports ? [] : [...imports.values()].filter(isImportFileRefWithWarnings);
 }
 
 export function extractImports(settings: CSpellSettingsWST): ImportFileRef[] {
@@ -31,6 +36,14 @@ function mergeImportRefs(left: CSpellSettingsWST, right: CSpellSettingsWST = {})
 
 export interface ImportFileRefWithError extends ImportFileRef {
     error: Error;
+}
+
+export interface ImportFileRefWithWarnings extends ImportFileRef {
+    readonly warnings: readonly ImportFileWarning[];
+}
+
+function isImportFileRefWithWarnings(ref: ImportFileRef): ref is ImportFileRefWithWarnings {
+    return !!ref.warnings?.length;
 }
 
 function isImportFileRefWithError(ref: ImportFileRef): ref is ImportFileRefWithError {

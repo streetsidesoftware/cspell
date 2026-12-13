@@ -697,7 +697,7 @@ describe('Validate cli', () => {
             expect(output.includes('zqxsrc')).toBe(true);
             // `/generated/**` in `sub/cspell.json` misses `sub/generated` while it's relative to the root.
             expect(output.includes('zqxgenerated')).toBe(warns);
-            expect(output.includes('Use \\"globRoot\\": \\"${root}\\"')).toBe(warns);
+            expect(output.split('Use \\"globRoot\\": \\"${root}\\"').length - 1).toBe(warns ? 1 : 0);
             expect(/sub[\\/]+cspell\.json/.test(output)).toBe(warns);
         });
     });
