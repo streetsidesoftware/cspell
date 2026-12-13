@@ -55,10 +55,10 @@ source of truth.
 ### Step 3: the switch's options and the warning
 
 - [ ] The warning, once per config file, naming the file: a root was given, no `version`, no `globRoot`, its own glob
-      root isn't the root, and it has a glob tied to its glob root. That's a glob that doesn't start with `**` (after
-      any `!`), `${cwd}` or `${root}`. An `ignorePaths` or `overrides` glob with no slash, or only a trailing one,
-      matches at any depth, so it isn't tied. It says to use `"globRoot": "${root}"` to keep the legacy behavior, or
-      `"."` (`".."` in `.vscode` or `.config`) for the new one.
+      root isn't the root, and it has a glob that depends on its glob root. That's a glob that doesn't start with `**`
+      (after any `!`), `${cwd}` or `${root}`. An `ignorePaths` or `overrides` glob with no slash, or only a trailing
+      one, matches at any depth, so it doesn't depend on the glob root. It says to use `"globRoot": "${root}"` to keep
+      the legacy behavior, or `"."` (`".."` in `.vscode` or `.config`) for the new one.
 - [ ] A command-line option for the switch, `--no-legacy-glob-behavior` under "Legacy Options:", and the lint API takes
       it. The lint cache's context tag records the switch as given.
 - [ ] Its own PR: [#9847].
