@@ -336,8 +336,8 @@ interface ConfigLoaderContext {
    */
   readonly root?: URL | undefined;
   /**
-   * When enabled and a root is given, a config file with no `version` and no `globRoot` uses the root as its glob
-   * root, instead of its own location.
+   * When enabled and a root is given, globs in a config file with no `version` and no `globRoot` are relative to the
+   * root instead of the config file.
    *
    * The default changes to disabled in v11.
    *
