@@ -74,11 +74,8 @@ const groupIndent = '  ';
 export const groupIndentWidth: number = groupIndent.length;
 
 /**
- * Create the help formatter for {@link formatOptionGroups}.
- * It wraps text to the output width less the extra indent, so the indented lines still fit.
- * @param command - the command whose options are listed.
- * @param helpWidth - the width of the output.
- * @returns the help formatter.
+ * Create the help formatter for {@link formatOptionGroups}, for output that is `helpWidth` wide.
+ * It wraps text narrower by the extra indent, so the indented lines still fit.
  */
 export function createNestedHelp(command: Command, helpWidth: number): Help {
     const helper = command.createHelp();

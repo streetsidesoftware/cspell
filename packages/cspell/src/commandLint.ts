@@ -340,9 +340,8 @@ function helpIssueTemplate(opts: LinterCliOptions): string {
 }
 
 /**
- * Add additional help text to the command.
+ * Add additional help text to the lint command's help.
  * When the verbose flag is set, show the hidden options.
- * @param context - the lint command's help context.
  */
 function augmentCommandHelp(context: AddHelpTextContext): string {
     const command = context.command;
@@ -358,8 +357,6 @@ function augmentCommandHelp(context: AddHelpTextContext): string {
  * The lint help for `cspell --help`.
  * The program answers `--help`, not the lint command, and before the lint options are parsed.
  * So list the lint options here, and parse them from the program's arguments.
- * @param context - the program's help context.
- * @param lintCommand - the lint command.
  */
 export function lintHelpForProgram(context: AddHelpTextContext, lintCommand: Command): string {
     lintCommand.parseOptions(context.command.args);
@@ -388,8 +385,8 @@ function hiddenOptionsHelp(helper: Help, command: Command, heading: string, term
 
 /**
  * The help after the options: the issue template, the hidden options, the relative paths, and more examples.
- * @param opts - the parsed lint options.
- * @param listHiddenOptions - lists the hidden options. It is called only when the verbose flag is set.
+ * The hidden options and the relative paths show only when the verbose flag is set,
+ * so `listHiddenOptions` is called only then.
  */
 function lintHelpAfterOptions(opts: LinterCliOptions, listHiddenOptions: () => string[]): string {
     const output: string[] = [];
