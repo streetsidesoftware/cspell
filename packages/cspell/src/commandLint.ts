@@ -346,12 +346,12 @@ function helpIssueTemplate(opts: LinterCliOptions): string {
  */
 function augmentCommandHelp(context: AddHelpTextContext): string {
     const command = context.command;
-    const opts = command.opts<LinterCliOptions>();
-    if (!opts.verbose) return lintHelpAfterOptions(opts, []);
-    const helper = createNestedHelp(command, getOutputWidth() ?? 80);
-    // The hidden options are indented one level deeper, so narrow their column to line up with the options above.
-    const termWidth = helper.padWidth(command, helper) - groupIndentWidth;
-    return lintHelpAfterOptions(opts, hiddenOptionsHelp(helper, command, 'Hidden Options:', termWidth));
+    return lintHelpAfterOptions(command.opts<LinterCliOptions>(), () => {
+        const helper = createNestedHelp(command, getOutputWidth() ?? 80);
+        // The hidden options are indented one level deeper, so narrow their column to line up with the options above.
+        const termWidth = helper.padWidth(command, helper) - groupIndentWidth;
+        return hiddenOptionsHelp(helper, command, 'Hidden Options:', termWidth);
+    });
 }
 
 /**
@@ -363,17 +363,17 @@ function augmentCommandHelp(context: AddHelpTextContext): string {
  */
 export function lintHelpForProgram(context: AddHelpTextContext, lintCommand: Command): string {
     lintCommand.parseOptions(context.command.args);
-    const opts = lintCommand.opts<LinterCliOptions>();
     const helper = createNestedHelp(lintCommand, getOutputWidth() ?? 80);
     // One column width for the visible and the hidden options, so they line up.
     const termWidth = Math.max(...lintCommand.options.map((opt) => opt.flags.length));
-    const options = helper.visibleOptions(lintCommand).filter((option) => option.long !== '--help');
+    const options = lintCommand.options.filter((opt) => !opt.hidden);
     const heading = `Options for "${lintCommand.name()}" (the default command):`;
     const optionsHelp = formatOptionGroups(helper, lintCommand, heading, options, termWidth);
-    const hiddenHelp = opts.verbose
-        ? hiddenOptionsHelp(helper, lintCommand, `Hidden options for "${lintCommand.name()}":`, termWidth)
-        : [];
-    return '\n' + optionsHelp.join('\n') + '\n' + lintHelpAfterOptions(opts, hiddenHelp);
+    const hiddenHeading = `Hidden options for "${lintCommand.name()}":`;
+    const afterOptions = lintHelpAfterOptions(lintCommand.opts<LinterCliOptions>(), () =>
+        hiddenOptionsHelp(helper, lintCommand, hiddenHeading, termWidth),
+    );
+    return ['', ...optionsHelp, ''].join('\n') + afterOptions;
 }
 
 /**
@@ -389,12 +389,12 @@ function hiddenOptionsHelp(helper: Help, command: Command, heading: string, term
 /**
  * The help after the options: the issue template, the hidden options, the relative paths, and more examples.
  * @param opts - the parsed lint options.
- * @param hiddenHelp - the lines from {@link hiddenOptionsHelp}, or none.
+ * @param listHiddenOptions - lists the hidden options. It is called only when the verbose flag is set.
  */
-function lintHelpAfterOptions(opts: LinterCliOptions, hiddenHelp: string[]): string {
-    const output = [...hiddenHelp];
+function lintHelpAfterOptions(opts: LinterCliOptions, listHiddenOptions: () => string[]): string {
+    const output: string[] = [];
     if (opts.verbose) {
-        output.push(relativePaths);
+        output.push(...listHiddenOptions(), relativePaths);
     }
     output.push(advanced);
     return helpIssueTemplate(opts) + output.join('\n');
