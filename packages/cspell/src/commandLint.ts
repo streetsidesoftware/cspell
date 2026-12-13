@@ -158,8 +158,6 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .addOption(crOpt('-r, --root <root folder>', 'Root directory.').default('.', 'current directory'))
         .addOption(crOpt('--relative', 'Issues are displayed relative to the root.').default(true).hideHelp())
         .option('--no-relative', 'Issues are displayed with absolute path instead of relative to the root.')
-        .addOption(crOpt('--legacy-glob-behavior', 'Make globs in a config file relative to --root.').hideHelp())
-        .option('--no-legacy-glob-behavior', 'Make globs in a config file relative to the config file, not to --root.')
         .option('--show-context', 'Show the surrounding text around an issue.')
         .option('--show-suggestions', 'Show spelling suggestions.')
         .addOption(crOpt('--no-show-suggestions', 'Do not show spelling suggestions or fixes.').default(undefined))
@@ -226,6 +224,17 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .addOption(crOpt('--show-perf-summary', 'Output a performance summary report.').hideHelp())
         .option('--issue-template [template]', 'Use a custom issue template. See --help --issue-template for details.')
         .addOption(crOpt('--debug', 'Output information useful for debugging cspell.json files.').hideHelp())
+        .addOption(
+            crOpt('--legacy-glob-behavior', 'Make globs in a config file relative to --root.')
+                .helpGroup('Legacy Options:')
+                .hideHelp(),
+        )
+        .addOption(
+            crOpt(
+                '--no-legacy-glob-behavior',
+                'Make globs in a config file relative to the config file, not to --root.',
+            ).helpGroup('Legacy Options:'),
+        )
         // Planned options
         // .option('--import', 'Import a configuration file.', collect)
         .usage(usage)
