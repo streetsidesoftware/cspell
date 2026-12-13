@@ -118,13 +118,10 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
                 ' Note: the format is 1 file path per line.',
             collect,
         )
-        .option(
-            '--force-check',
-            'Force the --file or --file-list documents to be checked even if it would normally be excluded.',
-        )
-        .option('--follow-symlinks', 'Allow checking --file and --file-list documents referenced by symbolic links.')
+        .option('--force-check', 'Check the --file and --file-list files even when they would normally be excluded.')
+        .option('--follow-symlinks', 'Allow checking --file and --file-list files referenced by symbolic links.')
         .addOption(
-            crOpt('--no-follow-symlinks', 'Skip documents referenced by symbolic links.').default(undefined).hideHelp(),
+            crOpt('--no-follow-symlinks', 'Skip files referenced by symbolic links.').default(undefined).hideHelp(),
         )
         // The --filter-files option is still under design review.
         // .option('--filter-files', 'Use the `files` configuration to filter files found.')
@@ -190,7 +187,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .addOption(crOpt('--no-validate-directives', 'Do not validate in-document CSpell directives.').hideHelp())
 
         .optionsGroup('Output Options:')
-        .option('--no-issues', 'Do not show the spelling errors.')
+        .option('--no-issues', 'Do not show the spelling issues.')
         .option('--no-progress', 'Disable progress messages.')
         .option('--no-summary', 'Disable the summary message in the console.')
         .option('-s, --silent', 'Silent mode, suppress error messages.')
@@ -204,7 +201,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .addOption(crOpt('--wordsOnly', 'Only output the words not found in the dictionaries.').hideHelp())
         .option('-u, --unique', 'Only output the first instance of a word not found in the dictionaries.')
         .addOption(crOpt('--relative', 'Issues are displayed relative to the root.').default(true).hideHelp())
-        .option('--no-relative', 'Issues are displayed with absolute path instead of relative to the root.')
+        .option('--no-relative', 'Issues are displayed with absolute paths instead of relative to the root.')
         .option('--show-context', 'Show the surrounding text around an issue.')
         .option('--show-suggestions', 'Show spelling suggestions.')
         .addOption(crOpt('--no-show-suggestions', 'Do not show spelling suggestions or fixes.').default(undefined))
@@ -238,7 +235,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .optionsGroup('Performance Options:')
         .addOption(crOpt('--show-perf-summary', 'Output a performance summary report.').hideHelp())
         .addOption(
-            crOpt('--skip-validation', 'Collect and process documents, but do not spell check.')
+            crOpt('--skip-validation', 'Collect and process files, but do not spell check.')
                 .implies({ cache: false })
                 .hideHelp(),
         )
@@ -252,7 +249,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
             increaseVerbosity,
             0,
         )
-        .addOption(crOpt('--debug', 'Output information useful for debugging cspell.json files.').hideHelp())
+        .addOption(crOpt('--debug', 'Output information useful for debugging configuration files.').hideHelp())
 
         // Legacy options are listed last. They set their own group, so "Options:" stays the default.
         .addOption(crOpt('--legacy', 'Legacy output.').helpGroup('Legacy Options:').hideHelp())

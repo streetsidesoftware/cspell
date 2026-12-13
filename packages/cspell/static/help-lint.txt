@@ -37,11 +37,11 @@ File Options:
                                  checked. The list is filtered against
                                  the glob file patterns. Note: the
                                  format is 1 file path per line.
-  --force-check                  Force the --file or --file-list
-                                 documents to be checked even if it
-                                 would normally be excluded.
+  --force-check                  Check the --file and --file-list files
+                                 even when they would normally be
+                                 excluded.
   --follow-symlinks              Allow checking --file and --file-list
-                                 documents referenced by symbolic links.
+                                 files referenced by symbolic links.
   --max-file-size <size>         Prevent checking files larger than
                                  <size>, e.g. 1MB, 50KB, 1GB.
 
@@ -76,7 +76,7 @@ Spell Checking Options:
   --validate-directives          Validate in-document CSpell directives.
 
 Output Options:
-  --no-issues                    Do not show the spelling errors.
+  --no-issues                    Do not show the spelling issues.
   --no-progress                  Disable progress messages.
   --no-summary                   Disable the summary message in the
                                  console.
@@ -86,8 +86,8 @@ Output Options:
                                  dictionaries.
   -u, --unique                   Only output the first instance of a
                                  word not found in the dictionaries.
-  --no-relative                  Issues are displayed with absolute path
-                                 instead of relative to the root.
+  --no-relative                  Issues are displayed with absolute
+                                 paths instead of relative to the root.
   --show-context                 Show the surrounding text around an
                                  issue.
   --show-suggestions             Show spelling suggestions.
