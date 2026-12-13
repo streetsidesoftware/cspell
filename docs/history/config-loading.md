@@ -127,16 +127,16 @@ reason: the code was badly broken for this case, so it follows the documentation
 
 ## 2026-12: The root reaches cspell-lib through the config loader
 
-Deliberate. `cspell lint` gives the root to the config loader at the start of each run, instead of setting
+Deliberate. The `cspell lint` command gives the root to the config loader at the start of each run, instead of setting
 `CSPELL_GLOB_ROOT` ([#9842]). The need, from the PR: the environment variable changed the settings of every caller in
 the process. This ends the 2021-02 handoff through `CSPELL_GLOB_ROOT`, and cspell no longer reads the variable. A
 dictionary path in settings passed to the API without a source, which used the variable as its base from 2022-01
 ([#2310]), now resolves against the working directory.
 
-`CSPELL_ROOT` now sets the glob root the same way as `--root`. A config with version 0.1 and no `globRoot` takes the
-root when one is given, else the working directory. The 2021-02 rule where a root moves the glob root of a config with
-no version stays for now, behind a switch in the config loader that is enabled by default. `cspell lint` always enables
-it. The config loader design ([#9833]) disables it by default in v11.
+The `CSPELL_ROOT` variable now sets the glob root the same way as `--root`. A config with version 0.1 and no `globRoot`
+takes the root when one is given, else the working directory. The 2021-02 rule where a root moves the glob root of a
+config with no version stays for now, behind a switch in the config loader that is enabled by default, and `cspell lint`
+always enables it. The config loader design ([#9833]) disables it by default in v11.
 
 [#921]: https://github.com/streetsidesoftware/cspell/issues/921
 [#924]: https://github.com/streetsidesoftware/cspell/issues/924
