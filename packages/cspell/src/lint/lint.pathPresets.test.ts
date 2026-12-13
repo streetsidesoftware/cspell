@@ -3,8 +3,8 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { toFileDirURL } from '@cspell/url';
-import { calcIgnorePathGlobs, ENV_CSPELL_GLOB_ROOT } from 'cspell-lib';
-import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
+import { calcIgnorePathGlobs } from 'cspell-lib';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
 import type { LinterCliOptions } from '../options.js';
 import { createTempFolder } from '../test/test.helper.js';
@@ -59,10 +59,6 @@ describe('lint with ignorePathPresets', () => {
 
     afterAll(async () => {
         await fsp.rm(tmp, { recursive: true, force: true });
-    });
-
-    afterEach(() => {
-        delete process.env[ENV_CSPELL_GLOB_ROOT];
     });
 
     async function lint(globs: string[], options: LinterCliOptions, configFile = 'cspell.json', runFrom = '') {

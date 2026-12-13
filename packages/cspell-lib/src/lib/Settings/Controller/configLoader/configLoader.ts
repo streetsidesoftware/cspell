@@ -14,7 +14,6 @@ import { onClearCache } from '../../../events/index.js';
 import type { VFileSystem } from '../../../fileSystem.js';
 import { getVirtualFS } from '../../../fileSystem.js';
 import { srcDirectory } from '../../../pkg-info.mjs';
-import { getEnv } from '../../../util/env.js';
 import { toError } from '../../../util/errors.js';
 import type { FilePathError, PlaceholderIssue } from '../../../util/FilePathError.js';
 import { formatPlaceholderIssue, PlaceholderSubstitutionError } from '../../../util/FilePathError.js';
@@ -28,6 +27,7 @@ import {
     resolveFileWithURL,
     toFileDirURL,
     toFilePathOrHref,
+    toMessageFileName,
     windowsDriveLetterToUpper,
 } from '../../../util/url.js';
 import {
@@ -35,14 +35,15 @@ import {
     configSettingsFileVersion0_2,
     currentSettingsFileVersion,
     defaultConfigFileModuleRef,
-    ENV_CSPELL_GLOB_ROOT,
 } from '../../constants.js';
 import { getMergeStats, mergeSettings, toInternalSettings } from '../../CSpellSettingsServer.js';
 import { getGlobalConfig } from '../../GlobalSettings.js';
 import { createCSpellSettingsInternal as csi } from '../../internal/index.js';
-import { ImportError } from '../ImportError.js';
+import { ConfigFileReadError, ImportError } from '../ImportError.js';
 import type { LoaderResult } from '../pnpLoader.js';
 import { pnpLoader } from '../pnpLoader.js';
+import type { ConfigLoaderContext } from './ConfigLoaderContext.js';
+import { isLegacyGlobBehaviorEnabled, isSameConfigLoaderContext } from './ConfigLoaderContext.js';
 import { searchPlaces } from './configLocations.js';
 import type { StopAtLocation } from './configSearch.js';
 import { ConfigSearch } from './configSearch.js';
@@ -196,6 +197,12 @@ export interface IConfigLoader {
     setIsTrusted(isTrusted: boolean): void;
 
     isTrustedUrl(url: URL): boolean;
+
+    /**
+     * Set what the run supplies to the loader, such as the root.
+     * Cached configuration files are cleared when the context changes.
+     */
+    setContext(context: ConfigLoaderContext): void;
 }
 
 const defaultExtensions = ['.json', '.yaml', '.yml', '.jsonc', '.toml'];
@@ -213,14 +220,18 @@ export class ConfigLoader implements IConfigLoader {
     public onReady: Promise<void>;
     readonly fileResolver: FileResolver;
     #isTrusted = true;
+    #context: ConfigLoaderContext;
     /** the href of known dictionary files that have been added to the cspell-vfs:// */
     #knownVirtualFiles = new Set<string>();
 
     /**
      * Use `createConfigLoader`
-     * @param virtualFs - virtual file system to use.
      */
-    protected constructor(readonly fs: VFileSystem) {
+    protected constructor(
+        readonly fs: VFileSystem,
+        context: ConfigLoaderContext = {},
+    ) {
+        this.#context = context;
         this.configSearch = new ConfigSearch(searchPlaces, trustedSearch, fs);
         this.cspellConfigFileReaderWriter = createReaderWriter(undefined, undefined, createIO(fs));
         this.fileResolver = new FileResolver(fs);
@@ -262,7 +273,7 @@ export class ConfigLoader implements IConfigLoader {
         const ref = await this.resolveFilename(filenameOrURL.toString(), relativeTo || toFileDirURL('./'));
         const url = toFileURL(ref.filename);
         const href = url.href;
-        if (ref.error) return new ImportError(`Failed to read config file: "${ref.filename}"`, ref.error);
+        if (ref.error) return new ConfigFileReadError(ref.filename, ref.error);
         const cached = this.cachedConfigFiles.get(href);
         if (cached) return cached;
         return this.cachedPendingConfigFile.getOrInsertComputed(href, async () => {
@@ -273,7 +284,7 @@ export class ConfigLoader implements IConfigLoader {
                 return file;
             } catch (error) {
                 // console.warn('Debug: %o', { href, error });
-                return new ImportError(`Failed to read config file: "${ref.filename}"`, error);
+                return new ConfigFileReadError(ref.filename, error);
             } finally {
                 setTimeout(() => this.cachedPendingConfigFile.delete(href), 1);
             }
@@ -614,7 +625,7 @@ export class ConfigLoader implements IConfigLoader {
         const settings = {
             version: defaultSettings.version,
             ...rawSettings,
-            globRoot: resolveGlobRoot(rawSettings, cfgFile.url),
+            globRoot: resolveGlobRoot(rawSettings, cfgFile.url, this.#context),
             languageSettings: normalizeLanguageSettings(rawSettings.languageSettings),
         };
 
@@ -762,6 +773,12 @@ export class ConfigLoader implements IConfigLoader {
         this.cspellConfigFileReaderWriter.setUntrustedExtensions(isTrusted ? [] : defaultJsExtensions);
     }
 
+    setContext(context: ConfigLoaderContext): void {
+        if (isSameConfigLoaderContext(this.#context, context)) return;
+        this.#context = context;
+        this.clearCachedSettingsFiles();
+    }
+
     public isTrustedUrl(url: URL): boolean {
         if (!this.#isTrusted) {
             const ext = path.extname(url.pathname).toLowerCase();
@@ -804,8 +821,8 @@ export class ConfigLoader implements IConfigLoader {
 }
 
 class ConfigLoaderInternal extends ConfigLoader {
-    constructor(vfs: VFileSystem) {
-        super(vfs);
+    constructor(vfs: VFileSystem, context?: ConfigLoaderContext) {
+        super(vfs, context);
     }
 
     get _cachedFiles(): Map<string, ImportedConfigEntry> {
@@ -826,29 +843,25 @@ const nestedConfigDirectories: Record<string, true> = {
     '.config': true, // this should be removed in the future, but it is a breaking change.
 };
 
-function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL): string {
+function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL, context: ConfigLoaderContext): string {
     const urlSettingsFileDir = new URL('.', urlSettingsFile);
     const uriSettingsFileDir = URI.parse(urlSettingsFileDir.href);
 
     const settingsFileDirName = UriUtils.basename(uriSettingsFileDir);
 
     const isNestedConfig = settingsFileDirName in nestedConfigDirectories;
-    const isVSCode = settingsFileDirName === '.vscode';
     const settingsFileDir = (isNestedConfig ? UriUtils.dirname(uriSettingsFileDir) : uriSettingsFileDir).toString();
-    const envGlobRoot = getEnv(ENV_CSPELL_GLOB_ROOT);
-    const defaultGlobRoot = envGlobRoot ?? '${cwd}';
-    const rawRoot =
-        settings.globRoot ??
-        (settings.version === configSettingsFileVersion0_1 ||
-        (envGlobRoot && !settings.version) ||
-        (isVSCode && !settings.version)
-            ? defaultGlobRoot
-            : settingsFileDir);
+    const hasRoot = !!context.root;
+    const defaultGlobRoot = hasRoot ? '${root}' : '${cwd}';
+    const useDefaultGlobRoot =
+        settings.version === configSettingsFileVersion0_1 ||
+        (hasRoot && !settings.version && isLegacyGlobBehaviorEnabled(context));
+    const rawRoot = settings.globRoot ?? (useDefaultGlobRoot ? defaultGlobRoot : settingsFileDir);
 
     const globRoot =
         rawRoot.startsWith('${cwd}') || rawRoot.startsWith('${root}')
             ? rawRoot
-            : resolveFileWithURL(rawRoot, new URL(settingsFileDir));
+            : resolveFileWithURL(rawRoot, new URL(uriSettingsFileDir.toString()));
 
     return typeof globRoot === 'string'
         ? globRoot
@@ -858,7 +871,7 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL): str
 }
 
 function validationMessage(msg: string, url: URL) {
-    return msg + `\n  File: "${toFilePathOrHref(url)}"`;
+    return msg + `\n  File: "${toMessageFileName(url)}"`;
 }
 
 function validateRawConfigVersion(config: CSpellConfigFile): void {
@@ -886,12 +899,17 @@ function validateRawConfigVersion(config: CSpellConfigFile): void {
     logWarning(validationMessage(msg, config.url));
 }
 
-function createConfigLoaderInternal(fs?: VFileSystem) {
-    return new ConfigLoaderInternal(fs ?? getVirtualFS().fs);
+function createConfigLoaderInternal(fs?: VFileSystem, context?: ConfigLoaderContext) {
+    return new ConfigLoaderInternal(fs ?? getVirtualFS().fs, context);
 }
 
-export function createConfigLoader(fs?: VFileSystem): IConfigLoader {
-    return createConfigLoaderInternal(fs);
+/**
+ * Create a config loader with its own caches.
+ * @param fs - Default: the shared virtual file system.
+ * @param context - Default: no root.
+ */
+export function createConfigLoader(fs?: VFileSystem, context?: ConfigLoaderContext): IConfigLoader {
+    return createConfigLoaderInternal(fs, context);
 }
 
 export function getDefaultConfigLoaderInternal(): ConfigLoaderInternal {
@@ -949,14 +967,17 @@ function rejectConfigFile(
 }
 
 export class ConfigurationLoaderError extends Error {
-    constructor(
-        message: string,
-        public readonly configurationFile?: string,
-        public readonly relativeTo?: string | URL | undefined,
-        cause?: unknown,
-    ) {
+    declare readonly configurationFile?: string;
+    declare readonly relativeTo?: string | URL | undefined;
+
+    constructor(message: string, configurationFile?: string, relativeTo?: string | URL | undefined, cause?: unknown) {
         super(message);
         this.name = 'Configuration Loader Error';
+        // Not enumerable, so a display of the error leaves them out.
+        Object.defineProperties(this, {
+            configurationFile: { value: configurationFile },
+            relativeTo: { value: relativeTo },
+        });
         if (cause) {
             this.cause = cause;
         }
@@ -964,11 +985,10 @@ export class ConfigurationLoaderError extends Error {
 }
 
 export class ConfigurationLoaderFailedToResolveError extends ConfigurationLoaderError {
-    constructor(
-        public readonly configurationFile: string,
-        public readonly relativeTo: string | URL,
-        cause?: unknown,
-    ) {
+    declare readonly configurationFile: string;
+    declare readonly relativeTo: string | URL;
+
+    constructor(configurationFile: string, relativeTo: string | URL, cause?: unknown) {
         const relSource = relativeToCwd(relativeTo);
 
         const message = `Failed to resolve configuration file: "${configurationFile}" referenced from "${relSource}"`;

@@ -7,8 +7,8 @@ import { pathToFileURL } from 'node:url';
 
 import type { Issue, RunResult } from '@cspell/cspell-types';
 import type { CheckTextInfo } from 'cspell-lib';
-import { clearCachedFiles } from 'cspell-lib';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { getDefaultConfigLoader } from 'cspell-lib';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import * as App from './application.mjs';
 import { console } from './console.js';
@@ -240,15 +240,9 @@ describe('Validate the Application', () => {
         const globRoot = j(featuresRoot, 'glob-root');
         const config = j(globRoot, 'configs', 'cspell.no-version.json');
 
-        beforeEach(async () => {
-            // `--root` sets `CSPELL_GLOB_ROOT`, and the configuration file is cached with the glob root it read.
-            delete process.env['CSPELL_GLOB_ROOT'];
-            await clearCachedFiles();
-        });
-
         afterEach(() => {
             vi.unstubAllEnvs(); // cspell:ignore unstub
-            delete process.env['CSPELL_GLOB_ROOT'];
+            vi.restoreAllMocks();
         });
 
         function reportedWords(reporter: InMemoryReporter): string[] {
@@ -262,12 +256,37 @@ describe('Validate the Application', () => {
             expect(reportedWords(reporter)).not.toContain('zqxgenerated');
         });
 
-        test('keeps its own glob root with CSPELL_ROOT', testOptions, async () => {
+        test('has the root as its glob root with CSPELL_ROOT', testOptions, async () => {
             vi.stubEnv('CSPELL_ROOT', j(globRoot, 'project'));
             const reporter = new InMemoryReporter();
             await App.lint(['**'], { config }, reporter);
-            // `/generated/**` is relative to the configuration file.
-            expect(reportedWords(reporter)).toContain('zqxgenerated');
+            // `/generated/**` is relative to the root.
+            expect(reportedWords(reporter)).not.toContain('zqxgenerated');
+        });
+
+        test('ignores CSPELL_GLOB_ROOT', testOptions, async () => {
+            vi.stubEnv('CSPELL_GLOB_ROOT', j(globRoot, 'project'));
+            vi.stubEnv('CSPELL_ROOT', j(globRoot, 'configs', 'project'));
+            const reporter = new InMemoryReporter();
+            await App.lint(['**'], { config }, reporter);
+            // `/generated/**` is relative to the root, `configs/project`, not to `CSPELL_GLOB_ROOT`.
+            expect(reportedWords(reporter)).not.toContain('zqxgenerated');
+        });
+
+        test('--root and CSPELL_ROOT give the config loader the same root', testOptions, async () => {
+            const setContext = vi.spyOn(getDefaultConfigLoader(), 'setContext');
+            const root = j(globRoot, 'project');
+            await App.lint(['**/*.zqx'], { root, config }, new InMemoryReporter());
+            vi.stubEnv('CSPELL_ROOT', root);
+            await App.lint(['**/*.zqx'], { config }, new InMemoryReporter());
+            const expected = { root: pathToFileURL(root + path.sep), legacyGlobBehavior: true };
+            expect(setContext.mock.calls).toEqual([[expected], [expected]]);
+        });
+
+        test('a run without a root gives the config loader no root', testOptions, async () => {
+            const setContext = vi.spyOn(getDefaultConfigLoader(), 'setContext');
+            await App.lint(['**/*.zqx'], { config }, new InMemoryReporter());
+            expect(setContext).toHaveBeenLastCalledWith({ root: undefined, legacyGlobBehavior: true });
         });
     });
 

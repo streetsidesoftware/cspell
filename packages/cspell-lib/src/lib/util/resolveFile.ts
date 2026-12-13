@@ -20,6 +20,7 @@ import {
     toFileDirURL,
     toFilePathOrHref,
     toFileUrl,
+    toMessageFileName,
     toURL,
 } from './url.js';
 
@@ -68,7 +69,7 @@ export class FileResolver {
         const match = filename.match(regExpStartsWidthNodeModules);
 
         if (match) {
-            result.warning ??= `Import of '${filename}' should not start with '${match[0]}' in '${toFilePathOrHref(
+            result.warning ??= `Import of '${filename}' should not start with '${match[0]}' in '${toMessageFileName(
                 relativeTo,
             )}'. Use '${filename.replace(regExpStartsWidthNodeModules, '')}' or a relative path instead.`;
         }

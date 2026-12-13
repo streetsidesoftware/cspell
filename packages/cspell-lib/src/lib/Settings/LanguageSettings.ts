@@ -99,8 +99,8 @@ export function isLocaleInSet(locale: LocaleId | LocaleId[], setOfLocals: Set<Lo
 }
 
 /**
- * Normalize a locale for use with `Intl` and `toLocaleLowerCase`. Locales that `Intl` rejects are dropped.
- * @param locale - a locale or a list of locales, for example `en,tr_TR`.
+ * Normalize locales for use with `Intl` and `toLocaleLowerCase`. Locales that `Intl` rejects are dropped.
+ * @param locale - one or more locales, as an array or a comma-separated string, such as `en,tr_TR`.
  * @returns the valid locales, or `undefined` if there are none.
  */
 export function normalizeLocaleForIntl(locale: LocaleId | LocaleId[] | undefined): string | string[] | undefined {

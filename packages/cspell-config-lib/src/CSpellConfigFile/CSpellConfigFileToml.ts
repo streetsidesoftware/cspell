@@ -3,7 +3,8 @@ import { parse, stringify } from 'smol-toml';
 
 import { ImplCSpellConfigFile } from '../CSpellConfigFile.js';
 import type { TextFile } from '../TextFile.js';
-import { ParseError } from './Errors.js';
+import { assertParsed, ParseError } from './Errors.js';
+import { isCSpellSettings } from './guards.js';
 
 export class CSpellConfigFileToml extends ImplCSpellConfigFile {
     constructor(
@@ -33,9 +34,7 @@ export class CSpellConfigFileToml extends ImplCSpellConfigFile {
     public static parse(file: TextFile): CSpellConfigFileToml {
         try {
             const cspell: CSpellSettings | unknown = parse(file.content);
-            if (!isCSpellSettings(cspell)) {
-                throw new ParseError(file.url);
-            }
+            assertParsed(cspell, isCSpellSettings, file.url);
 
             const cfg = new CSpellConfigFileToml(file.url, cspell);
             return cfg;
@@ -54,8 +53,4 @@ export class CSpellConfigFileToml extends ImplCSpellConfigFile {
 
 export function parseCSpellConfigFileToml(file: TextFile): CSpellConfigFileToml {
     return CSpellConfigFileToml.parse(file);
-}
-
-function isCSpellSettings(cfg: unknown): cfg is CSpellSettings {
-    return !(!cfg || typeof cfg !== 'object' || Array.isArray(cfg));
 }

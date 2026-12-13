@@ -44,11 +44,12 @@ export function toFileUrl(file: string | URL): URL {
 /**
  * Name a file for a message.
  * - A local file under the current working directory, or under a folder at most three levels above it: relative to it.
- * - Any other file or URL: in full.
+ * - Any other local file: in full.
+ * - A URL: without its user name, password, query or fragment.
  */
 export function relativeToCwd(file: string | URL): string {
     const url = toFileUrl(file);
-    if (url.protocol !== 'file:' || url.host) return url.href;
+    if (url.protocol !== 'file:' || url.host) return cleanUrl(url).href;
     let relPath: string;
     try {
         relPath = urlRelative(cwdURL(), url);
@@ -58,6 +59,18 @@ export function relativeToCwd(file: string | URL): string {
     }
     if (relPath.startsWith('/') || relPath.startsWith('../../../../')) return toFilePathOrHref(url);
     return relPath.startsWith('../') ? relPath : `./${relPath}`;
+}
+
+/**
+ * Name a file for a message:
+ * - a local file URL: its path;
+ * - any other URL: without its user name, password, query or fragment;
+ * - anything else: as given.
+ */
+export function toMessageFileName(file: string | URL): string {
+    const url = file instanceof URL ? file : isUrlLike(file) ? URL.parse(file) : undefined;
+    if (!url) return file.toString();
+    return url.protocol === 'file:' ? toFilePathOrHref(url) : cleanUrl(url).href;
 }
 
 /**
