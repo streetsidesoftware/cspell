@@ -92,7 +92,7 @@ export function formatOptionGroups(
 ): string[] {
     if (!options.length) return [];
     const helper = command.createHelp();
-    helper.prepareContext({ helpWidth: helpWidth - groupIndent.length });
+    helper.prepareContext({ helpWidth: helpWidth - groupIndentWidth });
     const groups = helper.groupItems([...command.options], options, (option) => option.helpGroupHeading ?? 'Options:');
     const lines = [helper.styleTitle(heading)];
     for (const [groupHeading, groupOptions] of groups) {
