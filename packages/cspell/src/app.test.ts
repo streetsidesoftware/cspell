@@ -57,6 +57,10 @@ function pathFeat(...parts: string[]): string {
     return pathFix('features', ...parts);
 }
 
+function pathGlobRoot(...parts: string[]): string {
+    return pathFeat('glob-root', ...parts);
+}
+
 function pTestFix(...parts: string[]): string {
     return Path.join(repoRoot, 'test-fixtures', ...parts);
 }
@@ -627,7 +631,6 @@ describe('Validate cli', () => {
 
     describe('${root}', () => {
         // cspell:ignore zqxgenerated zqxvendor zqxsrc zqxoverride
-        const pathGlobRoot = (...parts: string[]) => pathFeat('glob-root', ...parts);
 
         test.each`
             layout                      | root                 | config                     | generated | vendor
@@ -657,9 +660,6 @@ describe('Validate cli', () => {
     });
 
     describe('--no-legacy-glob-behavior', () => {
-        // cspell:ignore zqxgenerated
-        const pathGlobRoot = (...parts: string[]) => pathFeat('glob-root', ...parts);
-
         test.each`
             flags                            | generated
             ${[]}                            | ${false}
@@ -685,7 +685,6 @@ describe('Validate cli', () => {
     });
 
     describe('the legacy glob behavior warning', () => {
-        // cspell:ignore zqxgenerated zqxsrc
         test.each`
             flags                            | warns
             ${[]}                            | ${true}

@@ -29,6 +29,10 @@ describe('legacyGlobBehaviorMovesGlobs', () => {
         ${{ ignorePaths: [{ glob: '/generated/**' }] }}                | ${{ root }}                            | ${true}
         ${{ overrides: [{ filename: '**/*.md' }] }}                    | ${{ root }}                            | ${false}
         ${{ overrides: [{ filename: ['**/*.md', 'docs/**'] }] }}       | ${{ root }}                            | ${true}
+        ${{ ignorePaths: '/generated/**' }}                            | ${{ root }}                            | ${true}
+        ${{ files: 'src/**' }}                                         | ${{ root }}                            | ${true}
+        ${{ overrides: [{ words: ['x'] }] }}                           | ${{ root }}                            | ${false}
+        ${{ ...tied, globRoot: null }}                                 | ${{ root }}                            | ${true}
         ${{ ignorePaths: ['node_modules', '!keep', 'generated/'] }}    | ${{ root }}                            | ${false}
         ${{ ignorePaths: ['/generated/'] }}                            | ${{ root }}                            | ${true}
         ${{ ignorePaths: [{ glob: 'node_modules' }] }}                 | ${{ root }}                            | ${false}

@@ -57,7 +57,7 @@ export function calcCacheFingerprint(options: FingerprintOptions, root: string):
         config: configUrls?.length ? configUrls.map((url) => relativeConfigPath(url, root)) : undefined,
         configSearch: configSearch === false ? false : undefined,
         defaultConfiguration: defaultConfiguration === false ? false : undefined,
-        legacyGlobBehavior: legacyGlobBehavior === false ? false : undefined,
+        legacyGlobBehavior,
         dictionary: dictionary?.length ? dictionary : undefined,
         disableDictionary: disableDictionary?.length ? disableDictionary : undefined,
         forceCheck: forceCheck || undefined,

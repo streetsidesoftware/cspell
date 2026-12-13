@@ -24,7 +24,7 @@ describe('calcCacheFingerprint', () => {
         ${{ configSearch: false }}                              | ${'{"configSearch":false}'}
         ${{ defaultConfiguration: true }}                       | ${undefined}
         ${{ defaultConfiguration: false }}                      | ${'{"defaultConfiguration":false}'}
-        ${{ legacyGlobBehavior: true }}                         | ${undefined}
+        ${{ legacyGlobBehavior: true }}                         | ${'{"legacyGlobBehavior":true}'}
         ${{ legacyGlobBehavior: false }}                        | ${'{"legacyGlobBehavior":false}'}
         ${{ dictionary: [] }}                                   | ${undefined}
         ${{ dictionary: ['a', '!b'] }}                          | ${'{"dictionary":["a","!b"]}'}

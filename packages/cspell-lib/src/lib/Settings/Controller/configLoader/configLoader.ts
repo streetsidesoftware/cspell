@@ -42,7 +42,7 @@ import { ConfigFileReadError, ImportError } from '../ImportError.js';
 import type { LoaderResult } from '../pnpLoader.js';
 import { pnpLoader } from '../pnpLoader.js';
 import type { ConfigLoaderContext } from './ConfigLoaderContext.js';
-import { isLegacyGlobBehaviorEnabled, isSameConfigLoaderContext } from './ConfigLoaderContext.js';
+import { isSameConfigLoaderContext } from './ConfigLoaderContext.js';
 import { searchPlaces } from './configLocations.js';
 import type { StopAtLocation } from './configSearch.js';
 import { ConfigSearch } from './configSearch.js';
@@ -50,7 +50,7 @@ import { configErrorToRawSettings, configToRawSettings } from './configToRawSett
 import { defaultSettings } from './defaultSettings.js';
 import { extractImports } from './extractImportErrors.js';
 import { calculateGlobRootForUrl, formatGlobRoot } from './globRoot.js';
-import { legacyGlobBehaviorMovesGlobs } from './legacyGlobBehavior.js';
+import { legacyGlobBehaviorMovesGlobs, usesLegacyGlobRoot } from './legacyGlobBehavior.js';
 import {
     normalizeCacheSettings,
     normalizeDictionaryDefs,
@@ -849,8 +849,7 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL, cont
     const hasRoot = !!context.root;
     const defaultGlobRoot = hasRoot ? '${root}' : '${cwd}';
     const useDefaultGlobRoot =
-        settings.version === configSettingsFileVersion0_1 ||
-        (hasRoot && !settings.version && isLegacyGlobBehaviorEnabled(context));
+        settings.version === configSettingsFileVersion0_1 || usesLegacyGlobRoot(settings, context);
     const rawRoot =
         settings.globRoot ?? (useDefaultGlobRoot ? defaultGlobRoot : calculateGlobRootForUrl(urlSettingsFile));
 

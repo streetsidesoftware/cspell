@@ -6,6 +6,18 @@ import { calculateGlobRootForUrl, formatGlobRoot } from './globRoot.js';
 import type { CSpellSettingsWST } from './types.js';
 
 /**
+ * Whether a config file that sets no `globRoot` takes the root as its glob root, because of the legacy glob behavior.
+ * @param settings - The config file's settings, before they are normalized.
+ * @param context - The run's context.
+ */
+export function usesLegacyGlobRoot(
+    settings: CSpellSettingsWST,
+    context: ConfigLoaderContext,
+): context is ConfigLoaderContext & { root: URL } {
+    return !!context.root && !settings.version && isLegacyGlobBehaviorEnabled(context);
+}
+
+/**
  * Whether the legacy glob behavior moves a config file's glob root to the root, and the file has globs that move with
  * it.
  * @param settings - The config file's settings, before they are normalized.
@@ -17,17 +29,24 @@ export function legacyGlobBehaviorMovesGlobs(
     urlSettingsFile: URL,
     context: ConfigLoaderContext,
 ): boolean {
-    if (!context.root || !isLegacyGlobBehaviorEnabled(context)) return false;
-    if (settings.version || settings.globRoot !== undefined) return false;
+    if (typeof settings.globRoot === 'string' || !usesLegacyGlobRoot(settings, context)) return false;
     const ownGlobRoot = new URL(calculateGlobRootForUrl(urlSettingsFile), urlSettingsFile);
     if (formatGlobRoot(ownGlobRoot) === formatGlobRoot(context.root)) return false;
     return hasTiedGlob(settings);
 }
 
 function hasTiedGlob(settings: CSpellSettingsWST): boolean {
-    if (settings.files?.some(isTiedGlob)) return true;
-    const overrideGlobs = settings.overrides?.flatMap((override) => override.filename) ?? [];
-    return [settings.ignorePaths, overrideGlobs].some((globs) => globs?.some(isTiedNestedGlob));
+    if (someGlob(settings.files, isTiedGlob)) return true;
+    if (someGlob(settings.ignorePaths, isTiedNestedGlob)) return true;
+    return !!settings.overrides?.some((override) => someGlob(override.filename, isTiedNestedGlob));
+}
+
+/**
+ * Config files take a single glob or a list, and the value can be missing.
+ */
+function someGlob(globs: Glob | Glob[] | undefined, test: (glob: Glob) => boolean): boolean {
+    if (!globs) return false;
+    return Array.isArray(globs) ? globs.some(test) : test(globs);
 }
 
 /**
