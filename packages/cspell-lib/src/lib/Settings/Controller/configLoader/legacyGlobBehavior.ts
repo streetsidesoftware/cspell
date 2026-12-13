@@ -38,8 +38,8 @@ export function shouldWarnAboutLegacyGlobs(
 
 function hasGlobDependentUponGlobRoot(settings: CSpellSettingsWST): boolean {
     if (someGlob(settings.files, isGlobDependentUponGlobRoot)) return true;
-    if (someGlob(settings.ignorePaths, isNestedGlobDependentUponGlobRoot)) return true;
-    return !!settings.overrides?.some((override) => someGlob(override.filename, isNestedGlobDependentUponGlobRoot));
+    if (someGlob(settings.ignorePaths, isExcludeGlobDependentUponGlobRoot)) return true;
+    return !!settings.overrides?.some((override) => someGlob(override.filename, isExcludeGlobDependentUponGlobRoot));
 }
 
 /**
@@ -63,7 +63,7 @@ function isGlobDependentUponGlobRoot(glob: Glob): boolean {
  * Tell whether an `ignorePaths` or `overrides` glob changes what it matches when its glob root moves.
  * These globs match at any depth when their only slash is a trailing one, such as `node_modules` or `generated/`.
  */
-function isNestedGlobDependentUponGlobRoot(glob: Glob): boolean {
-    if (typeof glob !== 'string') return glob.root === undefined && isNestedGlobDependentUponGlobRoot(glob.glob);
+function isExcludeGlobDependentUponGlobRoot(glob: Glob): boolean {
+    if (typeof glob !== 'string') return glob.root === undefined && isExcludeGlobDependentUponGlobRoot(glob.glob);
     return isGlobDependentUponGlobRoot(glob) && glob.replace(/\/$/, '').includes('/');
 }
