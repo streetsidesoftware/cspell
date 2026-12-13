@@ -30,7 +30,6 @@ import {
     toMessageFileName,
 } from '../../../util/url.js';
 import {
-    configSettingsFileVersion0_1,
     configSettingsFileVersion0_2,
     currentSettingsFileVersion,
     defaultConfigFileModuleRef,
@@ -50,7 +49,11 @@ import { configErrorToRawSettings, configToRawSettings } from './configToRawSett
 import { defaultSettings } from './defaultSettings.js';
 import { extractImports } from './extractImportErrors.js';
 import { calculateRelativeGlobRoot, formatGlobRoot } from './globRoot.js';
-import { shouldWarnAboutLegacyGlobs, usesLegacyGlobRoot } from './legacyGlobBehavior.js';
+import {
+    calculateLegacyGlobRoot,
+    legacyGlobBehaviorMessage,
+    shouldWarnAboutLegacyGlobs,
+} from './legacyGlobBehavior.js';
 import {
     normalizeCacheSettings,
     normalizeDictionaryDefs,
@@ -623,7 +626,7 @@ export class ConfigLoader implements IConfigLoader {
         assert(source);
 
         if (shouldWarnAboutLegacyGlobs(rawSettings, url, this.#context)) {
-            logWarning(validationMessage(legacyGlobBehaviorMessage(calculateRelativeGlobRoot(url)), url));
+            logWarning(validationMessage(legacyGlobBehaviorMessage(url), url));
         }
 
         // Fix up dictionaryDefinitions
@@ -846,12 +849,8 @@ export function loadPnP(pnpSettings: PnPSettingsOptional, searchFrom: URL): Prom
 function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL, context: ConfigLoaderContext): string {
     const urlSettingsFileDir = new URL('.', urlSettingsFile);
     const uriSettingsFileDir = URI.parse(urlSettingsFileDir.href);
-    const hasRoot = !!context.root;
-    const legacyGlobRoot = hasRoot ? '${root}' : '${cwd}';
-    const useLegacyGlobRoot =
-        settings.version === configSettingsFileVersion0_1 || usesLegacyGlobRoot(settings, context);
     const rawRoot =
-        settings.globRoot ?? (useLegacyGlobRoot ? legacyGlobRoot : calculateRelativeGlobRoot(urlSettingsFile));
+        settings.globRoot ?? calculateLegacyGlobRoot(settings, context) ?? calculateRelativeGlobRoot(urlSettingsFile);
 
     const globRoot =
         rawRoot.startsWith('${cwd}') || rawRoot.startsWith('${root}')
@@ -859,15 +858,6 @@ function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL, cont
             : resolveFileWithURL(rawRoot, new URL(uriSettingsFileDir.toString()));
 
     return typeof globRoot === 'string' ? globRoot : formatGlobRoot(globRoot);
-}
-
-function legacyGlobBehaviorMessage(newGlobRoot: string): string {
-    return (
-        'The `--root` option causes globs in this config file to use legacy behavior ' +
-        'that will change in an upcoming version. ' +
-        'Use "globRoot": "${root}" to keep the legacy behavior and ' +
-        `"globRoot": "${newGlobRoot}" to use the new behavior.`
-    );
 }
 
 function validationMessage(msg: string, url: URL) {

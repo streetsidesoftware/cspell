@@ -1,9 +1,26 @@
 import type { Glob } from '@cspell/cspell-types';
 
+import { configSettingsFileVersion0_1 } from '../../constants.js';
 import type { ConfigLoaderContext } from './ConfigLoaderContext.js';
 import { isLegacyGlobBehaviorEnabled } from './ConfigLoaderContext.js';
 import { calculateRelativeGlobRoot, formatGlobRoot } from './globRoot.js';
 import type { CSpellSettingsWST } from './types.js';
+
+/**
+ * Return the legacy glob root of a config file that sets no `globRoot`, or `undefined` when the legacy glob root
+ * doesn't apply.
+ * @param settings - The config file's settings, before they are normalized.
+ * @param context - The run's context.
+ * @returns `${root}` or `${cwd}` for a `version: '0.1'` config file, `${root}` when the legacy glob behavior applies,
+ *   otherwise `undefined`.
+ */
+export function calculateLegacyGlobRoot(
+    settings: CSpellSettingsWST,
+    context: ConfigLoaderContext,
+): '${root}' | '${cwd}' | undefined {
+    if (settings.version === configSettingsFileVersion0_1) return context.root ? '${root}' : '${cwd}';
+    return usesLegacyGlobRoot(settings, context) ? '${root}' : undefined;
+}
 
 /**
  * Tell whether a config file that sets no `globRoot` takes the root as its glob root, because of the legacy glob
@@ -11,7 +28,7 @@ import type { CSpellSettingsWST } from './types.js';
  * @param settings - The config file's settings, before they are normalized.
  * @param context - The run's context.
  */
-export function usesLegacyGlobRoot(
+function usesLegacyGlobRoot(
     settings: CSpellSettingsWST,
     context: ConfigLoaderContext,
 ): context is ConfigLoaderContext & { root: URL } {
@@ -66,4 +83,17 @@ function isGlobDependentUponGlobRoot(glob: Glob): boolean {
 function isExcludeGlobDependentUponGlobRoot(glob: Glob): boolean {
     if (typeof glob !== 'string') return glob.root === undefined && isExcludeGlobDependentUponGlobRoot(glob.glob);
     return isGlobDependentUponGlobRoot(glob) && glob.replace(/\/$/, '').includes('/');
+}
+
+/**
+ * Return the warning for a config file whose glob root the legacy glob behavior moves.
+ * @param urlSettingsFile - The config file.
+ */
+export function legacyGlobBehaviorMessage(urlSettingsFile: URL): string {
+    return (
+        'The `--root` option causes globs in this config file to use legacy behavior ' +
+        'that will change in an upcoming version. ' +
+        'Use "globRoot": "${root}" to keep the legacy behavior and ' +
+        `"globRoot": "${calculateRelativeGlobRoot(urlSettingsFile)}" to use the new behavior.`
+    );
 }

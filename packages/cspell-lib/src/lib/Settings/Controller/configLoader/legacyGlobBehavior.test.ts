@@ -4,7 +4,24 @@ import { pathToFileURL } from 'node:url';
 import { describe, expect, test } from 'vitest';
 
 import { getGlobMatcherForExcluding } from '../../../globs/getGlobMatcher.js';
-import { shouldWarnAboutLegacyGlobs } from './legacyGlobBehavior.js';
+import { calculateLegacyGlobRoot, shouldWarnAboutLegacyGlobs } from './legacyGlobBehavior.js';
+
+describe('calculateLegacyGlobRoot', () => {
+    const root = pathToFileURL('/repo/');
+
+    test.each`
+        settings              | context                                | expected
+        ${{}}                 | ${{ root }}                            | ${'${root}'}
+        ${{}}                 | ${{ root, legacyGlobBehavior: false }} | ${undefined}
+        ${{}}                 | ${{}}                                  | ${undefined}
+        ${{ version: '0.2' }} | ${{ root }}                            | ${undefined}
+        ${{ version: '0.1' }} | ${{ root }}                            | ${'${root}'}
+        ${{ version: '0.1' }} | ${{ root, legacyGlobBehavior: false }} | ${'${root}'}
+        ${{ version: '0.1' }} | ${{}}                                  | ${'${cwd}'}
+    `('$settings with $context', ({ settings, context, expected }) => {
+        expect(calculateLegacyGlobRoot(settings, context)).toBe(expected);
+    });
+});
 
 describe('shouldWarnAboutLegacyGlobs', () => {
     const root = pathToFileURL('/repo/');
