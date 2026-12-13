@@ -254,6 +254,17 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         // Legacy options are listed last. They set their own group, so "Options:" stays the default.
         .addOption(crOpt('--legacy', 'Legacy output.').helpGroup('Legacy Options:').hideHelp())
         .addOption(crOpt('--local <local>', 'Deprecated: use --locale.').helpGroup('Legacy Options:').hideHelp())
+        .addOption(
+            crOpt('--legacy-glob-behavior', 'Make globs in a config file relative to --root.')
+                .helpGroup('Legacy Options:')
+                .hideHelp(),
+        )
+        .addOption(
+            crOpt(
+                '--no-legacy-glob-behavior',
+                'Make globs in a config file relative to the config file, not to --root.',
+            ).helpGroup('Legacy Options:'),
+        )
         // The following options are planned features
         // .option('-w, --watch', 'Watch for any changes to the matching files and report any errors')
         // .option('--force', 'Force the exit value to always be 0')
