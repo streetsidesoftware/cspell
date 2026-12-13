@@ -125,6 +125,16 @@ Deliberate. A relative `globRoot` in a config in `.config` or `.vscode` resolves
 file, as the documentation always said ([#9840]). The folder above is only the default glob root. The maintainer's
 reason: the code was badly broken for this case, so it follows the documentation.
 
+## 2026-12: The root reaches cspell-lib through the config loader
+
+Deliberate. `cspell lint` gives the root to the config loader at the start of each run, instead of setting
+`CSPELL_GLOB_ROOT` ([#9842]). The need, from the PR: the environment variable changed the settings of every caller in
+the process. This ends the 2021-02 handoff through `CSPELL_GLOB_ROOT`, and cspell no longer reads the variable.
+
+`CSPELL_ROOT` now sets the glob root the same way as `--root`. A config with version 0.1 and no `globRoot` takes the
+root when one is given, else the working directory. The 2021-02 rule where a root moves the glob root of a config with
+no version stays for now. The config loader design ([#9833]) disables it by default in v11.
+
 [#921]: https://github.com/streetsidesoftware/cspell/issues/921
 [#924]: https://github.com/streetsidesoftware/cspell/issues/924
 [#946]: https://github.com/streetsidesoftware/cspell/issues/946
@@ -145,4 +155,5 @@ reason: the code was badly broken for this case, so it follows the documentation
 [#9833]: https://github.com/streetsidesoftware/cspell/issues/9833
 [#9838]: https://github.com/streetsidesoftware/cspell/issues/9838
 [#9840]: https://github.com/streetsidesoftware/cspell/issues/9840
+[#9842]: https://github.com/streetsidesoftware/cspell/issues/9842
 [d1a7fa7875]: https://github.com/streetsidesoftware/cspell/commit/d1a7fa78759257d692598bf712254201ed0dd126
