@@ -19,13 +19,13 @@ export function usesLegacyGlobRoot(
 }
 
 /**
- * Tell whether the legacy glob behavior moves a config file's glob root to the root, and the file has globs that move
- * with it.
+ * Tell whether to warn about a config file: the legacy glob behavior moves its glob root to the root, and it has
+ * globs that match other files because of that.
  * @param settings - The config file's settings, before they are normalized.
  * @param urlSettingsFile - The config file.
  * @param context - The run's context.
  */
-export function legacyGlobBehaviorMovesGlobs(
+export function shouldWarnAboutLegacyGlobs(
     settings: CSpellSettingsWST,
     urlSettingsFile: URL,
     context: ConfigLoaderContext,

@@ -50,7 +50,7 @@ import { configErrorToRawSettings, configToRawSettings } from './configToRawSett
 import { defaultSettings } from './defaultSettings.js';
 import { extractImports } from './extractImportErrors.js';
 import { calculateGlobRootForUrl, formatGlobRoot } from './globRoot.js';
-import { legacyGlobBehaviorMovesGlobs, usesLegacyGlobRoot } from './legacyGlobBehavior.js';
+import { shouldWarnAboutLegacyGlobs, usesLegacyGlobRoot } from './legacyGlobBehavior.js';
 import {
     normalizeCacheSettings,
     normalizeDictionaryDefs,
@@ -622,7 +622,7 @@ export class ConfigLoader implements IConfigLoader {
 
         assert(source);
 
-        if (legacyGlobBehaviorMovesGlobs(rawSettings, url, this.#context)) {
+        if (shouldWarnAboutLegacyGlobs(rawSettings, url, this.#context)) {
             logWarning(validationMessage(legacyGlobBehaviorMessage(calculateGlobRootForUrl(url)), url));
         }
 

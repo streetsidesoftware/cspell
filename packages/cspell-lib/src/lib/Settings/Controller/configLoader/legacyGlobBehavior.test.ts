@@ -4,9 +4,9 @@ import { pathToFileURL } from 'node:url';
 import { describe, expect, test } from 'vitest';
 
 import { getGlobMatcherForExcluding } from '../../../globs/getGlobMatcher.js';
-import { legacyGlobBehaviorMovesGlobs } from './legacyGlobBehavior.js';
+import { shouldWarnAboutLegacyGlobs } from './legacyGlobBehavior.js';
 
-describe('legacyGlobBehaviorMovesGlobs', () => {
+describe('shouldWarnAboutLegacyGlobs', () => {
     const root = pathToFileURL('/repo/');
     const cfgUrl = pathToFileURL('/repo/packages/a/cspell.json');
     const tied = { ignorePaths: ['/generated/**'] };
@@ -39,7 +39,7 @@ describe('legacyGlobBehaviorMovesGlobs', () => {
         ${{ overrides: [{ filename: '*.md' }] }}                       | ${{ root }}                            | ${false}
         ${{ files: ['*.md'] }}                                         | ${{ root }}                            | ${true}
     `('settings: $settings, context: $context', ({ settings, context, expected }) => {
-        expect(legacyGlobBehaviorMovesGlobs(settings, cfgUrl, context)).toBe(expected);
+        expect(shouldWarnAboutLegacyGlobs(settings, cfgUrl, context)).toBe(expected);
     });
 
     test.each`
@@ -50,7 +50,7 @@ describe('legacyGlobBehaviorMovesGlobs', () => {
         ${'/repo/packages/.vscode/cspell.json'} | ${true}
         ${'/repo/docs/cspell.json'}             | ${true}
     `('a config file at $config', ({ config, expected }) => {
-        expect(legacyGlobBehaviorMovesGlobs(tied, pathToFileURL(config), { root })).toBe(expected);
+        expect(shouldWarnAboutLegacyGlobs(tied, pathToFileURL(config), { root })).toBe(expected);
     });
 });
 
