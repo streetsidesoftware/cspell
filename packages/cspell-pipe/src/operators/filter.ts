@@ -19,7 +19,7 @@ export function opFilterAsync<T>(filterFn: (v: Awaited<T>) => boolean | Promise<
     }
 
     return genFilter;
-}
+};
 
 export function opFilterSync<T, S extends T>(filterFn: (v: T) => v is S): (iter: Iterable<T>) => Iterable<S>;
 export function opFilterSync<T>(filterFn: (v: T) => boolean): (iter: Iterable<T>) => Iterable<T>;

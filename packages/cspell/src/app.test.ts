@@ -30,6 +30,8 @@ const hideOutput = true;
 const projectRoot = pathPackageRoot;
 const repoRoot = Path.join(projectRoot, '../..');
 const projectRootUri = toFileDirURL(projectRoot);
+const multiBase = 'samples/config-search/multiple-configs/cspell.base.json';
+const multiCi = 'samples/config-search/multiple-configs/ci/cspell.ci.json';
 
 function argv(...args: string[]): string[] {
     return [...process.argv.slice(0, 2), ...args];
@@ -53,6 +55,10 @@ function pathFix(...parts: string[]): string {
 
 function pathFeat(...parts: string[]): string {
     return pathFix('features', ...parts);
+}
+
+function pathGlobRoot(...parts: string[]): string {
+    return pathFeat('glob-root', ...parts);
 }
 
 function pTestFix(...parts: string[]): string {
@@ -222,6 +228,11 @@ describe('Validate cli', () => {
     const namedCi = namedArgs('cspell.ci.json');
     const namedStrict = namedArgs('packages/foo/cspell.strict.json');
     const stopAt = (dir: string) => ['--stop-config-search-at', Path.join(namedRoot, dir)];
+    const multiRoot = 'samples/config-search/multiple-configs';
+    const multiArgs = (...configs: string[]) => [
+        ...['-r', multiRoot, '**/*.md'],
+        ...configs.flatMap((config) => ['--config', Path.join(multiRoot, config)]),
+    ];
 
     test.each`
         msg                                                  | testArgs                                                                                                                                                 | errorCheck                  | eError   | eLog     | eInfo
@@ -238,6 +249,17 @@ describe('Validate cli', () => {
         ${'check LICENSE'}                                   | ${['check', pathRoot('LICENSE')]}                                                                                                                        | ${undefined}                | ${false} | ${true}  | ${false}
         ${'check missing'}                                   | ${['check', pathRoot('missing-file.txt')]}                                                                                                               | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
         ${'check with spelling errors'}                      | ${['check', pathSamples('Dutch.txt')]}                                                                                                                   | ${app.CheckFailed}          | ${false} | ${true}  | ${false}
+        ${'check with a missing config'}                     | ${['check', '-c', pathRoot('missing.json'), pathRoot('LICENSE')]}                                                                                        | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'dictionaries with a missing config'}              | ${['dictionaries', '-c', pathRoot('missing.json')]}                                                                                                      | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'trace with a missing config'}                     | ${['trace', '-c', pathRoot('missing.json'), 'hello']}                                                                                                    | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'suggest with a missing config'}                   | ${['suggest', '-c', pathRoot('missing.json'), 'hello']}                                                                                                  | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'check --json with a missing config'}              | ${['check', '--json', '-c', pathRoot('missing.json'), pathRoot('LICENSE')]}                                                                              | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'check with two missing configs'}                  | ${['check', '-c', pathRoot('missing.json'), '-c', multiBase, '-c', pathRoot('missing2.json'), pathRoot('LICENSE')]}                                      | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'dictionaries with two missing configs'}           | ${['dictionaries', '-c', pathRoot('missing.json'), '-c', multiBase, '-c', pathRoot('missing2.json')]}                                                    | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'trace with two missing configs'}                  | ${['trace', '-c', pathRoot('missing.json'), '-c', multiBase, '-c', pathRoot('missing2.json'), 'hello']}                                                  | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'suggest with two missing configs'}                | ${['suggest', '-c', pathRoot('missing.json'), '-c', multiBase, '-c', pathRoot('missing2.json'), 'hello']}                                                | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'check with two configs'}                          | ${['check', '-c', multiBase, '-c', multiCi, pathSamples('config-search/multiple-configs/src/text.md')]}                                                  | ${app.CheckFailed}          | ${false} | ${true}  | ${false}
+        ${'check with two configs reversed'}                 | ${['check', '-c', multiCi, '-c', multiBase, pathSamples('config-search/multiple-configs/src/text.md')]}                                                  | ${app.CheckFailed}          | ${false} | ${true}  | ${false}
         ${'LICENSE'}                                         | ${[pathRoot('LICENSE')]}                                                                                                                                 | ${undefined}                | ${true}  | ${false} | ${false}
         ${'samples/Dutch.txt'}                               | ${[pathSamples('Dutch.txt')]}                                                                                                                            | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
         ${'with forbidden words'}                            | ${[pathSamples('src/sample-with-forbidden-words.md')]}                                                                                                   | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
@@ -288,7 +310,7 @@ describe('Validate cli', () => {
         ${'max-file-size'}                                   | ${[rpFeat('max-file-size'), '.']}                                                                                                                        | ${undefined}                | ${true}  | ${false} | ${false}
         ${'max-file-size 1mb'}                               | ${[rpFeat('max-file-size'), '--max-file-size=1mb', '.']}                                                                                                 | ${undefined}                | ${true}  | ${false} | ${false}
         ${'max-file-size 1meg'}                              | ${[rpFeat('max-file-size'), '--max-file-size=1meg', '.']}                                                                                                | ${Commander.CommanderError} | ${false} | ${false} | ${false}
-        ${'max-file-size bad'}                               | ${[rpFeat('max-file-size'), '-c', 'bad-size.cspell.config.yaml', '.']}                                                                                   | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'max-file-size bad'}                               | ${[rpFeat('max-file-size'), cpFeat('max-file-size', 'bad-size.cspell.config.yaml'), '.']}                                                                | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
         ${'--continue-on-error'}                             | ${[...rcFix('import/import-errors', 'cspell.config.yaml'), '--continue-on-error', '*.md']}                                                               | ${undefined}                | ${true}  | ${false} | ${false}
         ${'--continue-on-error - missing import'}            | ${[...rcFix('import/import-errors', 'missing-import.yaml'), '--continue-on-error', '*.md']}                                                              | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
         ${'--continue-on-error - missing dict'}              | ${[...rcFix('import/import-errors', 'missing-dict.yaml'), '--continue-on-error', '*.md']}                                                                | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
@@ -303,6 +325,13 @@ describe('Validate cli', () => {
         ${'--config in a subfolder'}                         | ${namedStrict}                                                                                                                                           | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
         ${'--config with a stop at the root'}                | ${[...namedCi, ...stopAt('.')]}                                                                                                                          | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
         ${'--config with a stop below the root'}             | ${[...namedCi, ...stopAt('packages/foo')]}                                                                                                               | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
+        ${'--config twice'}                                  | ${multiArgs('cspell.base.json', 'ci/cspell.ci.json')}                                                                                                    | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
+        ${'--config twice in reverse order'}                 | ${multiArgs('ci/cspell.ci.json', 'cspell.base.json')}                                                                                                    | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
+        ${'--config twice, one found again'}                 | ${multiArgs('packages/foo/cspell.json', 'cspell.base.json')}                                                                                             | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
+        ${'--config twice with a stop at the root'}          | ${[...multiArgs('cspell.base.json', 'ci/cspell.ci.json'), '--stop-config-search-at', multiRoot]}                                                         | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
+        ${'--config twice, one missing'}                     | ${multiArgs('cspell.base.json', 'missing.json')}                                                                                                         | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'--config twice --verbose --verbose'}              | ${[...multiArgs('cspell.base.json', 'ci/cspell.ci.json'), '-v', '-v']}                                                                                   | ${app.CheckFailed}          | ${true}  | ${true}  | ${true}
+        ${'--config once --verbose --verbose'}               | ${['-r', multiRoot, '**/*.md', '--config', `./${multiRoot}/cspell.base.json`, '-v', '-v']}                                                               | ${app.CheckFailed}          | ${true}  | ${true}  | ${true}
     `('app $msg Expect Error: $errorCheck', async ({ testArgs, errorCheck, eError, eLog, eInfo }: TestCase) => {
         chalk.level = 1;
         const commander = getCommander();
@@ -346,6 +375,20 @@ describe('Validate cli', () => {
 
         expect(jsonData).toMatchSnapshot();
         expect(normalizeOutput(captureStderr.text)).toMatchSnapshot();
+    });
+
+    test.each`
+        command           | testArgs
+        ${'check'}        | ${['check', pathRoot('LICENSE')]}
+        ${'dictionaries'} | ${['dictionaries']}
+        ${'trace'}        | ${['trace', 'hello']}
+        ${'suggest'}      | ${['suggest', 'hello']}
+    `('app $command reports a missing CSPELL_CONFIG_PATH', async ({ testArgs }: { testArgs: string[] }) => {
+        vi.stubEnv('CSPELL_CONFIG_PATH', pathRoot('missing.json'));
+        const result = app.run(getCommander(), argv(...testArgs));
+        await expect(result).rejects.toThrow(app.CheckFailed);
+        expect(log).not.toHaveBeenCalled();
+        expect(logger.normalizedHistory()).toMatchSnapshot();
     });
 
     interface CheckJsonFileResult {
@@ -407,6 +450,7 @@ describe('Validate cli', () => {
         ${'issue-2998 --language-id'} | ${[rpFix('issue-2998'), '-v', '-v', '--language-id=fix', 'fix-words.txt']}         | ${undefined}       | ${true} | ${false} | ${true}
         ${'issue-4811 **/README.md'}  | ${['-r', pIssues('issue-4811'), '--no-progress', '**/README.md']}                  | ${undefined}       | ${true} | ${false} | ${false}
         ${'issue-4811'}               | ${['-r', pIssues('issue-4811'), '--no-progress', '.']}                             | ${app.CheckFailed} | ${true} | ${true}  | ${false}
+        ${'issue-5150'}               | ${[rpFix('issue-5150'), '--no-progress', '.']}                                     | ${app.CheckFailed} | ${true} | ${true}  | ${false}
         ${'issue-6373 .'}             | ${[rpFix('issue-6373'), '--no-progress', '.']}                                     | ${app.CheckFailed} | ${true} | ${true}  | ${false}
         ${'issue-6373'}               | ${[rpFix('issue-6373'), '--no-progress']}                                          | ${undefined}       | ${true} | ${false} | ${false}
         ${'issue-6353'}               | ${[rpFix('issue-6353'), '--no-progress']}                                          | ${undefined}       | ${true} | ${false} | ${true}
@@ -416,6 +460,9 @@ describe('Validate cli', () => {
         ${'language-id disabled'}     | ${[rpFeat('language-id'), '--no-progress', 'notes.txt']}                           | ${app.CheckFailed} | ${true} | ${false} | ${false}
         ${'language-id markdown'}     | ${[rpFeat('language-id'), '--no-progress', '--language-id=markdown', 'notes.txt']} | ${app.CheckFailed} | ${true} | ${true}  | ${false}
         ${'language-id locale fr'}    | ${[rpFeat('language-id'), '--no-progress', '--locale=fr', 'notes.txt']}            | ${app.CheckFailed} | ${true} | ${true}  | ${false}
+        ${'soft word breaks merged'}  | ${[rpFeat('soft-word-breaks'), '--no-progress', '.']}                              | ${app.CheckFailed} | ${true} | ${true}  | ${false}
+        ${'substitutions merged'}     | ${[rpFeat('substitutions'), '--no-progress', '.']}                                 | ${app.CheckFailed} | ${true} | ${true}  | ${false}
+        ${'yaml quote disabled'}      | ${[rpFeat('yaml-single-quote-disabled'), '--no-progress', '.']}                    | ${app.CheckFailed} | ${true} | ${true}  | ${false}
     `('app $msg Expect Error: $errorCheck', async ({ testArgs, errorCheck, eError, eLog, eInfo }: TestCase) => {
         chalk.level = 1;
         const commander = getCommander();
@@ -582,6 +629,95 @@ describe('Validate cli', () => {
         });
     });
 
+    describe('${root}', () => {
+        // cspell:ignore zqxgenerated zqxvendor zqxsrc zqxoverride
+
+        test.each`
+            layout                      | root                 | config                     | generated | vendor
+            ${'config above the root'}  | ${'configs/project'} | ${'cspell.json'}           | ${false}  | ${false}
+            ${'config above the root'}  | ${'configs/project'} | ${'cspell.glob-root.json'} | ${false}  | ${false}
+            ${'config beside the root'} | ${'project'}         | ${'cspell.json'}           | ${false}  | ${true}
+            ${'config beside the root'} | ${'project'}         | ${'cspell.glob-root.json'} | ${false}  | ${false}
+        `('lint --root with the $layout: $config', async ({ root, config, generated, vendor }) => {
+            const cmd = argv(
+                'lint',
+                '--root',
+                pathGlobRoot(root),
+                '--config',
+                pathGlobRoot('configs', config),
+                '--no-progress',
+                '**',
+            );
+            const result = app.run(getCommander(), cmd);
+            await expect(result).rejects.toThrow(app.CheckFailed);
+            const output = JSON.stringify(logger.normalizedHistory());
+            expect(output.includes('zqxgenerated')).toBe(generated);
+            expect(output.includes('zqxvendor')).toBe(vendor);
+            expect(output.includes('zqxsrc')).toBe(true);
+            // The override applies to the root's `src` folder.
+            expect(output.includes('zqxoverride')).toBe(false);
+        });
+    });
+
+    describe('--no-legacy-glob-behavior', () => {
+        test.each`
+            flags                            | generated
+            ${[]}                            | ${false}
+            ${['--legacy-glob-behavior']}    | ${false}
+            ${['--no-legacy-glob-behavior']} | ${true}
+        `('lint --root with a config file without a version $flags', async ({ flags, generated }) => {
+            const cmd = argv(
+                'lint',
+                '--root',
+                pathGlobRoot('project'),
+                '--config',
+                pathGlobRoot('configs', 'cspell.no-version.json'),
+                ...flags,
+                '--no-progress',
+                '**',
+            );
+            const result = app.run(getCommander(), cmd);
+            await expect(result).rejects.toThrow(app.CheckFailed);
+            const output = JSON.stringify(logger.normalizedHistory());
+            // `/generated/**` is relative to the root unless the switch is disabled.
+            expect(output.includes('zqxgenerated')).toBe(generated);
+        });
+    });
+
+    describe('the legacy glob behavior warning', () => {
+        test.each`
+            flags                            | warns
+            ${[]}                            | ${true}
+            ${['--no-legacy-glob-behavior']} | ${false}
+        `('lint --root with a nested config file without a version $flags', async ({ flags, warns }) => {
+            const cmd = argv('lint', '--root', pathFeat('legacy-glob-warning'), ...flags, '--no-progress', '**');
+            const result = app.run(getCommander(), cmd);
+            await expect(result).rejects.toThrow(app.CheckFailed);
+            const output = JSON.stringify(logger.normalizedHistory());
+            expect(output.includes('zqxsrc')).toBe(true);
+            // `/generated/**` in `sub/cspell.json` misses `sub/generated` while it's relative to the root.
+            expect(output.includes('zqxgenerated')).toBe(warns);
+            expect(output.includes('Use \\"globRoot\\": \\"${root}\\"')).toBe(warns);
+            expect(/sub[\\/]+cspell\.json/.test(output)).toBe(warns);
+        });
+    });
+
+    describe('relative globRoot in a nested config file', () => {
+        test.each`
+            folder
+            ${'dot-config'}
+            ${'dot-vscode'}
+        `('lint uses a globRoot relative to the config file in $folder', async ({ folder }) => {
+            const cmd = argv('lint', '--root', pathFeat('glob-root-nested', folder), '--no-progress', '**');
+            const result = app.run(getCommander(), cmd);
+            await expect(result).rejects.toThrow(app.CheckFailed);
+            const output = JSON.stringify(logger.normalizedHistory());
+            expect(output.includes('zqxsrc')).toBe(true);
+            expect(output.includes('zqxgenerated')).toBe(false);
+            expect(output.includes('zqxoverride')).toBe(false);
+        });
+    });
+
     test.each`
         cmdArgs
         ${['--help']}
@@ -659,6 +795,8 @@ describe('Validate cli', () => {
         ${'trace dict not enabled'}                 | ${['trace', 'winkelstraat', cpFeat('d-trace', 'cspell.config.yaml')]}                   | ${undefined}       | ${false} | ${true}  | ${false}
         ${'trace dict enabled'}                     | ${['trace', 'winkelstraat', cpFeat('d-trace', 'cspell.config.yaml'), argDict('words')]} | ${undefined}       | ${false} | ${true}  | ${false}
         ${'trace dict blocked'}                     | ${['trace', 'hello', '--no-dictionary=en_us']}                                          | ${undefined}       | ${false} | ${true}  | ${false}
+        ${'trace with two configs'}                 | ${['trace', 'colour', '--only-found', '-c', multiBase, '-c', multiCi]}                  | ${undefined}       | ${false} | ${true}  | ${false}
+        ${'trace with two configs reversed'}        | ${['trace', 'colour', '--only-found', '-c', multiCi, '-c', multiBase]}                  | ${undefined}       | ${false} | ${true}  | ${false}
     `('app $msg Expect Error: $errorCheck', async ({ testArgs, errorCheck, eError, eLog, eInfo }: TestCase) => {
         chalk.level = 0;
         const commander = getCommander();
@@ -684,6 +822,7 @@ describe('Validate cli', () => {
         ${'trace hello --no-dictionary=en_us'} | ${'trace hello --dictionary=en-gb --no-dictionary=en_us'.split(' ')}
         ${'trace hello'}                       | ${['trace', '--locale=en-gb', 'hello']}
         ${'suggest'}                           | ${['suggest', 'café'.normalize('NFD'), '--num-suggestions=1', '--no-include-ties']}
+        ${'suggest with two configs'}          | ${['suggest', 'colour', '--num-suggestions=1', '--no-include-ties', '-c', multiBase, '-c', multiCi]}
     `('app trace $msg run with $testArgs', async ({ testArgs }: TestCase) => {
         chalk.level = 0;
         const commander = getCommander();
@@ -715,6 +854,8 @@ describe('Validate cli', () => {
         ${['dictionaries', '--no-enabled', '--no-show-location']}
         ${['dictionaries', '--enabled', '--no-show-location', '--file-type=kotlin', '--show-locales', '--show-file-types']}
         ${['dictionaries', '--enabled', '--no-show-location', '--locale=en-gb']}
+        ${['dictionaries', '--enabled', '--no-show-location', '-c', multiBase, '-c', multiCi]}
+        ${['dictionaries', '--enabled', '--no-show-location', '-c', multiCi, '-c', multiBase]}
     `('app dictionary $testArgs', async ({ testArgs }: TestCase) => {
         chalk.level = 0;
         const commander = getCommander();
@@ -876,3 +1017,5 @@ async function asyncResult<T>(p: Promise<T>): Promise<T | Error> {
         return e as Error;
     }
 }
+
+// cspell:ignore colour

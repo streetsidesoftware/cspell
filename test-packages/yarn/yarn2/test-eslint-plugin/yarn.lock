@@ -5,16 +5,38 @@ __metadata:
   version: 10
   cacheKey: 10
 
-"@cspell/cspell-bundled-dicts@npm:10.5.1":
-  version: 10.5.1
-  resolution: "@cspell/cspell-bundled-dicts@npm:10.5.1"
+"@cacheable/memory@npm:^2.2.0":
+  version: 2.2.0
+  resolution: "@cacheable/memory@npm:2.2.0"
+  dependencies:
+    "@cacheable/utils": "npm:^2.5.0"
+    "@keyv/bigmap": "npm:^1.3.1"
+    hookified: "npm:^1.15.1"
+    keyv: "npm:^5.6.0"
+  checksum: 10/97db83d7a74979accca9de56cf278e42c22b4273e752d7e23c44fbec4a47450716c4920903424fd19184a7bee6325064b6c453afc6f96bf92b39eecfe0b40648
+  languageName: node
+  linkType: hard
+
+"@cacheable/utils@npm:^2.5.0":
+  version: 2.5.0
+  resolution: "@cacheable/utils@npm:2.5.0"
+  dependencies:
+    hashery: "npm:^1.5.1"
+    keyv: "npm:^5.6.0"
+  checksum: 10/a77a7e682926b984cb28b6993f4595638ce8799de3223dbdcdb796a077a02de763687bdc5669779019aba44d27693260ef92d860a19330d7eaa4dfcca3433c3b
+  languageName: node
+  linkType: hard
+
+"@cspell/cspell-bundled-dicts@npm:10.6.0":
+  version: 10.6.0
+  resolution: "@cspell/cspell-bundled-dicts@npm:10.6.0"
   dependencies:
     "@cspell/dict-ada": "npm:^4.1.1"
     "@cspell/dict-al": "npm:^1.1.1"
     "@cspell/dict-aws": "npm:^4.0.17"
     "@cspell/dict-bash": "npm:^4.2.3"
     "@cspell/dict-companies": "npm:^3.2.14"
-    "@cspell/dict-cpp": "npm:^7.2.0"
+    "@cspell/dict-cpp": "npm:^7.2.1"
     "@cspell/dict-cryptocurrencies": "npm:^5.0.5"
     "@cspell/dict-csharp": "npm:^4.0.8"
     "@cspell/dict-css": "npm:^4.1.2"
@@ -24,7 +46,7 @@ __metadata:
     "@cspell/dict-docker": "npm:^1.1.17"
     "@cspell/dict-dotnet": "npm:^5.0.15"
     "@cspell/dict-elixir": "npm:^4.0.8"
-    "@cspell/dict-en-common-misspellings": "npm:^2.2.6"
+    "@cspell/dict-en-common-misspellings": "npm:^2.2.7"
     "@cspell/dict-en-gb-mit": "npm:^3.1.32"
     "@cspell/dict-en_us": "npm:^4.4.43"
     "@cspell/dict-filetypes": "npm:^3.0.18"
@@ -34,7 +56,7 @@ __metadata:
     "@cspell/dict-fullstack": "npm:^3.2.9"
     "@cspell/dict-gaming-terms": "npm:^1.1.3"
     "@cspell/dict-git": "npm:^3.1.1"
-    "@cspell/dict-golang": "npm:^6.0.29"
+    "@cspell/dict-golang": "npm:^6.0.30"
     "@cspell/dict-google": "npm:^1.0.9"
     "@cspell/dict-haskell": "npm:^4.0.6"
     "@cspell/dict-html": "npm:^4.0.16"
@@ -50,17 +72,17 @@ __metadata:
     "@cspell/dict-markdown": "npm:^2.0.18"
     "@cspell/dict-monkeyc": "npm:^1.1.2"
     "@cspell/dict-node": "npm:^5.0.9"
-    "@cspell/dict-npm": "npm:^5.2.56"
+    "@cspell/dict-npm": "npm:^5.2.58"
     "@cspell/dict-php": "npm:^4.1.3"
     "@cspell/dict-powershell": "npm:^5.0.17"
     "@cspell/dict-public-licenses": "npm:^2.0.17"
-    "@cspell/dict-python": "npm:^4.5.3"
+    "@cspell/dict-python": "npm:^4.5.4"
     "@cspell/dict-r": "npm:^2.1.1"
     "@cspell/dict-ruby": "npm:^5.1.4"
     "@cspell/dict-rust": "npm:^4.1.2"
     "@cspell/dict-scala": "npm:^5.0.11"
     "@cspell/dict-shell": "npm:^1.2.0"
-    "@cspell/dict-software-terms": "npm:^5.4.9"
+    "@cspell/dict-software-terms": "npm:^5.4.11"
     "@cspell/dict-sql": "npm:^2.2.1"
     "@cspell/dict-svelte": "npm:^1.0.7"
     "@cspell/dict-swift": "npm:^2.0.6"
@@ -68,44 +90,44 @@ __metadata:
     "@cspell/dict-typescript": "npm:^3.2.3"
     "@cspell/dict-vue": "npm:^3.0.5"
     "@cspell/dict-zig": "npm:^1.0.0"
-  checksum: 10/1e57e390c14db5627572e9a865fc1917d8083e4ad2f5daf318ee76ee4968b252ace7f7de68fc43b4acc898352bb82f53621a8670d43178659cf7b5eef8949e79
+  checksum: 10/c2bd8b411f43a92ab7f2f2f765db49a43257ea9886664b2741f48bf0073ef950de7355de473912f7e5cacc5cbf2f07c6979b6d251ad6c76feaf5c9c0668bc2eb
   languageName: node
   linkType: hard
 
-"@cspell/cspell-performance-monitor@npm:10.5.1":
-  version: 10.5.1
-  resolution: "@cspell/cspell-performance-monitor@npm:10.5.1"
-  checksum: 10/e94d0aceb55925a64c6a1160dbed97e00eb9f275b02877064919d088ccba33452d1abc7c1e9e8c8f88369881c8f81ecfee51d825fcdc7fbe86d677698fb8fe2a
+"@cspell/cspell-performance-monitor@npm:10.6.0":
+  version: 10.6.0
+  resolution: "@cspell/cspell-performance-monitor@npm:10.6.0"
+  checksum: 10/b44be30bca7c9e43c500109f8b4a3d11c522d8fb82d2732b2b73ee3e721a9032877fd6343af6647c9feeab477047e1761084dafa6b6b90d134f42cfcc2d1b9a4
   languageName: node
   linkType: hard
 
-"@cspell/cspell-pipe@npm:10.5.1":
-  version: 10.5.1
-  resolution: "@cspell/cspell-pipe@npm:10.5.1"
-  checksum: 10/250e7f2ac098721f04959ccb1e1cf62f7e513f264c7ddf157811f32045215bb51e404df77919467e8db7ae3d3bff26e1d026caa678a96458b859cc84c5accd81
+"@cspell/cspell-pipe@npm:10.6.0":
+  version: 10.6.0
+  resolution: "@cspell/cspell-pipe@npm:10.6.0"
+  checksum: 10/c0ccc5df0f9bb37c40205041ee0fde706c0f0ed9a2788fe1dccb5fa39af5f2e4f7f309b62ba22da01b79199820db10283a621b69c0424b3d2830d5c78dc1cccc
   languageName: node
   linkType: hard
 
-"@cspell/cspell-resolver@npm:10.5.1":
-  version: 10.5.1
-  resolution: "@cspell/cspell-resolver@npm:10.5.1"
+"@cspell/cspell-resolver@npm:10.6.0":
+  version: 10.6.0
+  resolution: "@cspell/cspell-resolver@npm:10.6.0"
   dependencies:
     global-directory: "npm:^5.0.0"
-  checksum: 10/199f2a1acbf4f4a59aab0315e18a8f520798b3e12f9cd0d9be098ab3e287776253b6dfe012affc68ed38440598193913fe6208a16dae6f2a620ada20cf14879f
+  checksum: 10/f83beb7c63014d4060d3fffbd4f2ddbbe9381250f0c9a1a1149b8672553e4fc9a1d9bcce696190fcd90f9a0cae2aa06d516f14abb69550f3a80cb13d064a9f73
   languageName: node
   linkType: hard
 
-"@cspell/cspell-service-bus@npm:10.5.1":
-  version: 10.5.1
-  resolution: "@cspell/cspell-service-bus@npm:10.5.1"
-  checksum: 10/e42011465d1fffe47c664c467fcd8dcce9c34e7dc7bd88cff9268edf00185d1419a946fe2b2795ba73f635b163b17c6aa5880dff8039b81ab61b95f3bac29bcf
+"@cspell/cspell-service-bus@npm:10.6.0":
+  version: 10.6.0
+  resolution: "@cspell/cspell-service-bus@npm:10.6.0"
+  checksum: 10/47641169e76da14b65bb4b674b8f1a031df41c069471aca419543fbb3d56c152c5b76c9f786bd4a8b6cb2fad6661d73d6ba0a700ae4f5650c06e517628160fb8
   languageName: node
   linkType: hard
 
-"@cspell/cspell-types@npm:10.5.1, @cspell/cspell-types@npm:^10.5.1":
-  version: 10.5.1
-  resolution: "@cspell/cspell-types@npm:10.5.1"
-  checksum: 10/486cdc4a97a35b155b289c16e447bed785ec4d30ec3dff0c4d052c8add5a86b1cb7dbe89d955754f6e54ef0b20b274c1b4af0ce38e2b1a06a0f9525f543225c0
+"@cspell/cspell-types@npm:10.6.0, @cspell/cspell-types@npm:^10.6.0":
+  version: 10.6.0
+  resolution: "@cspell/cspell-types@npm:10.6.0"
+  checksum: 10/ebe547116b2bd92c5083249f94dd667c26257a4e0a5407c5e9e50a165bdd3744c0f5d814891e89f6387ed6ce0d8c2947fe0b16d4c05ce5f03ca18300b2afbe5c
   languageName: node
   linkType: hard
 
@@ -146,10 +168,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cspell/dict-cpp@npm:^7.2.0":
-  version: 7.2.0
-  resolution: "@cspell/dict-cpp@npm:7.2.0"
-  checksum: 10/ec695537fda298a49e64d4ae7198c526080d17ce2c0e320ca657121586e9f6154a812b265689abe2cd57371efdde569b5c369446bb13b8e7e6ff47feb6a467cc
+"@cspell/dict-cpp@npm:^7.2.1":
+  version: 7.2.1
+  resolution: "@cspell/dict-cpp@npm:7.2.1"
+  checksum: 10/8e5145ad0d0d3d1fb8b1f594272ee3c7a10d71f54fd4591e62b789a35cf3c99abcefedf198bc47a97b32e4f1be068fa7464dd7344b36b2cace8f2b8150d9f9d7
   languageName: node
   linkType: hard
 
@@ -216,10 +238,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cspell/dict-en-common-misspellings@npm:^2.2.6":
-  version: 2.2.6
-  resolution: "@cspell/dict-en-common-misspellings@npm:2.2.6"
-  checksum: 10/3d7821a164a322416878ab172a4bc3618f17ec378e25beee865597ad2326ad82a1a370ffe9a5cc213da72b2320e855891454a10afbaf949211efaedfe62edd09
+"@cspell/dict-en-common-misspellings@npm:^2.2.7":
+  version: 2.2.7
+  resolution: "@cspell/dict-en-common-misspellings@npm:2.2.7"
+  checksum: 10/1e00c921e25b6266a6405d43865597a571751e1dee5cffaf84c73a8a4c178e46f318dbc69ab44b75630382852f61c9fe6b8c1a9fca6a068b175d418738c18f34
   languageName: node
   linkType: hard
 
@@ -286,10 +308,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cspell/dict-golang@npm:^6.0.29":
-  version: 6.0.29
-  resolution: "@cspell/dict-golang@npm:6.0.29"
-  checksum: 10/707d90dd96bef559b0bf2dfc0e3d73310640364ae9dda43c0da6af1c98dabc782790293c669a2173862ddbfcd7cca642be3636f68d466b3d2ca3b7da34030a7e
+"@cspell/dict-golang@npm:^6.0.30":
+  version: 6.0.30
+  resolution: "@cspell/dict-golang@npm:6.0.30"
+  checksum: 10/4ff462f7e8fc7b58a1dba2f1daa5dd6cb0e2b47c87d6ac76f36000367a276623d841d18c4cc85576342116624817be0429b9d998557ccd106b36f045379ae13c
   languageName: node
   linkType: hard
 
@@ -410,10 +432,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cspell/dict-npm@npm:^5.2.56":
-  version: 5.2.56
-  resolution: "@cspell/dict-npm@npm:5.2.56"
-  checksum: 10/1574c063f46f784be026aab7c78f6231eb1dee99db656accd294fefe0307b141a978381b1b3f99198f0e779548975c6cc033a8e83b5e0101e232f64477456558
+"@cspell/dict-npm@npm:^5.2.58":
+  version: 5.2.59
+  resolution: "@cspell/dict-npm@npm:5.2.59"
+  checksum: 10/3c3bcf1dd4e5bc84096575ba4391fb905e07a02b4ab53ec7838a7ce2b77dd9f04390272cee6b6a788b02a6c93bae27fdc2a984fec625db397a0fcc1849f8c3ea
   languageName: node
   linkType: hard
 
@@ -438,12 +460,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cspell/dict-python@npm:^4.5.3":
-  version: 4.5.3
-  resolution: "@cspell/dict-python@npm:4.5.3"
+"@cspell/dict-python@npm:^4.5.4":
+  version: 4.5.4
+  resolution: "@cspell/dict-python@npm:4.5.4"
   dependencies:
     "@cspell/dict-data-science": "npm:^2.0.17"
-  checksum: 10/701468e073c004bf2b79236e34a7f5aeec03300b8c4e222afed253d1e0bc69e7fdee2eb39fa65553b95591e07b1ba63e1040d599382bb0393b544d3bca579978
+  checksum: 10/76a4d171533c2a7c12382dbc02687d5cbd9a2f3fb293f85715b0b271d13d4c605f380a79ff7b6650d1108c05f7636a8432d15b59781d11206fb8621bc5ec8b1a
   languageName: node
   linkType: hard
 
@@ -482,10 +504,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cspell/dict-software-terms@npm:^5.4.9":
-  version: 5.4.9
-  resolution: "@cspell/dict-software-terms@npm:5.4.9"
-  checksum: 10/442ac3ab45accc5c26738a3b93445c1a2794ba9ccf3979ac43e381e949bf92023663d1dbeb1da900f683939de612202634626cd2ea04ac6131b9bf9586748f7e
+"@cspell/dict-software-terms@npm:^5.4.11":
+  version: 5.4.11
+  resolution: "@cspell/dict-software-terms@npm:5.4.11"
+  checksum: 10/fa312f890350323af0cce934efad424e0078f5b52caf00b5bd4841eccae7ee68752adaee7b72a9c2fb8840747bf42ab74a461de96d15f09ba9c5b3e029878974
   languageName: node
   linkType: hard
 
@@ -538,55 +560,50 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cspell/dynamic-import@npm:10.5.1":
-  version: 10.5.1
-  resolution: "@cspell/dynamic-import@npm:10.5.1"
+"@cspell/dynamic-import@npm:10.6.0":
+  version: 10.6.0
+  resolution: "@cspell/dynamic-import@npm:10.6.0"
   dependencies:
-    "@cspell/url": "npm:10.5.1"
+    "@cspell/url": "npm:10.6.0"
     import-meta-resolve: "npm:^4.2.0"
-  checksum: 10/b0bc63ca3a186f6420a7b53ed9c6f01a3383128e4664b46ce305839da15e4447188b1d5e6f31e08f4a61da6dbac14f048aa1d8ea79ee1fe46bb34b7b3c896c62
+  checksum: 10/774b4f25ae36af9ec26c68da35a76b7528c769da91fa18cf668cf855dab6bee103381eec9b9a7bab8b7891f03d9827a7a8e415dddf97b49f612ccdda4bb843f9
   languageName: node
   linkType: hard
 
-"@cspell/eslint-plugin@npm:^10.5.1":
-  version: 10.5.1
-  resolution: "@cspell/eslint-plugin@npm:10.5.1"
+"@cspell/eslint-plugin@npm:^10.6.0":
+  version: 10.6.0
+  resolution: "@cspell/eslint-plugin@npm:10.6.0"
   dependencies:
-    "@cspell/cspell-types": "npm:10.5.1"
-    "@cspell/url": "npm:10.5.1"
-    cspell-lib: "npm:10.5.1"
+    "@cspell/cspell-types": "npm:10.6.0"
+    "@cspell/url": "npm:10.6.0"
+    cspell-lib: "npm:10.6.0"
     synckit: "npm:^0.12.3"
   peerDependencies:
     eslint: ^8 || ^9 || ^10
-  checksum: 10/2ddf07144eefa71855bc82ef3b9debd0374a947e4d43b5f11e3402c84418b9e3fe362fd3e5a7c8439e6999e932b60239beedbf0f49d34e92f5f1512b3a0be31f
+  checksum: 10/cb605b1ca2d149a56893e3d96613eb3caec11c9587e4f68c09499768e79823810f4ebf3429a63d08adf149ae3fad10e6d79dc046b4bde25ea3a2285be8f8b525
   languageName: node
   linkType: hard
 
-"@cspell/filetypes@npm:10.5.1":
-  version: 10.5.1
-  resolution: "@cspell/filetypes@npm:10.5.1"
-  checksum: 10/b59b0cfe17a44c514f556f3a8603dca62922fcc53a3e5bfbbb3af53914862e84590ad8c30f198f6006a767bf1661819c442cad1423371a89e4ec6e1a02259bd3
+"@cspell/filetypes@npm:10.6.0":
+  version: 10.6.0
+  resolution: "@cspell/filetypes@npm:10.6.0"
+  dependencies:
+    "@streetsidesoftware/auto-resolve-map": "npm:^1.0.0"
+  checksum: 10/31a58b18e52283c73374c4dc35e26e2c211d892213ddda852337e1c0a4888d99333a1fa15a612b23921466af2847b2984ba85c845762bf00b986e5de132637f1
   languageName: node
   linkType: hard
 
-"@cspell/rpc@npm:10.5.1":
-  version: 10.5.1
-  resolution: "@cspell/rpc@npm:10.5.1"
-  checksum: 10/6ec6ace5085eaaeff4659226c38fde137f64749b6e85488a66f56ca651c924baaaa1483c75daa0007382bdf34c17ce0f2f00ac5d7fe89152c0df082e9a9585f9
+"@cspell/rpc@npm:10.6.0":
+  version: 10.6.0
+  resolution: "@cspell/rpc@npm:10.6.0"
+  checksum: 10/634a071c50c6985f18ccc2246a3f02e9e6e00e207b0a07e6dfefa2872af4d97e0f79df8116e1b385ed3ce84cb57fbab06d4c8eb6e69cc33648f2a04a335267bf
   languageName: node
   linkType: hard
 
-"@cspell/strong-weak-map@npm:10.5.1":
-  version: 10.5.1
-  resolution: "@cspell/strong-weak-map@npm:10.5.1"
-  checksum: 10/ad456357003d60cff1572080d3cc876505a2c65c059bad5f33c2cf302876a7f3fe23e705339b3d3a136f843b112650ddf9a531242ef0415b287947c9ee1f4b59
-  languageName: node
-  linkType: hard
-
-"@cspell/url@npm:10.5.1":
-  version: 10.5.1
-  resolution: "@cspell/url@npm:10.5.1"
-  checksum: 10/029ba36c011b2ad348e95634a6fd1f01634b216a09dab79d818925b5f1372d72b7b84986e647830a2d1142eae46b586e0f12a78dead01f55ea69386d44def5c4
+"@cspell/url@npm:10.6.0":
+  version: 10.6.0
+  resolution: "@cspell/url@npm:10.6.0"
+  checksum: 10/93a16bd9287cfaddf299a06a88ac454831daa114bcc7274aed3217d55d41bd80b1f35fee79c2ebdb2c1395ade99bcef2cc35e5392e34cf80455d437484cd8887
   languageName: node
   linkType: hard
 
@@ -615,23 +632,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@eslint/config-array@npm:^0.23.5":
-  version: 0.23.5
-  resolution: "@eslint/config-array@npm:0.23.5"
+"@eslint/config-array@npm:^0.23.7":
+  version: 0.23.7
+  resolution: "@eslint/config-array@npm:0.23.7"
   dependencies:
     "@eslint/object-schema": "npm:^3.0.5"
     debug: "npm:^4.3.1"
-    minimatch: "npm:^10.2.4"
-  checksum: 10/0e05be2b5c8b9f9fb8094948fd2d35591a32091b9d39205181f2ed9bec0e2c8b2969f019f40a0388755a025408b98929e2d0beccb4fbd6609c1c0d6c9e9a14f0
+    minimatch: "npm:^11.0.5"
+  checksum: 10/6284bfc76df11dcc492a231f591c2d9d95d9e9790475846c0f20bba4954b4c7717752ebe47aa8208d73b9b792a05bcb5dc3e228e66f2c8066e5e659f777504f5
   languageName: node
   linkType: hard
 
-"@eslint/config-helpers@npm:^0.6.0":
-  version: 0.6.0
-  resolution: "@eslint/config-helpers@npm:0.6.0"
+"@eslint/config-helpers@npm:^0.7.0":
+  version: 0.7.0
+  resolution: "@eslint/config-helpers@npm:0.7.0"
   dependencies:
     "@eslint/core": "npm:^1.2.1"
-  checksum: 10/2daa66b0c3821313a6239beed2236ad7f3a45540050b5ce69527206ba7e58e9c17aff2f68be6d3f0f95d6294a911da86aa50863a1aeadd607faa943c11677a46
+  checksum: 10/57f9cdf303fd56f0da6712e7d6da350c18a332f7d1dc0f5a5f8a9c357f0d5ab9ff9e7515be4726ad4b0fc41c297570a118d7ede02246c5b7a37932c3df46271e
   languageName: node
   linkType: hard
 
@@ -663,13 +680,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@eslint/plugin-kit@npm:^0.7.1":
-  version: 0.7.1
-  resolution: "@eslint/plugin-kit@npm:0.7.1"
+"@eslint/plugin-kit@npm:^0.7.3":
+  version: 0.7.3
+  resolution: "@eslint/plugin-kit@npm:0.7.3"
   dependencies:
     "@eslint/core": "npm:^1.2.1"
     levn: "npm:^0.4.1"
-  checksum: 10/8f923f4cdadadd215e0c2028e6a53101bb148a7780cdb4dc8cd69b0c77fc88496742e87e0605b12905ff715e2c7ad6cbd2d92c5653cdbf91cca1e229b5022c1f
+  checksum: 10/bd603f0438d6829a5b0c8cbb90383e3b0fda3aac3a87faa22c80124ce4121f5dcfe8ef9b933c3308cbed70a27c4f51036403e3f0cb64ca2743e595dd865ccef6
   languageName: node
   linkType: hard
 
@@ -682,7 +699,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@humanfs/node@npm:^0.16.6":
+"@humanfs/node@npm:^0.16.8":
   version: 0.16.8
   resolution: "@humanfs/node@npm:0.16.8"
   dependencies:
@@ -714,10 +731,43 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@isaacs/nonrecursive-glob-match@npm:^1.1.0":
+  version: 1.1.0
+  resolution: "@isaacs/nonrecursive-glob-match@npm:1.1.0"
+  checksum: 10/ef0e63803b1621f67242e0947bbc316998fc67aabe902be2b7139a818f5350ebfd3a878d535615862acbf6fb0d7de30fdc258c64b910d58c97c7a486dad40dfd
+  languageName: node
+  linkType: hard
+
+"@keyv/bigmap@npm:^1.3.1":
+  version: 1.3.1
+  resolution: "@keyv/bigmap@npm:1.3.1"
+  dependencies:
+    hashery: "npm:^1.4.0"
+    hookified: "npm:^1.15.0"
+  peerDependencies:
+    keyv: ^5.6.0
+  checksum: 10/9745786a94729117460b5399a964ec151e94a89db0e5ed573419c4c620f0595f05d7ad87d596bb7e212a4f3ad2335271694fddcfaa8400013f7b64e11669a884
+  languageName: node
+  linkType: hard
+
+"@keyv/serialize@npm:^1.1.1":
+  version: 1.1.1
+  resolution: "@keyv/serialize@npm:1.1.1"
+  checksum: 10/e3b2cb1377863342acedd5ff785af3e69269bee9b44707c617d1c8bc14eeb5ac763159d6455903ffe92f143c2238e1e783c4f113f9c8910eacccf172894472da
+  languageName: node
+  linkType: hard
+
 "@pkgr/core@npm:^0.3.6":
   version: 0.3.6
   resolution: "@pkgr/core@npm:0.3.6"
   checksum: 10/29082aa13d36f13fc41cdc64cb1feb36b630de0d6ebde84e2ff68e3d7a7f1dce4462cca91f76176c46e50bbca6b1e7f1fd9cf907af12d5d70da83bc981ca4ccf
+  languageName: node
+  linkType: hard
+
+"@streetsidesoftware/auto-resolve-map@npm:^1.0.0":
+  version: 1.0.0
+  resolution: "@streetsidesoftware/auto-resolve-map@npm:1.0.0"
+  checksum: 10/9e380b81d1dc9a6add3eeb97b6f7f8f56a5f7fc523b5ef6ae168ae5d27e1abb971a3ef3c463137c3cd9d9f2c86d34d0b3b4b5c39991464da2c9ff57a35f06488
   languageName: node
   linkType: hard
 
@@ -793,12 +843,25 @@ __metadata:
   languageName: node
   linkType: hard
 
-"brace-expansion@npm:^5.0.5":
-  version: 5.0.12
-  resolution: "brace-expansion@npm:5.0.12"
+"brace-expansion@npm:^5.0.12":
+  version: 5.1.2
+  resolution: "brace-expansion@npm:5.1.2"
   dependencies:
     balanced-match: "npm:^4.0.2"
-  checksum: 10/65b550f1836e3b43f512f12afbc3be96616eee5c353e16d70181b7dffec8c08beabffb51d69a3bbdb27d675840725cbab025fda9d10716b5cda7dd864dc7bc4a
+  checksum: 10/cd8109849fc4a8688a8f99fba0fe461f1f0f821bfb534ea7c74f6068b46521d1bd2bbdd10d59b1a23e2ce1e14def98498518e790efad2534c37e862d522dfd71
+  languageName: node
+  linkType: hard
+
+"cacheable@npm:^2.5.0":
+  version: 2.5.0
+  resolution: "cacheable@npm:2.5.0"
+  dependencies:
+    "@cacheable/memory": "npm:^2.2.0"
+    "@cacheable/utils": "npm:^2.5.0"
+    hookified: "npm:^1.15.0"
+    keyv: "npm:^5.6.0"
+    qified: "npm:^0.10.1"
+  checksum: 10/216a896e17dfa9c598a69e2fff31216126e94286f6c0ceb1bfab1d34e6c1a8791e8dc34dbd28660ec72a84f1d370c3733a9fc481e00a5512fd4e0cfc35775db6
   languageName: node
   linkType: hard
 
@@ -813,93 +876,94 @@ __metadata:
   linkType: hard
 
 "cross-spawn@npm:^7.0.6":
-  version: 7.0.6
-  resolution: "cross-spawn@npm:7.0.6"
+  version: 7.1.2
+  resolution: "cross-spawn@npm:7.1.2"
   dependencies:
     path-key: "npm:^3.1.0"
     shebang-command: "npm:^2.0.0"
     which: "npm:^2.0.1"
-  checksum: 10/0d52657d7ae36eb130999dffff1168ec348687b48dd38e2ff59992ed916c88d328cf1d07ff4a4a10bc78de5e1c23f04b306d569e42f7a2293915c081e4dfee86
+  checksum: 10/04a29c96a6d2323485bc227bce1449be989bc574d53574f6edf49996b06d701c89aee8ddff58190aea30c127368e70cad11a0f1ee24f71a9debe243a354c0341
   languageName: node
   linkType: hard
 
-"cspell-config-lib@npm:10.5.1":
-  version: 10.5.1
-  resolution: "cspell-config-lib@npm:10.5.1"
+"cspell-config-lib@npm:10.6.0":
+  version: 10.6.0
+  resolution: "cspell-config-lib@npm:10.6.0"
   dependencies:
-    "@cspell/cspell-types": "npm:10.5.1"
+    "@cspell/cspell-types": "npm:10.6.0"
     comment-json: "npm:^5.0.0"
     smol-toml: "npm:^1.9.1"
     yaml: "npm:^2.9.1"
-  checksum: 10/bcca5a601ce04eca5d0a447341c38f53422e80589a915a62a1fa2e434505dac4ebc42e8ea8a0649803cbe7f64474fae5421b91da2170086f4352b70043b5fb35
+  checksum: 10/56566686f76e6ae84cc71fcbf88fde89fa3e660725a2f71d95fdce57fe64911968108d2995f6778c2b380df79c62665bfda6febf017833e8e32c2d02c4c1b4c8
   languageName: node
   linkType: hard
 
-"cspell-dictionary@npm:10.5.1":
-  version: 10.5.1
-  resolution: "cspell-dictionary@npm:10.5.1"
+"cspell-dictionary@npm:10.6.0":
+  version: 10.6.0
+  resolution: "cspell-dictionary@npm:10.6.0"
   dependencies:
-    "@cspell/cspell-performance-monitor": "npm:10.5.1"
-    "@cspell/cspell-pipe": "npm:10.5.1"
-    "@cspell/cspell-types": "npm:10.5.1"
-    cspell-trie-lib: "npm:10.5.1"
-    fast-equals: "npm:^6.2.2"
-  checksum: 10/6cc96cfb29800926c9f0f350e638308d68110500038ee5a685c72c8f76d0f1c51625dc4c1d98acd730a5f1db93dfc60a645f5097c1cd7d95ac331892d8a9485c
+    "@cspell/cspell-performance-monitor": "npm:10.6.0"
+    "@cspell/cspell-pipe": "npm:10.6.0"
+    "@cspell/cspell-types": "npm:10.6.0"
+    "@streetsidesoftware/auto-resolve-map": "npm:^1.0.0"
+    cspell-trie-lib: "npm:10.6.0"
+    fast-equals: "npm:^6.4.1"
+  checksum: 10/5d46aaf221c4c3e244da605ef96fa9868188cedcb3fd70588b925e608cee1ac829009ffbd55d02783ace3d1d1e77d66aa5d8768285ab13694d11802f4a3886b7
   languageName: node
   linkType: hard
 
-"cspell-glob@npm:10.5.1":
-  version: 10.5.1
-  resolution: "cspell-glob@npm:10.5.1"
+"cspell-glob@npm:10.6.0":
+  version: 10.6.0
+  resolution: "cspell-glob@npm:10.6.0"
   dependencies:
-    "@cspell/url": "npm:10.5.1"
+    "@cspell/url": "npm:10.6.0"
     picomatch: "npm:^4.0.7"
-  checksum: 10/54aa679886188efa7b0f719d4187875900cfa94b1969343b2b3da6fff64de0661af0366dc3656c97acd1891fea65e58a4332aec0503217fe835653d1475d18cb
+  checksum: 10/8d54fab39856ac7cf33780f3b15edbf9e0fd4bb7c1e98fc74f7025952413db94c19dd36eecb144a1a62378cda0fe267dc9a170004f891532d123930772475b67
   languageName: node
   linkType: hard
 
-"cspell-grammar@npm:10.5.1":
-  version: 10.5.1
-  resolution: "cspell-grammar@npm:10.5.1"
+"cspell-grammar@npm:10.6.0":
+  version: 10.6.0
+  resolution: "cspell-grammar@npm:10.6.0"
   dependencies:
-    "@cspell/cspell-pipe": "npm:10.5.1"
-    "@cspell/cspell-types": "npm:10.5.1"
+    "@cspell/cspell-pipe": "npm:10.6.0"
+    "@cspell/cspell-types": "npm:10.6.0"
   bin:
     cspell-grammar: bin.mjs
-  checksum: 10/15f35b4e8abfe0bc5ee83260012a63e117b6b40dda28aee539b1513fdd58c4d732bae1144ba0a9699bb55fb080b41cf47426cd2323fc4923ae79301d58fc7d4c
+  checksum: 10/37b2ca6a93d08b2e57bb2df6ed8d48c873214ca44625882793b4340c3dc62582a963415f7385314c00323387e3e0c3510c2af68e1aef2206129e18c4bc8075df
   languageName: node
   linkType: hard
 
-"cspell-io@npm:10.5.1":
-  version: 10.5.1
-  resolution: "cspell-io@npm:10.5.1"
+"cspell-io@npm:10.6.0":
+  version: 10.6.0
+  resolution: "cspell-io@npm:10.6.0"
   dependencies:
-    "@cspell/cspell-service-bus": "npm:10.5.1"
-    "@cspell/url": "npm:10.5.1"
-  checksum: 10/6b7687b83d50379a3cf993bb7eb10227ac9a086904eeec24b88f92893a9908a23402957cc9b4d7cc9c834a4cbb86d657532b291f0202d6b8890bfd6b7ccb38b6
+    "@cspell/cspell-service-bus": "npm:10.6.0"
+    "@cspell/url": "npm:10.6.0"
+  checksum: 10/16dcc8e3a1a4422342a4b9546a98b2720cfeed4c7e3b5f32fbf671c02acec89d7bd0cc07835dcaa4d0e600736bd19c1c3161d345fc36bf7ea15c1d3f4cf50374
   languageName: node
   linkType: hard
 
-"cspell-lib@npm:10.5.1":
-  version: 10.5.1
-  resolution: "cspell-lib@npm:10.5.1"
+"cspell-lib@npm:10.6.0":
+  version: 10.6.0
+  resolution: "cspell-lib@npm:10.6.0"
   dependencies:
-    "@cspell/cspell-bundled-dicts": "npm:10.5.1"
-    "@cspell/cspell-performance-monitor": "npm:10.5.1"
-    "@cspell/cspell-pipe": "npm:10.5.1"
-    "@cspell/cspell-resolver": "npm:10.5.1"
-    "@cspell/cspell-types": "npm:10.5.1"
-    "@cspell/dynamic-import": "npm:10.5.1"
-    "@cspell/filetypes": "npm:10.5.1"
-    "@cspell/rpc": "npm:10.5.1"
-    "@cspell/strong-weak-map": "npm:10.5.1"
-    "@cspell/url": "npm:10.5.1"
-    cspell-config-lib: "npm:10.5.1"
-    cspell-dictionary: "npm:10.5.1"
-    cspell-glob: "npm:10.5.1"
-    cspell-grammar: "npm:10.5.1"
-    cspell-io: "npm:10.5.1"
-    cspell-trie-lib: "npm:10.5.1"
+    "@cspell/cspell-bundled-dicts": "npm:10.6.0"
+    "@cspell/cspell-performance-monitor": "npm:10.6.0"
+    "@cspell/cspell-pipe": "npm:10.6.0"
+    "@cspell/cspell-resolver": "npm:10.6.0"
+    "@cspell/cspell-types": "npm:10.6.0"
+    "@cspell/dynamic-import": "npm:10.6.0"
+    "@cspell/filetypes": "npm:10.6.0"
+    "@cspell/rpc": "npm:10.6.0"
+    "@cspell/url": "npm:10.6.0"
+    "@streetsidesoftware/auto-resolve-map": "npm:^1.0.0"
+    cspell-config-lib: "npm:10.6.0"
+    cspell-dictionary: "npm:10.6.0"
+    cspell-glob: "npm:10.6.0"
+    cspell-grammar: "npm:10.6.0"
+    cspell-io: "npm:10.6.0"
+    cspell-trie-lib: "npm:10.6.0"
     env-paths: "npm:^4.0.0"
     gensequence: "npm:^8.0.8"
     import-fresh: "npm:^4.0.1"
@@ -907,16 +971,16 @@ __metadata:
     vscode-languageserver-textdocument: "npm:^1.0.16"
     vscode-uri: "npm:^3.2.0"
     xdg-basedir: "npm:^5.1.0"
-  checksum: 10/b63b6af949596cd6947bfcc8b3f75206bd68a996123a514ecdafb2ddfdcbaecab094f9da41f102d771a170470d325204252a7c6abfe676b21b6a95dd5540bd73
+  checksum: 10/c2be2322d36fe7edaa226bb550ee565bc984a5c4a3eb61720addafd9fa02d3a2ffaf8fd29a16cb14828207844f716976bfad0068595ed0e88a749aa30f264d9a
   languageName: node
   linkType: hard
 
-"cspell-trie-lib@npm:10.5.1":
-  version: 10.5.1
-  resolution: "cspell-trie-lib@npm:10.5.1"
+"cspell-trie-lib@npm:10.6.0":
+  version: 10.6.0
+  resolution: "cspell-trie-lib@npm:10.6.0"
   peerDependencies:
-    "@cspell/cspell-types": 10.5.1
-  checksum: 10/58e302752fefc9f3977a7d2ad86ecf0f0a7ca207e06af0bf093f7b8bf1f56f4ece986895ad03dbb7686b5c852f184a5ba2d4b51171981d7011a3ea664f3a4900
+    "@cspell/cspell-types": 10.6.0
+  checksum: 10/a21f5121d7e8f049322949211a39537f047e642b9c8c049b6a79c9cad1895b0b6f77f92e8d3a06d40d7c6cf86f1faf0e62f93c786618e95e6711bc30f51355b3
   languageName: node
   linkType: hard
 
@@ -982,16 +1046,16 @@ __metadata:
   linkType: hard
 
 "eslint@npm:^10.4.0":
-  version: 10.4.0
-  resolution: "eslint@npm:10.4.0"
+  version: 10.16.0
+  resolution: "eslint@npm:10.16.0"
   dependencies:
     "@eslint-community/eslint-utils": "npm:^4.8.0"
     "@eslint-community/regexpp": "npm:^4.12.2"
-    "@eslint/config-array": "npm:^0.23.5"
-    "@eslint/config-helpers": "npm:^0.6.0"
+    "@eslint/config-array": "npm:^0.23.7"
+    "@eslint/config-helpers": "npm:^0.7.0"
     "@eslint/core": "npm:^1.2.1"
-    "@eslint/plugin-kit": "npm:^0.7.1"
-    "@humanfs/node": "npm:^0.16.6"
+    "@eslint/plugin-kit": "npm:^0.7.3"
+    "@humanfs/node": "npm:^0.16.8"
     "@humanwhocodes/module-importer": "npm:^1.0.1"
     "@humanwhocodes/retry": "npm:^0.4.2"
     "@types/estree": "npm:^1.0.6"
@@ -1005,14 +1069,14 @@ __metadata:
     esquery: "npm:^1.7.0"
     esutils: "npm:^2.0.2"
     fast-deep-equal: "npm:^3.1.3"
-    file-entry-cache: "npm:^8.0.0"
+    file-entry-cache: "npm:11.1.5 || >11.1.6 <12"
     find-up: "npm:^5.0.0"
     glob-parent: "npm:^6.0.2"
     ignore: "npm:^5.2.0"
     imurmurhash: "npm:^0.1.4"
     is-glob: "npm:^4.0.0"
     json-stable-stringify-without-jsonify: "npm:^1.0.1"
-    minimatch: "npm:^10.2.4"
+    minimatch: "npm:^11.0.5"
     natural-compare: "npm:^1.4.0"
     optionator: "npm:^0.9.3"
   peerDependencies:
@@ -1022,7 +1086,7 @@ __metadata:
       optional: true
   bin:
     eslint: bin/eslint.js
-  checksum: 10/ab20a8fd250ee7c31a162d35a71e534a4f959736a7198661e5c963069b12880a53acfb349f3dc94fa82c91c74dd0594accbd878576bf65c33fa4225342ad7df6
+  checksum: 10/b7ff67a08189f30b650aca1aa8b39c8a466b502c293fe0e701706963868ab2f393126ab4b948baab7a44c92490a723b3d6227e3f2adb5ba142ce865eb6ee8348
   languageName: node
   linkType: hard
 
@@ -1086,10 +1150,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fast-equals@npm:^6.2.2":
-  version: 6.2.2
-  resolution: "fast-equals@npm:6.2.2"
-  checksum: 10/99e859cbcfa1342ef7aefc8d1508754e6fe5871628721a28c831f4c8b42e9b5f2fb2e64a0b19797fd8d163e97116c7846496bd765f759f05a4ef8a45810a2ae4
+"fast-equals@npm:^6.4.1":
+  version: 6.4.3
+  resolution: "fast-equals@npm:6.4.3"
+  checksum: 10/da5cc0ffacbdd8d81ba8c3eac2274597b4fd61cadc850612c1dce84d77397fbf2a3bfaf16326b8df92a118e0afc295b060e8a573cc3580d95809ee6407bfc67c
   languageName: node
   linkType: hard
 
@@ -1107,12 +1171,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"file-entry-cache@npm:^8.0.0":
-  version: 8.0.0
-  resolution: "file-entry-cache@npm:8.0.0"
+"file-entry-cache@npm:11.1.5 || >11.1.6 <12":
+  version: 11.1.5
+  resolution: "file-entry-cache@npm:11.1.5"
   dependencies:
-    flat-cache: "npm:^4.0.0"
-  checksum: 10/afe55c4de4e0d226a23c1eae62a7219aafb390859122608a89fa4df6addf55c7fd3f1a2da6f5b41e7cdff496e4cf28bbd215d53eab5c817afa96d2b40c81bfb0
+    flat-cache: "npm:^6.1.23"
+  checksum: 10/a4a6c45c9561fbceb6511b3483e299e636e5c67e225ea4445c8cbdbe6c571da8505b29b29fc4c62fe9cf28ffe33314f401fad3da09e4b62321c92f0d3a113135
   languageName: node
   linkType: hard
 
@@ -1126,20 +1190,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"flat-cache@npm:^4.0.0":
-  version: 4.0.1
-  resolution: "flat-cache@npm:4.0.1"
+"flat-cache@npm:^6.1.23":
+  version: 6.1.23
+  resolution: "flat-cache@npm:6.1.23"
   dependencies:
-    flatted: "npm:^3.2.9"
-    keyv: "npm:^4.5.4"
-  checksum: 10/58ce851d9045fffc7871ce2bd718bc485ad7e777bf748c054904b87c351ff1080c2c11da00788d78738bfb51b71e4d5ea12d13b98eb36e3358851ffe495b62dc
+    cacheable: "npm:^2.5.0"
+    flatted: "npm:^3.4.2"
+    hookified: "npm:^1.15.0"
+  checksum: 10/63ad3682f399e3e7b7255493b07469f80c418034a10e12e1c7043b41d666ff69b20be924984a0b91cd767a4f71540e4fb4421651d15adc736fca1c04b8505758
   languageName: node
   linkType: hard
 
-"flatted@npm:^3.2.9":
-  version: 3.4.2
-  resolution: "flatted@npm:3.4.2"
-  checksum: 10/a9e78fe5c2c1fcd98209a015ccee3a6caa953e01729778e83c1fe92e68601a63e1e69cd4e573010ca99eaf585a581b80ccf1018b99283e6cbc2117bcba1e030f
+"flatted@npm:^3.4.2":
+  version: 3.5.1
+  resolution: "flatted@npm:3.5.1"
+  checksum: 10/a2bead23aa0eb55da016e8bd1fec5a5ea0c1ac225c9a53a62faa161ade89976aee0244325dc3605dcd00c3a9e497c666c3f13714904e4de28feb9947a83550de
   languageName: node
   linkType: hard
 
@@ -1172,6 +1237,29 @@ __metadata:
   version: 17.6.0
   resolution: "globals@npm:17.6.0"
   checksum: 10/2bf0febf31c942edee6f4eca7e939a9c885f8ecfb767048b1c4dd2a32008d0ab136e6076665d76b44b29c2571bbbc1681371caab05fd8ee0067c7618e841b89d
+  languageName: node
+  linkType: hard
+
+"hashery@npm:^1.4.0, hashery@npm:^1.5.1":
+  version: 1.5.1
+  resolution: "hashery@npm:1.5.1"
+  dependencies:
+    hookified: "npm:^1.15.0"
+  checksum: 10/34eebad3e4d4041ae5c2457f129169b7be8d067fce4717ec6b903017e82b420263808a4d89f15cc77fa21822ae36d16841dc06d945392b6833b49082d3653e82
+  languageName: node
+  linkType: hard
+
+"hookified@npm:^1.15.0, hookified@npm:^1.15.1":
+  version: 1.15.1
+  resolution: "hookified@npm:1.15.1"
+  checksum: 10/ecaee63506d9a213e8b78dfdb92346227f951d3bcd8ef60d14105c5590f61d466f130a908274e1ec87ee3b3668bd87d9250cad64547cf15cfa69932bcdbbea8f
+  languageName: node
+  linkType: hard
+
+"hookified@npm:^2.1.1":
+  version: 2.2.0
+  resolution: "hookified@npm:2.2.0"
+  checksum: 10/36be80a9645161c9747c90a0a26f75f074470984cf221fb73cf0e2f367667e0d4680797f7b4f27b83d1f4cd4a3b5913f685c91132b5d6eeb05522674081657a8
   languageName: node
   linkType: hard
 
@@ -1240,13 +1328,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"json-buffer@npm:3.0.1":
-  version: 3.0.1
-  resolution: "json-buffer@npm:3.0.1"
-  checksum: 10/82876154521b7b68ba71c4f969b91572d1beabadd87bd3a6b236f85fbc7dc4695089191ed60bb59f9340993c51b33d479f45b6ba9f3548beb519705281c32c3c
-  languageName: node
-  linkType: hard
-
 "json-schema-traverse@npm:^0.4.1":
   version: 0.4.1
   resolution: "json-schema-traverse@npm:0.4.1"
@@ -1261,12 +1342,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"keyv@npm:^4.5.4":
-  version: 4.5.4
-  resolution: "keyv@npm:4.5.4"
+"keyv@npm:^5.6.0":
+  version: 5.6.0
+  resolution: "keyv@npm:5.6.0"
   dependencies:
-    json-buffer: "npm:3.0.1"
-  checksum: 10/167eb6ef64cc84b6fa0780ee50c9de456b422a1e18802209234f7c2cf7eae648c7741f32e50d7e24ccb22b24c13154070b01563d642755b156c357431a191e75
+    "@keyv/serialize": "npm:^1.1.1"
+  checksum: 10/f1de999fdf635d703d091981a0a3844fb20081e01d45c6743ada7d01f3a6570dc47d1882e10d0a98d31075b342db8e62b4ebe4f5bf473dcd0903064d718709c1
   languageName: node
   linkType: hard
 
@@ -1289,12 +1370,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:^10.2.4":
-  version: 10.2.5
-  resolution: "minimatch@npm:10.2.5"
+"minimatch@npm:^11.0.5":
+  version: 11.0.10
+  resolution: "minimatch@npm:11.0.10"
   dependencies:
-    brace-expansion: "npm:^5.0.5"
-  checksum: 10/19e87a931aff60ee7b9d80f39f817b8bfc54f61f8356ee3549fbf636dbccacacfec8d803eac73293955c4527cd085247dfc064bce4a5e349f8f3b85e2bf5da0f
+    "@isaacs/nonrecursive-glob-match": "npm:^1.1.0"
+    brace-expansion: "npm:^5.0.12"
+  checksum: 10/1729832b0d6d1b0b66949f994d69d129d12c90f695bab5470a6cd9127f9ee5bd88ed85b7dc00774c66c5926491eeaa4000f11b28ecf754ecffbb24cab0c0c81b
   languageName: node
   linkType: hard
 
@@ -1379,6 +1461,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"qified@npm:^0.10.1":
+  version: 0.10.1
+  resolution: "qified@npm:0.10.1"
+  dependencies:
+    hookified: "npm:^2.1.1"
+  checksum: 10/65eda075defad24a3c53a0bcb0056fdaffb8355ca5dbe33bffaf3143e767dd1f0ddb403a4d9402e3bd0bc54b8efdec934055fb13eb5b6e7070835a80bf517f79
+  languageName: node
+  linkType: hard
+
 "resolve-from@npm:^5.0.0":
   version: 5.0.0
   resolution: "resolve-from@npm:5.0.0"
@@ -1423,9 +1514,9 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "test-eslint-plugin@workspace:."
   dependencies:
-    "@cspell/cspell-types": "npm:^10.5.1"
+    "@cspell/cspell-types": "npm:^10.6.0"
     "@cspell/dict-medicalterms": "npm:^4.1.9"
-    "@cspell/eslint-plugin": "npm:^10.5.1"
+    "@cspell/eslint-plugin": "npm:^10.6.0"
     "@eslint/js": "npm:^10.0.1"
     eslint: "npm:^10.4.0"
     globals: "npm:^17.6.0"

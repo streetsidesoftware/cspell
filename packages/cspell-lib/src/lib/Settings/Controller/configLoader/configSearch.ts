@@ -1,9 +1,10 @@
 import { extname } from 'node:path/posix';
 
+import { urlRemoveFilename } from '@cspell/url';
+import { autoResolve, AutoResolveMap } from '@streetsidesoftware/auto-resolve-map';
 import { urlBasename } from 'cspell-io';
 
 import type { VFileSystem, VfsDirEntry } from '../../../fileSystem.js';
-import { autoResolve, createAutoResolveCache } from '../../../util/AutoResolve.js';
 import { findUpFromUrl } from '../../../util/findUpFromUrl.js';
 
 type Href = string;
@@ -181,21 +182,22 @@ export class DirConfigScanner {
     }
 
     #createHasFileDirSearch(): (file: URL) => Promise<boolean> {
-        const dirInfoCache = createAutoResolveCache<Href, Promise<Map<string, VfsDirEntry>>>();
+        const dirInfoCache = new AutoResolveMap<Href, Promise<Map<string, VfsDirEntry>>>();
 
         const hasFile = async (filename: URL): Promise<boolean> => {
             const dir = new URL('.', filename);
             const parent = new URL('..', dir);
             const parentHref = parent.href;
             const parentInfoP = dirInfoCache.get(parentHref);
-            if (parentInfoP) {
+            // A root is its own parent: its listing has no entry for itself.
+            if (parentInfoP && parentHref !== dir.href) {
                 const parentInfo = await parentInfoP;
                 const name = urlBasename(dir).slice(0, -1);
                 const found = parentInfo.get(name);
                 if (!found?.isDirectory() && !found?.isSymbolicLink()) return false;
             }
             const dirUrlHref = dir.href;
-            const dirInfo = await dirInfoCache.get(dirUrlHref, async () => await this.#readDir(dir));
+            const dirInfo = await dirInfoCache.getOrInsertComputed(dirUrlHref, async () => await this.#readDir(dir));
 
             const name = urlBasename(filename);
             const found = dirInfo.get(name);
@@ -248,13 +250,9 @@ export class DirConfigScanner {
     }
 }
 
-function toDirURL(url: URL): URL {
-    return url.pathname.endsWith('/') ? url : new URL('./', url);
-}
-
 function toStopDir(stop: URL | StopAtLocation): StopDir {
-    if (stop instanceof URL) return { url: toDirURL(stop), exclusive: false };
-    return { url: toDirURL(stop.url), exclusive: !!stop.exclusive };
+    if (stop instanceof URL) return { url: urlRemoveFilename(stop), exclusive: false };
+    return { url: urlRemoveFilename(stop.url), exclusive: !!stop.exclusive };
 }
 
 function setupSearchPlacesByProtocol(

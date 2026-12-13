@@ -6,6 +6,8 @@ sidebar_position: 2
 sidebar_label: Installation
 ---
 
+import CspellActionWorkflow from '@site/src/snippets/cspell-action/workflow.md';
+
 # Installation
 
 ## Project
@@ -56,21 +58,7 @@ The Github action will automatically configure a Github reporter which will resu
 
 Example `spellcheck.yaml`
 
-```yaml
-name: 'Check spelling'
-on: # rebuild any PRs and main branch changes
-  pull_request:
-  push:
-
-jobs:
-  spellcheck: # run the action
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - uses: streetsidesoftware/cspell-action@v8
-```
+<CspellActionWorkflow />
 
 # See Also
 

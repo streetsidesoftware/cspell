@@ -1,6 +1,6 @@
 {
   "name": "@cspell/strong-weak-map",
-  "version": "10.5.2",
+  "version": "10.7.0",
   "description": "A Map with weakly referenced values.",
   "publishConfig": {
     "access": "public",
@@ -70,6 +70,9 @@
     "test-watch": "pnpm vitest",
     "vitest": "node --expose-gc ../../node_modules/vitest/vitest.mjs --pool threads",
     "watch": "tsc -b . -w -f"
+  },
+  "dependencies": {
+    "@streetsidesoftware/auto-resolve-map": "^1.0.1"
   },
   "engines": {
     "node": ">=22.18.0"

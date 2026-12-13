@@ -76,6 +76,18 @@ export async function resolveConfigFileImports(
 }
 
 /**
+ * Resolve the imports of each configuration file and merge the results in the order given.
+ * Later files override earlier ones.
+ * @param configFiles - configuration files to merge.
+ * @returns the merged settings.
+ */
+export async function resolveConfigFiles(
+    configFiles: readonly (CSpellConfigFile | ICSpellConfigFile)[],
+): Promise<CSpellSettingsI> {
+    return gcl().mergeConfigFilesWithImports(configFiles);
+}
+
+/**
  * Might throw if the settings have not yet been loaded.
  * @deprecated use {@link getGlobalSettingsAsync} instead.
  */

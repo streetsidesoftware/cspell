@@ -2,7 +2,7 @@ import assert from 'node:assert';
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
 
-import type { CSpellSettings } from '@cspell/cspell-types';
+import type { CacheStrategy, CSpellSettings } from '@cspell/cspell-types';
 
 import type { CacheOptions } from '../../options.js';
 import type { CreateCacheSettings } from '../../util/cache/index.js';
@@ -12,8 +12,16 @@ import { calcCacheFingerprint } from './cacheFingerprint.js';
 
 // cspell:word cspellcache
 export const DEFAULT_CACHE_LOCATION = '.cspellcache';
+export const DEFAULT_CACHE_STRATEGY: CacheStrategy = 'content';
 
 const versionSuffix = '';
+
+export interface LintCacheSettings extends CreateCacheSettings {
+    /**
+     * Use a cache on disk. Otherwise the cache stores nothing.
+     */
+    useCache: boolean;
+}
 
 /**
  * The cache settings for a lint run.
@@ -27,21 +35,28 @@ export async function calcCacheSettings(
     options: CacheOptions & FingerprintOptions,
     root: string,
     version: string,
-): Promise<CreateCacheSettings> {
+): Promise<LintCacheSettings> {
     const cs = config.cache ?? {};
     const useCache = options.cache ?? cs.useCache ?? false;
     const cacheLocation = await resolveCacheLocation(
         path.resolve(root, options.cacheLocation ?? cs.cacheLocation ?? DEFAULT_CACHE_LOCATION),
     );
 
-    const cacheStrategy = options.cacheStrategy ?? cs.cacheStrategy ?? 'content';
+    const cacheStrategy = options.cacheStrategy ?? cs.cacheStrategy ?? DEFAULT_CACHE_STRATEGY;
     const cacheFormat = options.cacheFormat ?? cs.cacheFormat ?? 'universal';
     const optionals: Partial<CreateCacheSettings> = {};
     if (options.cacheReset) {
         optionals.reset = true;
     }
-    // The merged settings, not the flag: a config file can also disable the search.
-    const contextTag = calcCacheFingerprint({ ...options, configSearch: !config.noConfigSearch }, root);
+    // The merged settings, not the flags: a config file can also set these.
+    const contextTag = calcCacheFingerprint(
+        {
+            ...options,
+            configSearch: !config.noConfigSearch,
+            defaultConfiguration: config.loadDefaultConfiguration ?? true,
+        },
+        root,
+    );
     if (contextTag) {
         optionals.contextTag = contextTag;
     }

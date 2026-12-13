@@ -318,9 +318,9 @@ interface ProcessFilesOptions {
     mergeTarget: string;
 }
 
-async function processFiles({ action, filesToProcess, mergeTarget }: ProcessFilesOptions) {
-    const toProcess = filesToProcess;
-    const dst = mergeTarget;
+async function processFiles(options: ProcessFilesOptions) {
+    const toProcess = options.filesToProcess;
+    const dst = options.mergeTarget;
 
     const words = pipe(
         toProcess,
@@ -337,7 +337,7 @@ async function processFiles({ action, filesToProcess, mergeTarget }: ProcessFile
         logProgress(),
         // opTake(27000000),
     );
-    await action(words, dst);
+    await options.action(words, dst);
     logWithTimestamp('Done "%s"', rel(dst));
 }
 interface FileToProcess {

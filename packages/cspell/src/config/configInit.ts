@@ -13,6 +13,8 @@ import type { CommentConfig } from './constants.js';
 import { defaultConfig } from './constants.js';
 import type { InitOptions } from './options.js';
 
+export const DEFAULT_CONFIG_FORMAT: NonNullable<InitOptions['format']> = 'yaml';
+
 const schemaRef = cspellConfigFileSchema;
 
 const defaultConfigJson = `\
@@ -154,7 +156,7 @@ function determineFileNameURL(options: InitOptions): URL {
 }
 
 function determineDefaultFileName(options: InitOptions): string {
-    switch (options.format || 'yaml') {
+    switch (options.format || DEFAULT_CONFIG_FORMAT) {
         case 'json': {
             return 'cspell.json';
         }

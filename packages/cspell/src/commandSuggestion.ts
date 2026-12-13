@@ -2,6 +2,7 @@ import type { Command } from 'commander';
 import { Option as CommanderOption } from 'commander';
 
 import * as App from './application.mjs';
+import { collect as collectValues } from './commandHelpers.js';
 import { emitSuggestionResult } from './emitters/suggestionsEmitter.js';
 import type { SuggestionOptions } from './options.js';
 import { CheckFailed } from './util/errors.js';
@@ -38,8 +39,9 @@ export function commandSuggestion(prog: Command): Command {
         .aliases(['sug', 'suggest'])
         .description('Spelling Suggestions for words.')
         .option(
-            '-c, --config <cspell.json>',
-            'Configuration file to use.  By default cspell looks for cspell.json in the current directory.',
+            '-c, --config <file>',
+            'Specify a configuration file to use. This option can be used multiple times.',
+            collectValues,
         )
         .option(
             '--locale <locale>',

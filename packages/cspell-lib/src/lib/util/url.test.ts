@@ -11,10 +11,13 @@ import {
     isFileURL,
     isURLLike,
     relativeTo,
+    relativeToCwd,
     resolveFileWithURL,
+    toDisplayFileLocation,
     toFileDirURL,
     toFilePathOrHref,
     toFileUrl,
+    toMessageFileName,
     windowsDriveLetterToUpper,
 } from './url.js';
 
@@ -66,6 +69,67 @@ describe('url', () => {
         `('relativeTo $filename $relativeToUrl', ({ filename, relativeToUrl, expected }) => {
             const result = relativeTo(filename, relativeToUrl);
             expect(result.href).toBe(expected?.href);
+        });
+    });
+
+    describe('relativeToCwd', () => {
+        const remoteNearCwd = new URL(`https://example.com${cwdURL().pathname}cspell.json`);
+        const badEscape = new URL('a%zz/cspell.json', cwdURL());
+
+        test.each`
+            filename                                         | expected
+            ${cwdURL()}                                      | ${'./'}
+            ${'../../cspell.json'}                           | ${'../../cspell.json'}
+            ${'../../../cspell.json'}                        | ${'../../../cspell.json'}
+            ${pathToFileURL('../../../../cspell.json')}      | ${path.resolve('../../../../cspell.json')}
+            ${pathToFileURL('./samples/cspell.json')}        | ${'./samples/cspell.json'}
+            ${pathToFileURL('../samples/cspell.json')}       | ${'../samples/cspell.json'}
+            ${new URL('https://example.com/cspell.json')}    | ${'https://example.com/cspell.json'}
+            ${new URL('https://u:t@example.com/c.json?k#f')} | ${'https://example.com/c.json'}
+            ${remoteNearCwd}                                 | ${remoteNearCwd.href}
+            ${new URL('file://server/share/cspell.json')}    | ${'file://server/share/cspell.json'}
+            ${pathToFileURL('./my samples/cspell.json')}     | ${'./my samples/cspell.json'}
+            ${pathToFileURL('../my samples/cspell.json')}    | ${'../my samples/cspell.json'}
+            ${badEscape}                                     | ${badEscape.href}
+        `('relativeToCwd $filename', ({ filename, expected }) => {
+            expect(relativeToCwd(filename)).toEqual(expected);
+        });
+    });
+
+    describe('toMessageFileName', () => {
+        const localFile = path.resolve('samples/cspell.json');
+
+        test.each`
+            file                                                                  | expected
+            ${localFile}                                                          | ${localFile}
+            ${'samples/cspell.json'}                                              | ${'samples/cspell.json'}
+            ${pathToFileURL(localFile)}                                           | ${localFile}
+            ${pathToFileURL(localFile).href}                                      | ${localFile}
+            ${'https://example.com/cspell.json'}                                  | ${'https://example.com/cspell.json'}
+            ${'https://user:token@example.com/cspell.json?key=abc#part'}          | ${'https://example.com/cspell.json'}
+            ${new URL('https://user:token@example.com/cspell.json?key=abc#part')} | ${'https://example.com/cspell.json'}
+        `('toMessageFileName $file', ({ file, expected }) => {
+            expect(toMessageFileName(file)).toEqual(expected);
+        });
+    });
+
+    describe('toDisplayFileLocation', () => {
+        const localFile = path.resolve('samples/words.txt');
+        const localUrl = pathToFileURL(localFile).href;
+
+        test.each`
+            path                                                           | expected
+            ${localFile}                                                   | ${new URL(localUrl)}
+            ${localUrl}                                                    | ${new URL(localUrl)}
+            ${localUrl + '?query#fragment'}                                | ${new URL(localUrl)}
+            ${'https://example.com/dict/words.txt'}                        | ${new URL('https://example.com/dict/words.txt')}
+            ${'https://user:pass@example.com/dict/words.txt?key=abc#part'} | ${new URL('https://example.com/dict/words.txt')}
+            ${'file://server/share/words.txt?query'}                       | ${new URL('file://server/share/words.txt')}
+            ${'${env:CSPELL_URL}/words.txt'}                               | ${'${env:CSPELL_URL}/words.txt'}
+            ${'https://example.com/words.txt?key=${env:CSPELL_KEY}'}       | ${'https://example.com/words.txt?key=${env:CSPELL_KEY}'}
+            ${'https://[invalid/words.txt?key=abc'}                        | ${'https://[invalid/words.txt?key=abc'}
+        `('toDisplayFileLocation $path', ({ path, expected }) => {
+            expect(toDisplayFileLocation(path)).toEqual(expected);
         });
     });
 

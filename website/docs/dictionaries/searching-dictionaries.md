@@ -6,6 +6,8 @@ sidebar_position: 3
 sidebar_label: Searching Dictionaries
 ---
 
+import HelpTrace from '@site/src/components/help-trace.md';
+
 # Searching Dictionaries
 
 The `trace` command is used to search for words in the CSpell dictionaries.
@@ -24,30 +26,14 @@ The dictionary is _enabled_, (in use based upon the file type), if the dictionar
 
 ## Options
 
-```
-Usage: cspell trace [options] <words...>
-
-Trace words
-  Search for words in the configuration and dictionaries.
-
-Options:
-  -c, --config <cspell.json>  Configuration file to use.  By default cspell
-                              looks for cspell.json in the current directory.
-  --locale <locale>           Set language locales. i.e. "en,fr" for English
-                              and French, or "en-GB" for British English.
-  --languageId <language>     Force programming language for unknown
-                              extensions. i.e. "php" or "scala"
-  --no-color                  Turn off color.
-  --color                     Force color
-  -h, --help                  display help for command
-```
+<HelpTrace></HelpTrace>
 
 ### Using `languageId`
 
 **Search for `errorcode`**
 
 ```sh
-cspell trace --languageId=cpp "errorcode"
+cspell trace --language-id=cpp "errorcode"
 ```
 
 ![image](https://user-images.githubusercontent.com/3740137/130419629-0d8b6781-f775-4b9f-beac-4d9b98505893.png)

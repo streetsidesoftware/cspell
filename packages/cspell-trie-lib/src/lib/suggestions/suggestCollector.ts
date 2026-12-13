@@ -133,7 +133,9 @@ export const defaultSuggestionCollectorOptions: Readonly<RequireOptional<Suggest
 });
 
 /**
- * @param onBestSuggestion - called when a word is added or its cost improves.
+ * Create a collector that ranks spelling suggestions.
+ *
+ * The optional `onBestSuggestion` callback runs when the collector adds a word or records a lower cost for it.
  */
 export function suggestionCollector(
     wordToMatch: string,

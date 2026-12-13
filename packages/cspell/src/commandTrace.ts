@@ -19,8 +19,9 @@ export function commandTrace(prog: Command): Command {
         .command('trace')
         .description(`Trace words -- Search for words in the configuration and dictionaries.`)
         .option(
-            '-c, --config <cspell.json>',
-            'Configuration file to use.  By default cspell looks for cspell.json in the current directory.',
+            '-c, --config <file>',
+            'Specify a configuration file to use. This option can be used multiple times.',
+            collect,
         )
         .option(
             '--locale <locale>',

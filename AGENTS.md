@@ -3,7 +3,7 @@
 Instructions for coding agents working in the CSpell monorepo. `CLAUDE.md` imports this file, and
 `.github/copilot-instructions.md` points to it.
 
-If a command here disagrees with `package.json`, `package.json` wins. Say so rather than working around it.
+If a command here disagrees with `package.json`, use the one in `package.json`. Say so rather than working around it.
 
 ## Commands
 
@@ -59,9 +59,12 @@ Read the doc before changing that area. These are written for people.
 - [`docs/releasing.md`](docs/releasing.md): release-drafter, labels, the Prepare Release PR, prerelease mode.
 - [`docs/design-principles.md`](docs/design-principles.md): weigh every behavior change against these.
 - [`docs/glossary.md`](docs/glossary.md): config resolution, dictionaries, and other terms.
+- [`docs/history/config-loading.md`](docs/history/config-loading.md): how config loading got its shape, and which
+  parts were deliberate.
 - [`docs/code-style.md`](docs/code-style.md): formatting, invisible characters.
 - [`docs/writing-comments.md`](docs/writing-comments.md): comments and doc comments, public and internal.
-- [`docs/writing-for-users.md`](docs/writing-for-users.md): READMEs, the website, doc comments, and published PRs.
+- [`docs/writing-for-users.md`](docs/writing-for-users.md): READMEs, the website, doc comments, published PRs,
+  messages, and word choice for all text.
 
 ## Rules
 
@@ -79,8 +82,11 @@ Each rule is written for people in the linked section. Read it before working in
   comments are for maintainers. See [Public or internal](docs/writing-comments.md#public-or-internal).
 - **Invisible characters:** write them as escape sequences. The one exception is in doc comments. See
   [Invisible characters](docs/code-style.md#invisible-characters).
-- **Writing for users:** READMEs, the website, doc comments, and published PRs. See
-  [Writing for users](docs/writing-for-users.md).
+- **Writing for users:** READMEs, the website, doc comments, published PRs, and the errors and warnings cspell
+  reports. See [Writing for users](docs/writing-for-users.md).
+- **Word choice:** for settings and features, "enable" and "disable", not "on" and "off". For precedence, say what
+  happens, such as "overrides" or "replaces", not "wins". This also applies to comments, `docs/`, and the errors and
+  warnings cspell reports. See [Word choice](docs/writing-for-users.md#word-choice).
 - **Workflows:** give a new or changed workflow `workflow_dispatch` when possible. Add `workflow_call` only to a new
   workflow without a `concurrency` section. See
   [CI](docs/build-and-packaging.md#ci).

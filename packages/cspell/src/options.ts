@@ -1,6 +1,6 @@
 import type { CacheFormat, CacheStrategy, CSpellSettings, ReporterConfiguration } from '@cspell/cspell-types';
 
-export interface LinterOptions extends Omit<BaseOptions, 'config'>, CacheOptions, ReporterConfiguration {
+export interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfiguration {
     /**
      * Display verbose information
      */
@@ -26,9 +26,22 @@ export interface LinterOptions extends Omit<BaseOptions, 'config'>, CacheOptions
      */
     unique?: boolean;
     /**
-     * root directory, defaults to `cwd`
+     * The root directory.
+     *
+     * When not set, the `CSPELL_ROOT` environment variable is used, and then the current directory.
      */
     root?: string;
+    /**
+     * Makes the globs in a config file with no `version` and no `globRoot` relative to the root, when a root is given.
+     *
+     * Disable it to make those globs relative to the config file. To keep the root for one config file, set
+     * `"globRoot": "${root}"` in it.
+     *
+     * The default changes to disabled in v11, and the option is removed in v12.
+     *
+     * @default true
+     */
+    legacyGlobBehavior?: boolean | undefined;
     /**
      * Determine if files / directories starting with `.` should be part
      * of the glob search.
@@ -52,7 +65,7 @@ export interface LinterOptions extends Omit<BaseOptions, 'config'>, CacheOptions
     gitignore?: boolean;
 
     /**
-     * Stop searching for a `.gitignore`s when a root is reached.
+     * Stop searching for `.gitignore` files when a root is reached.
      */
     gitignoreRoot?: string | string[];
 
@@ -136,11 +149,6 @@ export interface LinterOptions extends Omit<BaseOptions, 'config'>, CacheOptions
      * Load and parse documents, but do not spell check.
      */
     skipValidation?: boolean;
-
-    /**
-     * Path to configuration file.
-     */
-    config?: string | CSpellConfigFile;
 
     /**
      * Specify the maximum file size to be checked.
@@ -261,9 +269,10 @@ export interface SuggestionOptions extends BaseOptions {
 
 export interface DictionariesOptions {
     /**
-     * Path to configuration file.
+     * The configuration file to use, or a list of them.
+     * A list merges in the order given: later files override earlier ones.
      */
-    config?: string;
+    config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
 
     /**
      * Load the default configuration
@@ -320,9 +329,10 @@ export type LegacyFixes = Pick<BaseOptions, 'locale'>;
 
 export interface BaseOptions {
     /**
-     * Path to configuration file.
+     * The configuration file to use, or a list of them.
+     * A list merges in the order given: later files override earlier ones.
      */
-    config?: string;
+    config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
     /**
      * Programming Language ID.
      */
@@ -461,7 +471,11 @@ export interface LinterCliOptions extends LinterOptions {
     report?: ReportChoices | undefined;
 }
 
-export interface LinterCliCommandOptions extends Omit<LinterCliOptions, 'verbose' | 'verboseLevel'> {
+export interface LinterCliCommandOptions extends Omit<LinterCliOptions, 'config' | 'verbose' | 'verboseLevel'> {
+    /**
+     * The `--config` files, in the order given.
+     */
+    config?: string[];
     /**
      * Display verbose information level.
      */

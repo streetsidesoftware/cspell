@@ -68,7 +68,7 @@ jobs:
       - name: Upload coverage Coveralls
         id: coveralls
         if: github.repository_owner == 'streetsidesoftware'
-        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # 2.3.8
+        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
         continue-on-error: true
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}

@@ -16,7 +16,6 @@ import { GlobMatcher } from 'cspell-glob';
 import type { Logger } from 'cspell-lib';
 import {
     calcIgnorePathGlobs,
-    ENV_CSPELL_GLOB_ROOT,
     getDefaultConfigLoader,
     isBinaryFile as cspellIsBinaryFile,
     mergeSettings,
@@ -24,7 +23,7 @@ import {
 } from 'cspell-lib';
 
 import { console } from '../console.js';
-import { getEnvironmentVariable, setEnvironmentVariable, truthy } from '../environment.js';
+import { getEnvironmentVariable, truthy } from '../environment.js';
 import { getFeatureFlags } from '../featureFlags/index.js';
 import type { CSpellReporterConfiguration } from '../models.js';
 import { npmPackage } from '../pkgInfo.js';
@@ -32,8 +31,7 @@ import type { FinalizedReporter } from '../reporters/index.js';
 import { LintReporter } from '../reporters/index.js';
 import type { ConfigInfo } from '../util/configFileHelper.js';
 import { readConfig } from '../util/configFileHelper.js';
-import { calcFileConfigSearchStops } from '../util/configSearchStops.js';
-import { ApplicationError, CheckFailed, toApplicationError } from '../util/errors.js';
+import { applicationAssert, CheckFailed, toApplicationError } from '../util/errors.js';
 import { findFiles, isFile, isNotDir, readFileListFiles, relativeToCwd, resolveFilename } from '../util/fileHelper.js';
 import type { GlobOptions } from '../util/glob.js';
 import {
@@ -95,19 +93,15 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
 
     async function run(): Promise<RunResult> {
         using _ = measurePerf('runLint');
-        if (cfg.options.root) {
-            setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, cfg.root);
-        }
+        // Each run sets the context, so a run without a root doesn't keep the root of an earlier run.
+        getDefaultConfigLoader().setContext({
+            root: cfg.options.root ? cfg.rootUrl : undefined,
+            legacyGlobBehavior: cfg.options.legacyGlobBehavior,
+        });
 
-        const givenStops = cfg.stopConfigSearchAt;
-        const configInfo: ConfigInfo = await readConfig(cfg.configFile, cfg.root, givenStops);
-        const stopConfigSearchAt = calcFileConfigSearchStops(
-            givenStops,
-            toFileDirURL(cfg.root),
-            configInfo.foundBySearch,
-        );
+        const configInfo: ConfigInfo = await readConfig(cfg.configFile, cfg.root, cfg.stopConfigSearchAt);
 
-        const processFileOptions = getProcessFileOptions(configInfo, stopConfigSearchAt);
+        const processFileOptions = getProcessFileOptions(configInfo);
 
         if (cfg.options.defaultConfiguration !== undefined) {
             configInfo.config.loadDefaultConfiguration = cfg.options.defaultConfiguration;
@@ -133,12 +127,13 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
             // Nothing to do.
             return runResult();
         }
-        header(fileGlobs, excludeGlobs);
+        header(fileGlobs, excludeGlobs.map(globPattern), configInfo);
 
         checkGlobs(fileGlobs, reporter);
 
         if (verboseLevel > 1) {
-            reporter.info(`Config Files Found:\n    ${relativeToCwd(configInfo.source)}\n`, MessageTypes.Info);
+            const configFiles = configInfo.urls.map((url) => relativeToCwd(url)).join('\n    ') || 'None found';
+            reporter.info(`Config Files Found:\n    ${configFiles}\n`, MessageTypes.Info);
         }
 
         const configErrorCount = countConfigErrors(reporter, configInfo, processFileOptions);
@@ -152,7 +147,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         try {
             const cacheSettings = await calcCacheSettings(
                 configInfo.config,
-                { ...cfg.options, configUrl: configInfo.url, stopConfigSearchAt: givenStops },
+                { ...cfg.options, configUrls: configInfo.urls, stopConfigSearchAt: cfg.stopConfigSearchAt },
                 root,
                 version,
             );
@@ -169,7 +164,6 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
                 userSettings: configInfo.config,
                 lintReporter: reporter,
                 cacheSettings,
-                stopConfigSearchAt,
                 symlinks,
                 followSymlinks: filesToCheck.followSymlinks,
             };
@@ -190,7 +184,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         }
     }
 
-    function header(files: string[], cliExcludes: string[]): void {
+    function header(files: string[], cliExcludes: string[], configInfo: ConfigInfo): void {
         if (verboseLevel < 2) return;
         const formattedFiles = files.length > 100 ? [...files.slice(0, 100), '...'] : files;
 
@@ -200,7 +194,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
                 Date: ${new Date().toUTCString()}
                 Options:
                     verbose:   ${yesNo(!!cfg.options.verbose)}
-                    config:    ${cfg.configFile || 'default'}
+                    config:    ${configOption(configInfo)}
                     exclude:   ${wordWrapAnsiText(cliExcludes.join(', '), 60, '  ')}
                     files:     ${formattedFiles}
                     wordsOnly: ${yesNo(!!cfg.options.wordsOnly)}
@@ -210,10 +204,15 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         );
     }
 
-    function getProcessFileOptions(
-        configInfo: ConfigInfo,
-        stopConfigSearchAt: ProcessFileOptions['stopConfigSearchAt'],
-    ): ProcessFileOptions {
+    function configOption(configInfo: ConfigInfo): string {
+        const configFiles = Array.isArray(cfg.configFile) ? cfg.configFile : [cfg.configFile];
+        const [first] = configFiles;
+        if (first === undefined) return 'default';
+        if (configFiles.length === 1 && typeof first === 'string') return first;
+        return configInfo.urls.map((url) => relativeToCwd(url)).join(', ');
+    }
+
+    function getProcessFileOptions(configInfo: ConfigInfo): ProcessFileOptions {
         const processFileOptionsGeneral: ProcessFileOptions = {
             chalk,
             configInfo,
@@ -222,7 +221,6 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
             useColor,
             configErrors,
             userSettings: configInfo.config,
-            stopConfigSearchAt,
         };
         return processFileOptionsGeneral;
     }
@@ -236,7 +234,7 @@ interface AppGlobInfo {
     /** file globs used to search for matching files. */
     fileGlobs: string[];
     /** globs to exclude files found. */
-    excludeGlobs: string[];
+    excludeGlobs: Glob[];
     /** normalized cli exclude globs */
     normalizedExcludes: string[];
 }
@@ -258,18 +256,19 @@ function checkGlobs(globs: string[], reporter: FinalizedReporter): void {
 async function determineGlobs(configInfo: ConfigInfo, cfg: LintRequest): Promise<AppGlobInfo> {
     const useGitignore = cfg.options.gitignore ?? configInfo.config.useGitignore ?? false;
     const gitignoreRoots = cfg.options.gitignoreRoot ?? configInfo.config.gitignoreRoot;
-    const gitIgnore = useGitignore ? await generateGitIgnore(gitignoreRoots) : undefined;
+    const gitIgnore = useGitignore ? await generateGitIgnore(gitignoreRoots, cfg.root) : undefined;
 
     const cliGlobs: string[] = cfg.fileGlobs;
     const allGlobs: Glob[] =
         (cliGlobs.length && cliGlobs) || (cfg.options.filterFiles !== false && configInfo.config.files) || [];
     const combinedGlobs = await normalizeFileOrGlobsToRoot(allGlobs, cfg.root);
-    const cliExcludeGlobs = extractPatterns(cfg.excludes).map((p) => p.glob as Glob);
+    const cliExcludeGlobs = extractPatterns(cfg.excludes).map((p) => ({ ...p.glob, source: 'command line' }));
     const normalizedExcludes = normalizeGlobsToRoot(cliExcludeGlobs, cfg.root, true);
     const includeGlobs = combinedGlobs.filter((g) => !g.startsWith('!'));
-    const excludeGlobs = [
+    // Keep the patterns: as strings, globs tied to the root, such as `node_modules/`, would match above it.
+    const excludeGlobs: Glob[] = [
         ...combinedGlobs.filter((g) => g.startsWith('!')).map((g) => g.slice(1)),
-        ...normalizedExcludes,
+        ...cliExcludeGlobs,
     ];
     const fileGlobs: string[] = includeGlobs;
 
@@ -348,11 +347,11 @@ async function determineFilesToCheck(
         if (!followSymlinks) {
             for (const fileList of fileLists) {
                 if (fileList === 'stdin') continue;
-                if (await symlinks.isReachedThroughSymlink(path.resolve(fileList))) {
-                    throw new ApplicationError(
-                        `Error reading file list from: "${fileList}". It is referenced by a symbolic link, use --follow-symlinks to read it.`,
-                    );
-                }
+                const reachedThroughSymlink = await symlinks.isReachedThroughSymlink(path.resolve(fileList));
+                applicationAssert(
+                    !reachedThroughSymlink,
+                    `Error reading file list from: "${fileList}". It is referenced by a symbolic link, use --follow-symlinks to read it.`,
+                );
             }
         }
         const { gitIgnore, allGlobs } = globInfo;
@@ -405,14 +404,17 @@ async function determineFilesToCheck(
             globOptions.dot = enableGlobDot;
         }
         const globSymlinks = cfg.options.globSymlinks ?? truthy(getEnvironmentVariable('CSPELL_GLOB_SYMLINKS'));
+        const verbose = calcVerboseLevel(cfg.options) > 0;
         globOptions.followSymlinks = globSymlinks;
         result.followSymlinks = globSymlinks;
+        const brokenSymlinks: string[] = [];
+        if (globSymlinks && verbose) globOptions.onBrokenSymlink = (filename) => brokenSymlinks.push(filename);
 
         const opFilterExcludedFiles = opFilter(filterOutExcludedFilesFn(globMatcher));
         const globsToSearch: string[] = [];
         for (const glob of fileGlobs) {
             if (!globSymlinks && (await symlinks.isGlobReachedThroughSymlink(glob))) {
-                if (calcVerboseLevel(cfg.options) > 0) {
+                if (verbose) {
                     reporter.info(`Glob not searched: "${glob}" goes through a symbolic link.`, MessageTypes.Info);
                 }
                 continue;
@@ -420,6 +422,12 @@ async function determineFilesToCheck(
             globsToSearch.push(glob);
         }
         const foundFiles = await findFiles(globsToSearch, globOptions);
+        if (brokenSymlinks.length) {
+            const paths = brokenSymlinks.filter((filename) => !globMatcher.matchEx(filename).matched);
+            for (const filename of gitIgnore ? await gitIgnore.filterOutIgnored(paths) : paths) {
+                reporter.info(`Broken symbolic link skipped: "${path.relative(root, filename)}".`, MessageTypes.Info);
+            }
+        }
         const filtered = gitIgnore ? await gitIgnore.filterOutIgnored(foundFiles) : foundFiles;
 
         const files = isAsyncIterable(filtered)
@@ -530,14 +538,10 @@ function getLoggerFromReporter(reporter: Pick<FinalizedReporter, 'info' | 'error
     };
 }
 
-async function generateGitIgnore(roots: string | string[] | undefined): Promise<GitIgnore> {
-    const root = (typeof roots === 'string' ? [roots].filter((r) => !!r) : roots) || [];
-    if (!root?.length) {
-        const cwd = process.cwd();
-        const repo = (await findRepoRoot(cwd)) || cwd;
-        root.push(repo);
-    }
-    return new GitIgnore(root?.map((p) => path.resolve(p)));
+async function generateGitIgnore(roots: string | string[] | undefined, root: string): Promise<GitIgnore> {
+    const given = (typeof roots === 'string' ? [roots] : roots || []).filter((r) => !!r);
+    const gitignoreRoots = given.length ? given : [(await findRepoRoot(root)) || root];
+    return new GitIgnore(gitignoreRoots.map((p) => path.resolve(p)));
 }
 
 async function useFileLists(

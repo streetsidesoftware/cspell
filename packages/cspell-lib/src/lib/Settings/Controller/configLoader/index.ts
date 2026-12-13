@@ -6,6 +6,7 @@ export {
     loadPnP,
     sectionCSpell,
 } from './configLoader.js';
+export type { ConfigLoaderContext } from './ConfigLoaderContext.js';
 export { defaultConfigFilenames } from './configLocations.js';
 export type { StopAtLocation } from './configSearch.js';
 export type { CSpellConfigFile, ICSpellConfigFile } from './defaultConfigLoader.js';
@@ -19,6 +20,7 @@ export {
     readConfigFile,
     readRawSettings,
     resolveConfigFileImports,
+    resolveConfigFiles,
     resolveSettingsImports,
     searchForConfig,
     searchForConfigWithResolvedStops,

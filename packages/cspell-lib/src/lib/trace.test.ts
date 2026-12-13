@@ -1,7 +1,14 @@
-import type { CSpellSettings } from '@cspell/cspell-types';
-import type { TestOptions } from 'vitest';
-import { describe, expect, test } from 'vitest';
+import fs from 'node:fs/promises';
+import * as path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
+import type { CSpellSettings } from '@cspell/cspell-types';
+import { createRedirectProvider } from 'cspell-io';
+import type { TestOptions } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+
+import { createTempFolder } from '../test-util/index.mjs';
+import { getVirtualFS } from './fileSystem.js';
 import { getDefaultSettings, mergeSettings } from './Settings/index.js';
 import { traceWords } from './trace.js';
 
@@ -13,6 +20,10 @@ const ac = (...params: Parameters<typeof expect.arrayContaining>) => expect.arra
 const testOptions: TestOptions = { timeout };
 
 describe('Verify trace', () => {
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
     test('tests tracing a word', testOptions, async () => {
         const words = ['apple'];
         const config = await getSettings({ ignoreWords: ['apple'], flagWords: ['apple'] });
@@ -134,12 +145,59 @@ describe('Verify trace', () => {
         expect(resultsWithErrors).toContainEqual(
             expect.objectContaining({
                 dictName: 'bad dict',
-                dictSource: './missing.txt',
+                dictSource: path.resolve('missing.txt'),
+                dictDisplaySource: pathToFileURL(path.resolve('missing.txt')),
                 errors: expect.arrayContaining([
                     expect.objectContaining({
                         message: expect.stringContaining('failed to load'),
                     }),
                 ]),
+            }),
+        );
+    });
+
+    test('a substituted dictionary path that fails to load is shown raw', testOptions, async () => {
+        const remoteURL = new URL('https://secret.example/secret-value/');
+        const provider = createRedirectProvider('trace-test', remoteURL, new URL('placeholders/', import.meta.url));
+        const registration = getVirtualFS().registerFileSystemProvider(provider);
+        vi.stubEnv('CSPELL_TEST_DIR', remoteURL.href);
+        const path = '${env:CSPELL_TEST_DIR}missing.txt';
+        const configFile = {
+            url: new URL('placeholders/cspell.json', import.meta.url),
+            settings: { dictionaryDefinitions: [{ name: 'substituted', path }], dictionaries: ['substituted'] },
+        };
+
+        const results = await traceWords(['apple'], configFile, {}).finally(() => registration.dispose());
+
+        const result = results.find((r) => r.dictName === 'substituted');
+        expect(result).toEqual(
+            oc({ dictSource: path, dictDisplaySource: path, errors: [oc({ message: 'failed to load' })] }),
+        );
+        expect(JSON.stringify(result)).not.toContain('secret-value');
+    });
+
+    test('a substituted dictionary URL that loads is shown without its user name', testOptions, async () => {
+        const remoteURL = new URL('https://user:secret-token@example.com/dict/');
+        const tempDir = await createTempFolder(import.meta.url, 'raw-path-loads');
+        await fs.writeFile(path.join(tempDir, 'words.txt'), 'apple\n');
+        const provider = createRedirectProvider('trace-test-loads', remoteURL, pathToFileURL(tempDir + '/'));
+        const registration = getVirtualFS().registerFileSystemProvider(provider);
+        vi.stubEnv('CSPELL_TEST_DIR', remoteURL.href);
+        const raw = '${env:CSPELL_TEST_DIR}words.txt';
+        const configFile = {
+            url: new URL('placeholders/cspell.json', import.meta.url),
+            settings: { dictionaryDefinitions: [{ name: 'substituted', path: raw }], dictionaries: ['substituted'] },
+        };
+
+        const results = await traceWords(['apple'], configFile, {}).finally(() => registration.dispose());
+
+        const result = results.find((r) => r.dictName === 'substituted');
+        expect(result).toEqual(
+            oc({
+                found: true,
+                dictSource: new URL('words.txt', remoteURL).href,
+                dictDisplaySource: new URL('https://example.com/dict/words.txt'),
+                errors: undefined,
             }),
         );
     });
@@ -180,3 +238,5 @@ describe('Verify trace', () => {
 async function getSettings(...settings: CSpellSettings[]): Promise<CSpellSettings> {
     return settings.reduce((a, b) => mergeSettings(a, b), await getDefaultSettings(true));
 }
+
+// cspell:ignore unstub

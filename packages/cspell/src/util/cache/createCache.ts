@@ -1,15 +1,10 @@
 import { toFileURL } from '@cspell/url';
 
-import type { CSpellLintResultCache } from './CSpellLintResultCache.js';
 import { createDiskCache } from './DiskCache.js';
-import { DummyCache } from './DummyCache.js';
+import type { FileDataCache } from './FileDataCache.js';
+import { NoOpFileDataCache } from './NoOpFileDataCache.js';
 
 export interface CreateCacheSettings {
-    /**
-     * Use a cache on disk. Otherwise the cache stores nothing.
-     */
-    useCache: boolean;
-
     /**
      * The absolute path of the cache file.
      */
@@ -48,18 +43,25 @@ export interface CreateCacheSettings {
 }
 
 /**
- * Creates the cache: on disk when `useCache` is set, otherwise one that stores nothing.
+ * Creates a cache that stores each file's data on disk.
  */
-export async function createCache(options: CreateCacheSettings): Promise<CSpellLintResultCache> {
-    const { useCache, cacheLocation, cacheStrategy, reset, version } = options;
+export async function createDiskFileDataCache<T extends object>(
+    options: CreateCacheSettings,
+): Promise<FileDataCache<T>> {
+    const { cacheLocation, cacheStrategy, reset, version } = options;
     const location = toFileURL(cacheLocation);
     const useChecksum = cacheStrategy === 'content';
     const useUniversal = options.cacheFormat === 'universal';
-    const cache = useCache
-        ? await createDiskCache(location, useChecksum, version, useUniversal, options.contextTag)
-        : new DummyCache();
+    const cache = await createDiskCache<T>(location, useChecksum, version, useUniversal, options.contextTag);
     if (reset) {
         await cache.reset();
     }
     return cache;
+}
+
+/**
+ * Creates a cache that stores nothing.
+ */
+export function createNoOpFileDataCache<T>(): FileDataCache<T> {
+    return new NoOpFileDataCache<T>();
 }

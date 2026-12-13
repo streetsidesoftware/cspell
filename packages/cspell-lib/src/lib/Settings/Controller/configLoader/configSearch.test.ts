@@ -125,6 +125,38 @@ describe('ConfigSearch', () => {
             expect(await configSearch.searchForConfig(searchFrom, [stopDir])).toEqual(expected);
         });
 
+        test('that a config file at a URL root is found with directory reads', async () => {
+            const hostRootURL = new URL('virtual-fs://github/');
+            const vfs = createVirtualFS();
+            vfs.registerFileSystemProvider(createRedirectProvider('virtual', hostRootURL, sURL('./')));
+            const configSearch = new ConfigSearch(searchPlaces, allowedExtensionsByProtocol, vfs.fs);
+            const searchFrom = new URL('src/', hostRootURL);
+            // Not the first search place.
+            const expected = new URL('.cspell.json', hostRootURL);
+
+            expect(vfs.fs.getCapabilities(hostRootURL).readDirectory).toBe(true);
+            expect(await configSearch.searchForConfig(searchFrom)).toEqual(expected);
+        });
+
+        test('that an exclusive stop with an empty path does not skip the host root', async () => {
+            const hostRootURL = new URL('virtual-fs://github/');
+            const vfs = createVirtualFS();
+            vfs.registerFileSystemProvider(createRedirectProvider('virtual', hostRootURL, sURL('./')));
+            const configSearch = new ConfigSearch(searchPlaces, allowedExtensionsByProtocol, vfs.fs);
+            const searchFrom = new URL('src/', hostRootURL);
+            const expected = new URL('.cspell.json', hostRootURL);
+            // A URL with a non-special scheme keeps its empty path.
+            const emptyPathURL = new URL('virtual-fs://github');
+
+            expect(emptyPathURL.pathname).toBe('');
+            expect(
+                await configSearch.searchForConfig(searchFrom, [{ url: hostRootURL, exclusive: true }]),
+            ).toBeUndefined();
+            expect(await configSearch.searchForConfig(searchFrom, [{ url: emptyPathURL, exclusive: true }])).toEqual(
+                expected,
+            );
+        });
+
         test('that a stop list is only read the first time it is given', async () => {
             const configSearch = new ConfigSearch(searchPlaces, allowedExtensionsByProtocol, getVirtualFS().fs);
             const stopDir = sURL('./');

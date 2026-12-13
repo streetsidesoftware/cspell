@@ -3,7 +3,7 @@ Repository: eslint/eslint
 Url: "https://github.com/eslint/eslint"
 Args: [".","--config=../../../config/eslint/cspell.config.yaml","--issues-summary-report","--exclude=bin/**","--exclude=CHANGELOG.md","--exclude=_data","--exclude=tests/bench/large.js","--exclude=docs/src/_includes","--exclude=docs/src/assets/{fonts,s?css,images}"]
 Lines:
- CSpell: Files checked: 2090, Issues found: 1549 in 300 files.
+ CSpell: Files checked: 2092, Issues found: 1555 in 302 files.
  exit code: 1
 AGENTS.md:76:15     - Unknown word (frontmatter) -- Rule docs use frontmatter with `title` and `rule
 Makefile.js:1043:18   - Unknown word (Multifiles) -- function downloadMultifilesTestTarget() {
@@ -29,11 +29,9 @@ README.md:309:7     - Unknown word (Kanti)         -- Tanuj Kanti
 README.md:313:79    - Unknown word (lumir's)       -- 5" height="75" alt="lumir's Avatar"><br />
 README.md:314:1     - Unknown word (lumir)         -- lumir
 README.md:329:78    - Unknown word (Amaresh)       -- 5" height="75" alt="Amaresh S M's Avatar"><br
-README.md:334:86    - Unknown word (Harish's)      -- 5" height="75" alt="Harish's Avatar"><br />
-README.md:335:1     - Unknown word (Harish)        -- Harish
-README.md:344:5     - Unknown word (teamend)       -- <!--teamend-->
-README.md:347:5     - Unknown word (sponsorsstart) -- <!--sponsorsstart-->
-README.md:362:5     - Unknown word (sponsorsend)   -- <!--sponsorsend-->
+README.md:339:5     - Unknown word (teamend)       -- <!--teamend-->
+README.md:342:5     - Unknown word (sponsorsstart) -- <!--sponsorsstart-->
+README.md:357:5     - Unknown word (sponsorsend)   -- <!--sponsorsend-->
 docs/README.md:44:51     - Unknown word (openjsf)    -- ESLint contributors, [www.openjsf.org](https://www.openjsf
 docs/package.json:30:32     - Unknown word (syntaxhighlight) -- 1ty/eleventy-plugin-syntaxhighlight": "^5.0.0",
 docs/package.json:31:11     - Unknown word (munter)          -- "@munter/tap-render": "^0.2.
@@ -75,9 +73,9 @@ docs/src/extend/custom-rule-tutorial.md:184:4     - Unknown word (endraw)     --
 docs/src/extend/custom-rule-tutorial.md:91:127    - Unknown word (fixability) -- documentation, and fixability. In this case, the rule
 docs/src/extend/plugin-migration-flat-config.md:242:17    - Unknown word (xdescribe)  -- xdescribe: true
 docs/src/extend/shareable-configs.md:24:55     - Unknown word (myconfig)   -- such as `eslint-config-myconfig`.
-docs/src/integrate/nodejs-api.md:1171:128  - Unknown word (userland)   -- a project requires a userland pattern. There are two
+docs/src/integrate/nodejs-api.md:1190:128  - Unknown word (userland)   -- a project requires a userland pattern. There are two
 docs/src/integrate/nodejs-api.md:218:35    - Unknown word (omittable)  -- parameter `options` is omittable.
-docs/src/integrate/nodejs-api.md:609:35    - Unknown word (Fvar)       -- new SourceCode("\uFEFFvar foo = bar;", ast);
+docs/src/integrate/nodejs-api.md:628:35    - Unknown word (Fvar)       -- new SourceCode("\uFEFFvar foo = bar;", ast);
 docs/src/maintain/manage-issues.md:31:4      - Unknown word (Triaging)   -- ## Triaging Process
 docs/src/maintain/manage-releases.md:164:86    - Unknown word (eslintbot)  -- Log in to npm as the `eslintbot` user and run:
 docs/src/maintain/overview.md:32:6      - Unknown word (Stackaid)   -- - [**Stackaid.us**](https://simulation
@@ -129,8 +127,8 @@ docs/src/rules/no-restricted-syntax.md:71:5      - Unknown word (dont)       -- 
 docs/src/rules/no-return-await.md:12:59     - Unknown word (microtask)  -- not result in an extra microtask.
 docs/src/rules/no-script-url.md:33:41     - Unknown word (scripturl)  -- rule corresponds to `scripturl` rule of JSHint.
 docs/src/rules/no-unexpected-multiline.md:10:78     - Unknown word (Schlueter)  -- once described by Isaac Schlueter, a newline character
-docs/src/rules/no-unused-vars.md:198:67    - Unknown word (gnored)       -- varsIgnorePattern": "[iI]gnored" }` option:
-docs/src/rules/no-unused-vars.md:453:12    - Unknown word (mymethod)     -- static mymethod() {
+docs/src/rules/no-unused-vars.md:198:69    - Unknown word (gnored)       -- varsIgnorePattern": "[iI]gnored" }` option:
+docs/src/rules/no-unused-vars.md:464:12    - Unknown word (mymethod)     -- static mymethod() {
 docs/src/rules/no-unused-vars.md:58:31     - Unknown word (destructures) -- function definition destructures an array, unused entries
 docs/src/rules/nonblock-statement-body-position.md:2:8       - Unknown word (nonblock)   -- title: nonblock-statement-body-position
 docs/src/rules/object-property-newline.md:125:31    - Unknown word (Europese)   -- Officiële website van de Europese Unie',
@@ -207,13 +205,13 @@ lib/cli-engine/formatters/html.js:247:66    - Unknown word (noopener)   -- targe
 lib/cli-engine/formatters/html.js:247:75    - Unknown word (noreferrer) -- blank" rel="noopener noreferrer">${encodeHTML(ruleId
 lib/cli-engine/formatters/html.js:46:48     - Unknown word (Neue)       -- family: Arial, "Helvetica Neue", Helvetica, sans-serif
 lib/cli-engine/lint-result-cache.js:14:58     - Unknown word (jsonify)    -- stable-stringify-without-jsonify");
-lib/config/config.js:673:47    - Unknown word (inting)     -- configuration rules while inting.
-lib/config/flat-config-schema.js:264:36    - Unknown word (incompat)   -- messageTemplate = "eslintrc-incompat";
+lib/config/config.js:677:47    - Unknown word (inting)     -- configuration rules while inting.
+lib/config/flat-config-array.js:220:63    - Unknown word (unconfigured) -- ignored"|"external"|"unconfigured"|"matched"}}
+lib/config/flat-config-schema.js:399:36    - Unknown word (incompat)   -- messageTemplate = "eslintrc-incompat";
 lib/eslint/eslint-helpers.js:207:33    - Unknown word (humanfs)       -- hfs } = await import("@humanfs/node");
 lib/eslint/eslint-helpers.js:45:31     - Unknown word (humanwhocodes) -- import { Retrier } from "@humanwhocodes/retry";
 lib/eslint/eslint-helpers.js:555:53    - Unknown word (subsubdir)     -- the form of "subdir/subsubdir".
 lib/eslint/eslint-helpers.js:561:51    - Unknown word (subd)          -- pattern is passed (e.g., "subd*"). We want
-lib/eslint/eslint-helpers.js:670:34    - Unknown word (unconfigured)  -- ignored"|"external"|"unconfigured"} configStatus A status
 lib/eslint/eslint.js:431:14    - Unknown word (Cloneability) -- const disableCloneabilityCheck = Symbol(
 lib/eslint/eslint.js:432:20    - Unknown word (uncloneable)  -- "Do not check for uncloneable options.",
 lib/eslint/eslint.js:682:23    - Unknown word (UNCLONEABLE)  -- error.code = "ESLINT_UNCLONEABLE_OPTIONS";
@@ -249,7 +247,7 @@ lib/rules/no-inline-comments.js:62:7      - Unknown word (Postamble)  -- isPosta
 lib/rules/no-invalid-regexp.js:13:21     - Unknown word (dgimsuvy)   -- const validFlags = "dgimsuvy";
 lib/rules/no-mixed-requires.js:95:57     - Unknown word (iojs)       -- per nodejs v0.12.2 and iojs v0.7.1
 lib/rules/no-mixed-spaces-and-tabs.js:102:50    - Unknown word (lookarounds) -- line regexp/no-empty-lookarounds-assertion -- False positive
-lib/rules/no-new-native-nonconstructor.js:33:9      - Unknown word (Nonconstructor) -- noNewNonconstructor:
+lib/rules/no-new-native-nonconstructor.js:41:9      - Unknown word (Nonconstructor) -- noNewNonconstructor:
 lib/rules/no-trailing-spaces.js:88:4      - Unknown word (NONBLANK)   -- NONBLANK = `${BLANK_CLASS}+$
 lib/rules/no-useless-backreference.js:127:20    - Unknown word (bref's)     -- // group is bref's ancestor => bref is
 lib/rules/no-useless-backreference.js:83:31     - Unknown word (bref)       -- "Backreference '{{ bref }}' will be ignored
@@ -286,11 +284,11 @@ tests/lib/cli-engine/formatters/stylish.js:247:32    - Unknown word (mred)      
 tests/lib/cli-engine/lint-result-cache.js:300:42    - Unknown word (anotherfile) -- path.resolve(testDir, "anotherfile.js");
 tests/lib/cli.js:2012:37   - Unknown word (oldx)          -- = `--flag test_only_oldx --config ${configPath
 tests/lib/cli.js:351:11    - Unknown word (fakeformatter) -- `-f fakeformatter ${filePath} --no-config
-tests/lib/config/config.js:1183:39   - Unknown word (myns)       -- schema: [], languages: ["myns/lang"] },
-tests/lib/config/flat-config-array.js:1967:17   - Unknown word (truex)       -- foo: "truex",
-tests/lib/config/flat-config-array.js:222:19    - Unknown word (noniterable) -- it("should allow noniterable baseConfig objects"
-tests/lib/config/flat-config-array.js:2569:9    - Unknown word (foox)        -- foox: [1, "bar"],
-tests/lib/config/flat-config-array.js:2595:10   - Unknown word (doesnt)      -- "doesnt-exist/match": "error
+tests/lib/config/config.js:1230:39   - Unknown word (myns)       -- schema: [], languages: ["myns/lang"] },
+tests/lib/config/flat-config-array.js:1968:17   - Unknown word (truex)       -- foo: "truex",
+tests/lib/config/flat-config-array.js:223:19    - Unknown word (noniterable) -- it("should allow noniterable baseConfig objects"
+tests/lib/config/flat-config-array.js:2570:9    - Unknown word (foox)        -- foox: [1, "bar"],
+tests/lib/config/flat-config-array.js:2596:10   - Unknown word (doesnt)      -- "doesnt-exist/match": "error
 tests/lib/eslint/eslint.js:10142:51  - Unknown word (somenamespace) -- engine.loadFormatter("@somenamespace/foo");
 tests/lib/eslint/eslint.js:10164:6   - Unknown word (doesntexist)   -- "doesntexist.js",
 tests/lib/eslint/eslint.js:1081:25   - Unknown word (foothis)    -- output: "var bar = foothis is a syntax error."
@@ -312,8 +310,8 @@ tests/lib/eslint/eslint.js:9484:19   - Unknown word (layou)        -- fixTypes: 
 tests/lib/linter/esquery.js:286:5     - Unknown word (functiondeclaration) -- "functiondeclaration > .params",
 tests/lib/linter/file-report.js:669:13    - Unknown word (fooo)       -- text: "fooo\nbar",
 tests/lib/linter/file-report.js:722:15    - Unknown word (ncdar)      -- text: "o\ncdar",
-tests/lib/linter/linter.js:10953:13  - Unknown word (postprocessors) -- describe("postprocessors", () => {
-tests/lib/linter/linter.js:5649:11   - Unknown word (consolexlog) -- let b; // consolexlog("test2");
+tests/lib/linter/linter.js:10978:13  - Unknown word (postprocessors) -- describe("postprocessors", () => {
+tests/lib/linter/linter.js:5674:11   - Unknown word (consolexlog) -- let b; // consolexlog("test2");
 tests/lib/linter/source-code-fixer.js:63:13     - Unknown word (removestart) -- message: "removestart",
 tests/lib/linter/source-code-fixer.js:70:13     - Unknown word (removemiddle) -- message: "removemiddle",
 tests/lib/linter/source-code-fixer.js:77:13     - Unknown word (removeend)    -- message: "removeend",
@@ -381,12 +379,12 @@ tests/lib/rules/no-loop-func.js:856:52    - Unknown word (unconfig)     -- confi
 tests/lib/rules/no-prototype-builtins.js:48:28     - Unknown word (Enumerabl)  -- code: "foo?.['propertyIsEnumerabl']('bar')",
 tests/lib/rules/no-restricted-imports.js:799:27    - Unknown word (subimports) -- message: "some foo subimports are restricted",
 tests/lib/rules/no-script-url.js:25:15     - Unknown word (xjavascript) -- "var url = 'xjavascript:'",
-tests/lib/rules/no-shadow.js:3618:17   - Unknown word (Foopy)      -- declare class Foopy1 {
+tests/lib/rules/no-shadow.js:3837:17   - Unknown word (Foopy)      -- declare class Foopy1 {
 tests/lib/rules/no-tabs.js:23:34     - Unknown word (sdfdsf)     -- test(){\n" + "  //   sdfdsf \n" + "}",
 tests/lib/rules/no-tabs.js:60:39     - Unknown word (tsdfdsf)    -- function test(){\n" + "  //\tsdfdsf \n" + "}",
 tests/lib/rules/no-undefined.js:42:4      - Unknown word (ndefined)   -- "ndefined",
 tests/lib/rules/no-unexpected-multiline.js:335:22    - Unknown word (gimuygimuygimuy) -- /bar/gimuygimuygimuy.test(baz)
-tests/lib/rules/no-unused-vars.js:2003:23   - Unknown word (fooz)       -- code: "/* global a$fooz,$foo */\na$fooz;",
+tests/lib/rules/no-unused-vars.js:2009:23   - Unknown word (fooz)       -- code: "/* global a$fooz,$foo */\na$fooz;",
 tests/lib/rules/no-use-before-define.js:2446:21   - Unknown word (Xopenport)  -- this.tscOcx.ActiveXopenport(printerName);
 tests/lib/rules/no-warning-comments.js:248:21    - Unknown word (litera)     -- code: "// regex [litera|$]",
 tests/lib/rules/no-warning-comments.js:54:26     - Unknown word (aeiou)      -- options: [{ terms: ["[aeiou]"], location: "anywhere
@@ -413,7 +411,7 @@ tests/lib/rules/utils/unicode/is-combining-character.js:22:78     - Unknown word
 tests/lib/rules/utils/unicode/is-combining-character.js:23:76     - Unknown word (Etnahta)    -- true); // Hebrew Accent Etnahta
 tests/lib/rules/valid-typeof.js:98:31     - Unknown word (umdefined)  -- if (typeof bar === 'umdefined') {}",
 tests/lib/shared/string-utils.js:40:6      - Unknown word (uppercases) -- it("uppercases the first letter of
-tests/lib/types/types.test.mts:1162:7    - Unknown word (eslinter)   -- const eslinter = new ESLinter();
+tests/lib/types/types.test.mts:1175:7    - Unknown word (eslinter)   -- const eslinter = new ESLinter();
 tests/performance/jshint.js:10346:35  - Unknown word (Ashkenas)                 -- c) 2009-2013 Jeremy Ashkenas, DocumentCloud Inc.
 tests/performance/jshint.js:10490:15  - Unknown word (foldl)                    -- // or `foldl`. Delegates to **ECMAScript
 tests/performance/jshint.js:10532:67  - Unknown word (foldr)                    -- reduce, also known as `foldr`.

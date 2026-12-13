@@ -3,6 +3,7 @@ import * as path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
 import { pathPackageFixtures } from '../../test-util/test.locations.js';
+import { toFileDirURL } from '../util/url.js';
 import { calcOverrideSettings } from './calcOverrideSettings.js';
 import { readSettings } from './Controller/configLoader/index.js';
 import type { CSpellSettingsWSTO } from './CSpellSettingsServer.js';
@@ -64,5 +65,16 @@ describe('calcOverrideSettings', () => {
         const settings = await readSettings(path.join(dir, 'cspell.config.yaml'));
         expect(settings.features?.overrideGlobsMatchFilesOnly).toBe(true);
         expect(calcOverrideSettings(settings, path.join(dir, file)).enabled).toBe(expected);
+    });
+
+    test('the root is the folder ${root} stands for', () => {
+        const settings: CSpellSettingsWSTO = {
+            overrides: [{ filename: { glob: '${root}/src/**', root: path.join(root, 'sub') }, enabled: false }],
+        };
+        const file = path.join(root, 'other', 'src', 'a.ts');
+        const options = { root: toFileDirURL(path.join(root, 'other')) };
+        expect(calcOverrideSettings(settings, file, options).enabled).toBe(false);
+        // Without a root, `${root}` is the current folder.
+        expect(calcOverrideSettings(settings, file).enabled).toBeUndefined();
     });
 });

@@ -1,7 +1,7 @@
 import { isSingleLetter, lowerCase, splitCamelCaseWord } from './text.ts';
 import type { AllowedSplitWordsCollection } from './WordsCollection.ts';
 
-export const regExpSpaceOrDash: RegExp = /[- ]+/g;
+export const regExpSpaceOrDash: RegExp = /[- ]+/;
 export const regExpIsNumber: RegExp = /^\d+$/;
 
 export function splitCamelCaseIfAllowed(

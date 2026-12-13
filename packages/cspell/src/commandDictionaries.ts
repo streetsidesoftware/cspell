@@ -1,7 +1,7 @@
 import type { Command } from 'commander';
 
 import * as App from './application.mjs';
-import { crOpt } from './commandHelpers.js';
+import { collect, crOpt } from './commandHelpers.js';
 import { emitListDictionariesResults } from './emitters/dictionaryListEmitter.js';
 import { isDictionaryPathFormat } from './emitters/DictionaryPathFormat.js';
 import type { DictionariesOptions } from './options.js';
@@ -14,8 +14,9 @@ export function commandDictionaries(prog: Command): Command {
         .command('dictionaries')
         .description(`List dictionaries`)
         .option(
-            '-c, --config <cspell.json>',
-            'Configuration file to use.  By default cspell looks for cspell.json in the current directory.',
+            '-c, --config <file>',
+            'Specify a configuration file to use. This option can be used multiple times.',
+            collect,
         )
         .addOption(
             crOpt('--path-format <format>', 'Configure how to display the dictionary path.')

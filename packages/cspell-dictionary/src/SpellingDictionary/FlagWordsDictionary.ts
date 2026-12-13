@@ -1,7 +1,8 @@
+import { AutoResolveWeakMap } from '@streetsidesoftware/auto-resolve-map';
 import type { CompoundWordsMethod, ITrie, SuggestionResult } from 'cspell-trie-lib';
 import { decodeTrie, parseDictionary, parseDictionaryLines } from 'cspell-trie-lib';
 
-import { createAutoResolveWeakCache } from '../util/AutoResolve.js';
+import { sourceUrl } from '../util/util.js';
 import * as Defaults from './defaults.js';
 import type {
     FindResult,
@@ -23,7 +24,7 @@ export class FlagWordsDictionaryTrie extends SpellingDictionaryFromTrie {
     constructor(
         trie: ITrie,
         readonly name: string,
-        readonly source: string,
+        source: string | URL,
     ) {
         super(trie, name, defaultOptions, source);
     }
@@ -71,13 +72,18 @@ export class FlagWordsDictionary implements SpellingDictionary {
     readonly options: SpellingDictionaryOptions = {};
     readonly type = 'flag-words';
     readonly mapWord = undefined;
+    readonly source: string;
+    readonly url: URL | undefined;
 
     constructor(
         readonly name: string,
-        readonly source: string,
+        source: string | URL,
         private dictTypos: TyposDictionary,
         private dictTrie: FlagWordsDictionaryTrie | undefined,
-    ) {}
+    ) {
+        this.source = source.toString();
+        this.url = sourceUrl(source);
+    }
 
     /**
      * A Forbidden word list does not "have" valid words.
@@ -140,22 +146,22 @@ export class FlagWordsDictionary implements SpellingDictionary {
     }
 }
 
-const createCache = createAutoResolveWeakCache<readonly string[], SpellingDictionary>();
+const createCache = new AutoResolveWeakMap<readonly string[], SpellingDictionary>();
 
 /**
  * Create a dictionary where all words are to be forbidden.
  * @param wordList - list of words
  * @param name
- * @param source
+ * @param source - the dictionary's source: text, or the URL of the file it was created from.
  * @param options
  * @returns SpellingDictionary
  */
 export function createFlagWordsDictionary(
     wordList: readonly string[],
     name: string,
-    source: string,
+    source: string | URL,
 ): SpellingDictionary {
-    return createCache.get(wordList, () => {
+    return createCache.getOrInsertComputed(wordList, () => {
         const testSpecialCharacters = /[~*+]/;
 
         const { t: specialWords, f: typoWords } = bisect(
@@ -175,13 +181,13 @@ export function createFlagWordsDictionary(
  * Create a dictionary where all words are to be forbidden from the contents of a trie file.
  * @param data - contents of a trie file.
  * @param name - name of dictionary
- * @param source - filename or uri
+ * @param source - the dictionary's source: text, or the URL of the file it was created from.
  * @returns SpellingDictionary
  */
 export function createFlagWordsDictionaryFromTrieFile(
     data: string | Uint8Array<ArrayBuffer>,
     name: string,
-    source: string,
+    source: string | URL,
 ): SpellingDictionary {
     const trie = decodeTrie(data);
     return createFlagWordsDictionary([...trie.words()], name, source);

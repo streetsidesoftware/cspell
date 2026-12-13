@@ -29,9 +29,9 @@ describe('cspellToml', () => {
 
     test.each`
         uri              | content | expected
-        ${''}            | ${''}   | ${'Unable to parse config file: "file:///"'}
-        ${'cspell.js'}   | ${''}   | ${'Unable to parse config file: "file:///cspell.js"'}
-        ${'cspell.yaml'} | ${''}   | ${'Unable to parse config file: "file:///cspell.yaml"'}
+        ${''}            | ${''}   | ${'Unable to parse config file: file:///'}
+        ${'cspell.js'}   | ${''}   | ${'Unable to parse config file: file:///cspell.js'}
+        ${'cspell.yaml'} | ${''}   | ${'Unable to parse config file: file:///cspell.yaml'}
         ${'cspell.toml'} | ${'{}'} | ${'Unable to parse file:///cspell.toml'}
     `('fail $uri', ({ uri, content, expected }) => {
         expect(() => serializerCSpellToml.deserialize({ url: new URL(uri, 'file:///'), content }, next)).toThrow(

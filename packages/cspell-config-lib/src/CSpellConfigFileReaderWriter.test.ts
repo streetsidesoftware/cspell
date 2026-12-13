@@ -3,9 +3,9 @@ import { pathToFileURL } from 'node:url';
 import type { CSpellSettings } from '@cspell/cspell-types';
 import { describe, expect, test, vi } from 'vitest';
 
-import { CSpellConfigFile } from './CSpellConfigFile.js';
-import { CSpellConfigFileInMemory, CSpellConfigFileJavaScript } from './CSpellConfigFile/index.js';
-import { CSpellConfigFileReaderWriterImpl } from './CSpellConfigFileReaderWriter.js';
+import { CSpellConfigFile, ReadonlyConfigFileError } from './CSpellConfigFile.js';
+import { CSpellConfigFileInMemory, CSpellConfigFileJavaScript, ParseError } from './CSpellConfigFile/index.js';
+import { CSpellConfigFileReaderWriterImpl, UntrustedUrlError } from './CSpellConfigFileReaderWriter.js';
 import type { IO } from './IO.js';
 import { defaultLoaders } from './loaders/index.js';
 import { defaultDeserializers } from './serializers/index.js';
@@ -15,6 +15,11 @@ import { json } from './test-helpers/util.js';
 const oc = (...params: Parameters<typeof expect.objectContaining>) => expect.objectContaining(...params);
 
 describe('CSpellConfigFileReaderWriter', () => {
+    test('UntrustedUrlError names a URL without its user name, password, query or fragment', () => {
+        const err = new UntrustedUrlError(new URL('https://user:token@example.invalid/cspell.config.js?key=abc#part'));
+        expect(err.message).toBe('Untrusted URL: "https://example.invalid/cspell.config.js"');
+    });
+
     test.each`
         uri                       | content                                               | expected
         ${'file:///package.json'} | ${json({ name: 'name', cspell: { words: ['one'] } })} | ${oc({ url: new URL('file:///package.json'), settings: { words: ['one'] } })}
@@ -28,15 +33,15 @@ describe('CSpellConfigFileReaderWriter', () => {
     });
 
     test.each`
-        uri                    | content | expected
-        ${'file:///cspell.js'} | ${''}   | ${new Error('Unable to parse config file: "file:///cspell.js"')}
-    `('fail to read .js config without a loader', async ({ uri, content, expected }) => {
+        uri                    | content
+        ${'file:///cspell.js'} | ${''}
+    `('fail to read .js config without a loader', async ({ uri, content }) => {
         const io: IO = {
             readFile: vi.fn((url) => Promise.resolve({ url, content })),
             writeFile: vi.fn(),
         };
         const rw = new CSpellConfigFileReaderWriterImpl(io, defaultDeserializers, []);
-        await expect(rw.readConfig(uri)).rejects.toEqual(expected);
+        await expect(rw.readConfig(uri)).rejects.toEqual(new ParseError(new URL(uri), 'Unable to parse config file:'));
     });
 
     test.each`
@@ -70,7 +75,7 @@ describe('CSpellConfigFileReaderWriter', () => {
         const cf = url.pathname.endsWith('.js')
             ? new CSpellConfigFileJavaScript(url, settings)
             : new Cfg(url, settings);
-        await expect(rw.writeConfig(cf)).rejects.toEqual(new Error(`Config file is readonly: ${uri}`));
+        await expect(rw.writeConfig(cf)).rejects.toEqual(new ReadonlyConfigFileError(url));
     });
 
     test('Fail to serialize', async () => {
@@ -81,7 +86,7 @@ describe('CSpellConfigFileReaderWriter', () => {
 
         const rw = new CSpellConfigFileReaderWriterImpl(io, defaultDeserializers, []);
         const cf = new Cfg(new URL('file:///cspell.js'), {});
-        await expect(rw.writeConfig(cf)).rejects.toThrowError('Unable to serialize config file: "file:///cspell.js"');
+        await expect(rw.writeConfig(cf)).rejects.toThrowError('Unable to serialize config file: file:///cspell.js');
     });
 
     test('clearCachedFiles', async () => {

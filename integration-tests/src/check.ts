@@ -33,7 +33,6 @@ const envVariables: string[] = [
     'CSPELL_ENABLE_DICTIONARY_LOGGING',
     'CSPELL_ENABLE_DICTIONARY_LOG_FILE',
     'CSPELL_ENABLE_DICTIONARY_LOG_FIELDS',
-    'CSPELL_GLOB_ROOT',
 ];
 
 let checkCount = 0;

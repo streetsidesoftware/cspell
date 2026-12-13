@@ -10,7 +10,7 @@ import resolveFrom from 'resolve-from';
 
 import { getFileSystem } from '../fileSystem.js';
 import { srcDirectory } from '../pkg-info.mjs';
-import { envToTemplateVars, replaceTemplate } from './templates.js';
+import { replacePlaceholders } from './placeholders.js';
 import {
     fileURLOrPathToPath,
     isDataURL,
@@ -20,6 +20,7 @@ import {
     toFileDirURL,
     toFilePathOrHref,
     toFileUrl,
+    toMessageFileName,
     toURL,
 } from './url.js';
 
@@ -45,15 +46,12 @@ const regExpStartsWidthNodeModules = /^node_modules[/\\]/;
 const debugMode = false;
 
 export class FileResolver {
-    constructor(
-        private fs: VFileSystem,
-        readonly templateReplacements: Record<string, string>,
-    ) {}
+    constructor(private fs: VFileSystem) {}
 
     /**
      * Resolve filename to absolute paths.
-     * - Replaces `${env:NAME}` with the value of the environment variable `NAME`.
-     * - Replaces `~` with the user's home directory.
+     * - Replaces a leading `~` with the user's home directory.
+     * - Replaces `${cwd}`, `${userHome}` and `${pathSeparator}`.
      * It tries to look for local files as well as node_modules
      * @param filename an absolute path, relative path, `~` path, a node_module, or URL.
      * @param relativeTo absolute path
@@ -71,7 +69,7 @@ export class FileResolver {
         const match = filename.match(regExpStartsWidthNodeModules);
 
         if (match) {
-            result.warning ??= `Import of '${filename}' should not start with '${match[0]}' in '${toFilePathOrHref(
+            result.warning ??= `Import of '${filename}' should not start with '${match[0]}' in '${toMessageFileName(
                 relativeTo,
             )}'. Use '${filename.replace(regExpStartsWidthNodeModules, '')}' or a relative path instead.`;
         }
@@ -80,7 +78,7 @@ export class FileResolver {
     }
 
     async _resolveFile(filename: string, relativeTo: string | URL): Promise<ResolveFileResult> {
-        filename = patchFilename(filename, this.templateReplacements);
+        filename = patchFilename(filename);
         const steps: {
             filename: string;
             fn: (f: string, r: string | URL) => Promise<ResolveFileResult | undefined> | ResolveFileResult | undefined;
@@ -304,35 +302,38 @@ export class FileResolver {
     };
 }
 
-export function patchFilename(filename: string, templateReplacements: Record<string, string>): string {
-    const defaultReplacements = {
-        cwd: process.cwd(),
-        pathSeparator: path.sep,
-        userHome: os.homedir(),
-    };
+export function patchFilename(filename: string): string {
+    filename = filename.replace(/^~(?=[/\\])/, () => os.homedir());
+    return replacePlaceholders(filename, placeholderValue);
+}
 
-    filename = filename.replace(/^~(?=[/\\])/, defaultReplacements.userHome);
-    filename = replaceTemplate(filename, { ...defaultReplacements, ...templateReplacements });
-    return filename;
+function placeholderValue(name: string): string | undefined {
+    switch (name) {
+        case 'cwd': {
+            return process.cwd();
+        }
+        case 'pathSeparator': {
+            return path.sep;
+        }
+        case 'userHome': {
+            return os.homedir();
+        }
+    }
+    return undefined;
 }
 
 /**
  * Resolve filename to a URL
- * - Replaces `${env:NAME}` with the value of the environment variable `NAME`.
- * - Replaces `~` with the user's home directory.
+ * - Replaces a leading `~` with the user's home directory.
+ * - Replaces `${cwd}`, `${userHome}` and `${pathSeparator}`.
  * It will not resolve Node modules.
  * @param filename - a filename, path, relative path, or URL.
  * @param relativeTo - a path, or URL.
- * @param env - environment variables used to patch the filename.
  * @returns a URL
  */
-export function resolveRelativeTo(
-    filename: string | URL,
-    relativeTo: string | URL,
-    templateReplacements: Record<string, string> = envToTemplateVars(process.env),
-): URL {
+export function resolveRelativeTo(filename: string | URL, relativeTo: string | URL): URL {
     if (filename instanceof URL) return filename;
-    filename = patchFilename(filename, templateReplacements);
+    filename = patchFilename(filename);
     const relativeToUrl = toFileUrl(relativeTo);
     return resolveFileWithURL(filename, relativeToUrl);
 }
@@ -359,13 +360,10 @@ function pathFromRelativeTo(relativeTo: string | URL): string {
 
 const loaderCache = new WeakMap<VFileSystem, FileResolver>();
 
-export function createFileResolver(
-    fs: VFileSystem,
-    templateVariables: Record<string, string> = envToTemplateVars(process.env),
-): FileResolver {
+export function createFileResolver(fs: VFileSystem): FileResolver {
     let loader = loaderCache.get(fs);
     if (!loader) {
-        loader = new FileResolver(fs, templateVariables);
+        loader = new FileResolver(fs);
         loaderCache.set(fs, loader);
     }
     return loader;

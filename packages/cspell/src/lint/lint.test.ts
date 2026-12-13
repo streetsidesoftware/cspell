@@ -1,4 +1,5 @@
 import * as path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -63,7 +64,7 @@ describe('Linter Validation Tests', () => {
 
         const readConfigResult = await readConfig(undefined, environmentSamples);
 
-        expect(readConfigResult.source).toBe(rootConfig);
+        expect(readConfigResult.urls).toEqual([pathToFileURL(rootConfig)]);
 
         const resultConfig = readConfigResult.config as any;
         expect(resultConfig.__importRef.error).toBeTruthy();

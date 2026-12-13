@@ -18,6 +18,15 @@ export class ApplicationError extends Error {
     }
 }
 
+/**
+ * Thrown when a named config file, or a file it imports, cannot be read.
+ */
+export class ConfigReadError extends ApplicationError {
+    constructor(readonly errors: Error[]) {
+        super(errors.map((e) => e.message).join('\n'));
+    }
+}
+
 export class IOError extends ApplicationError {
     constructor(
         message: string,

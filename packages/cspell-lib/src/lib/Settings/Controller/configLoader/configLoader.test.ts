@@ -1,8 +1,16 @@
 import { promises as fsp } from 'node:fs';
+import * as os from 'node:os';
 import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { inspect } from 'node:util';
 
-import type { CSpellSettingsWithSourceTrace, CSpellUserSettings, ImportFileRef } from '@cspell/cspell-types';
+import type {
+    CSpellSettingsWithSourceTrace,
+    CSpellUserSettings,
+    DictionaryDefinition,
+    DictionaryDefinitionPreferred,
+    ImportFileRef,
+} from '@cspell/cspell-types';
 import { CSpellConfigFile, CSpellConfigFileInMemory } from 'cspell-config-lib';
 import { createRedirectProvider, createVirtualFS, getDefaultVirtualFs } from 'cspell-io';
 import { afterEach, assert, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -18,14 +26,27 @@ import {
     pathRepoTestFixtures,
     pathRepoTestFixturesURL,
 } from '../../../../test-util/test.locations.js';
+import { FilePathError } from '../../../util/FilePathError.js';
 import { logError, logWarning } from '../../../util/logger.js';
-import { cwdURL, resolveFileWithURL, toFileDirURL, toFilePathOrHref, toFileUrl } from '../../../util/url.js';
-import { currentSettingsFileVersion, defaultConfigFileModuleRef, ENV_CSPELL_GLOB_ROOT } from '../../constants.js';
+import { EnvSubstitution } from '../../../util/substituteEnv.js';
+import {
+    cwdURL,
+    relativeToCwd,
+    resolveFileWithURL,
+    toFileDirURL,
+    toFilePathOrHref,
+    toFileUrl,
+} from '../../../util/url.js';
+import { currentSettingsFileVersion, defaultConfigFileModuleRef } from '../../constants.js';
 import type { ImportFileRefWithError } from '../../CSpellSettingsServer.js';
 import { extractDependencies, getSources, mergeSettings } from '../../CSpellSettingsServer.js';
 import { _defaultSettings, getDefaultBundledSettingsAsync } from '../../DefaultSettings.js';
+import { getDictionaryDefinitionInfo } from '../../DictionaryDefinitionInfo.js';
+import type { CSpellSettingsInternal, DictionaryFileDefinitionInternal } from '../../internal/index.js';
+import { calcDictionaryDefsToLoad, mapDictDefsToInternal } from '../../internal/index.js';
 import {
     __testing__ as __configLoader_testing__,
+    ConfigFileRejectedError,
     ConfigurationLoaderFailedToResolveError,
     createConfigLoader,
     defaultExtensionsAll,
@@ -48,7 +69,7 @@ import { extractImportErrors, extractImports } from './extractImportErrors.js';
 import { readSettings } from './readSettings.js';
 import { readSettingsFiles } from './readSettingsFiles.js';
 
-const { validateRawConfigVersion, resolveGlobRoot, relativeToCwd } = __configLoader_testing__;
+const { validateRawConfigVersion, resolveGlobRoot } = __configLoader_testing__;
 
 const rootCspellLib = path.join(pathPackageRoot, '.');
 const root = pathRepoRoot;
@@ -223,8 +244,8 @@ describe('Validate CSpellSettingsServer loadConfig', () => {
 });
 
 describe('Validate Glob resolution', () => {
-    beforeEach(() => {
-        delete process.env[ENV_CSPELL_GLOB_ROOT];
+    afterEach(() => {
+        vi.unstubAllEnvs();
     });
 
     test('normalized settings', () => {
@@ -244,33 +265,52 @@ describe('Validate Glob resolution', () => {
         );
     });
 
-    test('Using ENV_CSPELL_GLOB_ROOT', async () => {
-        process.env[ENV_CSPELL_GLOB_ROOT] = path.dirname(srcSampleSettingsFilename);
-        const settingsV = await cc(rawSampleSettings, srcSampleSettingsFilename);
-        const settingsV1 = await cc(rawSampleSettingsV1, srcSampleSettingsFilename);
-
-        expect(settingsV).toEqual(sampleSettings);
-        expect(settingsV1).not.toEqual(sampleSettingsV1);
-
-        delete settingsV1.version;
-        const { version: _, ...sample } = sampleSettings;
-        expect(settingsV1).toEqual(sample);
-    });
-
-    test('Using ENV_CSPELL_GLOB_ROOT as without shared hierarchy', async () => {
-        process.env[ENV_CSPELL_GLOB_ROOT] = rp('samples');
-        const settingsV = await cc(rawSampleSettings, srcSampleSettingsFilename);
-        const settingsV1 = await cc(rawSampleSettingsV1, srcSampleSettingsFilename);
+    test('a root given in the context', async () => {
+        const loader = createConfigLoader(undefined, { root: pathToFileURL(rp('samples/')) });
+        const settingsV = await loader.mergeConfigFileWithImports(cf(srcSampleSettingsFilename, rawSampleSettings), {});
+        const settingsV1 = await loader.mergeConfigFileWithImports(
+            cf(srcSampleSettingsFilename, rawSampleSettingsV1),
+            {},
+        );
 
         expect(settingsV.version).toEqual(currentSettingsFileVersion);
-
         expect(settingsV1).toEqual(oc({ version: '0.1' }));
-        expect(settingsV).not.toEqual(sampleSettings);
-        expect(settingsV1).not.toEqual(sampleSettingsV1);
+        // The glob matcher resolves `${root}` when files are matched.
+        expect(settingsV.globRoot).toBe('${root}');
+        expect(settingsV1.globRoot).toBe('${root}');
+        expect(settingsV.ignorePaths).toEqual(
+            expect.arrayContaining([{ glob: 'node_modules', root: '${root}', source: srcSampleSettingsFilename }]),
+        );
 
         delete settingsV1.version;
         delete settingsV.version;
         expect(settingsV1).toEqual(settingsV);
+    });
+
+    test('a root given in the context with legacyGlobBehavior disabled', async () => {
+        const root = pathToFileURL(rp('samples/'));
+        const loader = createConfigLoader(undefined, { root, legacyGlobBehavior: false });
+        const settingsV = await loader.mergeConfigFileWithImports(cf(srcSampleSettingsFilename, rawSampleSettings), {});
+        const settingsV1 = await loader.mergeConfigFileWithImports(
+            cf(srcSampleSettingsFilename, rawSampleSettingsV1),
+            {},
+        );
+
+        expect(settingsV).toEqual(sampleSettings);
+        expect(settingsV1.globRoot).toBe('${root}');
+    });
+
+    test('CSPELL_GLOB_ROOT is not read', async () => {
+        vi.stubEnv('CSPELL_GLOB_ROOT', rp('samples'));
+        const loader = createConfigLoader();
+        const settingsV = await loader.mergeConfigFileWithImports(cf(srcSampleSettingsFilename, rawSampleSettings), {});
+        const settingsV1 = await loader.mergeConfigFileWithImports(
+            cf(srcSampleSettingsFilename, rawSampleSettingsV1),
+            {},
+        );
+
+        expect(settingsV).toEqual(sampleSettings);
+        expect(settingsV1).toEqual(sampleSettingsV1);
     });
 
     test('globs with relative globRoot', async () => {
@@ -336,12 +376,15 @@ describe('Validate Glob resolution', () => {
     });
 
     test.each`
-        settings                            | file                      | expected
-        ${{ reporters: ['./reporter.js'] }} | ${rSrcLib('cspell.json')} | ${'Not found: "./reporter.js"'}
-        ${{ reporters: [{}] }}              | ${rSrcLib('cspell.json')} | ${'Invalid Reporter'}
-        ${{ reporters: [[{}]] }}            | ${rSrcLib('cspell.json')} | ${'Invalid Reporter'}
+        settings                                                                 | file                      | expected
+        ${{ reporters: ['./reporter.js'] }}                                      | ${rSrcLib('cspell.json')} | ${'Not found: "./reporter.js"'}
+        ${{ reporters: [{}] }}                                                   | ${rSrcLib('cspell.json')} | ${'Invalid Reporter'}
+        ${{ reporters: [[{}]] }}                                                 | ${rSrcLib('cspell.json')} | ${'Invalid Reporter'}
+        ${{ dictionaryDefinitions: [{ name: 'd', path: 'http://[bad/d.txt' }] }} | ${rSrcLib('cspell.json')} | ${'Invalid URL'}
     `('normalizeSettings with Error $settings', async ({ settings, file, expected }) => {
-        await expect(cc(settings, file)).rejects.toThrowError(expected);
+        const config = await cc(settings, file);
+        const message = `Failed to load "${relativeToCwd(toFileUrl(file))}":\n- ${expected}`;
+        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(message) })]);
     });
 });
 
@@ -582,6 +625,17 @@ describe('Validate search/load config files', () => {
         expect(cfg3).not.toBe(cfg);
     });
 
+    test('readConfigFile names a URL without its user name, password, query or fragment', async () => {
+        const loader = createConfigLoader();
+        const url = 'https://user:token@example.invalid/cspell.json?key=abc#part';
+        const result = await loader.readConfigFile(url);
+        assert(result instanceof Error);
+        const text = `${result.message}\n${String(result.cause)}`;
+        expect(result.message).toContain('Failed to read config file: "https://example.invalid/cspell.json"');
+        expect(text).not.toContain('token');
+        expect(text).not.toContain('key=abc');
+    });
+
     test('readConfigFile pending', async () => {
         const loader = getDefaultConfigLoader();
         const filename = rp('cspell.config.json');
@@ -652,6 +706,23 @@ describe('Validate search/load config files', () => {
     `('validateRawConfigVersion $config', ({ config, mocked, expected }) => {
         validateRawConfigVersion(cf('filename', config));
         expect(mocked).toHaveBeenCalledWith(expected);
+    });
+
+    test('ConfigurationLoaderFailedToResolveError keeps its fields but leaves them out of a display of the error', () => {
+        const relativeTo = new URL('https://user:token@example.invalid/cspell.json?key=abc#part');
+        const error = new ConfigurationLoaderFailedToResolveError('./missing.json', relativeTo);
+        expect(error.configurationFile).toBe('./missing.json');
+        expect(error.relativeTo).toBe(relativeTo);
+        expect(Object.keys(error)).not.toContain('relativeTo');
+        expect(inspect(error)).not.toContain('token');
+    });
+
+    test('validateRawConfigVersion names a URL without its user name, password, query or fragment', () => {
+        const url = new URL('https://user:token@example.invalid/cspell.json?key=abc#part');
+        validateRawConfigVersion(cf(url, { version: '0.1' }));
+        expect(mockedLogWarning).toHaveBeenCalledWith(
+            'Legacy config file version found: "0.1", upgrade to "0.2"\n  File: "https://example.invalid/cspell.json"',
+        );
     });
 
     test('create', () => {
@@ -855,9 +926,69 @@ describe('ConfigLoader with VirtualFS', () => {
         };
 
         const configFile = loader.createCSpellConfigFile(import.meta.url, config);
-        await expect(loader.mergeConfigFileWithImports(configFile)).rejects.toThrow(
-            'Invalid virtual file URL: ' + dataUrl,
-        );
+        const merged = await loader.mergeConfigFileWithImports(configFile);
+        const message = `Failed to load "${relativeToCwd(configFile.url)}":\n- Invalid virtual file URL: ${dataUrl}`;
+        expect(extractImportErrors(merged)).toEqual([oc({ error: expectError(message) })]);
+    });
+});
+
+describe('mergeConfigFilesWithImports', () => {
+    test('merges in the order given', async () => {
+        const loader = createConfigLoader();
+        const base = loader.createCSpellConfigFile(new URL('base/cspell.json', import.meta.url), {
+            language: 'en',
+            words: ['base'],
+        });
+        const ci = loader.createCSpellConfigFile(new URL('ci/cspell.json', import.meta.url), {
+            language: 'en-GB',
+            words: ['ci'],
+        });
+
+        const settings = await loader.mergeConfigFilesWithImports([base, ci]);
+        const reversed = await loader.mergeConfigFilesWithImports([ci, base]);
+
+        expect(settings).toEqual(expect.objectContaining({ language: 'en-GB', words: ['base', 'ci'] }));
+        expect(reversed).toEqual(expect.objectContaining({ language: 'en', words: ['ci', 'base'] }));
+    });
+
+    test('resolves the imports of each file', async () => {
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(new URL('cspell.json', import.meta.url), {
+            import: [srcSampleSettingsFilename],
+        });
+        const other = loader.createCSpellConfigFile(new URL('other/cspell.json', import.meta.url), {
+            words: ['other'],
+        });
+
+        const settings = await loader.mergeConfigFilesWithImports([configFile, other]);
+        const imported = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(settings.words).toEqual([...(imported.words ?? []), 'other']);
+        expect(getSources(settings)).toEqual(expect.arrayContaining(getSources(imported)));
+    });
+
+    test('keeps the error of an import that fails', async () => {
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(new URL('cspell.json', import.meta.url), {
+            import: ['./missing/cspell.json'],
+        });
+        const other = loader.createCSpellConfigFile(new URL('other/cspell.json', import.meta.url), {
+            words: ['other'],
+        });
+
+        const settings = await loader.mergeConfigFilesWithImports([configFile, other]);
+
+        expect(extractImportErrors(settings)).toEqual([
+            expect.objectContaining({ filename: expect.stringContaining('missing'), error: expect.any(Error) }),
+        ]);
+    });
+
+    test('an empty list gives empty settings', async () => {
+        const loader = createConfigLoader();
+
+        const settings = await loader.mergeConfigFilesWithImports([]);
+
+        expect(Object.keys(settings)).toEqual([]);
     });
 });
 
@@ -870,20 +1001,147 @@ function uh(url: string | URL, ref?: string | URL): string {
 }
 
 describe('Validate resolveGlobRoot', () => {
+    const vfsDicts = 'vscode-vfs://github/streetsidesoftware/cspell-dicts/';
+    const vfsScoped = 'vscode-vfs://github/o/r/packages/@scope/x/';
+
     test.each`
         globRoot                        | cfgUrl                                                                 | expected
         ${undefined}                    | ${import.meta.url}                                                     | ${rp(fileURLToPath(u('.', import.meta.url)))}
         ${undefined}                    | ${uh('../not/found/cfg.json', import.meta.url)}                        | ${fileURLToPath(u('../not/found', import.meta.url))}
-        ${undefined}                    | ${uh('./.vscode/cspell.json', import.meta.url)}                        | ${'${cwd}'}
         ${undefined}                    | ${uh('./.config/.cspell.json', import.meta.url)}                       | ${rp(fileURLToPath(u('.', import.meta.url)))}
         ${undefined}                    | ${cUrl(import.meta.url, { scheme: 'vscode-vfs' }).href}                | ${uh('.', cUrl(import.meta.url, { scheme: 'vscode-vfs' }))}
         ${undefined}                    | ${uh('vscode-vfs://github/streetsidesoftware/cspell-dicts/README.md')} | ${'vscode-vfs://github/streetsidesoftware/cspell-dicts/'}
         ${'..'}                         | ${uh('vscode-vfs://github/streetsidesoftware/cspell-dicts/README.md')} | ${'vscode-vfs://github/streetsidesoftware/'}
         ${'..' + path.sep + 'frontend'} | ${uh('vscode-vfs://github/streetsidesoftware/cspell-dicts/README.md')} | ${'vscode-vfs://github/streetsidesoftware/frontend/'}
+        ${'.'}                          | ${import.meta.url}                                                     | ${rp(fileURLToPath(u('.', import.meta.url)))}
+        ${'docs'}                       | ${import.meta.url}                                                     | ${rp(fileURLToPath(u('docs', import.meta.url)))}
+        ${'../other'}                   | ${import.meta.url}                                                     | ${rp(fileURLToPath(u('../other', import.meta.url)))}
+        ${'.'}                          | ${uh('.config/cspell.json', vfsDicts)}                                 | ${vfsDicts + '.config/'}
+        ${'docs'}                       | ${uh('.config/cspell.json', vfsDicts)}                                 | ${vfsDicts + '.config/docs/'}
+        ${'.'}                          | ${uh('.vscode/cspell.json', vfsDicts)}                                 | ${vfsDicts + '.vscode/'}
+        ${'../other'}                   | ${uh('.vscode/cspell.json', vfsDicts)}                                 | ${vfsDicts + 'other/'}
+        ${undefined}                    | ${uh('cspell.json', vfsScoped)}                                        | ${'vscode-vfs://github/o/r/packages/%40scope/x/'}
+        ${'.'}                          | ${uh('cspell.json', vfsScoped)}                                        | ${'vscode-vfs://github/o/r/packages/%40scope/x/'}
+        ${'${root}'}                    | ${import.meta.url}                                                     | ${'${root}'}
+        ${'${root}/docs'}               | ${import.meta.url}                                                     | ${'${root}/docs'}
+        ${'${cwd}/docs'}                | ${import.meta.url}                                                     | ${'${cwd}/docs'}
     `('resolveGlobRoot $globRoot, $cfgUrl', ({ globRoot, cfgUrl, expected }) => {
         const url = toFileUrl(cfgUrl);
-        const r = resolveGlobRoot({ globRoot }, url);
+        const r = resolveGlobRoot({ globRoot }, url, {});
         expect(r).toEqual(expected);
+    });
+});
+
+describe.each(['.vscode', '.config'])('resolveGlobRoot for a config file in %s', (folder) => {
+    const cfgUrl = toFileUrl(uh(`./${folder}/cspell.json`, import.meta.url));
+    const folderAbove = rp(fileURLToPath(u('.', import.meta.url)));
+    const cfgFolder = path.join(folderAbove, folder);
+    const root = pathToFileURL(rp('samples/'));
+
+    test.each`
+        settings                                  | context                                | expected
+        ${{}}                                     | ${{}}                                  | ${folderAbove}
+        ${{ version: '0.2' }}                     | ${{}}                                  | ${folderAbove}
+        ${{ version: '0.1' }}                     | ${{}}                                  | ${'${cwd}'}
+        ${{ globRoot: '${cwd}' }}                 | ${{}}                                  | ${'${cwd}'}
+        ${{ globRoot: '${root}' }}                | ${{}}                                  | ${'${root}'}
+        ${{ globRoot: '.' }}                      | ${{}}                                  | ${cfgFolder}
+        ${{ globRoot: 'docs' }}                   | ${{}}                                  | ${path.join(cfgFolder, 'docs')}
+        ${{ globRoot: '../other' }}               | ${{}}                                  | ${path.join(folderAbove, 'other')}
+        ${{}}                                     | ${{ legacyGlobBehavior: false }}       | ${folderAbove}
+        ${{}}                                     | ${{ root: null }}                      | ${folderAbove}
+        ${{ version: '0.1' }}                     | ${{ root: null }}                      | ${'${cwd}'}
+        ${{}}                                     | ${{ root }}                            | ${'${root}'}
+        ${{ version: '0.1' }}                     | ${{ root }}                            | ${'${root}'}
+        ${{ version: '0.2' }}                     | ${{ root }}                            | ${folderAbove}
+        ${{ globRoot: '${cwd}' }}                 | ${{ root }}                            | ${'${cwd}'}
+        ${{ version: '0.2', globRoot: '${cwd}' }} | ${{ root }}                            | ${'${cwd}'}
+        ${{ globRoot: '${root}' }}                | ${{ root }}                            | ${'${root}'}
+        ${{}}                                     | ${{ root, legacyGlobBehavior: true }}  | ${'${root}'}
+        ${{}}                                     | ${{ root, legacyGlobBehavior: false }} | ${folderAbove}
+        ${{ version: '0.1' }}                     | ${{ root, legacyGlobBehavior: false }} | ${'${root}'}
+        ${{ globRoot: '${cwd}' }}                 | ${{ root, legacyGlobBehavior: false }} | ${'${cwd}'}
+    `('settings: $settings, context: $context', ({ settings, context, expected }) => {
+        expect(resolveGlobRoot(settings, cfgUrl, context)).toEqual(expected);
+    });
+
+    test('CSPELL_GLOB_ROOT is not read', () => {
+        vi.stubEnv('CSPELL_GLOB_ROOT', rp('samples'));
+        expect(resolveGlobRoot({}, cfgUrl, {})).toEqual(folderAbove);
+        expect(resolveGlobRoot({ version: '0.1' }, cfgUrl, {})).toEqual('${cwd}');
+        vi.unstubAllEnvs();
+    });
+});
+
+describe('setContext', () => {
+    async function writeConfig(name: string, settings?: CSpellUserSettings): Promise<string> {
+        const tempDir = await createTempFolder(import.meta.url, name);
+        const filename = path.join(tempDir, 'cspell.json');
+        await fsp.writeFile(filename, JSON.stringify(settings ?? { ignorePaths: ['/generated/**'] }));
+        return filename;
+    }
+
+    test('a new root clears the cached config files', async () => {
+        const filename = await writeConfig('set-context-root');
+        const loader = createConfigLoader();
+        const before = await loader.readSettingsAsync(filename);
+        expect(before.globRoot).toBe(path.dirname(filename));
+
+        loader.setContext({ root: pathToFileURL(rp('samples/')) });
+        const after = await loader.readSettingsAsync(filename);
+        expect(after.globRoot).toBe('${root}');
+
+        loader.setContext({});
+        expect((await loader.readSettingsAsync(filename)).globRoot).toBe(path.dirname(filename));
+    });
+
+    test('disabling legacyGlobBehavior clears the cached config files', async () => {
+        const filename = await writeConfig('set-context-legacy');
+        const root = pathToFileURL(rp('samples/'));
+        const loader = createConfigLoader(undefined, { root });
+        expect((await loader.readSettingsAsync(filename)).globRoot).toBe('${root}');
+
+        loader.setContext({ root, legacyGlobBehavior: false });
+        expect((await loader.readSettingsAsync(filename)).globRoot).toBe(path.dirname(filename));
+    });
+
+    test('warns once for a config file whose globs the legacy glob behavior moves', async () => {
+        mockedLogWarning.mockClear();
+        const filename = await writeConfig('set-context-warning');
+        const root = pathToFileURL(rp('samples/'));
+        const loader = createConfigLoader(undefined, { root });
+        await loader.readSettingsAsync(filename);
+        await loader.readSettingsAsync(filename);
+        expect(mockedLogWarning).toHaveBeenCalledTimes(1);
+        expect(mockedLogWarning).toHaveBeenLastCalledWith(expect.stringContaining('"globRoot": "${root}"'));
+        expect(mockedLogWarning).toHaveBeenLastCalledWith(expect.stringContaining('"globRoot": "."'));
+        expect(mockedLogWarning).toHaveBeenLastCalledWith(expect.stringContaining('set-context-warning'));
+
+        mockedLogWarning.mockClear();
+        loader.setContext({ root, legacyGlobBehavior: false });
+        await loader.readSettingsAsync(filename);
+        expect(mockedLogWarning).not.toHaveBeenCalled();
+    });
+
+    test.each`
+        name                           | settings
+        ${'set-context-single-ignore'} | ${{ ignorePaths: 'generated/**' }}
+        ${'set-context-single-files'}  | ${{ files: 'src/**' }}
+        ${'set-context-no-filename'}   | ${{ overrides: [{ words: ['zqxword'] }] }}
+    `('loads a config file with $settings under the legacy glob behavior', async ({ name, settings }) => {
+        const filename = await writeConfig(name, settings);
+        const loader = createConfigLoader(undefined, { root: pathToFileURL(rp('samples/')) });
+        const result = await loader.readSettingsAsync(filename);
+        expect(result.__importRef?.error).toBeUndefined();
+    });
+
+    test('the same context keeps the cached config files', async () => {
+        const filename = await writeConfig('set-context-same');
+        const loader = createConfigLoader(undefined, { root: pathToFileURL(rp('samples/')) });
+        const before = await loader.readSettingsAsync(filename);
+
+        loader.setContext({ root: pathToFileURL(rp('samples/')), legacyGlobBehavior: true });
+        expect(await loader.readSettingsAsync(filename)).toBe(before);
     });
 });
 
@@ -898,20 +1156,731 @@ describe('Validate Dependencies', () => {
     });
 });
 
-describe('relativeToCwd', () => {
-    test.each`
-        filename                                      | expected
-        ${cwdURL()}                                   | ${'./'}
-        ${'../../cspell.json'}                        | ${'../../cspell.json'}
-        ${'../../cspell.json'}                        | ${'../../cspell.json'}
-        ${'../../../cspell.json'}                     | ${'../../../cspell.json'}
-        ${pathToFileURL('../../../../cspell.json')}   | ${path.resolve('../../../../cspell.json')}
-        ${pathToFileURL('./samples/cspell.json')}     | ${'./samples/cspell.json'}
-        ${pathToFileURL('../samples/cspell.json')}    | ${'../samples/cspell.json'}
-        ${new URL('https://example.com/cspell.json')} | ${'https://example.com/cspell.json'}
-    `('relativeToCwd', ({ filename, expected }) => {
-        expect(relativeToCwd(filename)).toEqual(expected);
+describe('placeholders in config paths', () => {
+    const configURL = new URL('placeholders/cspell.json', import.meta.url);
+    const unset = '"${env:CSPELL_TEST_UNSET}" - not set';
+    const urlRule = 'placeholders are not allowed inside a URL';
+    const notInURL = 'environment variables are not allowed in a path written as a URL';
+    const onlyLocal = 'environment variables are only allowed in a local config file';
+    const remoteURL = new URL('https://example.com/cspell.json');
+
+    afterEach(() => {
+        vi.unstubAllEnvs();
+        vi.unstubAllGlobals();
     });
+
+    test.each`
+        settings                                                                                                            | file
+        ${{ import: ['${env:CSPELL_TEST_UNSET}/cspell.json'] }}                                                             | ${'${env:CSPELL_TEST_UNSET}/cspell.json'}
+        ${{ reporters: ['${env:CSPELL_TEST_UNSET}/reporter.js'] }}                                                          | ${'${env:CSPELL_TEST_UNSET}/reporter.js'}
+        ${{ reporters: [['${env:CSPELL_TEST_UNSET}/reporter.js', {}]] }}                                                    | ${'${env:CSPELL_TEST_UNSET}/reporter.js'}
+        ${{ dictionaryDefinitions: [dict({ path: '${env:CSPELL_TEST_UNSET}/words.txt' })] }}                                | ${'${env:CSPELL_TEST_UNSET}/words.txt'}
+        ${{ dictionaryDefinitions: [dict({ path: './words.txt', btrie: '${env:CSPELL_TEST_UNSET}/words.btrie' })] }}        | ${'${env:CSPELL_TEST_UNSET}/words.btrie'}
+        ${{ languageSettings: [{ languageId: 'md', dictionaryDefinitions: [dict()] }] }}                                    | ${'${env:CSPELL_TEST_UNSET}/words.txt'}
+        ${{ overrides: [{ filename: '*.md', dictionaryDefinitions: [dict()] }] }}                                           | ${'${env:CSPELL_TEST_UNSET}/words.txt'}
+        ${{ overrides: [{ filename: '*.md', languageSettings: [{ languageId: 'md', dictionaryDefinitions: [dict()] }] }] }} | ${'${env:CSPELL_TEST_UNSET}/words.txt'}
+        ${{ dictionaryDefinitions: [{ name: 'words', path: '${env:CSPELL_TEST_UNSET}/../q', file: 'words.txt' }] }}         | ${'${env:CSPELL_TEST_UNSET}/../q/words.txt'}
+    `('a substitution that fails rejects the config file $file', async ({ settings, file }) => {
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, { words: ['sample'], ...settings });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([
+            { filename: toFilePathOrHref(configURL), error: expectError(placeholderMessage([file], [unset])) },
+        ]);
+        expect(config.words).toBeUndefined();
+        expect(config.dictionaryDefinitions).toBeUndefined();
+    });
+
+    test('each path and each placeholder that fails is listed once', async () => {
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        vi.stubEnv('CSPELL_TEST_OTHER', undefined);
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            import: ['${env:CSPELL_TEST_UNSET}/cspell.json'],
+            dictionaryDefinitions: [dict({ btrie: '${env:CSPELL_TEST_OTHER}/words.btrie' })],
+            reporters: ['${env:CSPELL_TEST_UNSET}/reporter.js'],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config).map((e) => e.error.message)).toEqual([
+            [
+                `Failed to resolve placeholders in "${relativeToCwd(configURL)}", in the following paths:`,
+                '- "${env:CSPELL_TEST_UNSET}/cspell.json"',
+                '- "${env:CSPELL_TEST_UNSET}/words.txt"',
+                '- "${env:CSPELL_TEST_OTHER}/words.btrie"',
+                '- "${env:CSPELL_TEST_UNSET}/reporter.js"',
+                '',
+                'Failed to resolve placeholders:',
+                '- "${env:CSPELL_TEST_UNSET}" - not set',
+                '- "${env:CSPELL_TEST_OTHER}" - not set',
+            ].join('\n'),
+        ]);
+    });
+
+    test('a rejected config file lists its paths and placeholders', async () => {
+        vi.stubEnv('CSPELL_TEST_SET', 'secret-value');
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        vi.stubGlobal('Deno', {
+            permissions: {
+                querySync: ({ variable }: { variable: string }) => ({
+                    state: variable === 'CSPELL_TEST_DENIED' ? 'prompt' : 'granted',
+                }),
+            },
+        });
+        const both = '${env:CSPELL_TEST_UNSET}/${env:CSPELL_TEST_DENIED}/words.txt';
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            import: ['https://example.com/${env:CSPELL_TEST_SET}/cspell.json'],
+            dictionaryDefinitions: [
+                dict({ path: both }),
+                dict({ name: 'missing', path: '${env:CSPELL_TEST_SET}/a.txt' }),
+            ],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        const [ref, ...rest] = extractImportErrors(config);
+        expect(rest).toEqual([]);
+        expect(ref.error).toBeInstanceOf(ConfigFileRejectedError);
+        const error = ref.error as ConfigFileRejectedError;
+        expect(error.configurationFile).toBe(toFilePathOrHref(configURL));
+        expect(error.errors.every((e) => e instanceof FilePathError)).toBe(true);
+        expect(error.errors.map((e) => e.toJSON())).toEqual([
+            {
+                name: 'FilePathError',
+                rawPath: 'https://example.com/${env:CSPELL_TEST_SET}/cspell.json',
+                message: notInURL,
+            },
+            {
+                name: 'PlaceholderSubstitutionError',
+                rawPath: both,
+                issues: [
+                    { name: 'CSPELL_TEST_UNSET', issue: 'notSet' },
+                    { name: 'CSPELL_TEST_DENIED', issue: 'noAccess' },
+                ],
+                message: '"${env:CSPELL_TEST_UNSET}" - not set, "${env:CSPELL_TEST_DENIED}" - no access',
+            },
+            { name: 'FilePathError', rawPath: '${env:CSPELL_TEST_SET}/a.txt', message: 'not found' },
+        ]);
+        expect(error.message).toBe(
+            [
+                `Failed to resolve placeholders in "${relativeToCwd(configURL)}", in the following paths:`,
+                `- "${both}"`,
+                '',
+                'Failed to resolve placeholders:',
+                '- "${env:CSPELL_TEST_UNSET}" - not set',
+                '- "${env:CSPELL_TEST_DENIED}" - no access',
+                '',
+                `Failed to resolve paths in "${relativeToCwd(configURL)}":`,
+                `- "https://example.com/\${env:CSPELL_TEST_SET}/cspell.json" - ${notInURL}`,
+                '- "${env:CSPELL_TEST_SET}/a.txt" - not found',
+            ].join('\n'),
+        );
+        expect(JSON.stringify(error.errors)).not.toContain('secret');
+        expect(error.message).not.toContain('secret');
+    });
+
+    test('a placeholder in the legacy file field is replaced', async () => {
+        const tempDir = await createTempFolder(import.meta.url, 'placeholders-legacy-file');
+        await fsp.mkdir(path.join(tempDir, 'dicts'), { recursive: true });
+        await fsp.writeFile(path.join(tempDir, 'dicts', 'words.txt'), 'word\n');
+        vi.stubEnv('CSPELL_TEST_SET', 'words');
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(pathToFileURL(path.join(tempDir, 'cspell.json')), {
+            dictionaryDefinitions: [{ name: 'words', path: './dicts', file: '${env:CSPELL_TEST_SET}.txt' }],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([]);
+        expect(config.dictionaryDefinitions?.[0].path).toBe(path.join(tempDir, 'dicts', 'words.txt'));
+    });
+
+    test('a placeholder followed by .. stays in the raw path', async () => {
+        vi.stubEnv('CSPELL_TEST_SET', 'sub');
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [{ name: 'words', path: '${env:CSPELL_TEST_SET}/..', file: 'dict/missing.txt' }],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([
+            oc({ error: expectError(pathMessage('${env:CSPELL_TEST_SET}/../dict/missing.txt', 'not found')) }),
+        ]);
+    });
+
+    test.each`
+        dictionary                                                                     | file
+        ${{ path: '${env:CSPELL_TEST_SET}', file: '${env:CSPELL_TEST_OTHER}.txt' }}    | ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_OTHER}.txt'}
+        ${{ btrie: '${env:CSPELL_TEST_SET}', file: '${env:CSPELL_TEST_OTHER}.btrie' }} | ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_OTHER}.btrie'}
+    `('a dictionary path is joined with the file field before substitution $file', async ({ dictionary, file }) => {
+        vi.stubEnv('CSPELL_TEST_SET', 'https://example.com/dicts');
+        vi.stubEnv('CSPELL_TEST_OTHER', 'secret-value');
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [{ name: 'words', ...dictionary }],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        const messages = extractImportErrors(config).flatMap((e) => e.error.message.split('\n'));
+        expect(messages).toContain(`- "${file}" - ${urlRule}`);
+    });
+
+    test('a URL from a variable in the path field is joined with the file field', async () => {
+        vi.stubEnv('CSPELL_TEST_SET', 'https://example.com/dicts');
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [{ name: 'words', path: '${env:CSPELL_TEST_SET}', file: 'words.txt' }],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([]);
+        expect(config.dictionaryDefinitions?.[0].path).toBe('https://example.com/dicts/words.txt');
+        expect(rawPaths(config)).toEqual(['${env:CSPELL_TEST_SET}/words.txt']);
+    });
+
+    test('a variable in the file field of a path written as a URL rejects the config file', async () => {
+        vi.stubEnv('CSPELL_TEST_SET', 'secret-value');
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [
+                { name: 'words', path: 'https://example.com/dicts', file: '${env:CSPELL_TEST_SET}.txt' },
+            ],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        const file = 'https://example.com/dicts/${env:CSPELL_TEST_SET}.txt';
+        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(pathMessage(file, notInURL)) })]);
+    });
+
+    test('a failed substitution is reported with a reporter that is not found', async () => {
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [dict()],
+            reporters: ['./nowhere/reporter.mjs'],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        const expected = [
+            placeholderMessage(['${env:CSPELL_TEST_UNSET}/words.txt'], [unset]),
+            loadMessage('Not found: "./nowhere/reporter.mjs"'),
+        ].join('\n\n');
+        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(expected) })]);
+    });
+
+    test('a dictionary in a config file imported in a circle has its path replaced', async () => {
+        const tempDir = await createTempFolder(import.meta.url, 'placeholders-circular');
+        const fileA = path.join(tempDir, 'a.json');
+        const fileB = path.join(tempDir, 'b.json');
+        const words = { name: 'words', path: '${env:CSPELL_TEST_SET}/words.txt' };
+        await fsp.writeFile(fileA, JSON.stringify({ import: ['./b.json'], dictionaryDefinitions: [words] }));
+        await fsp.writeFile(fileB, JSON.stringify({ import: ['./a.json'] }));
+        await fsp.writeFile(path.join(tempDir, 'words.txt'), 'word\n');
+        vi.stubEnv('CSPELL_TEST_SET', tempDir);
+        const loader = createConfigLoader();
+
+        const config = await loader.readSettingsAsync(fileA);
+
+        const defs = calcDictionaryDefsToLoad({ ...config, dictionaries: ['words'] });
+        expect(defs.map((def) => def.path)).toEqual([path.join(tempDir, 'words.txt')]);
+    });
+
+    test.each`
+        file
+        ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_UNSET}/words.txt'}
+        ${'~/${env:CSPELL_TEST_UNSET}/words.txt'}
+    `('an error names the raw path of a placeholder that is not set $file', async ({ file }) => {
+        await expectRawPathError(file, 'secret-value', placeholderMessage([file], [unset]));
+    });
+
+    test.each`
+        file                                                           | value                              | reason
+        ${'${env:CSPELL_TEST_SET}/words.txt'}                          | ${'https://secret host'}           | ${'not a valid URL'}
+        ${'${env:CSPELL_TEST_SET}/words.txt'}                          | ${'file:///secret/%zz'}            | ${'not a valid URL'}
+        ${'${env:CSPELL_TEST_SET}/${env:CSPELL_TEST_OTHER}/words.txt'} | ${'https://secret.example'}        | ${urlRule}
+        ${'${env:CSPELL_TEST_SET}${pathSeparator}words.txt'}           | ${'https://secret.example'}        | ${urlRule}
+        ${'x${env:CSPELL_TEST_SET}/words.txt'}                         | ${'https://secret.example'}        | ${urlRule}
+        ${'${env:CSPELL_TEST_SET}/${unknown}/words.txt'}               | ${'https://secret.example'}        | ${urlRule}
+        ${'${env:CSPELL_TEST_SET}/words.txt'}                          | ${'https://secret.example/${cwd}'} | ${urlRule}
+    `('an error names the raw path $file $value', async ({ file, value, reason }) => {
+        await expectRawPathError(file, value, pathMessage(file, reason));
+    });
+
+    async function expectRawPathError(file: string, value: string, expected: string): Promise<void> {
+        vi.stubEnv('CSPELL_TEST_SET', value);
+        vi.stubEnv('CSPELL_TEST_OTHER', 'other');
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        const loader = createConfigLoader();
+        const settingsList: CSpellUserSettings[] = [
+            { import: [file] },
+            { reporters: [file] },
+            { dictionaryDefinitions: [{ name: 'words', path: file }] },
+        ];
+
+        for (const settings of settingsList) {
+            const configFile = loader.createCSpellConfigFile(configURL, settings);
+            const config = await loader.mergeConfigFileWithImports(configFile);
+            const errors = extractImportErrors(config);
+            expect(errors).toEqual([oc({ error: expectError(expected) })]);
+            expect(errors[0].error.message).not.toContain('secret');
+            loader.clearCachedSettingsFiles();
+        }
+    }
+
+    test.each`
+        file                                                      | config       | reason
+        ${'https://${env:CSPELL_TEST_SET}/words.txt'}             | ${configURL} | ${notInURL}
+        ${'https://example.com/${env:CSPELL_TEST_SET}/words.txt'} | ${configURL} | ${notInURL}
+        ${'file:///${env:CSPELL_TEST_SET}/words.txt'}             | ${configURL} | ${notInURL}
+        ${'https://${env:CSPELL_TEST_SET}/words.txt'}             | ${remoteURL} | ${onlyLocal}
+        ${'${env:CSPELL_TEST_SET}/words.txt'}                     | ${remoteURL} | ${onlyLocal}
+    `('a path that gets no substitution cannot hold a variable $file $config', async ({ file, config, reason }) => {
+        vi.stubEnv('CSPELL_TEST_SET', 'secret.example');
+        const loader = createConfigLoader();
+        const settingsList: CSpellUserSettings[] = [
+            { import: [file] },
+            { reporters: [file] },
+            { dictionaryDefinitions: [{ name: 'words', path: file }] },
+        ];
+
+        for (const settings of settingsList) {
+            const configFile = loader.createCSpellConfigFile(config, settings);
+            const result = await loader.mergeConfigFileWithImports(configFile);
+            expect(extractImportErrors(result)).toEqual([
+                oc({ error: expectError(pathMessage(file, reason, config)) }),
+            ]);
+            loader.clearCachedSettingsFiles();
+        }
+    });
+
+    test.skipIf(process.platform === 'win32')('a value that names a file on another host is rejected', async () => {
+        const file = '${env:CSPELL_TEST_SET}/cspell.json';
+        vi.stubEnv('CSPELL_TEST_SET', '//secret-host/share');
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, { import: [file] });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(pathMessage(file, 'not a valid URL')) })]);
+    });
+
+    test('a language setting with a nested languageSettings field is read', async () => {
+        const settings = {
+            words: ['sample'],
+            languageSettings: [{ languageId: '*', languageSettings: {} }],
+        } as unknown as CSpellUserSettings;
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, settings);
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([]);
+        expect(config.words).toEqual(['sample']);
+    });
+
+    test.each`
+        file                                                    | expected
+        ${'${env:CSPELL_TEST_SET}/words.txt'}                   | ${'https://example.com/dicts/words.txt'}
+        ${'${env:CSPELL_TEST_SET}/%24%7B_UNKNOWN%7D/words.txt'} | ${'https://example.com/dicts/%24%7B_UNKNOWN%7D/words.txt'}
+    `('a URL can come from a single variable at the start of the path $file', async ({ file, expected }) => {
+        vi.stubEnv('CSPELL_TEST_SET', 'https://example.com/dicts');
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, { dictionaryDefinitions: [dict({ path: file })] });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([]);
+        expect(config.dictionaryDefinitions?.map((def) => def.path)).toEqual([expected]);
+        expect(rawPaths(config)).toEqual([file]);
+    });
+
+    test('a variable Deno does not allow reading rejects the config file', async () => {
+        vi.stubEnv('CSPELL_TEST_SET', 'value');
+        vi.stubGlobal('Deno', { permissions: { querySync: () => ({ state: 'prompt' }) } });
+        const loader = createConfigLoader();
+        const file = '${env:CSPELL_TEST_SET}/words.txt';
+        const configFile = loader.createCSpellConfigFile(configURL, { dictionaryDefinitions: [dict({ path: file })] });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([
+            oc({ error: expectError(placeholderMessage([file], ['"${env:CSPELL_TEST_SET}" - no access'])) }),
+        ]);
+    });
+
+    test('several variables that are not set are each listed', async () => {
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        vi.stubEnv('CSPELL_TEST_UNSET_2', undefined);
+        const loader = createConfigLoader();
+        const file = '${env:CSPELL_TEST_UNSET}/${env:CSPELL_TEST_UNSET_2}/words.txt';
+        const configFile = loader.createCSpellConfigFile(configURL, { dictionaryDefinitions: [dict({ path: file })] });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        const issues = [unset, '"${env:CSPELL_TEST_UNSET_2}" - not set'];
+        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(placeholderMessage([file], issues)) })]);
+    });
+
+    test('a variable set to an empty string is replaced with nothing', async () => {
+        const tempDir = await createTempFolder(import.meta.url, 'placeholders-empty');
+        await fsp.writeFile(path.join(tempDir, 'words.txt'), 'word\n');
+        vi.stubEnv('CSPELL_TEST_EMPTY', '');
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(pathToFileURL(path.join(tempDir, 'cspell.json')), {
+            dictionaryDefinitions: [dict({ path: './${env:CSPELL_TEST_EMPTY}words.txt' })],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([]);
+        expect(config.dictionaryDefinitions?.map((def) => def.path)).toEqual([path.join(tempDir, 'words.txt')]);
+    });
+
+    test('a variable value that makes a URL cannot hold a placeholder', async () => {
+        vi.stubEnv('CSPELL_TEST_OUTSIDE', 'https://example.com/${env:CSPELL_TEST_INSIDE}');
+        vi.stubEnv('CSPELL_TEST_INSIDE', 'inside');
+        const loader = createConfigLoader();
+        const file = '${env:CSPELL_TEST_OUTSIDE}/words.txt';
+        const configFile = loader.createCSpellConfigFile(configURL, { dictionaryDefinitions: [dict({ path: file })] });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(pathMessage(file, urlRule)) })]);
+    });
+
+    test('each config file that imports the same path names itself', async () => {
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        const loader = createConfigLoader();
+        const file = '${env:CSPELL_TEST_UNSET}/cspell.json';
+        const configA = new URL('placeholders/a/cspell.json', import.meta.url);
+        const configB = new URL('placeholders/b/cspell.json', import.meta.url);
+
+        const config = await loader.mergeConfigFilesWithImports([
+            loader.createCSpellConfigFile(configA, { import: [file] }),
+            loader.createCSpellConfigFile(configB, { import: [file] }),
+        ]);
+
+        expect(extractImportErrors(config)).toEqual([
+            { filename: toFilePathOrHref(configA), error: expectError(placeholderMessage([file], [unset], configA)) },
+            { filename: toFilePathOrHref(configB), error: expectError(placeholderMessage([file], [unset], configB)) },
+        ]);
+    });
+
+    test('an imported config file with such a path is rejected and named', async () => {
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        const tempDir = await createTempFolder(import.meta.url, 'placeholders');
+        const cspellJson = path.join(tempDir, 'cspell.json');
+        const subJson = path.join(tempDir, 'sub.json');
+        const file = '${env:CSPELL_TEST_UNSET}/words.txt';
+        await fsp.writeFile(cspellJson, JSON.stringify({ import: ['./sub.json'], words: ['sample'] }));
+        await fsp.writeFile(subJson, JSON.stringify({ dictionaryDefinitions: [{ name: 'words', path: file }] }));
+        const loader = createConfigLoader();
+
+        const config = await loader.readSettingsAsync(cspellJson);
+
+        expect(extractImportErrors(config)).toEqual([
+            { filename: subJson, error: expectError(placeholderMessage([file], [unset], pathToFileURL(subJson))) },
+        ]);
+        expect(config.words).toEqual(['sample']);
+    });
+
+    test('an import resolves after the substitution', async () => {
+        const tempDir = await createTempFolder(import.meta.url, 'placeholders-import');
+        await fsp.writeFile(path.join(tempDir, 'sub.json'), JSON.stringify({ words: ['imported'] }));
+        vi.stubEnv('CSPELL_TEST_SET', tempDir);
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, { import: ['${env:CSPELL_TEST_SET}/sub.json'] });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([]);
+        expect(config.words).toEqual(['imported']);
+    });
+
+    test('an import that is not found is named by its raw name', async () => {
+        vi.stubEnv('CSPELL_TEST_SET', 'secret-value');
+        const loader = createConfigLoader();
+        const file = '${env:CSPELL_TEST_SET}/missing.json';
+        const configFile = loader.createCSpellConfigFile(configURL, { import: [file] });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        const errors = extractImportErrors(config);
+        const expected = `Failed to resolve configuration file: "${file}" referenced from "${relativeToCwd(configURL)}"`;
+        expect(errors).toEqual([oc({ error: expectError(expected) })]);
+    });
+
+    test('a reporter that is not found is named by its raw name', async () => {
+        vi.stubEnv('CSPELL_TEST_SET', 'secret-value');
+        const loader = createConfigLoader();
+        const file = '${env:CSPELL_TEST_SET}/reporter.js';
+        const configFile = loader.createCSpellConfigFile(configURL, { reporters: [file] });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        const expected = loadMessage(`Not found: "${file}"`);
+        expect(extractImportErrors(config)).toEqual([oc({ error: expectError(expected) })]);
+    });
+
+    test.each`
+        parentErrors
+        ${false}
+        ${true}
+    `('an import that fails to load is reported, parent has path errors: $parentErrors', async ({ parentErrors }) => {
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        const tempDir = await createTempFolder(import.meta.url, `import-fails-${parentErrors}`);
+        const child = path.join(tempDir, 'child.json');
+        await fsp.writeFile(child, JSON.stringify({ reporters: ['./missing-reporter.js'] }));
+        const parentURL = pathToFileURL(path.join(tempDir, 'cspell.json'));
+        const settings: CSpellUserSettings = { import: ['./child.json'] };
+        if (parentErrors) settings.dictionaryDefinitions = [dict()];
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(parentURL, settings);
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        const childError = loadMessage('Not found: "./missing-reporter.js"', pathToFileURL(child));
+        const parentError = placeholderMessage(['${env:CSPELL_TEST_UNSET}/words.txt'], [unset], parentURL);
+        const expected = [oc({ error: expectError(childError) })];
+        if (parentErrors) expected.push(oc({ error: expectError(parentError) }));
+        expect(extractImportErrors(config)).toEqual(expected);
+    });
+
+    test('an import named the same as a substituted import keeps its own name', async () => {
+        const tempDir = await createTempFolder(import.meta.url, 'placeholders-same-import');
+        const plain = path.join(tempDir, 'cspell.json');
+        const file = '${env:CSPELL_TEST_SET}/cspell.json';
+        vi.stubEnv('CSPELL_TEST_SET', tempDir);
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, { import: [plain, file] });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        // Both names resolve to the same file, which is imported once.
+        const messages = extractImportErrors(config).map((e) => e.error.message);
+        expect(messages).toEqual([expect.stringContaining(`"${plain}"`)]);
+    });
+
+    test('a dictionary at the same location as a substituted one keeps its own path', async () => {
+        vi.stubEnv('CSPELL_TEST_SET', 'https://example.com/dicts');
+        const loader = createConfigLoader();
+        const file = '${env:CSPELL_TEST_SET}/words.txt';
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [
+                dict({ name: 'plain', path: 'https://example.com/dicts/words.txt' }),
+                dict({ name: 'substituted', path: file }),
+            ],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(rawPaths(config)).toEqual([undefined, file]);
+    });
+
+    test('an import from a file URL that is not found is named by its raw name', async () => {
+        const tempDir = await createTempFolder(import.meta.url, 'placeholders-file-url-import');
+        vi.stubEnv('CSPELL_TEST_SET', pathToFileURL(path.join(tempDir, 'missing.json')).href);
+        const loader = createConfigLoader();
+        const file = '${env:CSPELL_TEST_SET}';
+        const configFile = loader.createCSpellConfigFile(configURL, { import: [file] });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        const errors = extractImportErrors(config);
+        const expected = `Failed to resolve configuration file: "${file}" referenced from "${relativeToCwd(configURL)}"`;
+        expect(errors).toEqual([oc({ error: expectError(expected) })]);
+    });
+
+    test('an import from a file URL that exists is read', async () => {
+        const tempDir = await createTempFolder(import.meta.url, 'placeholders-file-url-import-found');
+        const subJson = path.join(tempDir, 'sub.json');
+        await fsp.writeFile(subJson, JSON.stringify({ words: ['imported'] }));
+        vi.stubEnv('CSPELL_TEST_SET', pathToFileURL(subJson).href + '?x=1');
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, { import: ['${env:CSPELL_TEST_SET}'] });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([]);
+        expect(config.words).toEqual(['imported']);
+    });
+
+    test('an import from a remote URL that fails to read is named by its raw name, without the cause', async () => {
+        const tempDir = await createTempFolder(import.meta.url, 'placeholders-remote-import');
+        const remoteURL = new URL('https://secret.example/secret-path/');
+        const vfs = createVirtualFS();
+        vfs.registerFileSystemProvider(createRedirectProvider('test', remoteURL, pathToFileURL(tempDir + '/')));
+        vi.stubEnv('CSPELL_TEST_SET', remoteURL.href);
+        const loader = createConfigLoader(vfs.fs);
+        const file = '${env:CSPELL_TEST_SET}missing.json';
+        const configFile = loader.createCSpellConfigFile(configURL, { import: [file] });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        const errors = extractImportErrors(config);
+        expect(errors).toEqual([oc({ error: expectError(`Failed to read config file: "${file}"`) })]);
+    });
+
+    test.each`
+        suffix
+        ${'?x=1'}
+        ${'#part'}
+    `('a file URL with a query or fragment names a local file $suffix', async ({ suffix }) => {
+        const tempDir = await createTempFolder(import.meta.url, 'placeholders-file-url-query');
+        const words = path.join(tempDir, 'words.txt');
+        await fsp.writeFile(words, 'word\n');
+        vi.stubEnv('CSPELL_TEST_SET', pathToFileURL(words).href + suffix);
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [dict({ path: '${env:CSPELL_TEST_SET}' })],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([]);
+        expect(getDictionaryDefinitionInfo(config).map((info) => info.path)).toEqual([words]);
+    });
+
+    test('an import from a file URL with a query is named by its raw name', async () => {
+        const tempDir = await createTempFolder(import.meta.url, 'placeholders-file-url-query-import');
+        vi.stubEnv('CSPELL_TEST_SET', pathToFileURL(path.join(tempDir, 'missing.json')).href + '?x=1');
+        const loader = createConfigLoader();
+        const file = '${env:CSPELL_TEST_SET}';
+        const configFile = loader.createCSpellConfigFile(configURL, { import: [file] });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        const errors = extractImportErrors(config);
+        const expected = `Failed to resolve configuration file: "${file}" referenced from "${relativeToCwd(configURL)}"`;
+        expect(errors).toEqual([oc({ error: expectError(expected) })]);
+    });
+
+    test('an anchor in a variable value resolves', () => {
+        vi.stubEnv('CSPELL_TEST_SET', '~/cspell-test-dir');
+        const env = new EnvSubstitution(configURL);
+
+        const defs = mapDictDefsToInternal([dict({ path: '${env:CSPELL_TEST_SET}/words.txt' })], configURL, env);
+
+        expect(env.errors).toEqual([]);
+        expect(defs.map((def) => def.path)).toEqual([path.join(os.homedir(), 'cspell-test-dir', 'words.txt')]);
+    });
+
+    test('a dictionary path that names a local file is shown as that file', async () => {
+        const tempDir = await createTempFolder(import.meta.url, 'placeholders-dictionary');
+        await fsp.writeFile(path.join(tempDir, 'words.txt'), 'word\n');
+        vi.stubEnv('CSPELL_TEST_SET', tempDir);
+        const loader = createConfigLoader();
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [dict({ path: '${env:CSPELL_TEST_SET}/words.txt' })],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        expect(extractImportErrors(config)).toEqual([]);
+        expect(rawPaths(config)).toEqual([undefined]);
+        expect(getDictionaryDefinitionInfo(config).map((info) => info.path)).toEqual([path.join(tempDir, 'words.txt')]);
+    });
+
+    test.each`
+        dictionary                                                                                     | file
+        ${{ path: '${env:CSPELL_TEST_SET}/missing.txt' }}                                              | ${'${env:CSPELL_TEST_SET}/missing.txt'}
+        ${{ path: '${env:CSPELL_TEST_SET}/words.txt', btrie: '${env:CSPELL_TEST_SET}/missing.btrie' }} | ${'${env:CSPELL_TEST_SET}/missing.btrie'}
+        ${{ path: '${env:CSPELL_TEST_SET}', file: 'missing.txt' }}                                     | ${'${env:CSPELL_TEST_SET}/missing.txt'}
+    `(
+        'a dictionary path that names a missing local file rejects the config file $file',
+        async ({ dictionary, file }) => {
+            const tempDir = await createTempFolder(import.meta.url, 'placeholders-dictionary-missing');
+            await fsp.writeFile(path.join(tempDir, 'words.txt'), 'word\n');
+            vi.stubEnv('CSPELL_TEST_SET', tempDir);
+            const loader = createConfigLoader();
+            const configFile = loader.createCSpellConfigFile(configURL, {
+                words: ['sample'],
+                dictionaryDefinitions: [{ name: 'words', ...dictionary }],
+            });
+
+            const config = await loader.mergeConfigFileWithImports(configFile);
+
+            expect(extractImportErrors(config)).toEqual([oc({ error: expectError(pathMessage(file, 'not found')) })]);
+            expect(config.words).toBeUndefined();
+        },
+    );
+
+    test('a missing local file is reported with the other paths that fail', async () => {
+        vi.stubEnv('CSPELL_TEST_SET', 'secret-value');
+        vi.stubEnv('CSPELL_TEST_UNSET', undefined);
+        const loader = createConfigLoader();
+        const missing = '${env:CSPELL_TEST_SET}/missing.txt';
+        const configFile = loader.createCSpellConfigFile(configURL, {
+            dictionaryDefinitions: [dict({ name: 'missing', path: missing }), dict()],
+            reporters: ['./nowhere/reporter.mjs'],
+        });
+
+        const config = await loader.mergeConfigFileWithImports(configFile);
+
+        const messages = extractImportErrors(config).map((e) => e.error.message);
+        expect(messages).toEqual([
+            [
+                placeholderMessage(['${env:CSPELL_TEST_UNSET}/words.txt'], [unset]),
+                pathMessage(missing, 'not found'),
+                loadMessage('Not found: "./nowhere/reporter.mjs"'),
+            ].join('\n\n'),
+        ]);
+        expect(messages.join('\n')).not.toContain('secret');
+    });
+
+    test.each`
+        method
+        ${'readConfigFile'}
+        ${'readSettingsAsync'}
+    `('a config file named directly gets no substitution $method', async ({ method }) => {
+        vi.stubEnv('CSPELL_TEST_SET', path.dirname(fileURLToPath(configURL)));
+        const loader = createConfigLoader();
+        const file = '${env:CSPELL_TEST_SET}/cspell.json';
+        const expected = `Failed to resolve configuration file: "${file}" referenced from "${relativeToCwd(cwdURL())}"`;
+
+        const result =
+            method === 'readConfigFile'
+                ? await loader.readConfigFile(file)
+                : extractImportErrors(await loader.readSettingsAsync(file))[0]?.error;
+
+        expect(result).toEqual(oc({ message: expect.stringContaining(expected) }));
+    });
+
+    function dict(def: Partial<DictionaryDefinitionPreferred> = {}): DictionaryDefinition {
+        return { name: 'words', path: '${env:CSPELL_TEST_UNSET}/words.txt', ...def };
+    }
+
+    function rawPaths(config: CSpellSettingsInternal): (string | undefined)[] | undefined {
+        return config.dictionaryDefinitions?.map((def) => (def as DictionaryFileDefinitionInternal).__rawPath);
+    }
+
+    function pathMessage(file: string, reason: string, config: URL = configURL): string {
+        return `Failed to resolve paths in "${relativeToCwd(config)}":\n- "${file}" - ${reason}`;
+    }
+
+    function loadMessage(reason: string, config: URL = configURL): string {
+        return `Failed to load "${relativeToCwd(config)}":\n- ${reason}`;
+    }
+
+    function placeholderMessage(files: string[], issues: string[], config: URL = configURL): string {
+        return [
+            `Failed to resolve placeholders in "${relativeToCwd(config)}", in the following paths:`,
+            ...files.map((file) => `- "${file}"`),
+            '',
+            'Failed to resolve placeholders:',
+            ...issues.map((issue) => `- ${issue}`),
+        ].join('\n');
+    }
 });
 
 describe('Validate assumptions', () => {
@@ -932,10 +1901,10 @@ describe('Validate PnP zero trust', () => {
     `('readConfigFile bad pnp.cjs $file $relativeTo', async ({ file, relativeTo }) => {
         const loader = createConfigLoader();
         loader.setIsTrusted(true);
-        const pCfg = loader.readSettingsAsync(file, relativeTo);
-        await expect(pCfg).rejects.toThrow(
-            'Warning: cspell is running in a PnP environment but the configuration file is not trusted. PnP support should be disabled.',
-        );
+        const config = await loader.readSettingsAsync(file, relativeTo);
+        const warning =
+            'Warning: cspell is running in a PnP environment but the configuration file is not trusted. PnP support should be disabled.';
+        expect(extractImportErrors(config)).toEqual([oc({ error: oc({ message: expect.stringContaining(warning) }) })]);
 
         const url = toFileUrl(path.resolve(relativeTo, file));
         expect(loader.isTrustedUrl(url)).toBe(true);
@@ -1080,3 +2049,5 @@ function iRef(filenameOrRef: string | ImportFileRef | ImportFileRefWithError | U
     filenameOrRef = filenameOrRef instanceof URL ? toFilePathOrHref(filenameOrRef) : filenameOrRef;
     return typeof filenameOrRef === 'string' ? { filename: filenameOrRef } : filenameOrRef;
 }
+
+// cspell:ignore unstub zqxword
