@@ -163,6 +163,10 @@ People want behavior that is consistent, predictable, and reliable. The decision
   doesn't change gets no warning, so a glob that matches at any depth, such as `**/*.md` or an ignore glob like
   `node_modules`, doesn't count. The warning gives both fixes: `"globRoot": "${root}"` keeps the legacy behavior, and a
   `globRoot` that names the folder used without the switch, such as `.`, takes the new one.
+- **The loader records the warning, and the run reports it.** The config loader records each warning as data on the
+  config file it's about: the file's URL and the `globRoot` it suggests. cspell writes the text that names `--root`. A
+  reporter gets the warning as data too, so it can tell which file it came from. That leaves room for a later option
+  that treats warnings as errors.
 
 ## Phases
 

@@ -62,10 +62,9 @@ source of truth.
 - [x] A command-line option for the switch, `--no-legacy-glob-behavior` under "Legacy Options:", and the lint API takes
       it. The lint cache's context tag records the switch as given.
 - [x] Its own PR: [#9847].
-- [ ] The warnings for the main config file and its imports go to `console.warn`, because lint reads them before it
-      hands the logger to the reporter. Config files found next to the documents are read later, and their warnings
-      reach the reporter. A list of warnings on the import reference lets lint report them all through the reporter. Its
-      own PR.
+- [x] Every config file's warning reaches the reporter, including the main config file's and its imports'. The loader
+      records each warning on the config file's entry, with the file's URL and the suggested `globRoot`. cspell writes
+      the text, and a reporter gets the warning as data too. Its own PR: [#9850].
 - [ ] cspell-action: an input for the switch (another repo), released after this step.
 
 ### Phase 1: file references and the resolver, for reporters
@@ -108,6 +107,8 @@ source of truth.
 - [ ] `rejectConfigFile` takes the errors gathered from the references.
 - [ ] `importSettings` fills a shared `ImportedConfigEntry` from async callbacks and stores the same read error twice
       (the `mergeImports` callback and the check after `pCfgFile`). Store it once, on the reference.
+- [ ] Merge the two copies of `ImportFileRefWithError` and `mergeImportRefs`, in `CSpellSettingsServer.ts` and
+      `configLoader/extractImportErrors.ts`. Rename `extractImportErrors.ts`, which now also holds `extractImportRefs`.
 
 ### Phase 4: normalizing
 
@@ -118,6 +119,11 @@ source of truth.
 - [ ] Record each config mistake where it's found instead of throwing it. An error that isn't about a path (a bad
       reporter, a bad `vfs` key, a PnP setup failure) is an error of the config file being loaded: it's reported against
       that file and its setting, and the file is rejected. Every mistake in a file is reported, not only the first.
+- [ ] A config file's errors set `url` to the file, as the legacy glob warning does since [#9850]. Read failures don't
+      today.
+- [ ] A bad `maxFileSize` is a config mistake like the others: it's reported against its config file when the file is
+      loaded, with the valid units. Today lint stops at the first file it checks, and the error names neither:
+      `Invalid max file size: "<value>"`.
 
 ### Phase 5: the reader
 
@@ -142,10 +148,23 @@ source of truth.
       takes its root from `CSPELL_ROOT` (`application.mts`).
 - [ ] Update [Placeholders in config paths](../config-placeholders/README.md).
 
+### Found along the way
+
+Each is its own PR. None is started.
+
+- [ ] Lint results read from the cache drop the legacy glob warning of a file's own config file. `main` did the same
+      before [#9850].
+- [ ] `["default", { … }]` in `reporters` tries to load a package named `default`. Only the plain string uses the
+      built-in reporter. The fix is commit 5527c88458 from [#9796], which was closed; apply it to `main` with a test.
+- [ ] `Settings/sanitizeSettings.ts` in cspell-lib has no callers. Remove it.
+
 ### Later
 
 - [ ] v11: the switch is disabled by default. The form of the flag `--help` shows flips with it.
 - [ ] v12: the switch is removed.
+- [ ] `--treat-warnings-as-errors`. Warnings reach lint as data since [#9850], so lint can count them. It also needs the
+      config-version warnings on the same list, a warning count in the run result, and that count kept for results read
+      from the lint cache.
 
 ### Finishing
 
@@ -177,6 +196,12 @@ source of truth.
   load config too, and `check` reads only `CSPELL_ROOT` (`application.mts`).
 - How code outside the loader reaches the config loader context: the glob matcher (which takes `root` through
   `RootFolderOptions`) and `patchFilename` (`${cwd}` in names handed in directly). Both can wait for phase 6.
+- Where the parser for sizes such as `500K` lives. It's in cspell (`unitNumbers.ts`). Checking `maxFileSize` when a
+  config file is loaded needs it in cspell-lib. Settle in phase 4.
+- How RPC carries an error's `url`. A `MessageChannel` keeps only an error's message and stack, so `url` is lost across
+  RPC today.
+- Whether `VFSError`'s `url` (cspell-io) becomes non-enumerable, as in `ErrorWithUrl`. It's an ordinary string property
+  today, so turning the error into JSON includes the whole URL.
 
 ## Notes
 
@@ -269,8 +294,10 @@ setContext(context: ConfigLoaderContext): void; // sets the context and flushes 
 - If it ever needs several contexts, it creates its own loaders and uses only functions that take a loader. Nothing is
   needed until then.
 
+[#9796]: https://github.com/streetsidesoftware/cspell/issues/9796
 [#9832]: https://github.com/streetsidesoftware/cspell/issues/9832
 [#9838]: https://github.com/streetsidesoftware/cspell/issues/9838
 [#9841]: https://github.com/streetsidesoftware/cspell/issues/9841
 [#9842]: https://github.com/streetsidesoftware/cspell/issues/9842
 [#9847]: https://github.com/streetsidesoftware/cspell/issues/9847
+[#9850]: https://github.com/streetsidesoftware/cspell/issues/9850
