@@ -214,9 +214,10 @@ export function isNotDir(filename: string): Promise<boolean> {
 }
 
 /**
- * How to show a file name:
- * - a local file or a stdin URL: its path relative to `cwd`, or in full when it is outside `cwd`;
- * - any other URL: without its user name, password, query or fragment.
+ * Give the name to show for a file.
+ *
+ * - A local file or a stdin URL: its path relative to `cwd`, or its full path when it is outside `cwd`.
+ * - Any other URL: its href without the user name, password, query or fragment.
  */
 export function relativeToCwd(filename: string | URL, cwd: string | URL = process.cwd()): string {
     const urlCwd = toFileDirURL(cwd);
