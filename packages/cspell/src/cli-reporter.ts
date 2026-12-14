@@ -85,8 +85,10 @@ function nullEmitter() {
 
 function relativeUriFilename(uri: string, rootURL: URL): string {
     const url = toFileURL(uri);
-    const name = urlBasename(url);
-    if (url.protocol === STDINProtocol && (!name || name.endsWith('/'))) return STDIN;
+    if (url.protocol === STDINProtocol) {
+        const basename = urlBasename(url);
+        if (!basename || basename.endsWith('/')) return STDIN;
+    }
     const rel = urlRelative(rootURL, url);
     if (rel.startsWith('..')) return toFilePathOrHref(url);
     return rel;
@@ -94,8 +96,11 @@ function relativeUriFilename(uri: string, rootURL: URL): string {
 
 function absoluteUriFilename(uri: string, rootURL: URL): string {
     const url = toFileURL(uri, rootURL);
-    const name = urlBasename(url);
-    return url.protocol === STDINProtocol && (!name || name.endsWith('/')) ? STDIN : toFilePathOrHref(url);
+    if (url.protocol === STDINProtocol) {
+        const basename = urlBasename(url);
+        if (!basename || basename.endsWith('/')) return STDIN;
+    }
+    return toFilePathOrHref(url);
 }
 
 function reportProgress(io: IO, p: ProgressItem, cwdURL: URL, options: CSpellReporterConfiguration) {

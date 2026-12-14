@@ -228,8 +228,10 @@ export function isNotDir(filename: string): Promise<boolean> {
 export function relativeToCwd(filename: string | URL, cwd: string | URL = process.cwd()): string {
     const urlCwd = toFileDirURL(cwd);
     const url = cleanUrl(toFileURL(filename, urlCwd));
-    const name = urlBasename(url);
-    if (isStdinUrl(url) && (!name || name.endsWith('/'))) return STDIN;
+    if (isStdinUrl(url)) {
+        const basename = urlBasename(url);
+        if (!basename || basename.endsWith('/')) return STDIN;
+    }
     if (!isStdinUrl(url) && !isOnHostOf(url, urlCwd)) return url.href;
     const rel = urlRelative(urlCwd, url);
     if (rel.startsWith('..')) return toFilePathOrHref(url);
