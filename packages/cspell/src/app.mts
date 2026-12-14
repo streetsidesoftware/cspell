@@ -53,7 +53,7 @@ export async function run(command?: Command, argv?: string[]): Promise<void> {
         await prog.parseAsync(args);
     } catch (e) {
         if (!(e instanceof ConfigReadError)) throw e;
-        e.errors.forEach((error) => console.error('Configuration', error.toString()));
+        e.errors.forEach((error) => console.error('Configuration Error:', error.message));
         throw new CheckFailed('Configuration Error', 1);
     }
 }

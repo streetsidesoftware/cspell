@@ -273,7 +273,7 @@ export function getReporter(options: ReporterOptions, config?: CSpellReporterCon
         const errorText = formatWithOptions(
             { colors: stderr.stream.hasColors?.() },
             stderr.chalk.red(message),
-            debug ? error : error.toString(),
+            debug ? error : error.message,
         );
         errorCollection?.push(errorText);
         consoleError(errorText);
