@@ -28,9 +28,9 @@ export interface FileConfigInfo {
 }
 
 /**
- * Read the config for a command. Also work out where the search for each file's config stops.
+ * Read the config for a command.
  *
- * The given stops are the resolved `--stop-config-search-at` folders.
+ * Also work out where the search for each file's config stops. The given stops are the resolved `--stop-config-search-at` folders.
  */
 export async function readConfig(
     configFile: BaseOptions['config'],
