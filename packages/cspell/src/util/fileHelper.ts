@@ -214,8 +214,10 @@ export function isNotDir(filename: string): Promise<boolean> {
 }
 
 /**
- * Format a file for a message: a path relative to the current folder for a local file, otherwise its URL without its
- * user name, password, query or fragment.
+ * Format a file for a message:
+ * - a local file inside the current folder: its relative path;
+ * - any other local file: its full path;
+ * - a URL: without its user name, password, query or fragment.
  */
 export function toMessageFileName(file: string | URL): string {
     const url = toFileURL(file);
