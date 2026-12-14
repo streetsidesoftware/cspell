@@ -268,24 +268,20 @@ export function reportConfigWarnings(
     const { configWarnings } = processFileOptions;
     for (const ref of extractImportWarnings(config)) {
         for (const warning of ref.warnings) {
-            const message = formatConfigWarning(warning, ref.filename);
-            const key = ref.filename + '\n' + message;
-            if (configWarnings.has(key)) continue;
-            configWarnings.add(key);
+            const message = `${configWarningText(warning)}\n  File: "${toMessageFileName(ref.filename)}"`;
+            if (configWarnings.has(message)) continue;
+            configWarnings.add(message);
             reporter.warning(message, warning);
         }
     }
 }
 
-function formatConfigWarning(warning: Error, filename: string): string {
-    if (!isLegacyGlobBehaviorWarning(warning)) {
-        return `${warning.message}\n  File: "${toMessageFileName(filename)}"`;
-    }
+function configWarningText(warning: Error): string {
+    if (!isLegacyGlobBehaviorWarning(warning)) return warning.message;
     return (
         'The `--root` option causes globs in this config file to use legacy behavior ' +
         'that will change in an upcoming version. ' +
         'Use "globRoot": "${root}" to keep the legacy behavior and ' +
-        `"globRoot": "${warning.globRoot}" to use the new behavior.` +
-        `\n  File: "${toMessageFileName(warning.configUrl)}"`
+        `"globRoot": "${warning.globRoot}" to use the new behavior.`
     );
 }
