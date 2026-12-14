@@ -271,6 +271,36 @@ describe('Validate the Application', () => {
             expect(reportedWords(reporter)).toContain('zqxgenerated');
         });
 
+        test.each`
+            legacyGlobBehavior | warns
+            ${undefined}       | ${true}
+            ${false}           | ${false}
+        `(
+            'reports the legacy glob behavior warning for the config file with legacyGlobBehavior $legacyGlobBehavior',
+            testOptions,
+            async ({ legacyGlobBehavior, warns }) => {
+                const reporter = new InMemoryReporter();
+                const warning = vi.spyOn(reporter, 'warning');
+                const result = await App.lint(
+                    ['**'],
+                    { root: j(globRoot, 'project'), config, legacyGlobBehavior },
+                    reporter,
+                );
+                const expected = [
+                    [
+                        expect.stringMatching(/The `--root` option causes globs[^]*File: .*cspell\.no-version\.json/),
+                        expect.objectContaining({
+                            code: 'legacy-glob-behavior',
+                            globRoot: '.',
+                            url: pathToFileURL(config),
+                        }),
+                    ],
+                ];
+                expect(warning.mock.calls).toEqual(warns ? expected : []);
+                expect(result.errors).toBe(0);
+            },
+        );
+
         test('ignores CSPELL_GLOB_ROOT', testOptions, async () => {
             vi.stubEnv('CSPELL_GLOB_ROOT', j(globRoot, 'project'));
             vi.stubEnv('CSPELL_ROOT', j(globRoot, 'configs', 'project'));

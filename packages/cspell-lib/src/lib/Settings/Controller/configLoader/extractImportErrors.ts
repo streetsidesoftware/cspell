@@ -1,4 +1,4 @@
-import type { ImportFileRef } from '@cspell/cspell-types';
+import type { CSpellError, ImportFileRef } from '@cspell/cspell-types';
 
 import type { CSpellSettingsWST } from './types.js';
 
@@ -7,7 +7,11 @@ export function extractImportErrors(settings: CSpellSettingsWST): ImportFileRefW
     return !imports ? [] : [...imports.values()].filter(isImportFileRefWithError);
 }
 
-export function extractImports(settings: CSpellSettingsWST): ImportFileRef[] {
+/**
+ * Get the config files that settings were loaded from, each once, with any error or warnings found while loading it.
+ * @param settings - The settings.
+ */
+export function extractImportRefs(settings: CSpellSettingsWST): ImportFileRef[] {
     const imports = mergeImportRefs(settings);
     return !imports ? [] : [...imports.values()];
 }
@@ -30,7 +34,7 @@ function mergeImportRefs(left: CSpellSettingsWST, right: CSpellSettingsWST = {})
 }
 
 export interface ImportFileRefWithError extends ImportFileRef {
-    error: Error;
+    error: CSpellError;
 }
 
 function isImportFileRefWithError(ref: ImportFileRef): ref is ImportFileRefWithError {

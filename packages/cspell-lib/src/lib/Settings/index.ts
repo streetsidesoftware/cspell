@@ -14,6 +14,7 @@ export {
     defaultConfigFilenames,
     defaultFileName,
     extractImportErrors,
+    extractImportRefs,
     getCachedFileSize,
     getDefaultConfigLoader,
     getGlobalSettings,

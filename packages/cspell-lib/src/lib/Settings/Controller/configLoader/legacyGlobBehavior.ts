@@ -1,4 +1,4 @@
-import type { Glob } from '@cspell/cspell-types';
+import type { CSpellError, Glob } from '@cspell/cspell-types';
 
 import { configSettingsFileVersion0_1 } from '../../constants.js';
 import type { ConfigLoaderContext } from './ConfigLoaderContext.js';
@@ -86,14 +86,24 @@ function isExcludeGlobDependentUponGlobRoot(glob: Glob): boolean {
 }
 
 /**
- * Return the warning for a config file whose glob root the legacy glob behavior moves.
- * @param urlSettingsFile - The config file.
+ * The warning for a config file whose globs the legacy glob behavior makes relative to the root.
+ *
+ * cspell recognizes it by its `code` and writes the message the user sees from its `globRoot`.
  */
-export function legacyGlobBehaviorMessage(urlSettingsFile: URL): string {
-    return (
-        'The `--root` option causes globs in this config file to use legacy behavior ' +
-        'that will change in an upcoming version. ' +
-        'Use "globRoot": "${root}" to keep the legacy behavior and ' +
-        `"globRoot": "${calculateRelativeGlobRoot(urlSettingsFile)}" to use the new behavior.`
-    );
+export class LegacyGlobBehaviorWarning extends Error implements CSpellError {
+    readonly code = 'legacy-glob-behavior';
+    readonly url: URL;
+    /**
+     * The `globRoot` that makes the config file's globs relative to the config file:
+     * - `..` for a config file in a `.vscode` or `.config` folder;
+     * - `.` for any other config file.
+     */
+    readonly globRoot: '.' | '..';
+
+    constructor(urlSettingsFile: URL) {
+        super('Globs in this config file use legacy behavior that will change in an upcoming version.');
+        this.name = 'LegacyGlobBehaviorWarning';
+        this.url = urlSettingsFile;
+        this.globRoot = calculateRelativeGlobRoot(urlSettingsFile);
+    }
 }

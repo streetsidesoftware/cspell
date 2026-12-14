@@ -1,8 +1,10 @@
 import type { CSpellReporter, ReporterSettings } from '@cspell/cspell-types';
+import { MessageTypes } from '@cspell/cspell-types';
 import { describe, expect, test, vi } from 'vitest';
 
 import { ApplicationError } from '../util/errors.js';
-import { loadReporters } from './reporters.js';
+import type { LintFileReporter } from './LintFileResult.js';
+import { finalizeReporter, loadReporters, replayReportItems, ReportItemCollector } from './reporters.js';
 
 const defaultReporter: CSpellReporter = {
     issue: vi.fn(),
@@ -32,5 +34,40 @@ describe('mergeReporters', () => {
         const reporters: ReporterSettings[] = [reporter];
         const r = loadReporters(reporters, defaultReporter, {});
         await expect(r).rejects.toEqual(expected);
+    });
+});
+
+describe('finalizeReporter', () => {
+    test('passes a warning to a reporter with a warning emitter', () => {
+        const reporter = { info: vi.fn(), warning: vi.fn() };
+        const warning = new Error('A warning.');
+        finalizeReporter(reporter).warning('The message.', warning);
+        expect(reporter.warning).toHaveBeenCalledWith('The message.', warning);
+        expect(reporter.info).not.toHaveBeenCalled();
+    });
+
+    test('passes a warning to info for a reporter without a warning emitter', () => {
+        const reporter = { info: vi.fn() };
+        finalizeReporter(reporter).warning('The message.', new Error('A warning.'));
+        expect(reporter.info).toHaveBeenCalledWith('The message.', MessageTypes.Warning);
+    });
+});
+
+describe('ReportItemCollector', () => {
+    test('replays a warning', () => {
+        const collection = {};
+        const warning = new Error('A warning.');
+        new ReportItemCollector(collection).warning('The message.', warning);
+        const reporter: LintFileReporter = {
+            issue: vi.fn(),
+            info: vi.fn(),
+            debug: vi.fn(),
+            error: vi.fn(),
+            warning: vi.fn(),
+            emitProgressBegin: vi.fn(),
+            emitProgressComplete: vi.fn(),
+        };
+        replayReportItems(collection, reporter);
+        expect(reporter.warning).toHaveBeenCalledWith('The message.', warning);
     });
 });

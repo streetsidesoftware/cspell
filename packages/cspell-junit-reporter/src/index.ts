@@ -47,6 +47,7 @@ export function getReporter(
             getOrCreateFile(filename).issues.push(issue);
         },
         info: () => undefined,
+        warning: () => undefined,
         debug: () => undefined,
         error: (message: string, error: ErrorLike) => {
             errors.push({ message, error });

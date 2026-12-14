@@ -223,3 +223,13 @@ describe('fileHelper', () => {
         expect(relativeToCwd(filename, cwd)).toBe('stdin');
     });
 });
+
+describe('relativeToCwd', () => {
+    test.each`
+        file                                                  | expected
+        ${path.join(process.cwd(), 'configs', 'cspell.json')} | ${'configs/cspell.json'}
+        ${path.resolve('/outside/cspell.json')}               | ${path.resolve('/outside/cspell.json')}
+    `('$file', ({ file, expected }) => {
+        expect(relativeToCwd(file)).toBe(expected);
+    });
+});

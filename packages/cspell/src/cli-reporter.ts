@@ -474,6 +474,7 @@ export function getReporter(options: ReporterOptions, config?: CSpellReporterCon
         ),
         error: silent ? nullEmitter : errorEmitter,
         info: infoEmitter,
+        warning: emitters.Warning,
         debug: emitters.Debug,
         progress,
         result: !silent && summary ? resultEmitter : nullEmitter,
