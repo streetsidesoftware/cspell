@@ -9,6 +9,7 @@ export type {
     CSpellVFSFileUrl,
     CSpellVFSTextData,
 } from './cspell-vfs.js';
+export type { CSpellError } from './CSpellError.js';
 export type {
     CSpellReporter,
     CSpellReporterEmitters,

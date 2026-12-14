@@ -2,6 +2,7 @@ import assert from 'node:assert';
 
 import type {
     AdvancedCSpellSettingsWithSourceTrace,
+    CSpellError,
     CSpellSettings,
     CSpellSettingsWithSourceTrace,
     CSpellUserSettings,
@@ -373,7 +374,7 @@ function mergeImportRefs(left: CSpellSettingsWSTO, right: CSpellSettingsWSTO = {
 }
 
 export interface ImportFileRefWithError extends ImportFileRef {
-    error: Error;
+    error: CSpellError;
 }
 
 export interface ConfigurationDependencies {

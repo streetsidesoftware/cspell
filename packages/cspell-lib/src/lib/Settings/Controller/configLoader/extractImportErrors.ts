@@ -1,4 +1,4 @@
-import type { ImportFileRef } from '@cspell/cspell-types';
+import type { CSpellError, ImportFileRef } from '@cspell/cspell-types';
 
 import type { CSpellSettingsWST } from './types.js';
 
@@ -35,11 +35,11 @@ function mergeImportRefs(left: CSpellSettingsWST, right: CSpellSettingsWST = {})
 }
 
 export interface ImportFileRefWithError extends ImportFileRef {
-    error: Error;
+    error: CSpellError;
 }
 
 export interface ImportFileRefWithWarnings extends ImportFileRef {
-    readonly warnings: readonly Error[];
+    readonly warnings: readonly CSpellError[];
 }
 
 function isImportFileRefWithWarnings(ref: ImportFileRef): ref is ImportFileRefWithWarnings {

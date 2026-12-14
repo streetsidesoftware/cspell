@@ -34,9 +34,12 @@ describe('LegacyGlobBehaviorWarning', () => {
         ${'/project/.vscode/cspell.json'}        | ${'..'}
         ${'/project/.config/cspell.config.yaml'} | ${'..'}
     `('$configFile', ({ configFile, globRoot }) => {
-        const warning = new LegacyGlobBehaviorWarning(new URL(configFile, 'file:///'));
+        const url = new URL(configFile, 'file:///');
+        const warning = new LegacyGlobBehaviorWarning(url);
         expect(warning).toBeInstanceOf(Error);
         expect(warning).toEqual(expect.objectContaining({ code: 'legacy-glob-behavior', globRoot }));
+        expect(warning.url).toBe(url);
+        expect(Object.keys(warning)).not.toContain('url');
         expect(warning.message).not.toContain('--root');
     });
 });

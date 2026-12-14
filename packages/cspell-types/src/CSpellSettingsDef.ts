@@ -1,4 +1,5 @@
 import type { CSpellVFS } from './cspell-vfs.js';
+import type { CSpellError } from './CSpellError.js';
 import type { ReportingConfiguration, UnknownWordsConfiguration } from './CSpellReporter.js';
 import type { CSpellSettingsValidation } from './CSpellValidation.js';
 import type { DictionaryDefinition, DictionaryReference } from './DictionaryDefinition.js';
@@ -22,11 +23,11 @@ export interface CSpellSettings extends FileSettings, LegacySettings {}
 export interface ImportFileRef {
     /** filename or URL */
     filename: string;
-    error?: Error | undefined;
+    error?: CSpellError | undefined;
     /**
      * Problems found while loading the file that don't stop it from being used.
      */
-    readonly warnings?: readonly Error[] | undefined;
+    readonly warnings?: readonly CSpellError[] | undefined;
     referencedBy?: Source[];
 }
 

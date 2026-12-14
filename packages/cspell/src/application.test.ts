@@ -289,7 +289,11 @@ describe('Validate the Application', () => {
                 const expected = [
                     [
                         expect.stringMatching(/The `--root` option causes globs[^]*File: .*cspell\.no-version\.json/),
-                        expect.objectContaining({ code: 'legacy-glob-behavior', globRoot: '.' }),
+                        expect.objectContaining({
+                            code: 'legacy-glob-behavior',
+                            globRoot: '.',
+                            url: pathToFileURL(config),
+                        }),
                     ],
                 ];
                 expect(warning.mock.calls).toEqual(warns ? expected : []);

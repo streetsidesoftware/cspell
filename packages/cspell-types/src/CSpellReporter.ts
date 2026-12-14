@@ -1,3 +1,4 @@
+import type { CSpellError } from './CSpellError.js';
 import type { SuggestionsConfiguration } from './SuggestionsConfiguration';
 import type { TextDocumentOffset, TextOffset } from './TextOffset.js';
 
@@ -81,11 +82,11 @@ export type MessageEmitter = (message: string, msgType: MessageType) => void;
 
 export type DebugEmitter = (message: string) => void;
 
-export type ErrorLike = Error | { message: string; name: string; toString: () => string };
+export type ErrorLike = CSpellError | { message: string; name: string; toString: () => string };
 
 export type ErrorEmitter = (message: string, error: ErrorLike) => void;
 
-export type WarningEmitter = (message: string, warning?: Error) => void;
+export type WarningEmitter = (message: string, warning?: CSpellError) => void;
 
 export type SpellingErrorEmitter = (issue: Issue, options?: ReportIssueOptions) => void;
 
