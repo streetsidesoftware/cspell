@@ -27,7 +27,5 @@ export {
 } from './defaultConfigLoader.js';
 export type { ImportFileRefWithError, ImportFileRefWithWarnings } from './extractImportErrors.js';
 export { extractImportErrors, extractImportWarnings } from './extractImportErrors.js';
-export type { LegacyGlobBehaviorWarning } from './legacyGlobBehavior.js';
-export { isLegacyGlobBehaviorWarning } from './legacyGlobBehavior.js';
 export { readSettings } from './readSettings.js';
 export { readSettingsFiles } from './readSettingsFiles.js';

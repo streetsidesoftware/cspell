@@ -16,7 +16,6 @@ import {
     extractDependencies,
     extractImportErrors,
     extractImportWarnings,
-    isLegacyGlobBehaviorWarning,
     MessageTypes,
     spellCheckDocument,
     Text as cspellText,
@@ -284,4 +283,17 @@ function configWarningText(warning: Error): string {
         'Use "globRoot": "${root}" to keep the legacy behavior and ' +
         `"globRoot": "${warning.globRoot}" to use the new behavior.`
     );
+}
+
+/**
+ * The legacy glob behavior warning that cspell-lib records on a config file.
+ * cspell always uses the cspell-lib of its own version, so the two agree on its shape.
+ */
+interface LegacyGlobBehaviorWarning extends Error {
+    readonly code: 'legacy-glob-behavior';
+    readonly globRoot: string;
+}
+
+function isLegacyGlobBehaviorWarning(warning: Error): warning is LegacyGlobBehaviorWarning {
+    return (warning as Partial<LegacyGlobBehaviorWarning>).code === 'legacy-glob-behavior';
 }

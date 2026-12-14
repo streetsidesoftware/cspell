@@ -6,8 +6,7 @@ import { describe, expect, test } from 'vitest';
 import { getGlobMatcherForExcluding } from '../../../globs/getGlobMatcher.js';
 import {
     calculateLegacyGlobRoot,
-    createLegacyGlobBehaviorWarning,
-    isLegacyGlobBehaviorWarning,
+    LegacyGlobBehaviorWarning,
     shouldWarnAboutLegacyGlobs,
 } from './legacyGlobBehavior.js';
 
@@ -28,29 +27,17 @@ describe('calculateLegacyGlobRoot', () => {
     });
 });
 
-describe('createLegacyGlobBehaviorWarning', () => {
+describe('LegacyGlobBehaviorWarning', () => {
     test.each`
         configFile                               | globRoot
         ${'/project/cspell.json'}                | ${'.'}
         ${'/project/.vscode/cspell.json'}        | ${'..'}
         ${'/project/.config/cspell.config.yaml'} | ${'..'}
     `('$configFile', ({ configFile, globRoot }) => {
-        const configUrl = new URL(configFile, 'file:///');
-        const warning = createLegacyGlobBehaviorWarning(configUrl);
+        const warning = new LegacyGlobBehaviorWarning(new URL(configFile, 'file:///'));
         expect(warning).toBeInstanceOf(Error);
-        expect(warning).toEqual(expect.objectContaining({ configUrl, globRoot }));
+        expect(warning).toEqual(expect.objectContaining({ code: 'legacy-glob-behavior', globRoot }));
         expect(warning.message).not.toContain('--root');
-    });
-});
-
-describe('isLegacyGlobBehaviorWarning', () => {
-    test.each`
-        error                                                                | expected
-        ${createLegacyGlobBehaviorWarning(new URL('file:///p/cspell.json'))} | ${true}
-        ${new Error('Globs in this config file use legacy behavior.')}       | ${false}
-        ${undefined}                                                         | ${false}
-    `('$error', ({ error, expected }) => {
-        expect(isLegacyGlobBehaviorWarning(error)).toBe(expected);
     });
 });
 

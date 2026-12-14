@@ -286,11 +286,10 @@ describe('Validate the Application', () => {
                     { root: j(globRoot, 'project'), config, legacyGlobBehavior },
                     reporter,
                 );
-                const configUrl = pathToFileURL(j(globRoot, 'configs', 'cspell.no-version.json'));
                 const expected = [
                     [
                         expect.stringMatching(/The `--root` option causes globs[^]*File: .*cspell\.no-version\.json/),
-                        expect.objectContaining({ configUrl, globRoot: '.' }),
+                        expect.objectContaining({ code: 'legacy-glob-behavior', globRoot: '.' }),
                     ],
                 ];
                 expect(warning.mock.calls).toEqual(warns ? expected : []);

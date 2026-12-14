@@ -31,7 +31,6 @@ export type {
     ICSpellConfigFile,
     ImportFileRefWithError,
     ImportFileRefWithWarnings,
-    LegacyGlobBehaviorWarning,
     RootFolderOptions,
     StopAtLocation,
 } from './Settings/index.js';
@@ -57,7 +56,6 @@ export {
     getGlobalSettingsAsync,
     getSources,
     ImportError,
-    isLegacyGlobBehaviorWarning,
     loadConfig,
     loadPnP,
     mergeInDocSettings,

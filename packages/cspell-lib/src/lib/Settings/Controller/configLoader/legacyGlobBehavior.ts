@@ -86,43 +86,22 @@ function isExcludeGlobDependentUponGlobRoot(glob: Glob): boolean {
 }
 
 /**
- * A warning about a config file whose globs the legacy glob behavior makes relative to the root.
+ * The warning for a config file whose globs the legacy glob behavior makes relative to the root.
+ *
+ * cspell recognizes it by its `code` and writes the message the user sees from its `globRoot`.
  */
-export interface LegacyGlobBehaviorWarning extends Error {
-    /** The config file. */
-    readonly configUrl: URL;
+export class LegacyGlobBehaviorWarning extends Error {
+    readonly code = 'legacy-glob-behavior';
     /**
      * The `globRoot` that makes the config file's globs relative to the config file:
      * - `..` for a config file in a `.vscode` or `.config` folder;
      * - `.` for any other config file.
      */
     readonly globRoot: '.' | '..';
-}
 
-/**
- * Tell whether an error is a {@link LegacyGlobBehaviorWarning}.
- * @param error - The error to check.
- */
-export function isLegacyGlobBehaviorWarning(error: unknown): error is LegacyGlobBehaviorWarning {
-    return error instanceof LegacyGlobWarning;
-}
-
-/**
- * Create the warning for a config file whose glob root the legacy glob behavior moves.
- * @param urlSettingsFile - The config file.
- */
-export function createLegacyGlobBehaviorWarning(urlSettingsFile: URL): LegacyGlobBehaviorWarning {
-    return new LegacyGlobWarning(urlSettingsFile, calculateRelativeGlobRoot(urlSettingsFile));
-}
-
-class LegacyGlobWarning extends Error implements LegacyGlobBehaviorWarning {
-    readonly configUrl: URL;
-    readonly globRoot: '.' | '..';
-
-    constructor(configUrl: URL, globRoot: '.' | '..') {
+    constructor(urlSettingsFile: URL) {
         super('Globs in this config file use legacy behavior that will change in an upcoming version.');
         this.name = 'LegacyGlobBehaviorWarning';
-        this.configUrl = configUrl;
-        this.globRoot = globRoot;
+        this.globRoot = calculateRelativeGlobRoot(urlSettingsFile);
     }
 }
