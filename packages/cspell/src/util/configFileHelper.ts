@@ -28,7 +28,8 @@ export interface FileConfigInfo {
 }
 
 /**
- * Read the config for a command, and work out where the search for each file's config stops.
+ * Read the config for a command. Also work out where the search for each file's config stops.
+ *
  * The given stops are the resolved `--stop-config-search-at` folders.
  */
 export async function readConfig(
@@ -65,6 +66,7 @@ export async function readConfig(
 
 /**
  * Read the config for a command that has no reporter to report config errors.
+ *
  * Without a named config, search from the current folder, as `lint` does when no root is given.
  *
  * @throws ConfigReadError if a config file, or a file it imports, cannot be read.
