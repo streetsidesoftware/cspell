@@ -173,7 +173,7 @@ type ErrorLike = Error | {
   toString: () => string;
 };
 type ErrorEmitter = (message: string, error: ErrorLike) => void;
-type WarningEmitter = (message: string, warning: Error) => void;
+type WarningEmitter = (message: string, warning?: Error) => void;
 type SpellingErrorEmitter = (issue: Issue, options?: ReportIssueOptions) => void;
 type ProgressTypes = "ProgressFileBegin" | "ProgressFileComplete";
 type ProgressItem = ProgressFileBegin | ProgressFileComplete;
@@ -256,10 +256,6 @@ interface CSpellReporterEmitters {
   info?: MessageEmitter;
   debug?: DebugEmitter;
   error?: ErrorEmitter;
-  /**
-   * Receives a warning with the object that describes it, such as a warning about a config file.
-   * A reporter without it receives the message through `info`, as a `Warning`.
-   */
   warning?: WarningEmitter;
   progress?: ProgressEmitter;
   result?: ResultEmitter;

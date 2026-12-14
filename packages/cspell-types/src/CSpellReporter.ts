@@ -85,7 +85,7 @@ export type ErrorLike = Error | { message: string; name: string; toString: () =>
 
 export type ErrorEmitter = (message: string, error: ErrorLike) => void;
 
-export type WarningEmitter = (message: string, warning: Error) => void;
+export type WarningEmitter = (message: string, warning?: Error) => void;
 
 export type SpellingErrorEmitter = (issue: Issue, options?: ReportIssueOptions) => void;
 
@@ -178,10 +178,6 @@ export interface CSpellReporterEmitters {
     info?: MessageEmitter;
     debug?: DebugEmitter;
     error?: ErrorEmitter;
-    /**
-     * Receives a warning with the object that describes it, such as a warning about a config file.
-     * A reporter without it receives the message through `info`, as a `Warning`.
-     */
     warning?: WarningEmitter;
     progress?: ProgressEmitter;
     result?: ResultEmitter;
