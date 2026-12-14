@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, test } from 'vitest';
 
-import { isStdinUrl, isStdinWithoutFileName, resolveStdinUrl } from './stdinUrl.js';
+import { isStdinUrl, resolveStdinUrl } from './stdinUrl.js';
 
 const filenameURL = new URL(import.meta.url);
 const __filename = fileURLToPath(import.meta.url);
@@ -12,18 +12,6 @@ const dirUrl = new URL('./', import.meta.url);
 const stdinUrl = dirUrl.href.replace(/^file:/, 'stdin:');
 
 describe('stdinUrl', () => {
-    test.each`
-        url                         | expected
-        ${'stdin://'}               | ${true}
-        ${'stdin:///'}              | ${true}
-        ${'stdin:///project/'}      | ${true}
-        ${'stdin:///project/a.txt'} | ${false}
-        ${'stdin:a.txt'}            | ${false}
-        ${'file:///project/'}       | ${false}
-    `('isStdinWithoutFileName is true only when the path is empty or ends in /: $url', ({ url, expected }) => {
-        expect(isStdinWithoutFileName(new URL(url))).toBe(expected);
-    });
-
     test('isStdinUrl', () => {
         expect(isStdinUrl('stdin://')).toBe(true);
         expect(isStdinUrl('stdin:')).toBe(true);

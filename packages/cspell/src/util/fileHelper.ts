@@ -2,7 +2,7 @@ import { promises as fsp } from 'node:fs';
 import * as path from 'node:path';
 import streamConsumers from 'node:stream/consumers';
 
-import { cleanUrl, toFileDirURL, toFilePathOrHref, toFileURL, urlRelative } from '@cspell/url';
+import { cleanUrl, toFileDirURL, toFilePathOrHref, toFileURL, urlBasename, urlRelative } from '@cspell/url';
 import type { BufferEncoding } from 'cspell-io';
 import { getStat, readFileText as cioReadFile, toURL } from 'cspell-io';
 import type { Document, SpellCheckFilePerf } from 'cspell-lib';
@@ -14,7 +14,7 @@ import { IOError, toApplicationError, toError } from './errors.js';
 import type { GlobOptions } from './glob.js';
 import { globP } from './glob.js';
 import { readStdin } from './stdin.js';
-import { isStdinUrl, isStdinWithoutFileName, resolveStdinUrl } from './stdinUrl.js';
+import { isStdinUrl, resolveStdinUrl } from './stdinUrl.js';
 import { isOnHostOf } from './url.js';
 import { clean } from './util.js';
 
@@ -228,7 +228,10 @@ export function isNotDir(filename: string): Promise<boolean> {
 export function relativeToCwd(filename: string | URL, cwd: string | URL = process.cwd()): string {
     const urlCwd = toFileDirURL(cwd);
     const url = cleanUrl(toFileURL(filename, urlCwd));
-    if (isStdinWithoutFileName(url)) return STDIN;
+    if (isStdinUrl(url)) {
+        const basename = urlBasename(url);
+        if (!basename || basename.endsWith('/')) return STDIN;
+    }
     if (!isStdinUrl(url) && !isOnHostOf(url, urlCwd)) return url.href;
     const rel = urlRelative(urlCwd, url);
     if (rel.startsWith('..')) return toFilePathOrHref(url);

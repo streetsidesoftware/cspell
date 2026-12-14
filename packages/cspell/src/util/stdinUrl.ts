@@ -4,13 +4,6 @@ import { toFileDirURL, toFileURL } from '@cspell/url';
 
 import { STDINProtocol } from './constants.js';
 
-/**
- * Check whether a URL is a stdin URL without a file name: its path is empty, or ends in `/`.
- */
-export function isStdinWithoutFileName(url: URL): boolean {
-    return url.protocol === STDINProtocol && (!url.pathname || url.pathname.endsWith('/'));
-}
-
 export function isStdinUrl(url: string | URL): boolean {
     if (url instanceof URL) {
         return url.protocol === STDINProtocol;
