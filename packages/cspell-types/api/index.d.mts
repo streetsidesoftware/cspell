@@ -180,6 +180,7 @@ type DebugEmitter = (message: string) => void;
 type ErrorLike = CSpellError | {
   message: string;
   name: string;
+  url?: unknown;
   toString: () => string;
 };
 type ErrorEmitter = (message: string, error: ErrorLike) => void;

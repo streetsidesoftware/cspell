@@ -82,7 +82,7 @@ export type MessageEmitter = (message: string, msgType: MessageType) => void;
 
 export type DebugEmitter = (message: string) => void;
 
-export type ErrorLike = CSpellError | { message: string; name: string; toString: () => string };
+export type ErrorLike = CSpellError | { message: string; name: string; url?: unknown; toString: () => string };
 
 export type ErrorEmitter = (message: string, error: ErrorLike) => void;
 
