@@ -3,8 +3,8 @@
  */
 export interface CSpellError extends Error {
     /**
-     * The file or URL the problem is about, as it was given.
+     * The URL of the file the problem is about, or its `href`, as it was given.
      * Remove any user name, password, query or fragment before showing it.
      */
-    readonly url?: URL | undefined;
+    readonly url?: string | URL | undefined;
 }
