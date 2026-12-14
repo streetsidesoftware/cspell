@@ -15,7 +15,7 @@ import type {
 import {
     extractDependencies,
     extractImportErrors,
-    extractImportWarnings,
+    extractImportRefs,
     MessageTypes,
     spellCheckDocument,
     Text as cspellText,
@@ -266,8 +266,8 @@ export function reportConfigWarnings(
     processFileOptions: ProcessFileOptions,
 ): void {
     const { configWarnings } = processFileOptions;
-    for (const ref of extractImportWarnings(config)) {
-        for (const warning of ref.warnings) {
+    for (const ref of extractImportRefs(config)) {
+        for (const warning of ref.warnings ?? []) {
             const message = `${configWarningText(warning)}\n  File: "${toMessageFileName(ref.filename)}"`;
             if (configWarnings.has(message)) continue;
             configWarnings.add(message);

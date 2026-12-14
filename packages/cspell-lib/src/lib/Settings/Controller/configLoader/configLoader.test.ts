@@ -65,7 +65,7 @@ import {
     readRawSettings,
     searchForConfig,
 } from './defaultConfigLoader.js';
-import { extractImportErrors, extractImports } from './extractImportErrors.js';
+import { extractImportErrors, extractImportRefs } from './extractImportErrors.js';
 import { readSettings } from './readSettings.js';
 import { readSettingsFiles } from './readSettingsFiles.js';
 
@@ -496,7 +496,7 @@ describe('Validate search/load config files', () => {
         expect(searchResult.url.href).toEqual(url.href);
         const settings = await loader.mergeConfigFileWithImports(searchResult);
         expect(settings?.__importRef?.filename).toEqual(fileURLToPath(url));
-        expect(extractImports(settings)).toEqual(expectedImports);
+        expect(extractImportRefs(settings)).toEqual(expectedImports);
     });
 
     test.each`

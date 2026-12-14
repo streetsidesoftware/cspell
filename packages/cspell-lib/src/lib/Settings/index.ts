@@ -6,7 +6,6 @@ export type {
     ConfigLoaderContext,
     CSpellConfigFile,
     ICSpellConfigFile,
-    ImportFileRefWithWarnings,
     StopAtLocation,
 } from './Controller/configLoader/index.js';
 export {
@@ -15,7 +14,7 @@ export {
     defaultConfigFilenames,
     defaultFileName,
     extractImportErrors,
-    extractImportWarnings,
+    extractImportRefs,
     getCachedFileSize,
     getDefaultConfigLoader,
     getGlobalSettings,

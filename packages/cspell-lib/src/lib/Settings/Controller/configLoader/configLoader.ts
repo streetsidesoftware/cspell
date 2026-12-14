@@ -47,7 +47,7 @@ import type { StopAtLocation } from './configSearch.js';
 import { ConfigSearch } from './configSearch.js';
 import { configErrorToRawSettings, configToRawSettings } from './configToRawSettings.js';
 import { defaultSettings } from './defaultSettings.js';
-import { extractImports } from './extractImportErrors.js';
+import { extractImportRefs } from './extractImportErrors.js';
 import { calculateRelativeGlobRoot, formatGlobRoot } from './globRoot.js';
 import {
     calculateLegacyGlobRoot,
@@ -950,7 +950,7 @@ function rejectConfigFile(
     thrown?: unknown,
 ): CSpellSettingsI {
     const rejected = configErrorToRawSettings(new ConfigFileRejectedError(url, errors, thrown), url);
-    const imports = imported.flatMap((settings) => extractImports(settings));
+    const imports = imported.flatMap((settings) => extractImportRefs(settings));
     if (!imports.length) return toInternalSettings(rejected);
     return toInternalSettings({ ...rejected, __imports: new Map(imports.map((ref) => [ref.filename, ref])) });
 }
