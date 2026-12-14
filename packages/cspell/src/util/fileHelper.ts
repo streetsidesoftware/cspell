@@ -2,7 +2,7 @@ import { promises as fsp } from 'node:fs';
 import * as path from 'node:path';
 import streamConsumers from 'node:stream/consumers';
 
-import { cleanUrl, toFileDirURL, toFilePathOrHref, toFileURL, urlFilename, urlRelative } from '@cspell/url';
+import { cleanUrl, toFileDirURL, toFilePathOrHref, toFileURL, urlBasename, urlRelative } from '@cspell/url';
 import type { BufferEncoding } from 'cspell-io';
 import { getStat, readFileText as cioReadFile, toURL } from 'cspell-io';
 import type { Document, SpellCheckFilePerf } from 'cspell-lib';
@@ -228,7 +228,8 @@ export function isNotDir(filename: string): Promise<boolean> {
 export function relativeToCwd(filename: string | URL, cwd: string | URL = process.cwd()): string {
     const urlCwd = toFileDirURL(cwd);
     const url = cleanUrl(toFileURL(filename, urlCwd));
-    if (isStdinUrl(url) && !urlFilename(url)) return STDIN;
+    const name = urlBasename(url);
+    if (isStdinUrl(url) && (!name || name.endsWith('/'))) return STDIN;
     if (!isStdinUrl(url) && !isOnHostOf(url, urlCwd)) return url.href;
     const rel = urlRelative(urlCwd, url);
     if (rel.startsWith('..')) return toFilePathOrHref(url);

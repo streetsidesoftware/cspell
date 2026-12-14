@@ -15,7 +15,6 @@ export {
     normalizeWindowsUrl,
     toURL,
     urlDirname,
-    urlFilename,
     urlParent,
     urlRelative,
     urlRemoveFilename,

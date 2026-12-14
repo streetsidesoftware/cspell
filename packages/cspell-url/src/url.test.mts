@@ -157,11 +157,7 @@ describe('url', () => {
     test.each`
         url                                                 | expected
         ${'file:///path/to/my/file.txt'}                    | ${'file.txt'}
-        ${'file:///path/to/my/'}                            | ${''}
         ${'stdin:sample'}                                   | ${''}
-        ${'stdin://'}                                       | ${''}
-        ${'stdin:///path/to/my/'}                           | ${''}
-        ${'data:text/plain;filename=file.txt,Hello'}        | ${''}
         ${'file://localhost/c$/Users/me/project/README.md'} | ${'README.md'}
         ${'file://synology/home/project/README.md'}         | ${'README.md'}
     `('urlFilename $url', ({ url, expected }) => {

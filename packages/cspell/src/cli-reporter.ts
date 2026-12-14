@@ -11,7 +11,7 @@ import type {
     ProgressItem,
     RunResult,
 } from '@cspell/cspell-types';
-import { toFileDirURL, toFilePathOrHref, toFileURL, urlFilename, urlRelative } from '@cspell/url';
+import { toFileDirURL, toFilePathOrHref, toFileURL, urlBasename, urlRelative } from '@cspell/url';
 import type { ChalkInstance } from 'chalk';
 import { Chalk } from 'chalk';
 import type { ImportError, SpellCheckFilePerf, SpellingDictionaryLoadError } from 'cspell-lib';
@@ -85,7 +85,8 @@ function nullEmitter() {
 
 function relativeUriFilename(uri: string, rootURL: URL): string {
     const url = toFileURL(uri);
-    if (url.protocol === STDINProtocol && !urlFilename(url)) return STDIN;
+    const name = urlBasename(url);
+    if (url.protocol === STDINProtocol && (!name || name.endsWith('/'))) return STDIN;
     const rel = urlRelative(rootURL, url);
     if (rel.startsWith('..')) return toFilePathOrHref(url);
     return rel;
@@ -93,7 +94,8 @@ function relativeUriFilename(uri: string, rootURL: URL): string {
 
 function absoluteUriFilename(uri: string, rootURL: URL): string {
     const url = toFileURL(uri, rootURL);
-    return url.protocol === STDINProtocol && !urlFilename(url) ? STDIN : toFilePathOrHref(url);
+    const name = urlBasename(url);
+    return url.protocol === STDINProtocol && (!name || name.endsWith('/')) ? STDIN : toFilePathOrHref(url);
 }
 
 function reportProgress(io: IO, p: ProgressItem, cwdURL: URL, options: CSpellReporterConfiguration) {
