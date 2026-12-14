@@ -276,7 +276,9 @@ function reportConfigWarnings(
     config: CSpellSettingsWithSourceTrace,
     processFileOptions: ProcessFileOptions,
 ): void {
-    extractImportRefs(config).forEach((ref) => reportImportWarnings(reporter, ref, processFileOptions));
+    for (const ref of extractImportRefs(config)) {
+        reportImportWarnings(reporter, ref, processFileOptions);
+    }
 }
 
 function reportImportWarnings(
