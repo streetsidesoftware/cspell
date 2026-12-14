@@ -5,11 +5,9 @@ import { toFileURL } from '@cspell/url';
 import { STDINProtocol } from './constants.js';
 
 /**
- * Check whether a URL is plain `stdin`, which has no file name to show.
- *
- * Plain `stdin` is `stdin://`, with no path, or has the current directory as its path.
+ * Check whether a URL is a stdin URL without a file name: its path is empty, or ends in `/`.
  */
-export function isStdinWithoutPath(url: URL): boolean {
+export function isStdinWithoutFileName(url: URL): boolean {
     return url.protocol === STDINProtocol && (!url.pathname || url.pathname.endsWith('/'));
 }
 

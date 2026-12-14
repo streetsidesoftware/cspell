@@ -211,10 +211,13 @@ describe('fileHelper', () => {
     );
 
     test.each`
-        filename                    | cwd
-        ${resolveFilename('stdin')} | ${'file:///project/'}
-        ${'stdin:///project/'}      | ${'file:///project/'}
-    `('relativeToCwd shows plain stdin as stdin: $filename', ({ filename, cwd }) => {
+        filename                       | cwd
+        ${resolveFilename('stdin')}    | ${process.cwd()}
+        ${resolveFilename('stdin:')}   | ${process.cwd()}
+        ${resolveFilename('stdin://')} | ${process.cwd()}
+        ${'stdin:///'}                 | ${'file:///project/'}
+        ${'stdin:///project/'}         | ${'file:///project/'}
+    `('relativeToCwd shows a stdin URL without a file name as stdin: $filename', ({ filename, cwd }) => {
         expect(relativeToCwd(filename, cwd)).toBe('stdin');
     });
 });
