@@ -66,6 +66,7 @@ pnpm run check-spelling
 ```
 
 - Review the snapshot diff: the `--help` output should change only by this flag.
+- Review the diff of `packages/cspell/api/*.d.ts`: it should change only by this flag. Commit it.
 - The Update README workflow regenerates `packages/cspell/README.md`'s help after merge. Running
   `pnpm run build:readme` previews it; commit only the files this change affects.
 
