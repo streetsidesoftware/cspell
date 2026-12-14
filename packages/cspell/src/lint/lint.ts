@@ -96,7 +96,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         // Each run sets the context, so a run without a root doesn't keep the root of an earlier run.
         getDefaultConfigLoader().setContext({
             root: cfg.options.root ? cfg.rootUrl : undefined,
-            legacyGlobBehavior: true,
+            legacyGlobBehavior: cfg.options.legacyGlobBehavior,
         });
 
         const configInfo: ConfigInfo = await readConfig(cfg.configFile, cfg.root, cfg.stopConfigSearchAt);

@@ -11,7 +11,7 @@ export function commandInit(prog: Command): Command {
         .description('Initialize a CSpell configuration file.')
         .addOption(
             crOpt(
-                '-c, --config <path>',
+                '-c, --config <file>',
                 'Path to the CSpell configuration file. Defaults to the one in the current directory. Conflicts with --output and --format.',
             ).conflicts(['output', 'format']),
         )

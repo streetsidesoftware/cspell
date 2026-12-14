@@ -8,7 +8,7 @@ import { autoResolve, AutoResolveMap } from '@streetsidesoftware/auto-resolve-ma
 import type { CSpellConfigFileReaderWriter, ICSpellConfigFile, IO, TextFile } from 'cspell-config-lib';
 import { createReaderWriter, CSpellConfigFile, CSpellConfigFileWithErrors } from 'cspell-config-lib';
 import { CSPELL_VFS_PROTOCOL, isUrlLike, toFileURL } from 'cspell-io';
-import { URI, Utils as UriUtils } from 'vscode-uri';
+import { URI } from 'vscode-uri';
 
 import { onClearCache } from '../../../events/index.js';
 import type { VFileSystem } from '../../../fileSystem.js';
@@ -28,10 +28,8 @@ import {
     toFileDirURL,
     toFilePathOrHref,
     toMessageFileName,
-    windowsDriveLetterToUpper,
 } from '../../../util/url.js';
 import {
-    configSettingsFileVersion0_1,
     configSettingsFileVersion0_2,
     currentSettingsFileVersion,
     defaultConfigFileModuleRef,
@@ -43,13 +41,19 @@ import { ConfigFileReadError, ImportError } from '../ImportError.js';
 import type { LoaderResult } from '../pnpLoader.js';
 import { pnpLoader } from '../pnpLoader.js';
 import type { ConfigLoaderContext } from './ConfigLoaderContext.js';
-import { isLegacyGlobBehaviorEnabled, isSameConfigLoaderContext } from './ConfigLoaderContext.js';
+import { isSameConfigLoaderContext } from './ConfigLoaderContext.js';
 import { searchPlaces } from './configLocations.js';
 import type { StopAtLocation } from './configSearch.js';
 import { ConfigSearch } from './configSearch.js';
 import { configErrorToRawSettings, configToRawSettings } from './configToRawSettings.js';
 import { defaultSettings } from './defaultSettings.js';
 import { extractImports } from './extractImportErrors.js';
+import { calculateRelativeGlobRoot, formatGlobRoot } from './globRoot.js';
+import {
+    calculateLegacyGlobRoot,
+    legacyGlobBehaviorMessage,
+    shouldWarnAboutLegacyGlobs,
+} from './legacyGlobBehavior.js';
 import {
     normalizeCacheSettings,
     normalizeDictionaryDefs,
@@ -621,6 +625,10 @@ export class ConfigLoader implements IConfigLoader {
 
         assert(source);
 
+        if (shouldWarnAboutLegacyGlobs(rawSettings, url, this.#context)) {
+            logWarning(validationMessage(legacyGlobBehaviorMessage(url), url));
+        }
+
         // Fix up dictionaryDefinitions
         const settings = {
             version: defaultSettings.version,
@@ -838,36 +846,18 @@ export function loadPnP(pnpSettings: PnPSettingsOptional, searchFrom: URL): Prom
     return loader.load(searchFrom);
 }
 
-const nestedConfigDirectories: Record<string, true> = {
-    '.vscode': true,
-    '.config': true, // this should be removed in the future, but it is a breaking change.
-};
-
 function resolveGlobRoot(settings: CSpellSettingsWST, urlSettingsFile: URL, context: ConfigLoaderContext): string {
     const urlSettingsFileDir = new URL('.', urlSettingsFile);
     const uriSettingsFileDir = URI.parse(urlSettingsFileDir.href);
-
-    const settingsFileDirName = UriUtils.basename(uriSettingsFileDir);
-
-    const isNestedConfig = settingsFileDirName in nestedConfigDirectories;
-    const settingsFileDir = (isNestedConfig ? UriUtils.dirname(uriSettingsFileDir) : uriSettingsFileDir).toString();
-    const hasRoot = !!context.root;
-    const defaultGlobRoot = hasRoot ? '${root}' : '${cwd}';
-    const useDefaultGlobRoot =
-        settings.version === configSettingsFileVersion0_1 ||
-        (hasRoot && !settings.version && isLegacyGlobBehaviorEnabled(context));
-    const rawRoot = settings.globRoot ?? (useDefaultGlobRoot ? defaultGlobRoot : settingsFileDir);
+    const rawRoot =
+        settings.globRoot ?? calculateLegacyGlobRoot(settings, context) ?? calculateRelativeGlobRoot(urlSettingsFile);
 
     const globRoot =
         rawRoot.startsWith('${cwd}') || rawRoot.startsWith('${root}')
             ? rawRoot
             : resolveFileWithURL(rawRoot, new URL(uriSettingsFileDir.toString()));
 
-    return typeof globRoot === 'string'
-        ? globRoot
-        : globRoot.protocol === 'file:'
-          ? windowsDriveLetterToUpper(path.resolve(fileURLToPath(globRoot)))
-          : addTrailingSlash(globRoot).href;
+    return typeof globRoot === 'string' ? globRoot : formatGlobRoot(globRoot);
 }
 
 function validationMessage(msg: string, url: URL) {
