@@ -30,7 +30,7 @@ describe('reportConfigProblems', () => {
         expect(reportConfigProblems(reporter, config, options)).toBe(1);
         expect(reportConfigProblems(reporter, config, options)).toBe(0);
         expect(calls).toEqual([
-            ['error', 'Configuration Error:', error],
+            ['error', 'Configuration', error],
             ['warning', 'A test warning for a.\n  File: "a.json"', warningA],
             ['warning', 'A test warning for b.\n  File: "b.json"', warningB],
         ]);

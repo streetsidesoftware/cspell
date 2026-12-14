@@ -181,7 +181,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
             return result;
         } catch (e) {
             const err = toApplicationError(e);
-            reporter.error('Linter:', err);
+            reporter.error('Linter', err);
             return runResult({ errors: 1 });
         }
     }
@@ -248,7 +248,7 @@ function checkGlobs(globs: string[], reporter: FinalizedReporter): void {
         .map((glob) => chalk.yellow(glob))
         .forEach((glob) =>
             reporter.error(
-                'Linter:',
+                'Linter',
                 new CheckFailed(
                     `Glob starting or ending with ' (single quote) is not likely to match any files: ${glob}.`,
                 ),

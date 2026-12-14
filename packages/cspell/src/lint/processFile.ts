@@ -88,7 +88,7 @@ export async function processFile(
     if (fileInfo.errorCode) {
         if (fileInfo.errorCode !== 'EISDIR' && cfg.options.mustFindFiles) {
             const err = new LinterError(`File not found: "${filename}"`);
-            reporter.error('Linter:', err);
+            reporter.error('Linter', err);
             result.errors += 1;
         }
         return result;
@@ -121,7 +121,7 @@ export async function processFile(
         result.perf = r.perf ? { ...r.perf } : undefined;
         result.issues = cspellText.calculateTextDocumentOffsets(doc.uri, text, r.issues).map(mapIssue);
     } catch (e) {
-        reporter.error(`Failed to process "${filename}":`, toError(e));
+        reporter.error(`Failed to process "${filename}"`, toError(e));
         result.errors += 1;
     }
     result.elapsedTimeMs = getElapsedTimeMs();
@@ -223,7 +223,7 @@ function reportImportError(
     const key = error.toString();
     if (configErrors.has(key)) return 0;
     configErrors.add(key);
-    reporter.error('Configuration Error:', error);
+    reporter.error('Configuration', error);
     return 1;
 }
 
@@ -237,7 +237,7 @@ function reportSpellingResultConfigErrors(
 
     const dictionaryErrors = [...(spellResult.dictionaryErrors || [])];
     for (const [dictName, dictErrors] of dictionaryErrors) {
-        const msg = `Dictionary Error with (${dictName}):`;
+        const msg = `Dictionary Error with (${dictName})`;
         dictErrors.forEach((error) => {
             const key = msg + error.toString();
             if (configErrors.has(key)) return;

@@ -435,7 +435,7 @@ exports[`Validate cli > app '--config twice, one found again' Expect Error: [Fun
 exports[`Validate cli > app '--config twice, one missing' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app '--config twice, one missing' Expect Error: [Function CheckFailed] 2`] = `
-"error	Configuration Error: Failed to read config file: "./samples/config-search/multiple-configs/missing.json"
+"error	Configuration: Failed to read config file: "./samples/config-search/multiple-configs/missing.json"
 error	  Failed to resolve configuration file: "samples/config-search/multiple-configs/missing.json" referenced from "./"
 error
 error	-------------------------------------------
@@ -499,7 +499,7 @@ exports[`Validate cli > app '--config with a stop below the root' Expect Error: 
 exports[`Validate cli > app '--continue-on-error - import & spelling' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app '--continue-on-error - import & spelling' Expect Error: [Function CheckFailed] 2`] = `
-"error	Configuration Error: Failed to resolve configuration file: "./missing.config.yaml" referenced from "./fixtures/import/import-errors/missing-import.yaml"
+"error	Configuration: Failed to resolve configuration file: "./missing.config.yaml" referenced from "./fixtures/import/import-errors/missing-import.yaml"
 error
 error	Failed to process "./fixtures/import/import-errors/file.txt": Failed to resolve configuration file: "./missing.config.yaml" referenced from "./fixtures/import/import-errors/missing-import.yaml"
 error
@@ -516,7 +516,7 @@ exports[`Validate cli > app '--continue-on-error - import & spelling' Expect Err
 exports[`Validate cli > app '--continue-on-error - import & spelling, stop' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app '--continue-on-error - import & spelling, stop' Expect Error: [Function CheckFailed] 2`] = `
-"error	Configuration Error: Failed to resolve configuration file: "./missing.config.yaml" referenced from "./fixtures/import/import-errors/missing-import.yaml"
+"error	Configuration: Failed to resolve configuration file: "./missing.config.yaml" referenced from "./fixtures/import/import-errors/missing-import.yaml"
 error
 error	1/1 file.txt 0.00ms X
 error
@@ -533,7 +533,7 @@ exports[`Validate cli > app '--continue-on-error - import & spelling, stop' Expe
 exports[`Validate cli > app '--continue-on-error - missing config' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app '--continue-on-error - missing config' Expect Error: [Function CheckFailed] 2`] = `
-"error	Configuration Error: Failed to read config file: "./fixtures/import/import-errors/missing.yaml"
+"error	Configuration: Failed to read config file: "./fixtures/import/import-errors/missing.yaml"
 error	  Failed to resolve configuration file: "./fixtures/import/import-errors/missing.yaml" referenced from "./"
 error
 error	Failed to process "./fixtures/import/import-errors/file.txt": Failed to read config file: "./fixtures/import/import-errors/missing.yaml"
@@ -567,7 +567,7 @@ exports[`Validate cli > app '--continue-on-error - missing dict' Expect Error: [
 exports[`Validate cli > app '--continue-on-error - missing import' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app '--continue-on-error - missing import' Expect Error: [Function CheckFailed] 2`] = `
-"error	Configuration Error: Failed to resolve configuration file: "./missing.config.yaml" referenced from "./fixtures/import/import-errors/missing-import.yaml"
+"error	Configuration: Failed to resolve configuration file: "./missing.config.yaml" referenced from "./fixtures/import/import-errors/missing-import.yaml"
 error
 error	Failed to process "./fixtures/import/import-errors/README.md": Failed to resolve configuration file: "./missing.config.yaml" referenced from "./fixtures/import/import-errors/missing-import.yaml"
 error
@@ -740,7 +740,7 @@ exports[`Validate cli > app 'LICENSE' Expect Error: undefined 3`] = `""`;
 exports[`Validate cli > app 'bad config' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app 'bad config' Expect Error: [Function CheckFailed] 2`] = `
-"error	Configuration Error: Failed to read config file: "./src/app.test.ts.x"
+"error	Configuration: Failed to read config file: "./src/app.test.ts.x"
 error	  Failed to resolve configuration file: "./src/app.test.ts.x" referenced from "./"
 error
 error	-------------------------------------------
@@ -3615,7 +3615,7 @@ exports[`Validate cli > app 'check --json missing' Expect Error: [Function Check
 exports[`Validate cli > app 'check --json with a missing config' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app 'check --json with a missing config' Expect Error: [Function CheckFailed] 2`] = `
-"error	Configuration Error: Failed to read config file: "./missing.json"
+"error	Configuration: Failed to read config file: "./missing.json"
 error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
 error"
 `;
@@ -6385,7 +6385,7 @@ cspell:language en,nl
 exports[`Validate cli > app 'check --json with spelling errors' Expect Error: [Function CheckFailed] 3`] = `""`;
 
 exports[`Validate cli > app 'check --json' reports a broken config found by searching 1`] = `
-"error	Configuration Error: Failed to resolve configuration file: "./missing.json" referenced from "./fixtures/import/searched-import-error/cspell.json"
+"error	Configuration: Failed to resolve configuration file: "./missing.json" referenced from "./fixtures/import/searched-import-error/cspell.json"
 error"
 `;
 
@@ -6429,6 +6429,19 @@ log"
 
 exports[`Validate cli > app 'check LICENSE' Expect Error: undefined 3`] = `""`;
 
+exports[`Validate cli > app 'check a folder' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'check a folder' Expect Error: [Function CheckFailed] 2`] = `
+"log	Check file: ./fixtures/misc
+log
+log
+log
+error	Failed to check "./fixtures/misc": Error reading file: "./fixtures/misc"
+error"
+`;
+
+exports[`Validate cli > app 'check a folder' Expect Error: [Function CheckFailed] 3`] = `""`;
+
 exports[`Validate cli > app 'check help' Expect Error: 'outputHelp' 1`] = `
 [
   "Usage: cspell check [options] <files...>",
@@ -6471,7 +6484,7 @@ exports[`Validate cli > app 'check missing' Expect Error: [Function CheckFailed]
 exports[`Validate cli > app 'check with a missing config' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app 'check with a missing config' Expect Error: [Function CheckFailed] 2`] = `
-"error	Configuration Error: Failed to read config file: "./missing.json"
+"error	Configuration: Failed to read config file: "./missing.json"
 error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
 error"
 `;
@@ -6633,10 +6646,10 @@ exports[`Validate cli > app 'check with two configs' Expect Error: [Function Che
 exports[`Validate cli > app 'check with two missing configs' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app 'check with two missing configs' Expect Error: [Function CheckFailed] 2`] = `
-"error	Configuration Error: Failed to read config file: "./missing.json"
+"error	Configuration: Failed to read config file: "./missing.json"
 error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
 error
-error	Configuration Error: Failed to read config file: "./missing2.json"
+error	Configuration: Failed to read config file: "./missing2.json"
 error	  Failed to resolve configuration file: "./missing2.json" referenced from "./"
 error"
 `;
@@ -6644,12 +6657,12 @@ error"
 exports[`Validate cli > app 'check with two missing configs' Expect Error: [Function CheckFailed] 3`] = `""`;
 
 exports[`Validate cli > app 'check' reports a broken config found by searching 1`] = `
-"error	Configuration Error: Failed to resolve configuration file: "./missing.json" referenced from "./fixtures/import/searched-import-error/cspell.json"
+"error	Configuration: Failed to resolve configuration file: "./missing.json" referenced from "./fixtures/import/searched-import-error/cspell.json"
 error"
 `;
 
 exports[`Validate cli > app 'check' reports a missing CSPELL_CONFIG_PATH 1`] = `
-"error	Configuration Error: Failed to read config file: "./missing.json"
+"error	Configuration: Failed to read config file: "./missing.json"
 error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
 error"
 `;
@@ -6668,7 +6681,7 @@ exports[`Validate cli > app 'cspell-bad.json' Expect Error: undefined 3`] = `""`
 exports[`Validate cli > app 'cspell-import-missing.json' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app 'cspell-import-missing.json' Expect Error: [Function CheckFailed] 2`] = `
-"error	Configuration Error: Failed to resolve configuration file: "../intentionally-missing-file.json" referenced from "./samples/linked/cspell-import-missing.json"
+"error	Configuration: Failed to resolve configuration file: "../intentionally-missing-file.json" referenced from "./samples/linked/cspell-import-missing.json"
 error
 error	-------------------------------------------
 error
@@ -6831,7 +6844,7 @@ exports[`Validate cli > app 'current_file' Expect Error: undefined 3`] = `""`;
 exports[`Validate cli > app 'dictionaries with a missing config' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app 'dictionaries with a missing config' Expect Error: [Function CheckFailed] 2`] = `
-"error	Configuration Error: Failed to read config file: "./missing.json"
+"error	Configuration: Failed to read config file: "./missing.json"
 error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
 error"
 `;
@@ -6841,10 +6854,10 @@ exports[`Validate cli > app 'dictionaries with a missing config' Expect Error: [
 exports[`Validate cli > app 'dictionaries with two missing configs' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app 'dictionaries with two missing configs' Expect Error: [Function CheckFailed] 2`] = `
-"error	Configuration Error: Failed to read config file: "./missing.json"
+"error	Configuration: Failed to read config file: "./missing.json"
 error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
 error
-error	Configuration Error: Failed to read config file: "./missing2.json"
+error	Configuration: Failed to read config file: "./missing2.json"
 error	  Failed to resolve configuration file: "./missing2.json" referenced from "./"
 error"
 `;
@@ -6852,12 +6865,12 @@ error"
 exports[`Validate cli > app 'dictionaries with two missing configs' Expect Error: [Function CheckFailed] 3`] = `""`;
 
 exports[`Validate cli > app 'dictionaries' reports a broken config found by searching 1`] = `
-"error	Configuration Error: Failed to resolve configuration file: "./missing.json" referenced from "./fixtures/import/searched-import-error/cspell.json"
+"error	Configuration: Failed to resolve configuration file: "./missing.json" referenced from "./fixtures/import/searched-import-error/cspell.json"
 error"
 `;
 
 exports[`Validate cli > app 'dictionaries' reports a missing CSPELL_CONFIG_PATH 1`] = `
-"error	Configuration Error: Failed to read config file: "./missing.json"
+"error	Configuration: Failed to read config file: "./missing.json"
 error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
 error"
 `;
@@ -7052,7 +7065,7 @@ error
 error	Failed to process "./fixtures/issue-7837/nested/cspell.config.mts": Failed to read config file: "./fixtures/issue-7837/nested/cspell.config.mts"
 error	  Test Config Load Failure
 error
-error	Configuration Error: Failed to read config file: "./fixtures/issue-7837/nested/cspell.config.mts"
+error	Configuration: Failed to read config file: "./fixtures/issue-7837/nested/cspell.config.mts"
 error	  Test Config Load Failure
 error
 error	2/3 nested/cspell.config.mts 0.00ms skipped X
@@ -8399,7 +8412,7 @@ exports[`Validate cli > app 'substitutions merged' Expect Error: [Function Check
 exports[`Validate cli > app 'suggest with a missing config' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app 'suggest with a missing config' Expect Error: [Function CheckFailed] 2`] = `
-"error	Configuration Error: Failed to read config file: "./missing.json"
+"error	Configuration: Failed to read config file: "./missing.json"
 error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
 error"
 `;
@@ -8409,10 +8422,10 @@ exports[`Validate cli > app 'suggest with a missing config' Expect Error: [Funct
 exports[`Validate cli > app 'suggest with two missing configs' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app 'suggest with two missing configs' Expect Error: [Function CheckFailed] 2`] = `
-"error	Configuration Error: Failed to read config file: "./missing.json"
+"error	Configuration: Failed to read config file: "./missing.json"
 error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
 error
-error	Configuration Error: Failed to read config file: "./missing2.json"
+error	Configuration: Failed to read config file: "./missing2.json"
 error	  Failed to resolve configuration file: "./missing2.json" referenced from "./"
 error"
 `;
@@ -8420,12 +8433,12 @@ error"
 exports[`Validate cli > app 'suggest with two missing configs' Expect Error: [Function CheckFailed] 3`] = `""`;
 
 exports[`Validate cli > app 'suggest' reports a broken config found by searching 1`] = `
-"error	Configuration Error: Failed to resolve configuration file: "./missing.json" referenced from "./fixtures/import/searched-import-error/cspell.json"
+"error	Configuration: Failed to resolve configuration file: "./missing.json" referenced from "./fixtures/import/searched-import-error/cspell.json"
 error"
 `;
 
 exports[`Validate cli > app 'suggest' reports a missing CSPELL_CONFIG_PATH 1`] = `
-"error	Configuration Error: Failed to read config file: "./missing.json"
+"error	Configuration: Failed to read config file: "./missing.json"
 error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
 error"
 `;
@@ -8722,7 +8735,7 @@ notinanydictionaryx - workspace*           ../../cspell-dict.txt
 exports[`Validate cli > app 'trace with a missing config' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app 'trace with a missing config' Expect Error: [Function CheckFailed] 2`] = `
-"error	Configuration Error: Failed to read config file: "./missing.json"
+"error	Configuration: Failed to read config file: "./missing.json"
 error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
 error"
 `;
@@ -8754,10 +8767,10 @@ colour * python              node_modules/@cspell/dict-python/dict/python.txt
 exports[`Validate cli > app 'trace with two missing configs' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app 'trace with two missing configs' Expect Error: [Function CheckFailed] 2`] = `
-"error	Configuration Error: Failed to read config file: "./missing.json"
+"error	Configuration: Failed to read config file: "./missing.json"
 error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
 error
-error	Configuration Error: Failed to read config file: "./missing2.json"
+error	Configuration: Failed to read config file: "./missing2.json"
 error	  Failed to resolve configuration file: "./missing2.json" referenced from "./"
 error"
 `;
@@ -8765,12 +8778,12 @@ error"
 exports[`Validate cli > app 'trace with two missing configs' Expect Error: [Function CheckFailed] 3`] = `""`;
 
 exports[`Validate cli > app 'trace' reports a broken config found by searching 1`] = `
-"error	Configuration Error: Failed to resolve configuration file: "./missing.json" referenced from "./fixtures/import/searched-import-error/cspell.json"
+"error	Configuration: Failed to resolve configuration file: "./missing.json" referenced from "./fixtures/import/searched-import-error/cspell.json"
 error"
 `;
 
 exports[`Validate cli > app 'trace' reports a missing CSPELL_CONFIG_PATH 1`] = `
-"error	Configuration Error: Failed to read config file: "./missing.json"
+"error	Configuration: Failed to read config file: "./missing.json"
 error	  Failed to resolve configuration file: "./missing.json" referenced from "./"
 error"
 `;
