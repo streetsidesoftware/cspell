@@ -97,6 +97,7 @@ The flag wins over the config file:
   - A `--no-` flag negates a boolean.
   - Hide an option that users shouldn't reach for with `.hideHelp()`.
 - Add it to the matching options type in `options.ts`.
+  - The build regenerates `packages/cspell/api/`. Review its diff, which should change only by this flag, and commit it.
 - Pass it through to where it's used: `packages/cspell/src/lint/` for `lint`, and on to `cspell-lib` if needed.
 
 ### 3. Test it
