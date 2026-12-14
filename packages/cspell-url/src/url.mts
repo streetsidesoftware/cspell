@@ -158,13 +158,13 @@ export function urlRemoveFilename(url: URL): URL {
 }
 
 /**
- * Extract the filename from the URL pathname.
+ * Get the filename at the end of a URL's pathname.
  *
- * ```ts
- * url.href === new URL(urlFilename(url), urlRemoveFilename(url)).href
- * ```
- * @param url - URL to extract the filename from.
- * @returns the filename or empty string if the URL pathname ends with a `/`.
+ * The filename is empty when the pathname:
+ * - ends with `/`: the URL names a directory.
+ * - doesn't start with `/`, such as in a `data:` URL: it has no directory.
+ *
+ * To get the URL of its directory, use {@link urlRemoveFilename}.
  */
 export function urlFilename(url: URL): string {
     if (!url.pathname.startsWith('/')) return '';
