@@ -5,10 +5,12 @@ import { toFileURL } from '@cspell/url';
 import { STDINProtocol } from './constants.js';
 
 /**
- * Plain `stdin` is given the current directory as its location, so it has no file name to show.
+ * Plain `stdin` has no file name to show.
+ *
+ * Its URL has no path, as `stdin://`, or the current directory as its location.
  */
 export function isStdinWithoutPath(url: URL): boolean {
-    return url.protocol === STDINProtocol && url.pathname.endsWith('/');
+    return url.protocol === STDINProtocol && (!url.pathname || url.pathname.endsWith('/'));
 }
 
 export function isStdinUrl(url: string | URL): boolean {

@@ -188,7 +188,7 @@ describe('fileHelper', () => {
         ${'http://example.com/project/x.json'} | ${remoteCwd}              | ${'http://example.com/project/x.json'}
         ${'file:///project/a.ts'}              | ${remoteCwd}              | ${'file:///project/a.ts'}
     `(
-        'relativeToCwd shows a URL on another host as its cleaned href: $filename from $cwd',
+        'relativeToCwd shows a URL with another protocol or host as its cleaned href: $filename from $cwd',
         ({ filename, cwd, expected }) => {
             expect(relativeToCwd(filename, cwd)).toBe(expected);
         },
@@ -210,7 +210,11 @@ describe('fileHelper', () => {
         },
     );
 
-    test('relativeToCwd shows plain stdin as stdin', () => {
-        expect(relativeToCwd('stdin:///project/', 'file:///project/')).toBe('stdin');
+    test.each`
+        filename                    | cwd
+        ${resolveFilename('stdin')} | ${'file:///project/'}
+        ${'stdin:///project/'}      | ${'file:///project/'}
+    `('relativeToCwd shows plain stdin as stdin: $filename', ({ filename, cwd }) => {
+        expect(relativeToCwd(filename, cwd)).toBe('stdin');
     });
 });
