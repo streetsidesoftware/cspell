@@ -24,6 +24,7 @@ import {
 import type { LintFileResult, ProcessFileReporter } from '../reporters/LintFileResult.js';
 import { mergeReportIssueOptions, ReportItemCollector } from '../reporters/reporters.js';
 import type { ConfigInfo } from '../util/configFileHelper.js';
+import type { NodeError } from '../util/errors.js';
 import { toError } from '../util/errors.js';
 import { extractContext } from '../util/extractContext.js';
 import { fileInfoToDocument, readFileInfo, relativeToCwd, toMessageFileName } from '../util/fileHelper.js';
@@ -289,11 +290,11 @@ function configWarningText(warning: Error): string {
  * The legacy glob behavior warning that cspell-lib records on a config file.
  * cspell always uses the cspell-lib of its own version, so the two agree on its shape.
  */
-interface LegacyGlobBehaviorWarning extends Error {
+interface LegacyGlobBehaviorWarning extends NodeError {
     readonly code: 'legacy-glob-behavior';
     readonly globRoot: string;
 }
 
-function isLegacyGlobBehaviorWarning(warning: Error): warning is LegacyGlobBehaviorWarning {
-    return (warning as Partial<LegacyGlobBehaviorWarning>).code === 'legacy-glob-behavior';
+function isLegacyGlobBehaviorWarning(warning: NodeError): warning is LegacyGlobBehaviorWarning {
+    return warning.code === 'legacy-glob-behavior';
 }
