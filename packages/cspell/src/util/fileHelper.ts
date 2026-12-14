@@ -14,7 +14,8 @@ import { IOError, toApplicationError, toError } from './errors.js';
 import type { GlobOptions } from './glob.js';
 import { globP } from './glob.js';
 import { readStdin } from './stdin.js';
-import { isStdinUrl, resolveStdinUrl } from './stdinUrl.js';
+import { isStdinUrl, isStdinWithoutPath, resolveStdinUrl } from './stdinUrl.js';
+import { isOnHostOf } from './url.js';
 import { clean } from './util.js';
 
 export interface FileInfo {
@@ -216,8 +217,10 @@ export function isNotDir(filename: string): Promise<boolean> {
 /**
  * Give the name to show for a file.
  *
- * - A local file or a stdin URL inside `cwd`: its path relative to `cwd`.
- * - A local file or a stdin URL outside `cwd`: an absolute path, or a stdin URL's href.
+ * - Plain stdin: `stdin`.
+ * - A stdin URL, or a URL with the same protocol and host as `cwd`:
+ *   - inside `cwd`: its path relative to `cwd`;
+ *   - outside `cwd`: an absolute path, or its href.
  * - Any other URL: its href.
  *
  * A URL is shown without its user name, password, query or fragment.
@@ -225,7 +228,8 @@ export function isNotDir(filename: string): Promise<boolean> {
 export function relativeToCwd(filename: string | URL, cwd: string | URL = process.cwd()): string {
     const urlCwd = toFileDirURL(cwd);
     const url = cleanUrl(toFileURL(filename, urlCwd));
-    if (url.protocol !== 'file:' && !isStdinUrl(url)) return url.href;
+    if (isStdinWithoutPath(url)) return STDIN;
+    if (!isStdinUrl(url) && !isOnHostOf(url, urlCwd)) return url.href;
     const rel = urlRelative(urlCwd, url);
     if (rel.startsWith('..')) return toFilePathOrHref(url);
     return rel;
