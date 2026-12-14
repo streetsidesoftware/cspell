@@ -4,12 +4,12 @@ import { createConfig } from '@internal/tsdown';
 /**
  * The public API files in `api/`, one for each package entry point.
  */
-const apiEntries: Record<string, string> = {
-    api: 'src/index.mts',
-    app: 'src/app.mts',
-    application: 'src/application.mts',
-    commonJsApi: 'src/commonJsApi.ts',
-};
+const apiEntries: Record<string, string>[] = [
+    { api: 'src/index.mts' },
+    { app: 'src/app.mts' },
+    { application: 'src/application.mts' },
+    { commonJsApi: 'src/commonJsApi.ts' },
+];
 
 export default createConfig([
     {
@@ -24,15 +24,15 @@ export default createConfig([
         format: ['cjs'],
         fixedExtension: true,
     },
-    ...Object.entries(apiEntries).map(([name, file]) => apiConfig(name, file)),
+    ...apiEntries.map((entry) => apiConfig(entry)),
 ]) as UserConfig[];
 
 /**
  * One build for each entry point, so the API files share no chunks with hashed names.
  */
-function apiConfig(name: string, file: string): UserConfig {
+function apiConfig(entry: Record<string, string>): UserConfig {
     return {
-        entry: { [name]: file },
+        entry,
         outDir: 'api',
         format: ['esm'],
         fixedExtension: false,
