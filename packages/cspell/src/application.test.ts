@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 
 import type { Issue, RunResult } from '@cspell/cspell-types';
 import type { CheckTextInfo } from 'cspell-lib';
-import { getDefaultConfigLoader } from 'cspell-lib';
+import { getDefaultConfigLoader, MessageTypes } from 'cspell-lib';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import * as App from './application.mjs';
@@ -280,9 +280,19 @@ describe('Validate the Application', () => {
             testOptions,
             async ({ legacyGlobBehavior, warns }) => {
                 const reporter = new InMemoryReporter();
-                await App.lint(['**'], { root: j(globRoot, 'project'), config, legacyGlobBehavior }, reporter);
-                const warnings = reporter.log.filter((line) => line.includes('The `--root` option causes globs'));
-                expect(warnings).toEqual(warns ? [expect.stringContaining('cspell.no-version.json')] : []);
+                const info = vi.spyOn(reporter, 'info');
+                const result = await App.lint(
+                    ['**'],
+                    { root: j(globRoot, 'project'), config, legacyGlobBehavior },
+                    reporter,
+                );
+                const warnings = info.mock.calls.filter(([message]) =>
+                    message.includes('The `--root` option causes globs'),
+                );
+                expect(warnings).toEqual(
+                    warns ? [[expect.stringContaining('cspell.no-version.json'), MessageTypes.Warning]] : [],
+                );
+                expect(result.errors).toBe(0);
             },
         );
 
