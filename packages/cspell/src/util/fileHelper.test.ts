@@ -16,6 +16,7 @@ import {
     readFileInfo,
     readFileListFile,
     readFileListFiles,
+    relativeToCwd,
     resolveFilename,
     resolveFilenameToUrl,
     toMessageFileName,
@@ -183,5 +184,19 @@ describe('toMessageFileName', () => {
         ${path.resolve('/outside/cspell.json')}                          | ${path.resolve('/outside/cspell.json')}
     `('$file', ({ file, expected }) => {
         expect(toMessageFileName(file)).toBe(expected);
+    });
+});
+
+describe('relativeToCwd', () => {
+    test.each`
+        file                                                  | expected
+        ${path.join(process.cwd(), 'configs', 'cspell.json')} | ${'configs/cspell.json'}
+        ${path.resolve('/outside/cspell.json')}               | ${path.resolve('/outside/cspell.json')}
+    `('$file', ({ file, expected }) => {
+        expect(relativeToCwd(file)).toBe(expected);
+    });
+
+    test('a URL with a query', () => {
+        expect(relativeToCwd(new URL('https://example.com/a/cspell.json?token=abc'))).not.toContain('token');
     });
 });
