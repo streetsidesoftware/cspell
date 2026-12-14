@@ -214,15 +214,15 @@ export function isNotDir(filename: string): Promise<boolean> {
 }
 
 /**
- * Give the name to show for a file.
+ * Give the name to show for a file, without a URL's user name, password, query or fragment.
  *
  * - A local file or a stdin URL: its path relative to `cwd`, or its full path when it is outside `cwd`.
- * - Any other URL: its href without the user name, password, query or fragment.
+ * - Any other URL: its href.
  */
 export function relativeToCwd(filename: string | URL, cwd: string | URL = process.cwd()): string {
     const urlCwd = toFileDirURL(cwd);
-    const url = toFileURL(filename, urlCwd);
-    if (url.protocol !== 'file:' && !isStdinUrl(url)) return cleanUrl(url).href;
+    const url = cleanUrl(toFileURL(filename, urlCwd));
+    if (url.protocol !== 'file:' && !isStdinUrl(url)) return url.href;
     const rel = urlRelative(urlCwd, url);
     if (rel.startsWith('..')) return toFilePathOrHref(url);
     return rel;
