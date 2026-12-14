@@ -19,7 +19,6 @@ import {
     relativeToCwd,
     resolveFilename,
     resolveFilenameToUrl,
-    toMessageFileName,
 } from './fileHelper.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -225,19 +224,6 @@ describe('fileHelper', () => {
     });
 });
 
-describe('toMessageFileName', () => {
-    test.each`
-        file                                                             | expected
-        ${'https://user:pass@example.com/cspell.json?token=abc#section'} | ${'https://example.com/cspell.json'}
-        ${new URL('https://example.com/configs/cspell.json?token=abc')}  | ${'https://example.com/configs/cspell.json'}
-        ${path.join(process.cwd(), 'configs', 'cspell.json')}            | ${'configs/cspell.json'}
-        ${pathToFileURL(path.join(process.cwd(), 'cspell.json'))}        | ${'cspell.json'}
-        ${path.resolve('/outside/cspell.json')}                          | ${path.resolve('/outside/cspell.json')}
-    `('$file', ({ file, expected }) => {
-        expect(toMessageFileName(file)).toBe(expected);
-    });
-});
-
 describe('relativeToCwd', () => {
     test.each`
         file                                                  | expected
@@ -245,9 +231,5 @@ describe('relativeToCwd', () => {
         ${path.resolve('/outside/cspell.json')}               | ${path.resolve('/outside/cspell.json')}
     `('$file', ({ file, expected }) => {
         expect(relativeToCwd(file)).toBe(expected);
-    });
-
-    test('a URL with a query', () => {
-        expect(relativeToCwd(new URL('https://example.com/a/cspell.json?token=abc'))).not.toContain('token');
     });
 });

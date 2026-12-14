@@ -27,7 +27,7 @@ import type { ConfigInfo } from '../util/configFileHelper.js';
 import type { NodeError } from '../util/errors.js';
 import { toError } from '../util/errors.js';
 import { extractContext } from '../util/extractContext.js';
-import { fileInfoToDocument, readFileInfo, relativeToCwd, toMessageFileName } from '../util/fileHelper.js';
+import { fileInfoToDocument, readFileInfo, relativeToCwd } from '../util/fileHelper.js';
 import { getTimeMeasurer } from '../util/timer.js';
 import * as util from '../util/util.js';
 import { wordWrapAnsiText } from '../util/wrap.js';
@@ -288,7 +288,7 @@ function reportImportWarnings(
 ): void {
     const { configWarnings } = processFileOptions;
     for (const warning of ref.warnings ?? []) {
-        const message = `${configWarningText(warning)}\n  File: "${toMessageFileName(ref.filename)}"`;
+        const message = `${configWarningText(warning)}\n  File: "${relativeToCwd(ref.filename)}"`;
         if (configWarnings.has(message)) continue;
         configWarnings.add(message);
         reporter.warning(message, warning);

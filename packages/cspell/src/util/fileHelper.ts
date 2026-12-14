@@ -215,17 +215,6 @@ export function isNotDir(filename: string): Promise<boolean> {
 }
 
 /**
- * Format a file for a message:
- * - a local file inside the current folder: its relative path;
- * - any other local file: its full path;
- * - a URL: without its user name, password, query or fragment.
- */
-export function toMessageFileName(file: string | URL): string {
-    const url = toFileURL(file);
-    return url.protocol === 'file:' ? relativeToCwd(url) : cleanUrl(url).href;
-}
-
-/**
  * Give the name to show for a file.
  *
  * - A stdin URL without a file name: `stdin`.
