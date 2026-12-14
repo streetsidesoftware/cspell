@@ -33,6 +33,7 @@ describe('stdinUrl', () => {
     test.each`
         url                               | expected
         ${'stdin://'}                     | ${stdinUrl}
+        ${'stdin:'}                       | ${stdinUrl}
         ${'stdin:package.json'}           | ${new URL('package.json', stdinUrl).href}
         ${'stdin:./issue 7517/README.md'} | ${new URL('issue 7517/README.md', stdinUrl).href}
         ${'stdin:./package.json'}         | ${new URL('package.json', stdinUrl).href}
@@ -40,6 +41,7 @@ describe('stdinUrl', () => {
         ${'stdin://' + __filename}        | ${new URL(filenameURL.pathname, stdinUrl).href}
     `('resolveStdinUrl $url', ({ url, expected }) => {
         expect(resolveStdinUrl(url, __dirname).href).toBe(expected);
+        expect(resolveStdinUrl(url, dirUrl).href).toBe(expected);
         // check nested resolve
         expect(resolveStdinUrl(resolveStdinUrl(url, __dirname).href, dirUrl.href).href).toBe(expected);
     });
