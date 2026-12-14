@@ -228,6 +228,7 @@ export function relativeToCwd(filename: string | URL, cwd: string | URL = proces
     const urlCwd = toFileDirURL(cwd);
     const url = toFileURL(filename, urlCwd);
     const rel = urlRelative(urlCwd, url);
-    if (rel.startsWith('..')) return toFilePathOrHref(url);
+    // `urlRelative` gives the URL's pathname when it is shorter than the relative path.
+    if (rel.startsWith('..') || rel.startsWith('/')) return toFilePathOrHref(url);
     return rel;
 }
