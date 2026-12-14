@@ -92,10 +92,10 @@ describe('Config File Helper', () => {
         const multiple = path.relative(process.cwd(), j(samples, 'config-search/multiple-configs'));
         const files = [j(multiple, 'ci/cspell.ci.json'), j(multiple, 'cspell.base.json')];
 
-        const result = await readConfig(files, undefined);
+        const result = await readConfig(files, samples);
 
         expect(result.urls).toEqual(files.map((file) => pathToFileURL(path.resolve(file))));
-        expect(result.stopConfigSearchAt).toBeUndefined();
+        expect(result.stopConfigSearchAt).toEqual(stopAtRoot(samples));
         expect(result.config.language).toBe('en');
         expect(result.config.flagWords).toEqual(['ciword', 'baseword']);
     });
@@ -107,7 +107,7 @@ describe('Config File Helper', () => {
             settings: { words: ['memory'] },
         };
 
-        const result = await readConfig([base, configFile], undefined);
+        const result = await readConfig([base, configFile], samples);
 
         expect(result.urls).toEqual([pathToFileURL(base), configFile.url]);
         expect(result.config.flagWords).toEqual(['baseword']);
@@ -144,7 +144,7 @@ describe('Config File Helper', () => {
     test('a folder named as the config is listed as given', async () => {
         const folder = j(samples, 'config-search') + path.sep;
 
-        const result = await readConfig(folder, undefined);
+        const result = await readConfig(folder, samples);
 
         expect(result.urls).toEqual([toFileDirURL(folder)]);
         expect(result.config).toHaveProperty(['__importRef', 'error'], expect.any(Error));

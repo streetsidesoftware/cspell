@@ -15,7 +15,7 @@ export interface ConfigInfo {
      */
     urls: URL[];
     /**
-     * Where the search for each file's config stops, when the config is read from a root.
+     * Where the search for each file's config stops.
      */
     stopConfigSearchAt?: (URL | StopAtLocation)[] | undefined;
 }
@@ -28,17 +28,16 @@ export interface FileConfigInfo {
 }
 
 /**
- * Read the config for a command. With a root, also work out where the search for each file's config stops.
- *
- * @param givenStops - the resolved `--stop-config-search-at` folders.
+ * Read the config for a command, and work out where the search for each file's config stops.
+ * The given stops are the resolved `--stop-config-search-at` folders.
  */
 export async function readConfig(
     configFile: BaseOptions['config'],
-    root: string | undefined,
+    root: string,
     givenStops?: URL[] | undefined,
 ): Promise<ConfigInfo> {
     const named = namedConfigs(configFile);
-    const rootUrl = root === undefined ? undefined : toFileDirURL(root);
+    const rootUrl = toFileDirURL(root);
 
     if (named.length) {
         const cfgFiles = await Promise.all(
@@ -60,7 +59,7 @@ export async function readConfig(
     return {
         config: config || {},
         urls: filename ? [filenameToUrl(filename)] : [],
-        stopConfigSearchAt: rootUrl && calcFileConfigSearchStops(givenStops, rootUrl, !!config),
+        stopConfigSearchAt: calcFileConfigSearchStops(givenStops, rootUrl, !!config),
     };
 }
 
@@ -90,14 +89,14 @@ function namedConfigs(configFile: BaseOptions['config']): (string | CSpellConfig
 
 async function configFilesToConfigInfo(
     cfgFiles: CSpellConfigFile[],
-    rootUrl: URL | undefined,
+    rootUrl: URL,
     givenStops: URL[] | undefined,
 ): Promise<ConfigInfo> {
     const config = await cspell.resolveConfigFiles(cfgFiles);
     return {
         config,
         urls: cfgFiles.map((cfgFile) => cfgFile.url),
-        stopConfigSearchAt: rootUrl && calcFileConfigSearchStops(givenStops, rootUrl, false),
+        stopConfigSearchAt: calcFileConfigSearchStops(givenStops, rootUrl, false),
     };
 }
 
