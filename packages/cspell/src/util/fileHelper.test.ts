@@ -180,6 +180,7 @@ describe('toMessageFileName', () => {
         ${new URL('https://example.com/configs/cspell.json?token=abc')}  | ${'https://example.com/configs/cspell.json'}
         ${path.join(process.cwd(), 'configs', 'cspell.json')}            | ${'configs/cspell.json'}
         ${pathToFileURL(path.join(process.cwd(), 'cspell.json'))}        | ${'cspell.json'}
+        ${path.resolve('/outside/cspell.json')}                          | ${path.resolve('/outside/cspell.json')}
     `('$file', ({ file, expected }) => {
         expect(toMessageFileName(file)).toBe(expected);
     });
