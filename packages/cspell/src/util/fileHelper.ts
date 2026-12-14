@@ -2,7 +2,7 @@ import { promises as fsp } from 'node:fs';
 import * as path from 'node:path';
 import streamConsumers from 'node:stream/consumers';
 
-import { toFileDirURL, toFilePathOrHref, toFileURL, urlRelative } from '@cspell/url';
+import { cleanUrl, toFileDirURL, toFilePathOrHref, toFileURL, urlRelative } from '@cspell/url';
 import type { BufferEncoding } from 'cspell-io';
 import { getStat, readFileText as cioReadFile, toURL } from 'cspell-io';
 import type { Document, SpellCheckFilePerf } from 'cspell-lib';
@@ -211,6 +211,15 @@ export async function isDir(filename: string): Promise<boolean> {
 
 export function isNotDir(filename: string): Promise<boolean> {
     return isDir(filename).then((a) => !a);
+}
+
+/**
+ * Format a file for a message: a path relative to the current folder for a local file, otherwise its URL without its
+ * user name, password, query or fragment.
+ */
+export function toMessageFileName(file: string | URL): string {
+    const url = toFileURL(file);
+    return url.protocol === 'file:' ? relativeToCwd(url) : cleanUrl(url).href;
 }
 
 export function relativeToCwd(filename: string | URL, cwd: string | URL = process.cwd()): string {

@@ -26,7 +26,7 @@ import { mergeReportIssueOptions, ReportItemCollector } from '../reporters/repor
 import type { ConfigInfo } from '../util/configFileHelper.js';
 import { toError } from '../util/errors.js';
 import { extractContext } from '../util/extractContext.js';
-import { fileInfoToDocument, readFileInfo, relativeToCwd } from '../util/fileHelper.js';
+import { fileInfoToDocument, readFileInfo, relativeToCwd, toMessageFileName } from '../util/fileHelper.js';
 import { getTimeMeasurer } from '../util/timer.js';
 import * as util from '../util/util.js';
 import { wordWrapAnsiText } from '../util/wrap.js';
@@ -270,7 +270,7 @@ export function reportConfigWarnings(
             const key = ref.filename + '\n' + warning.code + '\n' + warning.message;
             if (configWarnings.has(key)) continue;
             configWarnings.add(key);
-            reporter.info(`${warning.message}\n  File: "${relativeToCwd(ref.filename)}"`, MessageTypes.Warning);
+            reporter.info(`${warning.message}\n  File: "${toMessageFileName(ref.filename)}"`, MessageTypes.Warning);
         }
     }
 }

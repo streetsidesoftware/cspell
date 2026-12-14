@@ -18,6 +18,7 @@ import {
     readFileListFiles,
     resolveFilename,
     resolveFilenameToUrl,
+    toMessageFileName,
 } from './fileHelper.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -169,5 +170,17 @@ describe('fileHelper', () => {
     `('getFileSize errors $filename', async ({ filename, errorType }) => {
         filename = r(__dirname, filename);
         await expect(getFileSize(filename)).rejects.toThrow(errorType);
+    });
+});
+
+describe('toMessageFileName', () => {
+    test.each`
+        file                                                             | expected
+        ${'https://user:pass@example.com/cspell.json?token=abc#section'} | ${'https://example.com/cspell.json'}
+        ${new URL('https://example.com/configs/cspell.json?token=abc')}  | ${'https://example.com/configs/cspell.json'}
+        ${path.join(process.cwd(), 'configs', 'cspell.json')}            | ${'configs/cspell.json'}
+        ${pathToFileURL(path.join(process.cwd(), 'cspell.json'))}        | ${'cspell.json'}
+    `('$file', ({ file, expected }) => {
+        expect(toMessageFileName(file)).toBe(expected);
     });
 });
