@@ -122,15 +122,18 @@ describe('cli-reporter errors', () => {
         vi.restoreAllMocks();
     });
 
-    test.each`
-        message                    | expected
-        ${'Invalid max file size'} | ${'Linter: Invalid max file size\n'}
-        ${''}                      | ${'Linter\n'}
-    `('shows the label and the message $message', ({ message, expected }) => {
+    test('shows the label and the message', () => {
         const lines = captureStderr();
         const reporter = getReporter({ fileGlobs: [], progress: false });
-        reporter.error('Linter', new Error(message));
-        expect(lines.join('')).toBe(expected);
+        reporter.error('Linter', new Error('Invalid max file size'));
+        expect(lines.join('')).toBe('Linter: Invalid max file size\n');
+    });
+
+    test('shows the label alone when the message is empty', () => {
+        const lines = captureStderr();
+        const reporter = getReporter({ fileGlobs: [], progress: false });
+        reporter.error('Linter', new Error(''));
+        expect(lines.join('')).toBe('Linter\n');
     });
 
     test('shows the label and the whole error with debug', () => {
