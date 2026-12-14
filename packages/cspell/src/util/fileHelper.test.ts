@@ -195,14 +195,16 @@ describe('fileHelper', () => {
     );
 
     test.each`
-        filename                       | cwd                       | expected
-        ${'src/file.ts'}               | ${'file:///project/'}     | ${'src/file.ts'}
-        ${'file:///project/a/file.ts'} | ${'file:///project/'}     | ${'a/file.ts'}
-        ${remoteUrl}                   | ${remoteCwd}              | ${'cspell.json'}
-        ${'sub/cspell.json'}           | ${remoteCwd}              | ${'sub/cspell.json'}
-        ${'stdin:///project/file.txt'} | ${'file:///project/'}     | ${'file.txt'}
-        ${'stdin:///project/file.txt'} | ${'file:///project/sub/'} | ${'stdin:///project/file.txt'}
-        ${'stdin:///other/deep/x.txt'} | ${'file:///project/'}     | ${'/other/deep/x.txt'}
+        filename                              | cwd                       | expected
+        ${'src/file.ts'}                      | ${'file:///project/'}     | ${'src/file.ts'}
+        ${'file:///project/a/file.ts'}        | ${'file:///project/'}     | ${'a/file.ts'}
+        ${remoteUrl}                          | ${remoteCwd}              | ${'cspell.json'}
+        ${'sub/cspell.json'}                  | ${remoteCwd}              | ${'sub/cspell.json'}
+        ${'https://example.com/other/x.json'} | ${remoteCwd}              | ${'https://example.com/other/x.json'}
+        ${'../up/cspell.json'}                | ${remoteCwd}              | ${'https://example.com/up/cspell.json'}
+        ${'stdin:///project/file.txt'}        | ${'file:///project/'}     | ${'file.txt'}
+        ${'stdin:///project/file.txt'}        | ${'file:///project/sub/'} | ${'stdin:///project/file.txt'}
+        ${'stdin:///other/deep/x.txt'}        | ${'file:///project/'}     | ${'/other/deep/x.txt'}
     `(
         'relativeToCwd shows a name on the same host, or a stdin name, relative to cwd unless it is outside: $filename from $cwd',
         ({ filename, cwd, expected }) => {

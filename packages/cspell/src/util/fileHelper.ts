@@ -232,5 +232,6 @@ export function relativeToCwd(filename: string | URL, cwd: string | URL = proces
     if (!isStdinUrl(url) && !isOnHostOf(url, urlCwd)) return url.href;
     const rel = urlRelative(urlCwd, url);
     if (rel.startsWith('..')) return toFilePathOrHref(url);
+    if (rel.startsWith('/') && url.protocol !== 'file:' && !isStdinUrl(url)) return url.href;
     return rel;
 }
