@@ -92,7 +92,7 @@ function isExcludeGlobDependentUponGlobRoot(glob: Glob): boolean {
  */
 export class LegacyGlobBehaviorWarning extends Error implements CSpellError {
     readonly code = 'legacy-glob-behavior';
-    declare readonly url: URL;
+    readonly url: URL;
     /**
      * The `globRoot` that makes the config file's globs relative to the config file:
      * - `..` for a config file in a `.vscode` or `.config` folder;
@@ -103,8 +103,7 @@ export class LegacyGlobBehaviorWarning extends Error implements CSpellError {
     constructor(urlSettingsFile: URL) {
         super('Globs in this config file use legacy behavior that will change in an upcoming version.');
         this.name = 'LegacyGlobBehaviorWarning';
-        // Not enumerable, so a display of the warning leaves it out.
-        Object.defineProperty(this, 'url', { value: urlSettingsFile });
+        this.url = urlSettingsFile;
         this.globRoot = calculateRelativeGlobRoot(urlSettingsFile);
     }
 }

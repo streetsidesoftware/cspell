@@ -39,7 +39,6 @@ describe('LegacyGlobBehaviorWarning', () => {
         expect(warning).toBeInstanceOf(Error);
         expect(warning).toEqual(expect.objectContaining({ code: 'legacy-glob-behavior', globRoot }));
         expect(warning.url).toBe(url);
-        expect(Object.keys(warning)).not.toContain('url');
         expect(warning.message).not.toContain('--root');
     });
 });
