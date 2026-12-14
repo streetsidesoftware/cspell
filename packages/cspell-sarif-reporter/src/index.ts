@@ -22,6 +22,9 @@ export interface CSpellSarifReporterConfiguration extends ReporterConfiguration 
 /**
  * Create a reporter that writes one SARIF 2.1.0 log when cspell finishes.
  *
+ * Invalid settings cause this function to throw a `TypeError` synchronously.
+ * If the reporter cannot create the output directory or write the file, the promise returned by `result` rejects.
+ *
  * @param settings - Set `outFile` to a file path, `"stdout"` (the default), or `"stderr"`.
  * @param config - The root folder for relative paths and the console to use.
  */
@@ -50,7 +53,7 @@ export function getReporter(
         async result(summary) {
             const invocation = {
                 executionSuccessful: summary.errors === 0 && errors.length === 0,
-                toolExecutionNotifications: errors.map((text) => ({ level: 'error', message: { text } })),
+                toolExecutionNotifications: errors.map((text) => ({ level: 'error', message: literalMessage(text) })),
             };
             const run = {
                 tool: { driver: { name: 'cspell', rules } },
@@ -79,11 +82,16 @@ function validateSettings(settings: unknown): asserts settings is { outFile?: st
     }
 }
 
+function literalMessage(text: string) {
+    // SARIF reserves single braces for message arguments.
+    return { text: text.replaceAll(/[{}]/g, (brace) => brace + brace) };
+}
+
 function toResult(issue: Issue, root: string) {
     const ruleIndex = issue.issueType === IssueType.directive ? 2 : issue.isFlagged ? 1 : 0;
     const rule = rules[ruleIndex];
     const text = issue.message || `${rule.shortDescription.text}: "${issue.text}"`;
     const artifactLocation = getArtifactLocation(issue.uri, root);
     const locations = artifactLocation ? [{ physicalLocation: { artifactLocation, region: getRegion(issue) } }] : [];
-    return { ruleId: rule.id, ruleIndex, level: 'warning', message: { text }, locations };
+    return { ruleId: rule.id, ruleIndex, level: 'warning', message: literalMessage(text), locations };
 }

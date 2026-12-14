@@ -32,6 +32,11 @@ function capture(settings?: unknown) {
     return { reporter, output, finish };
 }
 
+function expectLiteralMessage({ text }: { text: string }, expected: string) {
+    expect(text).toMatch(/^(?:[^{}]|\{\{|\}\})*$/);
+    expect(text.replaceAll('{{', '{').replaceAll('}}', '}')).toBe(expected);
+}
+
 describe('output', () => {
     test.each([undefined, {}, { outFile: undefined }, { outFile: '' }, { outFile: 'stdout' }])(
         'writes a single clean run to stdout for %j',
@@ -147,15 +152,30 @@ describe('issues', () => {
         }
     });
 
-    test('preserves special characters and custom messages without inventing a location', async () => {
+    test('preserves literal braces and special characters in the reported word', async () => {
         const { reporter, finish } = capture();
         const text = '"{0} & < > \\ 🌍';
-        const message = 'Check "hello"\nagain';
         reporter.issue({ ...word, text, uri: undefined });
+        const [result] = (await finish()).runs[0].results;
+        expectLiteralMessage(result.message, `Unknown word: "${text}"`);
+        expect(result.locations).toEqual([]);
+    });
+
+    test('preserves placeholders, doubled braces and unmatched braces in custom messages', async () => {
+        const { reporter, finish } = capture();
+        const message = 'Check "{3}"\n{{again}} } {';
         reporter.issue({ ...word, message, uri: 'stdin:///' });
-        const [first, second] = (await finish()).runs[0].results;
-        expect(first).toMatchObject({ message: { text: `Unknown word: "${text}"` }, locations: [] });
-        expect(second).toMatchObject({ message: { text: message }, locations: [] });
+        const [result] = (await finish()).runs[0].results;
+        expectLiteralMessage(result.message, message);
+        expect(result.locations).toEqual([]);
+    });
+
+    test.each(['../\uD800.md', 'file:///src/\uDC00.md'])('keeps the issue without a malformed path %j', async (uri) => {
+        const { reporter, finish } = capture();
+        reporter.issue({ ...word, uri });
+        expect((await finish()).runs[0].results).toMatchObject([
+            { message: { text: 'Unknown word: "hello"' }, locations: [] },
+        ]);
     });
 
     test('retains the file without an invalid region', async () => {
@@ -168,6 +188,13 @@ describe('issues', () => {
 });
 
 describe('processing errors', () => {
+    test('escapes braces in both the error summary and the missing filename', async () => {
+        const { reporter, finish } = capture();
+        reporter.error('Loading {config}:', new Error('File not found: "absent{0}.md"'));
+        const [notification] = (await finish()).runs[0].invocations[0].toolExecutionNotifications;
+        expectLiteralMessage(notification.message, 'Loading {config}: File not found: "absent{0}.md"');
+    });
+
     test.each([false, true])('keeps processing errors separate from issues (mixed = %s)', async (mixed) => {
         const { reporter, finish } = capture();
         const other = capture();

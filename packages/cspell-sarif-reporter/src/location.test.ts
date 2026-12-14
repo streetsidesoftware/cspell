@@ -1,10 +1,18 @@
-import { join, resolve } from 'node:path';
+import { join, resolve, win32 } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import type { Issue } from '@cspell/cspell-types';
 import { describe, expect, test } from 'vitest';
 
 import { getArtifactLocation, getRegion } from './location.js';
+
+describe('Validate node:path assumptions', () => {
+    test('recognizes a UNC root only with a host and share', () => {
+        expect(win32.parse('//server/share/project').root).toBe('//server/share/');
+        expect(win32.parse('//server').root).toBe('/');
+        expect(win32.parse('///server/share/project').root).toBe('/');
+    });
+});
 
 describe('Validate node:url assumptions', () => {
     test('converts a Windows path on any host and decodes the URL once', () => {
@@ -28,6 +36,11 @@ describe('artifact locations', () => {
         ['C:\\project', 'c:\\project\\docs\\two words.md', 'docs/two%20words.md'],
         ['C:/project', 'file:///C:/project/docs/100%25.md', 'docs/100%25.md'],
         ['C:/project', 'docs\\file.md', 'docs/file.md'],
+        ['\\\\server\\share\\project', '//server/share/project/f.txt', 'f.txt'],
+        ['//server/share/project', 'file://server/share/project/f.txt', 'f.txt'],
+        ['/project', '//project/docs/file.md', 'docs/file.md'],
+        ['/project', 'file:///project/🌍.md', '%F0%9F%8C%8D.md'],
+        ['/project', '\uFFFD.md', '%EF%BF%BD.md'],
         ['/project', 'file:///project/%2520.md', '%2520.md'],
         ['/project', '../project/..hidden.md', '..hidden.md'],
     ])('uses paths relative to %s for %s', (root, uri, expected) => {
@@ -40,8 +53,15 @@ describe('artifact locations', () => {
         ['C:\\project', 'D:\\docs\\index.md', 'file:///D:/docs/index.md'],
         ['/project', 'C:\\docs\\index.md', 'file:///C:/docs/index.md'],
         ['C:\\project', '\\\\server\\share\\docs\\index.md', 'file://server/share/docs/index.md'],
+        ['C:\\project', '//server/share/docs/index.md', 'file://server/share/docs/index.md'],
+        ['\\\\server\\share\\project', '//second/docs/paper.txt', 'file://second/docs/paper.txt'],
+        ['/project', '//second/docs/paper.txt', 'file:///second/docs/paper.txt'],
     ])('omits the base ID outside %s for %s', (root, uri, expected) => {
         expect(getArtifactLocation(uri, root)).toEqual({ uri: expected });
+    });
+
+    test('omits the location when the root contains an unpaired surrogate', () => {
+        expect(getArtifactLocation('file.md', '/project/\uD800')).toBeUndefined();
     });
 
     test.each([

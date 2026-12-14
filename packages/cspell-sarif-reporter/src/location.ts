@@ -9,6 +9,7 @@ interface ArtifactLocation {
 }
 
 const windowsPath = /^(?:[a-z]:[\\/]|\\\\)/i;
+const unpairedSurrogate = /\p{Surrogate}/u;
 
 function getFilePath(uri: string) {
     if (windowsPath.test(uri) || !/^[a-z][a-z\d+.-]*:/i.test(uri)) return uri;
@@ -20,20 +21,23 @@ function getFilePath(uri: string) {
     return fileURLToPath(url, { windows });
 }
 
-function pathStyle(file: string) {
+function pathStyle(file: string, windows: boolean) {
     if (windowsPath.test(file)) return win32;
-    if (posix.isAbsolute(file)) return posix;
-    return undefined;
+    if (!posix.isAbsolute(file)) return undefined;
+    // A leading // can also be a POSIX path. Only treat it as UNC in a Windows context.
+    return windows && win32.parse(file).root.startsWith('//') ? win32 : posix;
 }
 
 export function getArtifactLocation(uri: string | undefined, root: string): ArtifactLocation | undefined {
     if (!uri || uri === 'stdin' || uri === '-') return undefined;
+    // URL conversion would silently replace unpaired surrogates with U+FFFD.
+    if (unpairedSurrogate.test(uri) || unpairedSurrogate.test(root)) return undefined;
     try {
         const file = getFilePath(uri);
         if (!file || file.includes('\0')) return undefined;
 
-        const rootStyle = pathStyle(root) ?? path;
-        const paths = pathStyle(file) ?? rootStyle;
+        const rootStyle = pathStyle(root, path === win32 || windowsPath.test(file)) ?? path;
+        const paths = pathStyle(file, rootStyle === win32) ?? rootStyle;
         const absolute = paths.resolve(root, file);
         if (paths === rootStyle) {
             const relative = paths.relative(root, absolute);
