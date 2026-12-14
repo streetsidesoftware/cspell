@@ -2,7 +2,7 @@ import { promises as fsp } from 'node:fs';
 import * as path from 'node:path';
 import streamConsumers from 'node:stream/consumers';
 
-import { toFileDirURL, toFilePathOrHref, toFileURL, urlRelative } from '@cspell/url';
+import { cleanUrl, toFileDirURL, toFilePathOrHref, toFileURL, urlRelative } from '@cspell/url';
 import type { BufferEncoding } from 'cspell-io';
 import { getStat, readFileText as cioReadFile, toURL } from 'cspell-io';
 import type { Document, SpellCheckFilePerf } from 'cspell-lib';
@@ -213,9 +213,15 @@ export function isNotDir(filename: string): Promise<boolean> {
     return isDir(filename).then((a) => !a);
 }
 
+/**
+ * How to show a file name:
+ * - a local file or a stdin URL: its path relative to `cwd`, or in full when it is outside `cwd`;
+ * - any other URL: without its user name, password, query or fragment.
+ */
 export function relativeToCwd(filename: string | URL, cwd: string | URL = process.cwd()): string {
     const urlCwd = toFileDirURL(cwd);
     const url = toFileURL(filename, urlCwd);
+    if (url.protocol !== 'file:' && !isStdinUrl(url)) return cleanUrl(url).href;
     const rel = urlRelative(urlCwd, url);
     if (rel.startsWith('..')) return toFilePathOrHref(url);
     return rel;

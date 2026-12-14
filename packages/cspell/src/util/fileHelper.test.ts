@@ -16,6 +16,7 @@ import {
     readFileInfo,
     readFileListFile,
     readFileListFiles,
+    relativeToCwd,
     resolveFilename,
     resolveFilenameToUrl,
 } from './fileHelper.js';
@@ -169,5 +170,22 @@ describe('fileHelper', () => {
     `('getFileSize errors $filename', async ({ filename, errorType }) => {
         filename = r(__dirname, filename);
         await expect(getFileSize(filename)).rejects.toThrow(errorType);
+    });
+
+    const remoteUrl = 'https://user:pw@example.com/project/cspell.json?token=abc#top';
+    const remoteClean = 'https://example.com/project/cspell.json';
+
+    test.each`
+        filename                       | cwd                       | expected
+        ${remoteUrl}                   | ${'file:///project/'}     | ${remoteClean}
+        ${remoteUrl}                   | ${'file:///project/sub/'} | ${remoteClean}
+        ${remoteUrl}                   | ${'file:///other/'}       | ${remoteClean}
+        ${new URL(remoteUrl)}          | ${'file:///project/'}     | ${remoteClean}
+        ${'data:text/plain,hello'}     | ${'file:///project/'}     | ${'data:text/plain,hello'}
+        ${'src/file.ts'}               | ${'file:///project/'}     | ${'src/file.ts'}
+        ${'file:///project/a/file.ts'} | ${'file:///project/'}     | ${'a/file.ts'}
+        ${'stdin:///project/file.txt'} | ${'file:///project/'}     | ${'file.txt'}
+    `('relativeToCwd $filename from $cwd', ({ filename, cwd, expected }) => {
+        expect(relativeToCwd(filename, cwd)).toBe(expected);
     });
 });
