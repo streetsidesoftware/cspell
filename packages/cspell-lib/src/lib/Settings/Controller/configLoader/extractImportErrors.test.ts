@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { extractImportWarnings } from './extractImportErrors.js';
 
 describe('extractImportWarnings', () => {
-    const warning = { code: 'test-warning', message: 'A test warning.' };
+    const warning = new Error('A test warning.');
     const withWarning = { filename: 'with-warning.json', warnings: [warning] };
     const withoutWarning = { filename: 'without-warning.json' };
     const withNoWarnings = { filename: 'no-warnings.json', warnings: [] };

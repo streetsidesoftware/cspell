@@ -16,6 +16,7 @@ export class InMemoryReporter implements CSpellReporter, InMemoryResult {
     errorCount = 0;
     debugCount = 0;
     infoCount = 0;
+    warningCount = 0;
     progressCount = 0;
     issues: Issue[] = [];
     runResult: RunResult | undefined;
@@ -36,6 +37,11 @@ export class InMemoryReporter implements CSpellReporter, InMemoryResult {
     info(message: string): void {
         this.infoCount += 1;
         this.log.push(`Info: ${message}`);
+    }
+
+    warning(message: string): void {
+        this.warningCount += 1;
+        this.log.push(`Warning: ${message}`);
     }
 
     debug(message: string): void {

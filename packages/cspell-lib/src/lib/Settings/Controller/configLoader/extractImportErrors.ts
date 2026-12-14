@@ -1,4 +1,4 @@
-import type { ImportFileRef, ImportFileWarning } from '@cspell/cspell-types';
+import type { ImportFileRef } from '@cspell/cspell-types';
 
 import type { CSpellSettingsWST } from './types.js';
 
@@ -39,7 +39,7 @@ export interface ImportFileRefWithError extends ImportFileRef {
 }
 
 export interface ImportFileRefWithWarnings extends ImportFileRef {
-    readonly warnings: readonly ImportFileWarning[];
+    readonly warnings: readonly Error[];
 }
 
 function isImportFileRefWithWarnings(ref: ImportFileRef): ref is ImportFileRefWithWarnings {

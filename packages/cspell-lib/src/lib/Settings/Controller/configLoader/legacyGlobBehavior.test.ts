@@ -4,7 +4,12 @@ import { pathToFileURL } from 'node:url';
 import { describe, expect, test } from 'vitest';
 
 import { getGlobMatcherForExcluding } from '../../../globs/getGlobMatcher.js';
-import { calculateLegacyGlobRoot, shouldWarnAboutLegacyGlobs } from './legacyGlobBehavior.js';
+import {
+    calculateLegacyGlobRoot,
+    createLegacyGlobBehaviorWarning,
+    isLegacyGlobBehaviorWarning,
+    shouldWarnAboutLegacyGlobs,
+} from './legacyGlobBehavior.js';
 
 describe('calculateLegacyGlobRoot', () => {
     const root = pathToFileURL('/repo/');
@@ -20,6 +25,32 @@ describe('calculateLegacyGlobRoot', () => {
         ${{ version: '0.1' }} | ${{}}                                  | ${'${cwd}'}
     `('$settings with $context', ({ settings, context, expected }) => {
         expect(calculateLegacyGlobRoot(settings, context)).toBe(expected);
+    });
+});
+
+describe('createLegacyGlobBehaviorWarning', () => {
+    test.each`
+        configFile                               | globRoot
+        ${'/project/cspell.json'}                | ${'.'}
+        ${'/project/.vscode/cspell.json'}        | ${'..'}
+        ${'/project/.config/cspell.config.yaml'} | ${'..'}
+    `('$configFile', ({ configFile, globRoot }) => {
+        const configUrl = new URL(configFile, 'file:///');
+        const warning = createLegacyGlobBehaviorWarning(configUrl);
+        expect(warning).toBeInstanceOf(Error);
+        expect(warning).toEqual(expect.objectContaining({ configUrl, globRoot }));
+        expect(warning.message).not.toContain('--root');
+    });
+});
+
+describe('isLegacyGlobBehaviorWarning', () => {
+    test.each`
+        error                                                                | expected
+        ${createLegacyGlobBehaviorWarning(new URL('file:///p/cspell.json'))} | ${true}
+        ${new Error('Globs in this config file use legacy behavior.')}       | ${false}
+        ${undefined}                                                         | ${false}
+    `('$error', ({ error, expected }) => {
+        expect(isLegacyGlobBehaviorWarning(error)).toBe(expected);
     });
 });
 

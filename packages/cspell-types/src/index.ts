@@ -33,6 +33,7 @@ export type {
     ResultEmitter,
     RunResult,
     SpellingErrorEmitter,
+    WarningEmitter,
 } from './CSpellReporter.js';
 export type { ReportingConfiguration, UnknownWordsChoices, UnknownWordsConfiguration } from './CSpellReporter.js';
 export { IssueType, MessageTypes } from './CSpellReporter.js';
@@ -61,7 +62,6 @@ export type {
     GlobDef,
     IgnorePathPresets,
     ImportFileRef,
-    ImportFileWarning,
     InMemorySource,
     LanguageId,
     LanguageIdMultiple,

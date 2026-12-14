@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 
 import type { Issue, RunResult } from '@cspell/cspell-types';
 import type { CheckTextInfo } from 'cspell-lib';
-import { getDefaultConfigLoader, MessageTypes } from 'cspell-lib';
+import { getDefaultConfigLoader } from 'cspell-lib';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import * as App from './application.mjs';
@@ -280,18 +280,20 @@ describe('Validate the Application', () => {
             testOptions,
             async ({ legacyGlobBehavior, warns }) => {
                 const reporter = new InMemoryReporter();
-                const info = vi.spyOn(reporter, 'info');
+                const warning = vi.spyOn(reporter, 'warning');
                 const result = await App.lint(
                     ['**'],
                     { root: j(globRoot, 'project'), config, legacyGlobBehavior },
                     reporter,
                 );
-                const warnings = info.mock.calls.filter(([message]) =>
-                    message.includes('The `--root` option causes globs'),
-                );
-                expect(warnings).toEqual(
-                    warns ? [[expect.stringContaining('cspell.no-version.json'), MessageTypes.Warning]] : [],
-                );
+                const configUrl = pathToFileURL(j(globRoot, 'configs', 'cspell.no-version.json'));
+                const expected = [
+                    [
+                        expect.stringMatching(/The `--root` option causes globs[^]*File: .*cspell\.no-version\.json/),
+                        expect.objectContaining({ configUrl, globRoot: '.' }),
+                    ],
+                ];
+                expect(warning.mock.calls).toEqual(warns ? expected : []);
                 expect(result.errors).toBe(0);
             },
         );

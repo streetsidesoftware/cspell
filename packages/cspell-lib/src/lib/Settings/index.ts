@@ -7,6 +7,7 @@ export type {
     CSpellConfigFile,
     ICSpellConfigFile,
     ImportFileRefWithWarnings,
+    LegacyGlobBehaviorWarning,
     StopAtLocation,
 } from './Controller/configLoader/index.js';
 export {
@@ -20,6 +21,7 @@ export {
     getDefaultConfigLoader,
     getGlobalSettings,
     getGlobalSettingsAsync,
+    isLegacyGlobBehaviorWarning,
     loadConfig,
     loadPnP,
     readConfigFile,

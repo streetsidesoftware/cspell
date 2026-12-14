@@ -66,6 +66,7 @@ import {
     searchForConfig,
 } from './defaultConfigLoader.js';
 import { extractImportErrors, extractImports } from './extractImportErrors.js';
+import { isLegacyGlobBehaviorWarning } from './legacyGlobBehavior.js';
 import { readSettings } from './readSettings.js';
 import { readSettingsFiles } from './readSettingsFiles.js';
 
@@ -1111,12 +1112,9 @@ describe('setContext', () => {
         const root = pathToFileURL(rp('samples/'));
         const loader = createConfigLoader(undefined, { root });
         const settings = await loader.readSettingsAsync(filename);
-        expect(settings.__importRef?.warnings).toEqual([
-            {
-                code: 'legacy-glob-behavior',
-                message: expect.stringMatching(/"globRoot": "\$\{root\}".*"globRoot": "\."/),
-            },
-        ]);
+        const warnings = settings.__importRef?.warnings;
+        expect(warnings).toEqual([expect.objectContaining({ configUrl: pathToFileURL(filename), globRoot: '.' })]);
+        expect(isLegacyGlobBehaviorWarning(warnings?.[0])).toBe(true);
         expect(mockedLogWarning).not.toHaveBeenCalled();
 
         loader.setContext({ root, legacyGlobBehavior: false });

@@ -26,18 +26,8 @@ export interface ImportFileRef {
     /**
      * Problems found while loading the file that don't stop it from being used.
      */
-    readonly warnings?: readonly ImportFileWarning[] | undefined;
+    readonly warnings?: readonly Error[] | undefined;
     referencedBy?: Source[];
-}
-
-/**
- * A problem found while loading a config file that doesn't stop it from being used.
- */
-export interface ImportFileWarning {
-    /** Names the kind of warning, such as `legacy-glob-behavior`, so a caller can recognize it. */
-    readonly code: string;
-    /** The message to show the user. */
-    readonly message: string;
 }
 
 export interface CSpellSettingsWithSourceTrace extends CSpellSettings {

@@ -1,4 +1,4 @@
-import type { Glob, ImportFileWarning } from '@cspell/cspell-types';
+import type { Glob } from '@cspell/cspell-types';
 
 import { configSettingsFileVersion0_1 } from '../../constants.js';
 import type { ConfigLoaderContext } from './ConfigLoaderContext.js';
@@ -86,14 +86,43 @@ function isExcludeGlobDependentUponGlobRoot(glob: Glob): boolean {
 }
 
 /**
- * Return the warning for a config file whose glob root the legacy glob behavior moves.
+ * A warning about a config file whose globs the legacy glob behavior makes relative to the root.
+ */
+export interface LegacyGlobBehaviorWarning extends Error {
+    /** The config file. */
+    readonly configUrl: URL;
+    /**
+     * The `globRoot` that makes the config file's globs relative to the config file:
+     * - `..` for a config file in a `.vscode` or `.config` folder;
+     * - `.` for any other config file.
+     */
+    readonly globRoot: '.' | '..';
+}
+
+/**
+ * Tell whether an error is a {@link LegacyGlobBehaviorWarning}.
+ * @param error - The error to check.
+ */
+export function isLegacyGlobBehaviorWarning(error: unknown): error is LegacyGlobBehaviorWarning {
+    return error instanceof LegacyGlobWarning;
+}
+
+/**
+ * Create the warning for a config file whose glob root the legacy glob behavior moves.
  * @param urlSettingsFile - The config file.
  */
-export function legacyGlobBehaviorWarning(urlSettingsFile: URL): ImportFileWarning {
-    const message =
-        'The `--root` option causes globs in this config file to use legacy behavior ' +
-        'that will change in an upcoming version. ' +
-        'Use "globRoot": "${root}" to keep the legacy behavior and ' +
-        `"globRoot": "${calculateRelativeGlobRoot(urlSettingsFile)}" to use the new behavior.`;
-    return { code: 'legacy-glob-behavior', message };
+export function createLegacyGlobBehaviorWarning(urlSettingsFile: URL): LegacyGlobBehaviorWarning {
+    return new LegacyGlobWarning(urlSettingsFile, calculateRelativeGlobRoot(urlSettingsFile));
+}
+
+class LegacyGlobWarning extends Error implements LegacyGlobBehaviorWarning {
+    readonly configUrl: URL;
+    readonly globRoot: '.' | '..';
+
+    constructor(configUrl: URL, globRoot: '.' | '..') {
+        super('Globs in this config file use legacy behavior that will change in an upcoming version.');
+        this.name = 'LegacyGlobBehaviorWarning';
+        this.configUrl = configUrl;
+        this.globRoot = globRoot;
+    }
 }
