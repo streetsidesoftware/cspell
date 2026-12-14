@@ -2,7 +2,7 @@ import type { UserConfig } from '@internal/tsdown';
 import { createConfig } from '@internal/tsdown';
 
 /**
- * The public API files in `api/`, one for each package entry point.
+ * The package entry points, one build each, so the API files in `api/` share no chunks with hashed names.
  */
 const apiEntries: Record<string, string>[] = [
     { api: 'src/index.mts' },
@@ -28,7 +28,7 @@ export default createConfig([
 ]) as UserConfig[];
 
 /**
- * One build for each entry point, so the API files share no chunks with hashed names.
+ * The declaration-only build of one entry point into `api/`.
  */
 function apiConfig(entry: Record<string, string>): UserConfig {
     return {
@@ -37,7 +37,6 @@ function apiConfig(entry: Record<string, string>): UserConfig {
         format: ['esm'],
         fixedExtension: false,
         dts: { dtsOnly: true, sourcemap: false },
-        sourcemap: 'hidden',
         clean: true,
     };
 }
