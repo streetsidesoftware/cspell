@@ -192,6 +192,7 @@ describe('fileHelper', () => {
         ${'file:///project/a/file.ts'} | ${'file:///project/'}     | ${'a/file.ts'}
         ${'stdin:///project/file.txt'} | ${'file:///project/'}     | ${'file.txt'}
         ${'stdin:///project/file.txt'} | ${'file:///project/sub/'} | ${'stdin:///project/file.txt'}
+        ${'stdin:///other/deep/x.txt'} | ${'file:///project/'}     | ${'/other/deep/x.txt'}
     `(
         'relativeToCwd shows a local or stdin name relative to cwd, unless it is outside: $filename from $cwd',
         ({ filename, cwd, expected }) => {

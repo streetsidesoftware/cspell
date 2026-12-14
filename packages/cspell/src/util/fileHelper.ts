@@ -217,8 +217,8 @@ export function isNotDir(filename: string): Promise<boolean> {
  * Give the name to show for a file.
  *
  * - A local file or a stdin URL inside `cwd`: its path relative to `cwd`.
- * - A local file outside `cwd`: an absolute path.
- * - A stdin URL outside `cwd`, or any other URL: its href.
+ * - A local file or a stdin URL outside `cwd`: an absolute path, or a stdin URL's href.
+ * - Any other URL: its href.
  *
  * A URL is shown without its user name, password, query or fragment.
  */
