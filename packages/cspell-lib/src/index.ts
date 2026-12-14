@@ -68,6 +68,7 @@ export {
     ExclusionHelper,
     extractDependencies,
     extractImportErrors,
+    extractImportRefs,
     FeatureFlags,
     fileToDocument,
     fileToTextDocument,

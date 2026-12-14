@@ -44,6 +44,7 @@ export {
     defaultFileName as defaultSettingsFilename,
     extractDependencies,
     extractImportErrors,
+    extractImportRefs,
     finalizeSettings,
     getCachedFileSize,
     getDefaultBundledSettingsAsync,

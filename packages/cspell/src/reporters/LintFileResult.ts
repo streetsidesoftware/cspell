@@ -8,6 +8,7 @@ export type IssuePayload = { issue: Issue; reportOptions?: ReportIssueOptions | 
 export type InfoPayload = Parameters<FinalizedReporter['info']>;
 export type DebugPayload = Parameters<FinalizedReporter['debug']>;
 export type ErrorPayload = Parameters<FinalizedReporter['error']>;
+export type WarningPayload = Parameters<FinalizedReporter['warning']>;
 
 export interface IssueReportItem {
     type: 'issue';
@@ -29,7 +30,12 @@ export interface ErrorReportItem {
     payload: ErrorPayload;
 }
 
-export type ReportItem = InfoReportItem | DebugReportItem | ErrorReportItem;
+export interface WarningReportItem {
+    type: 'warning';
+    payload: WarningPayload;
+}
+
+export type ReportItem = InfoReportItem | DebugReportItem | ErrorReportItem | WarningReportItem;
 
 export interface LintFileResult {
     fileInfo: FileInfo;
@@ -49,6 +55,7 @@ export interface ProcessFileReporter {
     info(...params: Parameters<FinalizedReporter['info']>): void;
     debug(...params: Parameters<FinalizedReporter['debug']>): void;
     error(...params: Parameters<FinalizedReporter['error']>): void;
+    warning(...params: Parameters<FinalizedReporter['warning']>): void;
 }
 
 export interface LintFileReporter extends ProcessFileReporter {

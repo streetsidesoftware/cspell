@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 
 import { toFileDirURL } from '@cspell/url';
 
+import { isOnHostOf } from '../util/url.js';
 import type { DictionaryPathFormat } from './DictionaryPathFormat.js';
 
 export interface PathInterface {
@@ -93,10 +94,6 @@ export function formatDictionaryLocation(
     relPath = isNodeModule ? relPath.slice(idxNodeModule) : relPath;
     const usePath = relPath.length < text.length ? relPath : text;
     return trimMidPath(usePath, maxWidth, iPath.sep);
-}
-
-function isOnHostOf(url: URL, base: URL): boolean {
-    return url.protocol === base.protocol && url.host === base.host;
 }
 
 /**

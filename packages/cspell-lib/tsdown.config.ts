@@ -9,8 +9,7 @@ export default createConfig([
         outDir: 'api',
         format: ['esm'],
         fixedExtension: false,
-        dts: { emitDtsOnly: true, sourcemap: false },
-        sourcemap: 'hidden',
+        dts: { dtsOnly: true, sourcemap: false },
         clean: true,
     },
     {

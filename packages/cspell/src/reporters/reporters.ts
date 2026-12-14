@@ -13,7 +13,7 @@ import type {
     ReportIssueOptions,
     RunResult,
 } from '@cspell/cspell-types';
-import { IssueType, unknownWordsChoices } from '@cspell/cspell-types';
+import { IssueType, MessageTypes, unknownWordsChoices } from '@cspell/cspell-types';
 import { dynamicImport } from '@cspell/dynamic-import';
 
 import { pkgDir } from '../pkgInfo.js';
@@ -118,6 +118,8 @@ export function finalizeReporter(reporter: CSpellReporter | undefined): Finalize
         debug: (...params) => reporter.debug?.(...params),
         progress: (...params) => reporter.progress?.(...params),
         error: (...params) => reporter.error?.(...params),
+        warning: (message, warning) =>
+            reporter.warning ? reporter.warning(message, warning) : reporter.info?.(message, MessageTypes.Warning),
         result: (...params) => reporter.result?.(...params),
         features: reporter.features,
     };
@@ -133,6 +135,7 @@ function reporterIsFinalized(reporter: CSpellReporter | FinalizedReporter | unde
             typeof reporter.info === 'function' &&
             typeof reporter.debug === 'function' &&
             typeof reporter.error === 'function' &&
+            typeof reporter.warning === 'function' &&
             typeof reporter.progress === 'function' &&
             typeof reporter.result === 'function') ||
         false
@@ -228,6 +231,12 @@ export class LintReporter {
         }
     }
 
+    warning(...params: Parameters<FinalizedReporter['warning']>): void {
+        for (const reporter of this.#reporters) {
+            reporter.warning(...params);
+        }
+    }
+
     progress(...params: Parameters<FinalizedReporter['progress']>): void {
         for (const reporter of this.#reporters) {
             reporter.progress(...params);
@@ -320,6 +329,10 @@ export class ReportItemCollector implements ProcessFileReporter {
     error(...params: Parameters<FinalizedReporter['error']>): void {
         this.#items.push({ type: 'error', payload: params });
     }
+
+    warning(...params: Parameters<FinalizedReporter['warning']>): void {
+        this.#items.push({ type: 'warning', payload: params });
+    }
 }
 
 export function replayReportItems(reportItemsCollection: ReportItemsCollection, reporter: LintFileReporter): void {
@@ -337,6 +350,10 @@ export function replayReportItems(reportItemsCollection: ReportItemsCollection, 
             }
             case 'error': {
                 reporter.error(...item.payload);
+                break;
+            }
+            case 'warning': {
+                reporter.warning(...item.payload);
                 break;
             }
         }

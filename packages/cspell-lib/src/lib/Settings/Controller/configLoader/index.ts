@@ -25,6 +25,7 @@ export {
     searchForConfig,
     searchForConfigWithResolvedStops,
 } from './defaultConfigLoader.js';
-export { extractImportErrors, type ImportFileRefWithError } from './extractImportErrors.js';
+export type { ImportFileRefWithError } from './extractImportErrors.js';
+export { extractImportErrors, extractImportRefs } from './extractImportErrors.js';
 export { readSettings } from './readSettings.js';
 export { readSettingsFiles } from './readSettingsFiles.js';

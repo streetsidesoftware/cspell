@@ -65,7 +65,7 @@ import {
     readRawSettings,
     searchForConfig,
 } from './defaultConfigLoader.js';
-import { extractImportErrors, extractImports } from './extractImportErrors.js';
+import { extractImportErrors, extractImportRefs } from './extractImportErrors.js';
 import { readSettings } from './readSettings.js';
 import { readSettingsFiles } from './readSettingsFiles.js';
 
@@ -496,7 +496,7 @@ describe('Validate search/load config files', () => {
         expect(searchResult.url.href).toEqual(url.href);
         const settings = await loader.mergeConfigFileWithImports(searchResult);
         expect(settings?.__importRef?.filename).toEqual(fileURLToPath(url));
-        expect(extractImports(settings)).toEqual(expectedImports);
+        expect(extractImportRefs(settings)).toEqual(expectedImports);
     });
 
     test.each`
@@ -1105,22 +1105,19 @@ describe('setContext', () => {
         expect((await loader.readSettingsAsync(filename)).globRoot).toBe(path.dirname(filename));
     });
 
-    test('warns once for a config file whose globs the legacy glob behavior moves', async () => {
+    test('records a warning on a config file whose globs the legacy glob behavior moves', async () => {
         mockedLogWarning.mockClear();
         const filename = await writeConfig('set-context-warning');
         const root = pathToFileURL(rp('samples/'));
         const loader = createConfigLoader(undefined, { root });
-        await loader.readSettingsAsync(filename);
-        await loader.readSettingsAsync(filename);
-        expect(mockedLogWarning).toHaveBeenCalledTimes(1);
-        expect(mockedLogWarning).toHaveBeenLastCalledWith(expect.stringContaining('"globRoot": "${root}"'));
-        expect(mockedLogWarning).toHaveBeenLastCalledWith(expect.stringContaining('"globRoot": "."'));
-        expect(mockedLogWarning).toHaveBeenLastCalledWith(expect.stringContaining('set-context-warning'));
-
-        mockedLogWarning.mockClear();
-        loader.setContext({ root, legacyGlobBehavior: false });
-        await loader.readSettingsAsync(filename);
+        const settings = await loader.readSettingsAsync(filename);
+        expect(settings.__importRef?.warnings).toEqual([
+            expect.objectContaining({ code: 'legacy-glob-behavior', globRoot: '.' }),
+        ]);
         expect(mockedLogWarning).not.toHaveBeenCalled();
+
+        loader.setContext({ root, legacyGlobBehavior: false });
+        expect((await loader.readSettingsAsync(filename)).__importRef?.warnings).toBeUndefined();
     });
 
     test.each`

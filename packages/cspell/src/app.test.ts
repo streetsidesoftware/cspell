@@ -7,7 +7,7 @@ import * as Util from 'node:util';
 import { toFileDirURL } from '@cspell/url';
 import chalk from 'chalk';
 import * as Commander from 'commander';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 
 import * as app from './app.mjs';
 import { console } from './console.js';
@@ -391,6 +391,22 @@ describe('Validate cli', () => {
         expect(logger.normalizedHistory()).toMatchSnapshot();
     });
 
+    test.each`
+        command           | testArgs
+        ${'check'}        | ${['check', pathRoot('LICENSE')]}
+        ${'check --json'} | ${['check', '--json', pathRoot('LICENSE')]}
+        ${'dictionaries'} | ${['dictionaries']}
+        ${'trace'}        | ${['trace', 'hello']}
+        ${'suggest'}      | ${['suggest', 'hello']}
+    `('app $command reports a broken config found by searching', async ({ testArgs }: { testArgs: string[] }) => {
+        const cwd = vi.spyOn(process, 'cwd').mockReturnValue(pathFix('import/searched-import-error'));
+        onTestFinished(() => cwd.mockRestore());
+        const result = app.run(getCommander(), argv(...testArgs));
+        await expect(result).rejects.toThrow(app.CheckFailed);
+        expect(log).not.toHaveBeenCalled();
+        expect(logger.normalizedHistory()).toMatchSnapshot();
+    });
+
     interface CheckJsonFileResult {
         filename: string;
         items?: { text: string; startPos: number; endPos: number; flagIE: string; isError?: boolean }[];
@@ -697,7 +713,7 @@ describe('Validate cli', () => {
             expect(output.includes('zqxsrc')).toBe(true);
             // `/generated/**` in `sub/cspell.json` misses `sub/generated` while it's relative to the root.
             expect(output.includes('zqxgenerated')).toBe(warns);
-            expect(output.includes('Use \\"globRoot\\": \\"${root}\\"')).toBe(warns);
+            expect(output.split('Use \\"globRoot\\": \\"${root}\\"').length - 1).toBe(warns ? 1 : 0);
             expect(/sub[\\/]+cspell\.json/.test(output)).toBe(warns);
         });
     });

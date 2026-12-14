@@ -4,7 +4,11 @@ import { pathToFileURL } from 'node:url';
 import { describe, expect, test } from 'vitest';
 
 import { getGlobMatcherForExcluding } from '../../../globs/getGlobMatcher.js';
-import { calculateLegacyGlobRoot, shouldWarnAboutLegacyGlobs } from './legacyGlobBehavior.js';
+import {
+    calculateLegacyGlobRoot,
+    LegacyGlobBehaviorWarning,
+    shouldWarnAboutLegacyGlobs,
+} from './legacyGlobBehavior.js';
 
 describe('calculateLegacyGlobRoot', () => {
     const root = pathToFileURL('/repo/');
@@ -20,6 +24,22 @@ describe('calculateLegacyGlobRoot', () => {
         ${{ version: '0.1' }} | ${{}}                                  | ${'${cwd}'}
     `('$settings with $context', ({ settings, context, expected }) => {
         expect(calculateLegacyGlobRoot(settings, context)).toBe(expected);
+    });
+});
+
+describe('LegacyGlobBehaviorWarning', () => {
+    test.each`
+        configFile                               | globRoot
+        ${'/project/cspell.json'}                | ${'.'}
+        ${'/project/.vscode/cspell.json'}        | ${'..'}
+        ${'/project/.config/cspell.config.yaml'} | ${'..'}
+    `('$configFile', ({ configFile, globRoot }) => {
+        const url = new URL(configFile, 'file:///');
+        const warning = new LegacyGlobBehaviorWarning(url);
+        expect(warning).toBeInstanceOf(Error);
+        expect(warning).toEqual(expect.objectContaining({ code: 'legacy-glob-behavior', globRoot }));
+        expect(warning.url).toBe(url);
+        expect(warning.message).not.toContain('--root');
     });
 });
 

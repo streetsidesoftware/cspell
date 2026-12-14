@@ -1,4 +1,4 @@
-import { AdvancedCSpellSettingsWithSourceTrace, CSpellSettings, CSpellSettingsWithSourceTrace, CSpellUserSettings, DictionaryDefinition, DictionaryDefinitionAugmented, DictionaryDefinitionCustom, DictionaryDefinitionInline, DictionaryDefinitionPreferred, DictionaryDefinitionSimple, DictionaryId, DictionaryReference, DocumentParser, Glob, GlobDef, ImportFileRef, Issue, LocaleId, MappedText, ParsedText, Parser, PnPSettings, Range, ReportingConfiguration, TextDocumentOffset, TextOffset } from "@cspell/cspell-types";
+import { AdvancedCSpellSettingsWithSourceTrace, CSpellError, CSpellSettings, CSpellSettingsWithSourceTrace, CSpellUserSettings, DictionaryDefinition, DictionaryDefinitionAugmented, DictionaryDefinitionCustom, DictionaryDefinitionInline, DictionaryDefinitionPreferred, DictionaryDefinitionSimple, DictionaryId, DictionaryReference, DocumentParser, Glob, GlobDef, ImportFileRef, Issue, LocaleId, MappedText, ParsedText, Parser, PnPSettings, Range, ReportingConfiguration, TextDocumentOffset, TextOffset } from "@cspell/cspell-types";
 import { FSCapabilityFlags, VFileSystem, VFileSystem as VFileSystem$1, VFileSystemProvider, VirtualFS, VirtualFS as VirtualFS$1, asyncIterableToArray, readFileText as readFile, readFileTextSync as readFileSync, writeToFile, writeToFileIterable, writeToFileIterableP } from "cspell-io";
 import { CompoundWordsMethod, WeightMap } from "cspell-trie-lib";
 import { CSpellConfigFile, CSpellConfigFile as CSpellConfigFile$1, ICSpellConfigFile, ICSpellConfigFile as ICSpellConfigFile$1 } from "cspell-config-lib";
@@ -272,7 +272,7 @@ export declare function finalizeSettings(settings: CSpellSettingsWSTO | CSpellSe
  */
 export declare function getSources(settings: CSpellSettingsWSTO): CSpellSettingsWSTO[];
 interface ImportFileRefWithError extends ImportFileRef {
-  error: Error;
+  error: CSpellError;
 }
 interface ConfigurationDependencies {
   configFiles: string[];
@@ -485,8 +485,13 @@ export declare function getCachedFileSize(): number;
 export declare function getDefaultConfigLoader(): IConfigLoader;
 export declare function readRawSettings(filename: string | URL, relativeTo?: string | URL): Promise<CSpellSettingsWST>;
 export declare function extractImportErrors(settings: CSpellSettingsWST): ImportFileRefWithError$1[];
+/**
+ * Get the config files that settings were loaded from, each once, with any error or warnings found while loading it.
+ * @param settings - The settings.
+ */
+export declare function extractImportRefs(settings: CSpellSettingsWST): ImportFileRef[];
 interface ImportFileRefWithError$1 extends ImportFileRef {
-  error: Error;
+  error: CSpellError;
 }
 /**
  * Read / import a cspell configuration file.
