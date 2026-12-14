@@ -6,6 +6,7 @@ import type {
     CSpellSettings,
     CSpellSettingsWithSourceTrace,
     Document,
+    ImportFileRef,
     ImportFileRefWithError,
     Issue,
     SpellCheckFileResult,
@@ -14,7 +15,6 @@ import type {
 } from 'cspell-lib';
 import {
     extractDependencies,
-    extractImportErrors,
     extractImportRefs,
     MessageTypes,
     spellCheckDocument,
@@ -199,31 +199,32 @@ function calcDependencies(config: CSpellSettings): ConfigDependencies {
     return { files: [...configFiles, ...dictionaryFiles] };
 }
 
-function reportConfigurationErrors(
-    reporter: ProcessFileReporter,
-    config: CSpellSettings,
-    processFileOptions: ProcessFileOptions,
-): number {
-    const errors = extractImportErrors(config);
-    return reportImportErrors(reporter, errors, processFileOptions);
-}
-
 function reportImportErrors(
     reporter: ProcessFileReporter,
     errors: ImportFileRefWithError[],
     processFileOptions: ProcessFileOptions,
 ): number {
-    const { configErrors } = processFileOptions;
     let count = 0;
-    errors.forEach((ref) => {
-        const key = ref.error.toString();
-        if (configErrors.has(key)) return;
-        configErrors.add(key);
-        count += 1;
-        reporter.error('Configuration', ref.error);
-    });
-
+    for (const ref of errors) {
+        count += reportImportError(reporter, ref.error, processFileOptions);
+    }
     return count;
+}
+
+/**
+ * @returns 1 if the error was reported, 0 if it was reported before.
+ */
+function reportImportError(
+    reporter: ProcessFileReporter,
+    error: Error,
+    processFileOptions: ProcessFileOptions,
+): number {
+    const { configErrors } = processFileOptions;
+    const key = error.toString();
+    if (configErrors.has(key)) return 0;
+    configErrors.add(key);
+    reporter.error('Configuration', error);
+    return 1;
 }
 
 function reportSpellingResultConfigErrors(
@@ -249,30 +250,46 @@ function reportSpellingResultConfigErrors(
     return count;
 }
 
-export function countConfigErrors(
+/**
+ * Report each config file's error and warnings once per run.
+ * @returns the number of errors reported.
+ */
+export function reportConfigProblems(
     reporter: ProcessFileReporter,
-    configInfo: ConfigInfo,
+    config: CSpellSettingsWithSourceTrace,
     processFileOptions: ProcessFileOptions,
 ): number {
-    return reportConfigurationErrors(reporter, configInfo.config, processFileOptions);
+    let count = 0;
+    for (const ref of extractImportRefs(config)) {
+        if (ref.error) count += reportImportError(reporter, ref.error, processFileOptions);
+        reportImportWarnings(reporter, ref, processFileOptions);
+    }
+    return count;
 }
 
 /**
  * Report each config file's warnings once per run.
+ * A file's errors come from its spell check result.
  */
-export function reportConfigWarnings(
+function reportConfigWarnings(
     reporter: ProcessFileReporter,
     config: CSpellSettingsWithSourceTrace,
     processFileOptions: ProcessFileOptions,
 ): void {
+    extractImportRefs(config).forEach((ref) => reportImportWarnings(reporter, ref, processFileOptions));
+}
+
+function reportImportWarnings(
+    reporter: ProcessFileReporter,
+    ref: ImportFileRef,
+    processFileOptions: ProcessFileOptions,
+): void {
     const { configWarnings } = processFileOptions;
-    for (const ref of extractImportRefs(config)) {
-        for (const warning of ref.warnings ?? []) {
-            const message = `${configWarningText(warning)}\n  File: "${toMessageFileName(ref.filename)}"`;
-            if (configWarnings.has(message)) continue;
-            configWarnings.add(message);
-            reporter.warning(message, warning);
-        }
+    for (const warning of ref.warnings ?? []) {
+        const message = `${configWarningText(warning)}\n  File: "${toMessageFileName(ref.filename)}"`;
+        if (configWarnings.has(message)) continue;
+        configWarnings.add(message);
+        reporter.warning(message, warning);
     }
 }
 

@@ -50,7 +50,7 @@ import { writeFileOrStream } from '../util/writeFile.js';
 import { calcCacheSettings } from './cache/index.js';
 import type { LintRequest } from './LintRequest.js';
 import type { ProcessFileOptions } from './processFile.js';
-import { countConfigErrors, reportConfigWarnings } from './processFile.js';
+import { reportConfigProblems } from './processFile.js';
 import type { ProcessFilesOptions } from './processFiles.js';
 import { processFiles, runResult } from './processFiles.js';
 import type { FileToProcess } from './types.js';
@@ -137,8 +137,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
             reporter.info(`Config Files Found:\n    ${configFiles}\n`, MessageTypes.Info);
         }
 
-        reportConfigWarnings(reporter, configInfo.config, processFileOptions);
-        const configErrorCount = countConfigErrors(reporter, configInfo, processFileOptions);
+        const configErrorCount = reportConfigProblems(reporter, configInfo.config, processFileOptions);
         if (configErrorCount && cfg.options.exitCode !== false && !cfg.options.continueOnError) {
             return runResult({ errors: configErrorCount });
         }
