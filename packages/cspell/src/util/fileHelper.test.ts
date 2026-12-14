@@ -16,6 +16,7 @@ import {
     readFileInfo,
     readFileListFile,
     readFileListFiles,
+    relativeToCwd,
     resolveFilename,
     resolveFilenameToUrl,
 } from './fileHelper.js';
@@ -169,5 +170,56 @@ describe('fileHelper', () => {
     `('getFileSize errors $filename', async ({ filename, errorType }) => {
         filename = r(__dirname, filename);
         await expect(getFileSize(filename)).rejects.toThrow(errorType);
+    });
+
+    const remoteUrl = 'https://user:pw@example.com/project/cspell.json?token=abc#top';
+    const remoteClean = 'https://example.com/project/cspell.json';
+    const remoteCwd = 'https://example.com/project/';
+
+    test.each`
+        filename                               | cwd                       | expected
+        ${remoteUrl}                           | ${'file:///project/'}     | ${remoteClean}
+        ${remoteUrl}                           | ${'file:///project/sub/'} | ${remoteClean}
+        ${remoteUrl}                           | ${'file:///other/'}       | ${remoteClean}
+        ${new URL(remoteUrl)}                  | ${'file:///project/'}     | ${remoteClean}
+        ${'data:text/plain,a'}                 | ${'file:///project/'}     | ${'data:text/plain,a'}
+        ${'https://other.com/project/x.json'}  | ${remoteCwd}              | ${'https://other.com/project/x.json'}
+        ${'https://example.com:8080/x.json'}   | ${remoteCwd}              | ${'https://example.com:8080/x.json'}
+        ${'http://example.com/project/x.json'} | ${remoteCwd}              | ${'http://example.com/project/x.json'}
+        ${'file:///project/a.ts'}              | ${remoteCwd}              | ${'file:///project/a.ts'}
+    `(
+        'relativeToCwd shows a URL with another protocol or host as its cleaned href: $filename from $cwd',
+        ({ filename, cwd, expected }) => {
+            expect(relativeToCwd(filename, cwd)).toBe(expected);
+        },
+    );
+
+    test.each`
+        filename                              | cwd                       | expected
+        ${'src/file.ts'}                      | ${'file:///project/'}     | ${'src/file.ts'}
+        ${'file:///project/a/file.ts'}        | ${'file:///project/'}     | ${'a/file.ts'}
+        ${remoteUrl}                          | ${remoteCwd}              | ${'cspell.json'}
+        ${'sub/cspell.json'}                  | ${remoteCwd}              | ${'sub/cspell.json'}
+        ${'https://example.com/other/x.json'} | ${remoteCwd}              | ${'https://example.com/other/x.json'}
+        ${'../up/cspell.json'}                | ${remoteCwd}              | ${'https://example.com/up/cspell.json'}
+        ${'stdin:///project/file.txt'}        | ${'file:///project/'}     | ${'file.txt'}
+        ${'stdin:///project/file.txt'}        | ${'file:///project/sub/'} | ${'stdin:///project/file.txt'}
+        ${'stdin:///other/deep/x.txt'}        | ${'file:///project/'}     | ${'/other/deep/x.txt'}
+    `(
+        'relativeToCwd shows a name on the same host, or a stdin name, relative to cwd unless it is outside: $filename from $cwd',
+        ({ filename, cwd, expected }) => {
+            expect(relativeToCwd(filename, cwd)).toBe(expected);
+        },
+    );
+
+    test.each`
+        filename                       | cwd
+        ${resolveFilename('stdin')}    | ${process.cwd()}
+        ${resolveFilename('stdin:')}   | ${process.cwd()}
+        ${resolveFilename('stdin://')} | ${process.cwd()}
+        ${'stdin:///'}                 | ${'file:///project/'}
+        ${'stdin:///project/'}         | ${'file:///project/'}
+    `('relativeToCwd shows a stdin URL without a file name as stdin: $filename', ({ filename, cwd }) => {
+        expect(relativeToCwd(filename, cwd)).toBe('stdin');
     });
 });
