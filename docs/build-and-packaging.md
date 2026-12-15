@@ -196,8 +196,11 @@ Packages are published with npm [trusted publishing](https://docs.npmjs.com/trus
 accepts a trusted publisher for a package that already exists. Before the first release that includes a new public
 package, a maintainer has to:
 
-1. Publish a first version by hand, with a version lower than the one in `lerna.json`.
-2. Add the trusted publisher on npm, with the repository `streetsidesoftware/cspell` and the workflow `publish.yml`.
+1. Publish a first version by hand with `pnpm publish --provenance=false`, because provenance only works in CI. Use a
+   version lower than the one in `lerna.json` for this publish only, then set `version` back.
+1. Add the trusted publisher on npm: the repository `streetsidesoftware/cspell` and the workflow `publish.yml`, with
+   `npm publish` allowed. Do this at most two days before the release. npm expires a new trusted publisher that hasn't
+   published by then.
 
 ## CI
 
