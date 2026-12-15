@@ -3,7 +3,7 @@ Repository: googleapis/google-cloud-cpp
 Url: "https://github.com/googleapis/google-cloud-cpp.git"
 Args: ["--config=../../../../config/repositories/googleapis/google-cloud-cpp/cspell.json","--stop-config-search-at=../../../../repositories","**/*","-e","{*.BUILD,BUILD,CHANGELOG.md,*.sh,*.cfg,*.ps1,Dockerfile.*,*.Dockerfile,*.{yaml,xml,json,cmake}}"]
 Lines:
- CSpell: Files checked: 22254, skipped: 29, Issues found: 51159 in 8473 files.
+ CSpell: Files checked: 22254, skipped: 29, Issues found: 51079 in 8463 files.
  exit code: 1
 AGENTS.md:111:28    - Unknown word (nullopt)    -- absl::optional`, `absl::nullopt`, `absl::make_optional
 AGENTS.md:112:27    - Unknown word (monostate)  -- absl::variant`, `absl::monostate`, `absl::visit`, `absl
@@ -558,8 +558,6 @@ google/cloud/bigtable/testing/random_names.cc:47:41     - Unknown word (abcdefgh
 google/cloud/bigtable/tests/mutations_integration_test.cc:120:16    - Unknown word (decodeable) -- // *will* be decodeable to in int64_t. I don
 google/cloud/bigtable/tests/table_admin_integration_test.cc:228:16    - Unknown word (newfam)     -- "newfam", GC::Intersection(GC
 google/cloud/bigtable/tools/convert_acceptance_tests.py:87:13     - Unknown word (rowkey)     -- rowkey_string = base64.b64decode
-google/cloud/bigtable/value.cc:406:6     - Unknown word (Dedup)      -- void DedupProtoMapEntries(google
-google/cloud/bigtable/value.cc:410:36    - Unknown word (dedup)      -- bigtable::v2::ArrayValue dedup_array;
 google/cloud/bigtable/value_test.cc:868:14    - Unknown word (infval)     -- auto const infval = std::numeric_limits
 google/cloud/bigtable/value_test.cc:869:14    - Unknown word (nanval)     -- auto const nanval = std::nan("NaN");
 google/cloud/billing/budgets/v1/internal/budget_option_defaults.cc:40:8      - Unknown word (billingbudgets) -- "billingbudgets.googleapis.com");
@@ -843,10 +841,8 @@ google/cloud/storage/async/client_test.cc:500:7     - Unknown word (appendable) 
 google/cloud/storage/async/client_test.cc:771:59    - Unknown word (algorigthm) -- only-invalid-encryption-algorigthm"
 google/cloud/storage/async/idempotency_policy_test.cc:51:45     - Unknown word (metageneration) -- write_object_spec { if_metageneration_match: 42 })pb",
 google/cloud/storage/benchmarks/README.md:108:53    - Unknown word (venv)       -- and assume that the `venv` module is installed
-google/cloud/storage/benchmarks/README.md:10:60     - Unknown word (TTFB)       -- time to first byte (TTFB) is high, so
 google/cloud/storage/benchmarks/README.md:116:14    - Unknown word (vebm)       -- We will use `vebm` (for Virtual Environment
 google/cloud/storage/benchmarks/README.md:132:13    - Unknown word (plotnine)   -- pip install plotnine pandas
-google/cloud/storage/benchmarks/README.md:35:17     - Unknown word (ttfb)       -- tee tp-vs-cpu.ttfb.txt
 google/cloud/storage/benchmarks/aggregate_download_throughput_benchmark.cc:421:18    - Unknown word (Gbit)       -- << " Gbit/s=" << bandwidth <<
 google/cloud/storage/benchmarks/async_throughput_benchmark.cc:390:28    - Unknown word (guploader)  -- l = headers.find("x-guploader-uploadid");
 google/cloud/storage/benchmarks/async_throughput_benchmark.cc:97:11     - Unknown word (saturage)   -- 1) Try to saturage the egress path on the
@@ -904,7 +900,6 @@ google/cloud/storage/examples/storage_object_file_transfer_samples.cc:148:11    
 google/cloud/storage/examples/storage_object_file_transfer_samples.cc:148:19    - Unknown word (deserunt)      -- culpa qui officia deserunt mollit anim id est laborum
 google/cloud/storage/examples/storage_object_file_transfer_samples.cc:148:28    - Unknown word (mollit)        -- qui officia deserunt mollit anim id est laborum
 google/cloud/storage/examples/storage_object_file_transfer_samples.cc:148:47    - Unknown word (laborum)       -- deserunt mollit anim id est laborum.
-google/cloud/storage/grpc_plugin.h:198:65    - Unknown word (preprod)    -- same applies to the preprod
 google/cloud/storage/hashing_options_test.cc:41:19     - Unknown word (Tcrto)      -- EXPECT_EQ("nhB9nTcrtoJr2B01QqQZ1g==", actual
 google/cloud/storage/hashing_options_test.cc:57:16     - Unknown word (IEBA)       -- EXPECT_EQ("ImIEBA==", actual);
 google/cloud/storage/internal/async/connection_impl_appendable_upload_test.cc:135:40    - Unknown word (wopt)       -- grpc::WriteOptions wopt) {
@@ -912,9 +907,7 @@ google/cloud/storage/internal/async/connection_impl_read_hash_test.cc:17:11     
 google/cloud/storage/internal/async/connection_impl_upload_test.cc:496:42    - Unknown word (eksb)       -- sha256_bytes: "test-eksb"
 google/cloud/storage/internal/async/insert_object.cc:50:21     - Unknown word (Subcord)    -- auto next = data_.Subcord(0, n);
 google/cloud/storage/internal/async/writer_connection_buffered.cc:817:39    - Unknown word (unsatisified) -- call that returns an unsatisified future until the buffer
-google/cloud/storage/internal/attempt_timing_metrics_test.cc:76:39     - Unknown word (Ttfb)       -- emptTimingMetricsTest, RecordsTtfbAndRpcCallDurationWithAttribut
 google/cloud/storage/internal/connection_impl_file_upload_test.cc:221:49    - Unknown word (sdlkj)      -- resumable&upload_id=xa298sd_sdlkj2";
-google/cloud/storage/internal/grpc/channel_telemetry_test.cc:52:17     - Unknown word (Preprod)    -- auto constexpr kPreprodInterconnectEndpoint
 google/cloud/storage/internal/grpc/configure_client_context_test.cc:102:65    - Unknown word (AAAAAQ)     -- Pair(kFeaturesHeader, "AAAAAQ==")));
 google/cloud/storage/internal/grpc/default_options_test.cc:152:30    - Unknown word (Testbench)  -- DefaultOptionsGrpc, GrpcTestbenchStillInsecureWithRestEmulator
 google/cloud/storage/internal/grpc/metrics_exporter_impl_test.cc:897:75    - Unknown word (Doma)       -- vateServiceConnectWithUniverseDoma"

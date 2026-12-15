@@ -3,7 +3,7 @@ Repository: wireapp/wire-webapp
 Url: "https://github.com/wireapp/wire-webapp.git"
 Args: ["{apps,docs}/**/*.{js,ts,tsx,md,mjs,mts,cjs,cts}"]
 Lines:
- CSpell: Files checked: 3981, Issues found: 6475 in 1621 files.
+ CSpell: Files checked: 3981, Issues found: 6460 in 1618 files.
  exit code: 1
 apps/server/bin/copyServerAssets.mts:34:25     - Unknown word (ebextensions) -- const assetFolders = ['.ebextensions/', 'robots/', 'templates
 apps/server/bin/copyServerAssets.mts:44:53     - Unknown word (geolite)      -- import.meta.resolve('geolite2'))),
@@ -204,44 +204,43 @@ apps/webapp/rspack.config.dev.mts:28:26     - Unknown word (rspack)       -- con
 apps/webapp/rspack.config.dev.mts:31:24     - Unknown word (Rspack)       -- throw new Error('The Rspack development configuration
 apps/webapp/rspack.config.dev.mts:59:69     - Unknown word (Rspack)       -- ]), new ReactRefreshRspackPlugin()],
 apps/webapp/rspack.config.mts:112:16    - Unknown word (Rspack)     -- function createRspackConfiguration(mode:
-apps/webapp/rspack.config.mts:126:34    - Unknown word (browserslistrc) -- resolve(rootPath, '.browserslistrc'),
-apps/webapp/rspack.config.mts:131:64    - Unknown word (rspack)         -- node_modules/.cache/rspack-webapp'),
-apps/webapp/rspack.config.mts:193:21    - Unknown word (glsl)           -- test: /\.(glsl|vert|frag)$/,
+apps/webapp/rspack.config.mts:131:64    - Unknown word (rspack)     -- node_modules/.cache/rspack-webapp'),
+apps/webapp/rspack.config.mts:193:21    - Unknown word (glsl)       -- test: /\.(glsl|vert|frag)$/,
 apps/webapp/rspack.config.mts:19:24     - Unknown word (rspack)     -- import {rspack} from '@rspack/core';
 apps/webapp/rspack.config.mts:19:9      - Unknown word (rspack)     -- import {rspack} from '@rspack/core
 apps/webapp/rspack.config.mts:20:36     - Unknown word (rspack)     -- Configuration} from '@rspack/core';
-apps/webapp/rspack.config.mts:223:38    - Unknown word (Rspack)         -- rspack.SwcJsMinimizerRspackPlugin({
-apps/webapp/rspack.config.mts:231:11    - Unknown word (dexie)          -- dexie: {
-apps/webapp/rspack.config.mts:232:66    - Unknown word (Dexie)          -- applications lazily; keep the Dexie asset referenced by
-apps/webapp/rspack.config.mts:235:20    - Unknown word (dexie)          -- name: 'dexie',
-apps/webapp/rspack.config.mts:237:20    - Unknown word (dexie)          -- test: /dexie/,
+apps/webapp/rspack.config.mts:223:38    - Unknown word (Rspack)     -- rspack.SwcJsMinimizerRspackPlugin({
+apps/webapp/rspack.config.mts:231:11    - Unknown word (dexie)      -- dexie: {
+apps/webapp/rspack.config.mts:232:66    - Unknown word (Dexie)      -- applications lazily; keep the Dexie asset referenced by
+apps/webapp/rspack.config.mts:235:20    - Unknown word (dexie)      -- name: 'dexie',
+apps/webapp/rspack.config.mts:237:20    - Unknown word (dexie)      -- test: /dexie/,
 apps/webapp/rspack.config.mts:24:12     - Unknown word (Rspack)     -- import HtmlRspackPlugin from 'html-rspack
 apps/webapp/rspack.config.mts:24:36     - Unknown word (rspack)     -- HtmlRspackPlugin from 'html-rspack-plugin';
-apps/webapp/rspack.config.mts:255:21    - Unknown word (wireapp)        -- uniqueName: '@wireapp/webapp',
-apps/webapp/rspack.config.mts:266:22    - Unknown word (Rspack)         -- new rspack.CopyRspackPlugin({
-apps/webapp/rspack.config.mts:269:60    - Unknown word (mediapipe)      -- rootPath, 'node_modules/@mediapipe/tasks-vision/wasm')
-apps/webapp/rspack.config.mts:271:22    - Unknown word (mediapipe)      -- to: 'min/mediapipe/wasm',
-apps/webapp/rspack.config.mts:291:101   - Unknown word (tflite)         -- selfieMulticlass256x256.tflite'),
-apps/webapp/rspack.config.mts:291:61    - Unknown word (mediapipe)      -- configDirectoryPath, 'assets/mediapipeModels/selfieMulticlass
-apps/webapp/rspack.config.mts:291:83    - Unknown word (Multiclass)     -- mediapipeModels/selfieMulticlass256x256.tflite'),
-apps/webapp/rspack.config.mts:292:25    - Unknown word (mediapipe)      -- to: 'assets/mediapipe-models/selfie_multiclass
-apps/webapp/rspack.config.mts:292:49    - Unknown word (multiclass)     -- mediapipe-models/selfie_multiclass_256x256.tflite',
-apps/webapp/rspack.config.mts:292:68    - Unknown word (tflite)         -- selfie_multiclass_256x256.tflite',
-apps/webapp/rspack.config.mts:295:102   - Unknown word (tflite)         -- selfieSegmenterLandscape.tflite'),
-apps/webapp/rspack.config.mts:295:61    - Unknown word (mediapipe)      -- configDirectoryPath, 'assets/mediapipeModels/selfieSegmenterLandscap
-apps/webapp/rspack.config.mts:296:69    - Unknown word (tflite)         -- segmenter_landscape.tflite',
-apps/webapp/rspack.config.mts:308:43    - Unknown word (Multiclass)     -- mediapipeModels/selfieMulticlass256x256.tflite',
-apps/webapp/rspack.config.mts:308:61    - Unknown word (tflite)         -- selfieMulticlass256x256.tflite',
-apps/webapp/rspack.config.mts:324:18    - Unknown word (wireapp)        -- // `@wireapp/core-crypto` V11 ships
-apps/webapp/rspack.config.mts:327:30    - Unknown word (wireapp)        -- 'node_modules/@wireapp/core-crypto/dist/autogenerate
-apps/webapp/rspack.config.mts:334:15    - Unknown word (Rspack)         -- new HtmlRspackPlugin({
-apps/webapp/rspack.config.mts:354:11    - Unknown word (enormora)       -- '@enormora/clock$': path.resolve
-apps/webapp/rspack.config.mts:354:67    - Unknown word (enormora)       -- rootPath, 'node_modules/@enormora/clock/index.js'),
-apps/webapp/rspack.config.mts:355:11    - Unknown word (enormora)       -- '@enormora/fire-and-forget$': path
-apps/webapp/rspack.config.mts:355:77    - Unknown word (enormora)       -- rootPath, 'node_modules/@enormora/fire-and-forget/index
-apps/webapp/rspack.config.mts:356:14    - Unknown word (wireapp)        -- // `@wireapp/core-crypto` V11 only
-apps/webapp/rspack.config.mts:356:77    - Unknown word (wireapp)        -- import` condition. `@wireapp/core` is compiled to
-apps/webapp/rspack.config.mts:358:97    - Unknown word (corecrypto)     -- wireapp/core-crypto/dist/corecrypto.js'),
+apps/webapp/rspack.config.mts:255:21    - Unknown word (wireapp)    -- uniqueName: '@wireapp/webapp',
+apps/webapp/rspack.config.mts:266:22    - Unknown word (Rspack)     -- new rspack.CopyRspackPlugin({
+apps/webapp/rspack.config.mts:269:60    - Unknown word (mediapipe)  -- rootPath, 'node_modules/@mediapipe/tasks-vision/wasm')
+apps/webapp/rspack.config.mts:271:22    - Unknown word (mediapipe)  -- to: 'min/mediapipe/wasm',
+apps/webapp/rspack.config.mts:291:101   - Unknown word (tflite)     -- selfieMulticlass256x256.tflite'),
+apps/webapp/rspack.config.mts:291:61    - Unknown word (mediapipe)  -- configDirectoryPath, 'assets/mediapipeModels/selfieMulticlass
+apps/webapp/rspack.config.mts:291:83    - Unknown word (Multiclass) -- mediapipeModels/selfieMulticlass256x256.tflite'),
+apps/webapp/rspack.config.mts:292:25    - Unknown word (mediapipe)  -- to: 'assets/mediapipe-models/selfie_multiclass
+apps/webapp/rspack.config.mts:292:49    - Unknown word (multiclass) -- mediapipe-models/selfie_multiclass_256x256.tflite',
+apps/webapp/rspack.config.mts:292:68    - Unknown word (tflite)     -- selfie_multiclass_256x256.tflite',
+apps/webapp/rspack.config.mts:295:102   - Unknown word (tflite)     -- selfieSegmenterLandscape.tflite'),
+apps/webapp/rspack.config.mts:295:61    - Unknown word (mediapipe)  -- configDirectoryPath, 'assets/mediapipeModels/selfieSegmenterLandscap
+apps/webapp/rspack.config.mts:296:69    - Unknown word (tflite)     -- segmenter_landscape.tflite',
+apps/webapp/rspack.config.mts:308:43    - Unknown word (Multiclass) -- mediapipeModels/selfieMulticlass256x256.tflite',
+apps/webapp/rspack.config.mts:308:61    - Unknown word (tflite)     -- selfieMulticlass256x256.tflite',
+apps/webapp/rspack.config.mts:324:18    - Unknown word (wireapp)    -- // `@wireapp/core-crypto` V11 ships
+apps/webapp/rspack.config.mts:327:30    - Unknown word (wireapp)    -- 'node_modules/@wireapp/core-crypto/dist/autogenerate
+apps/webapp/rspack.config.mts:334:15    - Unknown word (Rspack)     -- new HtmlRspackPlugin({
+apps/webapp/rspack.config.mts:354:11    - Unknown word (enormora)   -- '@enormora/clock$': path.resolve
+apps/webapp/rspack.config.mts:354:67    - Unknown word (enormora)   -- rootPath, 'node_modules/@enormora/clock/index.js'),
+apps/webapp/rspack.config.mts:355:11    - Unknown word (enormora)   -- '@enormora/fire-and-forget$': path
+apps/webapp/rspack.config.mts:355:77    - Unknown word (enormora)   -- rootPath, 'node_modules/@enormora/fire-and-forget/index
+apps/webapp/rspack.config.mts:356:14    - Unknown word (wireapp)    -- // `@wireapp/core-crypto` V11 only
+apps/webapp/rspack.config.mts:356:77    - Unknown word (wireapp)    -- import` condition. `@wireapp/core` is compiled to
+apps/webapp/rspack.config.mts:358:97    - Unknown word (corecrypto) -- wireapp/core-crypto/dist/corecrypto.js'),
 apps/webapp/rspack.config.mts:95:18     - Unknown word (nginz)      -- ws: `wss://nginz-ssl.${environment.FEDERATION
 apps/webapp/rspack.config.public.mts:19:24     - Unknown word (rspack)     -- import {rspack} from '@rspack/core';
 apps/webapp/rspack.config.public.mts:19:9      - Unknown word (rspack)     -- import {rspack} from '@rspack/core
@@ -890,7 +889,6 @@ apps/webapp/src/script/auth/util/helpers.ts:20:26     - Unknown word (tsyringe) 
 apps/webapp/src/script/auth/util/joinLink.ts:20:35     - Unknown word (sindresorhus) -- isNullOrUndefined} from '@sindresorhus/is';
 apps/webapp/src/script/auth/util/oauthUtil.test.ts:25:17     - Unknown word (Aself)      -- '?scope=read%3Aself&client_id=test&state
 apps/webapp/src/script/auth/util/oauthUtil.test.ts:26:32     - Unknown word (Aself)      -- id=test&scope=read%3Aself&state=a%2Bb%26c&code
-apps/webapp/src/script/auth/util/oauthUtil.ts:51:55     - Unknown word (PKCE)       -- encoding of OAuth state and PKCE parameters across auth
 apps/webapp/src/script/auth/util/test/mockStoreFactory.ts:20:28     - Unknown word (enormora)   -- type {Clock} from '@enormora/clock/clock';
 apps/webapp/src/script/auth/util/test/mockStoreFactory.ts:21:42     - Unknown word (enormora)   -- ateDeterministicClock} from '@enormora/clock/deterministic
 apps/webapp/src/script/auth/util/test/testUtil.tsx:231:3     - Unknown word (screeninput) -- screeninput: ko.pureComputed(()
@@ -1423,10 +1421,6 @@ apps/webapp/src/script/components/fileFullscreenModal/fileFullscreenModal.test.t
 apps/webapp/src/script/components/fileFullscreenModal/fileHeader/fileHeader.test.tsx:22:26     - Unknown word (tsyringe)   -- import {container} from 'tsyringe';
 apps/webapp/src/script/components/fileFullscreenModal/fileHeader/fileHeader.tsx:22:53     - Unknown word (sindresorhus) -- isNullOrUndefined} from '@sindresorhus/is';
 apps/webapp/src/script/components/fileFullscreenModal/fileHeader/fileHeader.tsx:23:26     - Unknown word (tsyringe)     -- import {container} from 'tsyringe';
-apps/webapp/src/script/components/fileFullscreenModal/imageFileView/imageFileView.tsx:25:36     - Unknown word (zoomable)   -- ZoomableImage} from '../../zoomableImage/zoomableImage'
-apps/webapp/src/script/components/fileFullscreenModal/imageFileView/imageFileView.tsx:25:50     - Unknown word (zoomable)   -- ../../zoomableImage/zoomableImage';
-apps/webapp/src/script/components/fileFullscreenModal/imageFileView/imageFileView.tsx:25:9      - Unknown word (Zoomable)   -- import {ZoomableImage} from '../../zoomableIma
-apps/webapp/src/script/components/fileFullscreenModal/imageFileView/imageFileView.tsx:43:10     - Unknown word (Zoomable)   -- <ZoomableImage
 apps/webapp/src/script/components/fullscreenModal/fullscreenModal.tsx:41:4      - Unknown word (Barebone)   -- * Barebone, animated fullscreen
 apps/webapp/src/script/components/giphy/giphy.test.tsx:138:49    - Unknown word (Gifs)       -- findByText('extensionsGiphyNoGifs')).toBeVisible();
 apps/webapp/src/script/components/giphy/giphy.test.tsx:139:39    - Unknown word (Gifs)       -- props.giphyRepository.getGifs).toHaveBeenCalledWith
@@ -2080,10 +2074,6 @@ apps/webapp/src/script/components/modals/detailViewModal/detailViewModalFooter.t
 apps/webapp/src/script/components/modals/detailViewModal/index.tsx:22:43     - Unknown word (enormora)   -- FireAndForgetInvoker} from '@enormora/fire-and-forget';
 apps/webapp/src/script/components/modals/detailViewModal/index.tsx:23:35     - Unknown word (sindresorhus) -- isNullOrUndefined} from '@sindresorhus/is';
 apps/webapp/src/script/components/modals/detailViewModal/index.tsx:288:77    - Unknown word (fadein)       -- modal-show', {'modal-fadein': isImageVisible})}
-apps/webapp/src/script/components/modals/detailViewModal/index.tsx:302:14    - Unknown word (Zoomable)     -- <ZoomableImage key={currentMessageEntit
-apps/webapp/src/script/components/modals/detailViewModal/index.tsx:46:36     - Unknown word (zoomable)     -- ZoomableImage} from '../../zoomableImage/zoomableImage'
-apps/webapp/src/script/components/modals/detailViewModal/index.tsx:46:50     - Unknown word (zoomable)     -- ../../zoomableImage/zoomableImage';
-apps/webapp/src/script/components/modals/detailViewModal/index.tsx:46:9      - Unknown word (Zoomable)     -- import {ZoomableImage} from '../../zoomableIma
 apps/webapp/src/script/components/modals/fileHistoryModal/fileHistoryHeader.tsx:22:35     - Unknown word (sindresorhus) -- isNullOrUndefined} from '@sindresorhus/is';
 apps/webapp/src/script/components/modals/fileHistoryModal/hooks/useFileVersions.ts:22:56     - Unknown word (sindresorhus) -- isUndefined} from '@sindresorhus/is';
 apps/webapp/src/script/components/modals/fileHistoryModal/hooks/useFileVersions.ts:24:26     - Unknown word (tsyringe)     -- import {container} from 'tsyringe';
@@ -2245,11 +2235,6 @@ apps/webapp/src/script/components/userSearchableList/userSearchableList.test.tsx
 apps/webapp/src/script/components/userSearchableList/userSearchableList.test.tsx:87:18     - Unknown word (selfuser)       -- username: 'selfuser',
 apps/webapp/src/script/components/userSearchableList/userSearchableList.tsx:22:48     - Unknown word (sindresorhus) -- isNonEmptyString} from '@sindresorhus/is';
 apps/webapp/src/script/components/userSearchableList/userSearchableList.tsx:23:26     - Unknown word (tsyringe)     -- import {container} from 'tsyringe';
-apps/webapp/src/script/components/zoomableImage/zoomableImage.tsx:24:45     - Unknown word (zoomable)   -- imageStyle} from './zoomableImage.style';
-apps/webapp/src/script/components/zoomableImage/zoomableImage.tsx:80:6      - Unknown word (Zoomable)   -- type ZoomableImageProps = {imageCSS
-apps/webapp/src/script/components/zoomableImage/zoomableImage.tsx:82:14     - Unknown word (Zoomable)   -- export const ZoomableImage: FunctionComponent
-apps/webapp/src/script/components/zoomableImage/zoomableImage.tsx:82:47     - Unknown word (Zoomable)   -- mableImage: FunctionComponent<ZoomableImageProps> = (props
-apps/webapp/src/script/components/zoomableImage/zoomableImage.tsx:82:77     - Unknown word (Zoomable)   -- ZoomableImageProps> = (props: ZoomableImageProps) => {
 apps/webapp/src/script/config.ts:110:43    - Unknown word (wireapp)    -- packageJson.dependencies['@wireapp/avs'],
 apps/webapp/src/script/config.ts:112:3     - Unknown word (COUNTLY)    -- COUNTLY_SERVER_URL: 'https:
 apps/webapp/src/script/config.ts:28:15     - Unknown word (Kibibyte)   -- const bytesPerKibibyte = 1024;

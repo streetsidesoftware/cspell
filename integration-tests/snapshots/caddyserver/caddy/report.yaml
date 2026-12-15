@@ -5,7 +5,7 @@ Args: '["**/*.go"]'
 Summary:
   files: 429
   filesWithIssues: 383
-  issues: 4764
+  issues: 4760
   errors: 0
 Errors: []
 
@@ -120,10 +120,8 @@ issues:
   - "caddyconfig/caddyfile/formatter_test.go:475:48      backticked      U       quoted backticks and backticked quotes\","
   - "caddyconfig/caddyfile/formatter_test.go:495:41      backticked      U       issue #7425: multiline backticked string indentation\""
   - "caddyconfig/caddyfile/formatter_test.go:510:8       crowdsec        U       order crowdsec first"
-  - "caddyconfig/caddyfile/formatter_test.go:511:8       appsec          U       order appsec after crowdsec"
   - "caddyconfig/caddyfile/formatter_test.go:511:21      crowdsec        U       order appsec after crowdsec"
   - "caddyconfig/caddyfile/formatter_test.go:516:8       crowdsec        U       order crowdsec first"
-  - "caddyconfig/caddyfile/formatter_test.go:517:8       appsec          U       order appsec after crowdsec"
   - "caddyconfig/caddyfile/formatter_test.go:517:21      crowdsec        U       order appsec after crowdsec"
   - "caddyconfig/caddyfile/formatter_test.go:758:2       toks            U       toks, err := Lex(in, \"\","
   - "caddyconfig/caddyfile/formatter_test.go:763:20      toks            U       for _, t := range toks {"
@@ -2396,8 +2394,6 @@ issues:
   - "modules/caddyhttp/metrics.go:355:26         behaviour           U       Effectively the same behaviour as promhttp.InstrumentHandler"
   - "modules/caddyhttp/metrics.go:355:39         promhttp            U       the same behaviour as promhttp.InstrumentHandlerTimeToWriteH"
   - "modules/caddyhttp/metrics.go:357:26         caddymetrics        U       statusLabels[\"code\"] = caddymetrics.SanitizeCode(status"
-  - "modules/caddyhttp/metrics.go:358:3          ttfb                U       ttfb := time.Since(start"
-  - "modules/caddyhttp/metrics.go:359:69         ttfb                U       statusLabels).Observe(ttfb)"
   - "modules/caddyhttp/metrics.go:362:2          wrec                U       wrec := NewResponseRecorder"
   - "modules/caddyhttp/metrics.go:363:26         wrec                U       := h.next.ServeHTTP(wrec, r)"
   - "modules/caddyhttp/metrics.go:373:27         caddymetrics        U       statusLabels[\"code\"] = caddymetrics.SanitizeCode(status"

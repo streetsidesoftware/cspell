@@ -3,7 +3,7 @@ Repository: caddyserver/caddy
 Url: "https://github.com/caddyserver/caddy.git"
 Args: ["**/*.go"]
 Lines:
- CSpell: Files checked: 429, Issues found: 4764 in 383 files.
+ CSpell: Files checked: 429, Issues found: 4760 in 383 files.
  exit code: 1
 admin.go:1033:38   - Unknown word (xxhash)      -- hash.Hash { return xxhash.New() }
 admin.go:1167:20   - Unknown word (Redir)       -- return errInternalRedir
@@ -140,10 +140,8 @@ caddyconfig/caddyfile/formatter_test.go:475:48    - Unknown word (backticked) --
 caddyconfig/caddyfile/formatter_test.go:495:41    - Unknown word (backticked) -- issue #7425: multiline backticked string indentation"
 caddyconfig/caddyfile/formatter_test.go:510:8     - Unknown word (crowdsec)   -- order crowdsec first
 caddyconfig/caddyfile/formatter_test.go:511:21    - Unknown word (crowdsec)   -- order appsec after crowdsec
-caddyconfig/caddyfile/formatter_test.go:511:8     - Unknown word (appsec)     -- order appsec after crowdsec
 caddyconfig/caddyfile/formatter_test.go:516:8     - Unknown word (crowdsec)   -- order crowdsec first
 caddyconfig/caddyfile/formatter_test.go:517:21    - Unknown word (crowdsec)   -- order appsec after crowdsec
-caddyconfig/caddyfile/formatter_test.go:517:8     - Unknown word (appsec)     -- order appsec after crowdsec
 caddyconfig/caddyfile/formatter_test.go:758:2     - Unknown word (toks)       -- toks, err := Lex(in, "",
 caddyconfig/caddyfile/formatter_test.go:763:20    - Unknown word (toks)       -- for _, t := range toks {
 caddyconfig/caddyfile/formatter_test.go:783:5     - Unknown word (Toks)       -- fmtToks, err := Lex(in, "",
@@ -2380,8 +2378,6 @@ modules/caddyhttp/metrics.go:341:33    - Unknown word (unallowed)      -- catch-
 modules/caddyhttp/metrics.go:355:26    - Unknown word (behaviour)      -- Effectively the same behaviour as promhttp.InstrumentHandler
 modules/caddyhttp/metrics.go:355:39    - Unknown word (promhttp)       -- the same behaviour as promhttp.InstrumentHandlerTimeToWriteH
 modules/caddyhttp/metrics.go:357:26    - Unknown word (caddymetrics)   -- statusLabels["code"] = caddymetrics.SanitizeCode(status
-modules/caddyhttp/metrics.go:358:3     - Unknown word (ttfb)           -- ttfb := time.Since(start
-modules/caddyhttp/metrics.go:359:69    - Unknown word (ttfb)           -- statusLabels).Observe(ttfb)
 modules/caddyhttp/metrics.go:362:2     - Unknown word (wrec)           -- wrec := NewResponseRecorder
 modules/caddyhttp/metrics.go:363:26    - Unknown word (wrec)           -- := h.next.ServeHTTP(wrec, r)
 modules/caddyhttp/metrics.go:373:27    - Unknown word (caddymetrics)   -- statusLabels["code"] = caddymetrics.SanitizeCode(status

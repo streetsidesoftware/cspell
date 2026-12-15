@@ -3,7 +3,7 @@ Repository: dart-lang/sdk
 Url: "https://github.com/dart-lang/sdk"
 Args: ["--issues-summary-report","--locale=en,en-GB","--exclude=tools/dom/**/*.json","--exclude=pkg/*/test/**","--exclude=**/*_data.*","--exclude=runtime/vm/**","--exclude=sdk/lib/html/**","--exclude=benchmarks/**","--exclude=**/*_test.*","--exclude=*/**/*.{json,yaml,yml}","--exclude=tests/corelib/regexp/**","--exclude=**/{third_party,assets}/**","**/*.{dart,md}"]
 Lines:
- CSpell: Files checked: 12116, Issues found: 11201 in 2270 files.
+ CSpell: Files checked: 12116, Issues found: 11190 in 2269 files.
  exit code: 1
 CONTRIBUTING.md:130:27    - Unknown word (presubmit)  -- CL. They can run the presubmit tests on your behalf
 CONTRIBUTING.md:137:52    - Unknown word (Tryjobs)    -- progress by looking at the "Tryjobs" panel in your review
@@ -261,8 +261,7 @@ pkg/analysis_server/lib/src/lsp/handlers/code_actions/abstract_code_actions_prod
 pkg/analysis_server/lib/src/lsp/handlers/code_actions/code_action_computer.dart:314:13    - Unknown word (kinded)     -- // Like-kinded actions are grouped
 pkg/analysis_server/lib/src/lsp/handlers/code_actions/code_action_computer.dart:402:27    - Unknown word (dedupe)     -- var dedupedActions = _dedupeActions(actions, range
 pkg/analysis_server/lib/src/lsp/handlers/commands/apply_code_action.dart:168:39    - Unknown word (ambigious)  -- code action $kind is ambigious at this location',
-pkg/analysis_server/lib/src/lsp/handlers/custom/editable_arguments/editable_arguments_mixin.dart:161:47    - Unknown word (editability) -- has an existing value, editability is based only on that
-pkg/analysis_server/lib/src/lsp/handlers/custom/editable_arguments/editable_arguments_mixin.dart:193:41    - Unknown word (shortands)   -- whether or not the dot-shortands feature is enabled for
+pkg/analysis_server/lib/src/lsp/handlers/custom/editable_arguments/editable_arguments_mixin.dart:193:41    - Unknown word (shortands)  -- whether or not the dot-shortands feature is enabled for
 pkg/analysis_server/lib/src/lsp/handlers/custom/editable_arguments/handler_edit_argument.dart:476:28    - Unknown word (delimeters) -- control the kinds of delimeters used for the string
 pkg/analysis_server/lib/src/lsp/handlers/handler_call_hierarchy.dart:29:5      - Unknown word (Jsonable)   -- ToJsonable? get options =>
 pkg/analysis_server/lib/src/lsp/handlers/handler_completion.dart:279:21    - Unknown word (mergable)   -- // have mergable data for).
@@ -1321,7 +1320,6 @@ pkg/linter/lib/src/rules/no_duplicate_case_values.dart:52:17     - Unknown word 
 pkg/linter/lib/src/rules/no_raw_types.dart:89:36     - Unknown word (grandancestor) -- ancestor.parent case var grandancestor?) {
 pkg/linter/lib/src/rules/prefer_single_quotes.dart:89:58     - Unknown word (typesafe)   -- children in a unified, typesafe way, is to
 pkg/linter/lib/src/rules/switch_on_type.dart:70:38     - Unknown word (reportred)  -- true` if the lint was reportred and `false` otherwise
-pkg/linter/lib/src/rules/unintended_html_in_doc_comment.dart:247:15    - Unknown word (autolinks)  -- /// are not autolinks.
 pkg/linter/lib/src/rules/unintended_html_in_doc_comment.dart:44:4      - Unknown word (colgroup)   -- 'colgroup',
 pkg/linter/lib/src/rules/unintended_html_in_doc_comment.dart:46:4      - Unknown word (datalist)   -- 'datalist',
 pkg/linter/lib/src/rules/unintended_html_in_doc_comment.dart:54:4      - Unknown word (fieldset)   -- 'fieldset',
@@ -1739,9 +1737,7 @@ pkg/vm/lib/modular/transformations/ffi/finalizable.dart:601:55    - Unknown word
 pkg/vm/lib/modular/transformations/ffi/native_type_cfe.dart:426:41    - Unknown word (compiletime) -- StateError('Layout known at compiletime, use `size`.');
 pkg/vm/lib/transformations/deferred_loading.dart:123:11    - Unknown word (importee)   -- var importee = map[dep.targetLibrary
 pkg/vm/lib/transformations/devirtualization.dart:108:11    - Unknown word (devirt)     -- "[devirt] Resolving ${target
-pkg/vm/lib/transformations/mixin_deduplication.dart:13:15     - Unknown word (dedup)      -- const String _dedupLibraryName = 'dart:mixin
 pkg/vm/lib/transformations/mixin_deduplication.dart:147:36    - Unknown word (equalty)    -- generic classes can use equalty compares of supertypes
-pkg/vm/lib/transformations/mixin_deduplication.dart:316:18    - Unknown word (Dedup)      -- Library? sharedDedupLibrary;
 pkg/vm/lib/transformations/mixin_deduplication.dart:375:24    - Unknown word (rescoped)   -- // should be rescoped to the new library.
 pkg/vm/lib/transformations/mixin_deduplication.dart:38:33     - Unknown word (Relocator)  -- relocator = _DeduplicateRelocator(
 pkg/vm/lib/transformations/mixin_deduplication.dart:38:9      - Unknown word (relocator)  -- final relocator = _DeduplicateRelocator
@@ -2069,7 +2065,6 @@ sdk/lib/_http/http_headers.dart:1176:49   - Unknown word (httponly)   -- path-av
 sdk/lib/_http/http_impl.dart:1022:55   - Unknown word (creds)      -- scheme, realm).then((credsAvailable) {
 sdk/lib/_http/http_impl.dart:1460:48   - Unknown word (HTAB)       -- reason-phrase = 1*( HTAB / SP / VCHAR / obs-text
 sdk/lib/_http/http_impl.dart:1460:60   - Unknown word (VCHAR)      -- phrase = 1*( HTAB / SP / VCHAR / obs-text )
-sdk/lib/_http/http_impl.dart:1717:44   - Unknown word (TTFB)       -- requestEvent('Waiting (TTFB)');
 sdk/lib/_http/http_impl.dart:2559:29   - Unknown word (Creds)      -- ProxyCredentials? proxyCreds; // Credentials used
 sdk/lib/_http/http_impl.dart:2661:21   - Unknown word (nextnonce)  -- var nextnonce = header.parameters
 sdk/lib/_http/http_impl.dart:280:9     - Unknown word (ajohnsen)   -- // TODO(ajohnsen): Use other way of getting
@@ -2102,7 +2097,6 @@ sdk/lib/_internal/js_dev_runtime/private/string_helper.dart:152:25    - Unknown 
 sdk/lib/_internal/js_runtime/lib/developer_patch.dart:57:17     - Unknown word (JSJSON)     -- extension type _JSJSON(JSObject performance
 sdk/lib/_internal/js_runtime/lib/interceptors.dart:361:48    - Unknown word (unintercepted) -- of that name on plain unintercepted classes also use
 sdk/lib/_internal/js_runtime/lib/js_helper.dart:1480:45   - Unknown word (thrid)      -- omits the second or thrid argument, `undefined
-sdk/lib/_internal/js_runtime/lib/js_helper.dart:2142:24   - Unknown word (stringifying) -- / potential loop if stringifying crashes.
 sdk/lib/_internal/js_runtime/lib/js_helper.dart:355:56    - Unknown word (Bigints)    -- their own interceptors. Bigints and registered
 sdk/lib/_internal/js_runtime/lib/native_helper.dart:262:14    - Unknown word (rescord)    -- /// dispatch rescord.
 sdk/lib/_internal/js_runtime/lib/native_helper.dart:352:37    - Unknown word (prepatching) -- if not available or prepatching is undesirable.
