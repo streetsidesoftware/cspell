@@ -4,8 +4,8 @@ Url: https://github.com/googleapis/google-cloud-cpp.git
 Args: '["--config=${repoConfig}/cspell.json","--stop-config-search-at=${commonRoot}","**/*","-e","{*.BUILD,BUILD,CHANGELOG.md,*.sh,*.cfg,*.ps1,Dockerfile.*,*.Dockerfile,*.{yaml,xml,json,cmake}}"]'
 Summary:
   files: 22283
-  filesWithIssues: 8473
-  issues: 51159
+  filesWithIssues: 8463
+  issues: 51079
   errors: 0
 Errors: []
 
@@ -562,8 +562,6 @@ issues:
   - "google/cloud/bigtable/tools/convert_acceptance_tests.py:87:13       rowkey      U       rowkey_string = base64.b64decode"
   - "google/cloud/bigtable/value_test.cc:868:14      infval      U       auto const infval = std::numeric_limits"
   - "google/cloud/bigtable/value_test.cc:869:14      nanval      U       auto const nanval = std::nan(\"NaN\");"
-  - "google/cloud/bigtable/value.cc:406:6        Dedup       U       void DedupProtoMapEntries(google"
-  - "google/cloud/bigtable/value.cc:410:36       dedup       U       bigtable::v2::ArrayValue dedup_array;"
   - "google/cloud/billing/budgets/v1/internal/budget_option_defaults.cc:40:8         billingbudgets      U       \"billingbudgets.googleapis.com\");"
   - "google/cloud/billing/doc/environment-variables.dox:17:40        cloudbilling    U       (which defaults to \"cloudbilling.googleapis.com\")"
   - "google/cloud/billing/v1/cloud_billing_client.h:649:21       unbilled    U       /// expected. Any unbilled charges to date will"
@@ -847,8 +845,6 @@ issues:
   - "google/cloud/storage/benchmarks/aggregate_download_throughput_benchmark.cc:421:18       Gbit    U       << \" Gbit/s=\" << bandwidth <<"
   - "google/cloud/storage/benchmarks/async_throughput_benchmark.cc:97:11         saturage        U       1) Try to saturage the egress path on the"
   - "google/cloud/storage/benchmarks/async_throughput_benchmark.cc:390:28        guploader       U       l = headers.find(\"x-guploader-uploadid\");"
-  - "google/cloud/storage/benchmarks/README.md:10:60         TTFB        U       time to first byte (TTFB) is high, so"
-  - "google/cloud/storage/benchmarks/README.md:35:17         ttfb        U       tee tp-vs-cpu.ttfb.txt"
   - "google/cloud/storage/benchmarks/README.md:108:53        venv        U       and assume that the `venv` module is installed"
   - "google/cloud/storage/benchmarks/README.md:116:14        vebm        U       We will use `vebm` (for Virtual Environment"
   - "google/cloud/storage/benchmarks/README.md:132:13        plotnine    U       pip install plotnine pandas"
@@ -906,7 +902,6 @@ issues:
   - "google/cloud/storage/examples/storage_object_file_transfer_samples.cc:148:19        deserunt            U       culpa qui officia deserunt mollit anim id est laborum"
   - "google/cloud/storage/examples/storage_object_file_transfer_samples.cc:148:28        mollit              U       qui officia deserunt mollit anim id est laborum"
   - "google/cloud/storage/examples/storage_object_file_transfer_samples.cc:148:47        laborum             U       deserunt mollit anim id est laborum."
-  - "google/cloud/storage/grpc_plugin.h:198:65       preprod     U       same applies to the preprod"
   - "google/cloud/storage/hashing_options_test.cc:41:19          Tcrto       U       EXPECT_EQ(\"nhB9nTcrtoJr2B01QqQZ1g==\", actual"
   - "google/cloud/storage/hashing_options_test.cc:57:16          IEBA        U       EXPECT_EQ(\"ImIEBA==\", actual);"
   - "google/cloud/storage/internal/async/connection_impl_appendable_upload_test.cc:135:40        wopt    U       grpc::WriteOptions wopt) {"
@@ -914,9 +909,7 @@ issues:
   - "google/cloud/storage/internal/async/connection_impl_upload_test.cc:496:42       eksb    U       sha256_bytes: \"test-eksb\""
   - "google/cloud/storage/internal/async/insert_object.cc:50:21          Subcord     U       auto next = data_.Subcord(0, n);"
   - "google/cloud/storage/internal/async/writer_connection_buffered.cc:817:39        unsatisified    U       call that returns an unsatisified future until the buffer"
-  - "google/cloud/storage/internal/attempt_timing_metrics_test.cc:76:39          Ttfb    U       emptTimingMetricsTest, RecordsTtfbAndRpcCallDurationWithAttribut"
   - "google/cloud/storage/internal/connection_impl_file_upload_test.cc:221:49        sdlkj       U       resumable&upload_id=xa298sd_sdlkj2\";"
-  - "google/cloud/storage/internal/grpc/channel_telemetry_test.cc:52:17          Preprod     U       auto constexpr kPreprodInterconnectEndpoint"
   - "google/cloud/storage/internal/grpc/configure_client_context_test.cc:102:65      AAAAAQ      U       Pair(kFeaturesHeader, \"AAAAAQ==\")));"
   - "google/cloud/storage/internal/grpc/default_options_test.cc:152:30       Testbench       U       DefaultOptionsGrpc, GrpcTestbenchStillInsecureWithRestEmulator"
   - "google/cloud/storage/internal/grpc/metrics_exporter_impl_test.cc:897:75         Doma                    U       vateServiceConnectWithUniverseDoma\""

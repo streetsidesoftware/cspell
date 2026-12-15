@@ -4,8 +4,8 @@ Url: https://github.com/dart-lang/sdk
 Args: '["--issues-summary-report","--locale=en,en-GB","--exclude=tools/dom/**/*.json","--exclude=pkg/*/test/**","--exclude=**/*_data.*","--exclude=runtime/vm/**","--exclude=sdk/lib/html/**","--exclude=benchmarks/**","--exclude=**/*_test.*","--exclude=*/**/*.{json,yaml,yml}","--exclude=tests/corelib/regexp/**","--exclude=**/{third_party,assets}/**","**/*.{dart,md}"]'
 Summary:
   files: 12116
-  filesWithIssues: 2270
-  issues: 11201
+  filesWithIssues: 2269
+  issues: 11190
   errors: 0
 Errors: []
 
@@ -272,7 +272,6 @@ issues:
   - "pkg/analysis_server/lib/src/lsp/handlers/code_actions/code_action_computer.dart:314:13      kinded      U       // Like-kinded actions are grouped"
   - "pkg/analysis_server/lib/src/lsp/handlers/code_actions/code_action_computer.dart:402:27      dedupe      U       var dedupedActions = _dedupeActions(actions, range"
   - "pkg/analysis_server/lib/src/lsp/handlers/commands/apply_code_action.dart:168:39         ambigious (ambiguous)       U       code action $kind is ambigious at this location',"
-  - "pkg/analysis_server/lib/src/lsp/handlers/custom/editable_arguments/editable_arguments_mixin.dart:161:47         editability     U       has an existing value, editability is based only on that"
   - "pkg/analysis_server/lib/src/lsp/handlers/custom/editable_arguments/editable_arguments_mixin.dart:193:41         shortands       U       whether or not the dot-shortands feature is enabled for"
   - "pkg/analysis_server/lib/src/lsp/handlers/custom/editable_arguments/handler_edit_argument.dart:476:28        delimeters (delimiters)     U       control the kinds of delimeters used for the string"
   - "pkg/analysis_server/lib/src/lsp/handlers/handler_call_hierarchy.dart:29:5           Jsonable    U       ToJsonable? get options =>"
@@ -1333,7 +1332,6 @@ issues:
   - "pkg/linter/lib/src/rules/unintended_html_in_doc_comment.dart:84:4           noscript        U       'noscript',"
   - "pkg/linter/lib/src/rules/unintended_html_in_doc_comment.dart:87:4           optgroup        U       'optgroup',"
   - "pkg/linter/lib/src/rules/unintended_html_in_doc_comment.dart:96:4           samp            U       'samp',"
-  - "pkg/linter/lib/src/rules/unintended_html_in_doc_comment.dart:247:15         autolinks       U       /// are not autolinks."
   - "pkg/linter/lib/src/rules/unnecessary_overrides.dart:75:39       proxify     U       noSuchMethod' is mandatory to proxify."
   - "pkg/linter/lib/src/rules/unnecessary_parenthesis.dart:347:36        sigle (single, sigil)       U       this expression is a sigle token."
   - "pkg/linter/lib/src/rules/unreachable_from_main.dart:337:45      miscategorization       U       annotation would be a miscategorization if the type is"
@@ -1767,11 +1765,9 @@ issues:
   - "pkg/vm/lib/modular/transformations/ffi/native_type_cfe.dart:426:41      compiletime     U       StateError('Layout known at compiletime, use `size`.');"
   - "pkg/vm/lib/transformations/deferred_loading.dart:123:11         importee    U       var importee = map[dep.targetLibrary"
   - "pkg/vm/lib/transformations/devirtualization.dart:108:11         devirt      U       \"[devirt] Resolving ${target"
-  - "pkg/vm/lib/transformations/mixin_deduplication.dart:13:15       dedup           U       const String _dedupLibraryName = 'dart:mixin"
   - "pkg/vm/lib/transformations/mixin_deduplication.dart:38:9        relocator       U       final relocator = _DeduplicateRelocator"
   - "pkg/vm/lib/transformations/mixin_deduplication.dart:38:33       Relocator       U       relocator = _DeduplicateRelocator("
   - "pkg/vm/lib/transformations/mixin_deduplication.dart:147:36      equalty         U       generic classes can use equalty compares of supertypes"
-  - "pkg/vm/lib/transformations/mixin_deduplication.dart:316:18      Dedup           U       Library? sharedDedupLibrary;"
   - "pkg/vm/lib/transformations/mixin_deduplication.dart:375:24      rescoped        U       // should be rescoped to the new library."
   - "pkg/vm/lib/transformations/no_dynamic_invocations_annotator.dart:11:69          riched      U       procedure can not be riched"
   - "pkg/vm/lib/transformations/type_flow/analysis.dart:271:13       sjindel         U       // TODO(sjindel): Use [TypeCheck] to"
@@ -2073,7 +2069,6 @@ issues:
   - "sdk/lib/_http/http_impl.dart:1022:55        creds           U       scheme, realm).then((credsAvailable) {"
   - "sdk/lib/_http/http_impl.dart:1460:48        HTAB            U       reason-phrase = 1*( HTAB / SP / VCHAR / obs-text"
   - "sdk/lib/_http/http_impl.dart:1460:60        VCHAR           U       phrase = 1*( HTAB / SP / VCHAR / obs-text )"
-  - "sdk/lib/_http/http_impl.dart:1717:44        TTFB            U       requestEvent('Waiting (TTFB)');"
   - "sdk/lib/_http/http_impl.dart:2559:29        Creds           U       ProxyCredentials? proxyCreds; // Credentials used"
   - "sdk/lib/_http/http_impl.dart:2661:21        nextnonce       U       var nextnonce = header.parameters"
   - "sdk/lib/_http/http_impl.dart:3282:15        sgjesse         U       // TODO(sgjesse): Keep a map of these"
@@ -2108,7 +2103,6 @@ issues:
   - "sdk/lib/_internal/js_runtime/lib/interceptors.dart:361:48       unintercepted       U       of that name on plain unintercepted classes also use"
   - "sdk/lib/_internal/js_runtime/lib/js_helper.dart:355:56      Bigints             U       their own interceptors. Bigints and registered"
   - "sdk/lib/_internal/js_runtime/lib/js_helper.dart:1480:45     thrid (third)       U       omits the second or thrid argument, `undefined"
-  - "sdk/lib/_internal/js_runtime/lib/js_helper.dart:2142:24     stringifying        U       / potential loop if stringifying crashes."
   - "sdk/lib/_internal/js_runtime/lib/native_helper.dart:262:14      rescord         U       /// dispatch rescord."
   - "sdk/lib/_internal/js_runtime/lib/native_helper.dart:352:37      prepatching     U       if not available or prepatching is undesirable."
   - "sdk/lib/_internal/js_runtime/lib/native_helper.dart:386:34      polyfil         U       sra): Update ShadowDOM polyfil to use"
@@ -2664,7 +2658,6 @@ issuesSummary:
   - "text: audioprocess, count: 3, files: 1,"
   - "text: Authenticode, count: 1, files: 1,"
   - "text: Autobianchi, count: 1, files: 1,"
-  - "text: autolinks, count: 1, files: 1,"
   - "text: AUTORESET, count: 1, files: 1,"
   - "text: autosnapshotting, count: 4, files: 2,"
   - "text: availablity, count: 1, files: 1,"
@@ -2993,8 +2986,6 @@ issuesSummary:
   - "text: Decltype, count: 2, files: 1,"
   - "text: decores, count: 1, files: 1,"
   - "text: DECTCEM, count: 2, files: 1,"
-  - "text: dedup, count: 4, files: 2,"
-  - "text: Dedup, count: 2, files: 1,"
   - "text: dedupable, count: 1, files: 1,"
   - "text: dedupe, count: 3, files: 2,"
   - "text: deeplink, count: 4, files: 2,"
@@ -3144,7 +3135,6 @@ issuesSummary:
   - "text: echonl, count: 2, files: 1,"
   - "text: ecretsay, count: 1, files: 1,"
   - "text: edgesfor, count: 3, files: 1,"
-  - "text: editability, count: 1, files: 1,"
   - "text: edynamic, count: 3, files: 3,"
   - "text: EEBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB, count: 1, files: 1,"
   - "text: eernst, count: 17, files: 9,"
@@ -4541,7 +4531,6 @@ issuesSummary:
   - "text: strikethrough, count: 1, files: 1,"
   - "text: stringbuffer, count: 1, files: 1,"
   - "text: STRINGBUFFER, count: 11, files: 3,"
-  - "text: stringifying, count: 2, files: 2,"
   - "text: STRINGSINK, count: 5, files: 1,"
   - "text: Strink, count: 1, files: 1,"
   - "text: stroff, count: 7, files: 3,"
@@ -4750,7 +4739,6 @@ issuesSummary:
   - "text: tspecial, count: 4, files: 2,"
   - "text: tstr, count: 5, files: 1,"
   - "text: ttest, count: 2, files: 2,"
-  - "text: TTFB, count: 1, files: 1,"
   - "text: TTTA, count: 5, files: 1,"
   - "text: TTTTA, count: 5, files: 1,"
   - "text: tuodts, count: 1, files: 1,"
