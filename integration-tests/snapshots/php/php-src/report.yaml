@@ -4,8 +4,8 @@ Url: https://github.com/php/php-src.git
 Args: '["--config=${repoConfig}/cspell.json","**/*.{md,c,h,php}"]'
 Summary:
   files: 2410
-  filesWithIssues: 1679
-  issues: 31822
+  filesWithIssues: 1678
+  issues: 31803
   errors: 0
 Errors: []
 
@@ -6358,7 +6358,6 @@ issues:
   - "ext/hash/hash_xxhash.c:11:14        Anatol      U       | Author: Anatol Belski <ab@php.net>"
   - "ext/hash/hash_xxhash.c:11:21        Belski      U       | Author: Anatol Belski <ab@php.net>"
   - "ext/hash/hash.c:81:31       Castagnoli's    U       , \"crc32c\", 34}, /* Castagnoli's CRC, used by iSCSI,"
-  - "ext/hash/hash.c:81:70       Btrfs           U       used by iSCSI, SCTP, Btrfs, ext4, etc */"
   - "ext/hash/hash.c:209:14      llllllb         U       Example: \"llllllb64l16.\" is the spec for"
   - "ext/hash/hash.c:682:8       zhash           U       zval *zhash;"
   - "ext/hash/hash.c:686:52      zhash           U       ZEND_NUM_ARGS(), \"OS\", &zhash, php_hashcontext_ce"
@@ -21311,7 +21310,6 @@ issues:
   - "ext/pcre/pcre2lib/pcre2_serialize.c:74:27       gcontext    U       pcre2_general_context *gcontext)"
   - "ext/pcre/pcre2lib/pcre2_serialize.c:84:31       gcontext    U       pcre2_memctl *memctl = (gcontext != NULL) ?"
   - "ext/pcre/pcre2lib/pcre2_serialize.c:85:4        gcontext    U       &gcontext->memctl : &PRIV(default"
-  - "ext/pcre/pcre2lib/pcre2_serialize.c:140:18      Coverity    U       it didn't stop Coverity giving the same complaint"
   - "ext/pcre/pcre2lib/pcre2_serialize.c:164:49      gcontext    U       pcre2_general_context *gcontext)"
   - "ext/pcre/pcre2lib/pcre2_serialize.c:167:31      gcontext    U       pcre2_memctl *memctl = (gcontext != NULL) ?"
   - "ext/pcre/pcre2lib/pcre2_string_utils.c:61:14        VPCOMPAT    U       #if !defined(VPCOMPAT) && !defined(HAVE_MEMMOVE"
@@ -25183,7 +25181,6 @@ issues:
   - "ext/sockets/windows_common.h:109:33         WSAEDQUOT               U       EDQUOT WSAEDQUOT"
   - "ext/sockets/windows_common.h:110:33         WSAESTALE               U       ESTALE WSAESTALE"
   - "ext/sockets/windows_common.h:111:33         WSAEREMOTE              U       EREMOTE WSAEREMOTE"
-  - "ext/sodium/libsodium_arginfo.h:1:35         libsodium                   U       generated file, edit libsodium.stub.php instead."
   - "ext/sodium/libsodium_arginfo.h:10:18        AESGCM                      U       #if defined(HAVE_AESGCM)"
   - "ext/sodium/libsodium_arginfo.h:67:68        chacha                      U       arginfo_sodium_crypto_aead_chacha20poly1305_decrypt,"
   - "ext/sodium/libsodium_arginfo.h:74:68        chacha                      U       arginfo_sodium_crypto_aead_chacha20poly1305_encrypt,"
@@ -25231,7 +25228,6 @@ issues:
   - "ext/sodium/libsodium_arginfo.h:731:29       scalarmult                  U       FUNCTION(sodium_crypto_scalarmult);"
   - "ext/sodium/libsodium_arginfo.h:836:18       AESGCM                      U       #if defined(HAVE_AESGCM)"
   - "ext/sodium/libsodium_arginfo.h:857:48       NPUBBYTES                   U       xchacha20poly1305_IETF_NPUBBYTES)"
-  - "ext/sodium/libsodium_arginfo.h:1022:22      libsodium                   U       static void register_libsodium_symbols(int module_number"
   - "ext/sodium/libsodium_arginfo.h:1027:18      AESGCM                      U       #if defined(HAVE_AESGCM)"
   - "ext/sodium/libsodium_arginfo.h:1030:55      NPUBBYTES                   U       CRYPTO_AEAD_AES256GCM_NPUBBYTES\", crypto_aead_aes25"
   - "ext/sodium/libsodium_arginfo.h:1030:89      NPUBBYTES                   U       crypto_aead_aes256gcm_NPUBBYTES, CONST_PERSISTENT);"
@@ -25305,11 +25301,8 @@ issues:
   - "ext/sodium/libsodium.c:239:23       scryptsalsa                 U       ifndef crypto_pwhash_scryptsalsa208sha256_MEMLIMIT_MIN"
   - "ext/sodium/libsodium.c:240:24       scryptsalsa                 U       define crypto_pwhash_scryptsalsa208sha256_MEMLIMIT_MIN"
   - "ext/sodium/libsodium.c:244:54       hashers                     U       i/argon2id password hashers."
-  - "ext/sodium/libsodium.c:322:11       libsodium                   U       register_libsodium_symbols(module_number"
   - "ext/sodium/libsodium.c:341:75       Turboshake                  U       class_SodiumCryptoXofTurboshake128State();"
   - "ext/sodium/libsodium.c:349:75       Turboshake                  U       class_SodiumCryptoXofTurboshake256State();"
-  - "ext/sodium/libsodium.c:371:31       libsodium                   U       print_table_row(2, \"libsodium headers version\", SODIUM"
-  - "ext/sodium/libsodium.c:372:31       libsodium                   U       print_table_row(2, \"libsodium library version\", sodium"
   - "ext/sodium/libsodium.c:851:74       KEYPAIRBYTES                U       be SODIUM_CRYPTO_BOX_KEYPAIRBYTES bytes long\");"
   - "ext/sodium/libsodium.c:874:74       KEYPAIRBYTES                U       be SODIUM_CRYPTO_BOX_KEYPAIRBYTES bytes long\");"
   - "ext/sodium/libsodium.c:901:27       scalarmult                  U       void) sizeof(int[crypto_scalarmult_BYTES =="
@@ -25690,8 +25683,6 @@ issues:
   - "ext/sodium/libsodium.stub.php:1067:25       MLKEM                       U       const SODIUM_CRYPTO_KEM_MLKEM768_SHAREDSECRETBYTES"
   - "ext/sodium/libsodium.stub.php:1067:34       SHAREDSECRETBYTES           U       CRYPTO_KEM_MLKEM768_SHAREDSECRETBYTES = UNKNOWN;"
   - "ext/sodium/libsodium.stub.php:1072:25       MLKEM                       U       const SODIUM_CRYPTO_KEM_MLKEM768_SEEDBYTES = UNKNOWN"
-  - "ext/sodium/php_libsodium.h:15:13        LIBSODIUM       U       #ifndef PHP_LIBSODIUM_H"
-  - "ext/sodium/php_libsodium.h:16:13        LIBSODIUM       U       #define PHP_LIBSODIUM_H"
   - "ext/sodium/php_libsodium.h:31:27        KEYPAIRBYTES    U       define SODIUM_CRYPTO_BOX_KEYPAIRBYTES() crypto_box_SECRETKEYBYTES"
   - "ext/sodium/php_libsodium.h:33:26        KEYPAIRBYTES    U       define SODIUM_CRYPTO_KX_KEYPAIRBYTES() crypto_kx_SECRETKEYBYTES"
   - "ext/sodium/php_libsodium.h:35:28        KEYPAIRBYTES    U       define SODIUM_CRYPTO_SIGN_KEYPAIRBYTES() crypto_sign_SECRETKEYBYTES"
@@ -25701,12 +25692,6 @@ issues:
   - "ext/sodium/php_libsodium.h:42:36        KEYPAIRBYTES    U       CRYPTO_KEM_MLKEM768_KEYPAIRBYTES() crypto_kem_mlkem7"
   - "ext/sodium/php_libsodium.h:42:62        mlkem           U       KEYPAIRBYTES() crypto_kem_mlkem768_SECRETKEYBYTES +"
   - "ext/sodium/php_libsodium.h:42:99        mlkem           U       SECRETKEYBYTES + crypto_kem_mlkem768_PUBLICKEYBYTES"
-  - "ext/sodium/php_libsodium.h:51:30        libsodium       U       Threads are fixed at 1 by libsodium."
-  - "ext/sodium/php_libsodium.h:80:15        LIBSODIUM       U       #endif /* PHP_LIBSODIUM_H */"
-  - "ext/sodium/README.md:3:1            libsodium       U       libsodium-php"
-  - "ext/sodium/README.md:7:2            libsodium       U       [libsodium](https://github.com"
-  - "ext/sodium/README.md:10:8           Libsodium       U       [Using Libsodium in PHP Projects](https"
-  - "ext/sodium/README.md:11:22          libsodium       U       a guide to using the libsodium PHP extension for modern"
   - "ext/sodium/sodium_pwhash.stub.php:10:23         PWHASH      U       @cvalue PHP_SODIUM_PWHASH_MEMLIMIT"
   - "ext/sodium/sodium_pwhash.stub.php:10:30         MEMLIMIT    U       cvalue PHP_SODIUM_PWHASH_MEMLIMIT"
   - "ext/sodium/sodium_pwhash.stub.php:15:23         PWHASH      U       @cvalue PHP_SODIUM_PWHASH_OPSLIMIT"
@@ -26272,7 +26257,6 @@ issues:
   - "ext/standard/crc32_x86.c:268:11         srli            U       x0 = _mm_srli_si128(x0, 8);"
   - "ext/standard/crc32_x86.c:279:11         slli            U       x0 = _mm_slli_si128(x0, 4);"
   - "ext/standard/crc32_x86.c:338:30         intrin          U       MINIT_FUNCTION(crc32_x86_intrin)"
-  - "ext/standard/crc32_x86.h:30:24          Btrfs       U       used by iSCSI, SCTP, Btrfs, ext4, etc"
   - "ext/standard/crc32_x86.h:36:13          INTRIN      U       #ifdef ZEND_INTRIN_SSE4_2_PCLMUL_FUNC_PTR"
   - "ext/standard/crc32_x86.h:36:27          PCLMUL      U       ifdef ZEND_INTRIN_SSE4_2_PCLMUL_FUNC_PTR"
   - "ext/standard/crc32_x86.h:37:30          intrin      U       MINIT_FUNCTION(crc32_x86_intrin);"
@@ -27092,10 +27076,8 @@ issues:
   - "ext/standard/php_image.h:71:20          gfxinfo     U       typedef struct php_gfxinfo *(*php_image_get_info"
   - "ext/standard/php_math_round_mode.h:12:20        Sæther      U       | Stig Sæther Bakken <ssb@php.net"
   - "ext/standard/php_math.h:12:20       Sæther      U       | Stig Sæther Bakken <ssb@php.net"
-  - "ext/standard/php_password.h:12:26       Portwood        U       Charles R. Portwood II <charlesportwoodii"
-  - "ext/standard/php_password.h:28:23       libsodium       U       ext/sodium/php_libsodium.h"
-  - "ext/standard/php_password.h:30:14       libargon        U       * Note that libargon/openssl express memlimit"
-  - "ext/standard/php_password.h:30:61       libsodium       U       memlimit in KB, while libsodium uses bytes."
+  - "ext/standard/php_password.h:12:26       Portwood    U       Charles R. Portwood II <charlesportwoodii"
+  - "ext/standard/php_password.h:30:14       libargon    U       * Note that libargon/openssl express memlimit"
   - "ext/standard/php_string.h:12:20         Sæther      U       | Stig Sæther Bakken <ssb@php.net"
   - "ext/standard/php_string.h:25:13         INTRIN      U       #ifdef ZEND_INTRIN_SSE4_2_FUNC_PTR"
   - "ext/standard/php_string.h:26:27         intrin      U       MINIT_FUNCTION(string_intrin);"
@@ -30515,7 +30497,6 @@ issues:
   - "Zend/README.md:96:27        opline          U       get_obj_zval_ptr_ptr(&opline->op<X>, EX(Ts), &free"
   - "Zend/README.md:130:56       specializer     U       ecialization using `--without-specializer`."
   - "Zend/zend_alloc.c:14:15         Andi            U       | Authors: Andi Gutmans <andi@php.net"
-  - "Zend/zend_alloc.c:22:39         jemalloc        U       ideas are taken from jemalloc and tcmalloc implementations"
   - "Zend/zend_alloc.c:48:29         emallc          U       sizes (e.g. emalloc_2(), emallc_4(), ..., emalloc_large"
   - "Zend/zend_alloc.c:89:22         asan            U       include <sanitizer/asan_interface.h>"
   - "Zend/zend_alloc.c:110:17        HUGETLB         U       # define MAP_HUGETLB MAP_ALIGNED_SUPER"
