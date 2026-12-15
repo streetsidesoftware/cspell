@@ -3,9 +3,9 @@ Repository: RustPython/RustPython
 Url: https://github.com/RustPython/RustPython.git
 Args: '["**"]'
 Summary:
-  files: 1099
-  filesWithIssues: 156
-  issues: 11676
+  files: 1100
+  filesWithIssues: 157
+  issues: 11678
   errors: 0
 Errors: []
 
@@ -11807,7 +11807,8 @@ issues:
   - "extra_tests/snippets/builtin_float.py:280:6         iinity      U       \"iinity\","
   - "extra_tests/snippets/builtin_float.py:281:7         xnan        U       \"0xnan\","
   - "extra_tests/snippets/builtin_float.py:393:21        xbep        U       identical(fromHex(\"0xbep0\"), 190.0)"
-  - "extra_tests/snippets/builtin_format.py:1:1\tNo issues found"
+  - "extra_tests/snippets/builtin_format.py:483:23       udcff       U       value = \"\\ud800ab\\udcff\""
+  - "extra_tests/snippets/builtin_format.py:486:54       udcff       U       value) == \"🙂🙂\\ud800ab\\udcff\""
   - "extra_tests/snippets/builtin_hash.py:1:1\tNo issues found"
   - "extra_tests/snippets/builtin_hex.py:1:1\tNo issues found"
   - "extra_tests/snippets/builtin_int.py:1:1\tNo issues found"
@@ -12219,9 +12220,9 @@ issues:
   - "extra_tests/snippets/stdlib_signal.py:427:25        pidfd           U       if hasattr(signal, \"pidfd_send_signal\"):"
   - "extra_tests/snippets/stdlib_signal.py:429:49        pidfd           U       OverflowError, signal.pidfd_send_signal, *args,"
   - "extra_tests/snippets/stdlib_socket_fork_accept.py:1:1\tNo issues found"
-  - "extra_tests/snippets/stdlib_socket.py:264:49        Xriginal    U       assert destination == b\"Xriginal\""
-  - "extra_tests/snippets/stdlib_socket.py:325:33        udcff       U       socket.if_nametoindex(\"\\udcff\\udcfe\")"
-  - "extra_tests/snippets/stdlib_socket.py:325:39        udcfe       U       nametoindex(\"\\udcff\\udcfe\")"
+  - "extra_tests/snippets/stdlib_socket.py:251:49        Xriginal    U       assert destination == b\"Xriginal\""
+  - "extra_tests/snippets/stdlib_socket.py:312:33        udcff       U       socket.if_nametoindex(\"\\udcff\\udcfe\")"
+  - "extra_tests/snippets/stdlib_socket.py:312:39        udcfe       U       nametoindex(\"\\udcff\\udcfe\")"
   - "extra_tests/snippets/stdlib_sqlite.py:79:22         mysum       U       cx.create_aggregate(\"mysum\", 1, AggrSum)"
   - "extra_tests/snippets/stdlib_sqlite.py:80:21         mysum       U       cur.execute(\"select mysum(key) from foo\")"
   - "extra_tests/snippets/stdlib_sqlite.py:430:62        NOCASE      U       words(word TEXT COLLATE NOCASE)\")"
@@ -12240,7 +12241,7 @@ issues:
   - "extra_tests/snippets/stdlib_sys_audit.py:1:1\tNo issues found"
   - "extra_tests/snippets/stdlib_sys_getframe.py:1:1\tNo issues found"
   - "extra_tests/snippets/stdlib_sys_prompts.py:1:1\tNo issues found"
-  - "extra_tests/snippets/stdlib_sys.py:780:36       unprofiled      U       profiling inside an unprofiled native call must not"
+  - "extra_tests/snippets/stdlib_sys.py:781:36       unprofiled      U       profiling inside an unprofiled native call must not"
   - "extra_tests/snippets/stdlib_termios.py:1:1\tNo issues found"
   - "extra_tests/snippets/stdlib_thread_native_id.py:1:1\tNo issues found"
   - "extra_tests/snippets/stdlib_threading_contextvars.py:1:1\tNo issues found"
@@ -12340,6 +12341,7 @@ issues:
   - "extra_tests/snippets/testutils.py:73:75         klass           U       , _typed(obj), \",\", klass, \")\"]"
   - "extra_tests/snippets/vm_argument_errors.py:1:1\tNo issues found"
   - "extra_tests/snippets/vm_frame_locals.py:323:44      AGEN    U       generator, \"ag_state\", \"AGEN_CLOSED\"),"
+  - "extra_tests/snippets/vm_freelist.py:1:1\tNo issues found"
   - "extra_tests/snippets/vm_special_method.py:1:1\tNo issues found"
   - "extra_tests/snippets/vm_specialization.py:1:1\tNo issues found"
   - "extra_tests/snippets/xfail_assert.py:1:1\tNo issues found"

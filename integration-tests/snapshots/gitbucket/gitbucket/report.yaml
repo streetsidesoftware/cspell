@@ -3,9 +3,9 @@ Repository: gitbucket/gitbucket
 Url: https://github.com/gitbucket/gitbucket.git
 Args: '["**"]'
 Summary:
-  files: 445
-  filesWithIssues: 429
-  issues: 2321
+  files: 449
+  filesWithIssues: 433
+  issues: 2330
   errors: 0
 Errors: []
 
@@ -69,7 +69,7 @@ issues:
   - "doc/auto_update.md:3:56         Solidbase       U       automatically using [Solidbase](https://github.com"
   - "doc/auto_update.md:10:9         Liquibase       U       new LiquibaseMigration(\"update/gitbucket"
   - "doc/auto_update.md:28:48        varchar         U       EXTERNAL_WIKI_URL\" type=\"varchar(200)\" nullable=\"true"
-  - "doc/csrf.md:77:82       Scalatra's      U       a proposed change to Scalatra's"
+  - "doc/csrf.md:78:82       Scalatra's      U       a proposed change to Scalatra's"
   - "doc/icons.svg:3:61          xlink           U       org/2000/svg\" xmlns:xlink=\"http://www.w3.org/"
   - "doc/icons.svg:13:145        linecap         U       width=\"0.781\" stroke-linecap=\"round\" stroke-linejoin"
   - "doc/icons.svg:13:168        linejoin        U       linecap=\"round\" stroke-linejoin=\"round\"/>"
@@ -132,7 +132,7 @@ issues:
   - "doc/release.md:47:27        Sonatype's      U       upload artifacts to Sonatype's Central Portal with"
   - "doc/release.md:50:7         sona            U       ./sbt sonaUpload"
   - "project/plugins.sbt:6:43        xsbt            U       earldouglas\" % \"xsbt-web-plugin\" % \"4"
-  - "project/plugins.sbt:9:47        scoverage       U       scoverage\" % \"sbt-scoverage\" % \"2.4.4\")"
+  - "project/plugins.sbt:9:47        scoverage       U       scoverage\" % \"sbt-scoverage\" % \"2.4.5\")"
   - "README.md:69:16         Buclet      U       **Note 1:** GitBuclet 4.47.0 and 4.48.0 contain"
   - "README.md:84:88         MVCC        U       configuration, remove `;MVCC=true` from `url`."
   - "sbt:13:12       shutdownall         U       declare -a shutdownall"
@@ -209,14 +209,14 @@ issues:
   - "src/main/scala/gitbucket/core/controller/api/ApiRepositoryContentsControllerBase.scala:8:39         Renderable      U       core.view.helpers.{isRenderable, renderMarkup}"
   - "src/main/scala/gitbucket/core/controller/ControllerBase.scala:181:68        mobilephone     U       smartphone\" || category == \"mobilephone\""
   - "src/main/scala/gitbucket/core/controller/ControllerBase.scala:264:51        nosniff         U       Content-Type-Options\", \"nosniff\")"
-  - "src/main/scala/gitbucket/core/controller/ControllerBase.scala:338:51        Charsets        U       toString(in, StandardCharsets.UTF_8)"
+  - "src/main/scala/gitbucket/core/controller/ControllerBase.scala:343:51        Charsets        U       toString(in, StandardCharsets.UTF_8)"
   - "src/main/scala/gitbucket/core/controller/IndexController.scala:95:13        renderable      U       get(\"/_is_renderable\") {"
-  - "src/main/scala/gitbucket/core/controller/IssuesController.scala:387:40      customfield     U       owner/:repository/issues/customfield_validation/:fieldId"
-  - "src/main/scala/gitbucket/core/controller/IssuesController.scala:416:36      batchedit       U       owner/:repository/issues/batchedit/state\")(writableUsersOnly"
-  - "src/main/scala/gitbucket/core/controller/IssuesController.scala:506:66      octicon         U       isPullRequest) \"<i class='octicon octicon-git-pull-request"
+  - "src/main/scala/gitbucket/core/controller/IssuesController.scala:391:40      customfield     U       owner/:repository/issues/customfield_validation/:fieldId"
+  - "src/main/scala/gitbucket/core/controller/IssuesController.scala:420:36      batchedit       U       owner/:repository/issues/batchedit/state\")(writableUsersOnly"
+  - "src/main/scala/gitbucket/core/controller/IssuesController.scala:510:66      octicon         U       isPullRequest) \"<i class='octicon octicon-git-pull-request"
   - "src/main/scala/gitbucket/core/controller/PreProcessController.scala:24:7        axios       U       * axios and Angular use by default"
-  - "src/main/scala/gitbucket/core/controller/PullRequestsController.scala:206:41        mergeguide      U       repository/pull/:id/mergeguide\")(referrersOnly { repository"
-  - "src/main/scala/gitbucket/core/controller/PullRequestsController.scala:605:46        mergecheck      U       repository/compare/*...*/mergecheck\")(readableUsersOnly"
+  - "src/main/scala/gitbucket/core/controller/PullRequestsController.scala:210:41        mergeguide      U       repository/pull/:id/mergeguide\")(referrersOnly { repository"
+  - "src/main/scala/gitbucket/core/controller/PullRequestsController.scala:609:46        mergecheck      U       repository/compare/*...*/mergecheck\")(readableUsersOnly"
   - "src/main/scala/gitbucket/core/controller/RepositorySettingsController.scala:179:9       protecteions    U       val protecteions = getProtectedBranchList"
   - "src/main/scala/gitbucket/core/controller/RepositorySettingsController.scala:476:37      deploykey       U       repository/settings/deploykey\")(ownerOnly { repository"
   - "src/main/scala/gitbucket/core/controller/RepositoryViewerController.scala:750:16        commited (committed)    U       \"commited\" -> blame.commitTime"
@@ -226,8 +226,8 @@ issues:
   - "src/main/scala/gitbucket/core/controller/SystemSettingsController.scala:407:22      newuser     U       get(\"/admin/users/_newuser\")(adminOnly {"
   - "src/main/scala/gitbucket/core/controller/SystemSettingsController.scala:426:32      edituser    U       admin/users/:userName/_edituser\")("
   - "src/main/scala/gitbucket/core/controller/SystemSettingsController.scala:476:22      newgroup    U       get(\"/admin/users/_newgroup\")(adminOnly {"
-  - "src/main/scala/gitbucket/core/controller/WikiController.scala:220:22        Gollum          U       WebHookGollumPayload(\"edited\", form"
-  - "src/main/scala/gitbucket/core/controller/WikiController.scala:332:88        jsessionid      U       parameters such as ;jsessionid="
+  - "src/main/scala/gitbucket/core/controller/WikiController.scala:230:22        Gollum          U       WebHookGollumPayload(\"edited\", form"
+  - "src/main/scala/gitbucket/core/controller/WikiController.scala:348:88        jsessionid      U       parameters such as ;jsessionid="
   - "src/main/scala/gitbucket/core/GitBucketCoreModule.scala:158:21      gitdir      U       val gitdir = getRepositoryDir(owner"
   - "src/main/scala/gitbucket/core/model/AccountWebHook.scala:7:55           whct        U       WebHookContentType, String](whct => whct.code, code"
   - "src/main/scala/gitbucket/core/model/AccountWebHook.scala:14:45          CTYPE       U       WebHookContentType](\"CTYPE\")"
@@ -235,10 +235,10 @@ issues:
   - "src/main/scala/gitbucket/core/model/WebHook.scala:34:37         gollum      U       Gollum extends Event(\"gollum\")"
   - "src/main/scala/gitbucket/core/scalatra/CsrfTokenSupport.scala:20:106        behaviour       U       true` restores the old behaviour."
   - "src/main/scala/gitbucket/core/service/AccountService.scala:269:35       devnull     U       mailAddress = groupName + \"@devnull\","
-  - "src/main/scala/gitbucket/core/service/IssuesService.scala:681:31        unassignment    U       TODO Notify plugins of unassignment as doing in registerIssueAssi"
+  - "src/main/scala/gitbucket/core/service/IssuesService.scala:700:31        unassignment    U       TODO Notify plugins of unassignment as doing in registerIssueAssi"
   - "src/main/scala/gitbucket/core/service/OpenIDConnectService.scala:217:6          HMAC    U       \"HMAC\" -> Family.HMAC_SHA"
   - "src/main/scala/gitbucket/core/service/ProtectedBranchService.scala:186:15       Successed (Succeeded, Success, Successful)      U       unSuccessedContexts(command.getNewId"
-  - "src/main/scala/gitbucket/core/service/PullRequestService.scala:419:9        patchs (patches, paths)     U       val patchs = positions.map { case"
+  - "src/main/scala/gitbucket/core/service/PullRequestService.scala:427:9        patchs (patches, paths)     U       val patchs = positions.map { case"
   - "src/main/scala/gitbucket/core/service/RepositoryCreationService.scala:305:8         fccd        U       \"fccd29\""
   - "src/main/scala/gitbucket/core/service/RepositoryCreationService.scala:307:76        acacac      U       Some(\"Default.\"), \"acacac\")"
   - "src/main/scala/gitbucket/core/service/SystemSettingsService.scala:53:58         Starttls    U       props.setProperty(SmtpStarttls, x.toString))"
