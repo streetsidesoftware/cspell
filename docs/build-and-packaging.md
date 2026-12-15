@@ -192,6 +192,21 @@ node ./scripts/create-package-labels.mts # creates missing package labels on Git
 The Lint workflow runs `node ./scripts/fix-package-json.mts --dry-run`, and fails if a `package.json` needs fixing. It
 doesn't check GitHub, so it can't tell whether the label exists: run `create-package-labels.mts` for every new package.
 
+Packages are published with npm [trusted publishing](https://docs.npmjs.com/trusted-publishers), not a token. npm only
+accepts a trusted publisher for a package that already exists. Before the first release that includes a new public
+package, a maintainer has to:
+
+1. Publish a first version by hand. Set `version` lower than the one in `lerna.json`, run this command, then set
+   `version` back. The flags are needed because provenance only works in CI, and the changed `version` isn't committed.
+
+   ```sh
+   pnpm publish --provenance=false --no-git-checks
+   ```
+
+1. Add the trusted publisher on npm: the repository `streetsidesoftware/cspell` and the workflow `publish.yml`, with
+   `npm publish` allowed. Do this at most two days before the release. npm expires a new trusted publisher that hasn't
+   published by then.
+
 ## CI
 
 The main workflows in `.github/workflows/`:
