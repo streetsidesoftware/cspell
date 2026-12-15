@@ -3,9 +3,9 @@ Repository: microsoft/TypeScript-Website
 Url: https://github.com/microsoft/TypeScript-Website.git
 Args: '["--config=${repoConfig}/cspell.json","--stop-config-search-at=${commonRoot}","**/*.*"]'
 Summary:
-  files: 817
-  filesWithIssues: 191
-  issues: 922
+  files: 819
+  filesWithIssues: 192
+  issues: 925
   errors: 0
 Errors: []
 
@@ -56,6 +56,10 @@ issues:
   - "packages/create-typescript-playground-plugin/template/scripts/getDTS.js:64:23       tsvfs       U       '// import * as tsvfs from \"./vendor/typescript"
   - "packages/create-typescript-playground-plugin/template/src/index.ts:1:1\tNo issues found"
   - "packages/create-typescript-playground-plugin/template/src/vendor/utils.ts:1:1\tNo issues found"
+  - "packages/documentation/copy/en/content-mappers/Implementation.md:59:112         contentmapper       U       package, under `/schemas/contentmapper.schema.json`."
+  - "packages/documentation/copy/en/content-mappers/Implementation.md:348:70         unparseable         U       return diagnostics for unparseable content in a content"
+  - "packages/documentation/copy/en/content-mappers/Implementation.md:510:27         unmappable          U       diagnostics in those unmappable, fully synthesized regions"
+  - "packages/documentation/copy/en/content-mappers/Introduction.md:1:1\tNo issues found"
   - "packages/documentation/copy/en/declaration-files/By Example.md:1:1\tNo issues found"
   - "packages/documentation/copy/en/declaration-files/Consumption.md:1:1\tNo issues found"
   - "packages/documentation/copy/en/declaration-files/Deep Dive.md:1:1\tNo issues found"
@@ -281,7 +285,7 @@ issues:
   - "packages/documentation/copy/en/tutorials/React.md:1:1\tNo issues found"
   - "packages/documentation/copy/en/tutorials/TypeScript Tooling in 5 minutes.md:1:1\tNo issues found"
   - "packages/documentation/scripts/generateAttribution.js:1:1\tNo issues found"
-  - "packages/documentation/scripts/generateDocsNavigationPerLanguage.js:239:9       navigations     U       const navigations: Record<string, SidebarNavIte"
+  - "packages/documentation/scripts/generateDocsNavigationPerLanguage.js:248:9       navigations     U       const navigations: Record<string, SidebarNavIte"
   - "packages/documentation/scripts/generateTypesForFilesInDocs.js:24:20         ortatherox      U       // From: '/Users/ortatherox/dev/typescript/new-website"
   - "packages/documentation/scripts/lintTwoslashErrors.js:1:1\tNo issues found"
   - "packages/documentation/scripts/types/AllFilenames.d.ts:1:1\tNo issues found"

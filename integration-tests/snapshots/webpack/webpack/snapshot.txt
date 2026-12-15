@@ -3,32 +3,39 @@ Repository: webpack/webpack
 Url: "https://github.com/webpack/webpack.git"
 Args: ["{.github,benchmark,bin,examples,hot,lib,schemas,setup,tooling}/**/*.{md,yml,yaml,js,json}","*.md"]
 Lines:
- CSpell: Files checked: 1615, Issues found: 67 in 18 files.
+ CSpell: Files checked: 1646, Issues found: 115 in 27 files.
  exit code: 1
 AGENTS.md:38:67     - Unknown word (unrequested) -- that solves the ask: no unrequested feature, no abstraction
-TESTING_DOCS.md:87:908    - Unknown word (reparses)   -- meaning` that the output reparses to what its source says
+TESTING_DOCS.md:291:45    - Unknown word (reimplementation) -- unit tests holding a reimplementation of a Node.js API (`lib
+TESTING_DOCS.md:91:917    - Unknown word (reparses)   -- meaning` that the output reparses to what its source says
 examples/wasm-shared-memory/template.md:16:14     - Unknown word (Embedder)   -- Cross-Origin-Embedder-Policy: require-corp
-lib/cache/PackFileCacheStrategy.js:1146:13   - Unknown word (Unrestorable) -- const dropUnrestorable = (err) => {
+lib/cache/PackFileCacheStrategy.js:1147:13   - Unknown word (Unrestorable) -- const dropUnrestorable = (err) => {
+lib/css/CssModulesPlugin.js:1918:20   - Unknown word (charsets)   -- `Conflicting charsets detected: the module
+lib/css/syntax-core.js:12342:69  - Unknown word (sublayers)  -- declarations outrank its sublayers
+lib/css/syntax-core.js:2375:7    - Unknown word (UNKEYED)    -- const UNKEYED = "";
+lib/css/syntax-core.js:2724:35   - Unknown word (hardline)   -- "../util/printDoc").hardline, "}"],
+lib/css/syntax-core.js:3089:43   - Unknown word (unkeyed)    -- qualified rule's span: an unkeyed one is a condition's
 lib/css/syntax-editor.js:573:17    - Unknown word (UNWRITABLE) -- const URL_TOKEN_UNWRITABLE_RE =
-lib/css/syntax-parser.js:17719:69  - Unknown word (sublayers)  -- declarations outrank its sublayers
-lib/css/syntax-parser.js:4289:7    - Unknown word (UNKEYED)    -- const UNKEYED = "";
-lib/css/syntax-parser.js:6198:19   - Unknown word (sublayer)   -- // block whose sublayer it names notes that
-lib/css/syntax-parser.js:6441:43   - Unknown word (unkeyed)    -- qualified rule's span: an unkeyed one is a condition's
-lib/define/DotenvPlugin.js:69:61     - Unknown word (rescanned)  -- so blank runs are not rescanned per line
-lib/dependencies/html/HtmlCssModuleNamesDependency.js:30:91     - Unknown word (Rescan)     -- undefined, CssModuleNamesRescan | undefined, boolean
-lib/dependencies/html/HtmlCssModuleNamesDependency.js:364:46    - Unknown word (rescan)     -- oduleNamesRescan | undefined} rescan what its parse knew
-lib/html/HtmlModulesPlugin.js:686:279   - Unknown word (Boms)       -- string, string>, htmlAssetBoms: Set<string>, htmlAssetMarker
-lib/html/syntax-parser.js:19370:7   - Unknown word (stopless)   -- // A stopless gradient inherits the
-lib/html/syntax-parser.js:19422:14  - Unknown word (rasterizes) -- * Chromium rasterizes filtered solid paint
-lib/html/syntax-parser.js:7888:15   - Unknown word (Charsets)   -- if (S._markedCharsets.length !== 0 && source
-lib/html/syntax-tokenizer.js:3099:48   - Unknown word (rescans)    -- memoized, so neither rescans per character.
-lib/javascript/JavascriptParser.js:8976:62   - Unknown word (recompiles) -- sorts them, which also recompiles
-lib/javascript/syntax-printer.js:2414:95   - Unknown word (spidermonkey) -- boolean, code?: boolean, spidermonkey?: boolean }} DriverFormatOpti
-lib/javascript/syntax-printer.js:24442:12  - Unknown word (Untaken)      -- const markUntakenInits = (statement)
-lib/javascript/syntax-printer.js:40179:13  - Unknown word (Anded)        -- const printAndedBody = (node) => {
-lib/javascript/syntax-printer.js:63751:15  - Unknown word (UNARIES)      -- ? !LIFTED_UNARIES.includes(
-lib/javascript/syntax-printer.js:6835:8    - Unknown word (anded)        -- const andedIfs = new Set();
-lib/javascript/syntax-printer.js:8489:8    - Unknown word (reassociates) -- const reassociates = (node, parent, operator
-lib/template/RuntimeTemplate.js:332:36    - Unknown word (unpadded)   -- stand-in's payload as unpadded base64url, the alphabet
-lib/worker/WorkerChild.js:400:10    - Unknown word (unwritable) -- // an unwritable cache directory only
-tooling/COMPARE_TOOLS.md:12:1206   - Unknown word (unregenerated) -- leaves a bump's lockfile unregenerated — exactly what `npm
+lib/css/syntax-parser.js:3617:19   - Unknown word (sublayer)   -- // block whose sublayer it names notes that
+lib/define/DotenvPlugin.js:70:61     - Unknown word (rescanned)  -- so blank runs are not rescanned per line
+lib/dependencies/html/HtmlCssModuleNamesDependency.js:31:91     - Unknown word (Rescan)     -- undefined, CssModuleNamesRescan | undefined, boolean
+lib/dependencies/html/HtmlCssModuleNamesDependency.js:365:46    - Unknown word (rescan)     -- oduleNamesRescan | undefined} rescan what its parse knew
+lib/html/HtmlModulesPlugin.js:772:324   - Unknown word (Boms)       -- Set<string>>, htmlAssetBoms: Set<string>, htmlAssetMarker
+lib/html/HtmlModulesPlugin.js:94:47     - Unknown word (Charsets)   -- Set<string>>} pageEntryCharsets charsets by tag entry
+lib/html/syntax-parser.js:11573:7   - Unknown word (stopless)   -- // A stopless gradient inherits the
+lib/html/syntax-parser.js:11625:14  - Unknown word (rasterizes) -- * Chromium rasterizes filtered solid paint
+lib/html/syntax-tokenizer.js:3100:48   - Unknown word (rescans)    -- memoized, so neither rescans per character.
+lib/javascript/JavascriptParser.js:9001:62   - Unknown word (recompiles) -- sorts them, which also recompiles
+lib/javascript/syntax-printer.js:2496:95   - Unknown word (spidermonkey) -- boolean, code?: boolean, spidermonkey?: boolean }} DriverFormatOpti
+lib/javascript/syntax-printer.js:26967:12  - Unknown word (Untaken)      -- const markUntakenInits = (statement)
+lib/javascript/syntax-printer.js:44733:13  - Unknown word (Anded)        -- const printAndedBody = (node) => {
+lib/javascript/syntax-printer.js:7011:8    - Unknown word (anded)        -- const andedIfs = new Set();
+lib/javascript/syntax-printer.js:72317:15  - Unknown word (UNARIES)      -- ? !LIFTED_UNARIES.includes(
+lib/javascript/syntax-printer.js:8715:8    - Unknown word (reassociates) -- const reassociates = (node, parent, operator
+lib/markdown/syntax-parser.js:2902:7    - Unknown word (reborrowing) -- // reborrowing. An outer process still
+lib/markdown/syntax-parser.js:381:8     - Unknown word (lange)      -- const lange = new Int32Array(cap
+lib/markdown/syntax-tokenizer.js:1794:45   - Unknown word (rescanning) -- HTML terminator without rescanning a known suffix.
+lib/template/RuntimeTemplate.js:347:36    - Unknown word (unpadded)   -- stand-in's payload as unpadded base64url, the alphabet
+lib/util/path.js:1029:9    - Unknown word (backslashed) -- const backslashed = toBackslashes(joined
+lib/worker/WorkerChild.js:398:10    - Unknown word (unwritable) -- // an unwritable cache directory only
+tooling/COMPARE_TOOLS.md:79:1206   - Unknown word (unregenerated) -- leaves a bump's lockfile unregenerated — exactly what `npm

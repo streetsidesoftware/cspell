@@ -3,7 +3,7 @@ Repository: RustPython/RustPython
 Url: "https://github.com/RustPython/RustPython.git"
 Args: ["**"]
 Lines:
- CSpell: Files checked: 1098, skipped: 1, Issues found: 11676 in 156 files.
+ CSpell: Files checked: 1099, skipped: 1, Issues found: 11678 in 157 files.
  exit code: 1
 AGENTS.md:21:50     - Unknown word (prek)       -- pre-commit hook with `prek install` (or `pre-commit
 Cargo.toml:147:62    - Unknown word (redoxer)    -- to compile/check with redoxer
@@ -11126,6 +11126,8 @@ extra_tests/snippets/builtin_float.py:278:6     - Unknown word (nfinity)    -- "
 extra_tests/snippets/builtin_float.py:280:6     - Unknown word (iinity)     -- "iinity",
 extra_tests/snippets/builtin_float.py:281:7     - Unknown word (xnan)       -- "0xnan",
 extra_tests/snippets/builtin_float.py:393:21    - Unknown word (xbep)       -- identical(fromHex("0xbep0"), 190.0)
+extra_tests/snippets/builtin_format.py:483:23    - Unknown word (udcff)      -- value = "\ud800ab\udcff"
+extra_tests/snippets/builtin_format.py:486:54    - Unknown word (udcff)      -- value) == "🙂🙂\ud800ab\udcff"
 extra_tests/snippets/builtin_list.py:960:26    - Unknown word (daedlock)   -- Test for list entering daedlock or not (https://github
 extra_tests/snippets/builtin_memoryview.py:119:14    - Unknown word (aceg)       -- == b"aceg"
 extra_tests/snippets/builtin_memoryview.py:457:33    - Unknown word (WXYZ)       -- return memoryview(b"WXYZ")
@@ -11427,9 +11429,9 @@ extra_tests/snippets/stdlib_signal.py:47:9      - Unknown word (uncatchable) -- 
 extra_tests/snippets/stdlib_signal.py:48:37     - Unknown word (uncatchable) -- previous = signal.getsignal(uncatchable)
 extra_tests/snippets/stdlib_signal.py:49:47     - Unknown word (uncatchable) -- OSError, signal.signal, uncatchable, signal.SIG_IGN)
 extra_tests/snippets/stdlib_signal.py:50:33     - Unknown word (uncatchable) -- assert signal.getsignal(uncatchable) is previous
-extra_tests/snippets/stdlib_socket.py:264:49    - Unknown word (Xriginal)   -- assert destination == b"Xriginal"
-extra_tests/snippets/stdlib_socket.py:325:33    - Unknown word (udcff)      -- socket.if_nametoindex("\udcff\udcfe")
-extra_tests/snippets/stdlib_socket.py:325:39    - Unknown word (udcfe)      -- nametoindex("\udcff\udcfe")
+extra_tests/snippets/stdlib_socket.py:251:49    - Unknown word (Xriginal)   -- assert destination == b"Xriginal"
+extra_tests/snippets/stdlib_socket.py:312:33    - Unknown word (udcff)      -- socket.if_nametoindex("\udcff\udcfe")
+extra_tests/snippets/stdlib_socket.py:312:39    - Unknown word (udcfe)      -- nametoindex("\udcff\udcfe")
 extra_tests/snippets/stdlib_sqlite.py:1240:15   - Unknown word (Wignore)    -- "-Wignore::ResourceWarning",
 extra_tests/snippets/stdlib_sqlite.py:430:62    - Unknown word (NOCASE)     -- words(word TEXT COLLATE NOCASE)")
 extra_tests/snippets/stdlib_sqlite.py:627:37    - Unknown word (closeme)    -- connection.create_function("closeme", 0, connection.close
@@ -11440,7 +11442,7 @@ extra_tests/snippets/stdlib_ssl_short_recv.py:50:9      - Unknown word (ssock)  
 extra_tests/snippets/stdlib_ssl_short_recv.py:52:13     - Unknown word (ssock)      -- ssock.sendall(DATA)
 extra_tests/snippets/stdlib_ssl_short_recv.py:54:13     - Unknown word (ssock)      -- ssock.close()
 extra_tests/snippets/stdlib_subprocess.py:22:36     - Unknown word (unixy)      -- make work in a non-unixy environment (something
-extra_tests/snippets/stdlib_sys.py:780:36    - Unknown word (unprofiled) -- profiling inside an unprofiled native call must not
+extra_tests/snippets/stdlib_sys.py:781:36    - Unknown word (unprofiled) -- profiling inside an unprofiled native call must not
 extra_tests/snippets/stdlib_time.py:141:54    - Unknown word (février)    -- "%B", february) == "février"
 extra_tests/snippets/stdlib_time.py:144:22    - Unknown word (février)    -- == "[février] 🐍 \ud800\0" + "202
 extra_tests/snippets/stdlib_time.py:146:60    - Unknown word (février)    -- 300, february) == "février" * 300
