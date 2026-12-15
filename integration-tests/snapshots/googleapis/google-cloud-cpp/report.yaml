@@ -4,8 +4,8 @@ Url: https://github.com/googleapis/google-cloud-cpp.git
 Args: '["--config=${repoConfig}/cspell.json","--stop-config-search-at=${commonRoot}","**/*","-e","{*.BUILD,BUILD,CHANGELOG.md,*.sh,*.cfg,*.ps1,Dockerfile.*,*.Dockerfile,*.{yaml,xml,json,cmake}}"]'
 Summary:
   files: 22283
-  filesWithIssues: 8463
-  issues: 51079
+  filesWithIssues: 8295
+  issues: 50878
   errors: 0
 Errors: []
 
@@ -24,8 +24,6 @@ issues:
   - "AGENTS.md:161:45        grpcpp              U       descriptor.h>`) and `<grpcpp/grpcpp.h>` (never obsolete"
   - "AGENTS.md:171:23        DGOOGLE             U       must compile with `-DGOOGLE_CLOUD_CPP_ENABLE_CXX"
   - "AGENTS.md:192:48        gmock               U       ASSERT_THAT` with gtest/gmock matchers (`testing:"
-  - "AGENTS.md:235:15        buildifier          U       files so `buildifier` keeps link order intact"
-  - "AGENTS.md:237:26        bazelisk            U       Unit tests (Bazel): `bazelisk test --test_tag_filters"
   - "AGENTS.md:239:15        ubsan               U       `--config=ubsan`, or `--config=otel"
   - "AGENTS.md:241:6         ctest               U       `ctest --test-dir <build-dir"
   - "ARCHITECTURE.md:160:48      googlemock      U       implementation using `googlemock`"
@@ -223,7 +221,6 @@ issues:
   - "doc/contributor/howto-guide-setup-development-workstation.md:62:25          buildx              U       Install docker and its `buildx` component:"
   - "doc/contributor/howto-guide-setup-development-workstation.md:71:6           usermod             U       sudo usermod -aG docker $USER"
   - "doc/contributor/howto-guide-setup-development-workstation.md:137:11         cloudcxxrc          U       ) >$HOME/.cloudcxxrc"
-  - "doc/contributor/howto-guide-setup-development-workstation.md:157:9          shfmt               U       Install shfmt tool, which we use to"
   - "doc/contributor/howto-guide-setup-development-workstation.md:186:27         frontmatter         U       mdformat-frontmatter==0.4.1 \\"
   - "doc/contributor/howto-guide-setup-development-workstation.md:200:14         setuptools          U       pip3 install setuptools wheel"
   - "doc/contributor/howto-guide-setup-development-workstation.md:236:29         WERROR              U       DGOOGLE_CLOUD_CPP_ENABLE_WERROR=ON \\"
@@ -246,7 +243,6 @@ issues:
   - "doc/packaging.md:198:10         DWITH               U       -DWITH_EXAMPLES=OFF \\"
   - "doc/packaging.md:201:10         DOPENTELEMETRY      U       -DOPENTELEMETRY_INSTALL=ON \\"
   - "doc/packaging.md:236:10         makecache           U       sudo dnf makecache && \\"
-  - "doc/packaging.md:237:32         findutils           U       install -y cmake curl findutils gcc-c++ git make ninja"
   - "doc/packaging.md:239:32         debuginfo           U       makecache && sudo dnf debuginfo-install -y glibc"
   - "doc/packaging.md:247:32         libnghttp           U       install -y json-devel libnghttp2-devel openssl-devel"
   - "doc/packaging.md:267:6          ldconfig            U       sudo ldconfig && cd /var/tmp && rm"
@@ -261,7 +257,6 @@ issues:
   - "doc/packaging.md:602:9          libsystemd          U       libsystemd-dev"
   - "doc/packaging.md:908:8          DJSON               U       -DJSON_BuildTests=OFF \\"
   - "doc/packaging.md:1167:21        epel                U       sudo dnf install -y epel-release && \\"
-  - "doc/packaging.md:1172:35        binutils            U       autoconf automake libtool binutils dnf-utils"
   - "doc/product-neutral-guides/core-concepts.md:38:10       cerr    U       std::cerr << \"RPC failed: \" <"
   - "doc/product-neutral-guides/core-concepts.md:42:8        cout    U       std::cout << \"Success: \" << *response"
   - "doc/product-neutral-guides/post-quantum-cryptography.md:8:71        ECDH            U       combining classical `X25519` ECDH with"
@@ -436,7 +431,6 @@ issues:
   - "generator/internal/scaffold_generator_test.cc:461:37        Bazelrc     U       ScaffoldGenerator, QuickstartBazelrc) {"
   - "generator/internal/scaffold_generator.cc:1079:8         CXXLDFLAGS      U       CLIENT_CXXLDFLAGS := $$(shell pkg-config"
   - "generator/internal/service_code_generator.h:210:46      autopopulated       U       of the methods has an autopopulated `request_id`-like"
-  - "generator/templates/WORKSPACE.bazel:19:21       Starlark    U       # Add the necessary Starlark functions to fetch google"
   - "google/cloud/accessapproval/doc/main.dox:3:2            mainpage    U       @mainpage Access Approval API"
   - "google/cloud/accessapproval/v1/access_approval_client.h:19:39       ACCESSAPPROVAL      U       CLOUD_CPP_GOOGLE_CLOUD_ACCESSAPPROVAL_V1_ACCESS_APPROVAL_CLIENT"
   - "google/cloud/advisorynotifications/v1/advisory_notifications_client.h:19:39         ADVISORYNOTIFICATIONS       U       CLOUD_CPP_GOOGLE_CLOUD_ADVISORYNOTIFICATIONS_V1_ADVISORY_NOTIFICATIONS"
