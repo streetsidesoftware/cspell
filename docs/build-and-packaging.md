@@ -181,12 +181,6 @@ Copy the shape of a recent small package, such as `packages/cspell-performance-m
 `packages/*` is already in `pnpm-workspace.yaml` and `lerna.json`. Set `version` to the current version in
 `lerna.json`, and `private: true` if it shouldn't be published.
 
-Publishing uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers), not a token, and npm needs the
-package to exist before it can be set up. Before the first release that includes a new public package, a maintainer:
-
-1. publishes a first version by hand, with a version lower than the one in `lerna.json`.
-2. adds the trusted publisher: repository `streetsidesoftware/cspell`, workflow `publish.yml`.
-
 Then fill in the fields the repo manages, and create the package's issue label. The label is the package's directory
 name, and `bugs` links to its open issues.
 
@@ -197,6 +191,13 @@ node ./scripts/create-package-labels.mts # creates missing package labels on Git
 
 The Lint workflow runs `node ./scripts/fix-package-json.mts --dry-run`, and fails if a `package.json` needs fixing. It
 doesn't check GitHub, so it can't tell whether the label exists: run `create-package-labels.mts` for every new package.
+
+Packages are published with npm [trusted publishing](https://docs.npmjs.com/trusted-publishers), not a token. npm only
+accepts a trusted publisher for a package that already exists. Before the first release that includes a new public
+package, a maintainer has to:
+
+1. Publish a first version by hand, with a version lower than the one in `lerna.json`.
+2. Add the trusted publisher on npm, with the repository `streetsidesoftware/cspell` and the workflow `publish.yml`.
 
 ## CI
 
