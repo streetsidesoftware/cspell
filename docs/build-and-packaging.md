@@ -181,6 +181,12 @@ Copy the shape of a recent small package, such as `packages/cspell-performance-m
 `packages/*` is already in `pnpm-workspace.yaml` and `lerna.json`. Set `version` to the current version in
 `lerna.json`, and `private: true` if it shouldn't be published.
 
+Publishing uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers), not a token, and npm needs the
+package to exist before it can be set up. Before the first release that includes a new public package, a maintainer:
+
+1. publishes a first version by hand, with a version lower than the one in `lerna.json`.
+2. adds the trusted publisher: repository `streetsidesoftware/cspell`, workflow `publish.yml`.
+
 Then fill in the fields the repo manages, and create the package's issue label. The label is the package's directory
 name, and `bugs` links to its open issues.
 
