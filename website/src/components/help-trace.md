@@ -11,7 +11,7 @@ Usage: cspell trace [options] [words...]
 Trace words -- Search for words in the configuration and dictionaries.
 
 Options:
-  -c, --config <cspell.json>  Specify a configuration file to use. This
+  -c, --config <file>         Specify a configuration file to use. This
                               option can be used multiple times.
   --locale <locale>           Set language locales. i.e. "en,fr" for
                               English and French, or "en-GB" for British
