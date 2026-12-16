@@ -7,7 +7,7 @@ import { checkText } from './application.mjs';
 import { collect } from './commandHelpers.js';
 import { console } from './console.js';
 import type { BaseOptions } from './options.js';
-import { CheckFailed, ConfigReadError } from './util/errors.js';
+import { CheckFailed, ConfigReadError, toError } from './util/errors.js';
 
 type CheckCommandOptions = BaseOptions & { json: boolean };
 
@@ -60,9 +60,11 @@ async function processRequestAnsi(files: string[], options: CheckCommandOptions)
         } catch (e) {
             if (e instanceof ConfigReadError) throw e;
             logFileHeader(filename);
-            const message = isErrNoEnt(e) ? 'File not found' : String(e);
-            console.error(`${message} "${filename}"`);
-            throw new CheckFailed(message, 1);
+            const errorText = isErrNoEnt(e)
+                ? `File not found "${filename}"`
+                : `Failed to check "${filename}": ${toError(e).message}`;
+            console.error(errorText);
+            throw new CheckFailed(errorText, 1);
         }
         logFileHeader(filename);
         for (const item of result.items) {

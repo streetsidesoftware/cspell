@@ -270,11 +270,10 @@ export function getReporter(options: ReporterOptions, config?: CSpellReporterCon
         if (isSpellingDictionaryLoadError(error)) {
             error = error.cause;
         }
-        const errorText = formatWithOptions(
-            { colors: stderr.stream.hasColors?.() },
-            stderr.chalk.red(message),
-            debug ? error : error.toString(),
-        );
+        const detail = debug ? error : error.message;
+        const errorText = detail
+            ? formatWithOptions({ colors: stderr.stream.hasColors?.() }, stderr.chalk.red(`${message}:`), detail)
+            : stderr.chalk.red(message);
         errorCollection?.push(errorText);
         consoleError(errorText);
     }
