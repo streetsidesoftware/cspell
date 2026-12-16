@@ -1069,6 +1069,12 @@ importers:
         specifier: ^5.0.0
         version: 5.0.0
 
+  packages/cspell-sarif-reporter:
+    dependencies:
+      '@cspell/cspell-types':
+        specifier: workspace:*
+        version: link:../cspell-types
+
   packages/cspell-service-bus: {}
 
   packages/cspell-strong-weak-map:
@@ -1611,6 +1617,9 @@ importers:
       '@cspell/cspell-resolver':
         specifier: workspace:*
         version: link:../../../packages/cspell-resolver
+      '@cspell/cspell-sarif-reporter':
+        specifier: workspace:*
+        version: link:../../../packages/cspell-sarif-reporter
       '@cspell/cspell-worker':
         specifier: workspace:*
         version: link:../../../packages/cspell-worker
