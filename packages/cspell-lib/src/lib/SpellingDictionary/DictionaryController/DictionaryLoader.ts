@@ -242,7 +242,14 @@ export class DictionaryLoader {
         const path = def.path;
         const loaderType = determineType(toFileURL(path), def);
         const optValues = importantOptionKeys.map((k) => def[k]?.toString() || '');
-        const parts = [path, loaderType, ...optValues, def.__rawPath || '', def.__rawBTrie || ''];
+        const parts = [
+            path,
+            loaderType,
+            ...optValues,
+            def.__rawPath || '',
+            def.__rawBTrie || '',
+            def.dictionaryInformation?.locale ?? '',
+        ];
 
         return parts.join('|');
     }
