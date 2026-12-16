@@ -232,6 +232,10 @@ Options:
                                  -v for increased verbosity.
   -h, --help                     display help for command
 
+Legacy Options:
+  --no-legacy-glob-behavior      Make globs in a config file relative to
+                                 the config file, not to --root.
+
 More Examples:
 
     cspell "**/*.js" --reporter @cspell/cspell-json-reporter
