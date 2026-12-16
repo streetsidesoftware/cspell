@@ -3,7 +3,7 @@ Repository: php/php-src
 Url: "https://github.com/php/php-src.git"
 Args: ["--config=../../../../config/repositories/php/php-src/cspell.json","**/*.{md,c,h,php}"]
 Lines:
- CSpell: Files checked: 2410, Issues found: 31850 in 1681 files.
+ CSpell: Files checked: 2410, Issues found: 31803 in 1678 files.
  exit code: 1
 CODING_STANDARDS.md:111:23    - Unknown word (intvl)      -- // Could be 'date_intvl_create_from_date_str
 CODING_STANDARDS.md:120:8     - Unknown word (setclientencoding) -- pg_setclientencoding
@@ -398,7 +398,6 @@ Zend/zend_alloc.c:197:17    - Unknown word (LRUN)       -- #define ZEND_MM_LRUN_
 Zend/zend_alloc.c:198:17    - Unknown word (LRUN)       -- #define ZEND_MM_LRUN_PAGES_OFFSET
 Zend/zend_alloc.c:209:17    - Unknown word (LRUN)       -- #define ZEND_MM_LRUN_PAGES(info)
 Zend/zend_alloc.c:209:61    - Unknown word (LRUN)       -- (((info) & ZEND_MM_LRUN_PAGES_MASK) >> ZEND
-Zend/zend_alloc.c:22:39     - Unknown word (jemalloc)   -- ideas are taken from jemalloc and tcmalloc implementations
 Zend/zend_alloc.c:265:7     - Unknown word (lrun)       -- * lrun_pages:
 Zend/zend_alloc.c:3234:31   - Unknown word (femalloc)   -- void* ZEND_FASTCALL _femalloc(size_t size ZEND_FILE
 Zend/zend_alloc.c:3239:31   - Unknown word (fecalloc)   -- void* ZEND_FASTCALL _fecalloc(size_t nmemb, size_t
@@ -1497,8 +1496,6 @@ Zend/zend_types.h:702:7     - Unknown word (faketype)    -- || ((faketype) == _I
 Zend/zend_variables.c:14:15     - Unknown word (Andi)       -- | Authors: Andi Gutmans <andi@php.net
 Zend/zend_variables.h:14:15     - Unknown word (Andi)       -- | Authors: Andi Gutmans <andi@php.net
 Zend/zend_virtual_cwd.c:11:15     - Unknown word (Andi)       -- | Authors: Andi Gutmans <andi@php.net
-Zend/zend_virtual_cwd.c:37:25     - Unknown word (DEDUP)      -- ifndef IO_REPARSE_TAG_DEDUP
-Zend/zend_virtual_cwd.c:38:26     - Unknown word (DEDUP)      -- define IO_REPARSE_TAG_DEDUP 0x80000013
 Zend/zend_virtual_cwd.c:493:13    - Unknown word (DATAW)      -- WIN32_FIND_DATAW dataw;
 Zend/zend_virtual_cwd.c:493:19    - Unknown word (dataw)      -- WIN32_FIND_DATAW dataw;
 Zend/zend_virtual_cwd.c:496:11    - Unknown word (pathw)      -- wchar_t *pathw = NULL;
@@ -1528,7 +1525,6 @@ Zend/zend_virtual_cwd.c:714:5     - Unknown word (tmpsubstname)  -- tmpsubstname
 Zend/zend_virtual_cwd.c:715:49    - Unknown word (tmpsubstname)  -- win32_cp_conv_w_to_any(tmpsubstname, substitutename_len
 Zend/zend_virtual_cwd.c:729:5     - Unknown word (reparsetarget) -- reparsetarget = pbuffer->MountPointReparseB
 Zend/zend_virtual_cwd.c:748:12    - Unknown word (tmpsubstname)  -- memcpy(tmpsubstname, reparsetarget + pbuffer
-Zend/zend_virtual_cwd.c:762:51    - Unknown word (DEDUP)         -- ReparseTag == IO_REPARSE_TAG_DEDUP ||
 Zend/zend_virtual_cwd.c:767:21    - Unknown word (PROJFS)        -- IO_REPARSE_TAG_PROJFS == pbuffer->ReparseTag
 Zend/zend_virtual_cwd.h:11:15     - Unknown word (Andi)       -- | Authors: Andi Gutmans <andi@php.net
 Zend/zend_virtual_cwd.h:384:11    - Unknown word (IXROOT)     -- #ifndef S_IXROOT
@@ -4229,11 +4225,7 @@ ext/date/time_duration.c:12:19     - Unknown word (Düsterhus)  -- | Tim Düster
 ext/date/time_duration.h:12:19     - Unknown word (Düsterhus)  -- | Tim Düsterhus <timwolla@php.net>
 ext/dba/dba.c:126:30    - Unknown word (strpprintf) -- string *key_str = zend_strpprintf(0, "[%pS]%pS", group
 ext/dba/dba.c:171:79    - Unknown word (ENFMT)      -- filemode = 0644 + S_ENFMT */
-ext/dba/dba.c:203:12    - Unknown word (LMDB)       -- #ifdef DBA_LMDB
-ext/dba/dba.c:204:10    - Unknown word (lmdb)       -- DBA_HND(lmdb, DBA_LOCK_EXT)
 ext/dba/dba.c:221:19    - Unknown word (NBBM)       -- #elif defined(DBA_NBBM)
-ext/dba/dba.c:229:19    - Unknown word (LMDB)       -- #elif defined(DBA_LMDB)
-ext/dba/dba.c:230:22    - Unknown word (lmdb)       -- define DBA_DEFAULT "lmdb"
 ext/dba/dba.c:378:21    - Unknown word (hptr)       -- const dba_handler *hptr;
 ext/dba/dba.c:381:17    - Unknown word (hptr)       -- DBA_G(default_hptr) = NULL;
 ext/dba/dba.c:385:23    - Unknown word (hptr)       -- for (hptr = handler; hptr->name && strcasecmp
@@ -4247,14 +4239,7 @@ ext/dba/dba.c:733:4     - Unknown word (modenr)     -- modenr = DBA_WRITER;
 ext/dba/dba.c:744:4     - Unknown word (modenr)     -- modenr = DBA_CREAT;
 ext/dba/dba.c:781:4     - Unknown word (modenr)     -- modenr = DBA_TRUNC;
 ext/dba/dba.c:913:5     - Unknown word (centralised) -- /* centralised open stream for builtin
-ext/dba/dba.stub.php:16:12     - Unknown word (LMDB)       -- #ifdef DBA_LMDB
-ext/dba/dba.stub.php:17:15     - Unknown word (LMDB)       -- const DBA_LMDB_USE_SUB_DIR = 0;
 ext/dba/dba.stub.php:20:20     - Unknown word (NOSUBDIR)   -- * @cvalue MDB_NOSUBDIR
-ext/dba/dba.stub.php:22:15     - Unknown word (LMDB)       -- const DBA_LMDB_NO_SUB_DIR = UNKNOWN
-ext/dba/dba_arginfo.h:104:17    - Unknown word (LMDB)       -- #if defined(DBA_LMDB)
-ext/dba/dba_arginfo.h:105:30    - Unknown word (LMDB)       -- REGISTER_LONG_CONSTANT("DBA_LMDB_USE_SUB_DIR", 0, CONST
-ext/dba/dba_arginfo.h:106:30    - Unknown word (LMDB)       -- REGISTER_LONG_CONSTANT("DBA_LMDB_NO_SUB_DIR", MDB_NOSUBDIR
-ext/dba/dba_arginfo.h:4:17      - Unknown word (LMDB)       -- #if defined(DBA_LMDB)
 ext/dba/dba_cdb.c:271:20    - Unknown word (klenlen)    -- /* header + klenlen + dlenlen + klen + dlen
 ext/dba/dba_cdb.c:32:12     - Unknown word (libcdb)     -- # include "libcdb/cdb.h"
 ext/dba/dba_cdb.c:33:12     - Unknown word (libcdb)     -- # include "libcdb/cdb_make.h"
@@ -4321,19 +4306,9 @@ ext/dba/dba_gdbm.c:78:2      - Unknown word (gval)       -- gval = gdbm_fetch(db
 ext/dba/dba_gdbm.c:79:6      - Unknown word (gval)       -- if (gval.dptr) {
 ext/dba/dba_gdbm.c:80:34     - Unknown word (gval)       -- val = zend_string_init(gval.dptr, gval.dsize, /
 ext/dba/dba_gdbm.c:80:45     - Unknown word (gval)       -- string_init(gval.dptr, gval.dsize, /* persistent
-ext/dba/dba_lmdb.c:100:36    - Unknown word (lmdb)       -- Failed to allocate php_lmdb_info.";
 ext/dba/dba_lmdb.c:11:13     - Unknown word (Anatol)     -- | Author: Anatol Belski <ab@php.net>
 ext/dba/dba_lmdb.c:11:20     - Unknown word (Belski)     -- | Author: Anatol Belski <ab@php.net>
 ext/dba/dba_lmdb.c:188:11    - Unknown word (KEYEXIST)   -- if (MDB_KEYEXIST != rc) {
-ext/dba/dba_lmdb.c:21:12     - Unknown word (LMDB)       -- #ifdef DBA_LMDB
-ext/dba/dba_lmdb.c:24:8      - Unknown word (LMDB)       -- #ifdef LMDB_INCLUDE_FILE
-ext/dba/dba_lmdb.c:28:12     - Unknown word (lmdb)       -- struct php_lmdb_info {
-ext/dba/dba_lmdb.c:35:35     - Unknown word (lmdb)       -- IT(it) (((struct php_lmdb_info *)info->dbf)->it
-ext/dba/dba_lmdb.c:35:9      - Unknown word (LMDB)       -- #define LMDB_IT(it) (((struct php
-ext/dba/dba_lmdb.c:37:15     - Unknown word (lmdb)       -- DBA_OPEN_FUNC(lmdb)
-ext/dba/dba_lmdb.c:58:54     - Unknown word (LMDB)       -- "must be either DBA_LMDB_USE_SUB_DIR or DBA_LMDB
-ext/dba/dba_lmdb.c:58:78     - Unknown word (LMDB)       -- LMDB_USE_SUB_DIR or DBA_LMDB_NO_SUB_DIR for LMDB
-ext/dba/dba_lmdb.c:98:41     - Unknown word (lmdb)       -- pemalloc(sizeof(struct php_lmdb_info), info->flags
 ext/dba/dba_ndbm.c:32:6      - Unknown word (gmode)      -- int gmode = 0;
 ext/dba/dba_ndbm.c:38:4      - Unknown word (gmode)      -- gmode = O_RDONLY;
 ext/dba/dba_ndbm.c:41:4      - Unknown word (gmode)      -- gmode = O_RDWR;
@@ -4427,10 +4402,6 @@ ext/dba/libinifile/inifile.c:197:21    - Unknown word (etrim)      -- ln->key.na
 ext/dba/libinifile/inifile.c:198:22    - Unknown word (etrim)      -- ln->val.value = etrim(pos+1);
 ext/dba/libinifile/inifile.c:569:16    - Unknown word (relace)     -- /* {{{ inifile_relace */
 ext/dba/libinifile/inifile.h:34:8      - Unknown word (lockfn)     -- char *lockfn;
-ext/dba/php_lmdb.h:1:13      - Unknown word (LMDB)       -- #ifndef PHP_LMDB_H
-ext/dba/php_lmdb.h:2:13      - Unknown word (LMDB)       -- #define PHP_LMDB_H
-ext/dba/php_lmdb.h:4:12      - Unknown word (LMDB)       -- #ifdef DBA_LMDB
-ext/dba/php_lmdb.h:9:11      - Unknown word (lmdb)       -- DBA_FUNCS(lmdb);
 ext/dl_test/dl_test.c:110:11    - Unknown word (strpprintf) -- retval = strpprintf(0, "Hello %s", var)
 ext/dl_test/dl_test.c:47:11     - Unknown word (strpprintf) -- retval = strpprintf(0, "Hello %s", var)
 ext/dl_test/dl_test.stub.php:15:5      - Unknown word (frameless)      -- * @frameless-function {"arity":
@@ -7810,7 +7781,6 @@ ext/hash/hash.c:741:8     - Unknown word (zhash)        -- zval *zhash, *zcontex
 ext/hash/hash.c:749:55    - Unknown word (zhash)        -- NUM_ARGS(), "OP|r!", &zhash, php_hashcontext_ce
 ext/hash/hash.c:799:19    - Unknown word (opad)         -- /* Convert K to opad -- 0x6A = 0x36 ^ 0x
 ext/hash/hash.c:81:31     - Unknown word (Castagnoli's) -- , "crc32c", 34}, /* Castagnoli's CRC, used by iSCSI,
-ext/hash/hash.c:81:70     - Unknown word (Btrfs)        -- used by iSCSI, SCTP, Btrfs, ext4, etc */
 ext/hash/hash.c:889:19    - Unknown word (hkdf)         -- PHP_FUNCTION(hash_hkdf)
 ext/hash/hash_arginfo.h:147:20    - Unknown word (hkdf)       -- ZEND_FUNCTION(hash_hkdf);
 ext/hash/hash_arginfo.h:175:15    - Unknown word (hkdf)       -- ZEND_FE(hash_hkdf, arginfo_hash_hkdf)
@@ -22973,7 +22943,6 @@ ext/pcre/pcre2lib/pcre2_script_run.c:77:15     - Unknown word (HANBOPOMOFO) -- S
 ext/pcre/pcre2lib/pcre2_script_run.c:77:48     - Unknown word (Bopomofo)    -- /* Expect Han or Bopomofo */
 ext/pcre/pcre2lib/pcre2_script_run.c:78:15     - Unknown word (HANHANGUL)   -- SCRIPT_HANHANGUL /* Expect Han
 ext/pcre/pcre2lib/pcre2_script_run.c:91:18     - Unknown word (digitset)    -- uint32_t require_digitset = 0;
-ext/pcre/pcre2lib/pcre2_serialize.c:140:18    - Unknown word (Coverity)   -- it didn't stop Coverity giving the same complaint
 ext/pcre/pcre2lib/pcre2_serialize.c:164:49    - Unknown word (gcontext)   -- pcre2_general_context *gcontext)
 ext/pcre/pcre2lib/pcre2_serialize.c:167:31    - Unknown word (gcontext)   -- pcre2_memctl *memctl = (gcontext != NULL) ?
 ext/pcre/pcre2lib/pcre2_serialize.c:74:27     - Unknown word (gcontext)   -- pcre2_general_context *gcontext)
@@ -26804,10 +26773,6 @@ ext/sockets/windows_common.h:96:33     - Unknown word (WSAEISCONN)         -- EI
 ext/sockets/windows_common.h:97:33     - Unknown word (WSAENOTCONN)        -- ENOTCONN WSAENOTCONN
 ext/sockets/windows_common.h:98:33     - Unknown word (WSAESHUTDOWN)       -- ESHUTDOWN WSAESHUTDOWN
 ext/sockets/windows_common.h:99:33     - Unknown word (WSAETOOMANYREFS)    -- ETOOMANYREFS WSAETOOMANYREFS
-ext/sodium/README.md:10:8      - Unknown word (Libsodium)  -- [Using Libsodium in PHP Projects](https
-ext/sodium/README.md:11:22     - Unknown word (libsodium)  -- a guide to using the libsodium PHP extension for modern
-ext/sodium/README.md:3:1       - Unknown word (libsodium)  -- libsodium-php
-ext/sodium/README.md:7:2       - Unknown word (libsodium)  -- [libsodium](https://github.com
 ext/sodium/libsodium.c:1019:43   - Unknown word (SEALBYTES)    -- msg_len <= crypto_box_SEALBYTES) {
 ext/sodium/libsodium.c:1023:63   - Unknown word (SEALBYTES)    -- msg_len + crypto_box_SEALBYTES, 0);
 ext/sodium/libsodium.c:1030:44   - Unknown word (SEALBYTES)    -- msg_len + crypto_box_SEALBYTES] = 0;
@@ -26881,7 +26846,6 @@ ext/sodium/libsodium.c:3172:2    - Unknown word (ecdhkey)      -- ecdhkey = zend
 ext/sodium/libsodium.c:3174:70   - Unknown word (ecdhkey)      -- unsigned char *) ZSTR_VAL(ecdhkey),
 ext/sodium/libsodium.c:3176:21   - Unknown word (ecdhkey)      -- zend_string_efree(ecdhkey);
 ext/sodium/libsodium.c:3180:11   - Unknown word (ecdhkey)      -- ZSTR_VAL(ecdhkey)[crypto_box_SECRETKEYBYTES
-ext/sodium/libsodium.c:322:11    - Unknown word (libsodium)   -- register_libsodium_symbols(module_number
 ext/sodium/libsodium.c:3235:13   - Unknown word (AESGCM)       -- #ifdef HAVE_AESGCM
 ext/sodium/libsodium.c:3376:55   - Unknown word (PERSONALBYTES) -- generichash_blake2b_PERSONALBYTES];
 ext/sodium/libsodium.c:3388:46   - Unknown word (llss)          -- parameters(ZEND_NUM_ARGS(), "llss",
@@ -26904,8 +26868,6 @@ ext/sodium/libsodium.c:3495:28   - Unknown word (xpadded)       -- (size_t) bloc
 ext/sodium/libsodium.c:349:75    - Unknown word (Turboshake)  -- class_SodiumCryptoXofTurboshake256State();
 ext/sodium/libsodium.c:35:44     - Unknown word (turboshake) -- entry *sodium_crypto_xof_turboshake128_state_ce;
 ext/sodium/libsodium.c:36:44     - Unknown word (turboshake) -- entry *sodium_crypto_xof_turboshake256_state_ce;
-ext/sodium/libsodium.c:371:31    - Unknown word (libsodium)   -- print_table_row(2, "libsodium headers version", SODIUM
-ext/sodium/libsodium.c:372:31    - Unknown word (libsodium)   -- print_table_row(2, "libsodium library version", sodium
 ext/sodium/libsodium.c:3811:36   - Unknown word (RISTRETTO)     -- be SODIUM_CRYPTO_CORE_RISTRETTO255_BYTES bytes long
 ext/sodium/libsodium.c:3816:36   - Unknown word (RISTRETTO)     -- be SODIUM_CRYPTO_CORE_RISTRETTO255_BYTES bytes long
 ext/sodium/libsodium.c:4036:40   - Unknown word (NONREDUCEDSCALARBYTES) -- crypto_core_ristretto255_NONREDUCEDSCALARBYTES) {
@@ -27213,7 +27175,6 @@ ext/sodium/libsodium.stub.php:981:28    - Unknown word (Turboshake)           --
 ext/sodium/libsodium.stub.php:987:84    - Unknown word (Turboshake)           -- null): SodiumCryptoXofTurboshake256State {}
 ext/sodium/libsodium.stub.php:98:26     - Unknown word (CHACHA)     -- const SODIUM_CRYPTO_AEAD_CHACHA20POLY1305_NSECBYTES
 ext/sodium/libsodium_arginfo.h:101:68    - Unknown word (xchacha)    -- arginfo_sodium_crypto_aead_xchacha20poly1305_ietf_encrypt
-ext/sodium/libsodium_arginfo.h:1022:22   - Unknown word (libsodium)   -- static void register_libsodium_symbols(int module_number
 ext/sodium/libsodium_arginfo.h:1027:18   - Unknown word (AESGCM)      -- #if defined(HAVE_AESGCM)
 ext/sodium/libsodium_arginfo.h:1030:55   - Unknown word (NPUBBYTES)   -- CRYPTO_AEAD_AES256GCM_NPUBBYTES", crypto_aead_aes25
 ext/sodium/libsodium_arginfo.h:1030:89   - Unknown word (NPUBBYTES)   -- crypto_aead_aes256gcm_NPUBBYTES, CONST_PERSISTENT);
@@ -27274,7 +27235,6 @@ ext/sodium/libsodium_arginfo.h:166:68    - Unknown word (ristretto)  -- arginfo_
 ext/sodium/libsodium_arginfo.h:171:68    - Unknown word (ristretto)  -- arginfo_sodium_crypto_core_ristretto255_from_hash, 0, 1,
 ext/sodium/libsodium_arginfo.h:175:68    - Unknown word (ristretto)  -- arginfo_sodium_crypto_core_ristretto255_is_valid_point,
 ext/sodium/libsodium_arginfo.h:179:68    - Unknown word (ristretto)  -- arginfo_sodium_crypto_core_ristretto255_random, 0, 0, IS
-ext/sodium/libsodium_arginfo.h:1:35      - Unknown word (libsodium)  -- generated file, edit libsodium.stub.php instead.
 ext/sodium/libsodium_arginfo.h:284:27    - Unknown word (scryptsalsa) -- defined(crypto_pwhash_scryptsalsa208sha256_SALTBYTES)
 ext/sodium/libsodium_arginfo.h:285:70    - Unknown word (scryptsalsa) -- sodium_crypto_pwhash_scryptsalsa208sha256, 0, 5, IS_STRING
 ext/sodium/libsodium_arginfo.h:293:70    - Unknown word (scryptsalsa) -- sodium_crypto_pwhash_scryptsalsa208sha256_str, 0, 3,
@@ -27315,8 +27275,6 @@ ext/sodium/libsodium_arginfo.h:90:25     - Unknown word (xchacha)    -- defined(
 ext/sodium/libsodium_arginfo.h:90:48     - Unknown word (NPUBBYTES)  -- xchacha20poly1305_IETF_NPUBBYTES)
 ext/sodium/libsodium_arginfo.h:91:68     - Unknown word (xchacha)    -- arginfo_sodium_crypto_aead_xchacha20poly1305_ietf_decrypt
 ext/sodium/libsodium_arginfo.h:98:68     - Unknown word (xchacha)    -- arginfo_sodium_crypto_aead_xchacha20poly1305_ietf_keygen
-ext/sodium/php_libsodium.h:15:13     - Unknown word (LIBSODIUM)  -- #ifndef PHP_LIBSODIUM_H
-ext/sodium/php_libsodium.h:16:13     - Unknown word (LIBSODIUM)  -- #define PHP_LIBSODIUM_H
 ext/sodium/php_libsodium.h:31:27     - Unknown word (KEYPAIRBYTES) -- define SODIUM_CRYPTO_BOX_KEYPAIRBYTES() crypto_box_SECRETKEYBYTES
 ext/sodium/php_libsodium.h:33:26     - Unknown word (KEYPAIRBYTES) -- define SODIUM_CRYPTO_KX_KEYPAIRBYTES() crypto_kx_SECRETKEYBYTES
 ext/sodium/php_libsodium.h:35:28     - Unknown word (KEYPAIRBYTES) -- define SODIUM_CRYPTO_SIGN_KEYPAIRBYTES() crypto_sign_SECRETKEYBYTES
@@ -27326,8 +27284,6 @@ ext/sodium/php_libsodium.h:42:27     - Unknown word (MLKEM)        -- define SOD
 ext/sodium/php_libsodium.h:42:36     - Unknown word (KEYPAIRBYTES) -- CRYPTO_KEM_MLKEM768_KEYPAIRBYTES() crypto_kem_mlkem7
 ext/sodium/php_libsodium.h:42:62     - Unknown word (mlkem)        -- KEYPAIRBYTES() crypto_kem_mlkem768_SECRETKEYBYTES +
 ext/sodium/php_libsodium.h:42:99     - Unknown word (mlkem)        -- SECRETKEYBYTES + crypto_kem_mlkem768_PUBLICKEYBYTES
-ext/sodium/php_libsodium.h:51:30     - Unknown word (libsodium)    -- Threads are fixed at 1 by libsodium.
-ext/sodium/php_libsodium.h:80:15     - Unknown word (LIBSODIUM)    -- #endif /* PHP_LIBSODIUM_H */
 ext/sodium/sodium_pwhash.stub.php:10:23     - Unknown word (PWHASH)     -- @cvalue PHP_SODIUM_PWHASH_MEMLIMIT
 ext/sodium/sodium_pwhash.stub.php:10:30     - Unknown word (MEMLIMIT)   -- cvalue PHP_SODIUM_PWHASH_MEMLIMIT
 ext/sodium/sodium_pwhash.stub.php:15:23     - Unknown word (PWHASH)     -- @cvalue PHP_SODIUM_PWHASH_OPSLIMIT
@@ -27907,7 +27863,6 @@ ext/standard/crc32_x86.c:82:28     - Unknown word (shuf)       -- mm_shuffle_epi
 ext/standard/crc32_x86.c:90:12     - Unknown word (loadu)      -- x1 = _mm_loadu_si128((__m128i *)(p
 ext/standard/crc32_x86.c:92:12     - Unknown word (loadu)      -- x2 = _mm_loadu_si128((__m128i *)(p
 ext/standard/crc32_x86.c:94:12     - Unknown word (loadu)      -- x3 = _mm_loadu_si128((__m128i *)(p
-ext/standard/crc32_x86.h:30:24     - Unknown word (Btrfs)      -- used by iSCSI, SCTP, Btrfs, ext4, etc
 ext/standard/crc32_x86.h:36:13     - Unknown word (INTRIN)     -- #ifdef ZEND_INTRIN_SSE4_2_PCLMUL_FUNC_PTR
 ext/standard/crc32_x86.h:36:27     - Unknown word (PCLMUL)     -- ifdef ZEND_INTRIN_SSE4_2_PCLMUL_FUNC_PTR
 ext/standard/crc32_x86.h:37:30     - Unknown word (intrin)     -- MINIT_FUNCTION(crc32_x86_intrin);
@@ -28714,9 +28669,7 @@ ext/standard/php_image.h:71:20     - Unknown word (gfxinfo)    -- typedef struct
 ext/standard/php_math.h:12:20     - Unknown word (Sæther)     -- | Stig Sæther Bakken <ssb@php.net
 ext/standard/php_math_round_mode.h:12:20     - Unknown word (Sæther)     -- | Stig Sæther Bakken <ssb@php.net
 ext/standard/php_password.h:12:26     - Unknown word (Portwood)   -- Charles R. Portwood II <charlesportwoodii
-ext/standard/php_password.h:28:23     - Unknown word (libsodium)  -- ext/sodium/php_libsodium.h
 ext/standard/php_password.h:30:14     - Unknown word (libargon)   -- * Note that libargon/openssl express memlimit
-ext/standard/php_password.h:30:61     - Unknown word (libsodium)  -- memlimit in KB, while libsodium uses bytes.
 ext/standard/php_string.h:12:20     - Unknown word (Sæther)     -- | Stig Sæther Bakken <ssb@php.net
 ext/standard/php_string.h:25:13     - Unknown word (INTRIN)     -- #ifdef ZEND_INTRIN_SSE4_2_FUNC_PTR
 ext/standard/php_string.h:26:27     - Unknown word (intrin)     -- MINIT_FUNCTION(string_intrin);

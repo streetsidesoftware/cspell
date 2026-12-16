@@ -3,7 +3,7 @@ Repository: dart-lang/sdk
 Url: "https://github.com/dart-lang/sdk"
 Args: ["--issues-summary-report","--locale=en,en-GB","--exclude=tools/dom/**/*.json","--exclude=pkg/*/test/**","--exclude=**/*_data.*","--exclude=runtime/vm/**","--exclude=sdk/lib/html/**","--exclude=benchmarks/**","--exclude=**/*_test.*","--exclude=*/**/*.{json,yaml,yml}","--exclude=tests/corelib/regexp/**","--exclude=**/{third_party,assets}/**","**/*.{dart,md}"]
 Lines:
- CSpell: Files checked: 12116, Issues found: 11201 in 2270 files.
+ CSpell: Files checked: 12116, Issues found: 11159 in 2268 files.
  exit code: 1
 CONTRIBUTING.md:130:27    - Unknown word (presubmit)  -- CL. They can run the presubmit tests on your behalf
 CONTRIBUTING.md:137:52    - Unknown word (Tryjobs)    -- progress by looking at the "Tryjobs" panel in your review
@@ -31,7 +31,6 @@ docs/Building.md:168:40    - Unknown word (dartk)      -- mrelease --compiler=da
 docs/Building.md:174:42    - Unknown word (corelib)    -- mrelease --runtime=vm corelib
 docs/Building.md:246:84    - Unknown word (xhost)      -- NX, VNC, setting up `xhost` and exporting the DISPLAY
 docs/Building.md:61:33     - Unknown word (Googler)    -- ** If you are not a Googler make sure to set `DEPOT
-docs/Building.md:90:66     - Unknown word (emscripten) -- dart2wasm one needs the emscripten sdk to build C code
 docs/Cherry-picks-to-a-release-channel.md:116:1     - Unknown word (tryjobs)    -- tryjobs will compare the test
 docs/Cherry-picks-to-a-release-channel.md:131:25    - Unknown word (getdep)     -- dart-sdk/sdk/ > gclient getdep -r sdk/third_party/pkg
 docs/Debugging-Dart-VM-with-AddressSanitizer.md:13:29     - Unknown word (segv)       -- ASAN_OPTIONS="handle_segv=0:detect_leaks=1:detect
@@ -99,9 +98,7 @@ docs/Testing.md:541:5     - Unknown word (Multitests)     -- ### Multitests
 docs/Testing.md:598:53    - Unknown word (multitests)     -- there are many many multitests.
 docs/Testing.md:738:19    - Unknown word (unspecifed)     -- The special word `unspecifed` in place of an error
 docs/Testing.md:755:1     - Unknown word (greppable)      -- greppable so we can keep track
-docs/The-Dart-specification-parser.md:12:216    - Unknown word (ANTLR)      -- parser by the tool [ANTLR](https://www.antlr.org
 docs/The-Dart-specification-parser.md:49:37     - Unknown word (buildbot)   -- yet) produce failing **buildbot** runs to continue to
-docs/The-Dart-specification-parser.md:62:74     - Unknown word (antlr)      -- at `/usr/share/java/antlr4-runtime.jar`, the specificat
 docs/The-Dart-specification-parser.md:8:13      - Unknown word (eernst)     -- **Author**: eernst@
 docs/gsoc/Dart-GSoC-2020-Project-Ideas.md:11:51     - Unknown word (gsoc)         -- please use the [dart-gsoc group](https://groups
 docs/gsoc/Dart-GSoC-2020-Project-Ideas.md:35:20     - Unknown word (USTAR)        -- first file in a USTAR tar archive (ignoring
@@ -261,8 +258,7 @@ pkg/analysis_server/lib/src/lsp/handlers/code_actions/abstract_code_actions_prod
 pkg/analysis_server/lib/src/lsp/handlers/code_actions/code_action_computer.dart:314:13    - Unknown word (kinded)     -- // Like-kinded actions are grouped
 pkg/analysis_server/lib/src/lsp/handlers/code_actions/code_action_computer.dart:402:27    - Unknown word (dedupe)     -- var dedupedActions = _dedupeActions(actions, range
 pkg/analysis_server/lib/src/lsp/handlers/commands/apply_code_action.dart:168:39    - Unknown word (ambigious)  -- code action $kind is ambigious at this location',
-pkg/analysis_server/lib/src/lsp/handlers/custom/editable_arguments/editable_arguments_mixin.dart:161:47    - Unknown word (editability) -- has an existing value, editability is based only on that
-pkg/analysis_server/lib/src/lsp/handlers/custom/editable_arguments/editable_arguments_mixin.dart:193:41    - Unknown word (shortands)   -- whether or not the dot-shortands feature is enabled for
+pkg/analysis_server/lib/src/lsp/handlers/custom/editable_arguments/editable_arguments_mixin.dart:193:41    - Unknown word (shortands)  -- whether or not the dot-shortands feature is enabled for
 pkg/analysis_server/lib/src/lsp/handlers/custom/editable_arguments/handler_edit_argument.dart:476:28    - Unknown word (delimeters) -- control the kinds of delimeters used for the string
 pkg/analysis_server/lib/src/lsp/handlers/handler_call_hierarchy.dart:29:5      - Unknown word (Jsonable)   -- ToJsonable? get options =>
 pkg/analysis_server/lib/src/lsp/handlers/handler_completion.dart:279:21    - Unknown word (mergable)   -- // have mergable data for).
@@ -865,9 +861,7 @@ pkg/dart2wasm/docs/flutter_hhh_builds.md:80:6      - Unknown word (safesync)   -
 pkg/dart2wasm/docs/imports_and_exports.md:36:86     - Unknown word (externref)  -- translates to the Wasm `externref` type. These can be
 pkg/dart2wasm/docs/imports_and_exports.md:37:79     - Unknown word (anyref)     -- will be emitted as `anyref` and automatically converted
 pkg/dart2wasm/docs/inspecting_wasm.md:19:53     - Unknown word (shellrc)    -- .release/wami` into shellrc.
-pkg/dart2wasm/docs/standalone.md:29:27     - Unknown word (Binaryen)   -- like `wasm-merge` from Binaryen to link two modules
 pkg/dart2wasm/docs/standalone.md:30:67     - Unknown word (WASI)       -- imports by delegating to WASI
-pkg/dart2wasm/docs/standalone.md:8:59      - Unknown word (wasmtime)   -- JavaScript engine (like wasmtime or similar
 pkg/dart2wasm/docs/v8.md:19:20     - Unknown word (GOMA)       -- If it fails due to GOMA/RBE errors it may help
 pkg/dart2wasm/docs/v8.md:19:61     - Unknown word (goma)       -- may help ensuring all goma related
 pkg/dart2wasm/lib/await_transformer.dart:459:16    - Unknown word (omersa)     -- // TODO (omersa): We could mark [TreeNode
@@ -1092,9 +1086,7 @@ pkg/dwds/lib/src/services/debug_service.dart:145:55    - Unknown word (seperatel
 pkg/dwds_test_common/fixtures/_experiment/web/main.dart:41:31     - Unknown word (Vasya)      -- record = (true, cat: 'Vasya');
 pkg/dwds_test_common/fixtures/_experiment/web/main.dart:66:32     - Unknown word (greetee)    -- greeter = GreeterClass(greeteeName: 'Charlie Brown
 pkg/dwds_test_common/fixtures/_experiment/web/main.dart:84:16     - Unknown word (Prismo)     -- final dog = 'Prismo';
-pkg/dwds_test_common/lib/fixtures/context.dart:185:38    - Unknown word (CHROMEDRIVER) -- Platform.environment['DWDS_CHROMEDRIVER_PORT'];
-pkg/dwds_test_common/lib/fixtures/context.dart:288:20    - Unknown word (bwsi)         -- '--bwsi',
-pkg/dwds_test_common/lib/fixtures/context.dart:679:8     - Unknown word (chromedriver) -- ? 'chromedriver.exe'
+pkg/dwds_test_common/lib/fixtures/context.dart:288:20    - Unknown word (bwsi)       -- '--bwsi',
 pkg/dwds_test_common/lib/fixtures/fakes.dart:205:41    - Unknown word (fakeapp)    -- Uri.parse('package:fakeapp/main.dart'),
 pkg/dwds_test_common/lib/integration/README.md:1:3       - Unknown word (DWDS)       -- # DWDS Shared Integration Tests
 pkg/dwds_test_common/lib/integration/chrome_proxy_service.dart:1976:14   - Unknown word (worldworld) -- 'worldworld',
@@ -1321,7 +1313,6 @@ pkg/linter/lib/src/rules/no_duplicate_case_values.dart:52:17     - Unknown word 
 pkg/linter/lib/src/rules/no_raw_types.dart:89:36     - Unknown word (grandancestor) -- ancestor.parent case var grandancestor?) {
 pkg/linter/lib/src/rules/prefer_single_quotes.dart:89:58     - Unknown word (typesafe)   -- children in a unified, typesafe way, is to
 pkg/linter/lib/src/rules/switch_on_type.dart:70:38     - Unknown word (reportred)  -- true` if the lint was reportred and `false` otherwise
-pkg/linter/lib/src/rules/unintended_html_in_doc_comment.dart:247:15    - Unknown word (autolinks)  -- /// are not autolinks.
 pkg/linter/lib/src/rules/unintended_html_in_doc_comment.dart:44:4      - Unknown word (colgroup)   -- 'colgroup',
 pkg/linter/lib/src/rules/unintended_html_in_doc_comment.dart:46:4      - Unknown word (datalist)   -- 'datalist',
 pkg/linter/lib/src/rules/unintended_html_in_doc_comment.dart:54:4      - Unknown word (fieldset)   -- 'fieldset',
@@ -1739,9 +1730,7 @@ pkg/vm/lib/modular/transformations/ffi/finalizable.dart:601:55    - Unknown word
 pkg/vm/lib/modular/transformations/ffi/native_type_cfe.dart:426:41    - Unknown word (compiletime) -- StateError('Layout known at compiletime, use `size`.');
 pkg/vm/lib/transformations/deferred_loading.dart:123:11    - Unknown word (importee)   -- var importee = map[dep.targetLibrary
 pkg/vm/lib/transformations/devirtualization.dart:108:11    - Unknown word (devirt)     -- "[devirt] Resolving ${target
-pkg/vm/lib/transformations/mixin_deduplication.dart:13:15     - Unknown word (dedup)      -- const String _dedupLibraryName = 'dart:mixin
 pkg/vm/lib/transformations/mixin_deduplication.dart:147:36    - Unknown word (equalty)    -- generic classes can use equalty compares of supertypes
-pkg/vm/lib/transformations/mixin_deduplication.dart:316:18    - Unknown word (Dedup)      -- Library? sharedDedupLibrary;
 pkg/vm/lib/transformations/mixin_deduplication.dart:375:24    - Unknown word (rescoped)   -- // should be rescoped to the new library.
 pkg/vm/lib/transformations/mixin_deduplication.dart:38:33     - Unknown word (Relocator)  -- relocator = _DeduplicateRelocator(
 pkg/vm/lib/transformations/mixin_deduplication.dart:38:9      - Unknown word (relocator)  -- final relocator = _DeduplicateRelocator
@@ -1838,7 +1827,6 @@ runtime/docs/README.md:643:198   - Unknown word (Karel)            -- 5/217839.2
 runtime/docs/README.md:643:204   - Unknown word (Driesen)          -- 39.217851) by Karel Driesen and Urs Holzle.
 runtime/docs/README.md:643:220   - Unknown word (Holzle)           -- Karel Driesen and Urs Holzle.
 runtime/docs/README.md:645:142   - Unknown word (hierachy)         -- the following class hierachy
-runtime/docs/README.md:748:4     - Unknown word (nasm)             -- ```nasm
 runtime/docs/README.md:749:1     - Unknown word (movzx)            -- movzx cid, word ptr [obj
 runtime/docs/README.md:754:104   - Unknown word (imeddiate)        -- offset. This means that imeddiate offsets in the range
 runtime/docs/async.md:157:60    - Unknown word (deoptimizing) -- throwing an exception, lazy deoptimizing or calling into
@@ -2059,7 +2047,6 @@ samples/ffi/sqlite/lib/src/bindings/constants.dart:94:27     - Unknown word (NOT
 samples/ffi/sqlite/lib/src/bindings/types.dart:60:20     - Unknown word (SINGLETHREAD) -- /// [SQLITE_CONFIG_SINGLETHREAD] or [SQLITE_CONFIG_MULTITHREA
 samples/ffi/sqlite/lib/src/database.dart:219:26    - Unknown word (Decltype)   -- _statement.columnDecltype(columnIndex).toDartString
 samples/ffi/sqlite/lib/src/database.dart:367:22    - Unknown word (stdlib)     -- final DynamicLibrary stdlib = DynamicLibrary.process
-sdk/lib/_http/http.dart:1716:8    - Unknown word (Wireshark)  -- /// [Wireshark](https://gitlab.com
 sdk/lib/_http/http.dart:1721:29   - Unknown word (keylog)     -- final log = File('keylog.txt');
 sdk/lib/_http/http.dart:98:41     - Unknown word (dartdart)   -- usePrivateKey(key, password: 'dartdart');
 sdk/lib/_http/http_date.dart:13:50     - Unknown word (asctime)    -- date | rfc850-date | asctime-date
@@ -2069,7 +2056,6 @@ sdk/lib/_http/http_headers.dart:1176:49   - Unknown word (httponly)   -- path-av
 sdk/lib/_http/http_impl.dart:1022:55   - Unknown word (creds)      -- scheme, realm).then((credsAvailable) {
 sdk/lib/_http/http_impl.dart:1460:48   - Unknown word (HTAB)       -- reason-phrase = 1*( HTAB / SP / VCHAR / obs-text
 sdk/lib/_http/http_impl.dart:1460:60   - Unknown word (VCHAR)      -- phrase = 1*( HTAB / SP / VCHAR / obs-text )
-sdk/lib/_http/http_impl.dart:1717:44   - Unknown word (TTFB)       -- requestEvent('Waiting (TTFB)');
 sdk/lib/_http/http_impl.dart:2559:29   - Unknown word (Creds)      -- ProxyCredentials? proxyCreds; // Credentials used
 sdk/lib/_http/http_impl.dart:2661:21   - Unknown word (nextnonce)  -- var nextnonce = header.parameters
 sdk/lib/_http/http_impl.dart:280:9     - Unknown word (ajohnsen)   -- // TODO(ajohnsen): Use other way of getting
@@ -2102,7 +2088,6 @@ sdk/lib/_internal/js_dev_runtime/private/string_helper.dart:152:25    - Unknown 
 sdk/lib/_internal/js_runtime/lib/developer_patch.dart:57:17     - Unknown word (JSJSON)     -- extension type _JSJSON(JSObject performance
 sdk/lib/_internal/js_runtime/lib/interceptors.dart:361:48    - Unknown word (unintercepted) -- of that name on plain unintercepted classes also use
 sdk/lib/_internal/js_runtime/lib/js_helper.dart:1480:45   - Unknown word (thrid)      -- omits the second or thrid argument, `undefined
-sdk/lib/_internal/js_runtime/lib/js_helper.dart:2142:24   - Unknown word (stringifying) -- / potential loop if stringifying crashes.
 sdk/lib/_internal/js_runtime/lib/js_helper.dart:355:56    - Unknown word (Bigints)    -- their own interceptors. Bigints and registered
 sdk/lib/_internal/js_runtime/lib/native_helper.dart:262:14    - Unknown word (rescord)    -- /// dispatch rescord.
 sdk/lib/_internal/js_runtime/lib/native_helper.dart:352:37    - Unknown word (prepatching) -- if not available or prepatching is undesirable.
@@ -2261,7 +2246,6 @@ sdk/lib/io/common.dart:45:21     - Unknown word (Exed)       -- const _errorFile
 sdk/lib/io/common.dart:8:50      - Unknown word (dartutils)  -- constants in runtime/bin/dartutils.h class CObject.
 sdk/lib/io/data_transformer.dart:118:15    - Unknown word (Libe)       -- _validateZLibeLevel(level);
 sdk/lib/io/file.dart:371:51    - Unknown word (APFS)       -- system supports it (APFS does), the copy may
-sdk/lib/io/file.dart:374:20    - Unknown word (Btrfs)      -- /// supports it (Btrfs and XFS can), and the
 sdk/lib/io/file_impl.dart:13:16     - Unknown word (fildes)     -- // `read/_read(fildes, buf, nbyte)` with
 sdk/lib/io/file_impl.dart:13:29     - Unknown word (nbyte)      -- read/_read(fildes, buf, nbyte)` with `nbyte >= INT
 sdk/lib/io/file_impl.dart:16:39     - Unknown word (SSIZE)      -- defined if `nbyte > SSIZE_MAX`. On Linux, the

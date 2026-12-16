@@ -19,7 +19,7 @@ jobs:
         uses: ./.github/actions/setup-node
 
       - run: pnpm run prepare-cspell-action
-      - uses: streetsidesoftware/cspell-action@v9
+      - uses: streetsidesoftware/cspell-action@v10
         with:
           report: typos
           verbose: true

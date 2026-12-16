@@ -4,18 +4,12 @@ Url: https://github.com/MicrosoftDocs/PowerShell-Docs.git
 Args: '["--config=../../../cspell-power-shell-docs.config.yaml","**"]'
 Summary:
   files: 3127
-  filesWithIssues: 1086
-  issues: 4476
+  filesWithIssues: 1085
+  issues: 4459
   errors: 0
 Errors: []
 
 issues:
-  - "build.ps1:13:3          Pandoc              U       # Pandoc source URL"
-  - "build.ps1:15:2          pandoc              U       $pandocSourceURL = \"https:/"
-  - "build.ps1:17:2          pandoc              U       $pandocDestinationPath = New"
-  - "build.ps1:17:56         pandoc              U       Join-Path $tempDir \"pandoc\") -ItemType Directory"
-  - "build.ps1:18:2          pandoc              U       $pandocZipPath = Join-Path"
-  - "build.ps1:18:29         pandoc              U       pandocZipPath = Join-Path $pandocDestinationPath \"pandoc"
   - "build.ps1:26:16         threadjob           U       if ($null -eq $threadjob) {"
   - "build.ps1:40:11         Docset              U       $ReferenceDocset = Join-Path $PSScriptRoot"
   - "build.ps1:45:25         Docset              U       ChildItem $ReferenceDocset -Directory -Exclude"
@@ -3934,7 +3928,6 @@ issues:
   - "reference/docs-conceptual/developer/toc.yml:1012:19     membersets                  U       href: ets/membersets.md"
   - "reference/docs-conceptual/developer/toc.yml:1018:19     typeconverters              U       href: ets/typeconverters.md"
   - "reference/docs-conceptual/developer/windows-powershell-reference-whats-new.md:34:26         mshshort    U       commands provided by mshshort, and a configuration"
-  - "reference/docs-conceptual/install/alternate-install-methods.md:86:10        Snapcraft       U       see the [Snapcraft documentation][14]."
   - "reference/docs-conceptual/install/community-support.md:106:35       libunwind       U       install jq libssl1.1 libunwind8 -y"
   - "reference/docs-conceptual/install/community-support.md:112:8        getconf         U       bits=$(getconf LONG_BIT)"
   - "reference/docs-conceptual/install/install-alpine.md:34:13       terminfo    U       ncurses-terminfo-base \\"
@@ -4441,18 +4434,8 @@ issues:
   - "tools/build-updatedhelp.ps1:8:18        updatedhelp         U       2. Run build-updatedhelp.ps1 for the version"
   - "tools/build-updatedhelp.ps1:10:15       updatedhelp         U       .\\build-updatedhelp.ps1 -sourceFolder C"
   - "tools/build-updatedhelp.ps1:14:40       updatablehelp       U       -SourcePath c:\\temp\\updatablehelp\\5.1 -Recurse -Force"
-  - "tools/build-updatedhelp.ps1:30:6        Pandoc              U       $needPandoc = $needPlatyps = $true"
   - "tools/build-updatedhelp.ps1:30:20       Platyps             U       $needPandoc = $needPlatyps = $true"
-  - "tools/build-updatedhelp.ps1:32:3        Pandoc              U       # Pandoc source URL"
-  - "tools/build-updatedhelp.ps1:34:2        pandoc              U       $pandocSourceURL = \"https:/"
   - "tools/build-updatedhelp.ps1:36:47       doctools            U       Join-Path $tempDir \"doctools\") -ItemType Directory"
-  - "tools/build-updatedhelp.ps1:38:2        pandoc              U       $pandoc = Get-Command pandoc"
-  - "tools/build-updatedhelp.ps1:38:23       pandoc              U       pandoc = Get-Command pandoc.exe -ErrorAction SilentlyCont"
-  - "tools/build-updatedhelp.ps1:39:6        pandoc              U       if ($pandoc) {"
-  - "tools/build-updatedhelp.ps1:40:20       pandoc              U       $version = (& $pandoc.Source --version | Select"
-  - "tools/build-updatedhelp.ps1:42:27       Pandoc              U       Write-Host \"Found Pandoc version $version.\""
-  - "tools/build-updatedhelp.ps1:44:14       Pandoc              U       $needPandoc = $false"
-  - "tools/build-updatedhelp.ps1:48:10       Pandoc              U       if ($needPandoc) {"
   - "tools/build-updatedhelp.ps1:58:2        platyps             U       $platyps = Get-Module -List platyps"
   - "tools/build-updatedhelp.ps1:58:29       platyps             U       platyps = Get-Module -List platyps"
   - "tools/build-updatedhelp.ps1:60:6        platyps             U       if ($platyps) {"
