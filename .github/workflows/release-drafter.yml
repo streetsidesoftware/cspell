@@ -65,6 +65,14 @@ jobs:
     needs:
       - update_release_draft
     steps:
+      # GitHub leaves out a job output that looks like it contains a secret. Keep it that way:
+      # the notes are published, so a person has to look first.
+      - name: Check the Release Notes
+        if: needs.update_release_draft.outputs.body == ''
+        run: |
+          echo "::error::The release notes are empty. If the update_release_draft job warns that 'body' may contain a secret, find it in the draft release and fix the PR description it came from."
+          exit 1
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
