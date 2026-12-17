@@ -21,6 +21,7 @@ import type { Channel } from './console.js';
 import { console as customConsole } from './console.js';
 import type { IOChalk, ReporterIssue } from './formatIssue.js';
 import { checkTemplate, formatIssue } from './formatIssue.js';
+import { hasUnmatchedGlobs } from './lint/index.js';
 import type { CSpellReporterConfiguration } from './models.js';
 import type { LinterCliOptions } from './options.js';
 import type { FinalizedReporter } from './reporters/index.js';
@@ -281,7 +282,7 @@ export function getReporter(options: ReporterOptions, config?: CSpellReporterCon
 
     const resultEmitter = (result: RunResult) => {
         const { files, issues, cachedFiles, filesWithIssues, errors, skippedFiles } = result;
-        if (!fileGlobs.length && !files && !skippedFiles && !errors && !issues) {
+        if (!fileGlobs.length && !files && !skippedFiles && !errors && !issues && !hasUnmatchedGlobs(result)) {
             return;
         }
         const numFilesWithIssues = filesWithIssues.size;

@@ -61,6 +61,13 @@ const debugStats = false;
 
 const { opFilterAsync } = operators;
 
+// Keep the CLI's distinction between no globs and no matches out of the public reporter result.
+const unmatchedGlobs = new WeakSet<RunResult>();
+
+export function hasUnmatchedGlobs(result: RunResult): boolean {
+    return unmatchedGlobs.has(result);
+}
+
 export async function runLint(cfg: LintRequest): Promise<RunResult> {
     const reporter = new LintReporter(cfg.reporter, cfg.options);
     const configErrors = new Set<string>();
@@ -79,7 +86,9 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         dictionaryCacheEnableLogging(true);
     }
 
+    let hasGlobs = false;
     const lintResult = await run();
+    if (hasGlobs && !lintResult.files) unmatchedGlobs.add(lintResult);
 
     if (logDictRequests) {
         await writeDictionaryLog();
@@ -122,6 +131,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         setLogger(getLoggerFromReporter(reporter, useColor));
 
         const globInfo = await determineGlobs(configInfo, cfg);
+        hasGlobs = !!globInfo.allGlobs.length;
         const { fileGlobs, excludeGlobs } = globInfo;
         const hasFileLists = !!cfg.fileLists.length;
         if (!fileGlobs.length && !hasFileLists && !cfg.files?.length) {
