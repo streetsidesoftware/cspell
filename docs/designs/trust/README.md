@@ -34,6 +34,9 @@ runs, or the folder given with `--root` or `CSPELL_ROOT`.
 Config code is a JavaScript or TypeScript config file or a reporter, except [CSpell's own files](#cspells-own-files).
 JSON, YAML, and TOML config files load at every level.
 
+The level also sets which config files can use [environment variables](#environment-variables-in-config-paths) in their
+paths.
+
 ```sh
 cspell lint --low-trust -c ~/org/cspell.config.mjs "**"
 ```
@@ -85,6 +88,21 @@ outside the root names it. A config under the root never picks one, even when it
 CSpell's own reporters load.
 
 The reason: a reporter is code. Whoever runs CSpell chooses it, not the project being checked.
+
+### Environment variables in config paths
+
+The same rule covers `${env:NAME}` in the paths of a config file, whatever the file's format. CSpell replaces it only in
+the config files whose code the level would let run:
+
+| Level  | Config files where `${env:NAME}` is replaced                                          |
+| ------ | ------------------------------------------------------------------------------------- |
+| `full` | Every local config file, as today.                                                    |
+| `low`  | The files named on the command line, and the files they import from outside the root. |
+| `zero` | None.                                                                                 |
+
+The other placeholders, `~`, `${userHome}`, `${cwd}`, and `${root}`, work at every level.
+
+[Placeholders in config paths](../config-placeholders/README.md) describes how the replacement works.
 
 ### Skipped config code
 
