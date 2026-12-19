@@ -83,6 +83,10 @@ source of truth.
 - The root reaches cspell-lib as a value, in the config loader context that lint sets for each run
   (`ConfigLoaderContext`). The trust level can reach it the same way. Passed down as an environment variable instead, it
   would lose the rule that the command line can't raise the environment's level.
+- Trust per file needs more than the level: the root, and which files the command line named. The context's root is
+  `undefined` when no root is given, and the glob root rules rely on that, so trust needs the actual root separately.
+  Only lint sets the context today. Paths phase 6 of the config loader split sets it for every command that loads
+  config.
 - The [config loader split](../config-loader-split/README.md) moves reading and trust out of the loader in its paths
   phase 5, and gives each config file a resolver that knows whether `${env:NAME}` may be replaced in it.
 
