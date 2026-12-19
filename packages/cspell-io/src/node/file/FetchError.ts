@@ -1,11 +1,14 @@
-export class FetchUrlError extends Error implements NodeJS.ErrnoException {
+import { ErrorWithUrlCleaned } from '../../errors/index.js';
+
+export class FetchUrlError extends ErrorWithUrlCleaned implements NodeJS.ErrnoException {
     constructor(
         message: string,
         readonly code: string | undefined,
         readonly status: number | undefined,
-        readonly url: URL,
+        url: URL,
     ) {
-        super(message);
+        // Node's fetch puts the full URL in some messages.
+        super(message, url);
         this.name = 'FetchUrlError';
     }
 

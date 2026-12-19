@@ -74,6 +74,9 @@ one of them.
   too. A boolean that only enables one effect gets a sentence that says what `true` does.
 - Don't write a paragraph full of `code` references. Split it into sentences or a list.
 - Leave out alternatives you rejected.
+- A function's doc comment says what the function does, then what it needs. When only one of several parameters needs
+  explaining, say it in the text. When more do, give every parameter a `@param`, in order, and keep the obvious ones
+  short. A short `@param` reads better than a description crowded with parameters.
 - Keep comment lines to 140 characters or fewer.
 - In tests, the test name states the intent. Comment only on setup that isn't obvious.
 - Follow the [Word choice](./writing-for-users.md#word-choice) rules, in internal comments too.
@@ -100,7 +103,7 @@ Leave out:
 A comment never takes longer to read than the code it describes. Give a reason once, not in every place it applies.
 
 Most internal code needs no doc comment. Add one only when it carries something from the list above. Internal terms are
-fine here, and so is a `@param` when one argument needs explaining.
+fine here.
 
 A name and its comment don't restate what the file and the code around them make clear. A comment that's hard to write
 can mean the name is wrong. Fix the name first.
@@ -166,7 +169,7 @@ throws, and what to use instead.
 ### Tags
 
 - `@default` on a line of its own for a default: `@default true`. Quote a string: `@default "utf-8"`.
-- `@param` only where the name and type don't say enough. `@returns` only when it adds something.
+- `@returns` only when it adds something.
 - No `@throws`. It goes stale and misleads.
 - Name another exported function or type with `{@link name}`, so the hover links to it.
 - `@example` when the summary and the types don't show how to call it. An example shows the call, then its result as
@@ -191,8 +194,8 @@ When behavior changes, or a fact needs adding:
 
 1. Reread the whole comment: the summary, the details, every `@param` and every example. Then reread the code behind
    that behavior.
-2. Find where the new fact belongs: the summary, a details paragraph, a list, a `@param`, or an example. Rewrite that
-   place so the fact fits, instead of appending it to the nearest sentence.
+2. Find where the new fact belongs: the summary, a details paragraph, a list, a `@param` when the comment has them, or
+   an example. Rewrite that place so the fact fits, instead of appending it to the nearest sentence.
 3. Update every example whose result changed.
 4. After renaming a parameter or an option, search the package's README, the website and the other doc comments for the
    old name.
@@ -228,12 +231,14 @@ export function spellCheckFile(
 ): Promise<SpellCheckFileResult>;
 ```
 
-After: one paragraph each for the settings, the result, and the alternative. The `@param` lines that said nothing are
-gone.
+After: one paragraph each for the file, the settings, the result, and the alternative. Only the file needs
+explaining, so it gets a sentence in the text, not a `@param`.
 
 ```ts
 /**
  * Read a file and check its spelling.
+ *
+ * The file can be an absolute path, a `file:` URL, or a URI.
  *
  * The config file for the file is found by searching up from its folder, and merged over the settings passed in. To
  * use a given config file, set `configFile` in the options. To skip the search, set `noConfigSearch`.
@@ -243,7 +248,6 @@ gone.
  *
  * For text already in memory, use {@link spellCheckDocument}.
  *
- * @param file - an absolute path, a `file:` URL, or a URI.
  * @example
  * const result = await spellCheckFile('/repo/README.md', {}, {});
  * result.issues.map((issue) => issue.text);
@@ -359,18 +363,19 @@ After: the contract, with the cases that return the glob unchanged, and why they
  * Turn a glob that names an existing folder into one that matches every file in it.
  * - A pattern with glob characters, or a URL, is returned as is, without asking the file system.
  * - A path that can't be read is returned as is, so the file search can still report it.
- * @param root - the folder a relative glob starts from, unless the glob has a root of its own.
+ *
+ * A relative glob starts from `root`, unless the glob has a root of its own.
  */
 async function adjustPossibleDirectory(glob: Glob, root: string): Promise<Glob>;
 ```
 
-Good as it is: what it does, why some locales disappear, and what `undefined` means. The function has the `export`
-keyword, but cspell-lib's entry file doesn't export it, so it's internal.
+Good: what it does, which locales are dropped, what it accepts, and what `undefined` means. Its only parameter gets a
+`@param`. The function has the `export` keyword, but cspell-lib's entry file doesn't export it, so it's internal.
 
 ```ts
 /**
- * Normalize a locale for use with `Intl` and `toLocaleLowerCase`. Locales that `Intl` rejects are dropped.
- * @param locale - a locale or a list of locales, for example `en,tr_TR`.
+ * Normalize locales for use with `Intl` and `toLocaleLowerCase`. Locales that `Intl` rejects are dropped.
+ * @param locale - one or more locales, as an array or a comma-separated string, such as `en,tr_TR`.
  * @returns the valid locales, or `undefined` if there are none.
  */
 export function normalizeLocaleForIntl(locale: LocaleId | LocaleId[] | undefined): string | string[] | undefined;

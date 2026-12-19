@@ -9,6 +9,7 @@ export type {
     CSpellVFSFileUrl,
     CSpellVFSTextData,
 } from './cspell-vfs.js';
+export type { CSpellError } from './CSpellError.js';
 export type {
     CSpellReporter,
     CSpellReporterEmitters,
@@ -33,6 +34,7 @@ export type {
     ResultEmitter,
     RunResult,
     SpellingErrorEmitter,
+    WarningEmitter,
 } from './CSpellReporter.js';
 export type { ReportingConfiguration, UnknownWordsChoices, UnknownWordsConfiguration } from './CSpellReporter.js';
 export { IssueType, MessageTypes } from './CSpellReporter.js';

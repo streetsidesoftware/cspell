@@ -5,6 +5,7 @@ import * as cspell from 'cspell-lib';
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
 import type { BaseOptions, CSpellConfigFile } from '../options.js';
 import { calcFileConfigSearchStops } from './configSearchStops.js';
+import { ConfigReadError } from './errors.js';
 import { filenameToUrl } from './fileHelper.js';
 
 export interface ConfigInfo {
@@ -14,7 +15,7 @@ export interface ConfigInfo {
      */
     urls: URL[];
     /**
-     * Where the search for each file's config stops, when the config is read from a root.
+     * Where the search for each file's config stops.
      */
     stopConfigSearchAt?: (URL | StopAtLocation)[] | undefined;
 }
@@ -27,20 +28,18 @@ export interface FileConfigInfo {
 }
 
 /**
- * Read the config for a command. With a root, also work out where the search for each file's config stops.
+ * Read the config for a command.
  *
- * @param givenStops - the resolved `--stop-config-search-at` folders.
+ * Also work out where the search for each file's config stops. The given stops are the resolved
+ * `--stop-config-search-at` folders.
  */
 export async function readConfig(
     configFile: BaseOptions['config'],
-    root: string | undefined,
+    root: string,
     givenStops?: URL[] | undefined,
 ): Promise<ConfigInfo> {
-    const envConfigFile = getEnvironmentVariable(environmentKeys.CSPELL_CONFIG_PATH);
-    const given = toConfigList(configFile);
-    // An empty environment variable counts as unset.
-    const named = given.length ? given : envConfigFile ? [envConfigFile] : [];
-    const rootUrl = root === undefined ? undefined : toFileDirURL(root);
+    const named = namedConfigs(configFile);
+    const rootUrl = toFileDirURL(root);
 
     if (named.length) {
         const cfgFiles = await Promise.all(
@@ -62,20 +61,43 @@ export async function readConfig(
     return {
         config: config || {},
         urls: filename ? [filenameToUrl(filename)] : [],
-        stopConfigSearchAt: rootUrl && calcFileConfigSearchStops(givenStops, rootUrl, !!config),
+        stopConfigSearchAt: calcFileConfigSearchStops(givenStops, rootUrl, !!config),
     };
+}
+
+/**
+ * Read the config for a command that has no reporter to report config errors.
+ *
+ * Without a named config, search from the current folder, as `lint` does when no root is given.
+ */
+export async function readConfigOrThrow(configFile: BaseOptions['config']): Promise<ConfigInfo> {
+    const configInfo = await readConfig(configFile, process.cwd());
+    const errors = cspell.extractImportErrors(configInfo.config);
+    if (errors.length) throw new ConfigReadError(errors.map((ref) => ref.error));
+    return configInfo;
+}
+
+/**
+ * The config files named by `--config` or, without one, by `CSPELL_CONFIG_PATH`.
+ */
+function namedConfigs(configFile: BaseOptions['config']): (string | CSpellConfigFile)[] {
+    const given = toConfigList(configFile);
+    if (given.length) return given;
+    const envConfigFile = getEnvironmentVariable(environmentKeys.CSPELL_CONFIG_PATH);
+    // An empty environment variable counts as unset.
+    return envConfigFile ? [envConfigFile] : [];
 }
 
 async function configFilesToConfigInfo(
     cfgFiles: CSpellConfigFile[],
-    rootUrl: URL | undefined,
+    rootUrl: URL,
     givenStops: URL[] | undefined,
 ): Promise<ConfigInfo> {
     const config = await cspell.resolveConfigFiles(cfgFiles);
     return {
         config,
         urls: cfgFiles.map((cfgFile) => cfgFile.url),
-        stopConfigSearchAt: rootUrl && calcFileConfigSearchStops(givenStops, rootUrl, false),
+        stopConfigSearchAt: calcFileConfigSearchStops(givenStops, rootUrl, false),
     };
 }
 

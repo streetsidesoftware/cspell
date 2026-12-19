@@ -1,5 +1,6 @@
 import type { CSpellUserSettings, UnknownWordsConfiguration } from '@cspell/cspell-types';
 import { unknownWordsChoices } from '@cspell/cspell-types';
+import { toFileDirURL } from '@cspell/url';
 
 import type { LinterCliOptions, LinterOptions } from '../options.js';
 import type { FinalizedReporter } from '../reporters/LintFileResult.js';
@@ -27,6 +28,7 @@ export interface LintFolders {
 
 /**
  * Look up the root and the `--stop-config-search-at` folders on disk, then create the request.
+ * The root is `options.root`, or else the current folder.
  */
 export async function createLintRequest(
     fileGlobs: string[],
@@ -34,10 +36,10 @@ export async function createLintRequest(
     reporter: FinalizedReporter,
 ): Promise<LintRequest> {
     const lookup = createFolderLookup();
-    const root = await lookup.find(options.root || process.cwd());
-    applicationAssert(root, 'The --root path must be an existing folder.');
+    const rootFolder = await lookup.find(options.root || process.cwd());
+    applicationAssert(rootFolder, 'The root, given with --root or CSPELL_ROOT, must be an existing folder.');
     const stopConfigSearchAt = await resolveStopFolders(options.stopConfigSearchAt, lookup);
-    return new LintRequest(fileGlobs, options, reporter, { root, stopConfigSearchAt });
+    return new LintRequest(fileGlobs, options, reporter, { root: rootFolder, stopConfigSearchAt });
 }
 
 export class LintRequest {
@@ -46,6 +48,7 @@ export class LintRequest {
     readonly configFile: LinterOptions['config'];
     readonly excludes: GlobSrcInfo[];
     readonly root: string;
+    readonly rootUrl: URL;
     readonly stopConfigSearchAt: URL[] | undefined;
     readonly showContext: number;
     readonly enableGlobDot: boolean | undefined;
@@ -61,6 +64,7 @@ export class LintRequest {
         folders: LintFolders,
     ) {
         this.root = folders.root;
+        this.rootUrl = toFileDirURL(folders.root);
         this.stopConfigSearchAt = folders.stopConfigSearchAt;
         this.configFile = options.config;
         this.excludes = calcExcludeGlobInfo(this.root, options.exclude);

@@ -2,6 +2,7 @@ import assert from 'node:assert';
 
 import type {
     AdvancedCSpellSettingsWithSourceTrace,
+    CSpellError,
     CSpellSettings,
     CSpellSettingsWithSourceTrace,
     CSpellUserSettings,
@@ -17,7 +18,7 @@ import { onClearCache } from '../events/index.js';
 import type { OptionalOrUndefined } from '../util/types.js';
 import { toFileUrl } from '../util/url.js';
 import * as util from '../util/util.js';
-import { configSettingsFileVersion0_1, ENV_CSPELL_GLOB_ROOT } from './constants.js';
+import { configSettingsFileVersion0_1 } from './constants.js';
 import type { CSpellSettingsInternal, CSpellSettingsInternalFinalized } from './internal/index.js';
 import {
     calcDictionaryDefsToLoad,
@@ -54,7 +55,6 @@ const parserCache = new AutoResolveWeakMap<
 >();
 const emptyParserMap = new Map<string, Parser | DocumentParser>();
 const cwdResolver = new CwdUrlResolver();
-let envCSpellGlobRoot = process.env[ENV_CSPELL_GLOB_ROOT];
 
 onClearCache(() => {
     parserCache.clear();
@@ -63,7 +63,6 @@ onClearCache(() => {
     mergeCache.clear();
     cacheInternalSettings.clear();
     cwdResolver.reset();
-    envCSpellGlobRoot = process.env[ENV_CSPELL_GLOB_ROOT];
 });
 
 function _mergeWordsCached(left: string[], right: string[]): string[] {
@@ -375,7 +374,7 @@ function mergeImportRefs(left: CSpellSettingsWSTO, right: CSpellSettingsWSTO = {
 }
 
 export interface ImportFileRefWithError extends ImportFileRef {
-    error: Error;
+    error: CSpellError;
 }
 
 export interface ConfigurationDependencies {
@@ -397,7 +396,7 @@ export function extractDependencies(settings: CSpellSettingsWSTO | CSpellSetting
 }
 
 function resolveCwd(): URL {
-    return cwdResolver.resolveUrl(envCSpellGlobRoot);
+    return cwdResolver.resolveUrl();
 }
 
 function resolveParser(settings: CSpellSettingsI): DocumentParser | Parser | undefined {

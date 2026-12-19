@@ -48,6 +48,8 @@ interface NormalizedGlobMatchOptions {
     /**
      * The default directory from which a glob is relative.
      * Any globs that are not relative to the root will ignored.
+     *
+     * A glob or a glob root that starts with `${root}` is relative to this directory.
      * @default: process.cwd()
      */
     root: string;

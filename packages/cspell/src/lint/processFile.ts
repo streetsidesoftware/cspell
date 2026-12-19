@@ -6,6 +6,7 @@ import type {
     CSpellSettings,
     CSpellSettingsWithSourceTrace,
     Document,
+    ImportFileRef,
     ImportFileRefWithError,
     Issue,
     SpellCheckFileResult,
@@ -14,7 +15,7 @@ import type {
 } from 'cspell-lib';
 import {
     extractDependencies,
-    extractImportErrors,
+    extractImportRefs,
     MessageTypes,
     spellCheckDocument,
     Text as cspellText,
@@ -23,6 +24,7 @@ import {
 import type { LintFileResult, ProcessFileReporter } from '../reporters/LintFileResult.js';
 import { mergeReportIssueOptions, ReportItemCollector } from '../reporters/reporters.js';
 import type { ConfigInfo } from '../util/configFileHelper.js';
+import type { NodeError } from '../util/errors.js';
 import { toError } from '../util/errors.js';
 import { extractContext } from '../util/extractContext.js';
 import { fileInfoToDocument, readFileInfo, relativeToCwd } from '../util/fileHelper.js';
@@ -40,6 +42,7 @@ export interface ProcessFileOptions {
     readonly useColor: boolean;
     readonly cfg: LintRequest;
     readonly configErrors: Set<string>;
+    readonly configWarnings: Set<string>;
     readonly chalk: ChalkInstance;
     readonly userSettings: CSpellSettingsWithSourceTrace;
 }
@@ -106,6 +109,7 @@ export async function processFile(
             skipValidation,
             forceCheck,
             stopConfigSearchAt: configInfo.stopConfigSearchAt,
+            root: cfg.rootUrl,
         });
         const r = await spellCheckDocument(doc, validateOptions, userSettings);
         // console.warn('filename: %o %o', path.relative(process.cwd(), filename), r.perf);
@@ -129,6 +133,7 @@ export async function processFile(
     );
 
     result.configErrors += reportSpellingResultConfigErrors(reporter, spellResult, processFileOptions);
+    reportConfigWarnings(reporter, config, processFileOptions);
 
     reportCheckResult(result, doc, spellResult, config, processFileOptions);
 
@@ -194,31 +199,32 @@ function calcDependencies(config: CSpellSettings): ConfigDependencies {
     return { files: [...configFiles, ...dictionaryFiles] };
 }
 
-function reportConfigurationErrors(
-    reporter: ProcessFileReporter,
-    config: CSpellSettings,
-    processFileOptions: ProcessFileOptions,
-): number {
-    const errors = extractImportErrors(config);
-    return reportImportErrors(reporter, errors, processFileOptions);
-}
-
 function reportImportErrors(
     reporter: ProcessFileReporter,
     errors: ImportFileRefWithError[],
     processFileOptions: ProcessFileOptions,
 ): number {
-    const { configErrors } = processFileOptions;
     let count = 0;
-    errors.forEach((ref) => {
-        const key = ref.error.toString();
-        if (configErrors.has(key)) return;
-        configErrors.add(key);
-        count += 1;
-        reporter.error('Configuration', ref.error);
-    });
-
+    for (const ref of errors) {
+        count += reportImportError(reporter, ref.error, processFileOptions);
+    }
     return count;
+}
+
+/**
+ * @returns 1 if the error was reported, 0 if it was reported before.
+ */
+function reportImportError(
+    reporter: ProcessFileReporter,
+    error: Error,
+    processFileOptions: ProcessFileOptions,
+): number {
+    const { configErrors } = processFileOptions;
+    const key = error.toString();
+    if (configErrors.has(key)) return 0;
+    configErrors.add(key);
+    reporter.error('Configuration', error);
+    return 1;
 }
 
 function reportSpellingResultConfigErrors(
@@ -244,10 +250,70 @@ function reportSpellingResultConfigErrors(
     return count;
 }
 
-export function countConfigErrors(
+/**
+ * Report each config file's error and warnings once per run.
+ * @returns the number of errors reported.
+ */
+export function reportConfigProblems(
     reporter: ProcessFileReporter,
-    configInfo: ConfigInfo,
+    config: CSpellSettingsWithSourceTrace,
     processFileOptions: ProcessFileOptions,
 ): number {
-    return reportConfigurationErrors(reporter, configInfo.config, processFileOptions);
+    let count = 0;
+    for (const ref of extractImportRefs(config)) {
+        if (ref.error) count += reportImportError(reporter, ref.error, processFileOptions);
+        reportImportWarnings(reporter, ref, processFileOptions);
+    }
+    return count;
+}
+
+/**
+ * Report each config file's warnings once per run.
+ * A file's errors come from its spell check result.
+ */
+function reportConfigWarnings(
+    reporter: ProcessFileReporter,
+    config: CSpellSettingsWithSourceTrace,
+    processFileOptions: ProcessFileOptions,
+): void {
+    for (const ref of extractImportRefs(config)) {
+        reportImportWarnings(reporter, ref, processFileOptions);
+    }
+}
+
+function reportImportWarnings(
+    reporter: ProcessFileReporter,
+    ref: ImportFileRef,
+    processFileOptions: ProcessFileOptions,
+): void {
+    const { configWarnings } = processFileOptions;
+    for (const warning of ref.warnings ?? []) {
+        const message = `${configWarningText(warning)}\n  File: "${relativeToCwd(ref.filename)}"`;
+        if (configWarnings.has(message)) continue;
+        configWarnings.add(message);
+        reporter.warning(message, warning);
+    }
+}
+
+function configWarningText(warning: Error): string {
+    if (!isLegacyGlobBehaviorWarning(warning)) return warning.message;
+    return (
+        'The `--root` option causes globs in this config file to use legacy behavior ' +
+        'that will change in an upcoming version. ' +
+        'Use "globRoot": "${root}" to keep the legacy behavior and ' +
+        `"globRoot": "${warning.globRoot}" to use the new behavior.`
+    );
+}
+
+/**
+ * The legacy glob behavior warning that cspell-lib records on a config file.
+ * cspell always uses the cspell-lib of its own version, so the two agree on its shape.
+ */
+interface LegacyGlobBehaviorWarning extends NodeError {
+    readonly code: 'legacy-glob-behavior';
+    readonly globRoot: string;
+}
+
+function isLegacyGlobBehaviorWarning(warning: NodeError): warning is LegacyGlobBehaviorWarning {
+    return warning.code === 'legacy-glob-behavior';
 }

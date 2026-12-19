@@ -40,13 +40,15 @@ pull request, see [Development](./docs/development.md).
 - [Pull requests](./docs/pull-requests.md): the title's type, the body, and what goes in the release notes
 - [Code style](./docs/code-style.md): formatting, invisible characters
 - [Writing comments](./docs/writing-comments.md): comments and doc comments, public and internal
-- [Writing for users](./docs/writing-for-users.md): READMEs, the website, doc comments, published PRs, and word
-  choice for all text
+- [Writing for users](./docs/writing-for-users.md): READMEs, the website, doc comments, published PRs, messages, and
+  word choice for all text
 - [Config options and CLI flags](./docs/config-and-cli.md): adding or changing one
 - [Design principles](./docs/design-principles.md)
 - [Designing a feature](./docs/feature-design.md): thinking a feature through before and while you build it
 - [Releasing](./docs/releasing.md): release-drafter, the Prepare Release PR, prerelease mode, fixing an entry
 - [Glossary](./docs/glossary.md)
+- [Config loading history](./docs/history/config-loading.md): how config loading got its shape, and which parts
+  were deliberate
 
 ## Links
 

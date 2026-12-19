@@ -7,7 +7,7 @@ import * as Util from 'node:util';
 import { toFileDirURL } from '@cspell/url';
 import chalk from 'chalk';
 import * as Commander from 'commander';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 
 import * as app from './app.mjs';
 import { console } from './console.js';
@@ -55,6 +55,10 @@ function pathFix(...parts: string[]): string {
 
 function pathFeat(...parts: string[]): string {
     return pathFix('features', ...parts);
+}
+
+function pathGlobRoot(...parts: string[]): string {
+    return pathFeat('glob-root', ...parts);
 }
 
 function pTestFix(...parts: string[]): string {
@@ -245,6 +249,15 @@ describe('Validate cli', () => {
         ${'check LICENSE'}                                   | ${['check', pathRoot('LICENSE')]}                                                                                                                        | ${undefined}                | ${false} | ${true}  | ${false}
         ${'check missing'}                                   | ${['check', pathRoot('missing-file.txt')]}                                                                                                               | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
         ${'check with spelling errors'}                      | ${['check', pathSamples('Dutch.txt')]}                                                                                                                   | ${app.CheckFailed}          | ${false} | ${true}  | ${false}
+        ${'check with a missing config'}                     | ${['check', '-c', pathRoot('missing.json'), pathRoot('LICENSE')]}                                                                                        | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'dictionaries with a missing config'}              | ${['dictionaries', '-c', pathRoot('missing.json')]}                                                                                                      | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'trace with a missing config'}                     | ${['trace', '-c', pathRoot('missing.json'), 'hello']}                                                                                                    | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'suggest with a missing config'}                   | ${['suggest', '-c', pathRoot('missing.json'), 'hello']}                                                                                                  | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'check --json with a missing config'}              | ${['check', '--json', '-c', pathRoot('missing.json'), pathRoot('LICENSE')]}                                                                              | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'check with two missing configs'}                  | ${['check', '-c', pathRoot('missing.json'), '-c', multiBase, '-c', pathRoot('missing2.json'), pathRoot('LICENSE')]}                                      | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'dictionaries with two missing configs'}           | ${['dictionaries', '-c', pathRoot('missing.json'), '-c', multiBase, '-c', pathRoot('missing2.json')]}                                                    | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'trace with two missing configs'}                  | ${['trace', '-c', pathRoot('missing.json'), '-c', multiBase, '-c', pathRoot('missing2.json'), 'hello']}                                                  | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'suggest with two missing configs'}                | ${['suggest', '-c', pathRoot('missing.json'), '-c', multiBase, '-c', pathRoot('missing2.json'), 'hello']}                                                | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
         ${'check with two configs'}                          | ${['check', '-c', multiBase, '-c', multiCi, pathSamples('config-search/multiple-configs/src/text.md')]}                                                  | ${app.CheckFailed}          | ${false} | ${true}  | ${false}
         ${'check with two configs reversed'}                 | ${['check', '-c', multiCi, '-c', multiBase, pathSamples('config-search/multiple-configs/src/text.md')]}                                                  | ${app.CheckFailed}          | ${false} | ${true}  | ${false}
         ${'LICENSE'}                                         | ${[pathRoot('LICENSE')]}                                                                                                                                 | ${undefined}                | ${true}  | ${false} | ${false}
@@ -297,7 +310,7 @@ describe('Validate cli', () => {
         ${'max-file-size'}                                   | ${[rpFeat('max-file-size'), '.']}                                                                                                                        | ${undefined}                | ${true}  | ${false} | ${false}
         ${'max-file-size 1mb'}                               | ${[rpFeat('max-file-size'), '--max-file-size=1mb', '.']}                                                                                                 | ${undefined}                | ${true}  | ${false} | ${false}
         ${'max-file-size 1meg'}                              | ${[rpFeat('max-file-size'), '--max-file-size=1meg', '.']}                                                                                                | ${Commander.CommanderError} | ${false} | ${false} | ${false}
-        ${'max-file-size bad'}                               | ${[rpFeat('max-file-size'), '-c', 'bad-size.cspell.config.yaml', '.']}                                                                                   | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'max-file-size bad'}                               | ${[rpFeat('max-file-size'), cpFeat('max-file-size', 'bad-size.cspell.config.yaml'), '.']}                                                                | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
         ${'--continue-on-error'}                             | ${[...rcFix('import/import-errors', 'cspell.config.yaml'), '--continue-on-error', '*.md']}                                                               | ${undefined}                | ${true}  | ${false} | ${false}
         ${'--continue-on-error - missing import'}            | ${[...rcFix('import/import-errors', 'missing-import.yaml'), '--continue-on-error', '*.md']}                                                              | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
         ${'--continue-on-error - missing dict'}              | ${[...rcFix('import/import-errors', 'missing-dict.yaml'), '--continue-on-error', '*.md']}                                                                | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
@@ -362,6 +375,36 @@ describe('Validate cli', () => {
 
         expect(jsonData).toMatchSnapshot();
         expect(normalizeOutput(captureStderr.text)).toMatchSnapshot();
+    });
+
+    test.each`
+        command           | testArgs
+        ${'check'}        | ${['check', pathRoot('LICENSE')]}
+        ${'dictionaries'} | ${['dictionaries']}
+        ${'trace'}        | ${['trace', 'hello']}
+        ${'suggest'}      | ${['suggest', 'hello']}
+    `('app $command reports a missing CSPELL_CONFIG_PATH', async ({ testArgs }: { testArgs: string[] }) => {
+        vi.stubEnv('CSPELL_CONFIG_PATH', pathRoot('missing.json'));
+        const result = app.run(getCommander(), argv(...testArgs));
+        await expect(result).rejects.toThrow(app.CheckFailed);
+        expect(log).not.toHaveBeenCalled();
+        expect(logger.normalizedHistory()).toMatchSnapshot();
+    });
+
+    test.each`
+        command           | testArgs
+        ${'check'}        | ${['check', pathRoot('LICENSE')]}
+        ${'check --json'} | ${['check', '--json', pathRoot('LICENSE')]}
+        ${'dictionaries'} | ${['dictionaries']}
+        ${'trace'}        | ${['trace', 'hello']}
+        ${'suggest'}      | ${['suggest', 'hello']}
+    `('app $command reports a broken config found by searching', async ({ testArgs }: { testArgs: string[] }) => {
+        const cwd = vi.spyOn(process, 'cwd').mockReturnValue(pathFix('import/searched-import-error'));
+        onTestFinished(() => cwd.mockRestore());
+        const result = app.run(getCommander(), argv(...testArgs));
+        await expect(result).rejects.toThrow(app.CheckFailed);
+        expect(log).not.toHaveBeenCalled();
+        expect(logger.normalizedHistory()).toMatchSnapshot();
     });
 
     interface CheckJsonFileResult {
@@ -599,6 +642,95 @@ describe('Validate cli', () => {
             await expect(result).rejects.toThrow(app.CheckFailed);
             expect(JSON.stringify(logger.normalizedHistory()).includes('zqxtarget')).toBe(false);
             expect(error).toHaveBeenCalled();
+        });
+    });
+
+    describe('${root}', () => {
+        // cspell:ignore zqxgenerated zqxvendor zqxsrc zqxoverride
+
+        test.each`
+            layout                      | root                 | config                     | generated | vendor
+            ${'config above the root'}  | ${'configs/project'} | ${'cspell.json'}           | ${false}  | ${false}
+            ${'config above the root'}  | ${'configs/project'} | ${'cspell.glob-root.json'} | ${false}  | ${false}
+            ${'config beside the root'} | ${'project'}         | ${'cspell.json'}           | ${false}  | ${true}
+            ${'config beside the root'} | ${'project'}         | ${'cspell.glob-root.json'} | ${false}  | ${false}
+        `('lint --root with the $layout: $config', async ({ root, config, generated, vendor }) => {
+            const cmd = argv(
+                'lint',
+                '--root',
+                pathGlobRoot(root),
+                '--config',
+                pathGlobRoot('configs', config),
+                '--no-progress',
+                '**',
+            );
+            const result = app.run(getCommander(), cmd);
+            await expect(result).rejects.toThrow(app.CheckFailed);
+            const output = JSON.stringify(logger.normalizedHistory());
+            expect(output.includes('zqxgenerated')).toBe(generated);
+            expect(output.includes('zqxvendor')).toBe(vendor);
+            expect(output.includes('zqxsrc')).toBe(true);
+            // The override applies to the root's `src` folder.
+            expect(output.includes('zqxoverride')).toBe(false);
+        });
+    });
+
+    describe('--no-legacy-glob-behavior', () => {
+        test.each`
+            flags                            | generated
+            ${[]}                            | ${false}
+            ${['--legacy-glob-behavior']}    | ${false}
+            ${['--no-legacy-glob-behavior']} | ${true}
+        `('lint --root with a config file without a version $flags', async ({ flags, generated }) => {
+            const cmd = argv(
+                'lint',
+                '--root',
+                pathGlobRoot('project'),
+                '--config',
+                pathGlobRoot('configs', 'cspell.no-version.json'),
+                ...flags,
+                '--no-progress',
+                '**',
+            );
+            const result = app.run(getCommander(), cmd);
+            await expect(result).rejects.toThrow(app.CheckFailed);
+            const output = JSON.stringify(logger.normalizedHistory());
+            // `/generated/**` is relative to the root unless the switch is disabled.
+            expect(output.includes('zqxgenerated')).toBe(generated);
+        });
+    });
+
+    describe('the legacy glob behavior warning', () => {
+        test.each`
+            flags                            | warns
+            ${[]}                            | ${true}
+            ${['--no-legacy-glob-behavior']} | ${false}
+        `('lint --root with a nested config file without a version $flags', async ({ flags, warns }) => {
+            const cmd = argv('lint', '--root', pathFeat('legacy-glob-warning'), ...flags, '--no-progress', '**');
+            const result = app.run(getCommander(), cmd);
+            await expect(result).rejects.toThrow(app.CheckFailed);
+            const output = JSON.stringify(logger.normalizedHistory());
+            expect(output.includes('zqxsrc')).toBe(true);
+            // `/generated/**` in `sub/cspell.json` misses `sub/generated` while it's relative to the root.
+            expect(output.includes('zqxgenerated')).toBe(warns);
+            expect(output.split('Use \\"globRoot\\": \\"${root}\\"').length - 1).toBe(warns ? 1 : 0);
+            expect(/sub[\\/]+cspell\.json/.test(output)).toBe(warns);
+        });
+    });
+
+    describe('relative globRoot in a nested config file', () => {
+        test.each`
+            folder
+            ${'dot-config'}
+            ${'dot-vscode'}
+        `('lint uses a globRoot relative to the config file in $folder', async ({ folder }) => {
+            const cmd = argv('lint', '--root', pathFeat('glob-root-nested', folder), '--no-progress', '**');
+            const result = app.run(getCommander(), cmd);
+            await expect(result).rejects.toThrow(app.CheckFailed);
+            const output = JSON.stringify(logger.normalizedHistory());
+            expect(output.includes('zqxsrc')).toBe(true);
+            expect(output.includes('zqxgenerated')).toBe(false);
+            expect(output.includes('zqxoverride')).toBe(false);
         });
     });
 

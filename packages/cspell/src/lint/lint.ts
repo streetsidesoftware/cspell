@@ -16,7 +16,6 @@ import { GlobMatcher } from 'cspell-glob';
 import type { Logger } from 'cspell-lib';
 import {
     calcIgnorePathGlobs,
-    ENV_CSPELL_GLOB_ROOT,
     getDefaultConfigLoader,
     isBinaryFile as cspellIsBinaryFile,
     mergeSettings,
@@ -24,7 +23,7 @@ import {
 } from 'cspell-lib';
 
 import { console } from '../console.js';
-import { getEnvironmentVariable, setEnvironmentVariable, truthy } from '../environment.js';
+import { getEnvironmentVariable, truthy } from '../environment.js';
 import { getFeatureFlags } from '../featureFlags/index.js';
 import type { CSpellReporterConfiguration } from '../models.js';
 import { npmPackage } from '../pkgInfo.js';
@@ -32,7 +31,7 @@ import type { FinalizedReporter } from '../reporters/index.js';
 import { LintReporter } from '../reporters/index.js';
 import type { ConfigInfo } from '../util/configFileHelper.js';
 import { readConfig } from '../util/configFileHelper.js';
-import { ApplicationError, CheckFailed, toApplicationError } from '../util/errors.js';
+import { applicationAssert, CheckFailed, toApplicationError } from '../util/errors.js';
 import { findFiles, isFile, isNotDir, readFileListFiles, relativeToCwd, resolveFilename } from '../util/fileHelper.js';
 import type { GlobOptions } from '../util/glob.js';
 import {
@@ -51,7 +50,7 @@ import { writeFileOrStream } from '../util/writeFile.js';
 import { calcCacheSettings } from './cache/index.js';
 import type { LintRequest } from './LintRequest.js';
 import type { ProcessFileOptions } from './processFile.js';
-import { countConfigErrors } from './processFile.js';
+import { reportConfigProblems } from './processFile.js';
 import type { ProcessFilesOptions } from './processFiles.js';
 import { processFiles, runResult } from './processFiles.js';
 import type { FileToProcess } from './types.js';
@@ -65,6 +64,7 @@ const { opFilterAsync } = operators;
 export async function runLint(cfg: LintRequest): Promise<RunResult> {
     const reporter = new LintReporter(cfg.reporter, cfg.options);
     const configErrors = new Set<string>();
+    const configWarnings = new Set<string>();
     const verboseLevel = calcVerboseLevel(cfg.options);
     const useColor = cfg.options.color ?? true;
 
@@ -94,9 +94,11 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
 
     async function run(): Promise<RunResult> {
         using _ = measurePerf('runLint');
-        if (cfg.options.root) {
-            setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, cfg.root);
-        }
+        // Each run sets the context, so a run without a root doesn't keep the root of an earlier run.
+        getDefaultConfigLoader().setContext({
+            root: cfg.options.root ? cfg.rootUrl : undefined,
+            legacyGlobBehavior: cfg.options.legacyGlobBehavior,
+        });
 
         const configInfo: ConfigInfo = await readConfig(cfg.configFile, cfg.root, cfg.stopConfigSearchAt);
 
@@ -135,7 +137,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
             reporter.info(`Config Files Found:\n    ${configFiles}\n`, MessageTypes.Info);
         }
 
-        const configErrorCount = countConfigErrors(reporter, configInfo, processFileOptions);
+        const configErrorCount = reportConfigProblems(reporter, configInfo.config, processFileOptions);
         if (configErrorCount && cfg.options.exitCode !== false && !cfg.options.continueOnError) {
             return runResult({ errors: configErrorCount });
         }
@@ -160,6 +162,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
                 verboseLevel,
                 useColor,
                 configErrors,
+                configWarnings,
                 userSettings: configInfo.config,
                 lintReporter: reporter,
                 cacheSettings,
@@ -219,6 +222,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
             verboseLevel,
             useColor,
             configErrors,
+            configWarnings,
             userSettings: configInfo.config,
         };
         return processFileOptionsGeneral;
@@ -255,7 +259,7 @@ function checkGlobs(globs: string[], reporter: FinalizedReporter): void {
 async function determineGlobs(configInfo: ConfigInfo, cfg: LintRequest): Promise<AppGlobInfo> {
     const useGitignore = cfg.options.gitignore ?? configInfo.config.useGitignore ?? false;
     const gitignoreRoots = cfg.options.gitignoreRoot ?? configInfo.config.gitignoreRoot;
-    const gitIgnore = useGitignore ? await generateGitIgnore(gitignoreRoots) : undefined;
+    const gitIgnore = useGitignore ? await generateGitIgnore(gitignoreRoots, cfg.root) : undefined;
 
     const cliGlobs: string[] = cfg.fileGlobs;
     const allGlobs: Glob[] =
@@ -346,11 +350,11 @@ async function determineFilesToCheck(
         if (!followSymlinks) {
             for (const fileList of fileLists) {
                 if (fileList === 'stdin') continue;
-                if (await symlinks.isReachedThroughSymlink(path.resolve(fileList))) {
-                    throw new ApplicationError(
-                        `Error reading file list from: "${fileList}". It is referenced by a symbolic link, use --follow-symlinks to read it.`,
-                    );
-                }
+                const reachedThroughSymlink = await symlinks.isReachedThroughSymlink(path.resolve(fileList));
+                applicationAssert(
+                    !reachedThroughSymlink,
+                    `Error reading file list from: "${fileList}". It is referenced by a symbolic link, use --follow-symlinks to read it.`,
+                );
             }
         }
         const { gitIgnore, allGlobs } = globInfo;
@@ -537,14 +541,10 @@ function getLoggerFromReporter(reporter: Pick<FinalizedReporter, 'info' | 'error
     };
 }
 
-async function generateGitIgnore(roots: string | string[] | undefined): Promise<GitIgnore> {
-    const root = (typeof roots === 'string' ? [roots].filter((r) => !!r) : roots) || [];
-    if (!root?.length) {
-        const cwd = process.cwd();
-        const repo = (await findRepoRoot(cwd)) || cwd;
-        root.push(repo);
-    }
-    return new GitIgnore(root?.map((p) => path.resolve(p)));
+async function generateGitIgnore(roots: string | string[] | undefined, root: string): Promise<GitIgnore> {
+    const given = (typeof roots === 'string' ? [roots] : roots || []).filter((r) => !!r);
+    const gitignoreRoots = given.length ? given : [(await findRepoRoot(root)) || root];
+    return new GitIgnore(gitignoreRoots.map((p) => path.resolve(p)));
 }
 
 async function useFileLists(

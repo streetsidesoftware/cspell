@@ -26,9 +26,22 @@ export interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfig
      */
     unique?: boolean;
     /**
-     * root directory, defaults to `cwd`
+     * The root directory.
+     *
+     * When not set, the `CSPELL_ROOT` environment variable is used, and then the current directory.
      */
     root?: string;
+    /**
+     * Makes the globs in a config file with no `version` and no `globRoot` relative to the root, when a root is given.
+     *
+     * Disable it to make those globs relative to the config file. To keep the root for one config file, set
+     * `"globRoot": "${root}"` in it.
+     *
+     * The default changes to disabled in v11, and the option is removed in v12.
+     *
+     * @default true
+     */
+    legacyGlobBehavior?: boolean | undefined;
     /**
      * Determine if files / directories starting with `.` should be part
      * of the glob search.
@@ -52,7 +65,7 @@ export interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfig
     gitignore?: boolean;
 
     /**
-     * Stop searching for a `.gitignore`s when a root is reached.
+     * Stop searching for `.gitignore` files when a root is reached.
      */
     gitignoreRoot?: string | string[];
 

@@ -62,6 +62,9 @@ export function getReporter(
             }
             reportData.info = push(reportData.info, { message, msgType });
         },
+        warning: (message) => {
+            reportData.info = push(reportData.info, { message, msgType: MessageTypes.Warning });
+        },
         debug: useSettings.debug
             ? (message) => {
                   reportData.debug = push(reportData.debug, { message });

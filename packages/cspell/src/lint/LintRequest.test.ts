@@ -38,7 +38,7 @@ describe('LintRequest', () => {
         ${'package.json'}
     `('the root $root is not an existing folder', async ({ root }) => {
         await expect(createLintRequest([], { root }, getReporter({ fileGlobs: [] }))).rejects.toThrow(
-            'The --root path must be an existing folder.',
+            'The root, given with --root or CSPELL_ROOT, must be an existing folder.',
         );
     });
 

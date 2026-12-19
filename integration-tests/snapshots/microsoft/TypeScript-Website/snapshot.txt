@@ -3,10 +3,13 @@ Repository: microsoft/TypeScript-Website
 Url: "https://github.com/microsoft/TypeScript-Website.git"
 Args: ["--config=../../../../config/repositories/microsoft/TypeScript-Website/cspell.json","--stop-config-search-at=../../../../repositories","**/*.*"]
 Lines:
- CSpell: Files checked: 808, skipped: 6, Issues found: 916 in 188 files.
+ CSpell: Files checked: 813, skipped: 6, Issues found: 918 in 191 files.
  exit code: 1
 SECURITY.md:13:72     - Unknown word (MSRC)       -- Security Response Center (MSRC) at [https://msrc.microsoft
 SECURITY.md:17:205    - Unknown word (msrc)       -- found at [microsoft.com/msrc](https://aka.ms/opensource
+build/azure-pipelines/changesets.mjs:48:25     - Unknown word (setsecret)  -- console.log(`##vso[task.setsecret]${basicAuth}`);
+build/azure-pipelines/changesets.yml:10:19     - Unknown word (Golz)       -- value: Iv23li4GolzJSEp1mzHI
+build/azure-pipelines/changesets.yml:33:24     - Unknown word (pipefail)   -- set -euo pipefail
 build/azure-pipelines/pack-changed-packages.mjs:122:42    - Unknown word (SOURCEBRANCH)             -- = process.env.BUILD_SOURCEBRANCH;
 build/azure-pipelines/pack-changed-packages.mjs:136:8     - Unknown word (ESRP)                     -- // ESRP publishes to the publishConfi
 build/azure-pipelines/pack-changed-packages.mjs:195:27    - Unknown word (setvariable)              -- console.log(`##vso[task.setvariable variable=PublishStage
@@ -15,9 +18,10 @@ build/azure-pipelines/pack-changed-packages.mjs:202:28    - Unknown word (update
 build/azure-pipelines/pack-changed-packages.mjs:8:139     - Unknown word (ARTIFACTSTAGINGDIRECTORY) -- | process.env.BUILD_ARTIFACTSTAGINGDIRECTORY;
 build/azure-pipelines/release.yml:35:15     - Unknown word (ESPT)       -- image: 1ESPT-Ubuntu22.04
 build/azure-pipelines/release.yml:39:7      - Unknown word (binskim)    -- binskim:
-build/azure-pipelines/release.yml:77:28     - Unknown word (pipefail)   -- set -euo pipefail
 build/azure-pipelines/release.yml:92:36     - Unknown word (userconfig) -- npm install -g --userconfig "$PWD/.npmrc" "$(node
 build/azure-pipelines/release.yml:99:60     - Unknown word (npmjs)      -- fetches from registry.npmjs.org, which network
+build/azure-pipelines/steps/create-github-app-token.yml:40:19     - Unknown word (pscore)     -- scriptType: pscore
+build/azure-pipelines/steps/create-github-app-token.yml:416:38    - Unknown word (ENOENT)     -- (error["code"] === "ENOENT") {
 docs/New TypeScript Version.md:116:3     - Unknown word (Shippit)    -- # Shippit
 packages/ata/src/apis.ts:17:17     - Unknown word (Filetree)   -- export const getFiletreeForModuleWithVersion
 packages/ata/src/index.ts:159:19    - Unknown word (strat)      -- * npm versioning strat too if someone opts
@@ -27,6 +31,9 @@ packages/community-meta/scripts/generateRichMeetupData.js:21:13     - Unknown wo
 packages/community-meta/scripts/meetups.js:31:5      - Unknown word (continentish) -- continentish: "North America"
 packages/create-typescript-playground-plugin/template/scripts/getDTS.js:63:18     - Unknown word (TSVFS)      -- const replaceTSVFS = removeImports.replace
 packages/create-typescript-playground-plugin/template/scripts/getDTS.js:64:23     - Unknown word (tsvfs)      -- '// import * as tsvfs from "./vendor/typescript
+packages/documentation/copy/en/content-mappers/Implementation.md:348:70    - Unknown word (unparseable)   -- return diagnostics for unparseable content in a content
+packages/documentation/copy/en/content-mappers/Implementation.md:510:27    - Unknown word (unmappable)    -- diagnostics in those unmappable, fully synthesized regions
+packages/documentation/copy/en/content-mappers/Implementation.md:59:112    - Unknown word (contentmapper) -- package, under `/schemas/contentmapper.schema.json`.
 packages/documentation/copy/en/declaration-files/Publishing.md:141:11    - Unknown word (redirections) -- Note that redirections only affect the _external
 packages/documentation/copy/en/declaration-files/Publishing.md:27:14     - Unknown word (Vandelay)   -- "author": "Vandelay Industries",
 packages/documentation/copy/en/declaration-files/templates/global.d.ts.md:130:57    - Unknown word (Maru)       -- { weight: 5, name: "Maru" };'
@@ -45,7 +52,6 @@ packages/documentation/copy/en/handbook-v2/Type Manipulation/Indexed Access Type
 packages/documentation/copy/en/handbook-v2/Type Manipulation/Keyof Type Operator.md:26:6      - Unknown word (Mapish)     -- type Mapish = { [k: string]: boolean
 packages/documentation/copy/en/handbook-v2/Type Manipulation/Template Literal Types.md:124:12    - Unknown word (frst)       -- person.on("frstNameChanged", () =>
 packages/documentation/copy/en/handbook-v2/Type Manipulation/Template Literal Types.md:188:6     - Unknown word (Shouty)     -- type ShoutyGreeting = Uppercase
-packages/documentation/copy/en/handbook-v2/Type Manipulation/Template Literal Types.md:224:6     - Unknown word (Uncapitalize) -- ### `Uncapitalize<StringType>`
 packages/documentation/copy/en/handbook-v2/Type Manipulation/Template Literal Types.md:57:15     - Unknown word (Saoirse)    -- firstName: "Saoirse",
 packages/documentation/copy/en/handbook-v2/Type Manipulation/Template Literal Types.md:58:14     - Unknown word (Ronan)      -- lastName: "Ronan",
 packages/documentation/copy/en/javascript/JSDoc Reference.md:403:38    - Unknown word (Seriousalizable) -- serious(): string }} Seriousalizable - must have a serious
@@ -118,7 +124,6 @@ packages/documentation/copy/en/release-notes/TypeScript 4.7.md:661:115   - Unkno
 packages/documentation/copy/en/release-notes/TypeScript 4.7.md:792:36    - Unknown word (Minh)           -- extend our thanks to [Minh Quy](https://github
 packages/documentation/copy/en/release-notes/TypeScript 4.8.md:212:47    - Unknown word (inodes)     -- Linux and macOS utilize [inodes](https://en.wikipedia
 packages/documentation/copy/en/release-notes/TypeScript 4.8.md:220:41    - Unknown word (Celani)     -- our thanks to [Marc Celani](https://github.com
-packages/documentation/copy/en/release-notes/TypeScript 4.8.md:220:99    - Unknown word (Airtable)   -- at) and his team at Airtable who invested lots of
 packages/documentation/copy/en/release-notes/TypeScript 4.8.md:45:16     - Unknown word (Unknownish) -- function narrowUnknownishUnion(x: {} | null |
 packages/documentation/copy/en/release-notes/TypeScript 4.8.md:492:48    - Unknown word (uhyo)       -- thanks to [GitHub user uhyo](https://github.com
 packages/documentation/copy/en/release-notes/TypeScript 4.9.md:19:5      - Unknown word (bleu)       -- bleu: [0, 0, 255]
@@ -173,7 +178,7 @@ packages/documentation/copy/en/release-notes/TypeScript 6.0.md:161:37    - Unkno
 packages/documentation/copy/en/release-notes/TypeScript 6.0.md:387:146   - Unknown word (userland)   -- and other in-browser userland module systems are much
 packages/documentation/copy/en/release-notes/TypeScript 6.0.md:396:66    - Unknown word (codemod)    -- utomatically performed with a codemod or tool.
 packages/documentation/copy/en/release-notes/TypeScript 6.0.md:739:21    - Unknown word (blahb)      -- import blob from "./blahb.json" asserts { type
-packages/documentation/scripts/generateDocsNavigationPerLanguage.js:239:9     - Unknown word (navigations) -- const navigations: Record<string, SidebarNavIte
+packages/documentation/scripts/generateDocsNavigationPerLanguage.js:248:9     - Unknown word (navigations) -- const navigations: Record<string, SidebarNavIte
 packages/documentation/scripts/generateTypesForFilesInDocs.js:24:20     - Unknown word (ortatherox) -- // From:   '/Users/ortatherox/dev/typescript/new-website
 packages/glossary/copy/en/index-signatures.md:18:3      - Unknown word (taniguchi)  -- taniguchi: 0.6782344919;
 packages/glossary/copy/en/index-signatures.md:19:3      - Unknown word (raabe)      -- raabe: 0.9189385332;

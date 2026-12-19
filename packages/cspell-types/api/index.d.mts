@@ -57,6 +57,16 @@ type CSpellVFSFileUrl = string;
  * @stability experimental
  */
 type CSpellVFS = Record<CSpellVFSFileUrl, CSpellVFSFileEntry>;
+/**
+ * An error or warning that can name the file or URL it is about.
+ */
+interface CSpellError extends Error {
+  /**
+   * The URL of the file the problem is about, or its `href`, as it was given.
+   * Remove any user name, password, query or fragment before showing it.
+   */
+  readonly url?: string | URL | undefined;
+}
 interface SuggestionsConfiguration {
   /**
    * Number of suggestions to make.
@@ -167,12 +177,14 @@ type MessageTypeLookup = { [key in MessageType]: key; };
 export declare const MessageTypes: MessageTypeLookup;
 type MessageEmitter = (message: string, msgType: MessageType) => void;
 type DebugEmitter = (message: string) => void;
-type ErrorLike = Error | {
+type ErrorLike = CSpellError | {
   message: string;
   name: string;
+  url?: unknown;
   toString: () => string;
 };
 type ErrorEmitter = (message: string, error: ErrorLike) => void;
+type WarningEmitter = (message: string, warning?: CSpellError) => void;
 type SpellingErrorEmitter = (issue: Issue, options?: ReportIssueOptions) => void;
 type ProgressTypes = "ProgressFileBegin" | "ProgressFileComplete";
 type ProgressItem = ProgressFileBegin | ProgressFileComplete;
@@ -255,6 +267,7 @@ interface CSpellReporterEmitters {
   info?: MessageEmitter;
   debug?: DebugEmitter;
   error?: ErrorEmitter;
+  warning?: WarningEmitter;
   progress?: ProgressEmitter;
   result?: ResultEmitter;
 }
@@ -1696,7 +1709,11 @@ interface CSpellSettings extends FileSettings, LegacySettings {}
 interface ImportFileRef {
   /** filename or URL */
   filename: string;
-  error?: Error | undefined;
+  error?: CSpellError | undefined;
+  /**
+   * Problems found while loading the file that don't stop it from being used.
+   */
+  readonly warnings?: readonly CSpellError[] | undefined;
   referencedBy?: Source[];
 }
 interface CSpellSettingsWithSourceTrace extends CSpellSettings {
@@ -1728,19 +1745,21 @@ interface FileSettings extends ExtendableSettings, CommandLineSettings {
    */
   import?: FsPath | FsPath[];
   /**
-   * The root to use for glob patterns found in this configuration.
-   * Default: location of the configuration file.
-   *   For compatibility reasons, for config files with version 0.1, the glob root will
-   *   default to be `${cwd}`.
+   * The folder that the globs in this configuration are relative to.
    *
-   * Use `globRoot` to define a different location.
-   * `globRoot` can be relative to the location of this configuration file.
-   * Defining globRoot does not impact imported configurations.
+   * Default: the folder that holds this configuration file, with these exceptions:
+   * - A configuration file directly in a `.config` or `.vscode` folder: the folder that holds `.config` or `.vscode`.
+   * - A configuration file with version 0.1: `${root}` when a root folder is given, or else `${cwd}`.
    *
-   * Special Values:
-   * - `${cwd}` - will be replaced with the current working directory.
-   * - `.` - will be the location of the containing configuration file.
+   * A relative path is relative to the folder that holds this configuration file.
    *
+   * Special values:
+   * - `${root}` - the root folder: the folder given with `--root` or the `CSPELL_ROOT`
+   *   environment variable, or else the current working directory. Use it rather than `${cwd}` in most cases.
+   * - `${cwd}` - the current working directory, even when a root folder is given.
+   * - `.` - the folder that holds this configuration file.
+   *
+   * Setting `globRoot` does not change the glob root of imported configurations.
    */
   globRoot?: FSPathResolvable;
   /**
@@ -2535,4 +2554,4 @@ export declare function defineConfig(config: AdvancedCSpellSettings): CSpellSett
 export declare function mergeConfig(settings: CSpellSettings[]): CSpellSettings;
 export declare function mergeConfig(...settings: [CSpellSettings, ...CSpellSettings[]]): CSpellSettings;
 export declare function mergeConfig(...settings: [CSpellSettings[], ...CSpellSettings[]]): CSpellSettings;
-export type { AdvancedCSpellSettings, AdvancedCSpellSettingsWithSourceTrace, AvailableParsers, BaseSetting, CSpellPackageSettings, CSpellPlugin, CSpellPlugin as Plugin, CSpellReporter, CSpellReporterEmitters, CSpellReporterModule, CSpellSettings, CSpellSettingsWithSourceTrace, CSpellUserSettings, CSpellUserSettingsFields, CSpellUserSettingsWithComments, CSpellVFS, CSpellVFSBinaryData, CSpellVFSData, CSpellVFSFile, CSpellVFSFileEntry, CSpellVFSFileUrl, CSpellVFSTextData, CacheFormat, CacheSettings, CacheStrategy, CharacterSet, CharacterSetCosts, CommandLineSettings, CreateParser, CustomDictionaryPath, CustomDictionaryScope, DebugEmitter, DictionaryDefinition, DictionaryDefinitionAlternate, DictionaryDefinitionAugmented, DictionaryDefinitionBase, DictionaryDefinitionCustom, DictionaryDefinitionInline, DictionaryDefinitionInlineFlagWords, DictionaryDefinitionInlineIgnoreWords, DictionaryDefinitionInlineWords, DictionaryDefinitionLegacy, DictionaryDefinitionPreferred, DictionaryDefinitionSimple, DictionaryFileTypes, DictionaryId, DictionaryInformation, DictionaryNegRef, DictionaryPath, DictionaryRef, DictionaryReference, DocumentParser, EditCosts, ErrorEmitter, ErrorLike, ExperimentalBaseSettings, ExperimentalFileSettings, ExtendableSettings, FSPathResolvable, Feature, Features, FeaturesSupportedByReporter, FileSettings, FileSource, FsPath, Glob, GlobDef, IgnorePathPresets, ImportFileRef, InMemorySource, Issue, LanguageId, LanguageIdMultiple, LanguageIdMultipleNeg, LanguageIdSingle, LanguageSetting, LanguageSettingFilterFields, LanguageSettingFilterFieldsDeprecated, LanguageSettingFilterFieldsPreferred, LegacySettings, LocalId, LocaleId, MappedText, MatchingFileType, MergeSource, MessageEmitter, MessageType, MessageTypeLookup, OverrideFilterFields, OverrideSettings, ParseResult, ParsedTag, ParsedTags, ParsedText, Parser, ParserName, ParserOptions, Parsers, Pattern, PatternId, PatternRef, PnPSettings, PredefinedPatterns, ProgressBase, ProgressEmitter, ProgressFileBase, ProgressFileBegin, ProgressFileComplete, ProgressItem, ProgressTypes, Range, RegExpPatternDefinition, RegExpPatternList, ReplaceEntry, ReplaceMap, ReportIssueOptions, ReporterConfiguration, ReporterSettings, ReportingConfiguration, ResultEmitter, RunResult, Settings, SimpleGlob, SoftWordBreak, SoftWordBreakDefinitions, SoftWordBreakPattern, SoftWordBreakRegExp, SoftWordBreakRegExpString, SoftWordBreakRule, SoftWordBreaks, Source, SourceMap, SpellingErrorEmitter, SubstitutionDefinition, SubstitutionDefinitions, SubstitutionEntry, SubstitutionID, Substitutions, SuggestionCostMapDef, SuggestionCostsDefs, SuggestionsConfiguration, TagPattern, TextDocument, TextDocumentFragment, TextDocumentOffset, TextOffset, TrustLevel, UnknownWordsChoices, UnknownWordsConfiguration, ValidationTags, Version, VersionLatest, VersionLegacy, WordSegmentationSettings, WorkspaceTrustSettings };
+export type { AdvancedCSpellSettings, AdvancedCSpellSettingsWithSourceTrace, AvailableParsers, BaseSetting, CSpellError, CSpellPackageSettings, CSpellPlugin, CSpellPlugin as Plugin, CSpellReporter, CSpellReporterEmitters, CSpellReporterModule, CSpellSettings, CSpellSettingsWithSourceTrace, CSpellUserSettings, CSpellUserSettingsFields, CSpellUserSettingsWithComments, CSpellVFS, CSpellVFSBinaryData, CSpellVFSData, CSpellVFSFile, CSpellVFSFileEntry, CSpellVFSFileUrl, CSpellVFSTextData, CacheFormat, CacheSettings, CacheStrategy, CharacterSet, CharacterSetCosts, CommandLineSettings, CreateParser, CustomDictionaryPath, CustomDictionaryScope, DebugEmitter, DictionaryDefinition, DictionaryDefinitionAlternate, DictionaryDefinitionAugmented, DictionaryDefinitionBase, DictionaryDefinitionCustom, DictionaryDefinitionInline, DictionaryDefinitionInlineFlagWords, DictionaryDefinitionInlineIgnoreWords, DictionaryDefinitionInlineWords, DictionaryDefinitionLegacy, DictionaryDefinitionPreferred, DictionaryDefinitionSimple, DictionaryFileTypes, DictionaryId, DictionaryInformation, DictionaryNegRef, DictionaryPath, DictionaryRef, DictionaryReference, DocumentParser, EditCosts, ErrorEmitter, ErrorLike, ExperimentalBaseSettings, ExperimentalFileSettings, ExtendableSettings, FSPathResolvable, Feature, Features, FeaturesSupportedByReporter, FileSettings, FileSource, FsPath, Glob, GlobDef, IgnorePathPresets, ImportFileRef, InMemorySource, Issue, LanguageId, LanguageIdMultiple, LanguageIdMultipleNeg, LanguageIdSingle, LanguageSetting, LanguageSettingFilterFields, LanguageSettingFilterFieldsDeprecated, LanguageSettingFilterFieldsPreferred, LegacySettings, LocalId, LocaleId, MappedText, MatchingFileType, MergeSource, MessageEmitter, MessageType, MessageTypeLookup, OverrideFilterFields, OverrideSettings, ParseResult, ParsedTag, ParsedTags, ParsedText, Parser, ParserName, ParserOptions, Parsers, Pattern, PatternId, PatternRef, PnPSettings, PredefinedPatterns, ProgressBase, ProgressEmitter, ProgressFileBase, ProgressFileBegin, ProgressFileComplete, ProgressItem, ProgressTypes, Range, RegExpPatternDefinition, RegExpPatternList, ReplaceEntry, ReplaceMap, ReportIssueOptions, ReporterConfiguration, ReporterSettings, ReportingConfiguration, ResultEmitter, RunResult, Settings, SimpleGlob, SoftWordBreak, SoftWordBreakDefinitions, SoftWordBreakPattern, SoftWordBreakRegExp, SoftWordBreakRegExpString, SoftWordBreakRule, SoftWordBreaks, Source, SourceMap, SpellingErrorEmitter, SubstitutionDefinition, SubstitutionDefinitions, SubstitutionEntry, SubstitutionID, Substitutions, SuggestionCostMapDef, SuggestionCostsDefs, SuggestionsConfiguration, TagPattern, TextDocument, TextDocumentFragment, TextDocumentOffset, TextOffset, TrustLevel, UnknownWordsChoices, UnknownWordsConfiguration, ValidationTags, Version, VersionLatest, VersionLegacy, WarningEmitter, WordSegmentationSettings, WorkspaceTrustSettings };

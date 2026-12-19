@@ -3,7 +3,7 @@ Repository: MicrosoftDocs/PowerShell-Docs
 Url: "https://github.com/MicrosoftDocs/PowerShell-Docs.git"
 Args: ["--config=../../../cspell-power-shell-docs.config.yaml","**"]
 Lines:
- CSpell: Files checked: 3127, Issues found: 4476 in 1086 files.
+ CSpell: Files checked: 3127, Issues found: 4459 in 1085 files.
  exit code: 1
 CODE_OF_CONDUCT.md:38:38     - Unknown word (opensource) -- reach out at [aka.ms/opensource/moderation-support]
 LICENSE.md:122:56    - Unknown word (sublicensable)   -- worldwide, royalty-free, non-sublicensable,
@@ -22,13 +22,7 @@ build.ps1:110:27    - Unknown word (Maml)          -- New-Item $MamlOutputFolder
 build.ps1:118:33    - Unknown word (aboutfolder)   -- Get-ChildItem "$aboutfolder/about_*.md" | ForEach
 build.ps1:137:26    - Unknown word (warningaction) -- # Adding warningaction=stop to throw errors
 build.ps1:137:79    - Unknown word (erroraction)   -- errors for all warnings, erroraction=stop to make them terminating
-build.ps1:13:3      - Unknown word (Pandoc)     -- # Pandoc source URL
 build.ps1:140:75    - Unknown word (helpinfo)      -- help files (cab and helpinfo.xml files)
-build.ps1:15:2      - Unknown word (pandoc)     -- $pandocSourceURL = "https:/
-build.ps1:17:2      - Unknown word (pandoc)     -- $pandocDestinationPath = New
-build.ps1:17:56     - Unknown word (pandoc)     -- Join-Path $tempDir "pandoc") -ItemType Directory
-build.ps1:18:2      - Unknown word (pandoc)     -- $pandocZipPath = Join-Path
-build.ps1:18:29     - Unknown word (pandoc)     -- pandocZipPath = Join-Path $pandocDestinationPath "pandoc
 build.ps1:26:16     - Unknown word (threadjob)  -- if ($null -eq $threadjob) {
 build.ps1:40:11     - Unknown word (Docset)     -- $ReferenceDocset = Join-Path $PSScriptRoot
 build.ps1:45:25     - Unknown word (Docset)     -- ChildItem $ReferenceDocset -Directory -Exclude
@@ -3929,7 +3923,6 @@ reference/docs-conceptual/developer/toc.yml:981:50    - Unknown word (helpinfo) 
 reference/docs-conceptual/developer/toc.yml:983:47    - Unknown word (helpinfo)             -- href: help/how-to-set-helpinfo-xml-version-numbers
 reference/docs-conceptual/developer/toc.yml:98:30     - Unknown word (validateset)     -- href: cmdlet/validateset-attribute-declaration
 reference/docs-conceptual/developer/windows-powershell-reference-whats-new.md:34:26     - Unknown word (mshshort)   -- commands provided by mshshort, and a configuration
-reference/docs-conceptual/install/alternate-install-methods.md:86:10     - Unknown word (Snapcraft)  -- see the [Snapcraft documentation][14].
 reference/docs-conceptual/install/community-support.md:106:35    - Unknown word (libunwind)  -- install jq libssl1.1 libunwind8 -y
 reference/docs-conceptual/install/community-support.md:112:8     - Unknown word (getconf)    -- bits=$(getconf LONG_BIT)
 reference/docs-conceptual/install/install-alpine.md:34:13     - Unknown word (terminfo)   -- ncurses-terminfo-base \
@@ -4296,29 +4289,29 @@ reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-75.md:80:85     - U
 reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-75.md:90:4      - Unknown word (jborean)    -- @jborean93!)
 reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-75.md:97:92     - Unknown word (Toso)       -- 014]) (Thanks @CarloToso!)
 reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-75.md:99:12     - Unknown word (kilasuit)   -- (Thanks @kilasuit!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:102:4     - Unknown word (chrisdent)     -- @chrisdent-de!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:105:30    - Unknown word (mawosoft)      -- 7][25497]) (Thanks @mawosoft!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:114:30    - Unknown word (jborean)       -- 5][24245]) (Thanks @jborean93!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:118:90    - Unknown word (jborean)       -- 5][24025]) (Thanks @jborean93!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:121:11    - Unknown word (Ponmudi)       -- @AbishekPonmudi!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:121:4     - Unknown word (Abishek)       -- @AbishekPonmudi!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:122:80    - Unknown word (jborean)       -- 0][21320]) (Thanks @jborean93!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:124:30    - Unknown word (Matej)         -- 0][26050]) (Thanks @MatejKafka!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:131:4     - Unknown word (cmkb)          -- @cmkb3!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:133:30    - Unknown word (kborowinski)   -- 0][25440]) (Thanks @kborowinski!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:134:88    - Unknown word (Tadas)         -- 5][24615]) (Thanks @Tadas!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:136:30    - Unknown word (mawosoft)      -- 5][25245]) (Thanks @mawosoft!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:137:73    - Unknown word (Sazonov)       -- ][25514]) (Thanks @iSazonov!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:140:30    - Unknown word (kilasuit)      -- 9][18019]) (Thanks @kilasuit!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:143:72    - Unknown word (brendandburns) -- 9][24669]) (Thanks @brendandburns!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:145:4     - Unknown word (kborowinski)   -- @kborowinski!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:147:46    - Unknown word (kborowinski)   -- 3][24963]) (Thanks @kborowinski!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:153:23    - Unknown word (WLDP)          -- Add support for new WLDP setting `EnableFileOnlyEntry
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:165:27    - Unknown word (OPTOUT)        -- POWERSHELL_DIAGNOSTICS_OPTOUT` ([#26086][26086])
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:175:40    - Unknown word (powercode)     -- 1][25511]) (Thanks @powercode!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:178:4     - Unknown word (fflaten)       -- @fflaten!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:183:4     - Unknown word (Matej)         -- @MatejKafka!)
-reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:186:32    - Unknown word (Wldp)          -- to AppLocker after `WldpCanExecuteFile` ([#2
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:108:4     - Unknown word (chrisdent)     -- @chrisdent-de!)
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:111:30    - Unknown word (mawosoft)      -- 7][25497]) (Thanks @mawosoft!)
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:120:30    - Unknown word (jborean)       -- 5][24245]) (Thanks @jborean93!)
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:124:90    - Unknown word (jborean)       -- 5][24025]) (Thanks @jborean93!)
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:127:11    - Unknown word (Ponmudi)       -- @AbishekPonmudi!)
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:127:4     - Unknown word (Abishek)       -- @AbishekPonmudi!)
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:128:80    - Unknown word (jborean)       -- 0][21320]) (Thanks @jborean93!)
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:130:30    - Unknown word (Matej)         -- 0][26050]) (Thanks @MatejKafka!)
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:137:4     - Unknown word (cmkb)          -- @cmkb3!)
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:139:30    - Unknown word (kborowinski)   -- 0][25440]) (Thanks @kborowinski!)
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:140:88    - Unknown word (Tadas)         -- 5][24615]) (Thanks @Tadas!)
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:142:30    - Unknown word (mawosoft)      -- 5][25245]) (Thanks @mawosoft!)
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:143:73    - Unknown word (Sazonov)       -- ][25514]) (Thanks @iSazonov!)
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:146:30    - Unknown word (kilasuit)      -- 9][18019]) (Thanks @kilasuit!)
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:149:72    - Unknown word (brendandburns) -- 9][24669]) (Thanks @brendandburns!)
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:151:4     - Unknown word (kborowinski)   -- @kborowinski!)
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:153:46    - Unknown word (kborowinski)   -- 3][24963]) (Thanks @kborowinski!)
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:164:23    - Unknown word (WLDP)          -- Add support for new WLDP setting `EnableFileOnlyEntry
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:175:27    - Unknown word (OPTOUT)        -- POWERSHELL_DIAGNOSTICS_OPTOUT` ([#26086][26086])
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:185:40    - Unknown word (powercode)     -- 1][25511]) (Thanks @powercode!)
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:188:4     - Unknown word (fflaten)       -- @fflaten!)
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:193:4     - Unknown word (Matej)         -- @MatejKafka!)
+reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:196:32    - Unknown word (Wldp)          -- to AppLocker after `WldpCanExecuteFile` ([#2
 reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:36:4      - Unknown word (Armaan)     -- @ArmaanMcleod!)
 reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:38:4      - Unknown word (Armaan)     -- @ArmaanMcleod!)
 reference/docs-conceptual/whats-new/What-s-New-in-PowerShell-76.md:43:86     - Unknown word (kilasuit)   -- 1][26571]) (Thanks @kilasuit!)
@@ -4445,17 +4438,7 @@ tools/build-updatedhelp.ps1:158:18    - Unknown word (warningaction) -- # Adding
 tools/build-updatedhelp.ps1:158:71    - Unknown word (erroraction)   -- errors for all warnings, erroraction=stop to make them terminating
 tools/build-updatedhelp.ps1:161:67    - Unknown word (helpinfo)      -- help files (cab and helpinfo.xml files)
 tools/build-updatedhelp.ps1:30:20     - Unknown word (Platyps)       -- $needPandoc = $needPlatyps = $true
-tools/build-updatedhelp.ps1:30:6      - Unknown word (Pandoc)        -- $needPandoc = $needPlatyps = $true
-tools/build-updatedhelp.ps1:32:3      - Unknown word (Pandoc)        -- # Pandoc source URL
-tools/build-updatedhelp.ps1:34:2      - Unknown word (pandoc)        -- $pandocSourceURL = "https:/
 tools/build-updatedhelp.ps1:36:47     - Unknown word (doctools)      -- Join-Path $tempDir "doctools") -ItemType Directory
-tools/build-updatedhelp.ps1:38:2      - Unknown word (pandoc)        -- $pandoc = Get-Command pandoc
-tools/build-updatedhelp.ps1:38:23     - Unknown word (pandoc)        -- pandoc = Get-Command pandoc.exe -ErrorAction SilentlyCont
-tools/build-updatedhelp.ps1:39:6      - Unknown word (pandoc)        -- if ($pandoc) {
-tools/build-updatedhelp.ps1:40:20     - Unknown word (pandoc)        -- $version = (& $pandoc.Source --version | Select
-tools/build-updatedhelp.ps1:42:27     - Unknown word (Pandoc)        -- Write-Host "Found Pandoc version $version."
-tools/build-updatedhelp.ps1:44:14     - Unknown word (Pandoc)        -- $needPandoc = $false
-tools/build-updatedhelp.ps1:48:10     - Unknown word (Pandoc)        -- if ($needPandoc) {
 tools/build-updatedhelp.ps1:58:2      - Unknown word (platyps)       -- $platyps = Get-Module -List platyps
 tools/build-updatedhelp.ps1:58:29     - Unknown word (platyps)       -- platyps = Get-Module -List platyps
 tools/build-updatedhelp.ps1:60:6      - Unknown word (platyps)       -- if ($platyps) {

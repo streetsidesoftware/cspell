@@ -1,3 +1,5 @@
+import { inspect } from 'node:util';
+
 import { describe, expect, test } from 'vitest';
 
 import { FetchUrlError, toError, toFetchUrlError } from './FetchError.js';
@@ -29,6 +31,37 @@ describe('FetchError', () => {
         const e = FetchUrlError.fromError(url, error);
         expect(e).toEqual(expected);
         expect(e.url).toBe(url);
+    });
+
+    test('fromError names the URL without its user name, password, query or fragment', () => {
+        const url = new URL('https://user:token@example.com/words.txt?key=abc#part');
+        const error = new TypeError(`Request cannot be constructed from a URL that includes credentials: ${url.href}`);
+        const e = FetchUrlError.fromError(url, error);
+        expect(e.message).toBe(
+            'Request cannot be constructed from a URL that includes credentials: https://example.com/words.txt',
+        );
+    });
+
+    test('the url is kept but left out of a display of the error', () => {
+        const url = new URL('https://user:token@example.com/words.txt?key=abc#part');
+        const e = FetchUrlError.create(url, 404);
+        expect(e.url).toBe(url);
+        expect(Object.keys(e)).not.toContain('url');
+        expect(inspect(e)).not.toContain('token');
+        expect(JSON.stringify(e)).not.toContain('token');
+    });
+
+    test('Validate Node util.inspect assumptions: a property that is not enumerable is left out', () => {
+        const obj = {};
+        Object.defineProperty(obj, 'hidden', { value: 'secret' });
+        expect(inspect(obj)).not.toContain('secret');
+        expect(inspect(new Error('message', { cause: obj }))).not.toContain('secret');
+    });
+
+    test('Validate Node fetch assumptions: a URL with credentials is in the message', async () => {
+        // FetchUrlError relies on the message holding `url.href` exactly.
+        const url = new URL('https://user:token@example.invalid/words.txt');
+        await expect(fetch(url)).rejects.toThrow(url.href);
     });
 
     test.each`

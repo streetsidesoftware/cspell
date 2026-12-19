@@ -1,13 +1,20 @@
+export type { RootFolderOptions } from './calcOverrideSettings.js';
 export { calcOverrideSettings } from './calcOverrideSettings.js';
 export { checkFilenameMatchesGlob } from './checkFilenameMatchesGlob.js';
-export { currentSettingsFileVersion, ENV_CSPELL_GLOB_ROOT } from './constants.js';
-export type { CSpellConfigFile, ICSpellConfigFile, StopAtLocation } from './Controller/configLoader/index.js';
+export { currentSettingsFileVersion } from './constants.js';
+export type {
+    ConfigLoaderContext,
+    CSpellConfigFile,
+    ICSpellConfigFile,
+    StopAtLocation,
+} from './Controller/configLoader/index.js';
 export {
     clearCachedSettingsFiles,
     createConfigLoader,
     defaultConfigFilenames,
     defaultFileName,
     extractImportErrors,
+    extractImportRefs,
     getCachedFileSize,
     getDefaultConfigLoader,
     getGlobalSettings,
@@ -36,6 +43,8 @@ export {
     toCSpellSettingsWithOutSourceTrace,
 } from './CSpellSettingsServer.js';
 export { defaultSettingsLoader, getDefaultBundledSettingsAsync, getDefaultSettings } from './DefaultSettings.js';
+export type { DictionaryDefinitionInfo } from './DictionaryDefinitionInfo.js';
+export { getDictionaryDefinitionInfo } from './DictionaryDefinitionInfo.js';
 export type { DictionaryReferenceCollection } from './DictionaryReferenceCollection.js';
 export { createDictionaryReferenceCollection } from './DictionaryReferenceCollection.js';
 export type {

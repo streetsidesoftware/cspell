@@ -23,11 +23,14 @@ export type { PerfTimer } from './perf/index.js';
 export { createPerfTimer } from './perf/index.js';
 export { calcIgnorePathGlobs, isIgnoredByPresets } from './presets/index.js';
 export type {
+    ConfigLoaderContext,
     ConfigurationDependencies,
     CSpellConfigFile,
+    DictionaryDefinitionInfo,
     DictionaryReferenceCollection,
     ICSpellConfigFile,
     ImportFileRefWithError,
+    RootFolderOptions,
     StopAtLocation,
 } from './Settings/index.js';
 export {
@@ -39,14 +42,15 @@ export {
     defaultConfigFilenames,
     defaultFileName,
     defaultFileName as defaultSettingsFilename,
-    ENV_CSPELL_GLOB_ROOT,
     extractDependencies,
     extractImportErrors,
+    extractImportRefs,
     finalizeSettings,
     getCachedFileSize,
     getDefaultBundledSettingsAsync,
     getDefaultConfigLoader,
     getDefaultSettings,
+    getDictionaryDefinitionInfo,
     getGlobalSettings,
     getGlobalSettingsAsync,
     getSources,

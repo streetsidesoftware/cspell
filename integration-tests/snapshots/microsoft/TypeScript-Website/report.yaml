@@ -3,13 +3,16 @@ Repository: microsoft/TypeScript-Website
 Url: https://github.com/microsoft/TypeScript-Website.git
 Args: '["--config=${repoConfig}/cspell.json","--stop-config-search-at=${commonRoot}","**/*.*"]'
 Summary:
-  files: 814
-  filesWithIssues: 188
-  issues: 916
+  files: 819
+  filesWithIssues: 191
+  issues: 918
   errors: 0
 Errors: []
 
 issues:
+  - "build/azure-pipelines/changesets.mjs:48:25          setsecret       U       console.log(`##vso[task.setsecret]${basicAuth}`);"
+  - "build/azure-pipelines/changesets.yml:10:19          Golz        U       value: Iv23li4GolzJSEp1mzHI"
+  - "build/azure-pipelines/changesets.yml:33:24          pipefail    U       set -euo pipefail"
   - "build/azure-pipelines/pack-changed-packages.mjs:8:139       ARTIFACTSTAGINGDIRECTORY    U       | process.env.BUILD_ARTIFACTSTAGINGDIRECTORY;"
   - "build/azure-pipelines/pack-changed-packages.mjs:122:42      SOURCEBRANCH                U       = process.env.BUILD_SOURCEBRANCH;"
   - "build/azure-pipelines/pack-changed-packages.mjs:136:8       ESRP                        U       // ESRP publishes to the publishConfi"
@@ -18,9 +21,10 @@ issues:
   - "build/azure-pipelines/pack-changed-packages.mjs:202:28      updatebuildnumber           U       console.log(`##vso[build.updatebuildnumber]${process.env.BUILD"
   - "build/azure-pipelines/release.yml:35:15         ESPT            U       image: 1ESPT-Ubuntu22.04"
   - "build/azure-pipelines/release.yml:39:7          binskim         U       binskim:"
-  - "build/azure-pipelines/release.yml:77:28         pipefail        U       set -euo pipefail"
   - "build/azure-pipelines/release.yml:92:36         userconfig      U       npm install -g --userconfig \"$PWD/.npmrc\" \"$(node"
   - "build/azure-pipelines/release.yml:99:60         npmjs           U       fetches from registry.npmjs.org, which network"
+  - "build/azure-pipelines/steps/create-github-app-token.yml:40:19       pscore      U       scriptType: pscore"
+  - "build/azure-pipelines/steps/create-github-app-token.yml:416:38      ENOENT      U       (error[\"code\"] === \"ENOENT\") {"
   - "docs/Converting Twoslash Code Samples.md:1:1\tNo issues found"
   - "docs/Deprecating a page.md:1:1\tNo issues found"
   - "docs/How i18n Works For Site Copy.md:1:1\tNo issues found"
@@ -52,6 +56,10 @@ issues:
   - "packages/create-typescript-playground-plugin/template/scripts/getDTS.js:64:23       tsvfs       U       '// import * as tsvfs from \"./vendor/typescript"
   - "packages/create-typescript-playground-plugin/template/src/index.ts:1:1\tNo issues found"
   - "packages/create-typescript-playground-plugin/template/src/vendor/utils.ts:1:1\tNo issues found"
+  - "packages/documentation/copy/en/content-mappers/Implementation.md:59:112         contentmapper       U       package, under `/schemas/contentmapper.schema.json`."
+  - "packages/documentation/copy/en/content-mappers/Implementation.md:348:70         unparseable         U       return diagnostics for unparseable content in a content"
+  - "packages/documentation/copy/en/content-mappers/Implementation.md:510:27         unmappable          U       diagnostics in those unmappable, fully synthesized regions"
+  - "packages/documentation/copy/en/content-mappers/Introduction.md:1:1\tNo issues found"
   - "packages/documentation/copy/en/declaration-files/By Example.md:1:1\tNo issues found"
   - "packages/documentation/copy/en/declaration-files/Consumption.md:1:1\tNo issues found"
   - "packages/documentation/copy/en/declaration-files/Deep Dive.md:1:1\tNo issues found"
@@ -99,7 +107,6 @@ issues:
   - "packages/documentation/copy/en/handbook-v2/Type Manipulation/Template Literal Types.md:58:14        Ronan           U       lastName: \"Ronan\","
   - "packages/documentation/copy/en/handbook-v2/Type Manipulation/Template Literal Types.md:124:12       frst (first)    U       person.on(\"frstNameChanged\", () =>"
   - "packages/documentation/copy/en/handbook-v2/Type Manipulation/Template Literal Types.md:188:6        Shouty          U       type ShoutyGreeting = Uppercase"
-  - "packages/documentation/copy/en/handbook-v2/Type Manipulation/Template Literal Types.md:224:6        Uncapitalize    U       ### `Uncapitalize<StringType>`"
   - "packages/documentation/copy/en/handbook-v2/Type Manipulation/Typeof Type Operator.md:1:1\tNo issues found"
   - "packages/documentation/copy/en/handbook-v2/Understanding Errors.md:1:1\tNo issues found"
   - "packages/documentation/copy/en/javascript/Creating DTS files From JS.md:1:1\tNo issues found"
@@ -214,7 +221,6 @@ issues:
   - "packages/documentation/copy/en/release-notes/TypeScript 4.8.md:45:16        Unknownish      U       function narrowUnknownishUnion(x: {} | null |"
   - "packages/documentation/copy/en/release-notes/TypeScript 4.8.md:212:47       inodes          U       Linux and macOS utilize [inodes](https://en.wikipedia"
   - "packages/documentation/copy/en/release-notes/TypeScript 4.8.md:220:41       Celani          U       our thanks to [Marc Celani](https://github.com"
-  - "packages/documentation/copy/en/release-notes/TypeScript 4.8.md:220:99       Airtable        U       at) and his team at Airtable who invested lots of"
   - "packages/documentation/copy/en/release-notes/TypeScript 4.8.md:492:48       uhyo            U       thanks to [GitHub user uhyo](https://github.com"
   - "packages/documentation/copy/en/release-notes/TypeScript 4.9.md:19:5         bleu                            U       bleu: [0, 0, 255]"
   - "packages/documentation/copy/en/release-notes/TypeScript 4.9.md:20:10        sacrebleu                       U       // ^^^^ sacrebleu - we've made a typo"
@@ -277,7 +283,7 @@ issues:
   - "packages/documentation/copy/en/tutorials/React.md:1:1\tNo issues found"
   - "packages/documentation/copy/en/tutorials/TypeScript Tooling in 5 minutes.md:1:1\tNo issues found"
   - "packages/documentation/scripts/generateAttribution.js:1:1\tNo issues found"
-  - "packages/documentation/scripts/generateDocsNavigationPerLanguage.js:239:9       navigations     U       const navigations: Record<string, SidebarNavIte"
+  - "packages/documentation/scripts/generateDocsNavigationPerLanguage.js:248:9       navigations     U       const navigations: Record<string, SidebarNavIte"
   - "packages/documentation/scripts/generateTypesForFilesInDocs.js:24:20         ortatherox      U       // From: '/Users/ortatherox/dev/typescript/new-website"
   - "packages/documentation/scripts/lintTwoslashErrors.js:1:1\tNo issues found"
   - "packages/documentation/scripts/types/AllFilenames.d.ts:1:1\tNo issues found"

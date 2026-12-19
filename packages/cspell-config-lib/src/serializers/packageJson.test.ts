@@ -22,14 +22,16 @@ describe('packageJson', () => {
     });
 
     test.each`
-        url                       | content             | expected
-        ${'file:///'}             | ${''}               | ${'Unable to parse config file: "file:///"'}
-        ${'file:///cspell.js'}    | ${''}               | ${'Unable to parse config file: "file:///cspell.js"'}
-        ${'file:///cspell.json'}  | ${''}               | ${'Unable to parse config file: "file:///cspell.json"'}
-        ${'file:///cspell.yaml'}  | ${''}               | ${'Unable to parse config file: "file:///cspell.yaml"'}
-        ${'file:///package.json'} | ${''}               | ${'Unexpected end of JSON input'}
-        ${'file:///package.json'} | ${'[]'}             | ${'Unable to parse file:///package.json'}
-        ${'file:///package.json'} | ${'{"cspell": []}'} | ${'Unable to parse file:///package.json'}
+        url                                                               | content             | expected
+        ${'file:///'}                                                     | ${''}               | ${'Unable to parse config file: file:///'}
+        ${'file:///cspell.js'}                                            | ${''}               | ${'Unable to parse config file: file:///cspell.js'}
+        ${'file:///cspell.json'}                                          | ${''}               | ${'Unable to parse config file: file:///cspell.json'}
+        ${'file:///cspell.yaml'}                                          | ${''}               | ${'Unable to parse config file: file:///cspell.yaml'}
+        ${'file:///package.json'}                                         | ${''}               | ${'Unexpected end of JSON input'}
+        ${'file:///package.json'}                                         | ${'[]'}             | ${'Unable to parse file:///package.json'}
+        ${'file:///package.json'}                                         | ${'{"cspell": []}'} | ${'Unable to parse file:///package.json'}
+        ${'https://user:token@example.invalid/package.json?key=abc#part'} | ${'[]'}             | ${'Unable to parse https://example.invalid/package.json'}
+        ${'https://user:token@example.invalid/package.json?key=abc#part'} | ${'{"cspell": []}'} | ${'Unable to parse https://example.invalid/package.json'}
     `('fail $url', ({ url, content, expected }) => {
         expect(() => serializerPackageJson.deserialize({ url: new URL(url), content }, next)).toThrow(expected);
     });

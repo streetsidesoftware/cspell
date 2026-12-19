@@ -1,9 +1,12 @@
 {
-    // This file is not used in compilation. It is here just for a nice editor experience.
+    // Docusaurus builds the site without this file. The editor and `pnpm run typecheck` use it.
+    // `_scripts` has its own tsconfig.json.
     "extends": "@docusaurus/tsconfig",
     "compilerOptions": {
+        "baseUrl": null,
         "paths": {
             "@site/*": ["./*"]
         }
-    }
+    },
+    "exclude": [".docusaurus", "build", "_scripts"]
 }

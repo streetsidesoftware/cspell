@@ -1,7 +1,6 @@
 import { isAsyncIterable } from '@cspell/cspell-pipe';
 import { opMap, pipe } from '@cspell/cspell-pipe/sync';
 import type { CSpellSettings, CSpellSettingsWithSourceTrace, RunResult } from '@cspell/cspell-types';
-import { toFileDirURL } from '@cspell/url';
 import type { ChalkInstance } from 'chalk';
 import type { StopAtLocation } from 'cspell-lib';
 import { isIgnoredByPresets, shouldCheckDocument } from 'cspell-lib';
@@ -10,7 +9,7 @@ import type { LintFileReporter, LintFileResult } from '../reporters/LintFileResu
 import type { LintReporter } from '../reporters/reporters.js';
 import { extractReporterIssueOptions, replayReportItems, ReportItemCollector } from '../reporters/reporters.js';
 import type { ConfigInfo } from '../util/configFileHelper.js';
-import { ApplicationError, toApplicationError } from '../util/errors.js';
+import { applicationAssert, toApplicationError } from '../util/errors.js';
 import { filenameToUri, getFileSize, isBinaryFile, readFileInfo, relativeToCwd } from '../util/fileHelper.js';
 import { prefetchIterable } from '../util/prefetch.js';
 import type { SymlinkChecker } from '../util/symlinks.js';
@@ -85,7 +84,7 @@ function prefetch(fileToProcess: FileToProcess, cfg: PrefetchConfig): PrefetchFi
         const { languageId, locale } = cfg;
         const checkResult = await shouldCheckDocument(
             { uri: url.href, languageId, locale },
-            { forceCheck: cfg.forceCheck, stopConfigSearchAt: cfg.stopConfigSearchAt },
+            { forceCheck: cfg.forceCheck, stopConfigSearchAt: cfg.stopConfigSearchAt, root: cfg.rootUrl },
             cfg.config,
         );
         if (!checkResult.shouldCheck) {
@@ -116,6 +115,7 @@ export interface ProcessFilesOptions {
     readonly useColor: boolean;
     readonly cfg: LintRequest;
     readonly configErrors: Set<string>;
+    readonly configWarnings: Set<string>;
     readonly chalk: ChalkInstance;
     readonly userSettings: CSpellSettingsWithSourceTrace;
     readonly cacheSettings: LintCacheSettings;
@@ -136,7 +136,7 @@ export async function processFiles(
     const reporter: LintFileReporter = options.lintReporter;
     const prefetchConfig: PrefetchConfig = {
         root: options.cfg.root,
-        rootUrl: toFileDirURL(options.cfg.root),
+        rootUrl: options.cfg.rootUrl,
         maxFileSize: options.cfg.maxFileSize,
         forceCheck: !!options.cfg.options.forceCheck,
         stopConfigSearchAt: options.configInfo.stopConfigSearchAt,
@@ -155,6 +155,7 @@ export async function processFiles(
         verboseLevel: options.verboseLevel,
         useColor: options.useColor,
         configErrors: options.configErrors,
+        configWarnings: options.configWarnings,
         // We could use the cli settings here but it is much slower.
         // userSettings: cfg.cspellSettingsFromCliOptions,
         userSettings: options.configInfo.config,
@@ -268,9 +269,7 @@ function processMaxFileSize(value: number | string | undefined): number | undefi
     if (!value) return undefined;
     if (typeof value === 'number') return value;
     const num = sizeToNumber(value);
-    if (Number.isNaN(num)) {
-        throw new ApplicationError(`Invalid max file size: "${value}"`);
-    }
+    applicationAssert(!Number.isNaN(num), `Invalid max file size: "${value}"`);
     return num;
 }
 
