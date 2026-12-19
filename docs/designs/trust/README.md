@@ -23,7 +23,7 @@ This is part of the v11 work tracked in [#9412](https://github.com/streetsidesof
 ## Overview
 
 A trust level sets which config code CSpell runs from the folder being checked: the root. The root is where CSpell
-runs, or the folder given with `--root`.
+runs, or the folder given with `--root` or `CSPELL_ROOT`.
 
 | Level  | Config code under the root that runs      |
 | ------ | ----------------------------------------- |

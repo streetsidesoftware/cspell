@@ -77,16 +77,14 @@ source of truth.
   `--continue-on-error` only affects the config loaded at startup.
 - cspell loads `cspell-default.json` from `@cspell/cspell-bundled-dicts`, which imports `cspell-default.config.js`.
 - The VS Code extension already uses the same switch for untrusted workspaces.
-- cspell already follows the order of precedence. `globRoot` in a config overrides `CSPELL_GLOB_ROOT`. `--config`
-  overrides `CSPELL_CONFIG_PATH`. `--follow-symlinks` and `--glob-symlinks` override their environment variables, which
-  have no config setting. `CSPELL_DEFAULT_CONFIG_PATH` is read only when no config is found.
-- `--root` reaches cspell-lib by setting `CSPELL_GLOB_ROOT` (`lint.ts:97-98`), so for glob roots it sits at the
-  environment's level, and a config's `globRoot` overrides it. A trust setting passed down the same way would lose the
-  rule that the command line can't raise the environment's level.
-- [cspell#9791](https://github.com/streetsidesoftware/cspell/pull/9791), not merged yet, removes `CSPELL_GLOB_ROOT`:
-  `--root` reaches cspell-lib as a value, through `IConfigLoader.setRoot`. It also adds `CSPELL_ROOT`, which `--root`
-  overrides. Once it merges, update the two notes above and the README's definition of the root, which names only
-  where CSpell runs and `--root`. The trust level can reach cspell-lib the same way as the root.
+- cspell already follows the order of precedence. `--root` overrides `CSPELL_ROOT`. `--config` overrides
+  `CSPELL_CONFIG_PATH`. `--follow-symlinks` and `--glob-symlinks` override their environment variables, which have no
+  config setting. `CSPELL_DEFAULT_CONFIG_PATH` is read only when no config is found.
+- The root reaches cspell-lib as a value, in the config loader context that lint sets for each run
+  (`ConfigLoaderContext`). The trust level can reach it the same way. Passed down as an environment variable instead, it
+  would lose the rule that the command line can't raise the environment's level.
+- The [config loader split](../config-loader-split/README.md) moves reading and trust out of the loader in its paths
+  phase 5, and gives each config file a resolver that knows whether `${env:NAME}` may be replaced in it.
 
 ### CLI
 
