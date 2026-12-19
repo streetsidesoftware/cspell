@@ -166,8 +166,8 @@ back with its part.
 
 ### 1. Settle the goal and the why
 
-Start with the goal: what are we trying to accomplish? State the outcome in one or two sentences. A feature often starts
-as a solution ("we need an option"). Then ask what it should make possible, and write that as the goal.
+Start with the goal: what are we trying to accomplish? State the outcome in one or two sentences. When a feature starts
+as a solution ("we need an option"), ask what it should make possible, and write that as the goal.
 
 Next, get to the why. Ask "why?" until you reach the reason: who is affected, and what goes wrong for them today. Look
 at the issue and the code first, so the why rests on facts. If the why shows that the goal is wrong, change the goal.
