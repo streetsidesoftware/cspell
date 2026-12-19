@@ -64,21 +64,23 @@ Keep the design out of the user's checkout, so it never sits as uncommitted chan
     a link to the working notes' Open questions. Link to the design rather than copying its decisions.
   - Point the user to the design in the PR, rather than pasting long parts of it in the chat.
 
-### 3. Get to the why
+### 3. Settle the goal and the why
 
-Know why the feature exists before deciding anything.
+Know what the feature should accomplish, and why, before deciding anything.
 
 - **Do:** look up the facts first: the issue, the code, a reproduction.
-- **Do:** propose the why in one or two lines, and let the user correct it. If it still reads like a solution, ask "why
-  does that matter?" and redraft.
-- **Do:** for a security feature, write the why as what users gain, such as more control over which config code runs.
-  Don't follow the whys down to the threat, as the guide's "Keep security details out" says.
-- **Do:** draft answers to the rest of `docs/design-questions.md`'s "Why and who" group from the facts: why now, who is
-  affected, what success looks like, and what's out of scope. Show them in the chat together, mark the ones the facts
-  don't answer, and let the user correct the rest.
+- **Do:** propose the goal in one or two lines, and let the user correct it. It's the outcome, not the approach: if it
+  reads like a solution, ask what it should make possible, and redraft.
+- **Do:** then propose the why in one or two lines, and let the user correct it. If it still reads like a solution, ask
+  "why does that matter?" and redraft. If the why shows that the goal is wrong, go back to the goal.
+- **Do:** for a security feature, write the goal and the why as what users gain, such as more control over which config
+  code runs. Don't follow the whys down to the threat, as the guide's "Keep security details out" says.
+- **Do:** draft answers to the rest of `docs/design-questions.md`'s "Goal, why, and who" group from the facts: why now,
+  who is affected, what success looks like, and what's out of scope. Show them in the chat together, mark the ones the
+  facts don't answer, and let the user correct the rest.
 - **Ask** about the marked ones, one at a time.
 - **Do:** create `docs/designs/<feature>/` with `README.md` and `working-notes.md` from the guide's skeletons, with the
-  Why. Add its line to `docs/designs/README.md`, commit, and push.
+  Goal and the Why. Add its line to `docs/designs/README.md`, commit, and push.
 
 ### 4. Explore approaches
 
@@ -206,7 +208,8 @@ Keep a merged design true when a decision changes.
 For a small change, when the user asks to check it before or while building. No design, no interview, and a few minutes
 of the user's time.
 
-- State the change and its why in a sentence or two, from the conversation, the issue, and the code.
+- State what the change should accomplish, then why, in a sentence or two, from the conversation, the issue, and the
+  code.
 - Check it against `docs/design-questions.md`. List every side effect you find, with what it would change for users.
 - Raise anything that could change the approach or is hard to undo. If a hard-to-undo choice with more than one
   reasonable answer turns up, suggest designing it, in one line.
