@@ -94,11 +94,11 @@ The reason: a reporter is code. Whoever runs CSpell chooses it, not the project 
 The same rule covers `${env:NAME}` in the paths of a config file, whatever the file's format. CSpell replaces it only in
 the config files whose code the level would let run:
 
-| Level  | Config files where `${env:NAME}` is replaced                                          |
-| ------ | ------------------------------------------------------------------------------------- |
-| `full` | Every local config file, as today.                                                    |
-| `low`  | The files named on the command line, and the files they import from outside the root. |
-| `zero` | None.                                                                                 |
+| Level  | Config files where `${env:NAME}` is replaced                                                                           |
+| ------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `full` | Every local config file, as today.                                                                                     |
+| `low`  | The files named on the command line, and the files that a named config outside the root imports from outside the root. |
+| `zero` | None.                                                                                                                  |
 
 The other placeholders, `~`, `${userHome}`, `${cwd}`, and `${root}`, work at every level.
 

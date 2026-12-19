@@ -37,6 +37,10 @@ source of truth.
 - [ ] Agree on the whole overview.
   - [ ] Proposed while reviewing the overview, waiting for approval with it: an API caller that passes no level gets
         the command line's default, and a file named through the lint API counts as named on the command line.
+  - [ ] Proposed 2026-12-19, waiting for approval with the overview: `${env:NAME}` follows the config code rule for
+        imports too. At low, it isn't replaced in two kinds of files that a plain switch after loading the named
+        configs would include: a file under the root that a named config imports, and a file outside the root that a
+        named config under the root imports.
 - [ ] Work through each part.
 - [ ] Settle the whole-feature questions in the [design questions](../../design-questions.md).
 
@@ -92,6 +96,8 @@ source of truth.
   `undefined` when no root is given, and the glob root rules rely on that, so trust needs the actual root separately.
   Only lint sets the context today. Paths phase 6 of the config loader split sets it for every command that loads
   config.
+- The loader caches one result per imported file, by its URL (`importSettings` in `configLoader.ts`). At low, a file
+  outside the root can have two results, depending on which config imports it, so the cache has to tell them apart.
 - The [config loader split](../config-loader-split/README.md) moves reading and trust out of the loader in its paths
   phase 5, and gives each config file a resolver that knows whether `${env:NAME}` may be replaced in it.
 
