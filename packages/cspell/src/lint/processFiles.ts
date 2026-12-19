@@ -18,6 +18,7 @@ import { getTimeMeasurer } from '../util/timer.js';
 import { sizeToNumber } from '../util/unitNumbers.js';
 import type { CSpellLintResultCache, LintCacheSettings } from './cache/index.js';
 import { createLintResultCache } from './cache/index.js';
+import { readDiff } from './diff.js';
 import { LinterError } from './LinterError.js';
 import type { LintRequest } from './LintRequest.js';
 import type { ProcessFileOptions } from './processFile.js';
@@ -131,6 +132,8 @@ export async function processFiles(
     options: ProcessFilesOptions,
 ): Promise<RunResult> {
     const status: RunResult = runResult();
+    const diff = options.cfg.options.diff;
+    const addedLines = diff === undefined ? undefined : await readDiff(diff, options.cfg.root);
     const cache = await createLintResultCache(options.cacheSettings, options.cfg.showContext);
     const failFast = options.cfg.options.failFast ?? options.configInfo.config.failFast ?? false;
     const reporter: LintFileReporter = options.lintReporter;
@@ -249,7 +252,12 @@ export async function processFiles(
         status.cachedFiles = (status.cachedFiles || 0) + (result.cached ? 1 : 0);
         status.skippedFiles = (status.skippedFiles || 0) + (result.processed ? 0 : 1);
         const fileNum = sequence + 1;
-        const numIssues = reporter.emitProgressComplete(filename, fileNum, sequenceSize ?? fileNum, result);
+        // Filter after caching so the next run can reuse the whole file with a different patch.
+        const lines = addedLines?.get(filename);
+        const report = addedLines
+            ? { ...result, issues: result.issues.filter((issue) => lines?.has(issue.row)) }
+            : result;
+        const numIssues = reporter.emitProgressComplete(filename, fileNum, sequenceSize ?? fileNum, report);
         if (numIssues || result.errors) {
             status.filesWithIssues.add(relativeToCwd(filename, options.cfg.root));
             status.issues += numIssues;

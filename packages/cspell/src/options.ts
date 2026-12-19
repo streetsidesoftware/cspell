@@ -70,6 +70,12 @@ export interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfig
     gitignoreRoot?: string | string[];
 
     /**
+     * Report spelling issues only on lines added by this Git patch.
+     * The patch file is relative to the current directory. Paths inside it are relative to the root.
+     */
+    diff?: string;
+
+    /**
      * List of files that contains the paths to files to be spell checked.
      * The files in the lists will be filtered against the glob patterns.
      * - an entry of `stdin` means to read the file list from **`stdin`**

@@ -55,6 +55,8 @@ Relative Paths:
   --cache-location          the root
   --root                    the current directory
   --config                  the current directory
+  --diff                    the current directory
+    paths inside the patch  the root
   --file-list               the current directory
     each path in the list   the list file's directory
   --stop-config-search-at   the current directory
@@ -109,6 +111,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .option('--gitignore', 'Ignore files matching glob patterns found in .gitignore files.')
         .option('--no-gitignore', 'Do not use .gitignore files.')
         .option('--gitignore-root <path>', 'Prevent searching for .gitignore files past <path>.', collect)
+        .option('--diff <file>', 'Report only issues on lines added by a Git patch. Use git diff --output=<file>.')
         .option('--file [file...]', 'Specify files to spell check. They are filtered by the [globs...].', collect)
         .addOption(crOpt('--files [file...]', 'Alias of "--file". Files to spell check.', collect).hideHelp())
         .option(

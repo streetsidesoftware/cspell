@@ -23,6 +23,17 @@ Or check every file changed since the last commit, leaving out deleted files:
 git diff --name-only --diff-filter=d HEAD | npx cspell --no-progress --no-must-find-files --file-list stdin
 ```
 
+To report only spelling issues on added or edited lines, save a Git patch and pass it to `--diff`:
+
+```sh
+git -c core.quotePath=false diff --relative --default-prefix --output=changes.patch HEAD
+npx cspell lint --diff changes.patch "src/**/*.ts"
+```
+
+CSpell checks the files you select as usual, so comments and spelling directives above a change still apply.
+Only issues on added lines count toward the exit status. Paths in the patch are relative to the CSpell root.
+Generate the patch from the same files you check. Git leaves untracked files out of the patch.
+
 Each issue is one line, with the file, line, column, the unknown word, and a fix when CSpell is confident about one. The last line is a summary:
 
 ```text
