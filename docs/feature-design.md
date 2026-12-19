@@ -168,8 +168,10 @@ back with its part.
 
 Look at the issue and the code first, so the goal and the why rest on facts.
 
-Then state the goal: what are we trying to accomplish? Give the outcome in one or two sentences. When a feature starts
-as a solution ("we need an option"), ask what it should make possible, and write that as the goal.
+Then state the goal: what are we trying to accomplish? Give the outcome in one or two sentences.
+
+- When a feature starts as a problem, write what will be true for users once it's solved.
+- When it starts as a solution ("we need an option"), ask what it should make possible, and write that.
 
 Next, get to the why. Ask "why?" until you reach the reason: who is affected, and what goes wrong for them today. If the
 why shows that the goal is wrong, change the goal.

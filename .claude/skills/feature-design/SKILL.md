@@ -5,7 +5,7 @@ description: 'Design a cspell feature before and while building it, through an i
 
 # feature-design
 
-Settles a design with the user: the overview first, then the details, each explored before it's decided. The goal is a
+Settles a design with the user: the overview first, then the details, each explored before it's decided. The aim is a
 well-designed feature; the design and the working notes are by-products. Read `docs/feature-design.md` first: it holds
 the process, and this skill adds only how to run it.
 

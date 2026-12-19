@@ -23,8 +23,9 @@ Always first, starting with the goal.
 
 - What are we trying to accomplish? State the outcome in one or two sentences, not the approach. If the answer is a
   solution ("we need an option"), ask what it should make possible.
-- Why are we doing this? What problem prompted it? Is there an issue? Ask why until the reason is clear. For a security
-  feature, stop at what users gain, as [Keep security details out](./feature-design.md#keep-security-details-out) says.
+- Why are we doing this? What problem prompted it? Is there an issue? Ask why until the reason is clear.
+- For a security feature, the goal and the why are what users gain. Stop there, as
+  [Keep security details out](./feature-design.md#keep-security-details-out) says.
 - Why now: a bug report, a feature request, a limit hit while building something else?
 - Who is affected, and how? Usually some of:
   - people running the cspell command-line tool, locally and in CI;
