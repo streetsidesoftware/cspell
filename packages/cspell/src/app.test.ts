@@ -542,6 +542,53 @@ describe('Validate cli', () => {
         },
     );
 
+    describe('--diff', () => {
+        // cspell:ignore zqxadded zqxexisting zqxother
+        test.each([
+            ['+zqxadded', true],
+            ['+hello', false],
+        ] as const)('filters reported issues and the exit status for %s', async (line, hasIssue) => {
+            const root = await createTempFolder(import.meta.url, 'diff');
+            onTestFinished(() => fsp.rm(root, { recursive: true, force: true }));
+            const patch = Path.join(root, 'changes.patch');
+            await fsp.writeFile(Path.join(root, 'cspell.json'), '{"version":"0.2"}');
+            await fsp.writeFile(Path.join(root, 'first.txt'), 'zqxexisting\n' + line.slice(1) + '\n');
+            await fsp.writeFile(Path.join(root, 'other.txt'), 'zqxother\n');
+            await fsp.writeFile(
+                patch,
+                [
+                    'diff --git a/first.txt b/first.txt',
+                    '--- a/first.txt',
+                    '+++ b/first.txt',
+                    '@@ -1 +1,2 @@',
+                    ' zqxexisting',
+                    line,
+                ].join('\r\n'),
+            );
+
+            const args = argv('lint', '--root', root, '--diff', patch, '*.txt', '--no-progress');
+            const result = app.run(getCommander(), args);
+            await (hasIssue
+                ? expect(result).rejects.toThrow(app.CheckFailed)
+                : expect(result).resolves.toBeUndefined());
+            const output = JSON.stringify(logger.normalizedHistory());
+            expect(output.includes('zqxadded')).toBe(hasIssue);
+            expect(output).not.toContain('zqxexisting');
+            expect(output).not.toContain('zqxother');
+        });
+
+        test('rejects input that is not a Git patch rather than hiding all spelling issues', async () => {
+            const root = await createTempFolder(import.meta.url, 'bad-diff');
+            onTestFinished(() => fsp.rm(root, { recursive: true, force: true }));
+            const patch = Path.join(root, 'changes.patch');
+            await fsp.writeFile(patch, 'not a patch');
+            await fsp.writeFile(Path.join(root, 'file.txt'), 'hello');
+            const args = argv('lint', '--root', root, '--diff', patch, '*.txt', '--no-progress');
+            await expect(app.run(getCommander(), args)).rejects.toThrow(app.CheckFailed);
+            expect(JSON.stringify(logger.normalizedHistory())).toContain('Expected a patch from git diff');
+        });
+    });
+
     describe('--follow-symlinks', () => {
         let tmp = '';
 
