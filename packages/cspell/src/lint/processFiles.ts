@@ -18,6 +18,7 @@ import { getTimeMeasurer } from '../util/timer.js';
 import { sizeToNumber } from '../util/unitNumbers.js';
 import type { CSpellLintResultCache, LintCacheSettings } from './cache/index.js';
 import { createLintResultCache } from './cache/index.js';
+import { readDiff } from './diff.js';
 import { LinterError } from './LinterError.js';
 import type { LintRequest } from './LintRequest.js';
 import type { ProcessFileOptions } from './processFile.js';
@@ -131,7 +132,14 @@ export async function processFiles(
     options: ProcessFilesOptions,
 ): Promise<RunResult> {
     const status: RunResult = runResult();
-    const cache = await createLintResultCache(options.cacheSettings, options.cfg.showContext);
+    const diff = options.cfg.options.diff;
+    const patch = diff === undefined ? undefined : await readDiff(diff, options.cfg.root);
+    // Limits apply to the selected lines, so cached issues belong to a specific patch.
+    const { cacheSettings } = options;
+    const settings = patch
+        ? { ...cacheSettings, contextTag: JSON.stringify([cacheSettings.contextTag, patch.fingerprint]) }
+        : cacheSettings;
+    const cache = await createLintResultCache(settings, options.cfg.showContext);
     const failFast = options.cfg.options.failFast ?? options.configInfo.config.failFast ?? false;
     const reporter: LintFileReporter = options.lintReporter;
     const prefetchConfig: PrefetchConfig = {
@@ -159,6 +167,7 @@ export async function processFiles(
         // We could use the cli settings here but it is much slower.
         // userSettings: cfg.cspellSettingsFromCliOptions,
         userSettings: options.configInfo.config,
+        addedLines: patch?.added,
     };
 
     function* prefetchFiles(files: FileToProcess[]): Iterable<PrefetchFileResult> {

@@ -404,9 +404,12 @@ export class DocumentValidator {
             assert(this._ready);
             assert(this._preparations, ERROR_NOT_PREPARED);
 
+            const lines = this.options.issueLines && new Set(this.options.issueLines);
             const spellingIssues =
-                forceCheck || this.shouldCheckDocument() ? [...this._checkParsedText(this._parse())] : [];
-            const directiveIssues = this.checkDocumentDirectives();
+                forceCheck || this.shouldCheckDocument() ? [...this._checkParsedText(this._parse(), lines)] : [];
+            const directiveIssues = this.checkDocumentDirectives().filter(
+                (issue) => !lines || lines.has(this.document.positionAt(issue.offset).line + 1),
+            );
             // console.log('Stats: %o', this._preparations.textValidator.lineValidator.dict.stats());
             const allIssues = [...spellingIssues, ...directiveIssues]
                 .map(cleanValidationIssue)
@@ -465,7 +468,10 @@ export class DocumentValidator {
         );
     }
 
-    private *_checkParsedText(parsedTexts: Iterable<ParsedText>): Iterable<ValidationIssue> {
+    private *_checkParsedText(
+        parsedTexts: Iterable<ParsedText>,
+        lines?: ReadonlySet<number>,
+    ): Iterable<ValidationIssue> {
         assert(this._preparations, ERROR_NOT_PREPARED);
         const { maxNumberOfProblems = defaultMaxNumberOfProblems, maxDuplicateProblems = defaultMaxDuplicateProblems } =
             this._preparations.validateOptions;
@@ -477,6 +483,7 @@ export class DocumentValidator {
 
         for (const pText of parsedTexts) {
             for (const issue of this.check(pText)) {
+                if (lines && !lines.has(this.document.positionAt(issue.offset).line + 1)) continue;
                 const { text } = issue;
                 const n = (mapOfProblems.get(text) || 0) + 1;
                 mapOfProblems.set(text, n);

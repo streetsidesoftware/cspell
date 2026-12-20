@@ -60,4 +60,10 @@ export interface ValidateDocumentOptions extends ValidateTextOptions, RootFolder
      * If true, the document will be checked even if it would normally be excluded.
      */
     forceCheck?: boolean;
+
+    /**
+     * Report issues only on these one-based lines, before applying the file and duplicate limits.
+     * The whole document still supplies context and directives. An empty list reports no issues.
+     */
+    issueLines?: readonly number[] | undefined;
 }
