@@ -94,7 +94,9 @@ npx cspell lint --diff changes.patch "src/**/*.ts"
 ```
 
 CSpell checks the files you select as usual, so comments and spelling directives above a change still apply.
-Only issues on added lines count toward the exit status. Paths in the patch are relative to the CSpell root.
+Only issues on added lines count toward the spelling limits and exit status.
+Paths in the patch are relative to the CSpell root. If a file in the patch is missing there, CSpell reports an error.
+When running in a subdirectory, use `git diff --relative` from that directory.
 Generate the patch from the same files you check. Git leaves untracked files out of the patch.
 
 ## Command: `lint` -- Spell Checking

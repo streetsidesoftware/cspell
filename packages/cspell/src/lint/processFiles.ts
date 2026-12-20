@@ -133,8 +133,13 @@ export async function processFiles(
 ): Promise<RunResult> {
     const status: RunResult = runResult();
     const diff = options.cfg.options.diff;
-    const addedLines = diff === undefined ? undefined : await readDiff(diff, options.cfg.root);
-    const cache = await createLintResultCache(options.cacheSettings, options.cfg.showContext);
+    const patch = diff === undefined ? undefined : await readDiff(diff, options.cfg.root);
+    // Limits apply to the selected lines, so cached issues belong to a specific patch.
+    const { cacheSettings } = options;
+    const settings = patch
+        ? { ...cacheSettings, contextTag: JSON.stringify([cacheSettings.contextTag, patch.fingerprint]) }
+        : cacheSettings;
+    const cache = await createLintResultCache(settings, options.cfg.showContext);
     const failFast = options.cfg.options.failFast ?? options.configInfo.config.failFast ?? false;
     const reporter: LintFileReporter = options.lintReporter;
     const prefetchConfig: PrefetchConfig = {
@@ -162,6 +167,7 @@ export async function processFiles(
         // We could use the cli settings here but it is much slower.
         // userSettings: cfg.cspellSettingsFromCliOptions,
         userSettings: options.configInfo.config,
+        addedLines: patch?.added,
     };
 
     function* prefetchFiles(files: FileToProcess[]): Iterable<PrefetchFileResult> {
@@ -252,12 +258,7 @@ export async function processFiles(
         status.cachedFiles = (status.cachedFiles || 0) + (result.cached ? 1 : 0);
         status.skippedFiles = (status.skippedFiles || 0) + (result.processed ? 0 : 1);
         const fileNum = sequence + 1;
-        // Filter after caching so the next run can reuse the whole file with a different patch.
-        const lines = addedLines?.get(filename);
-        const report = addedLines
-            ? { ...result, issues: result.issues.filter((issue) => lines?.has(issue.row)) }
-            : result;
-        const numIssues = reporter.emitProgressComplete(filename, fileNum, sequenceSize ?? fileNum, report);
+        const numIssues = reporter.emitProgressComplete(filename, fileNum, sequenceSize ?? fileNum, result);
         if (numIssues || result.errors) {
             status.filesWithIssues.add(relativeToCwd(filename, options.cfg.root));
             status.issues += numIssues;

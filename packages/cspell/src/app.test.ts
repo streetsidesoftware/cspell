@@ -577,6 +577,43 @@ describe('Validate cli', () => {
             expect(output).not.toContain('zqxother');
         });
 
+        test.each([{}, { maxDuplicateProblems: 1 }, { maxNumberOfProblems: 1 }])(
+            'applies limits only to changed lines with %j and keeps cached patches separate',
+            async (settings) => {
+                const root = await createTempFolder(import.meta.url, 'diff-limits');
+                onTestFinished(() => fsp.rm(root, { recursive: true, force: true }));
+                const patch = Path.join(root, 'changes.patch');
+                await fsp.writeFile(Path.join(root, 'cspell.json'), JSON.stringify({ version: '0.2', ...settings }));
+                await fsp.writeFile(Path.join(root, 'a.txt'), 'zqxadded\n'.repeat(6) + 'hello\n');
+                const args = argv('lint', '--root', root, '--cache', '--no-progress', 'a.txt');
+                await expect(app.run(getCommander(), args)).rejects.toThrow(app.CheckFailed);
+                logger.clear();
+
+                const header = 'diff --git a/a.txt b/a.txt\n--- a/a.txt\n+++ b/a.txt\n';
+                await fsp.writeFile(patch, header + '@@ -5,0 +6 @@\n+zqxadded\n');
+                const diffArgs = [...args, '--diff', patch];
+                await expect(app.run(getCommander(), diffArgs)).rejects.toThrow(app.CheckFailed);
+                expect(JSON.stringify(logger.normalizedHistory())).toContain('zqxadded');
+
+                await fsp.writeFile(patch, header + '@@ -6,0 +7 @@\n+hello\n');
+                await expect(app.run(getCommander(), diffArgs)).resolves.toBeUndefined();
+            },
+        );
+
+        test('rejects a patch relative to the wrong root', async () => {
+            const root = await createTempFolder(import.meta.url, 'diff-root');
+            onTestFinished(() => fsp.rm(root, { recursive: true, force: true }));
+            const patch = Path.join(root, 'changes.patch');
+            await fsp.writeFile(Path.join(root, 'b.txt'), 'hello\nzqxadded\n');
+            await fsp.writeFile(
+                patch,
+                'diff --git a/pkg/b.txt b/pkg/b.txt\n--- a/pkg/b.txt\n+++ b/pkg/b.txt\n@@ -1,0 +2 @@\n+zqxadded\n',
+            );
+            const args = argv('lint', '--root', root, '--diff', patch, '*.txt', '--no-progress');
+            await expect(app.run(getCommander(), args)).rejects.toThrow(app.CheckFailed);
+            expect(JSON.stringify(logger.normalizedHistory())).toContain('git diff --relative');
+        });
+
         test('rejects input that is not a Git patch rather than hiding all spelling issues', async () => {
             const root = await createTempFolder(import.meta.url, 'bad-diff');
             onTestFinished(() => fsp.rm(root, { recursive: true, force: true }));

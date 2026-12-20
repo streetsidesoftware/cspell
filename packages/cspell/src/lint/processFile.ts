@@ -45,6 +45,7 @@ export interface ProcessFileOptions {
     readonly configWarnings: Set<string>;
     readonly chalk: ChalkInstance;
     readonly userSettings: CSpellSettingsWithSourceTrace;
+    readonly addedLines?: ReadonlyMap<string, ReadonlySet<number>> | undefined;
 }
 
 export async function processFile(
@@ -56,7 +57,7 @@ export async function processFile(
     if (prefetch?.fileResult) return prefetch.fileResult;
     const { filename } = file;
 
-    const { cfg, configInfo, userSettings } = processFileOptions;
+    const { cfg, configInfo, userSettings, addedLines } = processFileOptions;
 
     const getElapsedTimeMs = getTimeMeasurer();
     const reportIssueOptions = prefetch?.reportIssueOptions;
@@ -104,6 +105,7 @@ export async function processFile(
         const numSuggestions = configInfo.config.numSuggestions ?? 5;
         const validateOptions = util.clean({
             generateSuggestions,
+            issueLines: addedLines ? [...(addedLines.get(filename) ?? [])] : undefined,
             numSuggestions,
             validateDirectives,
             skipValidation,
