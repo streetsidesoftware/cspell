@@ -113,6 +113,10 @@ The Set Prerelease workflow (`set-release-mode.yml`) sets `prerelease` and `prer
 
 ## Fixing a release notes entry
 
+The Prepare Release PR shows a warning if the draft notes contain hidden HTML comments or the check fails. If the
+warning lists comment locations, use them to find and fix the source PRs before merging. If the check fails, look at
+the Release Drafter workflow log before continuing.
+
 If a merged PR has the wrong title, label, or body, fix the merged PR. The next run picks it up.
 
 1. Edit the PR's title or body on GitHub.
