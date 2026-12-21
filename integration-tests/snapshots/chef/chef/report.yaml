@@ -4,8 +4,8 @@ Url: https://github.com/chef/chef.git
 Args: '["--config=../../../cspell-chef.config.yaml","**"]'
 Summary:
   files: 1044
-  filesWithIssues: 12
-  issues: 48
+  filesWithIssues: 13
+  issues: 54
   errors: 0
 Errors: []
 
@@ -14,6 +14,12 @@ issues:
   - "docs/dev/how_to/github-runner-setup-guide.md:187:8          ABFBQT      U       TOKEN=\"ABFBQT5WJE4YTDVFEL3EMBDJCX"
   - "docs/dev/how_to/github-runner-setup-guide.md:187:19         YTDVFEL     U       TOKEN=\"ABFBQT5WJE4YTDVFEL3EMBDJCX7CS\""
   - "docs/dev/how_to/github-runner-setup-guide.md:187:27         EMBDJCX     U       \"ABFBQT5WJE4YTDVFEL3EMBDJCX7CS\""
+  - "docs/dev/how_to/updating_dependencies.md:18:2           selfhosted      U       `selfhosted-linux-fips.yml`, `macos"
+  - "docs/dev/how_to/updating_dependencies.md:35:21          selfhosted      U       .github/workflows/selfhosted-linux-fips.yml \\"
+  - "docs/dev/how_to/updating_dependencies.md:48:21          selfhosted      U       .github/workflows/selfhosted-linux-fips.yml \\"
+  - "docs/dev/how_to/updating_dependencies.md:65:61          relock          U       history before using `--relock` to advance a"
+  - "docs/dev/how_to/updating_dependencies.md:71:8           lockfiles       U       Action lockfiles do not pin reusable"
+  - "docs/dev/how_to/updating_dependencies.md:97:22          allchecks       U       checks, including `allchecks`. Existing CODEOWNERS"
   - "kitchen-tests/cookbooks/end_to_end/recipes/_tests.rb:19:25          Cmlaut      U       file \"/tmp/chef-test-\\xFCmlaut\" do"
   - "kitchen-tests/cookbooks/end_to_end/recipes/_windows_system_path.rb:46:3         extensionless       U       # extensionless MSYS `cmd` script from"
   - "kitchen-tests/cookbooks/end_to_end/recipes/_windows_system_path.rb:50:20        notmatch            U       if ($resolved -notmatch '\\\\\\\\System32\\\\\\\\cmd"
