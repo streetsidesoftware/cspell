@@ -66,8 +66,8 @@ at every level.
 ### Skipped config code
 
 CSpell always reports the config code it skips, once for each file. Without the report, nothing would explain why a
-project's words and settings don't apply. The report names the file and the trust level. It doesn't advise raising the
-level, because `full` allows all config code, not only the skipped file.
+project's words and settings don't apply. The report names the file and the trust level, which is enough to look up. It
+gives no advice, because the advice could be wrong.
 
 A skip isn't an error and doesn't change the exit code, so a project can be checked even when some of its config code
 doesn't run.
