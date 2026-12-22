@@ -28,11 +28,11 @@ reporter. JSON, YAML, and TOML config files load at every level, with two except
 - A file that imports config code that isn't allowed to run gives an error. See
   [Skipped config code](#skipped-config-code).
 
-| Level  | Config code that runs                                                    |
-| ------ | ------------------------------------------------------------------------ |
-| `full` | All of it, as today.                                                     |
-| `low`  | The named configs, the user's global config, and everything they import. |
-| `zero` | None.                                                                    |
+| Level  | Config code that runs                                              |
+| ------ | ------------------------------------------------------------------ |
+| `full` | All of it, as today.                                               |
+| `low`  | The configs named on the command line, and everything they import. |
+| `zero` | None.                                                              |
 
 CSpell's own code, such as its default reporter and its bundled default config, runs at every level.
 
@@ -40,11 +40,11 @@ CSpell's own code, such as its default reporter and its bundled default config, 
 cspell lint --trust-level low -c ~/org/cspell.config.mjs "**"
 ```
 
-Use `low` to check a folder that isn't trusted. Config code under the user's control runs, and config code that CSpell
-finds doesn't.
+Use `low` to check a folder that isn't trusted. A config that the user names can run code, and a config that CSpell
+finds can't.
 
-At `low`, CSpell loads the named configs and the user's global config first, then runs no other config code for the rest
-of the run. Here the org config runs. The project's JavaScript and TypeScript configs, which CSpell finds later, don't.
+At `low`, CSpell loads the named configs first, then runs no other config code for the rest of the run. Here the org
+config runs. The project's JavaScript and TypeScript configs, which CSpell finds later, don't.
 
 Naming a config is the choice to trust it, and everything it brings in. The alternative was to decide for each file by
 where it lives. The two differ only in what a named config brings in: here, all of it runs, wherever it lives. That
@@ -53,8 +53,8 @@ difference wasn't worth the extra code and rules.
 A config named by `CSPELL_CONFIG_PATH` or `CSPELL_DEFAULT_CONFIG_PATH` counts as named on the command line. Setting
 either one is a choice of that exact file, just like `--config`.
 
-A config that the user's global config imports, such as one added with `cspell link`, also runs at `low`. The user added
-it, and a project can't.
+The user's global config, where `cspell link` adds imports, gets no special treatment. The JSON, YAML, and TOML configs
+it imports apply at every level. Its JavaScript and TypeScript imports run only at `full`.
 
 ### Reporters
 

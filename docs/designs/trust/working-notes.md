@@ -36,8 +36,9 @@ source of truth.
     - [x] The API option is `trustLevel`. cspell-types already exports a type `TrustLevel` with the values `trusted`
           and `untrusted`, which nothing reads. The new values get a type with another name, and the old type stays.
   - [x] Loading: flip the switch after the named configs, and reporters.
-    - [x] The user's global config and its imports load before the switch flips, so their code runs at low, decided
-          2026-12-22. At zero, it doesn't.
+    - [x] The user's global config gets no special code, decided 2026-12-22. The switch clears what the loader has
+          cached, so the global config loads again, untrusted. A JavaScript file it imports gives an import error, and
+          files are still checked.
     - [x] A Yarn Plug'n'Play file (`.pnp.cjs`) is project code. It loads for a named config, and not after the switch
           flips.
   - [x] Which files count as cspell's own: the default reporter and the bundled default config.
@@ -56,7 +57,7 @@ source of truth.
 - [ ] Build it.
   - [ ] The trust level, in cspell:
     - [ ] the flag, the variable, and the API option;
-    - [ ] the switch, after the named configs and the user's global config have loaded;
+    - [ ] the switch, after the named configs have loaded;
     - [ ] the `${env:NAME}` replacement, disabled below full, for the named configs too;
     - [ ] the reporters;
     - [ ] the lint cache.
@@ -106,6 +107,8 @@ source of truth.
     stops on it before checking any file, with exit code 1, as for an import that can't be found;
   - the config search goes on past a skipped config, so another one in the same folder, or in a parent folder, can apply
     in its place;
+  - a JavaScript or TypeScript file that the user's global config imports gives an import error. Files are still
+    checked, and the exit code is 1;
   - a reporter listed in a config that cspell finds doesn't load;
   - a found config that sets `usePnP` doesn't load Yarn Plug'n'Play files, so an import that needs them gives an import
     error;
@@ -117,8 +120,8 @@ source of truth.
 
 - People running the CLI, locally and in CI: opt-in in v10.
 - Config authors: at low, a JavaScript or TypeScript config runs only when it's named on the command line, or imported
-  by a named config or the user's global config. JSON, YAML, and TOML configs work as before, unless they use
-  `${env:NAME}`, or cspell finds them and they import a JavaScript or TypeScript file.
+  by a named config. JSON, YAML, and TOML configs work as before, unless they use `${env:NAME}`, or cspell finds them
+  and they import a JavaScript or TypeScript file.
 - Config authors: at low, `${env:NAME}` isn't replaced in any config, and a config that uses it is rejected. They need
   full trust, or a JavaScript config named on the command line. The placeholder isn't documented, so few configs should
   use it.
