@@ -36,8 +36,8 @@ source of truth.
   - [x] The flag is `--no-env-substitution`, decided 2026-12-22.
   - [ ] Proposed, waiting for approval with the overview: the setting is enabled by default, as cspell behaves today,
         and the API can set it too.
-  - [ ] What happens to a config file with `${env:NAME}` in a path when it isn't replaced: skip that path,
-        or reject the file, as a failed substitution does today.
+  - [x] A path whose `${env:NAME}` isn't replaced is handled like any other path that isn't found, decided 2026-12-22.
+        When a missing dictionary should fail a file is a separate question, for another time.
 - [ ] Agree on the whole overview.
   - [ ] Proposed while reviewing the overview, waiting for approval with it: an API caller that passes no level gets
         the command line's default, and a file named through the lint API counts as named on the command line.
@@ -96,6 +96,14 @@ source of truth.
   `undefined` when no root is given, and the glob root rules rely on that, so trust needs the actual root separately.
   Only lint sets the context today. Paths phase 6 of the config loader split sets it for every command that loads
   config.
+- When a path isn't found today, a missing dictionary is reported as an error and the rest of the config is used. A
+  missing import or reporter in the config loaded at startup is a config error, and no files are checked. The exit code
+  is 1 in each case.
+- A path that isn't replaced counts as not found without looking it up. cspell never reads a path with the placeholder
+  left in it.
+- [Placeholders in config paths](../config-placeholders/README.md) rejects the config file when a path gets no
+  substitution. For a dictionary path, that differs from the rule here, so update that design when this is built. A
+  variable that isn't set still rejects the file.
 - The loader caches one result per imported file, by its URL and with its imports merged in (`importSettings` in
   `configLoader.ts`). At low, a config outside the root that is a JavaScript config, or imports one from outside the
   root, can have two results, depending on which config imports it. The cache has to tell them apart.
