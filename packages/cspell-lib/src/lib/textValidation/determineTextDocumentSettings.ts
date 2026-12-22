@@ -6,7 +6,7 @@ import type { CSpellSettingsInternal } from '../Settings/index.js';
 import { calcOverrideSettings, configLoaderOrDefault, getDefaultSettings, mergeSettings } from '../Settings/index.js';
 import { combineTextAndLanguageSettings } from '../Settings/TextDocumentSettings.js';
 import { uriToFilePath } from '../util/Uri.js';
-import type { ValidateDocumentOptions } from './ValidateTextOptions.js';
+import type { DocumentSettingsOptions } from './ValidateTextOptions.js';
 
 /**
  * Combines all relevant setting values into a final configuration to be used for spell checking.
@@ -25,7 +25,7 @@ import type { ValidateDocumentOptions } from './ValidateTextOptions.js';
 export async function determineTextDocumentSettings(
     doc: TextDocument | TextDocumentRef,
     settings: CSpellUserSettings,
-    options?: Pick<ValidateDocumentOptions, 'root' | 'configLoader'>,
+    options?: DocumentSettingsOptions,
 ): Promise<CSpellSettingsInternal> {
     const filename = uriToFilePath(doc.uri);
     const settingsWithDefaults = mergeSettings(

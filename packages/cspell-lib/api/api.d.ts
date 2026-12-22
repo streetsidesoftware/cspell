@@ -919,9 +919,28 @@ interface ValidateTextOptions {
   skipValidation?: boolean;
 }
 /**
+ * Options for working out the settings of a document.
+ */
+interface DocumentSettingsOptions extends RootFolderOptions {
+  /**
+   * The config loader to use for this document.
+   *
+   * It loads:
+   * - the document's configuration file;
+   * - the user's global configuration;
+   * - the imports of the settings passed in.
+   *
+   * Use one from `createConfigLoader` to keep its settings, such as whether it is trusted, separate from the default
+   * loader's.
+   *
+   * When not set, the default config loader is used.
+   */
+  configLoader?: IConfigLoader | undefined;
+}
+/**
  * Options for checking a document, shared by `spellCheckDocument` and `DocumentValidator`.
  */
-interface ValidateDocumentOptions extends ValidateTextOptions, RootFolderOptions {
+interface ValidateDocumentOptions extends ValidateTextOptions, DocumentSettingsOptions {
   /**
    * Optional path to a configuration file.
    * If given, it will be used instead of searching for a configuration file.
@@ -954,20 +973,6 @@ interface ValidateDocumentOptions extends ValidateTextOptions, RootFolderOptions
    * If true, the document will be checked even if it would normally be excluded.
    */
   forceCheck?: boolean;
-  /**
-   * The config loader to use for this document.
-   *
-   * It loads:
-   * - the document's configuration file;
-   * - the user's global configuration;
-   * - the imports of the settings passed in.
-   *
-   * Use one from `createConfigLoader` to keep its settings, such as whether it is trusted, separate from the default
-   * loader's.
-   *
-   * When not set, the default config loader is used.
-   */
-  configLoader?: IConfigLoader | undefined;
 }
 interface DocumentValidatorOptions extends ValidateDocumentOptions {
   /**
