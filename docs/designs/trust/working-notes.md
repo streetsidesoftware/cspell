@@ -53,7 +53,13 @@ source of truth.
   - [x] Docs: the flag's help text, and the comment on the API option.
 - [ ] Build it.
   - [ ] cspell-lib: untrusted mode reports the config files it skips. What it loads doesn't change.
-  - [ ] cspell: the flag, the variable, the API option, the switch, the reporters, and the lint cache.
+  - [ ] cspell:
+    - [ ] the flag, the variable, and the API option;
+    - [ ] the switch, after the named configs and the user's global config have loaded;
+    - [ ] the `${env:NAME}` replacement, disabled below full, for the named configs too;
+    - [ ] the reporters;
+    - [ ] showing skips in `lint`, including the import errors shown as skips;
+    - [ ] the lint cache.
   - [ ] v11: the default becomes `low`.
 
 ## Open questions
