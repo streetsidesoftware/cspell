@@ -21,9 +21,8 @@ This is part of the v11 work tracked in [#9412](https://github.com/streetsidesof
 ## Overview
 
 A trust level controls which config code CSpell runs. Config code is a JavaScript or TypeScript config file, or a
-reporter. JSON, YAML, and TOML config files load at every level. The one exception is a
-file that uses `${env:NAME}` in a path: see
-[Environment variables in config paths](#environment-variables-in-config-paths).
+reporter. JSON, YAML, and TOML config files load at every level. The one exception is a file that uses `${env:NAME}` in
+a path: see [Environment variables in config paths](#environment-variables-in-config-paths).
 
 | Level  | Config code that runs                                              |
 | ------ | ------------------------------------------------------------------ |
@@ -43,6 +42,9 @@ config runs. The project's JavaScript and TypeScript configs, which CSpell finds
 Naming a config is the choice to trust it, and everything it brings in. The alternative was to decide for each file by
 where it lives. The two differ only in what a named config brings in: here, all of it runs, wherever it lives. That
 difference wasn't worth the extra code and rules.
+
+A config named by `CSPELL_CONFIG_PATH` or `CSPELL_DEFAULT_CONFIG_PATH` counts as named on the command line. Setting
+either one is a choice of that exact file, just like `--config`.
 
 ### Reporters
 

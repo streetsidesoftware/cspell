@@ -18,7 +18,7 @@ source of truth.
   - [x] A reporter named in a config counts as an import of that config, decided 2026-12-03.
   - [x] `${env:NAME}` in config paths is replaced only at full, and `--no-env-substitution` disables it there too,
         decided 2026-12-22.
-- [ ] `--no-env-substitution`, in its own PR, before the trust levels.
+- [x] `--no-env-substitution`, in its own PR, before the trust levels: streetsidesoftware/cspell#9883.
 - [x] Agree on the whole overview, approved 2026-12-22. With it:
   - an API caller that passes no level gets the command line's default;
   - a file named through the lint API counts as named on the command line;
@@ -30,6 +30,7 @@ source of truth.
     - [x] The levels are `full`, `low`, and `zero`. `none` and `0` are accepted for `zero`, decided 2026-12-22.
     - [x] Any other value stops cspell with an error, in the flag and in the variable. The API takes only the three
           names.
+    - [x] A config named by `CSPELL_CONFIG_PATH` or `CSPELL_DEFAULT_CONFIG_PATH` counts as named, decided 2026-12-22.
   - [ ] Loading: flip the switch after the named configs, and reporters.
   - [ ] Which files count as cspell's own.
   - [ ] Reporting skipped config code.
@@ -43,8 +44,6 @@ source of truth.
 - When the report of skipped config code shows. Skips usually show only with `--verbose`.
 - CLI: which commands get the flags. `lint`, `trace`, `check`, `suggest`, and `dictionaries` take `--config`. `init`
   and `config` take it too, but they parse the file as text and never run its code.
-- `CSPELL_CONFIG_PATH` is read in place of `--config`: does it count as named on the command line?
-  `CSPELL_DEFAULT_CONFIG_PATH` is read after the root search: named, or not?
 - Which packages count as cspell's own. `@cspell/cspell-json-reporter` is a dependency of `cspell`, and
   `@cspell/cspell-junit-reporter` isn't.
 - Yarn Plug'n'Play files (`.pnp.js`, `.pnp.cjs`) aren't loaded while untrusted. Confirm that's wanted.
@@ -60,6 +59,7 @@ source of truth.
   workspaces.
 - `readConfig` in `packages/cspell/src/util/configFileHelper.ts` loads the named files and resolves their imports, or,
   without them, searches from the root. At low, the switch flips after the named files, and before that search.
+  `CSPELL_DEFAULT_CONFIG_PATH` is read after the search, so its file has to load as a named one.
 - Left to add to the switch:
   - Reporting skips. While untrusted, the search doesn't see a JavaScript or TypeScript config, so it can't report one.
     It walks on up, and a parent folder's config loads in its place.
@@ -79,8 +79,8 @@ source of truth.
 
 - People running the CLI, locally and in CI: opt-in in v10.
 - Config authors: at low, a JavaScript or TypeScript config that wasn't named on the command line, or imported by one
-  that was, doesn't run. JSON, YAML, and TOML configs work as before,
-  unless they use `${env:NAME}`.
+  that was, doesn't run. JSON, YAML, and TOML configs work as before, unless
+  they use `${env:NAME}`.
 - Config authors: at low, `${env:NAME}` isn't replaced in any config, and a config that uses it is rejected. They need
   full trust, or a JavaScript config named on the command line. The placeholder isn't documented, so few configs should
   use it.
