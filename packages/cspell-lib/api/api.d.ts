@@ -345,9 +345,9 @@ interface ConfigLoaderContext {
    */
   readonly legacyGlobBehavior?: boolean | undefined;
   /**
-   * Replaces `${env:NAME}` in paths written in a config file with the value of the environment variable.
+   * Replaces `${env:NAME}` in a config file with the value of the environment variable.
    *
-   * When disabled, a config file with `${env:NAME}` in a path is rejected.
+   * When disabled, a config file that needs a variable replaced is rejected.
    *
    * A loader that isn't trusted never replaces `${env:NAME}`, even when this is enabled.
    *

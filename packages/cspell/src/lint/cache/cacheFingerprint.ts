@@ -20,7 +20,7 @@ export interface FingerprintOptions {
     defaultConfiguration?: boolean;
     /** Whether a config file with no version and no globRoot takes the root as its glob root. */
     legacyGlobBehavior?: boolean | undefined;
-    /** Whether `${env:NAME}` is replaced in the paths of config files. */
+    /** Whether `${env:NAME}` is replaced in config files. */
     envSubstitution?: boolean | undefined;
     dictionary?: string[] | undefined;
     disableDictionary?: string[] | undefined;
