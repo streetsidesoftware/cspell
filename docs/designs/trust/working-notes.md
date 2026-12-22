@@ -29,18 +29,16 @@ source of truth.
         config under the root never picks a reporter that loads, even when it's named on the command line. At zero, only
         cspell's own reporters load.
   - [x] Rewrite the README's Overview for these decisions.
-  - [x] The level also covers `${env:NAME}` in config paths, decided 2026-12-19. At zero, it's never replaced. At low,
-        it's replaced in the files named on the command line, and not in the configs loaded after them. The other
-        placeholders work at every level.
-  - [ ] What happens to a config file with `${env:NAME}` in a path when the level doesn't replace it: skip that path,
+  - [x] `${env:NAME}` in config paths is replaced only at full, decided 2026-12-22. At low and zero it's never
+        replaced, not even in a file named on the command line. The other placeholders work at every level.
+  - [x] The replacement gets a setting of its own in the config loader and a command line flag, decided 2026-12-22.
+        It's replaced only when the level is full and the setting is enabled.
+  - [ ] The flag's name.
+  - [ ] What happens to a config file with `${env:NAME}` in a path when it isn't replaced: skip that path,
         or reject the file, as a failed substitution does today.
 - [ ] Agree on the whole overview.
   - [ ] Proposed while reviewing the overview, waiting for approval with it: an API caller that passes no level gets
         the command line's default, and a file named through the lint API counts as named on the command line.
-  - [ ] Proposed 2026-12-19, waiting for approval with the overview: `${env:NAME}` follows the config code rule for
-        imports too. At low, it isn't replaced in two kinds of files that a plain switch after loading the named
-        configs would include: a file under the root that a named config imports, and a file outside the root that a
-        named config under the root imports.
 - [ ] Work through each part.
 - [ ] Settle the whole-feature questions in the [design questions](../../design-questions.md).
 
@@ -96,8 +94,9 @@ source of truth.
   `undefined` when no root is given, and the glob root rules rely on that, so trust needs the actual root separately.
   Only lint sets the context today. Paths phase 6 of the config loader split sets it for every command that loads
   config.
-- The loader caches one result per imported file, by its URL (`importSettings` in `configLoader.ts`). At low, a file
-  outside the root can have two results, depending on which config imports it, so the cache has to tell them apart.
+- The loader caches one result per imported file, by its URL (`importSettings` in `configLoader.ts`). At low, a
+  JavaScript config outside the root can have two results, depending on which config imports it, so the cache has to
+  tell them apart.
 - The [config loader split](../config-loader-split/README.md) moves reading and trust out of the loader in its paths
   phase 5, and gives each config file a resolver that knows whether `${env:NAME}` may be replaced in it.
 
@@ -113,8 +112,8 @@ source of truth.
   run. JSON, YAML, and TOML configs work as before.
 - Config authors: at low, a JavaScript config that imports a shared JavaScript config package installed under the root
   needs both named, or `--trust`.
-- Config authors: at low, `${env:NAME}` in a config that wasn't named on the command line isn't replaced. The
-  placeholder isn't documented, so few configs should use it.
+- Config authors: at low, `${env:NAME}` isn't replaced in any config. They need `--trust`, or a JavaScript config named
+  on the command line. The placeholder isn't documented, so few configs should use it.
 - cspell-action: it calls the lint API, not the CLI. Unless it passes a level, it gets the command line's default, so
   `low` in v11.
 - cspell-lib users, the VS Code extension (it has its own workspace trust), and the ESLint plugin: unchanged.

@@ -34,8 +34,8 @@ runs, or the folder given with `--root` or `CSPELL_ROOT`.
 Config code is a JavaScript or TypeScript config file or a reporter, except [CSpell's own files](#cspells-own-files).
 JSON, YAML, and TOML config files load at every level.
 
-The level also sets which config files can use [environment variables](#environment-variables-in-config-paths) in their
-paths.
+The level also sets whether config files can use
+[environment variables](#environment-variables-in-config-paths) in their paths.
 
 ```sh
 cspell lint --low-trust -c ~/org/cspell.config.mjs "**"
@@ -91,16 +91,16 @@ The reason: a reporter is code. Whoever runs CSpell chooses it, not the project 
 
 ### Environment variables in config paths
 
-The same rule covers `${env:NAME}` in the paths of a config file, whatever the file's format. CSpell replaces it only in
-the config files whose code the level would let run:
+CSpell replaces `${env:NAME}` in the paths of a config file only at `full`. At `low` and `zero`, it never does, not even
+in a config file named on the command line.
 
-| Level  | Config files where `${env:NAME}` is replaced                                                                           |
-| ------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `full` | Every local config file, as today.                                                                                     |
-| `low`  | The files named on the command line, and the files that a named config outside the root imports from outside the root. |
-| `zero` | None.                                                                                                                  |
+The replacement also has a setting of its own, with a command line flag, that disables it at `full`. Enabling it doesn't
+bring the replacement back at `low` or `zero`.
 
 The other placeholders, `~`, `${userHome}`, `${cwd}`, and `${root}`, work at every level.
+
+The reason: at `low`, a JavaScript config named on the command line runs, and it can read environment variables itself.
+So no one needs the replacement there, and one rule for every config file is simpler.
 
 [Placeholders in config paths](../config-placeholders/README.md) describes how the replacement works.
 
