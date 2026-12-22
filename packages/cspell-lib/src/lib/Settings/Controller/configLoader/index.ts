@@ -6,6 +6,7 @@ export type { StopAtLocation } from './configSearch.js';
 export type { CSpellConfigFile, ICSpellConfigFile } from './defaultConfigLoader.js';
 export {
     clearCachedSettingsFiles,
+    configLoaderOrDefault,
     getCachedFileSize,
     getDefaultConfigLoader,
     getGlobalSettings,

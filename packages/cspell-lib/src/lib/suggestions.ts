@@ -7,7 +7,7 @@ import type { ICSpellConfigFile } from 'cspell-config-lib';
 import { satisfiesCSpellConfigFile } from 'cspell-config-lib';
 
 import type { IConfigLoader } from './Settings/index.js';
-import { finalizeSettings, getDefaultConfigLoader, getDefaultSettings, mergeSettings } from './Settings/index.js';
+import { configLoaderOrDefault, finalizeSettings, getDefaultSettings, mergeSettings } from './Settings/index.js';
 import { calcSettingsForLanguageId, normalizeLocaleForIntl } from './Settings/LanguageSettings.js';
 import type { SpellingDictionaryCollection, SuggestionResult, SuggestOptions } from './SpellingDictionary/index.js';
 import { getDictionaryInternal, refreshDictionaryCache } from './SpellingDictionary/index.js';
@@ -106,7 +106,7 @@ export async function* suggestionsForWords(
     settings?: CSpellSettings,
 ): AsyncIterable<SuggestionsForWordResult> {
     const cspellSettings = satisfiesCSpellConfigFile(settings)
-        ? await getConfigLoader(options).mergeConfigFileWithImports(settings, settings.settings)
+        ? await configLoaderOrDefault(options?.configLoader).mergeConfigFileWithImports(settings, settings.settings)
         : settings;
     for await (const word of words) {
         yield await suggestionsForWord(word, options, cspellSettings);
@@ -129,13 +129,9 @@ export async function suggestionsForWord(
     settings: CSpellSettings | ICSpellConfigFile = emptyCSpellSettings,
 ): Promise<SuggestionsForWordResult> {
     const cspellSettings = satisfiesCSpellConfigFile(settings)
-        ? await getConfigLoader(options).mergeConfigFileWithImports(settings, settings.settings)
+        ? await configLoaderOrDefault(options.configLoader).mergeConfigFileWithImports(settings, settings.settings)
         : settings;
     return memoizeSuggestions(options, cspellSettings)(word);
-}
-
-function getConfigLoader(options: SuggestionOptions | undefined): IConfigLoader {
-    return options?.configLoader ?? getDefaultConfigLoader();
 }
 
 async function _suggestionsForWord(
@@ -177,7 +173,7 @@ async function _suggestionsForWord(
     const config = includeDefaultConfig
         ? mergeSettings(
               await getDefaultSettings(settings.loadDefaultConfiguration ?? true),
-              await getConfigLoader(options).getGlobalSettingsAsync(),
+              await configLoaderOrDefault(options.configLoader).getGlobalSettingsAsync(),
               settings,
           )
         : settings;
@@ -207,7 +203,7 @@ async function _suggestionsForWordAsync(
     const config = includeDefaultConfig
         ? mergeSettings(
               await getDefaultSettings(settings.loadDefaultConfiguration ?? true),
-              await getConfigLoader(options).getGlobalSettingsAsync(),
+              await configLoaderOrDefault(options.configLoader).getGlobalSettingsAsync(),
               settings,
           )
         : settings;

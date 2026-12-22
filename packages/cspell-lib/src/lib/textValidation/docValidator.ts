@@ -28,7 +28,7 @@ import type {
     ImportFileRefWithError,
     StopAtLocation,
 } from '../Settings/index.js';
-import { extractImportErrors, finalizeSettings, getDefaultConfigLoader, mergeSettings } from '../Settings/index.js';
+import { configLoaderOrDefault, extractImportErrors, finalizeSettings, mergeSettings } from '../Settings/index.js';
 import type { DirectiveIssue } from '../Settings/InDocSettings.js';
 import { validateInDocumentSettings } from '../Settings/InDocSettings.js';
 import type { SpellingDictionaryCollection, SuggestionResult } from '../SpellingDictionary/index.js';
@@ -103,7 +103,7 @@ export class DocumentValidator {
         settingsOrConfigFile: CSpellUserSettings | ICSpellConfigFile,
     ): Promise<DocumentValidator> {
         const settings = satisfiesCSpellConfigFile(settingsOrConfigFile)
-            ? await getConfigLoader(options).mergeConfigFileWithImports(
+            ? await configLoaderOrDefault(options.configLoader).mergeConfigFileWithImports(
                   settingsOrConfigFile,
                   settingsOrConfigFile.settings,
               )
@@ -151,7 +151,7 @@ export class DocumentValidator {
         const timer = createPerfTimer('_prepareAsync');
 
         const { options, settings: rawSettings } = this;
-        const configLoader = getConfigLoader(options);
+        const configLoader = configLoaderOrDefault(options.configLoader);
 
         const resolveImportsRelativeTo = toFileURL(
             options.resolveImportsRelativeTo || toFileURL('./virtual.settings.json'),
@@ -629,10 +629,6 @@ export class DocumentValidator {
     }
 }
 
-function getConfigLoader(options: DocumentValidatorOptions): IConfigLoader {
-    return options.configLoader ?? getDefaultConfigLoader();
-}
-
 function sanitizeSuggestion(sug: WordSuggestion): ExtendedSuggestion {
     const { word, isPreferred, wordAdjustedToMatchCase } = sug;
     if (isPreferred && wordAdjustedToMatchCase) return { word, wordAdjustedToMatchCase, isPreferred };
@@ -710,7 +706,7 @@ export async function shouldCheckDocument(
     settings: CSpellUserSettings,
 ): Promise<ShouldCheckDocumentResult> {
     const errors: Error[] = [];
-    const configLoader = getConfigLoader(options);
+    const configLoader = configLoaderOrDefault(options.configLoader);
 
     function addPossibleError(error: Error | undefined | unknown): undefined {
         if (!error) return undefined;

@@ -1,11 +1,12 @@
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 
 import { pathPackageFixturesURL } from '../test-util/test.locations.js';
+import { createTextDocument } from './Models/TextDocument.js';
 import type { IConfigLoader } from './Settings/index.js';
 import { createConfigLoader, getDefaultConfigLoader, getDefaultSettings } from './Settings/index.js';
 import { spellCheckDocument } from './spellCheckFile.js';
 import { suggestionsForWord, suggestionsForWords } from './suggestions.js';
-import { checkTextDocument, shouldCheckDocument } from './textValidation/index.js';
+import { checkTextDocument, DocumentValidator, shouldCheckDocument } from './textValidation/index.js';
 import { asyncIterableToArray } from './util/util.js';
 
 const loaderMethods = [
@@ -52,6 +53,21 @@ describe('configLoader option', () => {
 
         expect(result.errors).toBeUndefined();
         expect(result.issues.map((issue) => issue.text)).toEqual(text.split(' ').filter((w) => !known.includes(w)));
+        expect(defaultCalls()).toEqual([]);
+    });
+
+    test('updating the text of a document', async () => {
+        const configLoader = createTestLoader();
+        const defaultCalls = spyOnDefaultLoader();
+        const document = createTextDocument({ uri, content: 'one', languageId: 'plaintext' });
+        const validator = new DocumentValidator(document, { configLoader, noConfigSearch: true }, {});
+        await validator.prepare();
+        expect(configLoader.getGlobalSettingsAsync).toHaveBeenCalledTimes(1);
+
+        await validator.updateDocumentText(fromGlobal);
+
+        expect(configLoader.getGlobalSettingsAsync).toHaveBeenCalledTimes(2);
+        expect(validator.checkDocument()).toEqual([]);
         expect(defaultCalls()).toEqual([]);
     });
 

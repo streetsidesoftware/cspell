@@ -62,7 +62,12 @@ export interface ValidateDocumentOptions extends ValidateTextOptions, RootFolder
     forceCheck?: boolean;
 
     /**
-     * The config loader that loads the document's configuration files and the user's global configuration.
+     * The config loader to use for this document.
+     *
+     * It loads:
+     * - the document's configuration file;
+     * - the user's global configuration;
+     * - the imports of the settings passed in.
      *
      * Use one from `createConfigLoader` to keep its settings, such as whether it is trusted, separate from the default
      * loader's.

@@ -11,6 +11,7 @@ export type {
 } from './Controller/configLoader/index.js';
 export {
     clearCachedSettingsFiles,
+    configLoaderOrDefault,
     createConfigLoader,
     defaultConfigFilenames,
     defaultFileName,

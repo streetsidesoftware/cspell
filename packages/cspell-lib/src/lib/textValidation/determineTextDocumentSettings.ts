@@ -3,7 +3,7 @@ import { findMatchingFileTypes } from '@cspell/filetypes';
 
 import type { TextDocument, TextDocumentRef } from '../Models/TextDocument.js';
 import type { CSpellSettingsInternal } from '../Settings/index.js';
-import { calcOverrideSettings, getDefaultConfigLoader, getDefaultSettings, mergeSettings } from '../Settings/index.js';
+import { calcOverrideSettings, configLoaderOrDefault, getDefaultSettings, mergeSettings } from '../Settings/index.js';
 import { combineTextAndLanguageSettings } from '../Settings/TextDocumentSettings.js';
 import { uriToFilePath } from '../util/Uri.js';
 import type { ValidateDocumentOptions } from './ValidateTextOptions.js';
@@ -30,7 +30,7 @@ export async function determineTextDocumentSettings(
     const filename = uriToFilePath(doc.uri);
     const settingsWithDefaults = mergeSettings(
         await getDefaultSettings(settings.loadDefaultConfiguration ?? true),
-        await (options?.configLoader ?? getDefaultConfigLoader()).getGlobalSettingsAsync(),
+        await configLoaderOrDefault(options?.configLoader).getGlobalSettingsAsync(),
         settings,
     );
     const fileSettings = calcOverrideSettings(settingsWithDefaults, filename, options);
