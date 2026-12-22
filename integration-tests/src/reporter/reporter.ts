@@ -54,6 +54,12 @@ const csvHeaders = [
     'cpuCores',
 ] as const;
 
+/**
+ * Rewrites an existing CSV file when its headers don't match `csvHeaders`.
+ *
+ * This is a manual switch, not dead code. The columns rarely change. When they do, set it to `true`, run the reporter,
+ * then set it back to `false`.
+ */
 const reformatCsv = false;
 
 interface Config extends ReporterConfiguration {
