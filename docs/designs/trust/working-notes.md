@@ -19,12 +19,15 @@ source of truth.
   - [x] `${env:NAME}` in config paths is replaced only at full, and `--no-env-substitution` disables it there too,
         decided 2026-12-22.
 - [ ] `--no-env-substitution`, in its own PR, before the trust levels.
-- [ ] Agree on the whole overview.
-  - [ ] Proposed, waiting for approval with it:
-    - an API caller that passes no level gets the command line's default;
-    - a file named through the lint API counts as named on the command line;
-    - the `${env:NAME}` setting is enabled by default, and the API can set it too.
+- [x] Agree on the whole overview, approved 2026-12-22. With it:
+  - an API caller that passes no level gets the command line's default;
+  - a file named through the lint API counts as named on the command line;
+  - the `${env:NAME}` setting is enabled by default, and the API can set it too.
 - [ ] Work through each part.
+  - [ ] The command line, the environment variable, and the API.
+  - [ ] Loading: flip the switch after the named configs, and reporters.
+  - [ ] Which files count as cspell's own.
+  - [ ] Reporting skipped config code.
 - [ ] Settle the whole-feature questions in the [design questions](../../design-questions.md).
 
 ## Open questions
