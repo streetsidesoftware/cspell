@@ -81,8 +81,11 @@ gives no advice, because the advice could be wrong.
 A skip isn't an error and doesn't change the exit code, so a project can be checked even when some of its config code
 doesn't run.
 
-The config search goes on after a skip, as if the file weren't there. A project can keep a `cspell.json` next to its
-JavaScript config, and that one is used at `low`.
+The config search goes on after a skip, as if the file weren't there. Another config in the same folder, or one in a
+parent folder, can apply in its place.
+
+A config that CSpell finds can import a JavaScript or TypeScript file. That import is skipped in the same way, and the
+rest of the config applies.
 
 ### Setting the level
 

@@ -74,6 +74,9 @@ source of truth.
   without them, searches from the root. At low, the switch flips after the named files, and before that search.
   `CSPELL_DEFAULT_CONFIG_PATH` is read after the search, so its file has to load as a named one.
 - Left to add to the switch:
+  - Imports. While untrusted, a JavaScript file that a found config imports gives an import error, and `lint` stops on
+    one in its startup config. cspell-lib keeps returning the error, so the VS Code extension sees no change, and `lint`
+    shows it as a skip instead.
   - Reporting skips. While untrusted, the search doesn't see a JavaScript or TypeScript config, so it can't report one.
     It walks on up, and a parent folder's config loads in its place.
   - Reporters. They load outside the config loader, in `packages/cspell/src/lint/lint.ts`:
@@ -91,12 +94,17 @@ source of truth.
 ### Existing behavior that changes
 
 - v10, with no level set: nothing.
-- v11, with no level set, because the default becomes `low`:
-  - a JavaScript or TypeScript config that cspell finds doesn't run, and the skip is reported;
+- v11, with no level set, because the default becomes `low`. This covers the command line, and API callers that pass no
+  level, such as cspell-action:
+  - a JavaScript or TypeScript config that cspell finds, or that a found config imports, doesn't run, and the skip is
+    reported;
+  - the config search goes on past a skipped config, so another one in the same folder, or in a parent folder, can apply
+    in its place;
   - a reporter listed in a config that cspell finds doesn't load;
+  - a found config that sets `usePnP` doesn't load Yarn Plug'n'Play files;
   - a config that uses `${env:NAME}` in a path is rejected.
-- Everything else stays as it is, such as the config search, the exit codes, and what happens to a path that isn't
-  found.
+- Everything else stays as it is, such as the order of the config search, the exit codes, and what happens to a path
+  that isn't found.
 
 ### Who it affects
 
