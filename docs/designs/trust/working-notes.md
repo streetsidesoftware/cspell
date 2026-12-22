@@ -36,6 +36,8 @@ source of truth.
     - [x] The API option is `trustLevel`. cspell-types already exports a type `TrustLevel` with the values `trusted`
           and `untrusted`, which nothing reads. The new values get a type with another name, and the old type stays.
   - [ ] Loading: flip the switch after the named configs, and reporters.
+    - [x] The user's global config and its imports load before the switch flips, so their code runs at low, decided
+          2026-12-22. At zero, it doesn't.
     - [x] A Yarn Plug'n'Play file (`.pnp.cjs`) is project code. It loads for a named config, and not after the switch
           flips.
   - [x] Which files count as cspell's own: the default reporter and the bundled default config.
@@ -50,7 +52,6 @@ source of truth.
 
 - Later, if config files get a trust setting: when config settings merge, which file's setting takes precedence.
   People will want trust settings in their own config, the one they use. Other people's files are the hard part.
-- The user's global config, where `cspell link` adds imports: at low, can a JavaScript file it imports run?
 
 ## Notes
 

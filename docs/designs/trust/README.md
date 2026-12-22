@@ -36,6 +36,9 @@ CSpell's own code, such as its built-in reporters and its bundled default config
 cspell lint --trust-level low -c ~/org/cspell.config.mjs "**"
 ```
 
+Use `low` to check a folder that isn't trusted. Config code under the user's control runs, and config code that CSpell
+finds doesn't.
+
 At `low`, CSpell loads the named configs first, then runs no other config code for the rest of the run. Here the org
 config runs. The project's JavaScript and TypeScript configs, which CSpell finds later, don't.
 
@@ -45,6 +48,9 @@ difference wasn't worth the extra code and rules.
 
 A config named by `CSPELL_CONFIG_PATH` or `CSPELL_DEFAULT_CONFIG_PATH` counts as named on the command line. Setting
 either one is a choice of that exact file, just like `--config`.
+
+A config that the user linked in their global config with `cspell link` also runs at `low`. The user added it, and a
+project can't.
 
 ### Reporters
 
