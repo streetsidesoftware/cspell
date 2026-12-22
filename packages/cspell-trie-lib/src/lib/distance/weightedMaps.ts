@@ -433,13 +433,11 @@ function normalizeMap(map: string): string {
 
 export const __testing__: {
     readonly findTrieCostPrefixes: typeof findTrieCostPrefixes;
-    readonly findTrieTrieCostPrefixes: typeof findTrieTrieCostPrefixes;
     readonly normalizeDef: typeof normalizeDef;
     readonly splitMap: typeof splitMap;
     readonly splitMapSubstrings: typeof splitMapSubstrings;
 } = {
     findTrieCostPrefixes,
-    findTrieTrieCostPrefixes,
     normalizeDef,
     splitMap,
     splitMapSubstrings,
