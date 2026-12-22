@@ -78,6 +78,7 @@ If a substitution in a path fails, none of the path's placeholders is replaced, 
 it couldn't be read. A substitution fails when:
 
 - the variable isn't set;
+- the substitution is disabled;
 - cspell isn't allowed to read the variable, in Deno;
 - the substituted path isn't a valid URL;
 - the substituted path is a URL, and the variable that supplies it doesn't start the path, or another `${` appears
