@@ -40,8 +40,9 @@ export class EnvSubstitution {
     ) {}
 
     /**
-     * Whether the path holds `${env:NAME}` while substitution is disabled. Such a path counts as not found, and must not
-     * be looked up.
+     * Whether the path holds `${env:NAME}` while substitution is disabled.
+     *
+     * Such a path counts as not found, and must not be looked up.
      * @param raw - a path from the config file.
      */
     isNotReplaced(raw: string): boolean {
@@ -49,7 +50,7 @@ export class EnvSubstitution {
     }
 
     /**
-     * Replace the variables in a path. Check `isNotReplaced` first.
+     * Replace the variables in a path.
      * @param raw - a path from the config file.
      * @returns the path with its variables replaced, or `undefined` if that failed.
      */
