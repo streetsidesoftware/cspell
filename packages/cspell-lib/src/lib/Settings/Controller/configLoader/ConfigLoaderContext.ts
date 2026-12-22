@@ -19,7 +19,7 @@ export interface ConfigLoaderContext {
     readonly legacyGlobBehavior?: boolean | undefined;
 
     /**
-     * Replaces `${env:NAME}` in the paths of a config file with the value of the environment variable.
+     * Replaces `${env:NAME}` in paths written in a config file with the value of the environment variable.
      *
      * When disabled, a path with `${env:NAME}` in it is not found.
      *

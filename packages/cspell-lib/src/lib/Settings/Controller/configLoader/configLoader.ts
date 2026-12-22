@@ -578,17 +578,18 @@ export class ConfigLoader implements IConfigLoader {
         const href = cfgFile.url.href;
 
         const referencedSet = new Set(referencedBy);
+        const notFound: CSpellUserSettings[] = [];
         const imports = normalizeImport(cfgFile.settings.import).flatMap((raw) => {
+            if (env.isNotReplaced(raw)) {
+                notFound.push(importNotFound(raw, cfgFile.url));
+                return [];
+            }
             const name = env.substitute(raw);
             return name === undefined ? [] : [{ name, raw: name === raw ? undefined : raw }];
         });
 
         const __imports = await Promise.all(
-            imports.map(({ name, raw }) =>
-                env.checkDisabled(name)
-                    ? importNotFound(name, cfgFile.url)
-                    : this.resolveFilename(name, cfgFile.url, raw),
-            ),
+            imports.map(({ name, raw }) => this.resolveFilename(name, cfgFile.url, raw)),
         );
 
         const toImport = __imports.map((ref, i) =>
@@ -607,7 +608,7 @@ export class ConfigLoader implements IConfigLoader {
                 : entry.onReady;
         });
 
-        return Promise.all(pendingImports);
+        return [...notFound, ...(await Promise.all(pendingImports))];
     }
 
     /**
@@ -941,15 +942,15 @@ async function isMissingLocalFile(fs: VFileSystem, url: URL): Promise<boolean> {
 }
 
 /**
- * An import that is not found, without looking for it.
- * @param name - the name as written. It's never parsed as a URL.
+ * The settings of an import that is not found, without looking for it.
+ * @param raw - the name as written. It's never resolved, so it can't stand for a real file.
  * @param configUrl - the config file that imports it.
  */
-function importNotFound(name: string, configUrl: URL): ImportFileRef {
-    return {
-        filename: toFilePathOrHref(toFileURL(`./${name}`, configUrl)),
-        error: new ConfigurationLoaderFailedToResolveError(name, configUrl),
-    };
+function importNotFound(raw: string, configUrl: URL): CSpellSettingsI {
+    return csi({
+        __importRef: { filename: raw, error: new ConfigurationLoaderFailedToResolveError(raw, configUrl) },
+        source: { name: raw, filename: raw },
+    });
 }
 
 /**

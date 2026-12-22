@@ -13,7 +13,7 @@ import { WeakWeakMap } from '@streetsidesoftware/auto-resolve-map';
 import type { WeightMap } from 'cspell-trie-lib';
 import { mapDictionaryInformationToWeightMap } from 'cspell-trie-lib';
 
-import type { FilePathError } from '../../util/FilePathError.js';
+import { FilePathError } from '../../util/FilePathError.js';
 import { resolveRelativeTo } from '../../util/resolveFile.js';
 import type { EnvSubstitution } from '../../util/substituteEnv.js';
 import { checkNoEnv } from '../../util/substituteEnv.js';
@@ -297,9 +297,12 @@ function substituteDictPath(
     env: EnvSubstitution | undefined,
 ): { path: string; raw?: string | undefined; error?: FilePathError | undefined } {
     const raw = joinRaw(dir, file);
-    const error = env ? env.checkDisabled(raw) : checkNoEnv(raw);
-    if (error) return { path: raw, raw, error };
-    const substituted = raw && env ? env.substitute(raw) : raw;
+    if (!env) {
+        const error = checkNoEnv(raw);
+        return error ? { path: raw, raw, error } : { path: fixDicPath(dir, file) };
+    }
+    if (env.isNotReplaced(raw)) return { path: raw, raw, error: new FilePathError(raw, `Not found: "${raw}"`) };
+    const substituted = raw ? env.substitute(raw) : raw;
     if (substituted === raw) return { path: fixDicPath(dir, file) };
     // The config file is rejected, so the path is never used.
     if (substituted === undefined) return { path: '' };

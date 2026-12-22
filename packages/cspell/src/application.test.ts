@@ -354,6 +354,24 @@ describe('Validate the Application', () => {
         expect(result.errors).toBe(issues.length);
     });
 
+    test('lint with a cache and envSubstitution disabled', testOptions, async () => {
+        vi.stubEnv('CSPELL_TEST_DICT_DIR', 'dicts');
+        onTestFinished(() => void vi.unstubAllEnvs());
+        const root = j(featuresRoot, 'env-substitution');
+        const cacheLocation = path.resolve('temp/env-substitution/.cspellcache');
+        const options: LinterCliOptions = {
+            root,
+            cache: true,
+            cacheReset: true,
+            cacheLocation,
+            envSubstitution: false,
+        };
+        const reporter = new InMemoryReporter();
+        const result = await App.lint(['*.md'], options, reporter);
+        expect(result).toEqual(expect.objectContaining({ files: 1, errors: 1 }));
+        expect(reporter.issues.map((issue) => issue.text)).toEqual(['zqxsubstituted']);
+    });
+
     test('a stop that is not an existing folder is an error', testOptions, async () => {
         const options: LinterCliOptions = { root: searchRoot, stopConfigSearchAt: [j(searchRoot, 'missing-folder')] };
         await expect(App.lint(['*.md'], options, new InMemoryReporter())).rejects.toThrow(

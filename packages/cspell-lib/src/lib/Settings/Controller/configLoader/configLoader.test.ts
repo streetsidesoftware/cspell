@@ -1764,7 +1764,7 @@ describe('placeholders in config paths', () => {
 
     test('an anchor in a variable value resolves', () => {
         vi.stubEnv('CSPELL_TEST_SET', '~/cspell-test-dir');
-        const env = new EnvSubstitution(configURL);
+        const env = new EnvSubstitution(configURL, true);
 
         const defs = mapDictDefsToInternal([dict({ path: '${env:CSPELL_TEST_SET}/words.txt' })], configURL, env);
 
@@ -1926,20 +1926,66 @@ describe('placeholders in config paths', () => {
             loader.setIsTrusted(false);
             const paths = ['~/words.txt', '${userHome}/words.txt', '${cwd}/words.txt', '.${pathSeparator}words.txt'];
             const configFile = loader.createCSpellConfigFile(configURL, {
-                globRoot: '${root}',
                 dictionaryDefinitions: paths.map((path) => dict({ path })),
             });
 
             const config = await loader.mergeConfigFileWithImports(configFile);
 
             const home = path.join(os.homedir(), 'words.txt');
-            expect(config.globRoot).toBe('${root}');
             expect(config.dictionaryDefinitions?.map((def) => def.path)).toEqual([
                 home,
                 home,
                 path.resolve('words.txt'),
                 fileURLToPath(new URL('words.txt', configURL)),
             ]);
+        });
+
+        test('${root} in a glob root is kept for the glob matcher', async () => {
+            const loader = createConfigLoader(undefined, { envSubstitution: false });
+            const configFile = loader.createCSpellConfigFile(configURL, { globRoot: '${root}' });
+
+            const config = await loader.mergeConfigFileWithImports(configFile);
+
+            expect(config.globRoot).toBe('${root}');
+        });
+
+        test.each`
+            imports
+            ${['./${env:CSPELL_TEST_SET}/../sub.json', './sub.json']}
+            ${['./sub.json', './${env:CSPELL_TEST_SET}/../sub.json']}
+        `('an import that is not replaced does not affect a real import $imports', async ({ imports }) => {
+            const tempDir = await createTempFolder(import.meta.url, 'env-disabled-same-import');
+            await fsp.writeFile(path.join(tempDir, 'sub.json'), JSON.stringify({ words: ['imported'] }));
+            const url = pathToFileURL(path.join(tempDir, 'cspell.json'));
+            const loader = createConfigLoader(undefined, { envSubstitution: false });
+
+            const config = await loader.mergeConfigFileWithImports(
+                loader.createCSpellConfigFile(url, { import: imports }),
+            );
+
+            expect(config.words).toEqual(['imported']);
+            expect(extractImportErrors(config).map((e) => e.error.message)).toEqual([
+                expect.stringContaining('"./${env:CSPELL_TEST_SET}/../sub.json"'),
+            ]);
+        });
+
+        test('a path that is not replaced is not a dependency', async () => {
+            const loader = createConfigLoader(undefined, { envSubstitution: false });
+            const configFile = loader.createCSpellConfigFile(configURL, {
+                import: ['${env:CSPELL_TEST_SET}/cspell.json', './missing.json'],
+                dictionaryDefinitions: [
+                    dict({ name: 'not-replaced', path: '${env:CSPELL_TEST_SET}/words.txt' }),
+                    dict({ name: 'plain', path: './words.txt' }),
+                ],
+                dictionaries: ['not-replaced', 'plain'],
+            });
+
+            const config = await loader.mergeConfigFileWithImports(configFile);
+
+            expect(extractDependencies(config)).toEqual({
+                configFiles: [fileURLToPath(new URL('missing.json', configURL))],
+                dictionaryFiles: [fileURLToPath(new URL('words.txt', configURL))],
+            });
         });
 
         test('changing the setting clears the cached config files', async () => {

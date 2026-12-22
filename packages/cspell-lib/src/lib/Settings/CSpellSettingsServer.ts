@@ -15,6 +15,7 @@ import type {
 import { autoResolve, AutoResolveWeakMap } from '@streetsidesoftware/auto-resolve-map';
 
 import { onClearCache } from '../events/index.js';
+import { hasEnvPlaceholder } from '../util/placeholders.js';
 import type { OptionalOrUndefined } from '../util/types.js';
 import { toFileUrl } from '../util/url.js';
 import * as util from '../util/util.js';
@@ -382,17 +383,24 @@ export interface ConfigurationDependencies {
     dictionaryFiles: string[];
 }
 
+/**
+ * List the files the settings depend on.
+ *
+ * A path that can't be used because it holds `${env:NAME}` is left out: it doesn't name a file.
+ */
 export function extractDependencies(settings: CSpellSettingsWSTO | CSpellSettingsI): ConfigurationDependencies {
     const settingsI = toInternalSettings(settings);
-    const configFiles = [...(mergeImportRefs(settingsI) || [])].map(([filename]) => filename);
-    const dictionaryFiles = calcDictionaryDefsToLoad(settingsI)
-        .map((dict) => dict.path)
-        .filter((file): file is string => !!file);
+    const configFiles = [...(mergeImportRefs(settingsI)?.keys() || [])];
+    const dictionaryFiles = calcDictionaryDefsToLoad(settingsI).map((dict) => dict.path);
 
     return {
-        configFiles,
-        dictionaryFiles,
+        configFiles: configFiles.filter(isFileName),
+        dictionaryFiles: dictionaryFiles.filter(isFileName),
     };
+}
+
+function isFileName(file: string | undefined): file is string {
+    return !!file && !hasEnvPlaceholder(file);
 }
 
 function resolveCwd(): URL {

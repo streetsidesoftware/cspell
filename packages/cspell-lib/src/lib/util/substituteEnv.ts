@@ -1,3 +1,4 @@
+import assert from 'node:assert';
 import { fileURLToPath } from 'node:url';
 
 import { canReadEnv, getEnv } from '@streetsidesoftware/env-toolkit';
@@ -31,20 +32,21 @@ export class EnvSubstitution {
 
     /**
      * @param configUrl - the config file. Only a local config file gets substitution.
-     * @param enabled - when disabled, paths stay as written.
+     * @param enabled - whether `${env:NAME}` is replaced.
      */
     constructor(
         readonly configUrl: URL,
-        readonly enabled: boolean = true,
+        readonly enabled: boolean,
     ) {}
 
     /**
-     * When substitution is disabled, a path that holds `${env:NAME}` counts as not found, and must not be looked up.
+     * Check this before `substitute`.
      * @param raw - a path from the config file.
-     * @returns the error for such a path.
+     * @returns `true` if the path holds `${env:NAME}` and substitution is disabled. The path counts as not found, and
+     *   must not be looked up.
      */
-    checkDisabled(raw: string): FilePathError | undefined {
-        return !this.enabled && hasEnvPlaceholder(raw) ? new FilePathError(raw, `Not found: "${raw}"`) : undefined;
+    isNotReplaced(raw: string): boolean {
+        return !this.enabled && hasEnvPlaceholder(raw);
     }
 
     /**
@@ -52,7 +54,7 @@ export class EnvSubstitution {
      * @returns the path with its variables replaced, or `undefined` if that failed.
      */
     substitute(raw: string): string | undefined {
-        if (!this.enabled) return raw;
+        assert(!this.isNotReplaced(raw), 'Substitution is disabled');
         const result = substituteEnv(raw, this.configUrl);
         if (typeof result === 'string') return result;
         this.errors.push(result);

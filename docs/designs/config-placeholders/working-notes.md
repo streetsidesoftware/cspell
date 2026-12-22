@@ -35,6 +35,9 @@ source of truth.
 - [x] Remove `${env:NAME}` from names handed over directly (`readConfigFile`, `readSettings`, `loadConfig`, the exported
       `resolveFile`) and from settings converted by `_toInternalSettings`.
 - [x] Update the doc comments in `resolveFile.ts` that say `${env:NAME}` is replaced.
+- [x] Let a run disable the substitution (`envSubstitution` in the config loader context, `--no-env-substitution`), and
+      never substitute in a loader that isn't trusted. A path that isn't replaced is not found, is never looked up, and
+      isn't a dependency in the lint cache.
 - [x] Tests.
 - [x] PR body.
 
@@ -103,8 +106,8 @@ None.
   before.
 - A config file loaded from a URL: the same test as Plug'n'Play setup, which skips config files that aren't `file:`
   (`setupPnp`).
-- A path in a config file that gets no substitution but has `${env:` in it rejects the config file before it's parsed
-  as a URL.
+- While the substitution is enabled, a path in a config file that can't get it but has `${env:` in it rejects the config
+  file before it's parsed as a URL. While it's disabled, the path is not found, and isn't parsed either.
 - A dictionary's raw path is chosen with the file it's loaded from, in the dictionary loader. A dictionary that loads
   keeps its resolved source. One that fails to load gets the raw path as its source and in its error.
 - cspell-lib decides what to show: `displayPath` from `getDictionaryDefinitionInfo`, and `dictDisplaySource` in a trace
