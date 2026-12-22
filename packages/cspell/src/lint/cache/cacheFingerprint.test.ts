@@ -13,7 +13,9 @@ describe('calcCacheFingerprint', () => {
         ${{ languageId: 'markdown' }}                           | ${'{"languageId":"markdown"}'}
         ${{ locale: 'fr' }}                                     | ${'{"locale":"fr"}'}
         ${{ report: 'flagged' }}                                | ${'{"report":"flagged"}'}
-        ${{ showSuggestions: false }}                           | ${'{"showSuggestions":false}'}
+        ${{ showSuggestions: false }}                           | ${undefined}
+        ${{ showSuggestions: true }}                            | ${'{"showSuggestions":true}'}
+        ${{ validateDirectives: false }}                        | ${'{"validateDirectives":false}'}
         ${{ validateDirectives: true }}                         | ${'{"validateDirectives":true}'}
         ${{ validateDirectives: true, languageId: 'markdown' }} | ${'{"languageId":"markdown","validateDirectives":true}'}
         ${{ stopConfigSearchAt: [] }}                           | ${undefined}
@@ -26,6 +28,8 @@ describe('calcCacheFingerprint', () => {
         ${{ defaultConfiguration: false }}                      | ${'{"defaultConfiguration":false}'}
         ${{ legacyGlobBehavior: true }}                         | ${'{"legacyGlobBehavior":true}'}
         ${{ legacyGlobBehavior: false }}                        | ${'{"legacyGlobBehavior":false}'}
+        ${{ envSubstitution: true }}                            | ${undefined}
+        ${{ envSubstitution: false }}                           | ${'{"envSubstitution":false}'}
         ${{ dictionary: [] }}                                   | ${undefined}
         ${{ dictionary: ['a', '!b'] }}                          | ${'{"dictionary":["a","!b"]}'}
         ${{ disableDictionary: [] }}                            | ${undefined}

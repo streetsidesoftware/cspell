@@ -41,7 +41,7 @@ import { ConfigFileReadError, ImportError } from '../ImportError.js';
 import type { LoaderResult } from '../pnpLoader.js';
 import { pnpLoader } from '../pnpLoader.js';
 import type { ConfigLoaderContext } from './ConfigLoaderContext.js';
-import { isSameConfigLoaderContext } from './ConfigLoaderContext.js';
+import { isEnvSubstitutionEnabled, isEqualConfigLoaderContext } from './ConfigLoaderContext.js';
 import { searchPlaces } from './configLocations.js';
 import type { StopAtLocation } from './configSearch.js';
 import { ConfigSearch } from './configSearch.js';
@@ -547,7 +547,7 @@ export class ConfigLoader implements IConfigLoader {
         pnpSettings: PnPSettingsOptional | undefined,
         referencedBy: string[] = [],
     ): Promise<CSpellSettingsI> {
-        const env = new EnvSubstitution(cfgFile.url);
+        const env = new EnvSubstitution(cfgFile.url, this.#isTrusted && isEnvSubstitutionEnabled(this.#context));
         let importedSettings: CSpellUserSettings[] = [];
         try {
             await this.setupPnp(cfgFile, pnpSettings);
@@ -781,7 +781,7 @@ export class ConfigLoader implements IConfigLoader {
     }
 
     setContext(context: ConfigLoaderContext): void {
-        if (isSameConfigLoaderContext(this.#context, context)) return;
+        if (isEqualConfigLoaderContext(this.#context, context)) return;
         this.#context = context;
         this.clearCachedSettingsFiles();
     }
