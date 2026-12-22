@@ -38,7 +38,8 @@ source of truth.
   - [ ] Loading: flip the switch after the named configs, and reporters.
     - [x] A Yarn Plug'n'Play file (`.pnp.cjs`) is project code. It loads for a named config, and not after the switch
           flips.
-  - [ ] Which files count as cspell's own.
+  - [x] Which files count as cspell's own: the default reporter and the bundled default config.
+    - [x] `@cspell/cspell-json-reporter` doesn't, so it loads like any other reporter, decided 2026-12-22.
   - [ ] Reporting skipped config code.
     - [x] Always report a skip, once for each file, not only with `--verbose`, decided 2026-12-22.
     - [x] The report states the file and the level, with no advice on how to allow it, decided 2026-12-22. The loader
@@ -50,8 +51,6 @@ source of truth.
 - Later, if config files get a trust setting: when config settings merge, which file's setting takes precedence.
   People will want trust settings in their own config, the one they use. Other people's files are the hard part.
 - The user's global config, where `cspell link` adds imports: at low, can a JavaScript file it imports run?
-- Which packages count as cspell's own. `@cspell/cspell-json-reporter` is a dependency of `cspell`, and
-  `@cspell/cspell-junit-reporter` isn't.
 
 ## Notes
 

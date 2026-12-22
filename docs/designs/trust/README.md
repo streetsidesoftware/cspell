@@ -49,7 +49,8 @@ either one is a choice of that exact file, just like `--config`.
 ### Reporters
 
 At `low`, a reporter loads when it's given with `--reporter`, or when a config named on the command line lists it. A
-reporter listed in a config that CSpell finds doesn't load.
+reporter listed in a config that CSpell finds doesn't load. That includes `@cspell/cspell-json-reporter`, although it's
+installed with CSpell: one rule for all reporters is easier to explain than a list of exceptions.
 
 ### Environment variables in config paths
 
