@@ -179,7 +179,7 @@ export interface IConfigLoader {
      * @param pnpSettings - optional settings related to Using Yarn PNP.
      */
     mergeConfigFileWithImports(
-        cfgFile: CSpellConfigFile | ICSpellConfigFile,
+        cfgFile: ICSpellConfigFile,
         pnpSettings?: PnPSettingsOptional | undefined,
     ): Promise<CSpellSettingsI>;
 
@@ -188,7 +188,7 @@ export interface IConfigLoader {
      * Later files override earlier ones.
      * @param cfgFiles - configuration files to merge.
      */
-    mergeConfigFilesWithImports(cfgFiles: readonly (CSpellConfigFile | ICSpellConfigFile)[]): Promise<CSpellSettingsI>;
+    mergeConfigFilesWithImports(cfgFiles: readonly ICSpellConfigFile[]): Promise<CSpellSettingsI>;
 
     /**
      * Create an in memory CSpellConfigFile.
@@ -526,7 +526,7 @@ export class ConfigLoader implements IConfigLoader {
     }
 
     public mergeConfigFileWithImports(
-        cfg: CSpellConfigFile | ICSpellConfigFile,
+        cfg: ICSpellConfigFile,
         pnpSettings: PnPSettingsOptional | undefined,
         referencedBy?: string[] | undefined,
     ): Promise<CSpellSettingsI> {
@@ -547,9 +547,7 @@ export class ConfigLoader implements IConfigLoader {
         return result;
     }
 
-    public async mergeConfigFilesWithImports(
-        cfgFiles: readonly (CSpellConfigFile | ICSpellConfigFile)[],
-    ): Promise<CSpellSettingsI> {
+    public async mergeConfigFilesWithImports(cfgFiles: readonly ICSpellConfigFile[]): Promise<CSpellSettingsI> {
         const settings = await Promise.all(
             cfgFiles.map((cfgFile) => this.mergeConfigFileWithImports(cfgFile, undefined)),
         );
