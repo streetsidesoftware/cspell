@@ -31,9 +31,10 @@ source of truth.
     - [x] Any other value stops cspell with an error, in the flag and in the variable. The API takes only the three
           names.
     - [x] A config named by `CSPELL_CONFIG_PATH` or `CSPELL_DEFAULT_CONFIG_PATH` counts as named, decided 2026-12-22.
-    - [x] `lint`, `trace`, `check`, `suggest`, and `dictionaries` take the flag, because they load configs. `init` and
-          `config` don't: they never run a config's code.
-    - [x] The API option is `trustLevel`.
+    - [x] `lint`, `trace`, `check`, `suggest`, and `dictionaries` take the flag, because they search for configs. `init`
+          and `link` don't: `link` reads only files that the user names or has linked.
+    - [x] The API option is `trustLevel`. cspell-types already exports a type `TrustLevel` with the values `trusted`
+          and `untrusted`, which nothing reads. The new values get a type with another name, and the old type stays.
   - [ ] Loading: flip the switch after the named configs, and reporters.
     - [x] A Yarn Plug'n'Play file (`.pnp.cjs`) is project code. It loads for a named config, and not after the switch
           flips.
@@ -48,6 +49,7 @@ source of truth.
 
 - Later, if config files get a trust setting: when config settings merge, which file's setting takes precedence.
   People will want trust settings in their own config, the one they use. Other people's files are the hard part.
+- The user's global config, where `cspell link` adds imports: at low, can a JavaScript file it imports run?
 - Which packages count as cspell's own. `@cspell/cspell-json-reporter` is a dependency of `cspell`, and
   `@cspell/cspell-junit-reporter` isn't.
 
