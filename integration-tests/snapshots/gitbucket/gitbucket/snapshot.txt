@@ -3,7 +3,7 @@ Repository: gitbucket/gitbucket
 Url: "https://github.com/gitbucket/gitbucket.git"
 Args: ["**"]
 Lines:
- CSpell: Files checked: 449, Issues found: 2305 in 433 files.
+ CSpell: Files checked: 449, Issues found: 2308 in 433 files.
  exit code: 1
 README.md:69:16     - Unknown word (Buclet)     -- **Note 1:** GitBuclet 4.47.0 and 4.48.0 contain
 README.md:84:88     - Unknown word (MVCC)       -- configuration, remove `;MVCC=true` from `url`.
@@ -199,7 +199,7 @@ src/main/scala/gitbucket/core/controller/AccountController.scala:745:22    - Unk
 src/main/scala/gitbucket/core/controller/AccountController.scala:76:58     - Unknown word (maxlength)  -- name", text(required, maxlength(100), identifier, uniqueUserN
 src/main/scala/gitbucket/core/controller/ControllerBase.scala:181:68    - Unknown word (mobilephone) -- smartphone" || category == "mobilephone"
 src/main/scala/gitbucket/core/controller/ControllerBase.scala:264:51    - Unknown word (nosniff)     -- Content-Type-Options", "nosniff")
-src/main/scala/gitbucket/core/controller/ControllerBase.scala:343:51    - Unknown word (Charsets)    -- toString(in, StandardCharsets.UTF_8)
+src/main/scala/gitbucket/core/controller/ControllerBase.scala:351:51    - Unknown word (Charsets)    -- toString(in, StandardCharsets.UTF_8)
 src/main/scala/gitbucket/core/controller/IndexController.scala:95:13     - Unknown word (renderable) -- get("/_is_renderable") {
 src/main/scala/gitbucket/core/controller/IssuesController.scala:391:40    - Unknown word (customfield) -- owner/:repository/issues/customfield_validation/:fieldId
 src/main/scala/gitbucket/core/controller/IssuesController.scala:420:36    - Unknown word (batchedit)   -- owner/:repository/issues/batchedit/state")(writableUsersOnly
@@ -320,6 +320,7 @@ src/main/twirl/gitbucket/core/settings/issues.scala.html:18:41     - Unknown wor
 src/test/scala/gitbucket/core/GitBucketCoreModuleSpec.scala:258:43    - Unknown word (ccddee)     -- => "ccddee"
 src/test/scala/gitbucket/core/GitBucketCoreModuleSpec.scala:3:18      - Unknown word (Clob)       -- import java.sql.{Clob, Connection, DriverManager
 src/test/scala/gitbucket/core/GitBucketCoreModuleSpec.scala:463:48    - Unknown word (COMMITISH)  -- RELEASE_TAG", Map("TARGET_COMMITISH" -> schemaPreservationDefault
+src/test/scala/gitbucket/core/api/ApiIntegrationTest.scala:1240:50   - Unknown word (streamx)       -- "application/octet-streamx").foreach { accept
 src/test/scala/gitbucket/core/api/ApiIntegrationTest.scala:456:41    - Unknown word (bpass)      -- createUser("user5b", "user5bpass", "user5b@example.com
 src/test/scala/gitbucket/core/api/ApiIntegrationTest.scala:478:34    - Unknown word (forkorg)    -- createOrganization("forkorg", "root", "root")
 src/test/scala/gitbucket/core/api/ApiIntegrationTest.scala:578:26    - Unknown word (forkuser)   -- server.createUser("forkuser", "forkuserpass", "forkuser
@@ -330,8 +331,9 @@ src/test/scala/gitbucket/core/api/ApiIntegrationTest.scala:716:44    - Unknown w
 src/test/scala/gitbucket/core/api/ApiIntegrationTest.scala:7:69      - Unknown word (jvalue)     -- JObject, JNull, JString, jvalue2extractable, jvalue
 src/test/scala/gitbucket/core/api/ApiSpecModels.scala:104:21    - Unknown word (myboss)     -- managers = Seq("myboss")
 src/test/scala/gitbucket/core/api/ApiSpecModels.scala:35:17     - Unknown word (octocat)    -- userName = "octocat",
+src/test/scala/gitbucket/core/api/ApiSpecModels.scala:36:21     - Unknown word (Octocat)    -- fullName = "The Octocat",
 src/test/scala/gitbucket/core/api/ApiSpecModels.scala:469:32    - Unknown word (Njpy)       -- id = "MDM6UmVmOTM1MDc0NjpyZWZzL3RhZ3MvMS4w",
-src/test/scala/gitbucket/core/api/ApiSpecModels.scala:785:22    - Unknown word (VBRE)       -- |"content":"UkVBRE1F",
+src/test/scala/gitbucket/core/api/ApiSpecModels.scala:800:22    - Unknown word (VBRE)       -- |"content":"UkVBRE1F",
 src/test/scala/gitbucket/core/controller/AnonymousSessionControllerSpec.scala:36:96     - Unknown word (JSESSIONID) -- filter(_.startsWith("JSESSIONID="))
 src/test/scala/gitbucket/core/model/CommitStateSpec.scala:14:49     - Unknown word (peinding)   -- includes FAILURE must eq peinding") {
 src/test/scala/gitbucket/core/scalatra/CsrfTokenSupportSpec.scala:107:72    - Unknown word (Nlcjpw)     -- Authorization" -> "Basic dXNlcjpwYXNz")) { assert(status

@@ -3,7 +3,7 @@ Repository: microsoft/TypeScript-Website
 Url: "https://github.com/microsoft/TypeScript-Website.git"
 Args: ["--config=../../../../config/repositories/microsoft/TypeScript-Website/cspell.json","--stop-config-search-at=../../../../repositories","**/*.*"]
 Lines:
- CSpell: Files checked: 813, skipped: 6, Issues found: 918 in 191 files.
+ CSpell: Files checked: 813, skipped: 6, Issues found: 894 in 185 files.
  exit code: 1
 SECURITY.md:13:72     - Unknown word (MSRC)       -- Security Response Center (MSRC) at [https://msrc.microsoft
 SECURITY.md:17:205    - Unknown word (msrc)       -- found at [microsoft.com/msrc](https://aka.ms/opensource
@@ -16,13 +16,12 @@ build/azure-pipelines/pack-changed-packages.mjs:195:27    - Unknown word (setvar
 build/azure-pipelines/pack-changed-packages.mjs:201:40    - Unknown word (BUILDNUMBER)              -- & process.env.BUILD_BUILDNUMBER) {
 build/azure-pipelines/pack-changed-packages.mjs:202:28    - Unknown word (updatebuildnumber)        -- console.log(`##vso[build.updatebuildnumber]${process.env.BUILD
 build/azure-pipelines/pack-changed-packages.mjs:8:139     - Unknown word (ARTIFACTSTAGINGDIRECTORY) -- | process.env.BUILD_ARTIFACTSTAGINGDIRECTORY;
+build/azure-pipelines/release.yml:102:60    - Unknown word (npmjs)      -- fetches from registry.npmjs.org, which network
 build/azure-pipelines/release.yml:35:15     - Unknown word (ESPT)       -- image: 1ESPT-Ubuntu22.04
-build/azure-pipelines/release.yml:39:7      - Unknown word (binskim)    -- binskim:
-build/azure-pipelines/release.yml:92:36     - Unknown word (userconfig) -- npm install -g --userconfig "$PWD/.npmrc" "$(node
-build/azure-pipelines/release.yml:99:60     - Unknown word (npmjs)      -- fetches from registry.npmjs.org, which network
+build/azure-pipelines/release.yml:42:7      - Unknown word (binskim)    -- binskim:
+build/azure-pipelines/release.yml:95:36     - Unknown word (userconfig) -- npm install -g --userconfig "$PWD/.npmrc" "$(node
 build/azure-pipelines/steps/create-github-app-token.yml:40:19     - Unknown word (pscore)     -- scriptType: pscore
 build/azure-pipelines/steps/create-github-app-token.yml:416:38    - Unknown word (ENOENT)     -- (error["code"] === "ENOENT") {
-docs/New TypeScript Version.md:116:3     - Unknown word (Shippit)    -- # Shippit
 packages/ata/src/apis.ts:17:17     - Unknown word (Filetree)   -- export const getFiletreeForModuleWithVersion
 packages/ata/src/index.ts:159:19    - Unknown word (strat)      -- * npm versioning strat too if someone opts
 packages/ata/src/index.ts:205:46    - Unknown word (filetree)   -- work in getting the filetree based on how people
@@ -57,26 +56,16 @@ packages/documentation/copy/en/handbook-v2/Type Manipulation/Template Literal Ty
 packages/documentation/copy/en/javascript/JSDoc Reference.md:403:38    - Unknown word (Seriousalizable) -- serious(): string }} Seriousalizable - must have a serious
 packages/documentation/copy/en/javascript/JSDoc Reference.md:407:10    - Unknown word (seriousalize)    -- function seriousalize(key, object) {
 packages/documentation/copy/en/javascript/JSDoc Reference.md:780:10    - Unknown word (jsdocs)          -- * As do jsdocs on variable assignments
-packages/documentation/copy/en/modules-reference/Reference.md:554:495   - Unknown word (analagous)  -- with the same name and analagous file extension.
-packages/documentation/copy/en/modules-reference/Reference.md:586:6     - Unknown word (Extensionless) -- #### Extensionless relative paths
-packages/documentation/copy/en/modules-reference/Reference.md:781:52    - Unknown word (subpaths)      -- exports"` prevents any subpaths not explicitly listed
-packages/documentation/copy/en/modules-reference/Reference.md:862:19    - Unknown word (tsold)         -- "types": "./tsold/subpath/index.d.ts"
-packages/documentation/copy/en/modules-reference/Theory.md:347:177   - Unknown word (extensioned) -- silence the error on `.ts`-extensioned imports.
+packages/documentation/copy/en/modules-reference/Reference.md:560:495   - Unknown word (analagous)  -- with the same name and analagous file extension.
+packages/documentation/copy/en/modules-reference/Reference.md:592:6     - Unknown word (Extensionless) -- #### Extensionless relative paths
+packages/documentation/copy/en/modules-reference/Reference.md:789:52    - Unknown word (subpaths)      -- exports"` prevents any subpaths not explicitly listed
+packages/documentation/copy/en/modules-reference/Reference.md:870:19    - Unknown word (tsold)         -- "types": "./tsold/subpath/index.d.ts"
+packages/documentation/copy/en/modules-reference/Theory.md:348:177   - Unknown word (extensioned) -- silence the error on `.ts`-extensioned imports.
 packages/documentation/copy/en/modules-reference/appendices/ESM-CJS-Interop.md:149:41    - Unknown word (Traceur)    -- flag first appeared in Traceur, then in Babel, SystemJS
 packages/documentation/copy/en/modules-reference/appendices/ESM-CJS-Interop.md:224:10    - Unknown word (worl)       -- exports["worl" + "d"] = "hello";
-packages/documentation/copy/en/modules-reference/guides/Choosing Compiler Options.md:115:15    - Unknown word (importmap)     -- <script type="importmap">
-packages/documentation/copy/en/modules-reference/guides/Choosing Compiler Options.md:75:164    - Unknown word (extensionless) -- a bundler, allowing extensionless/index module specifiers
-packages/documentation/copy/en/project-config/Compiler Options.md:216:108   - Unknown word (fixedchunksize)   -- amicpriority</code>, or <code>fixedchunksize</code></p>
-packages/documentation/copy/en/project-config/Compiler Options.md:216:16    - Unknown word (fixedinterval) -- <td><p><code>fixedinterval</code>, <code>priorityinterva
-packages/documentation/copy/en/project-config/Compiler Options.md:216:44    - Unknown word (priorityinterval) -- fixedinterval</code>, <code>priorityinterval</code>, <code>dynamicpriority
-packages/documentation/copy/en/project-config/Compiler Options.md:216:75    - Unknown word (dynamicpriority)  -- riorityinterval</code>, <code>dynamicpriority</code>, or <code>fixedchunksi
-packages/documentation/copy/en/project-config/Compiler Options.md:243:117   - Unknown word (fixedchunksizepolling)  -- oritypolling</code>, or <code>fixedchunksizepolling</code></p>
-packages/documentation/copy/en/project-config/Compiler Options.md:243:16    - Unknown word (usefsevents)      -- <td><p><code>usefsevents</code>, <code>fixedpollingint
-packages/documentation/copy/en/project-config/Compiler Options.md:243:42    - Unknown word (fixedpollinginterval) -- usefsevents</code>, <code>fixedpollinginterval</code>, <code>dynamicpriority
-packages/documentation/copy/en/project-config/Compiler Options.md:243:77    - Unknown word (dynamicprioritypolling) -- pollinginterval</code>, <code>dynamicprioritypolling</code>, or <code>fixedchunksi
-packages/documentation/copy/en/project-config/Compiler Options.md:252:191   - Unknown word (usefseventsonparentdirectory) -- usefsevents</code>, or <code>usefseventsonparentdirectory</code></p>
-packages/documentation/copy/en/project-config/Compiler Options.md:252:51    - Unknown word (prioritypollinginterval) -- pollinginterval</code>, <code>prioritypollinginterval</code>, <code>dynamicpriority
-packages/documentation/copy/en/project-config/Compiler Options.md:729:119   - Unknown word (jsxdev)                       -- code>, or <code>react-jsxdev</code></p>
+packages/documentation/copy/en/modules-reference/guides/Choosing Compiler Options.md:113:15    - Unknown word (importmap)     -- <script type="importmap">
+packages/documentation/copy/en/modules-reference/guides/Choosing Compiler Options.md:73:164    - Unknown word (extensionless) -- a bundler, allowing extensionless/index module specifiers
+packages/documentation/copy/en/project-config/Compiler Options.md:727:96    - Unknown word (jsxdev)     -- /code>, <code>react-jsxdev</code>, or <code>react
 packages/documentation/copy/en/project-config/Integrating with Build Tools.md:131:16    - Unknown word (jmreidy)    -- More details: [jmreidy/grunt-browserify](https
 packages/documentation/copy/en/reference/Advanced Types.md:869:102   - Unknown word (otherwords) -- index to an object. In otherwords, `keyof any` is currently
 packages/documentation/copy/en/reference/Enums.md:388:43    - Unknown word (deconstifying) -- ambient const enums, by deconstifying them with the help of
@@ -270,13 +259,12 @@ packages/sandbox/src/vendor/lzstring.min.js:6:28      - Unknown word (Hocevar)  
 packages/sandbox/test/defaultCompilerOptions.test.ts:31:42     - Unknown word (asdasdasdasd) -- new URLSearchParams("?asdasdasdasd=false")
 packages/ts-twoslasher/scripts/makeGlobals.js:3:29      - Unknown word (tstwoslash) -- Creates a web version of tstwoslash which sets a global
 packages/ts-twoslasher/src/index.ts:525:11    - Unknown word (lsped)      -- const lspedQueries = updates.queries
-packages/tsconfig-reference/copy/en/options/sourceMap.md:37:28     - Unknown word (UAAU)       -- mappings": ";;AAAa,QAAA,UAAU,GAAG,IAAI,CAAA"
-packages/tsconfig-reference/copy/en/options/sourceMap.md:37:43     - Unknown word (CAAA)       -- QAAA,UAAU,GAAG,IAAI,CAAA"
+packages/tsconfig-reference/copy/en/options/sourceMap.md:35:21     - Unknown word (MAAM)       -- "mappings": "AAAA,MAAM,CAAC,MAAM,UAAU,GAAG
+packages/tsconfig-reference/copy/en/options/sourceMap.md:35:26     - Unknown word (CAAC)       -- mappings": "AAAA,MAAM,CAAC,MAAM,UAAU,GAAG,IAAI
+packages/tsconfig-reference/copy/en/options/sourceMap.md:35:36     - Unknown word (UAAU)       -- AAAA,MAAM,CAAC,MAAM,UAAU,GAAG,IAAI,CAAC"
 packages/tsconfig-reference/scripts/msbuild/Microsoft.TypeScript.targets:198:25    - Unknown word (Cordova)    -- <!-- Workaround for Cordova projects which still
 packages/tsconfig-reference/scripts/msbuild/Microsoft.TypeScript.targets:84:22     - Unknown word (Guids)      -- <CfgPropertyPagesGuidsAddCSharp>{d4683cae-
-packages/tsconfig-reference/scripts/schema/generateJSON.ts:163:6     - Unknown word (subschema)  -- (subschema): subschema is Extract
-packages/tsconfig-reference/scripts/tsconfig/generateMarkdown.ts:104:75    - Unknown word (failable)   -- ionalExampleContent?: string, failable = false) => {
-packages/tsconfig-reference/scripts/types.ts:30:11     - Unknown word (Compatability) -- elidedInCompatabilityPyramid?: boolean;
+packages/tsconfig-reference/scripts/tsconfig/generateMarkdown.ts:98:75     - Unknown word (failable)   -- ionalExampleContent?: string, failable = false) => {
 packages/typescript-vfs/src/index.ts:212:17    - Unknown word (weakref)    -- "lib.es2021.weakref.d.ts",
 packages/typescript-vfs/src/index.ts:692:41    - Unknown word (nightlies)  -- weeks of 4.8 TypeScript nightlies had a bug where the
 packages/typescript-vfs/test/fsbacked.test.ts:26:53     - Unknown word (Compone)    -- from "react"\nReact.Compone`
@@ -359,7 +347,7 @@ packages/typescriptlang-org/src/dom.d.ts:8752:25   - Unknown word (playsinline) 
 packages/typescriptlang-org/src/dom.d.ts:9838:11   - Unknown word (timeslice)               -- start(timeslice?: number): void;
 packages/typescriptlang-org/src/pages/dev/dev.scss:41:10     - Unknown word (fivehundred) -- .split-fivehundred {
 packages/typescriptlang-org/src/templates/glossary.scss:4:17      - Unknown word (quicklinks) -- ul.filterable-quicklinks {
-packages/typescriptlang-org/src/templates/pages/community.tsx:106:99    - Unknown word (deftyped)   -- definitelytyped" id="deftyped-header" target="_blank
+packages/typescriptlang-org/src/templates/pages/community.tsx:92:99     - Unknown word (deftyped)   -- definitelytyped" id="deftyped-header" target="_blank
 packages/typescriptlang-org/src/templates/pages/css/cheatsheets.scss:113:8     - Unknown word (BIIIGG)     -- // BIIIGG
 packages/typescriptlang-org/src/templates/pages/css/index.scss:80:32     - Unknown word (doens't)    -- Doesn't show because it doens't have a way to generate
 packages/typescriptlang-org/src/templates/pages/index.tsx:64:23     - Unknown word (ikey)       -- const P = (props: { ikey: keyof typeof indexCopy
