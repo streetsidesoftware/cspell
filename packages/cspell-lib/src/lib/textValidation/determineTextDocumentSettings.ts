@@ -2,10 +2,11 @@ import type { CSpellUserSettings } from '@cspell/cspell-types';
 import { findMatchingFileTypes } from '@cspell/filetypes';
 
 import type { TextDocument, TextDocumentRef } from '../Models/TextDocument.js';
-import type { CSpellSettingsInternal, RootFolderOptions } from '../Settings/index.js';
-import { calcOverrideSettings, getDefaultSettings, getGlobalSettingsAsync, mergeSettings } from '../Settings/index.js';
+import type { CSpellSettingsInternal } from '../Settings/index.js';
+import { calcOverrideSettings, configLoaderOrDefault, getDefaultSettings, mergeSettings } from '../Settings/index.js';
 import { combineTextAndLanguageSettings } from '../Settings/TextDocumentSettings.js';
 import { uriToFilePath } from '../util/Uri.js';
+import type { DocumentSettingsOptions } from './ValidateTextOptions.js';
 
 /**
  * Combines all relevant setting values into a final configuration to be used for spell checking.
@@ -18,18 +19,18 @@ import { uriToFilePath } from '../util/Uri.js';
  *   `locale` - if defined will be used unless it is overridden by an in-document setting.
  *   `languageId` - if defined will be used to select appropriate file type dictionaries.
  * @param settings - The near final settings. Should already be the combination of all configuration files.
- * @param options - The root folder used by the `overrides` globs.
+ * @param options - The root folder used by the `overrides` globs, and the loader for the global settings.
  */
 
 export async function determineTextDocumentSettings(
     doc: TextDocument | TextDocumentRef,
     settings: CSpellUserSettings,
-    options?: RootFolderOptions,
+    options?: DocumentSettingsOptions,
 ): Promise<CSpellSettingsInternal> {
     const filename = uriToFilePath(doc.uri);
     const settingsWithDefaults = mergeSettings(
         await getDefaultSettings(settings.loadDefaultConfiguration ?? true),
-        await getGlobalSettingsAsync(),
+        await configLoaderOrDefault(options?.configLoader).getGlobalSettingsAsync(),
         settings,
     );
     const fileSettings = calcOverrideSettings(settingsWithDefaults, filename, options);

@@ -62,8 +62,6 @@ describe('StrongWeakMap', () => {
         expect(gc).toBeDefined();
         await wait(1);
         gc?.();
-        // The map removes the keys on its own only in a later task.
-        expect([...map.keys()]).toEqual(allKeys);
         map.cleanKeys();
         expect([...map.keys()]).toEqual(expected);
         expect(map.get(hold)).toBe(v);

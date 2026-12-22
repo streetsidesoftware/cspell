@@ -12,14 +12,21 @@ import { toValidationIssueRPC } from './Models/ValidationIssue.js';
 import { createPerfTimer } from './perf/index.js';
 import type { ImportFileRefWithError } from './Settings/index.js';
 import { determineTextDocumentSettings } from './textValidation/determineTextDocumentSettings.js';
-import type { DocumentValidatorOptions, ValidateDocumentOptions } from './textValidation/index.js';
+import type {
+    DocumentValidatorOptions,
+    ValidateDocumentOptions,
+    ValidateDocumentOptionsBase,
+} from './textValidation/index.js';
 import { DocumentValidator } from './textValidation/index.js';
 import { isError } from './util/errors.js';
 import type { Uri } from './util/IUri.js';
 import { toUri } from './util/Uri.js';
 import type { ValidationIssue } from './validator.js';
 
-export interface SpellCheckFileOptions extends ValidateDocumentOptions, Pick<CSpellUserSettings, 'unknownWords'> {
+/**
+ * The options that can be sent to a worker to check a file.
+ */
+interface SpellCheckFileOptionsBase extends ValidateDocumentOptionsBase, Pick<CSpellUserSettings, 'unknownWords'> {
     /**
      * File encoding
      * @defaultValue 'utf-8'
@@ -27,7 +34,9 @@ export interface SpellCheckFileOptions extends ValidateDocumentOptions, Pick<CSp
     encoding?: BufferEncoding;
 }
 
-export interface SpellCheckFileOptionsRPC extends Omit<SpellCheckFileOptions, 'stopConfigSearchAt' | 'root'> {
+export interface SpellCheckFileOptions extends ValidateDocumentOptions, SpellCheckFileOptionsBase {}
+
+export interface SpellCheckFileOptionsRPC extends SpellCheckFileOptionsBase {
     measurePerf?: boolean;
 }
 

@@ -172,11 +172,3 @@ function isWordForbiddenInAnyDictionary(
 export function isSpellingDictionaryCollection(dict: SpellingDictionary): dict is SpellingDictionaryCollection {
     return dict instanceof SpellingDictionaryCollectionImpl;
 }
-
-export const __testing__: {
-    isWordInAnyDictionary: typeof isWordInAnyDictionary;
-    isWordForbiddenInAnyDictionary: typeof isWordForbiddenInAnyDictionary;
-} = {
-    isWordInAnyDictionary,
-    isWordForbiddenInAnyDictionary,
-};

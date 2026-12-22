@@ -58,9 +58,7 @@ export async function readConfigFile(filename: string | URL, relativeTo?: string
     return result;
 }
 
-export async function resolveConfigFileImports(
-    configFile: CSpellConfigFile | ICSpellConfigFile,
-): Promise<CSpellSettingsI> {
+export async function resolveConfigFileImports(configFile: ICSpellConfigFile): Promise<CSpellSettingsI> {
     return gcl().mergeConfigFileWithImports(configFile, configFile.settings);
 }
 
@@ -70,9 +68,7 @@ export async function resolveConfigFileImports(
  * @param configFiles - configuration files to merge.
  * @returns the merged settings.
  */
-export async function resolveConfigFiles(
-    configFiles: readonly (CSpellConfigFile | ICSpellConfigFile)[],
-): Promise<CSpellSettingsI> {
+export async function resolveConfigFiles(configFiles: readonly ICSpellConfigFile[]): Promise<CSpellSettingsI> {
     return gcl().mergeConfigFilesWithImports(configFiles);
 }
 
@@ -102,6 +98,10 @@ export function clearCachedSettingsFiles(): void {
 
 export function getDefaultConfigLoader(): IConfigLoader {
     return getDefaultConfigLoaderInternal();
+}
+
+export function configLoaderOrDefault(configLoader: IConfigLoader | undefined): IConfigLoader {
+    return configLoader ?? getDefaultConfigLoader();
 }
 
 function cachedFiles() {
