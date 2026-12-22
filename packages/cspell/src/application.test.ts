@@ -344,6 +344,22 @@ describe('Validate the Application', () => {
         expect(dictionaries).toContainEqual(oc({ name: 'env-words', path: j(root, 'dicts', 'words.txt') }));
     });
 
+    test('each run reads a changed JavaScript config again', testOptions, async () => {
+        const root = j(tempRoot, 'changed-js-config');
+        const config = j(root, 'cspell.config.mjs');
+        const words = async () => {
+            const reporter = new InMemoryReporter();
+            await App.lint(['text.md'], { root, config }, reporter);
+            return reporter.issues.map((issue) => issue.text);
+        };
+        await fs.mkdir(root, { recursive: true });
+        await fs.writeFile(j(root, 'text.md'), 'zqxchanged\n'); // cspell:ignore zqxchanged
+        await fs.writeFile(config, 'export default {};\n');
+        expect(await words()).toEqual(['zqxchanged']);
+        await fs.writeFile(config, 'export default { words: ["zqxchanged"] };\n');
+        expect(await words()).toEqual([]);
+    });
+
     test('a stop that is not an existing folder is an error', testOptions, async () => {
         const options: LinterCliOptions = { root: searchRoot, stopConfigSearchAt: [j(searchRoot, 'missing-folder')] };
         await expect(App.lint(['*.md'], options, new InMemoryReporter())).rejects.toThrow(

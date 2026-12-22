@@ -5,7 +5,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { CSpellConfigFileJson } from '../CSpellConfigFile/CSpellConfigFileJson.js';
 import { defaultIO } from '../defaultIO.js';
 import { fixtures } from '../test-helpers/fixtures.js';
-import { loaderJavaScript } from './loaderJavaScript.js';
+import { LoaderJavaScript } from './loaderJavaScript.js';
 
 const oc = (...params: Parameters<typeof expect.objectContaining>) => expect.objectContaining(...params);
 const ac = (...params: Parameters<typeof expect.arrayContaining>) => expect.arrayContaining(...params);
@@ -13,6 +13,8 @@ const ac = (...params: Parameters<typeof expect.arrayContaining>) => expect.arra
 const supportsTypeScriptConfig = process.version >= 'v22';
 
 describe('loaderJavaScript', () => {
+    const loaderJavaScript = new LoaderJavaScript();
+
     afterEach(() => {});
 
     test.each`
@@ -137,6 +139,15 @@ describe('loaderJavaScript', () => {
         const result3 = await loaderJavaScript.load({ url, context: { deserialize, io: defaultIO } }, next);
         expect(result3.settings).not.toBe(result.settings);
         expect(result3.settings).toEqual(result.settings);
+    });
+
+    test('each loader imports a file itself', async () => {
+        const url = pathToFileURL(fixtures('js/commonjs/cspell.config.mjs'));
+        const req = { url, context: { deserialize, io: defaultIO } };
+        const a = await new LoaderJavaScript().load(req, vi.fn());
+        const b = await new LoaderJavaScript().load(req, vi.fn());
+        expect(b.settings).not.toBe(a.settings);
+        expect(b.settings).toEqual(a.settings);
     });
 
     test.each`

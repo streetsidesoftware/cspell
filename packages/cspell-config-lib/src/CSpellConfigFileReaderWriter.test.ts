@@ -7,7 +7,7 @@ import { CSpellConfigFile, ReadonlyConfigFileError } from './CSpellConfigFile.js
 import { CSpellConfigFileInMemory, CSpellConfigFileJavaScript, ParseError } from './CSpellConfigFile/index.js';
 import { CSpellConfigFileReaderWriterImpl, UntrustedUrlError } from './CSpellConfigFileReaderWriter.js';
 import type { IO } from './IO.js';
-import { defaultLoaders } from './loaders/index.js';
+import { createDefaultLoaders } from './loaders/index.js';
 import { defaultDeserializers } from './serializers/index.js';
 import { fixtures } from './test-helpers/fixtures.js';
 import { json } from './test-helpers/util.js';
@@ -28,7 +28,7 @@ describe('CSpellConfigFileReaderWriter', () => {
             readFile: vi.fn((url) => Promise.resolve({ url, content })),
             writeFile: vi.fn(),
         };
-        const rw = new CSpellConfigFileReaderWriterImpl(io, defaultDeserializers, defaultLoaders);
+        const rw = new CSpellConfigFileReaderWriterImpl(io, defaultDeserializers, createDefaultLoaders());
         expect(await rw.readConfig(uri)).toEqual(expected);
     });
 
@@ -53,7 +53,7 @@ describe('CSpellConfigFileReaderWriter', () => {
             writeFile: vi.fn((ref) => Promise.resolve(ref)),
         };
 
-        const rw = new CSpellConfigFileReaderWriterImpl(io, defaultDeserializers, defaultLoaders);
+        const rw = new CSpellConfigFileReaderWriterImpl(io, defaultDeserializers, createDefaultLoaders());
         const cf = await rw.readConfig(uri);
         const url = new URL(uri);
         await expect(rw.writeConfig(cf)).resolves.toEqual({ url });
@@ -94,7 +94,7 @@ describe('CSpellConfigFileReaderWriter', () => {
             readFile: vi.fn((url) => Promise.resolve({ url, content: '' })),
             writeFile: vi.fn((ref) => Promise.resolve(ref)),
         };
-        const rw = new CSpellConfigFileReaderWriterImpl(io, defaultDeserializers, defaultLoaders);
+        const rw = new CSpellConfigFileReaderWriterImpl(io, defaultDeserializers, createDefaultLoaders());
         const file = 'js/commonjs/cspell.config.mjs';
         const url = pathToFileURL(fixtures(file));
         const cfg0 = await rw.readConfig(url);
@@ -115,7 +115,7 @@ describe('CSpellConfigFileReaderWriter', () => {
             readFile: vi.fn((url) => Promise.resolve({ url, content })),
             writeFile: vi.fn(),
         };
-        const rw = new CSpellConfigFileReaderWriterImpl(io, defaultDeserializers, defaultLoaders);
+        const rw = new CSpellConfigFileReaderWriterImpl(io, defaultDeserializers, createDefaultLoaders());
         rw.setUntrustedExtensions(['.json', '.js']);
 
         expect(rw.trustedUrls).toEqual([]);
@@ -133,7 +133,7 @@ describe('CSpellConfigFileReaderWriter', () => {
             readFile: vi.fn((url) => Promise.resolve({ url, content })),
             writeFile: vi.fn(),
         };
-        const rw = new CSpellConfigFileReaderWriterImpl(io, defaultDeserializers, defaultLoaders);
+        const rw = new CSpellConfigFileReaderWriterImpl(io, defaultDeserializers, createDefaultLoaders());
         rw.setUntrustedExtensions(['.json', '.js']).setTrustedUrls(['file:///package.json', 'safe-fs:///']);
 
         expect(rw.trustedUrls.toString()).toEqual('file:///package.json,safe-fs:///');
@@ -152,7 +152,7 @@ describe('CSpellConfigFileReaderWriter', () => {
         };
         url = new URL(url);
         const settings = JSON.parse(content) as CSpellSettings;
-        const rw = new CSpellConfigFileReaderWriterImpl(io, defaultDeserializers, defaultLoaders);
+        const rw = new CSpellConfigFileReaderWriterImpl(io, defaultDeserializers, createDefaultLoaders());
         const config = await rw.readConfig(url);
         expect(config).toBeInstanceOf(CSpellConfigFile);
         expect(config.url).toEqual(url);
@@ -177,7 +177,7 @@ describe('CSpellConfigFileReaderWriter', () => {
             readFile: vi.fn(),
             writeFile: vi.fn(),
         };
-        const rw = new CSpellConfigFileReaderWriterImpl(io, defaultDeserializers, defaultLoaders);
+        const rw = new CSpellConfigFileReaderWriterImpl(io, defaultDeserializers, createDefaultLoaders());
         const config = rw.parse({ url, content });
         expect(config.settings).toEqual({ name: 'name', words: ['one'] });
     });

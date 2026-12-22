@@ -29,8 +29,17 @@ async function importJavaScript(url: URL, hashSuffix: number | string): Promise<
     }
 }
 
+/** The last suffix given out. Node.js imports a file again only when its suffix is new in the process. */
+let lastHashSuffix = 0;
+
+/**
+ * Imports JavaScript and TypeScript config files.
+ *
+ * Each loader imports a file once, until it is reset. It never gets a file imported by another loader, which can be
+ * out of date.
+ */
 export class LoaderJavaScript implements FileLoaderMiddleware {
-    private hashSuffix = 1;
+    private hashSuffix = ++lastHashSuffix;
 
     async _load(req: LoadRequest, next: LoaderNext): Promise<CSpellConfigFile> {
         const { url } = req;
@@ -52,8 +61,6 @@ export class LoaderJavaScript implements FileLoaderMiddleware {
     load = this._load.bind(this);
 
     reset(): void {
-        this.hashSuffix += 1;
+        this.hashSuffix = ++lastHashSuffix;
     }
 }
-
-export const loaderJavaScript = new LoaderJavaScript();

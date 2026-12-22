@@ -3,7 +3,7 @@ import { CSpellConfigFileReaderWriterImpl } from './CSpellConfigFileReaderWriter
 import { defaultIO } from './defaultIO.js';
 import type { FileLoaderMiddleware } from './FileLoader.js';
 import type { IO } from './IO.js';
-import { defaultLoaders } from './loaders/index.js';
+import { createDefaultLoaders } from './loaders/index.js';
 import type { SerializerMiddleware } from './Serializer.js';
 import { defaultDeserializers } from './serializers/index.js';
 
@@ -22,6 +22,6 @@ export function createReaderWriter(
     return new CSpellConfigFileReaderWriterImpl(
         io,
         [...defaultDeserializers, ...deserializers],
-        [...defaultLoaders, ...loaders],
+        [...createDefaultLoaders(), ...loaders],
     );
 }
