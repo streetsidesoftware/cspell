@@ -34,6 +34,8 @@ source of truth.
   - [x] The replacement gets a setting of its own in the config loader and a command line flag, decided 2026-12-22.
         It's replaced only when the level is full and the setting is enabled.
   - [ ] The flag's name.
+  - [ ] Proposed, waiting for approval with the overview: the setting is enabled by default, as cspell behaves today,
+        and the API can set it too.
   - [ ] What happens to a config file with `${env:NAME}` in a path when it isn't replaced: skip that path,
         or reject the file, as a failed substitution does today.
 - [ ] Agree on the whole overview.
@@ -94,9 +96,11 @@ source of truth.
   `undefined` when no root is given, and the glob root rules rely on that, so trust needs the actual root separately.
   Only lint sets the context today. Paths phase 6 of the config loader split sets it for every command that loads
   config.
-- The loader caches one result per imported file, by its URL (`importSettings` in `configLoader.ts`). At low, a
-  JavaScript config outside the root can have two results, depending on which config imports it, so the cache has to
-  tell them apart.
+- The loader caches one result per imported file, by its URL and with its imports merged in (`importSettings` in
+  `configLoader.ts`). At low, a config outside the root that is a JavaScript config, or imports one from outside the
+  root, can have two results, depending on which config imports it. The cache has to tell them apart.
+- The trust level and the replacement setting change a file's result, so both join the lint cache's context tag, as
+  `legacyGlobBehavior` does (`cacheFingerprint.ts`).
 - The [config loader split](../config-loader-split/README.md) moves reading and trust out of the loader in its paths
   phase 5, and gives each config file a resolver that knows whether `${env:NAME}` may be replaced in it.
 

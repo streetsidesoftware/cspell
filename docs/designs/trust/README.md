@@ -94,8 +94,8 @@ The reason: a reporter is code. Whoever runs CSpell chooses it, not the project 
 CSpell replaces `${env:NAME}` in the paths of a config file only at `full`. At `low` and `zero`, it never does, not even
 in a config file named on the command line.
 
-The replacement also has a setting of its own, with a command line flag, that disables it at `full`. Enabling it doesn't
-bring the replacement back at `low` or `zero`.
+The replacement also has a setting of its own, enabled by default. A command line flag or the API can disable it at
+`full`. Enabling it doesn't bring the replacement back at `low` or `zero`.
 
 The other placeholders, `~`, `${userHome}`, `${cwd}`, and `${root}`, work at every level.
 
