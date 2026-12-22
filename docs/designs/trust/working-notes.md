@@ -102,11 +102,13 @@ source of truth.
 - v11, with no level set, because the default becomes `low`. This covers the command line, and API callers that pass no
   level, such as cspell-action:
   - a JavaScript or TypeScript config that cspell finds doesn't run, and the skip is reported;
-  - a found config that imports a JavaScript or TypeScript file gives an import error;
+  - a found config that imports a JavaScript or TypeScript file gives an import error. In the startup config, `lint`
+    stops on it before checking any file, with exit code 1, as for an import that can't be found;
   - the config search goes on past a skipped config, so another one in the same folder, or in a parent folder, can apply
     in its place;
   - a reporter listed in a config that cspell finds doesn't load;
-  - a found config that sets `usePnP` doesn't load Yarn Plug'n'Play files;
+  - a found config that sets `usePnP` doesn't load Yarn Plug'n'Play files, so an import that needs them gives an import
+    error;
   - a config that uses `${env:NAME}` in a path is rejected.
 - Everything else stays as it is, such as the order of the config search, the exit codes, and what happens to a path
   that isn't found.
@@ -116,7 +118,7 @@ source of truth.
 - People running the CLI, locally and in CI: opt-in in v10.
 - Config authors: at low, a JavaScript or TypeScript config runs only when it's named on the command line, or imported
   by a named config or the user's global config. JSON, YAML, and TOML configs work as before, unless they use
-  `${env:NAME}`.
+  `${env:NAME}`, or cspell finds them and they import a JavaScript or TypeScript file.
 - Config authors: at low, `${env:NAME}` isn't replaced in any config, and a config that uses it is rejected. They need
   full trust, or a JavaScript config named on the command line. The placeholder isn't documented, so few configs should
   use it.
