@@ -68,8 +68,10 @@ checked even when some of its config code doesn't run.
 ### Setting the level
 
 One setting holds the level. The flag `--trust-level <level>`, the environment variable `CSPELL_TRUST_LEVEL`, and the
-API set it. `--trust` is short for full trust, the level people will ask for most once `low` is the default. The other
-levels have no short flag: adding one later is easier than removing one.
+API set it.
+
+There is no short flag such as `--trust`. In `cspell lint --trust low`, `low` would be read as a glob, and the run would
+use full trust without an error.
 
 A file named through the API counts as named on the command line.
 
@@ -78,8 +80,8 @@ Support can be added later without breaking anyone.
 
 ### The default changes in v11
 
-In v10, the default is `full`, as CSpell behaves today. In v11, the default becomes `low`. There, `--trust` is how to
-opt in to running all config code and to replacing `${env:NAME}` in config paths.
+In v10, the default is `full`, as CSpell behaves today. In v11, the default becomes `low`. There, `--trust-level full`
+is how to opt in to running all config code and to replacing `${env:NAME}` in config paths.
 
 The files being checked are often written by someone else, as the Why describes, so running their code should be a
 choice.

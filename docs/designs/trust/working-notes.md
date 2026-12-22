@@ -25,9 +25,8 @@ source of truth.
   - the `${env:NAME}` setting is enabled by default, and the API can set it too.
 - [ ] Work through each part.
   - [ ] The command line, the environment variable, and the API.
-    - [x] The flags are `--trust-level <level>` and `--trust`, and the variable is `CSPELL_TRUST_LEVEL`, decided
-          2026-12-22.
-    - [x] When both flags are given, the lower level applies.
+    - [x] The flag is `--trust-level <level>`, with no `--trust` shorthand, and the variable is `CSPELL_TRUST_LEVEL`,
+          decided 2026-12-22.
   - [ ] Loading: flip the switch after the named configs, and reporters.
   - [ ] Which files count as cspell's own.
   - [ ] Reporting skipped config code.
@@ -74,17 +73,12 @@ source of truth.
 - The [config loader split](../config-loader-split/README.md) moves reading and trust out of the loader in its paths
   phase 5.
 
-### CLI
-
-- v10: `--trust` hidden, since it matches the default, as with `--config-search`. v11: `--trust` shown. A hidden flag
-  still works, and `cspell --help --verbose` lists it.
-
 ### Who it affects
 
 - People running the CLI, locally and in CI: opt-in in v10.
 - Config authors: at low, a JavaScript or TypeScript config that wasn't named on the command line, or imported by one
   that was, doesn't run. JSON, YAML, and TOML configs work as before.
-- Config authors: at low, `${env:NAME}` isn't replaced in any config. They need `--trust`, or a JavaScript config named
+- Config authors: at low, `${env:NAME}` isn't replaced in any config. They need full trust, or a JavaScript config named
   on the command line. The placeholder isn't documented, so few configs should use it.
 - cspell-action: it calls the lint API, not the CLI. Unless it passes a level, it gets the command line's default, so
   `low` in v11.
