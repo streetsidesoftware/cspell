@@ -46,8 +46,8 @@ At `low`, CSpell loads the named configs first, then runs no other config code f
 config runs. The project's JavaScript and TypeScript configs, which CSpell finds later, don't.
 
 Naming a config is the choice to trust it, and everything it brings in. The alternative was to decide for each file by
-where it lives. The two differ only when a named config imports a JavaScript file from the project, which runs here.
-That difference wasn't worth the extra code and rules.
+where it lives. The two differ only in what a named config brings in: here, all of it runs, wherever it lives. That
+difference wasn't worth the extra code and rules.
 
 The names in this design are placeholders until the CLI part, except `--no-env-substitution`.
 
