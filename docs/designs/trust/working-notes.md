@@ -33,7 +33,7 @@ source of truth.
         replaced, not even in a file named on the command line. The other placeholders work at every level.
   - [x] The replacement gets a setting of its own in the config loader and a command line flag, decided 2026-12-22.
         It's replaced only when the level is full and the setting is enabled.
-  - [ ] The flag's name.
+  - [x] The flag is `--no-env-substitution`, decided 2026-12-22.
   - [ ] Proposed, waiting for approval with the overview: the setting is enabled by default, as cspell behaves today,
         and the API can set it too.
   - [ ] What happens to a config file with `${env:NAME}` in a path when it isn't replaced: skip that path,

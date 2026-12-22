@@ -50,7 +50,7 @@ Here CSpell runs the org config, and the files it imports from outside the root.
 TypeScript config files don't run, whether CSpell finds them or a config imports them.
 
 A file named through the API counts as named on the command line. The names in this design are placeholders until the
-CLI part.
+CLI part, except `--no-env-substitution`.
 
 ### Trust follows where a file lives
 
@@ -99,13 +99,16 @@ The reason: a reporter is code. Whoever runs CSpell chooses it, not the project 
 CSpell replaces `${env:NAME}` in the paths of a config file only at `full`. At `low` and `zero`, it never does, not even
 in a config file named on the command line.
 
-The replacement also has a setting of its own, enabled by default. A command line flag or the API can disable it at
-`full`. Enabling it doesn't bring the replacement back at `low` or `zero`.
+The replacement also has a setting of its own, enabled by default. The flag `--no-env-substitution` or the API can
+disable it at `full`. Enabling it doesn't bring the replacement back at `low` or `zero`.
 
 The other placeholders, `~`, `${userHome}`, `${cwd}`, and `${root}`, work at every level.
 
 The reason: at `low`, a JavaScript config named on the command line runs, and it can read environment variables itself.
 So no one needs the replacement there, and one rule for every config file is simpler.
+
+The flag's name says exactly what it disables. CSpell still reads its own environment variables, such as
+`CSPELL_CONFIG_PATH`.
 
 [Placeholders in config paths](../config-placeholders/README.md) describes how the replacement works.
 
