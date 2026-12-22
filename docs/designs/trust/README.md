@@ -1,5 +1,10 @@
 # Trust
 
+## Goal
+
+Control what config files are allowed to do, such as run code, by setting a trust level from the command line or the
+API.
+
 ## Why
 
 A CSpell config file can be a JavaScript or TypeScript module. When CSpell finds one, it imports it, and that runs it
