@@ -345,9 +345,11 @@ interface ConfigLoaderContext {
    */
   readonly legacyGlobBehavior?: boolean | undefined;
   /**
-   * When enabled, `${env:NAME}` in the paths of a config file is replaced with the value of the environment variable.
+   * Replaces `${env:NAME}` in the paths of a config file with the value of the environment variable.
    *
-   * When disabled, a path with `${env:NAME}` in it is not found. It's always disabled in a loader that isn't trusted.
+   * When disabled, a path with `${env:NAME}` in it is not found.
+   *
+   * A loader that isn't trusted never replaces `${env:NAME}`, even when this is enabled.
    *
    * @default true
    */

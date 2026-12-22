@@ -1950,7 +1950,6 @@ describe('placeholders in config paths', () => {
             const definition = dict({ path: './${env:CSPELL_TEST_SET}.txt' });
             await fsp.writeFile(filename, JSON.stringify({ dictionaryDefinitions: [definition] }));
             const loader = createConfigLoader();
-            const dictPath = async () => (await loader.readSettingsAsync(filename)).dictionaryDefinitions?.[0].path;
             expect(await dictPath()).toBe(path.join(tempDir, 'words.txt'));
 
             loader.setContext({ envSubstitution: false });
@@ -1958,6 +1957,11 @@ describe('placeholders in config paths', () => {
 
             loader.setContext({});
             expect(await dictPath()).toBe(path.join(tempDir, 'words.txt'));
+
+            async function dictPath(): Promise<string | undefined> {
+                const settings = await loader.readSettingsAsync(filename);
+                return settings.dictionaryDefinitions?.[0].path;
+            }
         });
 
         function importNotFound(file: string): string {
