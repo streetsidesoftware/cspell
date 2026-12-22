@@ -232,7 +232,7 @@ const trustedSearch: Map<string, readonly string[]> = new Map([
 const unTrustedSearch: Map<string, readonly string[]> = new Map([['*', defaultExtensions]]);
 
 export class ConfigLoader implements IConfigLoader {
-    public onReady: Promise<void>;
+    #onReady: Promise<void> | undefined;
     readonly fileResolver: FileResolver;
     #isTrusted = true;
     #context: ConfigLoaderContext;
@@ -250,8 +250,14 @@ export class ConfigLoader implements IConfigLoader {
         this.configSearch = new ConfigSearch(searchPlaces, trustedSearch, fs);
         this.cspellConfigFileReaderWriter = createReaderWriter(undefined, undefined, createIO(fs));
         this.fileResolver = new FileResolver(fs);
-        this.onReady = this.resolveDefaultConfig();
         this.subscribeToEvents();
+    }
+
+    /**
+     * Resolved when the loader is ready to read files. The first use starts the setup.
+     */
+    get onReady(): Promise<void> {
+        return (this.#onReady ??= this.init());
     }
 
     private subscribeToEvents() {
@@ -275,7 +281,6 @@ export class ConfigLoader implements IConfigLoader {
         relativeTo?: string | URL,
         pnpSettings?: PnPSettingsOptional,
     ): Promise<CSpellSettingsI> {
-        await this.onReady;
         const ref = await this.resolveFilename(filename, relativeTo || toFileDirURL('./'));
         const entry = this.importSettings(ref, pnpSettings || defaultPnPSettings, []);
         return entry.onReady;
@@ -285,6 +290,7 @@ export class ConfigLoader implements IConfigLoader {
         filenameOrURL: string | URL,
         relativeTo?: string | URL,
     ): Promise<CSpellConfigFile | Error> {
+        await this.onReady;
         const ref = await this.resolveFilename(filenameOrURL.toString(), relativeTo || toFileDirURL('./'));
         const url = toFileURL(ref.filename);
         const href = url.href;
@@ -381,11 +387,16 @@ export class ConfigLoader implements IConfigLoader {
         return this.mergeConfigFileWithImports(settingsFile, settings);
     }
 
-    protected async resolveDefaultConfig(): Promise<void> {
+    protected async init(): Promise<void> {
+        await this.resolveDefaultConfig();
+    }
+
+    protected async resolveDefaultConfig(): Promise<URL> {
         const r = await this.fileResolver.resolveFile(defaultConfigFileModuleRef, srcDirectory);
         const url = toFileURL(r.filename);
         const baseUrl = new URL('../..', url); // go up two directories to get out of the node_modules directory.
         this.cspellConfigFileReaderWriter.setTrustedUrls([baseUrl]);
+        return url;
     }
 
     /**

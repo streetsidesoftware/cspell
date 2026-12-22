@@ -13,7 +13,7 @@ import type {
 } from '@cspell/cspell-types';
 import { CSpellConfigFile, CSpellConfigFileInMemory } from 'cspell-config-lib';
 import { createRedirectProvider, createVirtualFS, getDefaultVirtualFs } from 'cspell-io';
-import { afterEach, assert, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, assert, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { URI } from 'vscode-uri';
 
 import { createTempFolder } from '../../../../test-util/index.mjs';
@@ -29,6 +29,7 @@ import {
 } from '../../../../test-util/test.locations.js';
 import { FilePathError } from '../../../util/FilePathError.js';
 import { logError, logWarning } from '../../../util/logger.js';
+import { FileResolver } from '../../../util/resolveFile.js';
 import { EnvSubstitution } from '../../../util/substituteEnv.js';
 import {
     cwdURL,
@@ -156,6 +157,23 @@ describe('Validate CSpellSettingsServer', () => {
             expect.stringMatching('intentionally-missing-file.json'),
         );
         expect(errors.map((ref) => ref.error.toString())).toContainEqual(expect.stringMatching('Failed to resolve'));
+    });
+
+    test('a loader is set up once, when it reads its first file', async () => {
+        const resolveFile = vi.spyOn(FileResolver.prototype, 'resolveFile');
+        onTestFinished(() => resolveFile.mockRestore());
+        const setups = () => resolveFile.mock.calls.filter(([name]) => name === defaultConfigFileModuleRef);
+
+        const loader = createConfigLoader();
+        loader.setIsTrusted(false);
+        expect(resolveFile).not.toHaveBeenCalled();
+
+        // It can only be read after the setup.
+        const file = await loader.readConfigFile(path.join(pathPackageSamples, 'linked/cspell.config.js'));
+        expect(file).not.toBeInstanceOf(Error);
+        await loader.readSettingsAsync(path.join(pathPackageSamples, 'linked/cspell-import.json'));
+        expect(setups()).toHaveLength(1);
+        loader.dispose();
     });
 
     test('the global settings are loaded when asked for', async () => {
