@@ -2,8 +2,8 @@
 
 ## Goal
 
-Control what config files are allowed to do, such as run code, by setting a trust level from the command line or the
-API.
+Control what config files are allowed to do, such as run code, by setting a trust level from the command line, an
+environment variable, or the API.
 
 ## Why
 
