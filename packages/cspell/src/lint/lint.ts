@@ -105,9 +105,6 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
 
         const processFileOptions = getProcessFileOptions(configInfo);
 
-        if (cfg.options.defaultConfiguration !== undefined) {
-            configInfo.config.loadDefaultConfiguration = cfg.options.defaultConfiguration;
-        }
         configInfo.config = mergeSettings(configInfo.config, cfg.cspellSettingsFromCliOptions);
         const reporterConfig: CSpellReporterConfiguration = util.clean({
             maxNumberOfProblems: configInfo.config.maxNumberOfProblems,

@@ -375,10 +375,17 @@ interface StopAtLocation {
 type PnPSettingsOptional = OptionalOrUndefined<PnPSettings>;
 type CSpellSettingsWST = CSpellSettingsWithSourceTrace;
 type CSpellSettingsI = CSpellSettingsInternal;
-type StopSearchAt = URL | string | (URL | string)[] | undefined;
+type StopLocation = URL | string | StopAtLocation;
+type StopSearchAt = StopLocation | readonly StopLocation[] | undefined;
 export declare const sectionCSpell = "cSpell";
 export declare const defaultFileName = "cspell.json";
 interface SearchForConfigFileOptions {
+  /**
+   * Directories where the search stops.
+   *
+   * - A path or a `URL` is inclusive: a configuration file in that directory is still found.
+   * - A {@link StopAtLocation} with `exclusive: true` stops without looking in that directory.
+   */
   stopSearchAt?: StopSearchAt;
 }
 interface SearchForConfigOptions extends SearchForConfigFileOptions, PnPSettingsOptional {}
