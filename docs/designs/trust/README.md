@@ -42,8 +42,6 @@ Naming a config is the choice to trust it, and everything it brings in. The alte
 where it lives. The two differ only in what a named config brings in: here, all of it runs, wherever it lives. That
 difference wasn't worth the extra code and rules.
 
-The names of the levels are still placeholders.
-
 ### Reporters
 
 At `low`, a reporter loads when it's given with `--reporter`, or when a config named on the command line lists it. A
@@ -69,6 +67,9 @@ checked even when some of its config code doesn't run.
 
 One setting holds the level. The flag `--trust-level <level>`, the environment variable `CSPELL_TRUST_LEVEL`, and the
 API set it.
+
+The levels are `full`, `low`, and `zero`. The flag and the variable also accept `none` and `0` for `zero`, but only
+`zero` is documented. Any other value is an error.
 
 There is no short flag such as `--trust`. In `cspell lint --trust low "**"`, `low` would be read as another glob, and
 the run would use full trust without an error.

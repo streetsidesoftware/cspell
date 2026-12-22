@@ -27,6 +27,9 @@ source of truth.
   - [ ] The command line, the environment variable, and the API.
     - [x] The flag is `--trust-level <level>`, with no `--trust` shorthand, and the variable is `CSPELL_TRUST_LEVEL`,
           decided 2026-12-22.
+    - [x] The levels are `full`, `low`, and `zero`. `none` and `0` are accepted for `zero`, decided 2026-12-22.
+    - [x] Any other value stops cspell with an error, in the flag and in the variable. The API takes only the three
+          names.
   - [ ] Loading: flip the switch after the named configs, and reporters.
   - [ ] Which files count as cspell's own.
   - [ ] Reporting skipped config code.
@@ -34,8 +37,7 @@ source of truth.
 
 ## Open questions
 
-- Names, with the CLI part: the levels, and the lint API option (`CSpellApplicationOptions`).
-- With the CLI part: what an unrecognized level does, in the flag, the environment variable, and the lint API.
+- The name of the lint API option (`CSpellApplicationOptions`).
 - Later, if config files get a trust setting: when config settings merge, which file's setting takes precedence.
   People will want trust settings in their own config, the one they use. Other people's files are the hard part.
 - When the report of skipped config code shows. Skips usually show only with `--verbose`.
