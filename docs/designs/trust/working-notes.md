@@ -25,6 +25,9 @@ source of truth.
   - the `${env:NAME}` setting is enabled by default, and the API can set it too.
 - [ ] Work through each part.
   - [ ] The command line, the environment variable, and the API.
+    - [x] The flags are `--trust-level <level>` and `--trust`, and the variable is `CSPELL_TRUST_LEVEL`, decided
+          2026-12-22.
+    - [x] When both flags are given, the lower level applies.
   - [ ] Loading: flip the switch after the named configs, and reporters.
   - [ ] Which files count as cspell's own.
   - [ ] Reporting skipped config code.
@@ -32,14 +35,11 @@ source of truth.
 
 ## Open questions
 
-- Names, with the CLI part: the flag, its shorthands, the levels, the environment variable (such as
-  `CSPELL_TRUST_LEVEL`), and the lint API option (`CSpellApplicationOptions`). The old `--no-trust` and `--zero-trust`
-  read as synonyms.
+- Names, with the CLI part: the levels, and the lint API option (`CSpellApplicationOptions`).
 - With the CLI part: what an unrecognized level does, in the flag, the environment variable, and the lint API.
 - Later, if config files get a trust setting: when config settings merge, which file's setting takes precedence.
   People will want trust settings in their own config, the one they use. Other people's files are the hard part.
 - When the report of skipped config code shows. Skips usually show only with `--verbose`.
-- How the levels combine when more than one flag is given.
 - CLI: which commands get the flags. `lint`, `trace`, `check`, `suggest`, and `dictionaries` take `--config`. `init`
   and `config` take it too, but they parse the file as text and never run its code.
 - `CSPELL_CONFIG_PATH` is read in place of `--config`: does it count as named on the command line?

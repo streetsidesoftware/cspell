@@ -32,7 +32,7 @@ reporter. JSON, YAML, and TOML config files load at every level.
 CSpell's own code, such as its built-in reporters and its bundled default config, runs at every level.
 
 ```sh
-cspell lint --low-trust -c ~/org/cspell.config.mjs "**"
+cspell lint --trust-level low -c ~/org/cspell.config.mjs "**"
 ```
 
 At `low`, CSpell loads the named configs first, then runs no other config code for the rest of the run. Here the org
@@ -42,7 +42,7 @@ Naming a config is the choice to trust it, and everything it brings in. The alte
 where it lives. The two differ only in what a named config brings in: here, all of it runs, wherever it lives. That
 difference wasn't worth the extra code and rules.
 
-The names in this design are placeholders until the CLI part, except `--no-env-substitution`.
+The names of the levels are still placeholders.
 
 ### Reporters
 
@@ -67,8 +67,11 @@ checked even when some of its config code doesn't run.
 
 ### Setting the level
 
-One setting holds the level. A flag, an environment variable, and the API set it, and `--trust`, `--low-trust`, and
-`--zero-trust` are shorthands for its levels. A file named through the API counts as named on the command line.
+One setting holds the level. The flag `--trust-level <level>`, the environment variable `CSPELL_TRUST_LEVEL`, and the
+API set it. `--trust` is short for full trust, the level people will ask for most once `low` is the default. The other
+levels have no short flag: adding one later is easier than removing one.
+
+A file named through the API counts as named on the command line.
 
 A config file can't set the level. Configs merge, and it isn't settled whose level would apply when they disagree.
 Support can be added later without breaking anyone.
