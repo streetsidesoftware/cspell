@@ -70,8 +70,8 @@ checked even when some of its config code doesn't run.
 One setting holds the level. The flag `--trust-level <level>`, the environment variable `CSPELL_TRUST_LEVEL`, and the
 API set it.
 
-There is no short flag such as `--trust`. In `cspell lint --trust low`, `low` would be read as a glob, and the run would
-use full trust without an error.
+There is no short flag such as `--trust`. In `cspell lint --trust low "**"`, `low` would be read as another glob, and
+the run would use full trust without an error.
 
 A file named through the API counts as named on the command line.
 
