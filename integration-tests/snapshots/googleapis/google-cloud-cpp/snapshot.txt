@@ -3,7 +3,7 @@ Repository: googleapis/google-cloud-cpp
 Url: "https://github.com/googleapis/google-cloud-cpp.git"
 Args: ["--config=../../../../config/repositories/googleapis/google-cloud-cpp/cspell.json","--stop-config-search-at=../../../../repositories","**/*","-e","{*.BUILD,BUILD,CHANGELOG.md,*.sh,*.cfg,*.ps1,Dockerfile.*,*.Dockerfile,*.{yaml,xml,json,cmake}}"]
 Lines:
- CSpell: Files checked: 22254, skipped: 29, Issues found: 50878 in 8295 files.
+ CSpell: Files checked: 22295, skipped: 29, Issues found: 51020 in 8316 files.
  exit code: 1
 AGENTS.md:111:28    - Unknown word (nullopt)    -- absl::optional`, `absl::nullopt`, `absl::make_optional
 AGENTS.md:112:27    - Unknown word (monostate)  -- absl::variant`, `absl::monostate`, `absl::visit`, `absl
@@ -209,10 +209,10 @@ doc/compile-time-configuration.md:88:40     - Unknown word (bazelrc)    -- optio
 doc/contributor/README.md:64:2      - Unknown word (pkgs)       -- [pkgs.org](https://pkgs.org
 doc/contributor/README.md:64:32     - Unknown word (repology)   -- https://pkgs.org), [repology.org](https://repology
 doc/contributor/howto-guide-adding-generated-libraries.md:149:32    - Unknown word (codegen)    -- generator:google-cloud-cpp-codegen -- \
+doc/contributor/howto-guide-adding-generated-libraries.md:237:68    - Unknown word (quickstarts) -- locally (CI compiles all quickstarts,
 doc/contributor/howto-guide-adding-generated-libraries.md:43:26     - Unknown word (noshow)     -- bazelisk --batch query --noshow_progress --noshow_loading
 doc/contributor/howto-guide-adding-generated-libraries.md:44:26     - Unknown word (noenable)   -- -enable_workspace --noenable_bzlmod --incompatible
 doc/contributor/howto-guide-declare-a-library-ga.md:47:1      - Unknown word (mapfile)    -- mapfile -t ga < <(cmake -P cmake
-doc/contributor/howto-guide-declare-a-library-ga.md:95:36     - Unknown word (quickstarts) -- the GA targets in the quickstarts
 doc/contributor/howto-guide-find-missing-service-protos.md:91:33     - Unknown word (protofiles) -- we build the list of protofiles that are listed in
 doc/contributor/howto-guide-setup-cmake-environment.md:63:48     - Unknown word (buildsystems) -- $HOME/vcpkg/scripts/buildsystems/vcpkg.cmake
 doc/contributor/howto-guide-setup-development-workstation.md:137:11    - Unknown word (cloudcxxrc) -- ) >$HOME/.cloudcxxrc
@@ -525,6 +525,7 @@ google/cloud/bigtable/benchmarks/random_mutation.cc:31:33     - Unknown word (Za
 google/cloud/bigtable/benchmarks/random_mutation.cc:31:8      - Unknown word (ABCDEFGHIJLKMNOPQRSTUVWXY) -- "ABCDEFGHIJLKMNOPQRSTUVWXYZabcdefghijlkmnopqrstuvwxyz
 google/cloud/bigtable/benchmarks/scan_async_throughput_benchmark.cc:105:34    - Unknown word (lprofiler)  -- copt=-g --linkopt='-lprofiler' \
 google/cloud/bigtable/bigtable_client_unit_tests.bzl:58:15     - Unknown word (directpath) -- "internal/directpath_diagnostics_test.cc
+google/cloud/bigtable/bigtable_client_unit_tests.bzl:73:39     - Unknown word (ewma)       -- sessions/transport/peak_ewma_tracker_test.cc",
 google/cloud/bigtable/column_family.h:155:43    - Unknown word (Differencer) -- protobuf::util::MessageDifferencer::Equivalent(a.gc_rule
 google/cloud/bigtable/data_connection.cc:225:41    - Unknown word (cloudpath)  -- directpath_options, Options cloudpath_options) {
 google/cloud/bigtable/doc/bigtable-samples-grpc-credentials.dox:41:33     - Unknown word (googleusercontent) -- client_id": "XXXXXX.apps.googleusercontent.com",
@@ -535,12 +536,16 @@ google/cloud/bigtable/internal/async_row_reader.cc:111:31    - Unknown word (cnt
 google/cloud/bigtable/internal/async_row_reader_test.cc:462:37    - Unknown word (Doesnt)     -- AsyncRowReaderTest, ParserEofDoesntFailOnUnfinishedRowIfRowLimit
 google/cloud/bigtable/internal/client_configuration_manager_test.cc:523:15    - Unknown word (entrantly)  -- // Re-entrantly query manager state
 google/cloud/bigtable/internal/data_connection_impl.h:53:49     - Unknown word (addind)     -- this option in favor of addind a member variable to
-google/cloud/bigtable/internal/defaults_test.cc:1399:22   - Unknown word (notgoogleapis) -- "bigtable.notgoogleapis.com",
+google/cloud/bigtable/internal/defaults_test.cc:1400:22   - Unknown word (notgoogleapis) -- "bigtable.notgoogleapis.com",
 google/cloud/bigtable/internal/logging_result_set_reader.cc:35:43     - Unknown word (unresumable) -- __func__ << "() << (unresumable)";
 google/cloud/bigtable/internal/partial_result_set_source_test.cc:275:41    - Unknown word (AAAAAW)     -- resume_token: "AAAAAWVyZXN1bWVfdG9rZW4=",
 google/cloud/bigtable/internal/readrowsparser.h:15:57     - Unknown word (READROWSPARSER) -- CLOUD_BIGTABLE_INTERNAL_READROWSPARSER_H
 google/cloud/bigtable/internal/readrowsparser_acceptance_tests.inc:409:19    - Unknown word (alue)       -- value: "alue-VAL"
 google/cloud/bigtable/internal/readrowsparser_acceptance_tests.inc:571:24    - Unknown word (Multiqualifier) -- TEST_F(AcceptanceTest, MultiqualifierSplits) {
+google/cloud/bigtable/internal/sessions/transport/peak_ewma_tracker_test.cc:38:10     - Unknown word (Ewma)       -- TEST(PeakEwmaTrackerTest, InitialState
+google/cloud/bigtable/internal/sessions/transport/peak_ewma_tracker_test.cc:54:73     - Unknown word (EWMA)       -- without updating latency EWMA.
+google/cloud/bigtable/internal/sessions/transport/session_stream_test.cc:546:61    - Unknown word (GOAWAY)     -- CLOSE_SESSION_REASON_GOAWAY);
+google/cloud/bigtable/internal/sessions/transport/session_stream_test.cc:943:40    - Unknown word (Fmaterialized) -- "%2Finstances%2Fi%2FmaterializedViews%2Fmv1"
 google/cloud/bigtable/internal/table_schema_metrics_test.cc:1780:53   - Unknown word (gfet)       -- emplace("server-timing", "gfet4t7; dur=10.5");
 google/cloud/bigtable/mutations.h:160:15    - Unknown word (vexpressed) -- * in seconds,vexpressed as a `std::ratio<>`
 google/cloud/bigtable/row_range_test.cc:182:31    - Unknown word (fooa)       -- TRUE(range.Contains("fooa"));
@@ -674,17 +679,19 @@ google/cloud/internal/build_info.cc.in:25:4      - Unknown word (NOLINTNEXTLINE)
 google/cloud/internal/compute_engine_util.h:26:49     - Unknown word (sevrre)     -- query a GCE metadata sevrre.
 google/cloud/internal/curl_rest_client_integration_test.cc:114:21    - Unknown word (httbin)     -- // TODO(#8396): httbin.org doesn't send back
 google/cloud/internal/curl_rest_client_integration_test.cc:284:66    - Unknown word (valu)       -- authorization: other-valu")),
+google/cloud/internal/curl_rest_client_test.cc:793:31    - Unknown word (HTAB)       -- Valid headers (including HTAB, obs-text, and empty
 google/cloud/internal/curl_wrappers_test.cc:55:14     - Unknown word (Casse)      -- struct TestCasse {
 google/cloud/internal/debug_string_protobuf_test.cc:159:43    - Unknown word (unredacted) -- FieldDescriptorProto* unredacted_field =
 google/cloud/internal/detect_gcp_test.cc:43:43     - Unknown word (Loogle)     -- testing::Values("Loogle", "Test", "Google K
 google/cloud/internal/external_account_token_source_aws_test.cc:936:46    - Unknown word (dgst)       -- 215" | openssl  dgst -sha256 -mac HMAC -macopt
 google/cloud/internal/future_impl.h:182:34    - Unknown word (Wmaybe)     -- diagnostic ignored "-Wmaybe-uninitialized"
 google/cloud/internal/grpc_impersonate_service_account.cc:55:46     - Unknown word (TOCTOU)     -- a second file read (TOCTOU) in
-google/cloud/internal/grpc_impersonate_service_account_test.cc:156:46    - Unknown word (cloudkms)   -- set<EndpointOption>("cloudkms.my-tpc.com"));
-google/cloud/internal/grpc_impersonate_service_account_test.cc:725:73    - Unknown word (unioned)    -- logging components are unioned
-google/cloud/internal/http_header_test.cc:145:33    - Unknown word (valuelongerthantruncatelength) -- HttpHeader long_value("key", "valuelongerthantruncatelength");
-google/cloud/internal/http_header_test.cc:146:50    - Unknown word (valuelonge)                    -- DebugString(), Eq("key: valuelonge"));
-google/cloud/internal/http_header_test.cc:181:51    - Unknown word (customvalu)                    -- goog-encryption-key: customvalu"));
+google/cloud/internal/grpc_impersonate_service_account_test.cc:161:46    - Unknown word (cloudkms)   -- set<EndpointOption>("cloudkms.test-ud.net"));
+google/cloud/internal/grpc_impersonate_service_account_test.cc:737:73    - Unknown word (unioned)    -- logging components are unioned
+google/cloud/internal/http_header_test.cc:155:33    - Unknown word (valuelongerthantruncatelength) -- HttpHeader long_value("key", "valuelongerthantruncatelength");
+google/cloud/internal/http_header_test.cc:156:50    - Unknown word (valuelonge)                    -- DebugString(), Eq("key: valuelonge"));
+google/cloud/internal/http_header_test.cc:191:51    - Unknown word (customvalu)                    -- goog-encryption-key: customvalu"));
+google/cloud/internal/oauth2_external_account_credentials_test.cc:1950:13   - Unknown word (eaau)       -- auto make_eaau_config = [](std::string
 google/cloud/internal/oauth2_gdch_service_account_credentials_test.cc:336:45    - Unknown word (GDCHJWT)    -- ceAccountCredentialsTest, MakeGDCHJWTAssertion) {
 google/cloud/internal/oauth2_refreshing_credentials_wrapper.h:40:16     - Unknown word (refreshable) -- * Wrapper for refreshable parts of a Credentials
 google/cloud/internal/oauth2_service_account_credentials_test.cc:125:33    - Unknown word (Cerl)       -- constexpr kAuthProviderX509CerlUrl =
@@ -693,9 +700,9 @@ google/cloud/internal/oauth2_service_account_credentials_test.cc:677:13    - Unk
 google/cloud/internal/opentelemetry_context.h:36:8      - Unknown word (GAPICs)     -- * For GAPICs, the size never exceeds
 google/cloud/internal/populate_common_options_test.cc:98:11     - Unknown word (optionses)  -- Options optionses[] = {
 google/cloud/internal/rest_opentelemetry_test.cc:55:8      - Unknown word (aaabbbbb)   -- "aaabbbbb";
-google/cloud/internal/unified_grpc_credentials.cc:227:9     - Unknown word (Validatable) -- bool HasValidatableAdcSource(AdcLookup const
-google/cloud/internal/unified_grpc_credentials_test.cc:1026:47   - Unknown word (paramgen)   -- newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes
-google/cloud/internal/unified_rest_credentials_test.cc:2534:64   - Unknown word (unroutable) -- redentials() overload with an unroutable
+google/cloud/internal/unified_grpc_credentials.cc:295:9     - Unknown word (Validatable) -- bool HasValidatableAdcSource(AdcLookup const
+google/cloud/internal/unified_grpc_credentials_test.cc:1032:47   - Unknown word (paramgen)   -- newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes
+google/cloud/internal/unified_rest_credentials_test.cc:2550:64   - Unknown word (unroutable) -- redentials() overload with an unroutable
 google/cloud/internal/win32/parse_service_account_p12_file.cc:138:10    - Unknown word (HCRYPTPROV) -- StatusOr<HCRYPTPROV> GetCertificatePrivateKey
 google/cloud/internal/win32/parse_service_account_p12_file.cc:243:64    - Unknown word (NOCR)       -- BASE64 | CRYPT_STRING_NOCR, nullptr,
 google/cloud/internal/win32/parse_service_account_p12_file.cc:41:19     - Unknown word (HCERTSTORE) -- void operator()(HCERTSTORE store) const { CertCloseStore
@@ -843,9 +850,9 @@ google/cloud/storage/benchmarks/async_throughput_benchmark.cc:97:11     - Unknow
 google/cloud/storage/bucket_autoclass.h:49:66     - Unknown word (tscu)       -- system_clock::time_point tscu)
 google/cloud/storage/bucket_encryption.h:139:61    - Unknown word (gmek)       -- edEncryptionEnforcementConfig gmek,
 google/cloud/storage/bucket_metadata.cc:240:14    - Unknown word (subpatch)   -- if (labels_subpatch_dirty_) {
-google/cloud/storage/client.cc:685:67    - Unknown word (iamapi)     -- "/iamapi");
-google/cloud/storage/client_sign_policy_document_test.cc:132:55    - Unknown word (Ymxv)       -- blob = "dGVzdC1zaWduZWQtYmxvYg==";
-google/cloud/storage/client_sign_url_test.cc:224:57    - Unknown word (Fgoog)      -- 1%2Fauto%2Fstorage%2Fgoog4_request"
+google/cloud/storage/client.cc:689:67    - Unknown word (iamapi)     -- "/iamapi");
+google/cloud/storage/client_sign_policy_document_test.cc:134:55    - Unknown word (Ymxv)       -- blob = "dGVzdC1zaWduZWQtYmxvYg==";
+google/cloud/storage/client_sign_url_test.cc:226:57    - Unknown word (Fgoog)      -- 1%2Fauto%2Fstorage%2Fgoog4_request"
 google/cloud/storage/doc/parallel-uploads-design.md:232:23    - Unknown word (Streambufs) -- `ParallelObjectWriteStreambufs`
 google/cloud/storage/doc/parallel-uploads-design.md:279:68    - Unknown word (intiating)  -- has two versions - intiating the
 google/cloud/storage/doc/setup-test-resources.md:100:12    - Unknown word (keyrings)   -- gcloud kms keyrings create ${KR} --location
@@ -899,27 +906,36 @@ google/cloud/storage/hashing_options_test.cc:57:16     - Unknown word (IEBA)    
 google/cloud/storage/internal/async/connection_impl_appendable_upload_test.cc:135:40    - Unknown word (wopt)       -- grpc::WriteOptions wopt) {
 google/cloud/storage/internal/async/connection_impl_read_hash_test.cc:17:11     - Unknown word (pratap)     -- // TODO(v-pratap): Remove this when EnableMD
 google/cloud/storage/internal/async/connection_impl_upload_test.cc:496:42    - Unknown word (eksb)       -- sha256_bytes: "test-eksb"
+google/cloud/storage/internal/async/connection_metrics_test.cc:503:52    - Unknown word (fghi)       -- storage::WritePayload("fghi")).get();
+google/cloud/storage/internal/async/connection_metrics_test.cc:653:60    - Unknown word (defg)       -- storage::WritePayload("defg")).get(),
+google/cloud/storage/internal/async/hedged_open_stream_test.cc:1028:50   - Unknown word (wlock)      -- unique_lock<std::mutex> wlock(gate_mu);
 google/cloud/storage/internal/async/insert_object.cc:50:21     - Unknown word (Subcord)    -- auto next = data_.Subcord(0, n);
 google/cloud/storage/internal/async/writer_connection_buffered.cc:817:39    - Unknown word (unsatisified) -- call that returns an unsatisified future until the buffer
 google/cloud/storage/internal/connection_impl_file_upload_test.cc:221:49    - Unknown word (sdlkj)      -- resumable&upload_id=xa298sd_sdlkj2";
 google/cloud/storage/internal/grpc/configure_client_context_test.cc:102:65    - Unknown word (AAAAAQ)     -- Pair(kFeaturesHeader, "AAAAAQ==")));
-google/cloud/storage/internal/grpc/default_options_test.cc:152:30    - Unknown word (Testbench)  -- DefaultOptionsGrpc, GrpcTestbenchStillInsecureWithRestEmulator
+google/cloud/storage/internal/grpc/default_options_test.cc:153:30    - Unknown word (Testbench)  -- DefaultOptionsGrpc, GrpcTestbenchStillInsecureWithRestEmulator
 google/cloud/storage/internal/grpc/metrics_exporter_impl_test.cc:897:75    - Unknown word (Doma)       -- vateServiceConnectWithUniverseDoma"
 google/cloud/storage/internal/grpc/metrics_exporter_impl_test.cc:903:49    - Unknown word (examplegoogleapis) -- SuffixWithoutLabel", "examplegoogleapis.com",
-google/cloud/storage/internal/grpc/object_request_parser_test.cc:63:33     - Unknown word (Cuakt)      -- md5) : StEvo2V/qoDCuaktZSw3IQ==
-google/cloud/storage/internal/grpc/stub.cc:372:10    - Unknown word (wopts)      -- auto wopts = grpc::WriteOptions
+google/cloud/storage/internal/grpc/metrics_stub_test.cc:1441:66   - Unknown word (unflushed)  -- StatusCode::kAborted, "unflushed"));
+google/cloud/storage/internal/grpc/metrics_stub_test.cc:1461:6    - Unknown word (Unflushed)  -- // Unflushed write failing on Finish
+google/cloud/storage/internal/grpc/object_request_parser_test.cc:64:33     - Unknown word (Cuakt)      -- md5) : StEvo2V/qoDCuaktZSw3IQ==
+google/cloud/storage/internal/grpc/stub.cc:455:10    - Unknown word (wopts)      -- auto wopts = grpc::WriteOptions
+google/cloud/storage/internal/grpc/stub_test.cc:1229:39   - Unknown word (Cloudpath)  -- LoopbackPeerRecordsCloudpathNetworkPath) {
 google/cloud/storage/internal/hedged_object_read_source_test.cc:496:63    - Unknown word (unblocker)  -- failure and notify the unblocker thread.
-google/cloud/storage/internal/logging_stub_test.cc:467:31    - Unknown word (JIHGFEDCBA) -- echo -n "9876543210-JIHGFEDCBA-9876543210" | openssl
+google/cloud/storage/internal/logging_stub_test.cc:503:31    - Unknown word (JIHGFEDCBA) -- echo -n "9876543210-JIHGFEDCBA-9876543210" | openssl
 google/cloud/storage/internal/metrics_attributes.cc:135:35    - Unknown word (aabb)       -- mapped IPv6 (::ffff:aabb:ccdd) against 34.12
 google/cloud/storage/internal/metrics_attributes.cc:135:40    - Unknown word (ccdd)       -- mapped IPv6 (::ffff:aabb:ccdd) against 34.126.0.0
 google/cloud/storage/internal/metrics_attributes.cc:83:21     - Unknown word (dcolon)     -- std::size_t const dcolon = ip.find("::");
 google/cloud/storage/internal/object_requests_test.cc:267:42    - Unknown word (NEFCQ)      -- Not(HasSubstr("MTIzNEFCQ0Q=")));
 google/cloud/storage/internal/object_requests_test.cc:288:38    - Unknown word (QUJDRD)     -- actual, Not(HasSubstr("QUJDRDEyMzQ=")));
-google/cloud/storage/internal/object_write_streambuf_test.cc:368:39    - Unknown word (Putn)       -- ectWriteStreambufTest, MixPutcPutn) {
-google/cloud/storage/internal/rest/stub_test.cc:1214:14   - Unknown word (Fdst)       -- "dir%2Fdst.txt",
+google/cloud/storage/internal/object_write_streambuf_test.cc:497:39    - Unknown word (Putn)       -- ectWriteStreambufTest, MixPutcPutn) {
+google/cloud/storage/internal/rest/metrics_rest_client_test.cc:136:51    - Unknown word (ttfbs)      -- string, std::string>> ttfbs;
+google/cloud/storage/internal/rest/metrics_rest_client_test.cc:929:6     - Unknown word (Retryability) -- // Retryability pinning: retryable HTTP
+google/cloud/storage/internal/rest/stub_test.cc:1601:14   - Unknown word (Schemeless) -- "SchemelessRestEndpointRejectsHttps
+google/cloud/storage/internal/rest/stub_test.cc:2109:14   - Unknown word (Fdst)       -- "dir%2Fdst.txt",
 google/cloud/storage/internal/retry_logging.cc:33:14     - Unknown word (greppable)  -- // A stable, greppable prefix. Applications
 google/cloud/storage/internal/retry_logging_test.cc:166:35    - Unknown word (recognisable) -- opaque token with no recognisable structure is still redacted
-google/cloud/storage/internal/storage_stub_factory_test.cc:459:34    - Unknown word (schemeless) -- non-numeric port, a schemeless value with a path, query
+google/cloud/storage/internal/storage_stub_factory_test.cc:469:57    - Unknown word (schemeless) -- invalid DNS hostname, a schemeless value with a
 google/cloud/storage/internal/tracked_features_test.cc:74:36     - Unknown word (AAAABA)     -- EncodeFeatureMask(4), "AAAABA==");
 google/cloud/storage/internal/tracked_features_test.cc:94:45     - Unknown word (AQAAAA)     -- codeFeatureMask(0x01000000), "AQAAAA==");
 google/cloud/storage/internal/tuple_filter_test.cc:66:25     - Unknown word (rvalues)    -- Test that forwarding rvalues works.
@@ -928,7 +944,7 @@ google/cloud/storage/policy_document_test.cc:201:14    - Unknown word (rsapostte
 google/cloud/storage/quickstart/README.md:109:20    - Unknown word (Tbits)      -- workloads (several Tbits/s of upload and/or download
 google/cloud/storage/testing/detect_sanitizers.h:21:25     - Unknown word (Gunicorn)   -- blocks GCS emulator (Gunicorn) workers, triggering
 google/cloud/storage/testing/mock_generic_stub.h:30:17     - Unknown word (Googlemock) -- * Implements a Googlemock for the (generated)
-google/cloud/storage/tests/CMakeLists.txt:136:30    - Unknown word (MWLID)      -- Managed Workload Identity (MWLID) integration test is
+google/cloud/storage/tests/CMakeLists.txt:137:30    - Unknown word (MWLID)      -- Managed Workload Identity (MWLID) integration test is
 google/cloud/storage/tests/managed_workload_integration_test.cc:68:36     - Unknown word (mwlid)      -- const object_name = "mwlid-test-rest-" + random
 google/cloud/storage/tests/object_read_large_integration_test.cc:42:39     - Unknown word (statm)      -- ifstream("/proc/self/statm");
 google/cloud/storage/tests/signed_url_conformance_test.cc:156:41    - Unknown word (bucketboundhostname) -- cketBoundHostname(test_params.bucketboundhostname());
@@ -956,9 +972,9 @@ google/cloud/tpu/v1/tpu_client.h:449:7     - Unknown word (Reimages)   -- /// Re
 google/cloud/tracing_options_test.cc:65:14     - Unknown word (unparseable) -- // Unknown/unparseable options are ignored
 google/cloud/translate/v3/translation_client.h:169:24    - Unknown word (regionalized) -- // For global (non-regionalized) requests, use `location
 google/cloud/universalledger/v1/internal/universal_ledger_auth_decorator.h:19:39     - Unknown word (UNIVERSALLEDGER) -- CLOUD_CPP_GOOGLE_CLOUD_UNIVERSALLEDGER_V1_INTERNAL_UNIVERSAL
-google/cloud/universe_domain_test.cc:245:188   - Unknown word (Yomo)       -- uGUtox/U8/sQQ\nX3IM7YomoAWiNKWwBVskpXWj7L9dLkqhyQ
-google/cloud/universe_domain_test.cc:245:200   - Unknown word (Vskp)       -- sQQ\nX3IM7YomoAWiNKWwBVskpXWj7L9dLkqhyQ==\n---
-google/cloud/universe_domain_test.cc:245:211   - Unknown word (Lkqhy)      -- YomoAWiNKWwBVskpXWj7L9dLkqhyQ==\n-----END EC PRIVATE
+google/cloud/universe_domain_test.cc:247:188   - Unknown word (Yomo)       -- uGUtox/U8/sQQ\nX3IM7YomoAWiNKWwBVskpXWj7L9dLkqhyQ
+google/cloud/universe_domain_test.cc:247:200   - Unknown word (Vskp)       -- sQQ\nX3IM7YomoAWiNKWwBVskpXWj7L9dLkqhyQ==\n---
+google/cloud/universe_domain_test.cc:247:211   - Unknown word (Lkqhy)      -- YomoAWiNKWwBVskpXWj7L9dLkqhyQ==\n-----END EC PRIVATE
 google/cloud/video/doc/environment-variables.dox:21:40     - Unknown word (videostitcher) -- (which defaults to "videostitcher.googleapis.com")
 google/cloud/videointelligence/v1/internal/video_intelligence_auth_decorator.h:19:39     - Unknown word (VIDEOINTELLIGENCE) -- CLOUD_CPP_GOOGLE_CLOUD_VIDEOINTELLIGENCE_V1_INTERNAL_VIDEO_INTELLIGENC
 google/cloud/vision/README.md:29:45     - Unknown word (wakeupcat)  -- samples-data/vision/label/wakeupcat.jpg";
