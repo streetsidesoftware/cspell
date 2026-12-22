@@ -209,7 +209,7 @@ Each is its own PR. None is started.
 
 The file `configLoader.ts` has 1,052 lines and six caches.
 
-1. Find config files: `searchForConfig*`, `#extractStopSearchAtURLs`, `#normalizeDirURL`, `resolveDefaultConfig`,
+1. Find config files: `searchForConfig*`, `#resolveStops`, `#normalizeDirURL`, `resolveDefaultConfig`,
    `getGlobalSettingsAsync`. The `ConfigSearch` class already holds part of it.
 2. Read config files: `readConfigFile`, trust, in-memory files, `registerVirtualFiles`.
 3. Resolve paths: `resolveFilename`, `#readImport` and `isMissingLocalFile` for imports; the dictionary definition's
