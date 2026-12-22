@@ -103,8 +103,11 @@ export interface SearchForConfigFileOptions {
     /**
      * Directories where the search stops.
      *
-     * - A path or a `URL` is inclusive: a configuration file in that directory is still found.
+     * - A path, a `URL`, or a {@link StopAtLocation} without `exclusive`, is inclusive: a configuration file in that
+     *   directory is still found.
      * - A {@link StopAtLocation} with `exclusive: true` stops without looking in that directory.
+     *
+     * A URL that doesn't end in `/` is taken as a file, and the search stops at its directory.
      */
     stopSearchAt?: StopSearchAt;
 }
@@ -263,10 +266,7 @@ export class ConfigLoader implements IConfigLoader {
     protected globalSettings: CSpellSettingsI | undefined;
     protected cspellConfigFileReaderWriter: CSpellConfigFileReaderWriter;
     protected configSearch: ConfigSearch;
-    /**
-     * The converted stops, keyed by the list given, or by the options for a single stop.
-     */
-    protected stopSearchAtCache: WeakMap<object, (URL | StopAtLocation)[]> = new WeakMap();
+    protected stopSearchAtCache: WeakMap<SearchForConfigFileOptions, (URL | StopAtLocation)[]> = new WeakMap();
 
     protected toDispose: { dispose: () => void }[] = [];
 
@@ -528,7 +528,9 @@ export class ConfigLoader implements IConfigLoader {
         };
 
         const result = this._mergeConfigFileWithImports(cfgFile, pnp, referencedBy);
-        this.cachedMergedConfig.set(cfgFile, { pnpSettings, referencedBy, result });
+        // Copy the values. The caller can change its object later.
+        const { usePnP, pnpFiles } = pnpSettings ?? {};
+        this.cachedMergedConfig.set(cfgFile, { pnpSettings: { usePnP, pnpFiles }, referencedBy, result });
         return result;
     }
 
@@ -796,13 +798,11 @@ export class ConfigLoader implements IConfigLoader {
 
     async #resolveStops(options: SearchForConfigOptions | undefined): Promise<(URL | StopAtLocation)[] | undefined> {
         if (!options?.stopSearchAt) return undefined;
-        const { stopSearchAt } = options;
-        const key = Array.isArray(stopSearchAt) ? stopSearchAt : options;
-        const cached = this.stopSearchAtCache.get(key);
+        const cached = this.stopSearchAtCache.get(options);
         if (cached) return cached;
 
-        const stops = await Promise.all([stopSearchAt].flat().map((stop) => this.#resolveStop(stop)));
-        this.stopSearchAtCache.set(key, stops);
+        const stops = await Promise.all([options.stopSearchAt].flat().map((stop) => this.#resolveStop(stop)));
+        this.stopSearchAtCache.set(options, stops);
         return stops;
     }
 
