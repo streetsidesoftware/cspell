@@ -494,6 +494,13 @@ describe('Validate search/load config files', () => {
         expect(await searchForConfig(stopDir, { usePnP: true })).not.toBe(first);
     });
 
+    test('that a `pnpFiles` list changed by the caller does not match an earlier merge', async () => {
+        const pnpFiles = ['a.pnp.cjs'];
+        const first = await searchForConfig(stopDir, { usePnP: false, pnpFiles });
+        pnpFiles[0] = 'b.pnp.cjs';
+        expect(await searchForConfig(stopDir, { usePnP: false, pnpFiles })).not.toBe(first);
+    });
+
     test('that clearing the cache clears the stops found for a search', async () => {
         const testDir = await createTempFolder(import.meta.url);
         try {

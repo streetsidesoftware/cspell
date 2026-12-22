@@ -528,9 +528,9 @@ export class ConfigLoader implements IConfigLoader {
         };
 
         const result = this._mergeConfigFileWithImports(cfgFile, pnp, referencedBy);
-        // Copy the values. The caller can change its object later.
-        const { usePnP, pnpFiles } = pnpSettings ?? {};
-        this.cachedMergedConfig.set(cfgFile, { pnpSettings: { usePnP, pnpFiles }, referencedBy, result });
+        // Copy the values. The caller can change its object and its list later.
+        const mergedWith = { usePnP: pnpSettings?.usePnP, pnpFiles: pnpSettings?.pnpFiles?.slice() };
+        this.cachedMergedConfig.set(cfgFile, { pnpSettings: mergedWith, referencedBy, result });
         return result;
     }
 
