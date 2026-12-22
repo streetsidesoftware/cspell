@@ -20,6 +20,8 @@ export interface FingerprintOptions {
     defaultConfiguration?: boolean;
     /** Whether a config file with no version and no globRoot takes the root as its glob root. */
     legacyGlobBehavior?: boolean | undefined;
+    /** Whether `${env:NAME}` is replaced in config files. */
+    envSubstitution?: boolean | undefined;
     dictionary?: string[] | undefined;
     disableDictionary?: string[] | undefined;
     forceCheck?: boolean;
@@ -31,37 +33,23 @@ export interface FingerprintOptions {
  * `undefined` when none are set.
  */
 export function calcCacheFingerprint(options: FingerprintOptions, root: string): string | undefined {
-    const {
-        languageId,
-        locale,
-        report,
-        showSuggestions,
-        validateDirectives,
-        stopConfigSearchAt,
-        configUrls,
-        configSearch,
-        defaultConfiguration,
-        legacyGlobBehavior,
-        dictionary,
-        disableDictionary,
-        forceCheck,
-        maxFileSize,
-    } = options;
+    const f = options;
     const values = {
-        languageId: languageId || undefined,
-        locale: locale || undefined,
-        report: report || undefined,
-        showSuggestions,
-        validateDirectives,
-        stopConfigSearchAt: stopConfigSearchAt?.length ? relativeStopFolders(stopConfigSearchAt, root) : undefined,
-        config: configUrls?.length ? configUrls.map((url) => relativeConfigPath(url, root)) : undefined,
-        configSearch: configSearch === false ? false : undefined,
-        defaultConfiguration: defaultConfiguration === false ? false : undefined,
-        legacyGlobBehavior,
-        dictionary: dictionary?.length ? dictionary : undefined,
-        disableDictionary: disableDictionary?.length ? disableDictionary : undefined,
-        forceCheck: forceCheck || undefined,
-        maxFileSize: maxFileSize || undefined,
+        languageId: f.languageId || undefined,
+        locale: f.locale || undefined,
+        report: f.report || undefined,
+        showSuggestions: f.showSuggestions || undefined,
+        validateDirectives: f.validateDirectives,
+        stopConfigSearchAt: f.stopConfigSearchAt?.length ? relativeStopFolders(f.stopConfigSearchAt, root) : undefined,
+        config: f.configUrls?.length ? f.configUrls.map((url) => relativeConfigPath(url, root)) : undefined,
+        configSearch: f.configSearch && undefined,
+        defaultConfiguration: f.defaultConfiguration && undefined,
+        legacyGlobBehavior: f.legacyGlobBehavior,
+        envSubstitution: f.envSubstitution && undefined,
+        dictionary: f.dictionary?.length ? f.dictionary : undefined,
+        disableDictionary: f.disableDictionary?.length ? f.disableDictionary : undefined,
+        forceCheck: f.forceCheck || undefined,
+        maxFileSize: f.maxFileSize || undefined,
     };
     const json = JSON.stringify(values);
     return json === '{}' ? undefined : json;

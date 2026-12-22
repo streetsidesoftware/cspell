@@ -422,7 +422,7 @@ function dDef(opts: DDef): DictionaryDefinitionInternal {
  */
 function substitutedDef(opts: DDef): DictionaryDefinitionInternal {
     const configUrl = pathToFileURL(__filename);
-    return di(opts, configUrl, new EnvSubstitution(configUrl));
+    return di(opts, configUrl, new EnvSubstitution(configUrl, true));
 }
 
 // cspell:ignore unstub

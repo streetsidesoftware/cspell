@@ -65,12 +65,20 @@ path with `${env:NAME}` in settings passed straight to the API fails to load. CS
 A variable can supply a URL, as in `${env:BASE}/words.txt` with `BASE` holding a URL. That variable must start the path,
 and no other `${` can appear in the path or in the variable's value. A later version may allow more.
 
+## Disabling the substitution
+
+The substitution of `${env:NAME}` is enabled by default. A run can disable it, with `--no-env-substitution` or through
+the API, and it's always disabled when the config loader isn't trusted. Anchors are replaced either way.
+
+While it's disabled, no variable can be read, so a path with `${env:NAME}` in it fails like any other substitution.
+
 ## When a substitution fails
 
 If a substitution in a path fails, none of the path's placeholders is replaced, and the config file is rejected, as if
 it couldn't be read. A substitution fails when:
 
 - the variable isn't set;
+- the substitution is disabled;
 - cspell isn't allowed to read the variable, in Deno;
 - the substituted path isn't a valid URL;
 - the substituted path is a URL, and the variable that supplies it doesn't start the path, or another `${` appears

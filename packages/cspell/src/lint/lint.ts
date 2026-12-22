@@ -98,6 +98,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         getDefaultConfigLoader().setContext({
             root: cfg.options.root ? cfg.rootUrl : undefined,
             legacyGlobBehavior: cfg.options.legacyGlobBehavior,
+            envSubstitution: cfg.options.envSubstitution,
         });
 
         const configInfo: ConfigInfo = await readConfig(cfg.configFile, cfg.root, cfg.stopConfigSearchAt);
