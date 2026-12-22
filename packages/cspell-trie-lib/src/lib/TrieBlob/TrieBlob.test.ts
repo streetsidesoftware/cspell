@@ -1,3 +1,5 @@
+import assert from 'node:assert';
+
 import { describe, expect, test } from 'vitest';
 
 import { readTrieBlobFromConfig } from '../../test/dictionaries.test.helper.ts';
@@ -114,6 +116,86 @@ describe('TrieBlob ITrie support methods', () => {
         const children = new Map(entries);
         expect(children.has('🍎')).toBe(true);
         expect(keys).toEqual(firstChars);
+    });
+});
+
+describe('TrieBlob with a string table', async () => {
+    const enUS = await readTrieBlobFromConfig('@cspell/dict-en_us/cspell-ext.json');
+
+    // `decodeBin` matches how a compiled dictionary is loaded.
+    function build(words: string[]): TrieBlob {
+        const tb = TrieBlobBuilder.fromWordList(words, undefined, { useStringTable: true, optimize: true });
+        return TrieBlob.decodeBin(tb.encodeBin());
+    }
+
+    test.each`
+        comment                                | words
+        ${'a single word'}                     | ${['worktree']}
+        ${'a single letter'}                   | ${['w']}
+        ${'a word that starts a longer one'}   | ${['worktree', 'worktrees']}
+        ${'words that share an ending'}        | ${['jumping', 'running', 'walking']}
+        ${'words that share a start'}          | ${['workbench', 'workspace', 'worktree']}
+        ${'multi-byte characters'}             | ${['café', 'cafés', '😀😎', '😀🍎🍌']}
+        ${'forbidden and non-strict prefixes'} | ${['!worktree', 'English', '~english']}
+    `('find only the words: $comment', ({ words }: { words: string[] }) => {
+        const tb = build(words);
+        const root = tb.getRoot();
+        const starts = new Set(words.flatMap((word) => [...word].map((_, i, chars) => chars.slice(0, i).join(''))));
+        const candidates = [...new Set([...words, ...starts, ...words.map((w) => w + 'x')])];
+        const expected = candidates.filter((text) => words.includes(text));
+
+        expect([...tb.words()].sort()).toEqual([...words].sort());
+        expect(candidates.filter((text) => tb.has(text))).toEqual(expected);
+        expect(candidates.filter((text) => root.findExact?.(text))).toEqual(expected);
+        expect(candidates.filter((text) => root.getNode?.(text)?.eow)).toEqual(expected);
+    });
+
+    test('continue from every position in a word', () => {
+        const words = ['café', 'cafés', 'worktree', 'worktrees', '😀🍎🍌'];
+        const tb = build(words);
+        const root = tb.getRoot();
+
+        for (const chars of words.map((word) => [...word])) {
+            for (let i = 0; i <= chars.length; ++i) {
+                const start = chars.slice(0, i).join('');
+                const rest = chars.slice(i).join('');
+                const matching = words.filter((word) => word.startsWith(start));
+                const nextChars = new Set(matching.map((word) => [...word][i]).filter((c) => c));
+
+                expect([...tb.words(start)], start).toEqual(matching);
+
+                const node = root.getNode?.(start);
+                assert(node, start);
+                expect(node.findExact?.(rest), `${start}|${rest}`).toBe(true);
+                expect(node.getNode?.(rest)?.eow, `${start}|${rest}`).toBe(true);
+                expect(node.hasChildren(), start).toBe(nextChars.size > 0);
+                expect(new Set(node.keys()), start).toEqual(nextChars);
+
+                const resolved = root.resolveId(node.id);
+                expect(resolved.eow, start).toBe(node.eow);
+                expect(resolved.hasChildren(), start).toBe(node.hasChildren());
+                expect([...resolved.keys()], start).toEqual([...node.keys()]);
+            }
+        }
+    });
+
+    test('forbidden and non-strict words', () => {
+        const tb = build(['!worktree', 'English', '~english']);
+        expect(tb.isForbiddenWord('worktree')).toBe(true);
+        expect(tb.isForbiddenWord('work')).toBe(false);
+        expect(tb.find('english', false)?.found).toBe('english');
+        expect(tb.find('eng', false)?.found).toBe(false);
+    });
+
+    test('find every word in a large list, and nothing else', () => {
+        const words = [...enUS.words()].filter((word) => /^[a-z]+$/.test(word));
+        const tb = build(words);
+        const expected = new Set(words);
+        const starts = new Set(words.flatMap((word) => [word.slice(0, -1), word.slice(0, -2), word.slice(0, 3)]));
+
+        expect(words.length).toBeGreaterThan(100_000);
+        expect(words.filter((word) => !tb.has(word))).toEqual([]);
+        expect([...starts].filter((text) => tb.has(text) && !expected.has(text))).toEqual([]);
     });
 });
 

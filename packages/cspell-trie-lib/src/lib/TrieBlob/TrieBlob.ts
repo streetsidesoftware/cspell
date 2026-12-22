@@ -127,7 +127,7 @@ export class TrieBlob implements TrieData {
             findExact: this.has.bind(this),
             find: this.find.bind(this),
             nodeToITrieNodeId: trieBlobNodeRefToITrieNodeId,
-            fromITrieNodeId: iTrieNodeIdToTrieBlobNodeRefParts,
+            fromITrieNodeId: (id) => this.#cvtToRefPfx(iTrieNodeIdToTrieBlobNodeRefParts(id)),
             hasCompoundWords: this.hasCompoundWords,
             hasForbiddenWords: this.hasForbiddenWords,
             hasNonStrictWords: this.hasNonStrictWords,
@@ -177,9 +177,13 @@ export class TrieBlob implements TrieData {
             const prefixIdx = node >>> pfxShift;
             prefix ||= prefixIdx ? this.#stringTable.getStringBytes(prefixIdx) : undefined;
             const pfxCursor = prefix && createUint8ArrayCursor(prefix, pfx);
-            if (pfxCursor && !matchEntirePrefix(t, pfxCursor)) {
-                // If the text is finished, then we are part way through matching the prefix.
-                return t.done ? { nodeIdx, pfx: pfxCursor.i, prefix } : undefined;
+            if (pfxCursor) {
+                if (!matchEntirePrefix(t, pfxCursor)) {
+                    // If the text is finished, then we are part way through matching the prefix.
+                    return t.done ? { nodeIdx, pfx: pfxCursor.i, prefix } : undefined;
+                }
+                // The text ends where the prefix ends. No `prefix` means it has been consumed.
+                if (t.done) return { nodeIdx, pfx: pfxCursor.i, prefix: undefined };
             }
             prefix = undefined;
             pfx = 0;
@@ -213,7 +217,8 @@ export class TrieBlob implements TrieData {
                 nodeIdx = nodes[i >> 2] >>> 8; // TrieBlob.NodeChildRefShift
             }
         }
-        return { nodeIdx, pfx, prefix };
+        // The node may have a prefix that the text did not reach.
+        return { nodeIdx, pfx, prefix: this.#getNodePrefix(nodeIdx, pfx) };
     }
 
     /**
