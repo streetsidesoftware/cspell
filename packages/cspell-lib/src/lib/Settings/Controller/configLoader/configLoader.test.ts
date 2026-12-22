@@ -171,6 +171,16 @@ describe('Validate CSpellSettingsServer', () => {
         loader.dispose();
     });
 
+    test('the global settings are loaded once for simultaneous requests', async () => {
+        const mockedGetGlobalConfig = vi.mocked(getGlobalConfig);
+        mockedGetGlobalConfig.mockClear();
+        const loader = createConfigLoader();
+        const [a, b] = await Promise.all([loader.getGlobalSettingsAsync(), loader.getGlobalSettingsAsync()]);
+        expect(b).toBe(a);
+        expect(mockedGetGlobalConfig).toHaveBeenCalledOnce();
+        loader.dispose();
+    });
+
     test('makes sure global settings is an object', async () => {
         const settings = await getGlobalSettingsAsync();
         expect(await getGlobalSettingsAsync()).toBe(settings);

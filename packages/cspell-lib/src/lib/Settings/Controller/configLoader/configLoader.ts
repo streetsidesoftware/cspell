@@ -250,7 +250,7 @@ export class ConfigLoader implements IConfigLoader {
         this.configSearch = new ConfigSearch(searchPlaces, trustedSearch, fs);
         this.cspellConfigFileReaderWriter = createReaderWriter(undefined, undefined, createIO(fs));
         this.fileResolver = new FileResolver(fs);
-        this.onReady = this.init();
+        this.onReady = this.resolveDefaultConfig();
         this.subscribeToEvents();
     }
 
@@ -263,7 +263,7 @@ export class ConfigLoader implements IConfigLoader {
     protected cachedPendingConfigFile: AutoResolveMap<string, Promise<Error | CSpellConfigFile>> = new AutoResolveMap();
     protected cachedMergedConfig: WeakMap<CSpellConfigFile, CacheMergeConfigFileWithImports> = new WeakMap();
     protected cachedCSpellConfigFileInMemory: WeakMap<CSpellSettings, Map<string, CSpellConfigFile>> = new WeakMap();
-    protected globalSettings: CSpellSettingsI | undefined;
+    protected globalSettings: Promise<CSpellSettingsI> | undefined;
     protected cspellConfigFileReaderWriter: CSpellConfigFileReaderWriter;
     protected configSearch: ConfigSearch;
     protected stopSearchAtCache: WeakMap<SearchForConfigFileOptions, (URL | StopAtLocation)[]> = new WeakMap();
@@ -346,14 +346,16 @@ export class ConfigLoader implements IConfigLoader {
         return this.mergeConfigFileWithImports(configFile, options);
     }
 
-    public async getGlobalSettingsAsync(): Promise<CSpellSettingsI> {
-        if (!this.globalSettings) {
-            const globalConfFile = await getGlobalConfig();
-            const normalized = await this.mergeConfigFileWithImports(globalConfFile, undefined);
-            normalized.id ??= 'global_config';
-            this.globalSettings = normalized;
-        }
+    public getGlobalSettingsAsync(): Promise<CSpellSettingsI> {
+        this.globalSettings ??= this.#loadGlobalSettings();
         return this.globalSettings;
+    }
+
+    async #loadGlobalSettings(): Promise<CSpellSettingsI> {
+        const globalConfFile = await getGlobalConfig();
+        const normalized = await this.mergeConfigFileWithImports(globalConfFile, undefined);
+        normalized.id ??= 'global_config';
+        return normalized;
     }
 
     public clearCachedSettingsFiles(): void {
@@ -379,17 +381,11 @@ export class ConfigLoader implements IConfigLoader {
         return this.mergeConfigFileWithImports(settingsFile, settings);
     }
 
-    protected init(): Promise<void> {
-        this.onReady = this.resolveDefaultConfig().then(() => undefined);
-        return this.onReady;
-    }
-
-    protected async resolveDefaultConfig(): Promise<URL> {
+    protected async resolveDefaultConfig(): Promise<void> {
         const r = await this.fileResolver.resolveFile(defaultConfigFileModuleRef, srcDirectory);
         const url = toFileURL(r.filename);
         const baseUrl = new URL('../..', url); // go up two directories to get out of the node_modules directory.
         this.cspellConfigFileReaderWriter.setTrustedUrls([baseUrl]);
-        return url;
     }
 
     /**
