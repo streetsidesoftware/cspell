@@ -1990,7 +1990,7 @@ describe('placeholders in config paths', () => {
             expect(extractImportErrors(config).map((e) => e.error.message)).toEqual(expected);
         });
 
-        test('a path that is not replaced is not a dependency', async () => {
+        test('a path that is not replaced is listed as a dependency', async () => {
             const loader = createConfigLoader(undefined, { envSubstitution: false });
             const configFile = loader.createCSpellConfigFile(configURL, {
                 import: ['${env:CSPELL_TEST_SET}/cspell.json', './missing.json'],
@@ -2003,9 +2003,10 @@ describe('placeholders in config paths', () => {
 
             const config = await loader.mergeConfigFileWithImports(configFile);
 
+            const folder = fileURLToPath(new URL('.', configURL));
             expect(extractDependencies(config)).toEqual({
-                configFiles: [fileURLToPath(new URL('missing.json', configURL))],
-                dictionaryFiles: [fileURLToPath(new URL('words.txt', configURL))],
+                configFiles: [folder + '${env:CSPELL_TEST_SET}/cspell.json', path.join(folder, 'missing.json')],
+                dictionaryFiles: ['${env:CSPELL_TEST_SET}/words.txt', path.join(folder, 'words.txt')],
             });
         });
 

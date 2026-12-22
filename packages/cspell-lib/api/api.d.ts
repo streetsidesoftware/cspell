@@ -278,11 +278,6 @@ interface ConfigurationDependencies {
   configFiles: string[];
   dictionaryFiles: string[];
 }
-/**
- * List the files the settings depend on.
- *
- * A path that can't be used because it holds `${env:NAME}` is left out: it doesn't name a file.
- */
 export declare function extractDependencies(settings: CSpellSettingsWSTO | CSpellSettingsI$1): ConfigurationDependencies;
 /**
  * Options that set the root folder used by globs.

@@ -37,7 +37,7 @@ source of truth.
 - [x] Update the doc comments in `resolveFile.ts` that say `${env:NAME}` is replaced.
 - [x] Let a run disable the substitution (`envSubstitution` in the config loader context, `--no-env-substitution`), and
       never substitute in a loader that isn't trusted. A path that isn't replaced is not found, is never looked up, and
-      isn't a dependency in the lint cache.
+      the lint cache records it like a missing file, in `DiskCache`.
 - [x] Tests.
 - [x] PR body.
 

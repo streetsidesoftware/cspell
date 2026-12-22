@@ -201,6 +201,8 @@ export class DiskCache<T extends object> implements FileDataCache<T> {
     }
 
     private async getFileDep(file: string): Promise<Dependency> {
+        // Recorded like a missing file, without looking it up.
+        if (hasEnvPlaceholder(file)) return { f: file };
         if (isUrlLike(file)) {
             if (!file.startsWith('file://')) {
                 return getDependencyForUrl(file);
@@ -234,7 +236,7 @@ export class DiskCache<T extends object> implements FileDataCache<T> {
     }
 
     private resolveFile(file: string): string {
-        if (isUrlLike(file)) {
+        if (isUrlLike(file) || hasEnvPlaceholder(file)) {
             return file;
         }
         return normalizePath(resolvePath(this.cacheDir, file));
@@ -310,6 +312,13 @@ function setTreeEntry(tree: DependencyCacheTree, deps: Dependency[], update = fa
         d = deps;
     }
     return d;
+}
+
+/**
+ * A path from a config file that still holds `${env:NAME}` doesn't name a file.
+ */
+function hasEnvPlaceholder(file: string): boolean {
+    return file.includes('${env:');
 }
 
 function compDep(a: Dependency, b: Dependency) {
