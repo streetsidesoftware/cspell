@@ -410,7 +410,7 @@ function orderNodes(p: RO<PNode>): PNode[] {
     return nodes.reverse();
 }
 
-/** For debugging suggestions by hand. */
+/** List the steps that led to a suggestion, to debug suggestions by hand. */
 function editHistory(p: RO<PNode>): Pick<PNode, 'i' | 'c' | 'a' | 's'>[] {
     const nodes = orderNodes(p);
     return nodes.map((n) => ({ i: n.i, c: n.c, a: n.a, s: n.s }));
@@ -442,7 +442,7 @@ function prefixLines(content: string, prefix: string): string {
         .join('\n');
 }
 
-/** For debugging suggestions by hand. */
+/** Format the edit costs as text, to debug suggestions by hand. */
 function serializeCostTrie(p: RO<PNode>): string {
     while (p.p) {
         p = p.p;
