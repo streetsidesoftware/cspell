@@ -31,23 +31,25 @@ source of truth.
     - [x] Any other value stops cspell with an error, in the flag and in the variable. The API takes only the three
           names.
     - [x] A config named by `CSPELL_CONFIG_PATH` or `CSPELL_DEFAULT_CONFIG_PATH` counts as named, decided 2026-12-22.
+    - [x] `lint`, `trace`, `check`, `suggest`, and `dictionaries` take the flag, because they load configs. `init` and
+          `config` don't: they never run a config's code.
+    - [x] The API option is `trustLevel`.
   - [ ] Loading: flip the switch after the named configs, and reporters.
+    - [x] A Yarn Plug'n'Play file (`.pnp.cjs`) is project code. It loads for a named config, and not after the switch
+          flips.
   - [ ] Which files count as cspell's own.
   - [ ] Reporting skipped config code.
     - [x] Always report a skip, once for each file, not only with `--verbose`, decided 2026-12-22.
+    - [x] The report states the file and the level, with no advice on how to allow it, decided 2026-12-22. The loader
+          reports the fact, and the host shows it.
 - [ ] Settle the whole-feature questions in the [design questions](../../design-questions.md).
 
 ## Open questions
 
-- The name of the lint API option (`CSpellApplicationOptions`).
 - Later, if config files get a trust setting: when config settings merge, which file's setting takes precedence.
   People will want trust settings in their own config, the one they use. Other people's files are the hard part.
-- Whether the report of a skip says how to allow the config, such as with `--trust-level full`.
-- CLI: which commands get the flags. `lint`, `trace`, `check`, `suggest`, and `dictionaries` take `--config`. `init`
-  and `config` take it too, but they parse the file as text and never run its code.
 - Which packages count as cspell's own. `@cspell/cspell-json-reporter` is a dependency of `cspell`, and
   `@cspell/cspell-junit-reporter` isn't.
-- Yarn Plug'n'Play files (`.pnp.js`, `.pnp.cjs`) aren't loaded while untrusted. Confirm that's wanted.
 
 ## Notes
 
