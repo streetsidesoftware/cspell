@@ -1969,6 +1969,27 @@ describe('placeholders in config paths', () => {
             ]);
         });
 
+        test('two config files with the same import that is not replaced each report it', async () => {
+            const tempDir = await createTempFolder(import.meta.url, 'env-disabled-two-errors');
+            const file = '${env:CSPELL_TEST_SET}/sub.json';
+            for (const name of ['x', 'y']) {
+                await fsp.mkdir(path.join(tempDir, name));
+                await fsp.writeFile(path.join(tempDir, name, 'cspell.json'), JSON.stringify({ import: [file] }));
+            }
+            const loader = createConfigLoader(undefined, { envSubstitution: false });
+            const configFile = loader.createCSpellConfigFile(pathToFileURL(path.join(tempDir, 'cspell.json')), {
+                import: ['./x/cspell.json', './y/cspell.json'],
+            });
+
+            const config = await loader.mergeConfigFileWithImports(configFile);
+
+            const expected = ['x', 'y'].map((name) => {
+                const from = relativeToCwd(pathToFileURL(path.join(tempDir, name, 'cspell.json')));
+                return `Failed to resolve configuration file: "${file}" referenced from "${from}"`;
+            });
+            expect(extractImportErrors(config).map((e) => e.error.message)).toEqual(expected);
+        });
+
         test('a path that is not replaced is not a dependency', async () => {
             const loader = createConfigLoader(undefined, { envSubstitution: false });
             const configFile = loader.createCSpellConfigFile(configURL, {

@@ -358,7 +358,7 @@ describe('Validate the Application', () => {
         vi.stubEnv('CSPELL_TEST_DICT_DIR', 'dicts');
         onTestFinished(() => void vi.unstubAllEnvs());
         const root = j(featuresRoot, 'env-substitution');
-        const cacheLocation = path.resolve('temp/env-substitution/.cspellcache');
+        const cacheLocation = tempLocation('.cspellcache');
         const options: LinterCliOptions = {
             root,
             cache: true,

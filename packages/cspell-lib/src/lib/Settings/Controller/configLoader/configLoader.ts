@@ -943,13 +943,17 @@ async function isMissingLocalFile(fs: VFileSystem, url: URL): Promise<boolean> {
 
 /**
  * The settings of an import that is not found, without looking for it.
- * @param raw - the name as written. It's never resolved, so it can't stand for a real file.
+ *
+ * The file name is the config file's folder and the raw name, joined as text. Import errors are listed by file name, so
+ * the same import in another folder keeps its own error. Resolving it could remove the placeholder and name a real file.
+ * @param raw - the name as written.
  * @param configUrl - the config file that imports it.
  */
 function importNotFound(raw: string, configUrl: URL): CSpellSettingsI {
+    const filename = toFilePathOrHref(new URL('.', configUrl)) + raw;
     return csi({
-        __importRef: { filename: raw, error: new ConfigurationLoaderFailedToResolveError(raw, configUrl) },
-        source: { name: raw, filename: raw },
+        __importRef: { filename, error: new ConfigurationLoaderFailedToResolveError(raw, configUrl) },
+        source: { name: filename, filename },
     });
 }
 
