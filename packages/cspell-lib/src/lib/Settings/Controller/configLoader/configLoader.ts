@@ -394,7 +394,8 @@ export class ConfigLoader implements IConfigLoader {
     protected async resolveDefaultConfig(): Promise<URL> {
         const r = await this.fileResolver.resolveFile(defaultConfigFileModuleRef, srcDirectory);
         const url = toFileURL(r.filename);
-        const baseUrl = new URL('../..', url); // go up two directories to get out of the node_modules directory.
+        // The `node_modules` folder that contains `@cspell/cspell-bundled-dicts`. In this repo, it is the repo root.
+        const baseUrl = new URL('../..', url);
         this.cspellConfigFileReaderWriter.setTrustedUrls([baseUrl]);
         return url;
     }
