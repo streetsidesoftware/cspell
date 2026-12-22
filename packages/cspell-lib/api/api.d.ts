@@ -915,9 +915,6 @@ interface ValidateTextOptions {
    */
   skipValidation?: boolean;
 }
-/**
- * Options for working out the settings of a document.
- */
 interface DocumentSettingsOptions extends RootFolderOptions {
   /**
    * The config loader to use for this document.
@@ -935,7 +932,7 @@ interface DocumentSettingsOptions extends RootFolderOptions {
   configLoader?: IConfigLoader | undefined;
 }
 /**
- * The options for checking a document that can be sent to a worker.
+ * The options that can be sent to a worker to check a document.
  */
 interface ValidateDocumentOptionsBase extends ValidateTextOptions {
   /**
@@ -1156,7 +1153,7 @@ export declare function checkTextDocument(doc: TextDocument | Document, options:
  */
 export declare function validateText(text: string, settings: CSpellUserSettings, options?: ValidateTextOptions): Promise<ValidationIssue[]>;
 /**
- * The options for checking a file that can be sent to a worker.
+ * The options that can be sent to a worker to check a file.
  */
 interface SpellCheckFileOptionsBase extends ValidateDocumentOptionsBase, Pick<CSpellUserSettings, "unknownWords"> {
   /**

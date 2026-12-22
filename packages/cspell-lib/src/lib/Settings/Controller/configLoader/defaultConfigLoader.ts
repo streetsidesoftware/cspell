@@ -100,9 +100,6 @@ export function getDefaultConfigLoader(): IConfigLoader {
     return getDefaultConfigLoaderInternal();
 }
 
-/**
- * The given config loader, or the default one when none is given.
- */
 export function configLoaderOrDefault(configLoader: IConfigLoader | undefined): IConfigLoader {
     return configLoader ?? getDefaultConfigLoader();
 }

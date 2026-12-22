@@ -22,9 +22,6 @@ export interface ValidateTextOptions {
     skipValidation?: boolean;
 }
 
-/**
- * Options for working out the settings of a document.
- */
 export interface DocumentSettingsOptions extends RootFolderOptions {
     /**
      * The config loader to use for this document.
@@ -43,7 +40,7 @@ export interface DocumentSettingsOptions extends RootFolderOptions {
 }
 
 /**
- * The options for checking a document that can be sent to a worker.
+ * The options that can be sent to a worker to check a document.
  */
 export interface ValidateDocumentOptionsBase extends ValidateTextOptions {
     /**

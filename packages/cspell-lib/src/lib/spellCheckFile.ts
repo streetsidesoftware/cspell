@@ -24,10 +24,9 @@ import { toUri } from './util/Uri.js';
 import type { ValidationIssue } from './validator.js';
 
 /**
- * The options for checking a file that can be sent to a worker.
+ * The options that can be sent to a worker to check a file.
  */
-export interface SpellCheckFileOptionsBase
-    extends ValidateDocumentOptionsBase, Pick<CSpellUserSettings, 'unknownWords'> {
+interface SpellCheckFileOptionsBase extends ValidateDocumentOptionsBase, Pick<CSpellUserSettings, 'unknownWords'> {
     /**
      * File encoding
      * @defaultValue 'utf-8'
