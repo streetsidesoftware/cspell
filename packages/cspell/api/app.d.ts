@@ -45,7 +45,7 @@ interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfiguration
   /**
    * Replaces `${env:NAME}` in paths written in a config file with the value of the environment variable.
    *
-   * When disabled, a path with `${env:NAME}` in it is not found.
+   * When disabled, a config file with `${env:NAME}` in a path is rejected.
    *
    * @default true
    */

@@ -347,7 +347,7 @@ interface ConfigLoaderContext {
   /**
    * Replaces `${env:NAME}` in paths written in a config file with the value of the environment variable.
    *
-   * When disabled, a path with `${env:NAME}` in it is not found.
+   * When disabled, a config file with `${env:NAME}` in a path is rejected.
    *
    * A loader that isn't trusted never replaces `${env:NAME}`, even when this is enabled.
    *

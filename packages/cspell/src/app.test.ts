@@ -701,7 +701,6 @@ describe('Validate cli', () => {
     });
 
     describe('--no-env-substitution', () => {
-        // cspell:ignore zqxsubstituted
         test.each`
             flags                        | replaced
             ${[]}                        | ${true}
@@ -715,7 +714,6 @@ describe('Validate cli', () => {
                 ? expect(result).resolves.toBeUndefined()
                 : expect(result).rejects.toThrow(app.CheckFailed));
             const output = JSON.stringify([logger.normalizedHistory(), error.mock.calls]);
-            expect(output.includes('zqxsubstituted')).toBe(!replaced);
             expect(output.includes('${env:CSPELL_TEST_DICT_DIR}/words.txt')).toBe(!replaced);
         });
     });

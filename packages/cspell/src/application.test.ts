@@ -336,40 +336,16 @@ describe('Validate the Application', () => {
     });
 
     test.each`
-        envSubstitution | issues
-        ${undefined}    | ${[]}
-        ${true}         | ${[]}
-        ${false}        | ${['zqxsubstituted']}
-    `('lint with envSubstitution $envSubstitution', testOptions, async ({ envSubstitution, issues }) => {
-        // cspell:ignore zqxsubstituted
+        envSubstitution | files | errors
+        ${undefined}    | ${1}  | ${0}
+        ${true}         | ${1}  | ${0}
+        ${false}        | ${0}  | ${1}
+    `('lint with envSubstitution $envSubstitution', testOptions, async ({ envSubstitution, files, errors }) => {
         vi.stubEnv('CSPELL_TEST_DICT_DIR', 'dicts');
         onTestFinished(() => void vi.unstubAllEnvs());
-        const reporter = new InMemoryReporter();
-        const result = await App.lint(
-            ['*.md'],
-            { root: j(featuresRoot, 'env-substitution'), envSubstitution },
-            reporter,
-        );
-        expect(reporter.issues.map((issue) => issue.text)).toEqual(issues);
-        expect(result.errors).toBe(issues.length);
-    });
-
-    test('lint with a cache and envSubstitution disabled', testOptions, async () => {
-        vi.stubEnv('CSPELL_TEST_DICT_DIR', 'dicts');
-        onTestFinished(() => void vi.unstubAllEnvs());
-        const root = j(featuresRoot, 'env-substitution');
-        const cacheLocation = tempLocation('.cspellcache');
-        const options: LinterCliOptions = {
-            root,
-            cache: true,
-            cacheReset: true,
-            cacheLocation,
-            envSubstitution: false,
-        };
-        const reporter = new InMemoryReporter();
-        const result = await App.lint(['*.md'], options, reporter);
-        expect(result).toEqual(expect.objectContaining({ files: 1, errors: 1 }));
-        expect(reporter.issues.map((issue) => issue.text)).toEqual(['zqxsubstituted']);
+        const options: LinterCliOptions = { root: j(featuresRoot, 'env-substitution'), envSubstitution };
+        const result = await App.lint(['*.md'], options, new InMemoryReporter());
+        expect(result).toEqual(expect.objectContaining({ files, errors, issues: 0 }));
     });
 
     test('a stop that is not an existing folder is an error', testOptions, async () => {

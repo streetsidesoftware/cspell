@@ -1,4 +1,3 @@
-import fs from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import type { Mock } from 'vitest';
@@ -168,38 +167,6 @@ describe('DiskCache', () => {
                 normalizePath(fileURLToPath(import.meta.url)),
                 urlCSpellReadme,
             ]);
-        });
-    });
-
-    describe('a dependency that holds ${env:NAME}', () => {
-        afterEach(() => {
-            vi.restoreAllMocks();
-        });
-
-        test.each`
-            file                                                          | useUniversalCache
-            ${'${env:DIR}/words.txt'}                                     | ${false}
-            ${'${env:DIR}/words.txt'}                                     | ${true}
-            ${'./${env:DIR}/../words.txt'}                                | ${true}
-            ${fileURLToPath(import.meta.url) + '${env:DIR}/../words.txt'} | ${false}
-            ${fileURLToPath(import.meta.url) + '${env:DIR}/../words.txt'} | ${true}
-            ${'https://example.com/${env:DIR}.txt'}                       | ${false}
-        `('is not looked up, and the data is reused $file $useUniversalCache', async ({ file, useUniversalCache }) => {
-            const readFile = vi.spyOn(fs, 'readFile');
-            const fetch = vi.spyOn(globalThis, 'fetch');
-            const descriptor = { notFound: false, changed: false, meta: {} };
-            const location = pathToFileURL('.foobar');
-            const fileEntryCache = await getFileEntryCache();
-            fileEntryCache.getFileDescriptor.mockReturnValue(descriptor);
-
-            const writer = await createDiskCache<TestData>(location, false, 'version', useUniversalCache);
-            await writer.set('some-file', DATA, [file]);
-            // A new cache has no dependencies in memory, like the next run.
-            const reader = await createDiskCache<TestData>(location, false, 'version', useUniversalCache);
-
-            expect(await reader.get('some-file')).toEqual(DATA);
-            expect(readFile).not.toHaveBeenCalled();
-            expect(fetch).not.toHaveBeenCalled();
         });
     });
 

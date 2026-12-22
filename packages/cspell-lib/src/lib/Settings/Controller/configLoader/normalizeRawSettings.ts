@@ -79,14 +79,13 @@ export async function normalizeReporters(
 
     async function resolve(s: string): Promise<string> {
         if (s === 'default') return s;
-        if (env.isNotReplaced(s)) throw notFoundError(s);
         const name = env.substitute(s);
         // The config file is rejected, so the name is never used.
         if (name === undefined) return s;
         const r = await resolveFile(name, pathToSettingsFile);
         if (!r.found) {
             // console.warn('Not found: %o', { filename: s, relativeTo: pathToSettingsFile.href });
-            throw notFoundError(s);
+            throw new Error(`Not found: "${s}"`);
         }
         return r.filename;
     }
@@ -105,11 +104,6 @@ export async function normalizeReporters(
         reporters: await Promise.all(settings.reporters.map(resolveReporter)),
     };
 }
-
-function notFoundError(name: string): Error {
-    return new Error(`Not found: "${name}"`);
-}
-
 export function normalizeLanguageSettings(
     languageSettings: LanguageSetting[] | undefined,
 ): LanguageSetting[] | undefined {

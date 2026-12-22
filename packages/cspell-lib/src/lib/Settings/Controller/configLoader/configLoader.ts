@@ -578,12 +578,7 @@ export class ConfigLoader implements IConfigLoader {
         const href = cfgFile.url.href;
 
         const referencedSet = new Set(referencedBy);
-        const notFound: CSpellUserSettings[] = [];
         const imports = normalizeImport(cfgFile.settings.import).flatMap((raw) => {
-            if (env.isNotReplaced(raw)) {
-                notFound.push(importNotFound(raw, cfgFile.url));
-                return [];
-            }
             const name = env.substitute(raw);
             return name === undefined ? [] : [{ name, raw: name === raw ? undefined : raw }];
         });
@@ -608,7 +603,7 @@ export class ConfigLoader implements IConfigLoader {
                 : entry.onReady;
         });
 
-        return [...notFound, ...(await Promise.all(pendingImports))];
+        return Promise.all(pendingImports);
     }
 
     /**
@@ -939,22 +934,6 @@ async function isMissingLocalFile(fs: VFileSystem, url: URL): Promise<boolean> {
     } catch {
         return true;
     }
-}
-
-/**
- * The settings of an import that is not found, without looking for it.
- *
- * The file name is the config file's folder and the raw name, joined as text. Import errors are listed by file name, so
- * the same import in another folder keeps its own error. Resolving it could remove the placeholder and name a real file.
- * @param raw - the name as written.
- * @param configUrl - the config file that imports it.
- */
-function importNotFound(raw: string, configUrl: URL): CSpellSettingsI {
-    const filename = toFilePathOrHref(new URL('.', configUrl)) + raw;
-    return csi({
-        __importRef: { filename, error: new ConfigurationLoaderFailedToResolveError(raw, configUrl) },
-        source: { name: filename, filename },
-    });
 }
 
 /**
