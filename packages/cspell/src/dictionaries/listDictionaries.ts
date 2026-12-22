@@ -9,12 +9,12 @@ import {
     createDictionaryReferenceCollection,
     getDefaultSettings,
     getDictionaryDefinitionInfo,
-    getGlobalSettingsAsync,
     mergeSettings,
 } from 'cspell-lib';
 
 import type { DictionariesOptions } from '../options.js';
 import { readConfigOrThrow } from '../util/configFileHelper.js';
+import { createRunConfigLoader } from '../util/runConfigLoader.js';
 
 export interface ListDictionariesResult {
     /**
@@ -172,12 +172,13 @@ function extractSpecialDictionaries(config: CSpellSettingsWithSourceTrace): List
 }
 
 export async function listDictionaries(options: DictionariesOptions): Promise<ListDictionariesResult[]> {
-    const configInfo = await readConfigOrThrow(options.config);
+    using configLoader = createRunConfigLoader();
+    const configInfo = await readConfigOrThrow(configLoader, options.config);
     const loadDefault = options.defaultConfiguration ?? configInfo.config.loadDefaultConfiguration ?? true;
 
     const configBase = mergeSettings(
         await getDefaultSettings(loadDefault),
-        await getGlobalSettingsAsync(),
+        await configLoader.getGlobalSettingsAsync(),
         configInfo.config,
     );
 

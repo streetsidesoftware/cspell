@@ -5,7 +5,6 @@ import type { CheckTextInfo, FeatureFlags, SuggestionsForWordResult, TraceWordRe
 import {
     checkTextDocument,
     getDefaultSettings,
-    getGlobalSettingsAsync,
     mergeSettings,
     SuggestionError,
     suggestionsForWords,
@@ -27,6 +26,7 @@ import { simpleRepl } from './repl/index.js';
 import { finalizeReporter } from './reporters/index.js';
 import { readConfigOrThrow } from './util/configFileHelper.js';
 import { fileInfoToDocument, readFileInfo } from './util/fileHelper.js';
+import { createRunConfigLoader } from './util/runConfigLoader.js';
 import { readStdin } from './util/stdin.js';
 import { getTimeMeasurer } from './util/timer.js';
 import * as util from './util/util.js';
@@ -69,7 +69,8 @@ export async function* trace(words: string[], options: TraceOptions): AsyncItera
     options = fixLegacy(options);
     const iWords = options.stdin ? toAsyncIterable(words, readStdin()) : words;
     const { languageId, locale, allowCompoundWords, ignoreCase } = options;
-    const configInfo = await readConfigOrThrow(options.config);
+    using configLoader = createRunConfigLoader();
+    const configInfo = await readConfigOrThrow(configLoader, options.config);
     const loadDefault = options.defaultConfiguration ?? configInfo.config.loadDefaultConfiguration ?? true;
     const additionalSettings: CSpellSettings = {};
     if (options.dictionary) {
@@ -78,7 +79,7 @@ export async function* trace(words: string[], options: TraceOptions): AsyncItera
 
     const config = mergeSettings(
         await getDefaultSettings(loadDefault),
-        await getGlobalSettingsAsync(),
+        await configLoader.getGlobalSettingsAsync(),
         configInfo.config,
         additionalSettings,
     );
@@ -89,7 +90,8 @@ export type CheckTextResult = CheckTextInfo;
 
 export async function checkText(filename: string, options: BaseOptions & LegacyOptions): Promise<CheckTextResult> {
     options = fixLegacy(options);
-    const configInfo = await readConfigOrThrow(options.config);
+    using configLoader = createRunConfigLoader();
+    const configInfo = await readConfigOrThrow(configLoader, options.config);
     const fileInfo = await readFileInfo(filename);
     const { locale, languageId, validateDirectives } = options;
     const doc = fileInfoToDocument(fileInfo, languageId, locale);
@@ -102,7 +104,9 @@ export async function checkText(filename: string, options: BaseOptions & LegacyO
     const { stopConfigSearchAt } = configInfo;
     const envRoot = getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
     const root = envRoot ? toFileDirURL(envRoot) : undefined;
-    return checkTextDocument(doc, util.clean({ validateDirectives, stopConfigSearchAt, root }), settings);
+    const checkOptions = util.clean({ validateDirectives, stopConfigSearchAt, root, configLoader });
+    // Wait for the result: the loader is disposed on return.
+    return await checkTextDocument(doc, checkOptions, settings);
 }
 
 export async function* suggestions(
@@ -110,7 +114,8 @@ export async function* suggestions(
     options: SuggestionOptions,
 ): AsyncIterable<TimedSuggestionsForWordResult> {
     options = fixLegacy(options);
-    const configInfo = await readConfigOrThrow(options.config);
+    using configLoader = createRunConfigLoader();
+    const configInfo = await readConfigOrThrow(configLoader, options.config);
     let timer: undefined | (() => number);
     function tapStart() {
         timer = getTimeMeasurer();
@@ -130,7 +135,7 @@ export async function* suggestions(
           : words.map(mapStart);
     try {
         const results = pipeAsync(
-            suggestionsForWords(iWords, util.clean({ ...options }), configInfo.config),
+            suggestionsForWords(iWords, util.clean({ ...options, configLoader }), configInfo.config),
             opMap(mapEnd),
         );
         yield* results;

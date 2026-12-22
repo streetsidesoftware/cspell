@@ -2,7 +2,7 @@ import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { toFileDirURL } from '@cspell/url';
-import { searchForConfig } from 'cspell-lib';
+import { createConfigLoader } from 'cspell-lib';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { environmentKeys } from '../environment.js';
@@ -20,14 +20,7 @@ function stopAtRoot(root: string) {
     return [{ url: toFileDirURL(root), exclusive: true }];
 }
 
-vi.mock('cspell-lib', async (importOriginal) => {
-    const cspellLib = await importOriginal<typeof import('cspell-lib')>();
-
-    return {
-        ...cspellLib,
-        searchForConfig: vi.fn(cspellLib.searchForConfig),
-    };
-});
+const configLoader = createConfigLoader();
 
 describe('Config File Helper', () => {
     afterEach(() => {
@@ -39,14 +32,14 @@ describe('Config File Helper', () => {
         const customConfig = j(environmentSamples, 'cspell.custom.json');
         process.env[environmentKeys.CSPELL_CONFIG_PATH] = customConfig;
 
-        const result = await readConfig(undefined, environmentSamples);
+        const result = await readConfig(configLoader, undefined, environmentSamples);
 
         expect(result.urls).toEqual([pathToFileURL(customConfig)]);
         expect(result.stopConfigSearchAt).toEqual(stopAtRoot(environmentSamples));
     });
 
     test('a config found by searching', async () => {
-        const result = await readConfig(undefined, environmentSamples);
+        const result = await readConfig(configLoader, undefined, environmentSamples);
 
         expect(result.urls).toEqual([pathToFileURL(j(environmentSamples, 'cspell.yaml'))]);
         expect(result.stopConfigSearchAt).toBeUndefined();
@@ -57,9 +50,9 @@ describe('Config File Helper', () => {
 
         process.env[environmentKeys.CSPELL_DEFAULT_CONFIG_PATH] = defaultConfig;
 
-        vi.mocked(searchForConfig).mockImplementationOnce(async () => undefined);
+        vi.spyOn(configLoader, 'searchForConfig').mockImplementationOnce(async () => undefined);
 
-        const result = await readConfig(undefined, environmentSamples);
+        const result = await readConfig(configLoader, undefined, environmentSamples);
 
         expect(result.urls).toEqual([pathToFileURL(defaultConfig)]);
         expect(result.stopConfigSearchAt).toEqual(stopAtRoot(environmentSamples));
@@ -70,7 +63,7 @@ describe('Config File Helper', () => {
 
         process.env[environmentKeys.CSPELL_CONFIG_PATH] = rootConfig;
 
-        const readConfigResult = await readConfig(undefined, environmentSamples);
+        const readConfigResult = await readConfig(configLoader, undefined, environmentSamples);
         expect(readConfigResult.urls).toEqual([pathToFileURL(rootConfig)]);
     });
 
@@ -79,7 +72,7 @@ describe('Config File Helper', () => {
         process.env[environmentKeys.CSPELL_CONFIG_PATH] = malformedPath;
         process.env[environmentKeys.CSPELL_DEFAULT_CONFIG_PATH] = malformedPath;
 
-        const result = await readConfig(undefined, samples);
+        const result = await readConfig(configLoader, undefined, samples);
         const resultConfig = result.config;
 
         expect(result.urls).toEqual([pathToFileURL(malformedPath)]);
@@ -92,7 +85,7 @@ describe('Config File Helper', () => {
         const multiple = path.relative(process.cwd(), j(samples, 'config-search/multiple-configs'));
         const files = [j(multiple, 'ci/cspell.ci.json'), j(multiple, 'cspell.base.json')];
 
-        const result = await readConfig(files, samples);
+        const result = await readConfig(configLoader, files, samples);
 
         expect(result.urls).toEqual(files.map((file) => pathToFileURL(path.resolve(file))));
         expect(result.stopConfigSearchAt).toEqual(stopAtRoot(samples));
@@ -107,7 +100,7 @@ describe('Config File Helper', () => {
             settings: { words: ['memory'] },
         };
 
-        const result = await readConfig([base, configFile], samples);
+        const result = await readConfig(configLoader, [base, configFile], samples);
 
         expect(result.urls).toEqual([pathToFileURL(base), configFile.url]);
         expect(result.config.flagWords).toEqual(['baseword']);
@@ -119,7 +112,7 @@ describe('Config File Helper', () => {
         ${''}
         ${['']}
     `('an empty config name $configFile is a config error', async ({ configFile }) => {
-        const result = await readConfig(configFile, environmentSamples);
+        const result = await readConfig(configLoader, configFile, environmentSamples);
 
         expect(result.stopConfigSearchAt).toEqual(stopAtRoot(environmentSamples));
         expect(result.config).toHaveProperty(['__importRef', 'error'], expect.any(Error));
@@ -128,14 +121,14 @@ describe('Config File Helper', () => {
     test('an empty CSPELL_CONFIG_PATH counts as unset', async () => {
         process.env[environmentKeys.CSPELL_CONFIG_PATH] = '';
 
-        const result = await readConfig(undefined, environmentSamples);
+        const result = await readConfig(configLoader, undefined, environmentSamples);
 
         expect(result.urls).toEqual([pathToFileURL(j(environmentSamples, 'cspell.yaml'))]);
         expect(result.stopConfigSearchAt).toBeUndefined();
     });
 
     test('an empty list searches for a config', async () => {
-        const result = await readConfig([], environmentSamples);
+        const result = await readConfig(configLoader, [], environmentSamples);
 
         expect(result.urls).toEqual([pathToFileURL(j(environmentSamples, 'cspell.yaml'))]);
         expect(result.stopConfigSearchAt).toBeUndefined();
@@ -144,7 +137,7 @@ describe('Config File Helper', () => {
     test('a folder named as the config is listed as given', async () => {
         const folder = j(samples, 'config-search') + path.sep;
 
-        const result = await readConfig(folder, samples);
+        const result = await readConfig(configLoader, folder, samples);
 
         expect(result.urls).toEqual([toFileDirURL(folder)]);
         expect(result.config).toHaveProperty(['__importRef', 'error'], expect.any(Error));
@@ -162,13 +155,13 @@ describe('readConfigOrThrow', () => {
         const missing = j(environmentSamples, 'missing.json');
         process.env[environmentKeys.CSPELL_CONFIG_PATH] = missing;
 
-        await expect(readConfigOrThrow(undefined)).rejects.toThrow(`"${missing}"`);
+        await expect(readConfigOrThrow(configLoader, undefined)).rejects.toThrow(`"${missing}"`);
     });
 
     test('a config found by searching from the current folder that imports a missing file', async () => {
         vi.spyOn(process, 'cwd').mockReturnValue(j(root, 'fixtures/import/searched-import-error'));
 
-        await expect(readConfigOrThrow(undefined)).rejects.toThrow('"./missing.json"');
+        await expect(readConfigOrThrow(configLoader, undefined)).rejects.toThrow('"./missing.json"');
     });
 
     test('a config from CSPELL_DEFAULT_CONFIG_PATH that imports a missing file', async () => {
@@ -176,9 +169,9 @@ describe('readConfigOrThrow', () => {
             root,
             'fixtures/import/import-errors/missing-import.yaml',
         );
-        vi.mocked(searchForConfig).mockImplementationOnce(async () => undefined);
+        vi.spyOn(configLoader, 'searchForConfig').mockImplementationOnce(async () => undefined);
 
-        await expect(readConfigOrThrow(undefined)).rejects.toThrow('"./missing.config.yaml"');
+        await expect(readConfigOrThrow(configLoader, undefined)).rejects.toThrow('"./missing.config.yaml"');
     });
 });
 

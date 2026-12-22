@@ -7,7 +7,6 @@ import { pathToFileURL } from 'node:url';
 
 import type { Issue, RunResult } from '@cspell/cspell-types';
 import type { CheckTextInfo } from 'cspell-lib';
-import { getDefaultConfigLoader } from 'cspell-lib';
 import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 
 import * as App from './application.mjs';
@@ -310,28 +309,16 @@ describe('Validate the Application', () => {
             expect(reportedWords(reporter)).not.toContain('zqxgenerated');
         });
 
-        test('--root and CSPELL_ROOT give the config loader the same root', testOptions, async () => {
-            const setContext = vi.spyOn(getDefaultConfigLoader(), 'setContext');
+        test('gives each run its own glob root when runs overlap', testOptions, async () => {
             const root = j(globRoot, 'project');
-            await App.lint(['**/*.zqx'], { root, config }, new InMemoryReporter());
-            vi.stubEnv('CSPELL_ROOT', root);
-            await App.lint(['**/*.zqx'], { config }, new InMemoryReporter());
-            const expected = {
-                root: pathToFileURL(root + path.sep),
-                legacyGlobBehavior: undefined,
-                envSubstitution: undefined,
-            };
-            expect(setContext.mock.calls).toEqual([[expected], [expected]]);
-        });
-
-        test('a run without a root gives the config loader no root', testOptions, async () => {
-            const setContext = vi.spyOn(getDefaultConfigLoader(), 'setContext');
-            await App.lint(['**/*.zqx'], { config }, new InMemoryReporter());
-            expect(setContext).toHaveBeenLastCalledWith({
-                root: undefined,
-                legacyGlobBehavior: undefined,
-                envSubstitution: undefined,
-            });
+            const legacy = new InMemoryReporter();
+            const current = new InMemoryReporter();
+            await Promise.all([
+                App.lint(['**'], { root, config }, legacy),
+                App.lint(['**'], { root, config, legacyGlobBehavior: false }, current),
+            ]);
+            expect(reportedWords(legacy)).not.toContain('zqxgenerated');
+            expect(reportedWords(current)).toContain('zqxgenerated');
         });
     });
 
@@ -346,6 +333,15 @@ describe('Validate the Application', () => {
         const options: LinterCliOptions = { root: j(featuresRoot, 'env-substitution'), envSubstitution };
         const result = await App.lint(['*.md'], options, new InMemoryReporter());
         expect(result).toEqual(expect.objectContaining({ files, errors, issues: 0 }));
+    });
+
+    test('a lint run does not change how a later command reads its config', testOptions, async () => {
+        vi.stubEnv('CSPELL_TEST_DICT_DIR', 'dicts');
+        onTestFinished(() => void vi.unstubAllEnvs());
+        const root = j(featuresRoot, 'env-substitution');
+        await App.lint(['*.md'], { root, envSubstitution: false }, new InMemoryReporter());
+        const dictionaries = await App.listDictionaries({ config: j(root, 'cspell.json') });
+        expect(dictionaries).toContainEqual(oc({ name: 'env-words', path: j(root, 'dicts', 'words.txt') }));
     });
 
     test('a stop that is not an existing folder is an error', testOptions, async () => {

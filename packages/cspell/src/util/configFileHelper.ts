@@ -1,5 +1,5 @@
 import { toFileDirURL } from '@cspell/url';
-import type { CSpellUserSettings, StopAtLocation } from 'cspell-lib';
+import type { CSpellUserSettings, IConfigLoader, StopAtLocation } from 'cspell-lib';
 import * as cspell from 'cspell-lib';
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
@@ -10,6 +10,10 @@ import { filenameToUrl } from './fileHelper.js';
 
 export interface ConfigInfo {
     config: CSpellUserSettings;
+    /**
+     * The loader that read the config. It also loads each file's config.
+     */
+    configLoader: IConfigLoader;
     /**
      * The config files that were loaded, in merge order. Empty when there are none.
      */
@@ -34,6 +38,7 @@ export interface FileConfigInfo {
  * `--stop-config-search-at` folders.
  */
 export async function readConfig(
+    configLoader: IConfigLoader,
     configFile: BaseOptions['config'],
     root: string,
     givenStops?: URL[] | undefined,
@@ -43,23 +48,24 @@ export async function readConfig(
 
     if (named.length) {
         const cfgFiles = await Promise.all(
-            named.map((cfg) => (typeof cfg === 'string' ? readConfigHandleError(cfg) : cfg)),
+            named.map((cfg) => (typeof cfg === 'string' ? readConfigHandleError(configLoader, cfg) : cfg)),
         );
-        return configFilesToConfigInfo(cfgFiles, rootUrl, givenStops);
+        return configFilesToConfigInfo(configLoader, cfgFiles, rootUrl, givenStops);
     }
-    const config = await cspell.searchForConfig(root, { stopSearchAt: givenStops });
+    const config = await configLoader.searchForConfig(root, { stopSearchAt: givenStops });
 
     const defaultConfigFile = getEnvironmentVariable(environmentKeys.CSPELL_DEFAULT_CONFIG_PATH);
     if (!config && defaultConfigFile) {
-        const cfgFile = await readConfigFile(defaultConfigFile).catch(() => undefined);
+        const cfgFile = await readConfigFile(configLoader, defaultConfigFile).catch(() => undefined);
         if (cfgFile) {
-            return configFilesToConfigInfo([cfgFile], rootUrl, givenStops);
+            return configFilesToConfigInfo(configLoader, [cfgFile], rootUrl, givenStops);
         }
     }
 
     const filename = config?.__importRef?.filename;
     return {
         config: config || {},
+        configLoader,
         urls: filename ? [filenameToUrl(filename)] : [],
         stopConfigSearchAt: calcFileConfigSearchStops(givenStops, rootUrl, !!config),
     };
@@ -70,8 +76,11 @@ export async function readConfig(
  *
  * Without a named config, search from the current folder, as `lint` does when no root is given.
  */
-export async function readConfigOrThrow(configFile: BaseOptions['config']): Promise<ConfigInfo> {
-    const configInfo = await readConfig(configFile, process.cwd());
+export async function readConfigOrThrow(
+    configLoader: IConfigLoader,
+    configFile: BaseOptions['config'],
+): Promise<ConfigInfo> {
+    const configInfo = await readConfig(configLoader, configFile, process.cwd());
     const errors = cspell.extractImportErrors(configInfo.config);
     if (errors.length) throw new ConfigReadError(errors.map((ref) => ref.error));
     return configInfo;
@@ -89,13 +98,15 @@ function namedConfigs(configFile: BaseOptions['config']): (string | CSpellConfig
 }
 
 async function configFilesToConfigInfo(
+    configLoader: IConfigLoader,
     cfgFiles: CSpellConfigFile[],
     rootUrl: URL,
     givenStops: URL[] | undefined,
 ): Promise<ConfigInfo> {
-    const config = await cspell.resolveConfigFiles(cfgFiles);
+    const config = await configLoader.mergeConfigFilesWithImports(cfgFiles);
     return {
         config,
+        configLoader,
         urls: cfgFiles.map((cfgFile) => cfgFile.url),
         stopConfigSearchAt: calcFileConfigSearchStops(givenStops, rootUrl, false),
     };
@@ -106,17 +117,19 @@ function toConfigList(configFile: BaseOptions['config']): (string | CSpellConfig
     return Array.isArray(configFile) ? configFile : [configFile];
 }
 
-export function readConfigFile(filename: string | URL): Promise<CSpellConfigFile> {
-    return cspell.readConfigFile(filename);
+async function readConfigFile(configLoader: IConfigLoader, filename: string): Promise<CSpellConfigFile> {
+    const result = await configLoader.readConfigFile(filename);
+    if (result instanceof Error) throw result;
+    return result;
 }
 
-async function readConfigHandleError(filename: string | URL): Promise<CSpellConfigFile> {
+async function readConfigHandleError(configLoader: IConfigLoader, filename: string): Promise<CSpellConfigFile> {
     try {
-        return await readConfigFile(filename);
+        return await readConfigFile(configLoader, filename);
     } catch (e) {
         const settings: cspell.CSpellSettingsWithSourceTrace = {
             __importRef: {
-                filename: filename.toString(),
+                filename,
                 error: e as Error,
             },
         };

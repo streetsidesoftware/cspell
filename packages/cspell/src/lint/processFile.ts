@@ -110,6 +110,7 @@ export async function processFile(
             forceCheck,
             stopConfigSearchAt: configInfo.stopConfigSearchAt,
             root: cfg.rootUrl,
+            configLoader: configInfo.configLoader,
         });
         const r = await spellCheckDocument(doc, validateOptions, userSettings);
         // console.warn('filename: %o %o', path.relative(process.cwd(), filename), r.perf);

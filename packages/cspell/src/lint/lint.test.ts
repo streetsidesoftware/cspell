@@ -1,6 +1,7 @@
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { createConfigLoader } from 'cspell-lib';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { CheckFailed } from '../app.mjs';
@@ -62,7 +63,7 @@ describe('Linter Validation Tests', () => {
 
         process.env[environmentKeys.CSPELL_CONFIG_PATH] = rootConfig;
 
-        const readConfigResult = await readConfig(undefined, environmentSamples);
+        const readConfigResult = await readConfig(createConfigLoader(), undefined, environmentSamples);
 
         expect(readConfigResult.urls).toEqual([pathToFileURL(rootConfig)]);
 

@@ -14,13 +14,7 @@ import { findRepoRoot, GitIgnore } from 'cspell-gitignore';
 import type { GlobMatchOptions, GlobPatternNormalized, GlobPatternWithRoot } from 'cspell-glob';
 import { GlobMatcher } from 'cspell-glob';
 import type { Logger } from 'cspell-lib';
-import {
-    calcIgnorePathGlobs,
-    getDefaultConfigLoader,
-    isBinaryFile as cspellIsBinaryFile,
-    mergeSettings,
-    setLogger,
-} from 'cspell-lib';
+import { calcIgnorePathGlobs, isBinaryFile as cspellIsBinaryFile, mergeSettings, setLogger } from 'cspell-lib';
 
 import { console } from '../console.js';
 import { getEnvironmentVariable, truthy } from '../environment.js';
@@ -41,6 +35,7 @@ import {
     normalizeFileOrGlobsToRoot,
     normalizeGlobsToRoot,
 } from '../util/glob.js';
+import { createRunConfigLoader } from '../util/runConfigLoader.js';
 import type { SymlinkChecker } from '../util/symlinks.js';
 import { createSymlinkChecker } from '../util/symlinks.js';
 import { getTimeMeasurer } from '../util/timer.js';
@@ -94,14 +89,13 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
 
     async function run(): Promise<RunResult> {
         using _ = measurePerf('runLint');
-        // Each run sets the context, so a run without a root doesn't keep the root of an earlier run.
-        getDefaultConfigLoader().setContext({
+        using configLoader = createRunConfigLoader({
             root: cfg.options.root ? cfg.rootUrl : undefined,
             legacyGlobBehavior: cfg.options.legacyGlobBehavior,
             envSubstitution: cfg.options.envSubstitution,
         });
 
-        const configInfo: ConfigInfo = await readConfig(cfg.configFile, cfg.root, cfg.stopConfigSearchAt);
+        const configInfo: ConfigInfo = await readConfig(configLoader, cfg.configFile, cfg.root, cfg.stopConfigSearchAt);
 
         const processFileOptions = getProcessFileOptions(configInfo);
 
@@ -175,7 +169,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
             const skippedFiles = Math.max(0, filesToCheck.numFiles - result.files);
             result.files += skippedFiles;
             result.skippedFiles = (result.skippedFiles || 0) + skippedFiles;
-            debugStats && console.error('stats: %o', getDefaultConfigLoader().getStats());
+            debugStats && console.error('stats: %o', configLoader.getStats());
             return result;
         } catch (e) {
             const err = toApplicationError(e);

@@ -2,7 +2,7 @@ import { isAsyncIterable } from '@cspell/cspell-pipe';
 import { opMap, pipe } from '@cspell/cspell-pipe/sync';
 import type { CSpellSettings, CSpellSettingsWithSourceTrace, RunResult } from '@cspell/cspell-types';
 import type { ChalkInstance } from 'chalk';
-import type { StopAtLocation } from 'cspell-lib';
+import type { IConfigLoader, StopAtLocation } from 'cspell-lib';
 import { isIgnoredByPresets, shouldCheckDocument } from 'cspell-lib';
 
 import type { LintFileReporter, LintFileResult } from '../reporters/LintFileResult.js';
@@ -46,6 +46,7 @@ interface PrefetchConfig {
     readonly languageId: string | undefined;
     readonly locale: string | undefined;
     readonly config: CSpellSettings;
+    readonly configLoader: IConfigLoader;
     readonly cache: CSpellLintResultCache;
 }
 
@@ -84,7 +85,12 @@ function prefetch(fileToProcess: FileToProcess, cfg: PrefetchConfig): PrefetchFi
         const { languageId, locale } = cfg;
         const checkResult = await shouldCheckDocument(
             { uri: url.href, languageId, locale },
-            { forceCheck: cfg.forceCheck, stopConfigSearchAt: cfg.stopConfigSearchAt, root: cfg.rootUrl },
+            {
+                forceCheck: cfg.forceCheck,
+                stopConfigSearchAt: cfg.stopConfigSearchAt,
+                root: cfg.rootUrl,
+                configLoader: cfg.configLoader,
+            },
             cfg.config,
         );
         if (!checkResult.shouldCheck) {
@@ -146,6 +152,7 @@ export async function processFiles(
         languageId: options.cfg.options.languageId || undefined,
         locale: options.cfg.locale || undefined,
         config: options.configInfo.config,
+        configLoader: options.configInfo.configLoader,
         cache,
     };
     const processFileOptionsGeneral: ProcessFileOptions = {
