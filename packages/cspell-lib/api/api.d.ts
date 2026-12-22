@@ -399,6 +399,16 @@ interface IConfigLoader {
    * @returns the resulting settings
    */
   searchForConfig(searchFrom: URL | string | undefined, options?: SearchForConfigOptions): Promise<CSpellSettingsI | undefined>;
+  /**
+   * Search for a configuration file and merge it with its imports.
+   *
+   * Unlike `searchForConfig`, the search can stop without looking in a stop directory.
+   * @param searchFrom - the directory / file URL to start searching from.
+   * @param stopSearchAt - directories where the search stops.
+   * @param pnpSettings - optional settings related to Using Yarn PNP.
+   * @returns the resulting settings
+   */
+  searchForConfigWithResolvedStops(searchFrom: URL | string | undefined, stopSearchAt: readonly (URL | StopAtLocation)[] | undefined, pnpSettings: PnPSettingsOptional | undefined): Promise<CSpellSettingsI | undefined>;
   resolveConfigFileLocation(filenameOrURL: string | URL, relativeTo?: string | URL): Promise<URL | undefined>;
   getGlobalSettingsAsync(): Promise<CSpellSettingsI>;
   /**
@@ -417,7 +427,7 @@ interface IConfigLoader {
    * @param cfgFile - configuration file.
    * @param pnpSettings - optional settings related to Using Yarn PNP.
    */
-  mergeConfigFileWithImports(cfgFile: CSpellConfigFile$1, pnpSettings?: PnPSettingsOptional | undefined): Promise<CSpellSettingsI>;
+  mergeConfigFileWithImports(cfgFile: CSpellConfigFile$1 | ICSpellConfigFile$1, pnpSettings?: PnPSettingsOptional | undefined): Promise<CSpellSettingsI>;
   /**
    * Resolve the imports of each configuration file and merge the results in the order given.
    * Later files override earlier ones.
@@ -784,6 +794,12 @@ interface SuggestionOptions extends FromSuggestOptions {
    * @default true
    */
   includeDefaultConfig?: boolean;
+  /**
+   * The config loader that loads the user's global configuration and the imports of a configuration file.
+   *
+   * When not set, the default config loader is used.
+   */
+  configLoader?: IConfigLoader | undefined;
 }
 export declare function suggestionsForWords(words: Iterable<string> | AsyncIterable<string>, options?: SuggestionOptions, settings?: CSpellSettings): AsyncIterable<SuggestionsForWordResult>;
 export declare function suggestionsForWord(word: string, options?: SuggestionOptions, settings?: CSpellSettings | ICSpellConfigFile$1): Promise<SuggestionsForWordResult>;
@@ -938,6 +954,15 @@ interface ValidateDocumentOptions extends ValidateTextOptions, RootFolderOptions
    * If true, the document will be checked even if it would normally be excluded.
    */
   forceCheck?: boolean;
+  /**
+   * The config loader that loads the document's configuration files and the user's global configuration.
+   *
+   * Use one from `createConfigLoader` to keep its settings, such as whether it is trusted, separate from the default
+   * loader's.
+   *
+   * When not set, the default config loader is used.
+   */
+  configLoader?: IConfigLoader | undefined;
 }
 interface DocumentValidatorOptions extends ValidateDocumentOptions {
   /**
@@ -1125,7 +1150,7 @@ interface SpellCheckFileOptions extends ValidateDocumentOptions, Pick<CSpellUser
    */
   encoding?: BufferEncoding;
 }
-interface SpellCheckFileOptionsRPC extends Omit<SpellCheckFileOptions, "stopConfigSearchAt" | "root"> {
+interface SpellCheckFileOptionsRPC extends Omit<SpellCheckFileOptions, "stopConfigSearchAt" | "root" | "configLoader"> {
   measurePerf?: boolean;
 }
 interface SpellCheckFilePerf extends Record<string, number | undefined> {
@@ -1288,4 +1313,4 @@ declare function removeAccents(text: string): string;
 declare namespace textApi_d_exports {
   export { calculateTextDocumentOffsets, camelToSnake, cleanText, cleanTextOffset, extractLinesOfText, extractPossibleWordsFromTextOffset, extractText, extractWordsFromCode, extractWordsFromCodeTextOffset, extractWordsFromText, extractWordsFromTextOffset, isFirstCharacterLower, isFirstCharacterUpper, isLowerCase, isUpperCase, lcFirst, match, matchCase, matchStringToTextOffset, matchToTextOffset, removeAccents, snakeToCamel, splitCamelCaseWord, splitCamelCaseWordWithOffset, stringToRegExpOrUndefined as stringToRegExp, textOffset, ucFirst };
 }
-export { type CSpellConfigFile, type CheckTextInfo, CompoundWordsMethod, type ConfigLoaderContext, type ConfigurationDependencies, type CreateTextDocumentParams, type DetermineFinalDocumentSettingsResult, type DictionaryDefinitionInfo, type DictionaryReferenceCollection, type Document, type DocumentValidatorOptions, type ExcludeFilesGlobMap, type ExclusionFunction, exclusionHelper_d_exports as ExclusionHelper, FSCapabilityFlags, type FeatureFlag, type ICSpellConfigFile, type ImportFileRefWithError, type IncludeExcludeOptions, index_link_d_exports as Link, type Logger, type PerfTimer, type RootFolderOptions, type SpellCheckFileOptions, type SpellCheckFilePerf, type SpellCheckFileResult, type SpellingDictionary, type SpellingDictionaryCollection, type StopAtLocation, type SuggestOptions, type SuggestedWord, type SuggestionCollector, type SuggestionOptions, type SuggestionResult, type SuggestionsForWordResult, textApi_d_exports as Text, type TextDocument, type TextDocumentLine, type TextDocumentRef, type TextInfoItem, type TraceOptions, type TraceResult, type TraceWordResult, type VFileSystemProvider, type ValidationIssue, type VirtualFS, asyncIterableToArray, combineTextAndLanguageSettings as constructSettingsForText, createSpellingDictionary, createCollection as createSpellingDictionaryCollection, defaultFileName as defaultSettingsFilename, getLanguageIdsForBaseFilename, getLanguagesForExt, readFile, readFileSync, writeToFile, writeToFileIterable, writeToFileIterableP };
+export { type CSpellConfigFile, type CheckTextInfo, CompoundWordsMethod, type ConfigLoaderContext, type ConfigurationDependencies, type CreateTextDocumentParams, type DetermineFinalDocumentSettingsResult, type DictionaryDefinitionInfo, type DictionaryReferenceCollection, type Document, type DocumentValidatorOptions, type ExcludeFilesGlobMap, type ExclusionFunction, exclusionHelper_d_exports as ExclusionHelper, FSCapabilityFlags, type FeatureFlag, type ICSpellConfigFile, type IConfigLoader, type ImportFileRefWithError, type IncludeExcludeOptions, index_link_d_exports as Link, type Logger, type PerfTimer, type RootFolderOptions, type SpellCheckFileOptions, type SpellCheckFilePerf, type SpellCheckFileResult, type SpellingDictionary, type SpellingDictionaryCollection, type StopAtLocation, type SuggestOptions, type SuggestedWord, type SuggestionCollector, type SuggestionOptions, type SuggestionResult, type SuggestionsForWordResult, textApi_d_exports as Text, type TextDocument, type TextDocumentLine, type TextDocumentRef, type TextInfoItem, type TraceOptions, type TraceResult, type TraceWordResult, type VFileSystemProvider, type ValidationIssue, type VirtualFS, asyncIterableToArray, combineTextAndLanguageSettings as constructSettingsForText, createSpellingDictionary, createCollection as createSpellingDictionaryCollection, defaultFileName as defaultSettingsFilename, getLanguageIdsForBaseFilename, getLanguagesForExt, readFile, readFileSync, writeToFile, writeToFileIterable, writeToFileIterableP };

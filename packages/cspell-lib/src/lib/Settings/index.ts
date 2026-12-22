@@ -5,6 +5,7 @@ export { currentSettingsFileVersion } from './constants.js';
 export type {
     ConfigLoaderContext,
     CSpellConfigFile,
+    IConfigLoader,
     ICSpellConfigFile,
     StopAtLocation,
 } from './Controller/configLoader/index.js';
@@ -29,7 +30,6 @@ export {
     resolveConfigFiles,
     resolveSettingsImports,
     searchForConfig,
-    searchForConfigWithResolvedStops,
     sectionCSpell,
 } from './Controller/configLoader/index.js';
 export { ImportError } from './Controller/ImportError.js';

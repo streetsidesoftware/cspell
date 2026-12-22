@@ -1,3 +1,4 @@
+export type { IConfigLoader } from './configLoader.js';
 export {
     __testing__,
     ConfigLoader,
@@ -23,7 +24,6 @@ export {
     resolveConfigFiles,
     resolveSettingsImports,
     searchForConfig,
-    searchForConfigWithResolvedStops,
 } from './defaultConfigLoader.js';
 export type { ImportFileRefWithError } from './extractImportErrors.js';
 export { extractImportErrors, extractImportRefs } from './extractImportErrors.js';

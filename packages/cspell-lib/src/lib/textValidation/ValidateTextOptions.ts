@@ -1,4 +1,4 @@
-import type { RootFolderOptions, StopAtLocation } from '../Settings/index.js';
+import type { IConfigLoader, RootFolderOptions, StopAtLocation } from '../Settings/index.js';
 
 export interface ValidateTextOptions {
     /**
@@ -60,4 +60,14 @@ export interface ValidateDocumentOptions extends ValidateTextOptions, RootFolder
      * If true, the document will be checked even if it would normally be excluded.
      */
     forceCheck?: boolean;
+
+    /**
+     * The config loader that loads the document's configuration files and the user's global configuration.
+     *
+     * Use one from `createConfigLoader` to keep its settings, such as whether it is trusted, separate from the default
+     * loader's.
+     *
+     * When not set, the default config loader is used.
+     */
+    configLoader?: IConfigLoader | undefined;
 }

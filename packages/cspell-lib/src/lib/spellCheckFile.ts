@@ -27,7 +27,10 @@ export interface SpellCheckFileOptions extends ValidateDocumentOptions, Pick<CSp
     encoding?: BufferEncoding;
 }
 
-export interface SpellCheckFileOptionsRPC extends Omit<SpellCheckFileOptions, 'stopConfigSearchAt' | 'root'> {
+export interface SpellCheckFileOptionsRPC extends Omit<
+    SpellCheckFileOptions,
+    'stopConfigSearchAt' | 'root' | 'configLoader'
+> {
     measurePerf?: boolean;
 }
 

@@ -28,6 +28,7 @@ export type {
     CSpellConfigFile,
     DictionaryDefinitionInfo,
     DictionaryReferenceCollection,
+    IConfigLoader,
     ICSpellConfigFile,
     ImportFileRefWithError,
     RootFolderOptions,

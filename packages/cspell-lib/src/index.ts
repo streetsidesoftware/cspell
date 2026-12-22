@@ -12,6 +12,7 @@ export type {
     ExcludeFilesGlobMap,
     ExclusionFunction,
     FeatureFlag,
+    IConfigLoader,
     ICSpellConfigFile,
     ImportFileRefWithError,
     IncludeExcludeOptions,
