@@ -831,6 +831,20 @@ describe('Linter File Caching', () => {
         }
     });
 
+    test('`defaultConfiguration` does not carry over to the next run', async () => {
+        const root = fr('cached-flags');
+        const options: LinterCliOptions = { root, config: path.join(root, 'cspell.json'), file: ['notes.md'] };
+
+        const words: string[][] = [];
+        for (const runOptions of [{ defaultConfiguration: false }, {}]) {
+            const reporter = new InMemoryReporter();
+            await App.lint([], { ...options, ...runOptions }, reporter);
+            words.push(reporter.issues.map((issue) => issue.text));
+        }
+
+        expect(words).toEqual([['hello', 'zzextraword'], ['zzextraword']]);
+    });
+
     test('cached results follow the stop folders', async () => {
         const reporter = new InMemoryReporter();
         const cacheLocation = tempLocation('.cspellcache-stops');

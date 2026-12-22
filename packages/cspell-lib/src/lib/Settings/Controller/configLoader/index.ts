@@ -23,7 +23,6 @@ export {
     resolveConfigFiles,
     resolveSettingsImports,
     searchForConfig,
-    searchForConfigWithResolvedStops,
 } from './defaultConfigLoader.js';
 export type { ImportFileRefWithError } from './extractImportErrors.js';
 export { extractImportErrors, extractImportRefs } from './extractImportErrors.js';
