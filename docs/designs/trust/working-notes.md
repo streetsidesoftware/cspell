@@ -46,20 +46,22 @@ source of truth.
     - [x] Always report a skip, once for each file, not only with `--verbose`, decided 2026-12-22.
     - [x] The report states the file and the level, with no advice on how to allow it, decided 2026-12-22. The loader
           reports the fact, and the host shows it.
+    - [x] An import of a JavaScript file by a found config stays an import error, as in cspell-lib's untrusted mode,
+          decided 2026-12-22.
     - [x] The search goes on after a skip, as cspell-lib's untrusted mode already does, decided 2026-12-22.
 - [x] Settle the whole-feature questions in the [design questions](../../design-questions.md).
   - [x] In v10 it's a `feat:`, and not breaking, because the default stays `full`. The new default in v11 is a breaking
         change, in its own PR.
   - [x] Docs: the flag's help text, and the comment on the API option.
 - [ ] Build it.
-  - [ ] cspell-lib: untrusted mode reports the config files it skips. What it loads doesn't change.
-  - [ ] cspell:
+  - [ ] The trust level, in cspell:
     - [ ] the flag, the variable, and the API option;
     - [ ] the switch, after the named configs and the user's global config have loaded;
     - [ ] the `${env:NAME}` replacement, disabled below full, for the named configs too;
     - [ ] the reporters;
-    - [ ] showing skips in `lint`, including the import errors shown as skips;
     - [ ] the lint cache.
+  - [ ] Reporting skipped configs, after the trust level and before v11. How cspell-lib tells cspell what it skipped
+        needs its own discussion.
   - [ ] v11: the default becomes `low`.
 
 ## Open questions
@@ -80,9 +82,6 @@ source of truth.
   without them, searches from the root. At low, the switch flips after the named files, and before that search.
   `CSPELL_DEFAULT_CONFIG_PATH` is read after the search, so its file has to load as a named one.
 - Left to add to the switch:
-  - Imports. While untrusted, a JavaScript file that a found config imports gives an import error, and `lint` stops on
-    one in its startup config. cspell-lib keeps returning the error, so the VS Code extension sees no change, and `lint`
-    shows it as a skip instead.
   - Reporting skips. While untrusted, the search doesn't see a JavaScript or TypeScript config, so it can't report one.
     It walks on up, and a parent folder's config loads in its place.
   - Reporters. They load outside the config loader, in `packages/cspell/src/lint/lint.ts`:
@@ -102,8 +101,8 @@ source of truth.
 - v10, with no level set: nothing.
 - v11, with no level set, because the default becomes `low`. This covers the command line, and API callers that pass no
   level, such as cspell-action:
-  - a JavaScript or TypeScript config that cspell finds, or that a found config imports, doesn't run, and the skip is
-    reported;
+  - a JavaScript or TypeScript config that cspell finds doesn't run, and the skip is reported;
+  - a found config that imports a JavaScript or TypeScript file gives an import error;
   - the config search goes on past a skipped config, so another one in the same folder, or in a parent folder, can apply
     in its place;
   - a reporter listed in a config that cspell finds doesn't load;

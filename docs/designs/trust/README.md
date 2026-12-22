@@ -84,8 +84,8 @@ doesn't run.
 The config search goes on after a skip, as if the file weren't there. Another config in the same folder, or one in a
 parent folder, can apply in its place.
 
-A config that CSpell finds can import a JavaScript or TypeScript file. That import is skipped in the same way, and the
-rest of the config applies.
+An import is different. When a config that CSpell finds imports a JavaScript or TypeScript file, that's an error, the
+same as an import that can't be found. The config asks for a file that CSpell can't load.
 
 ### Setting the level
 
