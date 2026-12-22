@@ -67,5 +67,5 @@ describe('perf csv', () => {
 });
 
 function parseRow(row: string): unknown {
-    return parseCsv(row, { columns: [...csvHeaders] })[0];
+    return parseCsv(row, { columns: csvHeaders })[0];
 }

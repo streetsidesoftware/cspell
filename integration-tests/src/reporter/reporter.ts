@@ -38,21 +38,25 @@ interface CsvRecord {
     /** number of cores available to the process */
     cpuCores: number;
 }
-const csvHeaders = [
-    'timestamp',
-    'repo',
-    'elapsedMs',
-    'files',
-    'filesWithIssues',
-    'issues',
-    'errors',
-    'platform',
-    'usageUser',
-    'usageSystem',
-    'kilobytes',
-    'cpuModel',
-    'cpuCores',
-] as const;
+
+/** The columns of the CSV file, in order. */
+const csvColumns = {
+    timestamp: true,
+    repo: true,
+    elapsedMs: true,
+    files: true,
+    filesWithIssues: true,
+    issues: true,
+    errors: true,
+    platform: true,
+    usageUser: true,
+    usageSystem: true,
+    kilobytes: true,
+    cpuModel: true,
+    cpuCores: true,
+} as const satisfies Record<keyof CsvRecord, true>;
+
+const csvHeaders = Object.keys(csvColumns) as (keyof CsvRecord)[];
 
 /** A manual switch, kept for the rare time the columns change. */
 const reformatCsv = false;
@@ -200,7 +204,7 @@ async function createCsvFile(csvUrl: URL): Promise<void> {
         return;
     }
     // Need to reformat the file.
-    return fs.writeFile(csvUrl, stringifyCsv(records, { header: true, columns: [...csvHeaders] }));
+    return fs.writeFile(csvUrl, stringifyCsv(records, { header: true, columns: csvHeaders }));
 }
 
 function extractFieldFromCsv(csvRecord: CsvRecord, field: keyof CsvRecord): number | string | undefined {
