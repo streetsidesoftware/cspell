@@ -143,8 +143,8 @@ default, the command line can skip a JavaScript config that the ESLint plugin ru
 
 ### The default changes in v11
 
-In v10, the default is `full`, as CSpell behaves today. In v11, the default becomes `low`, and `--trust` is how to opt
-in to running all config code.
+In v10, the default is `full`, as CSpell behaves today. In v11, the default becomes `low`. There, `--trust` is how to
+opt in to running all config code and to replacing `${env:NAME}` in config paths.
 
 The reason: the typical run no longer checks content written by whoever runs CSpell, as the Why describes. The
 default should fit that case, and running a project's config code should be a choice the person running CSpell makes.
