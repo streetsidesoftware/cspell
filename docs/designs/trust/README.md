@@ -30,7 +30,7 @@ a path: see [Environment variables in config paths](#environment-variables-in-co
 | `low`  | The configs named on the command line, and everything they import. |
 | `zero` | None.                                                              |
 
-CSpell's own code, such as its built-in reporters and its bundled default config, runs at every level.
+CSpell's own code, such as its default reporter and its bundled default config, runs at every level.
 
 ```sh
 cspell lint --trust-level low -c ~/org/cspell.config.mjs "**"

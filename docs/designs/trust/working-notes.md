@@ -50,6 +50,7 @@ source of truth.
 
 ## Open questions
 
+- When a JavaScript or TypeScript config is skipped, does the search go on to other configs, or stop there?
 - Later, if config files get a trust setting: when config settings merge, which file's setting takes precedence.
   People will want trust settings in their own config, the one they use. Other people's files are the hard part.
 
@@ -84,8 +85,8 @@ source of truth.
 
 - People running the CLI, locally and in CI: opt-in in v10.
 - Config authors: at low, a JavaScript or TypeScript config that wasn't named on the command line, or imported by one
-  that was, doesn't run. JSON, YAML, and TOML configs work as before, unless
-  they use `${env:NAME}`.
+  that was, doesn't run. JSON, YAML, and TOML configs work as before, unless they use
+  `${env:NAME}`.
 - Config authors: at low, `${env:NAME}` isn't replaced in any config, and a config that uses it is rejected. They need
   full trust, or a JavaScript config named on the command line. The placeholder isn't documented, so few configs should
   use it.
