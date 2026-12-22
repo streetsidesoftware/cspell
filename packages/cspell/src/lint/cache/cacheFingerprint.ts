@@ -33,24 +33,23 @@ export interface FingerprintOptions {
  * `undefined` when none are set.
  */
 export function calcCacheFingerprint(options: FingerprintOptions, root: string): string | undefined {
+    const f = options;
     const values = {
-        languageId: options.languageId || undefined,
-        locale: options.locale || undefined,
-        report: options.report || undefined,
-        showSuggestions: options.showSuggestions,
-        validateDirectives: options.validateDirectives,
-        stopConfigSearchAt: options.stopConfigSearchAt?.length
-            ? relativeStopFolders(options.stopConfigSearchAt, root)
-            : undefined,
-        config: options.configUrls?.length ? options.configUrls.map((url) => relativeConfigPath(url, root)) : undefined,
-        configSearch: options.configSearch === false ? false : undefined,
-        defaultConfiguration: options.defaultConfiguration === false ? false : undefined,
-        legacyGlobBehavior: options.legacyGlobBehavior,
-        envSubstitution: options.envSubstitution === false ? false : undefined,
-        dictionary: options.dictionary?.length ? options.dictionary : undefined,
-        disableDictionary: options.disableDictionary?.length ? options.disableDictionary : undefined,
-        forceCheck: options.forceCheck || undefined,
-        maxFileSize: options.maxFileSize || undefined,
+        languageId: f.languageId || undefined,
+        locale: f.locale || undefined,
+        report: f.report || undefined,
+        showSuggestions: f.showSuggestions,
+        validateDirectives: f.validateDirectives,
+        stopConfigSearchAt: f.stopConfigSearchAt?.length ? relativeStopFolders(f.stopConfigSearchAt, root) : undefined,
+        config: f.configUrls?.length ? f.configUrls.map((url) => relativeConfigPath(url, root)) : undefined,
+        configSearch: f.configSearch === false ? false : undefined,
+        defaultConfiguration: f.defaultConfiguration === false ? false : undefined,
+        legacyGlobBehavior: f.legacyGlobBehavior,
+        envSubstitution: f.envSubstitution === false ? false : undefined,
+        dictionary: f.dictionary?.length ? f.dictionary : undefined,
+        disableDictionary: f.disableDictionary?.length ? f.disableDictionary : undefined,
+        forceCheck: f.forceCheck || undefined,
+        maxFileSize: f.maxFileSize || undefined,
     };
     const json = JSON.stringify(values);
     return json === '{}' ? undefined : json;
