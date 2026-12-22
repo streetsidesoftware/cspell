@@ -21,7 +21,9 @@ This is part of the v11 work tracked in [#9412](https://github.com/streetsidesof
 ## Overview
 
 A trust level controls which config code CSpell runs. Config code is a JavaScript or TypeScript config file, or a
-reporter. JSON, YAML, and TOML config files load at every level.
+reporter. JSON, YAML, and TOML config files load at every level. The one exception is a
+file that uses `${env:NAME}` in a path: see
+[Environment variables in config paths](#environment-variables-in-config-paths).
 
 | Level  | Config code that runs                                              |
 | ------ | ------------------------------------------------------------------ |
