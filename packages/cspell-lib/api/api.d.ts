@@ -938,9 +938,9 @@ interface DocumentSettingsOptions extends RootFolderOptions {
   configLoader?: IConfigLoader | undefined;
 }
 /**
- * Options for checking a document, shared by `spellCheckDocument` and `DocumentValidator`.
+ * The options for checking a document that can be sent to a worker.
  */
-interface ValidateDocumentOptions extends ValidateTextOptions, DocumentSettingsOptions {
+interface ValidateDocumentOptionsBase extends ValidateTextOptions {
   /**
    * Optional path to a configuration file.
    * If given, it will be used instead of searching for a configuration file.
@@ -956,6 +956,15 @@ interface ValidateDocumentOptions extends ValidateTextOptions, DocumentSettingsO
    */
   noConfigSearch?: boolean;
   /**
+   * If true, the document will be checked even if it would normally be excluded.
+   */
+  forceCheck?: boolean;
+}
+/**
+ * Options for checking a document, shared by `spellCheckDocument` and `DocumentValidator`.
+ */
+interface ValidateDocumentOptions extends ValidateDocumentOptionsBase, DocumentSettingsOptions {
+  /**
    * Directories where the search for the document's configuration file stops.
    *
    * The search starts in the document's directory and moves up one directory at a time, up to the file system root.
@@ -969,10 +978,6 @@ interface ValidateDocumentOptions extends ValidateTextOptions, DocumentSettingsO
    * It has no effect when `configFile` is set, or when `noConfigSearch` disables the search.
    */
   stopConfigSearchAt?: readonly (URL | StopAtLocation)[] | undefined;
-  /**
-   * If true, the document will be checked even if it would normally be excluded.
-   */
-  forceCheck?: boolean;
 }
 interface DocumentValidatorOptions extends ValidateDocumentOptions {
   /**
@@ -1153,14 +1158,18 @@ export declare function checkTextDocument(doc: TextDocument | Document, options:
  * @deprecationMessage Use spellCheckDocument
  */
 export declare function validateText(text: string, settings: CSpellUserSettings, options?: ValidateTextOptions): Promise<ValidationIssue[]>;
-interface SpellCheckFileOptions extends ValidateDocumentOptions, Pick<CSpellUserSettings, "unknownWords"> {
+/**
+ * The options for checking a file that can be sent to a worker.
+ */
+interface SpellCheckFileOptionsBase extends ValidateDocumentOptionsBase, Pick<CSpellUserSettings, "unknownWords"> {
   /**
    * File encoding
    * @defaultValue 'utf-8'
    */
   encoding?: BufferEncoding;
 }
-interface SpellCheckFileOptionsRPC extends Omit<SpellCheckFileOptions, "stopConfigSearchAt" | "root" | "configLoader"> {
+interface SpellCheckFileOptions extends ValidateDocumentOptions, SpellCheckFileOptionsBase {}
+interface SpellCheckFileOptionsRPC extends SpellCheckFileOptionsBase {
   measurePerf?: boolean;
 }
 interface SpellCheckFilePerf extends Record<string, number | undefined> {

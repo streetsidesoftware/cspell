@@ -97,10 +97,13 @@ describe('configLoader option', () => {
         expect(defaultCalls()).toEqual([]);
     });
 
+    // Suggestions load every dictionary that is defined, which is slow with the bundled ones.
+    const ownSettings = { words: [fromSettings], loadDefaultConfiguration: false };
+
     test.each`
         settings
-        ${{ words: [fromSettings] }}
-        ${configFile}
+        ${ownSettings}
+        ${{ url: configUrl, settings: ownSettings }}
     `('suggestions $settings', async ({ settings }) => {
         const configLoader = createTestLoader();
         const defaultCalls = spyOnDefaultLoader();
