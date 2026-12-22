@@ -33,7 +33,7 @@ export interface ConfigLoaderContext {
 /**
  * Whether two contexts give the same config loader results.
  */
-export function isSameConfigLoaderContext(a: ConfigLoaderContext, b: ConfigLoaderContext): boolean {
+export function isEqualConfigLoaderContext(a: ConfigLoaderContext, b: ConfigLoaderContext): boolean {
     return (
         a.root?.href === b.root?.href &&
         isLegacyGlobBehaviorEnabled(a) === isLegacyGlobBehaviorEnabled(b) &&
