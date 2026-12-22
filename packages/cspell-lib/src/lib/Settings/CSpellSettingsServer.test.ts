@@ -13,7 +13,6 @@ import { calcOverrideSettings } from './calcOverrideSettings.js';
 import { checkFilenameMatchesGlob } from './checkFilenameMatchesGlob.js';
 import { getDefaultConfigLoader, getGlobalSettingsAsync } from './Controller/configLoader/defaultConfigLoader.js';
 import {
-    __testing__ as __configLoader_testing__,
     clearCachedSettingsFiles,
     extractImportErrors,
     getCachedFileSize,
