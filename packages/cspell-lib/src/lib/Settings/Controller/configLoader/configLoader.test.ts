@@ -460,13 +460,13 @@ describe('Validate search/load config files', () => {
     });
 
     test.each`
-        desc                       | stopSearchAt                                                      | expected
-        ${'no stop'}               | ${undefined}                                                      | ${true}
-        ${'an inclusive URL'}      | ${stopDir}                                                        | ${true}
-        ${'an inclusive location'} | ${{ url: stopDir }}                                               | ${true}
-        ${'an exclusive location'} | ${{ url: stopDir, exclusive: true }}                              | ${false}
-        ${'an exclusive in list'}  | ${[{ url: stopDir, exclusive: true }]}                            | ${false}
-        ${'a mixed list'}          | ${[fileURLToPath(stopDir), { url: projectDir, exclusive: true }]} | ${false}
+        desc                                 | stopSearchAt                                                      | expected
+        ${'no stop'}                         | ${undefined}                                                      | ${true}
+        ${'an inclusive URL'}                | ${stopDir}                                                        | ${true}
+        ${'an inclusive location'}           | ${{ url: stopDir }}                                               | ${true}
+        ${'an exclusive location'}           | ${{ url: stopDir, exclusive: true }}                              | ${false}
+        ${'an exclusive location in a list'} | ${[{ url: stopDir, exclusive: true }]}                            | ${false}
+        ${'a mixed list'}                    | ${[fileURLToPath(stopDir), { url: projectDir, exclusive: true }]} | ${false}
     `('searchForConfig stops at $desc', async ({ stopSearchAt, expected }) => {
         const found = await searchForConfig(projectDir, { stopSearchAt });
         expect(!!found).toBe(expected);
@@ -478,6 +478,27 @@ describe('Validate search/load config files', () => {
         const first = await search();
         expect(first).toBeDefined();
         expect(await search()).toBe(first);
+    });
+
+    test('that a stop list changed by the caller is read again with new options', async () => {
+        const stopSearchAt = [projectDir];
+        expect(await searchForConfig(projectDir, { stopSearchAt })).toBeUndefined();
+        stopSearchAt[0] = stopDir;
+        expect(await searchForConfig(projectDir, { stopSearchAt })).toBeDefined();
+    });
+
+    test('that options changed by the caller do not match an earlier merge', async () => {
+        const options = { usePnP: false };
+        const first = await searchForConfig(stopDir, options);
+        options.usePnP = true;
+        expect(await searchForConfig(stopDir, { usePnP: true })).not.toBe(first);
+    });
+
+    test('that a `pnpFiles` list changed by the caller does not match an earlier merge', async () => {
+        const pnpFiles = ['a.pnp.cjs'];
+        const first = await searchForConfig(stopDir, { usePnP: false, pnpFiles });
+        pnpFiles[0] = 'b.pnp.cjs';
+        expect(await searchForConfig(stopDir, { usePnP: false, pnpFiles })).not.toBe(first);
     });
 
     test('that clearing the cache clears the stops found for a search', async () => {

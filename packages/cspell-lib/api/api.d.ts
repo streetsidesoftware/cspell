@@ -383,8 +383,11 @@ interface SearchForConfigFileOptions {
   /**
    * Directories where the search stops.
    *
-   * - A path or a `URL` is inclusive: a configuration file in that directory is still found.
+   * - A path, a `URL`, or a {@link StopAtLocation} without `exclusive`, is inclusive: a configuration file in that
+   *   directory is still found.
    * - A {@link StopAtLocation} with `exclusive: true` stops without looking in that directory.
+   *
+   * A URL that doesn't end in `/` is taken as a file, and the search stops at its directory.
    */
   stopSearchAt?: StopSearchAt;
 }
