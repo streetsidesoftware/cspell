@@ -35,6 +35,8 @@ source of truth.
 - [x] Remove `${env:NAME}` from names handed over directly (`readConfigFile`, `readSettings`, `loadConfig`, the exported
       `resolveFile`) and from settings converted by `_toInternalSettings`.
 - [x] Update the doc comments in `resolveFile.ts` that say `${env:NAME}` is replaced.
+- [x] Let a run disable the substitution (`envSubstitution` in the config loader context, `--no-env-substitution`), and
+      never substitute in a loader that isn't trusted. Every variable then counts as one that can't be read.
 - [x] Tests.
 - [x] PR body.
 

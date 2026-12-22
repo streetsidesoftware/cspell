@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import type { Issue, RunResult } from '@cspell/cspell-types';
 import type { CheckTextInfo } from 'cspell-lib';
 import { getDefaultConfigLoader } from 'cspell-lib';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 
 import * as App from './application.mjs';
 import { console } from './console.js';
@@ -316,15 +316,36 @@ describe('Validate the Application', () => {
             await App.lint(['**/*.zqx'], { root, config }, new InMemoryReporter());
             vi.stubEnv('CSPELL_ROOT', root);
             await App.lint(['**/*.zqx'], { config }, new InMemoryReporter());
-            const expected = { root: pathToFileURL(root + path.sep), legacyGlobBehavior: undefined };
+            const expected = {
+                root: pathToFileURL(root + path.sep),
+                legacyGlobBehavior: undefined,
+                envSubstitution: undefined,
+            };
             expect(setContext.mock.calls).toEqual([[expected], [expected]]);
         });
 
         test('a run without a root gives the config loader no root', testOptions, async () => {
             const setContext = vi.spyOn(getDefaultConfigLoader(), 'setContext');
             await App.lint(['**/*.zqx'], { config }, new InMemoryReporter());
-            expect(setContext).toHaveBeenLastCalledWith({ root: undefined, legacyGlobBehavior: undefined });
+            expect(setContext).toHaveBeenLastCalledWith({
+                root: undefined,
+                legacyGlobBehavior: undefined,
+                envSubstitution: undefined,
+            });
         });
+    });
+
+    test.each`
+        envSubstitution | files | errors
+        ${undefined}    | ${1}  | ${0}
+        ${true}         | ${1}  | ${0}
+        ${false}        | ${0}  | ${1}
+    `('lint with envSubstitution $envSubstitution', testOptions, async ({ envSubstitution, files, errors }) => {
+        vi.stubEnv('CSPELL_TEST_DICT_DIR', 'dicts');
+        onTestFinished(() => void vi.unstubAllEnvs());
+        const options: LinterCliOptions = { root: j(featuresRoot, 'env-substitution'), envSubstitution };
+        const result = await App.lint(['*.md'], options, new InMemoryReporter());
+        expect(result).toEqual(expect.objectContaining({ files, errors, issues: 0 }));
     });
 
     test('a stop that is not an existing folder is an error', testOptions, async () => {

@@ -3,7 +3,7 @@ Repository: eslint/eslint
 Url: "https://github.com/eslint/eslint"
 Args: [".","--config=../../../config/eslint/cspell.config.yaml","--issues-summary-report","--exclude=bin/**","--exclude=CHANGELOG.md","--exclude=_data","--exclude=tests/bench/large.js","--exclude=docs/src/_includes","--exclude=docs/src/assets/{fonts,s?css,images}"]
 Lines:
- CSpell: Files checked: 2103, Issues found: 1586 in 304 files.
+ CSpell: Files checked: 2101, Issues found: 1590 in 305 files.
  exit code: 1
 AGENTS.md:76:15     - Unknown word (frontmatter) -- Rule docs use frontmatter with `title` and `rule
 Makefile.js:1043:18   - Unknown word (Multifiles) -- function downloadMultifilesTestTarget() {
@@ -32,11 +32,12 @@ README.md:329:78    - Unknown word (Amaresh)       -- 5" height="75" alt="Amares
 README.md:339:5     - Unknown word (teamend)       -- <!--teamend-->
 README.md:342:5     - Unknown word (sponsorsstart) -- <!--sponsorsstart-->
 README.md:357:5     - Unknown word (sponsorsend)   -- <!--sponsorsend-->
-docs/README.md:44:51     - Unknown word (openjsf)    -- ESLint contributors, [www.openjsf.org](https://www.openjsf
+docs/README.md:49:51     - Unknown word (openjsf)    -- ESLint contributors, [www.openjsf.org](https://www.openjsf
+docs/lychee.toml:46:7      - Unknown word (lycheeverse) -- # lycheeverse/lychee#2274. Remove
+docs/lychee.toml:52:64     - Unknown word (hrefs)       -- contain placeholder hrefs
 docs/package.json:30:32     - Unknown word (syntaxhighlight) -- 1ty/eleventy-plugin-syntaxhighlight": "^5.0.0",
-docs/package.json:31:11     - Unknown word (munter)          -- "@munter/tap-render": "^0.2.
-docs/package.json:34:10     - Unknown word (algoliasearch)   -- "algoliasearch": "^4.12.1",
-docs/package.json:43:10     - Unknown word (luxon)           -- "luxon": "^2.4.0",
+docs/package.json:33:10     - Unknown word (algoliasearch)   -- "algoliasearch": "^4.12.1",
+docs/package.json:40:10     - Unknown word (luxon)           -- "luxon": "^2.4.0",
 docs/src/_plugins/md-syntax-highlighter.js:4:29      - Unknown word (Yuxi)       -- Copyright (c) 2019-present, Yuxi (Evan) You
 docs/src/_plugins/pre-wrapper.js:14:35     - Unknown word (labelledby) -- class="copy-btn" aria-labelledby="copy-button-label"
 docs/src/about/index.md:5:87      - Unknown word (Zakas)      -- created by Nicholas C. Zakas in June 2013. Code
@@ -125,7 +126,8 @@ docs/src/rules/no-restricted-modules.md:66:63     - Unknown word (dgram)      --
 docs/src/rules/no-restricted-modules.md:66:95     - Unknown word (freelist)   -- ,"domain","events","freelist","fs","http","https
 docs/src/rules/no-restricted-syntax.md:71:5      - Unknown word (dont)       -- dontMess();
 docs/src/rules/no-return-await.md:12:59     - Unknown word (microtask)  -- not result in an extra microtask.
-docs/src/rules/no-script-url.md:33:41     - Unknown word (scripturl)  -- rule corresponds to `scripturl` rule of JSHint.
+docs/src/rules/no-script-url.md:40:14     - Unknown word (xjavascript) -- const url = "xjavascript:";
+docs/src/rules/no-script-url.md:59:41     - Unknown word (scripturl)   -- rule corresponds to `scripturl` rule of JSHint.
 docs/src/rules/no-unexpected-multiline.md:10:78     - Unknown word (Schlueter)  -- once described by Isaac Schlueter, a newline character
 docs/src/rules/no-unused-vars.md:198:69    - Unknown word (gnored)       -- varsIgnorePattern": "[iI]gnored" }` option:
 docs/src/rules/no-unused-vars.md:464:12    - Unknown word (mymethod)     -- static mymethod() {
@@ -158,6 +160,7 @@ docs/src/rules/one-var.md:448:32    - Unknown word (bazfooqux)  -- using bazbarq
 docs/src/rules/one-var.md:785:38    - Unknown word (onevar)     -- This rule maps to the `onevar` JSHint rule, but allows
 docs/src/rules/one-var.md:85:9      - Unknown word (norf)       -- let norf;
 docs/src/rules/prefer-named-capture-group.md:21:19     - Unknown word (cauli)      -- const regex = /(?:cauli|sun)flower/;
+docs/src/rules/require-atomic-updates.md:151:16    - Unknown word (grault)     -- async function grault() {
 docs/src/rules/space-unary-ops.md:9:101     - Unknown word (nonwords)   -- operators and after/before `nonwords` unary operators.
 docs/src/rules/spaced-comment.md:36:78     - Unknown word (vsdoc)      -- ocumentation read by doxygen, vsdoc, etc. which must have
 docs/src/rules/use-isnan.md:2:12      - Unknown word (isnan)      -- title: use-isnan
@@ -254,11 +257,11 @@ lib/rules/no-new-native-nonconstructor.js:41:9      - Unknown word (Nonconstruct
 lib/rules/no-trailing-spaces.js:88:4      - Unknown word (NONBLANK)   -- NONBLANK = `${BLANK_CLASS}+$
 lib/rules/no-useless-backreference.js:127:20    - Unknown word (bref's)     -- // group is bref's ancestor => bref is
 lib/rules/no-useless-backreference.js:83:31     - Unknown word (bref)       -- "Backreference '{{ bref }}' will be ignored
-lib/rules/no-useless-escape.js:34:47     - Unknown word (nrvtbfux)   -- ESCAPES = union(new Set("\\nrvtbfux"), astUtils.LINEBREAKS
-lib/rules/no-useless-escape.js:35:45     - Unknown word (Dfnp)       -- ESCAPES = new Set("\\bcdDfnpPrsStvwWxu0123456789
-lib/rules/no-useless-escape.js:35:52     - Unknown word (Stvw)       -- new Set("\\bcdDfnpPrsStvwWxu0123456789]");
-lib/rules/no-useless-escape.js:36:17     - Unknown word (CHARCLASS)  -- const REGEX_NON_CHARCLASS_ESCAPES = union(
-lib/rules/no-useless-escape.js:45:13     - Unknown word (CLASSSET)   -- const REGEX_CLASSSET_CHARACTER_ESCAPES =
+lib/rules/no-useless-escape.js:35:47     - Unknown word (nrvtbfux)   -- ESCAPES = union(new Set("\\nrvtbfux"), astUtils.LINEBREAKS
+lib/rules/no-useless-escape.js:36:45     - Unknown word (Dfnp)       -- ESCAPES = new Set("\\bcdDfnpPrsStvwWxu0123456789
+lib/rules/no-useless-escape.js:36:52     - Unknown word (Stvw)       -- new Set("\\bcdDfnpPrsStvwWxu0123456789]");
+lib/rules/no-useless-escape.js:37:17     - Unknown word (CHARCLASS)  -- const REGEX_NON_CHARCLASS_ESCAPES = union(
+lib/rules/no-useless-escape.js:46:13     - Unknown word (CLASSSET)   -- const REGEX_CLASSSET_CHARACTER_ESCAPES =
 lib/rules/space-unary-ops.js:167:22    - Unknown word (Doesnt)     -- function verifyWordDoesntHaveSpaces(
 lib/rules/space-unary-ops.js:303:26    - Unknown word (Dont)       -- function verifyNonWordsDontHaveSpaces(node, firstToken
 lib/rules/use-isnan.js:150:13    - Unknown word (Suggestable) -- const isSuggestable =
@@ -382,8 +385,7 @@ tests/lib/rules/no-loop-func.js:840:8     - Unknown word (Unconfigured) -- // Un
 tests/lib/rules/no-loop-func.js:856:52    - Unknown word (unconfig)     -- configItem: ConfiguredType, unconfigItem: UnconfiguredType
 tests/lib/rules/no-prototype-builtins.js:48:28     - Unknown word (Enumerabl)  -- code: "foo?.['propertyIsEnumerabl']('bar')",
 tests/lib/rules/no-restricted-imports.js:799:27    - Unknown word (subimports) -- message: "some foo subimports are restricted",
-tests/lib/rules/no-script-url.js:25:15     - Unknown word (xjavascript) -- "var url = 'xjavascript:'",
-tests/lib/rules/no-shadow.js:3837:17   - Unknown word (Foopy)      -- declare class Foopy1 {
+tests/lib/rules/no-shadow.js:3952:17   - Unknown word (Foopy)      -- declare class Foopy1 {
 tests/lib/rules/no-tabs.js:23:34     - Unknown word (sdfdsf)     -- test(){\n" + "  //   sdfdsf \n" + "}",
 tests/lib/rules/no-tabs.js:60:39     - Unknown word (tsdfdsf)    -- function test(){\n" + "  //\tsdfdsf \n" + "}",
 tests/lib/rules/no-undefined.js:42:4      - Unknown word (ndefined)   -- "ndefined",
@@ -415,7 +417,7 @@ tests/lib/rules/utils/unicode/is-combining-character.js:22:78     - Unknown word
 tests/lib/rules/utils/unicode/is-combining-character.js:23:76     - Unknown word (Etnahta)    -- true); // Hebrew Accent Etnahta
 tests/lib/rules/valid-typeof.js:98:31     - Unknown word (umdefined)  -- if (typeof bar === 'umdefined') {}",
 tests/lib/shared/string-utils.js:40:6      - Unknown word (uppercases) -- it("uppercases the first letter of
-tests/lib/types/types.test.mts:1194:7    - Unknown word (eslinter)   -- const eslinter = new ESLinter();
+tests/lib/types/types.test.mts:1198:7    - Unknown word (eslinter)   -- const eslinter = new ESLinter();
 tests/performance/jshint.js:10346:35  - Unknown word (Ashkenas)                 -- c) 2009-2013 Jeremy Ashkenas, DocumentCloud Inc.
 tests/performance/jshint.js:10490:15  - Unknown word (foldl)                    -- // or `foldl`. Delegates to **ECMAScript
 tests/performance/jshint.js:10532:67  - Unknown word (foldr)                    -- reduce, also known as `foldr`.

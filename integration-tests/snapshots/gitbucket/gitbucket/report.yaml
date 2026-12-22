@@ -5,7 +5,7 @@ Args: '["**"]'
 Summary:
   files: 449
   filesWithIssues: 433
-  issues: 2305
+  issues: 2308
   errors: 0
 Errors: []
 
@@ -206,7 +206,7 @@ issues:
   - "src/main/scala/gitbucket/core/controller/api/ApiRepositoryContentsControllerBase.scala:8:39         Renderable      U       core.view.helpers.{isRenderable, renderMarkup}"
   - "src/main/scala/gitbucket/core/controller/ControllerBase.scala:181:68        mobilephone     U       smartphone\" || category == \"mobilephone\""
   - "src/main/scala/gitbucket/core/controller/ControllerBase.scala:264:51        nosniff         U       Content-Type-Options\", \"nosniff\")"
-  - "src/main/scala/gitbucket/core/controller/ControllerBase.scala:343:51        Charsets        U       toString(in, StandardCharsets.UTF_8)"
+  - "src/main/scala/gitbucket/core/controller/ControllerBase.scala:351:51        Charsets        U       toString(in, StandardCharsets.UTF_8)"
   - "src/main/scala/gitbucket/core/controller/IndexController.scala:95:13        renderable      U       get(\"/_is_renderable\") {"
   - "src/main/scala/gitbucket/core/controller/IssuesController.scala:391:40      customfield     U       owner/:repository/issues/customfield_validation/:fieldId"
   - "src/main/scala/gitbucket/core/controller/IssuesController.scala:420:36      batchedit       U       owner/:repository/issues/batchedit/state\")(writableUsersOnly"
@@ -330,10 +330,12 @@ issues:
   - "src/test/scala/gitbucket/core/api/ApiIntegrationTest.scala:589:39       nonmemberpass       U       createUser(\"nonmember\", \"nonmemberpass\", \"nonmember@example"
   - "src/test/scala/gitbucket/core/api/ApiIntegrationTest.scala:600:34       testorg             U       createOrganization(\"testorg\", \"root\", \"root\")"
   - "src/test/scala/gitbucket/core/api/ApiIntegrationTest.scala:716:44       testref             U       createRef(\"refs/heads/testref\", sha1)"
+  - "src/test/scala/gitbucket/core/api/ApiIntegrationTest.scala:1240:50      streamx             U       \"application/octet-streamx\").foreach { accept"
   - "src/test/scala/gitbucket/core/api/ApiSpecModels.scala:35:17         octocat     U       userName = \"octocat\","
+  - "src/test/scala/gitbucket/core/api/ApiSpecModels.scala:36:21         Octocat     U       fullName = \"The Octocat\","
   - "src/test/scala/gitbucket/core/api/ApiSpecModels.scala:104:21        myboss      U       managers = Seq(\"myboss\")"
   - "src/test/scala/gitbucket/core/api/ApiSpecModels.scala:469:32        Njpy        U       id = \"MDM6UmVmOTM1MDc0NjpyZWZzL3RhZ3MvMS4w\","
-  - "src/test/scala/gitbucket/core/api/ApiSpecModels.scala:785:22        VBRE        U       |\"content\":\"UkVBRE1F\","
+  - "src/test/scala/gitbucket/core/api/ApiSpecModels.scala:800:22        VBRE        U       |\"content\":\"UkVBRE1F\","
   - "src/test/scala/gitbucket/core/controller/AnonymousSessionControllerSpec.scala:36:96         JSESSIONID      U       filter(_.startsWith(\"JSESSIONID=\"))"
   - "src/test/scala/gitbucket/core/GitBucketCoreModuleSpec.scala:3:18        Clob            U       import java.sql.{Clob, Connection, DriverManager"
   - "src/test/scala/gitbucket/core/GitBucketCoreModuleSpec.scala:258:43      ccddee          U       => \"ccddee\""

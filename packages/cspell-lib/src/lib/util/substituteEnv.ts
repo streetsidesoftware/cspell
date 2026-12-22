@@ -31,15 +31,19 @@ export class EnvSubstitution {
 
     /**
      * @param configUrl - the config file. Only a local config file gets substitution.
+     * @param enabled - when disabled, every variable counts as one that can't be read.
      */
-    constructor(readonly configUrl: URL) {}
+    constructor(
+        readonly configUrl: URL,
+        readonly enabled: boolean,
+    ) {}
 
     /**
      * @param raw - a path from the config file.
      * @returns the path with its variables replaced, or `undefined` if that failed.
      */
     substitute(raw: string): string | undefined {
-        const result = substituteEnv(raw, this.configUrl);
+        const result = substituteEnv(raw, this.configUrl, this.enabled);
         if (typeof result === 'string') return result;
         this.errors.push(result);
         return undefined;
@@ -89,9 +93,10 @@ export function checkNoEnv(raw: string): FilePathError | undefined {
  * A path written as a URL, or in a config file that isn't local, can't hold `${env:NAME}`.
  * @param raw - the path from the config file.
  * @param configUrl - where the config file is.
+ * @param enabled - when disabled, every variable counts as one that can't be read.
  * @returns the path with its variables replaced, or why that failed.
  */
-function substituteEnv(raw: string, configUrl: URL): string | FilePathError {
+function substituteEnv(raw: string, configUrl: URL, enabled: boolean): string | FilePathError {
     if (!hasEnvPlaceholder(raw)) return raw;
     if (configUrl.protocol !== 'file:') return new FilePathError(raw, envOnlyInLocalConfig);
     if (isURLLike(raw)) return new FilePathError(raw, envNotInUrlPath);
@@ -107,9 +112,9 @@ function substituteEnv(raw: string, configUrl: URL): string | FilePathError {
     return substituted;
 
     function envValue(variable: string): string | undefined {
-        const value = getEnv(variable);
+        const value = enabled ? getEnv(variable) : undefined;
         if (value !== undefined) return value;
-        const issue = canReadEnv(variable) ? 'notSet' : 'noAccess';
+        const issue = enabled && canReadEnv(variable) ? 'notSet' : 'noAccess';
         issues.set(variable, { name: variable, issue });
         return undefined;
     }
