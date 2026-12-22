@@ -700,6 +700,26 @@ describe('Validate cli', () => {
         });
     });
 
+    describe('--no-env-substitution', () => {
+        // cspell:ignore zqxsubstituted
+        test.each`
+            flags                        | replaced
+            ${[]}                        | ${true}
+            ${['--no-env-substitution']} | ${false}
+        `('lint with a dictionary path that has a variable in it $flags', async ({ flags, replaced }) => {
+            vi.stubEnv('CSPELL_TEST_DICT_DIR', 'dicts'); // cspell:ignore unstub
+            onTestFinished(() => void vi.unstubAllEnvs());
+            const cmd = argv('lint', '--root', pathFeat('env-substitution'), ...flags, '--no-progress', '*.md');
+            const result = app.run(getCommander(), cmd);
+            await (replaced
+                ? expect(result).resolves.toBeUndefined()
+                : expect(result).rejects.toThrow(app.CheckFailed));
+            const output = JSON.stringify([logger.normalizedHistory(), error.mock.calls]);
+            expect(output.includes('zqxsubstituted')).toBe(!replaced);
+            expect(output.includes('${env:CSPELL_TEST_DICT_DIR}/words.txt')).toBe(!replaced);
+        });
+    });
+
     describe('the legacy glob behavior warning', () => {
         test.each`
             flags                            | warns

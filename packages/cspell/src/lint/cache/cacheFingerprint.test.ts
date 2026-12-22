@@ -26,6 +26,8 @@ describe('calcCacheFingerprint', () => {
         ${{ defaultConfiguration: false }}                      | ${'{"defaultConfiguration":false}'}
         ${{ legacyGlobBehavior: true }}                         | ${'{"legacyGlobBehavior":true}'}
         ${{ legacyGlobBehavior: false }}                        | ${'{"legacyGlobBehavior":false}'}
+        ${{ envSubstitution: true }}                            | ${undefined}
+        ${{ envSubstitution: false }}                           | ${'{"envSubstitution":false}'}
         ${{ dictionary: [] }}                                   | ${undefined}
         ${{ dictionary: ['a', '!b'] }}                          | ${'{"dictionary":["a","!b"]}'}
         ${{ disableDictionary: [] }}                            | ${undefined}

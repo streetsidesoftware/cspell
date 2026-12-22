@@ -155,6 +155,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         )
         .addOption(crOpt('--default-configuration', 'Load the default configuration and dictionaries.').hideHelp())
         .addOption(crOpt('--no-default-configuration', 'Do not load the default configuration and dictionaries.'))
+        .option('--no-env-substitution', 'Do not replace ${env:NAME} in the paths of configuration files.')
 
         .optionsGroup('Spell Checking Options:')
         .option(

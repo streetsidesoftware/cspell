@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import type { Issue, RunResult } from '@cspell/cspell-types';
 import type { CheckTextInfo } from 'cspell-lib';
 import { getDefaultConfigLoader } from 'cspell-lib';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 
 import * as App from './application.mjs';
 import { console } from './console.js';
@@ -316,15 +316,42 @@ describe('Validate the Application', () => {
             await App.lint(['**/*.zqx'], { root, config }, new InMemoryReporter());
             vi.stubEnv('CSPELL_ROOT', root);
             await App.lint(['**/*.zqx'], { config }, new InMemoryReporter());
-            const expected = { root: pathToFileURL(root + path.sep), legacyGlobBehavior: undefined };
+            const expected = {
+                root: pathToFileURL(root + path.sep),
+                legacyGlobBehavior: undefined,
+                envSubstitution: undefined,
+            };
             expect(setContext.mock.calls).toEqual([[expected], [expected]]);
         });
 
         test('a run without a root gives the config loader no root', testOptions, async () => {
             const setContext = vi.spyOn(getDefaultConfigLoader(), 'setContext');
             await App.lint(['**/*.zqx'], { config }, new InMemoryReporter());
-            expect(setContext).toHaveBeenLastCalledWith({ root: undefined, legacyGlobBehavior: undefined });
+            expect(setContext).toHaveBeenLastCalledWith({
+                root: undefined,
+                legacyGlobBehavior: undefined,
+                envSubstitution: undefined,
+            });
         });
+    });
+
+    test.each`
+        envSubstitution | issues
+        ${undefined}    | ${[]}
+        ${true}         | ${[]}
+        ${false}        | ${['zqxsubstituted']}
+    `('lint with envSubstitution $envSubstitution', testOptions, async ({ envSubstitution, issues }) => {
+        // cspell:ignore zqxsubstituted
+        vi.stubEnv('CSPELL_TEST_DICT_DIR', 'dicts');
+        onTestFinished(() => void vi.unstubAllEnvs());
+        const reporter = new InMemoryReporter();
+        const result = await App.lint(
+            ['*.md'],
+            { root: j(featuresRoot, 'env-substitution'), envSubstitution },
+            reporter,
+        );
+        expect(reporter.issues.map((issue) => issue.text)).toEqual(issues);
+        expect(result.errors).toBe(issues.length);
     });
 
     test('a stop that is not an existing folder is an error', testOptions, async () => {

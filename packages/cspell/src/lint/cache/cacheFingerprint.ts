@@ -20,6 +20,8 @@ export interface FingerprintOptions {
     defaultConfiguration?: boolean;
     /** Whether a config file with no version and no globRoot takes the root as its glob root. */
     legacyGlobBehavior?: boolean | undefined;
+    /** Whether `${env:NAME}` is replaced in the paths of config files. */
+    envSubstitution?: boolean | undefined;
     dictionary?: string[] | undefined;
     disableDictionary?: string[] | undefined;
     forceCheck?: boolean;
@@ -42,6 +44,7 @@ export function calcCacheFingerprint(options: FingerprintOptions, root: string):
         configSearch,
         defaultConfiguration,
         legacyGlobBehavior,
+        envSubstitution,
         dictionary,
         disableDictionary,
         forceCheck,
@@ -58,6 +61,7 @@ export function calcCacheFingerprint(options: FingerprintOptions, root: string):
         configSearch: configSearch === false ? false : undefined,
         defaultConfiguration: defaultConfiguration === false ? false : undefined,
         legacyGlobBehavior,
+        envSubstitution: envSubstitution === false ? false : undefined,
         dictionary: dictionary?.length ? dictionary : undefined,
         disableDictionary: disableDictionary?.length ? disableDictionary : undefined,
         forceCheck: forceCheck || undefined,

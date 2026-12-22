@@ -41,7 +41,7 @@ import { ConfigFileReadError, ImportError } from '../ImportError.js';
 import type { LoaderResult } from '../pnpLoader.js';
 import { pnpLoader } from '../pnpLoader.js';
 import type { ConfigLoaderContext } from './ConfigLoaderContext.js';
-import { isSameConfigLoaderContext } from './ConfigLoaderContext.js';
+import { isEnvSubstitutionEnabled, isSameConfigLoaderContext } from './ConfigLoaderContext.js';
 import { searchPlaces } from './configLocations.js';
 import type { StopAtLocation } from './configSearch.js';
 import { ConfigSearch } from './configSearch.js';
@@ -547,7 +547,7 @@ export class ConfigLoader implements IConfigLoader {
         pnpSettings: PnPSettingsOptional | undefined,
         referencedBy: string[] = [],
     ): Promise<CSpellSettingsI> {
-        const env = new EnvSubstitution(cfgFile.url);
+        const env = new EnvSubstitution(cfgFile.url, this.#isTrusted && isEnvSubstitutionEnabled(this.#context));
         let importedSettings: CSpellUserSettings[] = [];
         try {
             await this.setupPnp(cfgFile, pnpSettings);
@@ -584,7 +584,11 @@ export class ConfigLoader implements IConfigLoader {
         });
 
         const __imports = await Promise.all(
-            imports.map(({ name, raw }) => this.resolveFilename(name, cfgFile.url, raw)),
+            imports.map(({ name, raw }) =>
+                env.checkDisabled(name)
+                    ? importNotFound(name, cfgFile.url)
+                    : this.resolveFilename(name, cfgFile.url, raw),
+            ),
         );
 
         const toImport = __imports.map((ref, i) =>
@@ -934,6 +938,18 @@ async function isMissingLocalFile(fs: VFileSystem, url: URL): Promise<boolean> {
     } catch {
         return true;
     }
+}
+
+/**
+ * An import that is not found, without looking for it.
+ * @param name - the name as written. It's never parsed as a URL.
+ * @param configUrl - the config file that imports it.
+ */
+function importNotFound(name: string, configUrl: URL): ImportFileRef {
+    return {
+        filename: toFilePathOrHref(toFileURL(`./${name}`, configUrl)),
+        error: new ConfigurationLoaderFailedToResolveError(name, configUrl),
+    };
 }
 
 /**

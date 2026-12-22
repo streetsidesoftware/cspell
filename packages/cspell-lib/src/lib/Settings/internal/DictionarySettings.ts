@@ -297,11 +297,9 @@ function substituteDictPath(
     env: EnvSubstitution | undefined,
 ): { path: string; raw?: string | undefined; error?: FilePathError | undefined } {
     const raw = joinRaw(dir, file);
-    if (!env) {
-        const error = checkNoEnv(raw);
-        return error ? { path: raw, raw, error } : { path: fixDicPath(dir, file) };
-    }
-    const substituted = raw ? env.substitute(raw) : raw;
+    const error = env ? env.checkDisabled(raw) : checkNoEnv(raw);
+    if (error) return { path: raw, raw, error };
+    const substituted = raw && env ? env.substitute(raw) : raw;
     if (substituted === raw) return { path: fixDicPath(dir, file) };
     // The config file is rejected, so the path is never used.
     if (substituted === undefined) return { path: '' };

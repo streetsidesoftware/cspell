@@ -59,8 +59,21 @@ The shell or the code that hands over a name can already do the substitution.
 A URL gets no `${env:NAME}` substitution. That covers a config file loaded from a URL and a path written as a URL in a
 local config file, `file:` URLs included.
 
-In a config file, a path that gets no substitution can't hold `${env:NAME}`: the config file is rejected. A dictionary
+In a config file, a URL that gets no substitution can't hold `${env:NAME}`: the config file is rejected. A dictionary
 path with `${env:NAME}` in settings passed straight to the API fails to load. CSpell never reads such a path.
+
+## Disabling the substitution
+
+The substitution of `${env:NAME}` is enabled by default. A run can disable it, with `--no-env-substitution` or through
+the API, and it's always disabled when the config loader isn't trusted. Anchors are replaced either way.
+
+While it's disabled, a path with `${env:NAME}` in it is handled like any other path that isn't found, and is reported by
+its raw path:
+
+- a dictionary fails to load, and the rest of the config file is still used;
+- an import or a reporter is a config error.
+
+That holds for every path, URLs included. CSpell never looks such a path up.
 
 A variable can supply a URL, as in `${env:BASE}/words.txt` with `BASE` holding a URL. That variable must start the path,
 and no other `${` can appear in the path or in the variable's value. A later version may allow more.

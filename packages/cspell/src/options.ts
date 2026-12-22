@@ -43,6 +43,14 @@ export interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfig
      */
     legacyGlobBehavior?: boolean | undefined;
     /**
+     * Replaces `${env:NAME}` in the paths of a config file with the value of the environment variable.
+     *
+     * When disabled, a path with `${env:NAME}` in it is not found.
+     *
+     * @default true
+     */
+    envSubstitution?: boolean | undefined;
+    /**
      * Determine if files / directories starting with `.` should be part
      * of the glob search.
      * @default false

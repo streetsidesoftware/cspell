@@ -31,14 +31,28 @@ export class EnvSubstitution {
 
     /**
      * @param configUrl - the config file. Only a local config file gets substitution.
+     * @param enabled - when disabled, paths stay as written.
      */
-    constructor(readonly configUrl: URL) {}
+    constructor(
+        readonly configUrl: URL,
+        readonly enabled: boolean = true,
+    ) {}
+
+    /**
+     * When substitution is disabled, a path that holds `${env:NAME}` counts as not found, and must not be looked up.
+     * @param raw - a path from the config file.
+     * @returns the error for such a path.
+     */
+    checkDisabled(raw: string): FilePathError | undefined {
+        return !this.enabled && hasEnvPlaceholder(raw) ? new FilePathError(raw, `Not found: "${raw}"`) : undefined;
+    }
 
     /**
      * @param raw - a path from the config file.
      * @returns the path with its variables replaced, or `undefined` if that failed.
      */
     substitute(raw: string): string | undefined {
+        if (!this.enabled) return raw;
         const result = substituteEnv(raw, this.configUrl);
         if (typeof result === 'string') return result;
         this.errors.push(result);

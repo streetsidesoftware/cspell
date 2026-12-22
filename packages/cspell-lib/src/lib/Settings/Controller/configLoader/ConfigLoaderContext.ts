@@ -17,15 +17,32 @@ export interface ConfigLoaderContext {
      * @default true
      */
     readonly legacyGlobBehavior?: boolean | undefined;
+
+    /**
+     * When enabled, `${env:NAME}` in the paths of a config file is replaced with the value of the environment variable.
+     *
+     * When disabled, a path with `${env:NAME}` in it is not found. It's always disabled in a loader that isn't trusted.
+     *
+     * @default true
+     */
+    readonly envSubstitution?: boolean | undefined;
 }
 
 /**
  * Whether two contexts give the same config loader results.
  */
 export function isSameConfigLoaderContext(a: ConfigLoaderContext, b: ConfigLoaderContext): boolean {
-    return a.root?.href === b.root?.href && isLegacyGlobBehaviorEnabled(a) === isLegacyGlobBehaviorEnabled(b);
+    return (
+        a.root?.href === b.root?.href &&
+        isLegacyGlobBehaviorEnabled(a) === isLegacyGlobBehaviorEnabled(b) &&
+        isEnvSubstitutionEnabled(a) === isEnvSubstitutionEnabled(b)
+    );
 }
 
 export function isLegacyGlobBehaviorEnabled(context: ConfigLoaderContext): boolean {
     return context.legacyGlobBehavior ?? true;
+}
+
+export function isEnvSubstitutionEnabled(context: ConfigLoaderContext): boolean {
+    return context.envSubstitution ?? true;
 }

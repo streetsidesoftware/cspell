@@ -1853,6 +1853,118 @@ describe('placeholders in config paths', () => {
         expect(result).toEqual(oc({ message: expect.stringContaining(expected) }));
     });
 
+    describe('substitution disabled', () => {
+        test.each`
+            context                       | trusted  | replaced
+            ${{}}                         | ${true}  | ${true}
+            ${{ envSubstitution: true }}  | ${true}  | ${true}
+            ${{ envSubstitution: false }} | ${true}  | ${false}
+            ${{}}                         | ${false} | ${false}
+            ${{ envSubstitution: true }}  | ${false} | ${false}
+        `('$context trusted: $trusted replaces: $replaced', async ({ context, trusted, replaced }) => {
+            const tempDir = await createTempFolder(import.meta.url, `env-disabled-${trusted}-${replaced}`);
+            await fsp.writeFile(path.join(tempDir, 'sub.json'), JSON.stringify({ words: ['imported'] }));
+            vi.stubEnv('CSPELL_TEST_SET', tempDir);
+            const loader = createConfigLoader(undefined, context);
+            loader.setIsTrusted(trusted);
+            const file = '${env:CSPELL_TEST_SET}/sub.json';
+            const configFile = loader.createCSpellConfigFile(configURL, { import: [file], ignoreWords: ['kept'] });
+
+            const config = await loader.mergeConfigFileWithImports(configFile);
+
+            expect(config.ignoreWords).toEqual(['kept']);
+            expect(config.words).toEqual(replaced ? ['imported'] : undefined);
+            expect(extractImportErrors(config)).toEqual(
+                replaced ? [] : [oc({ error: expectError(importNotFound(file)) })],
+            );
+        });
+
+        test.each`
+            file
+            ${'${env:CSPELL_TEST_SET}'}
+            ${'${env:CSPELL_TEST_SET}/a.json'}
+            ${'./${env:CSPELL_TEST_SET}.json'}
+            ${'~/${env:CSPELL_TEST_SET}.json'}
+            ${'//example.com/${env:CSPELL_TEST_SET}.json'}
+            ${'\\\\example.com\\${env:CSPELL_TEST_SET}.json'}
+            ${'https://example.com/${env:CSPELL_TEST_SET}.json'}
+            ${'https://${env:CSPELL_TEST_SET}/a.json'}
+        `('$file is not found and is never looked up', async ({ file }) => {
+            vi.stubEnv('CSPELL_TEST_SET', 'https://secret.example/value');
+            const vfs = createVirtualFS();
+            const stat = vi.spyOn(vfs.fs, 'stat');
+            const readFile = vi.spyOn(vfs.fs, 'readFile');
+            const loader = createConfigLoader(vfs.fs, { envSubstitution: false });
+
+            const imported = await merge({ import: [file] });
+            expect(extractImportErrors(imported)).toEqual([oc({ error: expectError(importNotFound(file)) })]);
+
+            const reporter = await merge({ reporters: [file] });
+            expect(extractImportErrors(reporter)).toEqual([
+                oc({ error: expectError(loadMessage(`Not found: "${file}"`)) }),
+            ]);
+
+            const dictionaries = await merge({
+                dictionaryDefinitions: [dict({ path: file }), dict({ path: './words.txt', btrie: file })],
+            });
+            expect(extractImportErrors(dictionaries)).toEqual([]);
+            expect(dictionaries.dictionaryDefinitions).toEqual([
+                oc({ __pathError: oc({ rawPath: file, message: `Not found: "${file}"` }) }),
+                oc({ __pathError: oc({ rawPath: file, message: `Not found: "${file}"` }) }),
+            ]);
+
+            const urls = [...stat.mock.calls, ...readFile.mock.calls].map(([url]) => decodeURI(url.toString()));
+            expect(urls.filter((url) => /CSPELL_TEST_SET|secret/.test(url))).toEqual([]);
+
+            function merge(settings: CSpellUserSettings) {
+                return loader.mergeConfigFileWithImports(loader.createCSpellConfigFile(configURL, settings));
+            }
+        });
+
+        test('the other placeholders are still replaced', async () => {
+            const loader = createConfigLoader(undefined, { envSubstitution: false });
+            loader.setIsTrusted(false);
+            const paths = ['~/words.txt', '${userHome}/words.txt', '${cwd}/words.txt', '.${pathSeparator}words.txt'];
+            const configFile = loader.createCSpellConfigFile(configURL, {
+                globRoot: '${root}',
+                dictionaryDefinitions: paths.map((path) => dict({ path })),
+            });
+
+            const config = await loader.mergeConfigFileWithImports(configFile);
+
+            const home = path.join(os.homedir(), 'words.txt');
+            expect(config.globRoot).toBe('${root}');
+            expect(config.dictionaryDefinitions?.map((def) => def.path)).toEqual([
+                home,
+                home,
+                path.resolve('words.txt'),
+                fileURLToPath(new URL('words.txt', configURL)),
+            ]);
+        });
+
+        test('changing the setting clears the cached config files', async () => {
+            vi.stubEnv('CSPELL_TEST_SET', 'words');
+            const tempDir = await createTempFolder(import.meta.url, 'env-disabled-cache');
+            const filename = path.join(tempDir, 'cspell.json');
+            await fsp.writeFile(path.join(tempDir, 'words.txt'), 'sample\n');
+            const definition = dict({ path: './${env:CSPELL_TEST_SET}.txt' });
+            await fsp.writeFile(filename, JSON.stringify({ dictionaryDefinitions: [definition] }));
+            const loader = createConfigLoader();
+            const dictPath = async () => (await loader.readSettingsAsync(filename)).dictionaryDefinitions?.[0].path;
+            expect(await dictPath()).toBe(path.join(tempDir, 'words.txt'));
+
+            loader.setContext({ envSubstitution: false });
+            expect(await dictPath()).toBe('./${env:CSPELL_TEST_SET}.txt');
+
+            loader.setContext({});
+            expect(await dictPath()).toBe(path.join(tempDir, 'words.txt'));
+        });
+
+        function importNotFound(file: string): string {
+            return `Failed to resolve configuration file: "${file}" referenced from "${relativeToCwd(configURL)}"`;
+        }
+    });
+
     function dict(def: Partial<DictionaryDefinitionPreferred> = {}): DictionaryDefinition {
         return { name: 'words', path: '${env:CSPELL_TEST_UNSET}/words.txt', ...def };
     }

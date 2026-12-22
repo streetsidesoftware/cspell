@@ -82,6 +82,8 @@ export async function normalizeReporters(
         const name = env.substitute(s);
         // The config file is rejected, so the name is never used.
         if (name === undefined) return s;
+        const error = env.checkDisabled(name);
+        if (error) throw error;
         const r = await resolveFile(name, pathToSettingsFile);
         if (!r.found) {
             // console.warn('Not found: %o', { filename: s, relativeTo: pathToSettingsFile.href });
