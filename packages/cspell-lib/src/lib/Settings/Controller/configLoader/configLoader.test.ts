@@ -168,7 +168,7 @@ describe('Validate CSpellSettingsServer', () => {
         loader.setIsTrusted(false);
         expect(resolveFile).not.toHaveBeenCalled();
 
-        // It can only be read after the setup.
+        // An untrusted loader reads this JavaScript file only after the setup, which trusts the files in this repo.
         const file = await loader.readConfigFile(path.join(pathPackageSamples, 'linked/cspell.config.js'));
         expect(file).not.toBeInstanceOf(Error);
         await loader.readSettingsAsync(path.join(pathPackageSamples, 'linked/cspell-import.json'));
