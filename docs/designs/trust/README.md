@@ -102,6 +102,9 @@ in a config file named on the command line.
 The replacement also has a setting of its own, enabled by default. The flag `--no-env-substitution` or the API can
 disable it at `full`. Enabling it doesn't bring the replacement back at `low` or `zero`.
 
+A path whose `${env:NAME}` isn't replaced is handled like any other path that isn't found. What CSpell does then is the
+same at every level, and isn't part of this design.
+
 The other placeholders, `~`, `${userHome}`, `${cwd}`, and `${root}`, work at every level.
 
 The reason: at `low`, a JavaScript config named on the command line runs, and it can read environment variables itself.
