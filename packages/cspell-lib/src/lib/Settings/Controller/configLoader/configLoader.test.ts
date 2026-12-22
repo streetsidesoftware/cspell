@@ -18,6 +18,7 @@ import { URI } from 'vscode-uri';
 
 import { createTempFolder } from '../../../../test-util/index.mjs';
 import {
+    pathPackageFixturesURL,
     pathPackageRoot,
     pathPackageSamples,
     pathPackageSamplesURL,
@@ -78,6 +79,10 @@ const samplesSrc = path.join(samplesDir, 'src');
 const testFixtures = pathRepoTestFixtures;
 
 const urlIssues = new URL('issues/', pathRepoTestFixturesURL);
+
+// `stopDir` has a config file, `projectDir` doesn't.
+const stopDir = new URL('docValidator/stop-config-search/', pathPackageFixturesURL);
+const projectDir = new URL('project/', stopDir);
 
 const oc = (...params: Parameters<typeof expect.objectContaining>) => expect.objectContaining(...params);
 const sm = (s: string | RegExp) => expect.stringMatching(s);
@@ -452,6 +457,27 @@ describe('Validate search/load config files', () => {
                 ),
             ),
         );
+    });
+
+    test.each`
+        desc                       | stopSearchAt                                                      | expected
+        ${'no stop'}               | ${undefined}                                                      | ${true}
+        ${'an inclusive URL'}      | ${stopDir}                                                        | ${true}
+        ${'an inclusive location'} | ${{ url: stopDir }}                                               | ${true}
+        ${'an exclusive location'} | ${{ url: stopDir, exclusive: true }}                              | ${false}
+        ${'an exclusive in list'}  | ${[{ url: stopDir, exclusive: true }]}                            | ${false}
+        ${'a mixed list'}          | ${[fileURLToPath(stopDir), { url: projectDir, exclusive: true }]} | ${false}
+    `('searchForConfig stops at $desc', async ({ stopSearchAt, expected }) => {
+        const found = await searchForConfig(projectDir, { stopSearchAt });
+        expect(!!found).toBe(expected);
+    });
+
+    test('that a config is merged once for equal options', async () => {
+        const stopSearchAt = [stopDir];
+        const search = () => searchForConfig(projectDir, { stopSearchAt, usePnP: false, pnpFiles: ['.pnp.js'] });
+        const first = await search();
+        expect(first).toBeDefined();
+        expect(await search()).toBe(first);
     });
 
     test('that clearing the cache clears the stops found for a search', async () => {

@@ -90,6 +90,9 @@ export class LintRequest {
         this.cspellSettingsFromCliOptions = {
             ...(noConfigSearch !== undefined ? { noConfigSearch } : {}),
             ...(options.validateDirectives !== undefined ? { validateDirectives: options.validateDirectives } : {}),
+            ...(options.defaultConfiguration !== undefined
+                ? { loadDefaultConfiguration: options.defaultConfiguration }
+                : {}),
             ...extractUnknownWordsConfig(options),
             languageSettings,
         };

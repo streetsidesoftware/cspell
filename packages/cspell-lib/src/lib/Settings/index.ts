@@ -29,7 +29,6 @@ export {
     resolveConfigFiles,
     resolveSettingsImports,
     searchForConfig,
-    searchForConfigWithResolvedStops,
     sectionCSpell,
 } from './Controller/configLoader/index.js';
 export { ImportError } from './Controller/ImportError.js';

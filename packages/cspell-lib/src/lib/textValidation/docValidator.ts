@@ -34,7 +34,7 @@ import {
     mergeSettings,
     resolveConfigFileImports,
     resolveSettingsImports,
-    searchForConfigWithResolvedStops,
+    searchForConfig,
 } from '../Settings/index.js';
 import type { DirectiveIssue } from '../Settings/InDocSettings.js';
 import { validateInDocumentSettings } from '../Settings/InDocSettings.js';
@@ -649,8 +649,9 @@ async function searchForDocumentConfig(
     stopSearchAt: readonly (URL | StopAtLocation)[] | undefined,
 ): Promise<CSpellSettingsWithSourceTrace> {
     const url = documentUriToURL(document.uri);
+    const { usePnP, pnpFiles } = settings;
     try {
-        return await searchForConfigWithResolvedStops(url, stopSearchAt, settings).then((s) => s || settings);
+        return (await searchForConfig(url, { stopSearchAt, usePnP, pnpFiles })) || settings;
     } catch (e) {
         if (url.protocol !== 'file:') return settings;
         throw e;
