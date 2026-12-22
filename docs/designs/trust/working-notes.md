@@ -80,8 +80,9 @@ source of truth.
 - People running the CLI, locally and in CI: opt-in in v10.
 - Config authors: at low, a JavaScript or TypeScript config that wasn't named on the command line, or imported by one
   that was, doesn't run. JSON, YAML, and TOML configs work as before.
-- Config authors: at low, `${env:NAME}` isn't replaced in any config. They need full trust, or a JavaScript config named
-  on the command line. The placeholder isn't documented, so few configs should use it.
+- Config authors: at low, `${env:NAME}` isn't replaced in any config, and a config that uses it is rejected. They need
+  full trust, or a JavaScript config named on the command line. The placeholder isn't documented, so few configs should
+  use it.
 - cspell-action: it calls the lint API, not the CLI. Unless it passes a level, it gets the command line's default, so
   `low` in v11.
 - cspell-lib users, the VS Code extension (it has its own workspace trust), and the ESLint plugin: unchanged.

@@ -55,8 +55,9 @@ environment variables itself, so the replacement isn't needed.
 The flag `--no-env-substitution` disables the replacement at `full` too. It's a separate setting, so it can ship before
 the trust levels.
 
-When the level or the flag stops the replacement, the path is handled like any other path that isn't found. The other
-placeholders, such as `~` and `${root}`, work at every level.
+When the level or the flag disables the replacement, no environment variable is found. A config file that uses one is
+rejected with an error, the same as when the variable isn't set. The other placeholders, such as `~` and `${root}`, work
+at every level.
 
 ### Skipped config code
 
