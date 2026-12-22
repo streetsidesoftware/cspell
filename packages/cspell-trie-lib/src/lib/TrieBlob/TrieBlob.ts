@@ -155,10 +155,14 @@ export class TrieBlob implements TrieData {
     }
 
     /**
-     * Find the node index for the given Utf8 character sequence.
-     * @param nodeIdx - node index to start the search
-     * @param seq - the byte sequence of the character to look for
-     * @returns
+     * Follow the text from the given position in the trie.
+     *
+     * The text can end inside a node's prefix. In the result:
+     * - `prefix` is set when some of the node's prefix is still unmatched. It is the whole prefix, and `pfx` is the
+     *   number of its bytes already matched.
+     * - `prefix` is `undefined` when the node has no prefix, or all of it was matched.
+     *
+     * @returns the position where the text ends, or `undefined` if the text is not in the trie.
      */
     #findNode(nodeRef: Ref | undefined, text: string): RefPfx | undefined {
         if (!nodeRef) return undefined;
