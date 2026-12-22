@@ -23,8 +23,8 @@ source of truth.
   - an API caller that passes no level gets the command line's default;
   - a file named through the lint API counts as named on the command line;
   - the `${env:NAME}` setting is enabled by default, and the API can set it too.
-- [ ] Work through each part.
-  - [ ] The command line, the environment variable, and the API.
+- [x] Work through each part.
+  - [x] The command line, the environment variable, and the API.
     - [x] The flag is `--trust-level <level>`, with no `--trust` shorthand, and the variable is `CSPELL_TRUST_LEVEL`,
           decided 2026-12-22.
     - [x] The levels are `full`, `low`, and `zero`. `none` and `0` are accepted for `zero`, decided 2026-12-22.
@@ -35,19 +35,26 @@ source of truth.
           and `link` don't: `link` reads only files that the user names or has linked.
     - [x] The API option is `trustLevel`. cspell-types already exports a type `TrustLevel` with the values `trusted`
           and `untrusted`, which nothing reads. The new values get a type with another name, and the old type stays.
-  - [ ] Loading: flip the switch after the named configs, and reporters.
+  - [x] Loading: flip the switch after the named configs, and reporters.
     - [x] The user's global config and its imports load before the switch flips, so their code runs at low, decided
           2026-12-22. At zero, it doesn't.
     - [x] A Yarn Plug'n'Play file (`.pnp.cjs`) is project code. It loads for a named config, and not after the switch
           flips.
   - [x] Which files count as cspell's own: the default reporter and the bundled default config.
     - [x] `@cspell/cspell-json-reporter` doesn't, so it loads like any other reporter, decided 2026-12-22.
-  - [ ] Reporting skipped config code.
+  - [x] Reporting skipped config code.
     - [x] Always report a skip, once for each file, not only with `--verbose`, decided 2026-12-22.
     - [x] The report states the file and the level, with no advice on how to allow it, decided 2026-12-22. The loader
           reports the fact, and the host shows it.
     - [x] The search goes on after a skip, as cspell-lib's untrusted mode already does, decided 2026-12-22.
-- [ ] Settle the whole-feature questions in the [design questions](../../design-questions.md).
+- [x] Settle the whole-feature questions in the [design questions](../../design-questions.md).
+  - [x] In v10 it's a `feat:`, and not breaking, because the default stays `full`. The new default in v11 is a breaking
+        change, in its own PR.
+  - [x] Docs: the flag's help text, and the comment on the API option.
+- [ ] Build it.
+  - [ ] cspell-lib: untrusted mode reports the config files it skips. What it loads doesn't change.
+  - [ ] cspell: the flag, the variable, the API option, the switch, the reporters, and the lint cache.
+  - [ ] v11: the default becomes `low`.
 
 ## Open questions
 
