@@ -1,4 +1,4 @@
-import type { RootFolderOptions, StopAtLocation } from '../Settings/index.js';
+import type { IConfigLoader, RootFolderOptions, StopAtLocation } from '../Settings/index.js';
 
 export interface ValidateTextOptions {
     /**
@@ -22,10 +22,27 @@ export interface ValidateTextOptions {
     skipValidation?: boolean;
 }
 
+export interface DocumentSettingsOptions extends RootFolderOptions {
+    /**
+     * The config loader to use for this document.
+     *
+     * It loads:
+     * - the document's configuration file;
+     * - the user's global configuration;
+     * - the imports of the settings passed in.
+     *
+     * Use one from `createConfigLoader` to keep its settings, such as whether it is trusted, separate from the default
+     * loader's.
+     *
+     * When not set, the default config loader is used.
+     */
+    configLoader?: IConfigLoader | undefined;
+}
+
 /**
- * Options for checking a document, shared by `spellCheckDocument` and `DocumentValidator`.
+ * The options that can be sent to a worker to check a document.
  */
-export interface ValidateDocumentOptions extends ValidateTextOptions, RootFolderOptions {
+export interface ValidateDocumentOptionsBase extends ValidateTextOptions {
     /**
      * Optional path to a configuration file.
      * If given, it will be used instead of searching for a configuration file.
@@ -42,6 +59,16 @@ export interface ValidateDocumentOptions extends ValidateTextOptions, RootFolder
     noConfigSearch?: boolean;
 
     /**
+     * If true, the document will be checked even if it would normally be excluded.
+     */
+    forceCheck?: boolean;
+}
+
+/**
+ * Options for checking a document, shared by `spellCheckDocument` and `DocumentValidator`.
+ */
+export interface ValidateDocumentOptions extends ValidateDocumentOptionsBase, DocumentSettingsOptions {
+    /**
      * Directories where the search for the document's configuration file stops.
      *
      * The search starts in the document's directory and moves up one directory at a time, up to the file system root.
@@ -55,9 +82,4 @@ export interface ValidateDocumentOptions extends ValidateTextOptions, RootFolder
      * It has no effect when `configFile` is set, or when `noConfigSearch` disables the search.
      */
     stopConfigSearchAt?: readonly (URL | StopAtLocation)[] | undefined;
-
-    /**
-     * If true, the document will be checked even if it would normally be excluded.
-     */
-    forceCheck?: boolean;
 }

@@ -5,11 +5,13 @@ export { currentSettingsFileVersion } from './constants.js';
 export type {
     ConfigLoaderContext,
     CSpellConfigFile,
+    IConfigLoader,
     ICSpellConfigFile,
     StopAtLocation,
 } from './Controller/configLoader/index.js';
 export {
     clearCachedSettingsFiles,
+    configLoaderOrDefault,
     createConfigLoader,
     defaultConfigFilenames,
     defaultFileName,

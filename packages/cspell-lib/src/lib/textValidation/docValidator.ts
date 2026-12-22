@@ -24,18 +24,11 @@ import { createPerfTimer, measurePerf } from '../perf/index.js';
 import type {
     CSpellSettingsInternal,
     CSpellSettingsInternalFinalized,
+    IConfigLoader,
     ImportFileRefWithError,
     StopAtLocation,
 } from '../Settings/index.js';
-import {
-    extractImportErrors,
-    finalizeSettings,
-    loadConfig,
-    mergeSettings,
-    resolveConfigFileImports,
-    resolveSettingsImports,
-    searchForConfig,
-} from '../Settings/index.js';
+import { configLoaderOrDefault, extractImportErrors, finalizeSettings, mergeSettings } from '../Settings/index.js';
 import type { DirectiveIssue } from '../Settings/InDocSettings.js';
 import { validateInDocumentSettings } from '../Settings/InDocSettings.js';
 import type { SpellingDictionaryCollection, SuggestionResult } from '../SpellingDictionary/index.js';
@@ -110,7 +103,10 @@ export class DocumentValidator {
         settingsOrConfigFile: CSpellUserSettings | ICSpellConfigFile,
     ): Promise<DocumentValidator> {
         const settings = satisfiesCSpellConfigFile(settingsOrConfigFile)
-            ? await resolveConfigFileImports(settingsOrConfigFile)
+            ? await configLoaderOrDefault(options.configLoader).mergeConfigFileWithImports(
+                  settingsOrConfigFile,
+                  settingsOrConfigFile.settings,
+              )
             : settingsOrConfigFile;
         const validator = new DocumentValidator(doc, options, settings);
         await validator.prepare();
@@ -155,24 +151,25 @@ export class DocumentValidator {
         const timer = createPerfTimer('_prepareAsync');
 
         const { options, settings: rawSettings } = this;
+        const configLoader = configLoaderOrDefault(options.configLoader);
 
         const resolveImportsRelativeTo = toFileURL(
             options.resolveImportsRelativeTo || toFileURL('./virtual.settings.json'),
         );
 
         const settings = rawSettings.import?.length
-            ? await resolveSettingsImports(rawSettings, resolveImportsRelativeTo)
+            ? await configLoader.resolveSettingsImports(rawSettings, resolveImportsRelativeTo)
             : rawSettings;
 
         const useSearchForConfig =
             (!options.noConfigSearch && !settings.noConfigSearch) || options.noConfigSearch === false;
         const pLocalConfig = options.configFile
-            ? loadConfig(options.configFile, settings)
+            ? configLoader.readSettingsAsync(options.configFile, undefined, settings)
             : useSearchForConfig
               ? timePromise(
                     this.perfTiming,
                     '__searchForDocumentConfig',
-                    searchForDocumentConfig(this._document, settings, options.stopConfigSearchAt),
+                    searchForDocumentConfig(configLoader, this._document, settings, options.stopConfigSearchAt),
                 )
               : undefined;
         if (pLocalConfig) {
@@ -641,9 +638,12 @@ function sanitizeSuggestion(sug: WordSuggestion): ExtendedSuggestion {
 }
 
 /**
+ * @param configLoader - the loader to search with.
+ * @param document - the document to find the config for.
  * @param settings - the settings to fall back on, and the PnP settings for the search.
  */
 async function searchForDocumentConfig(
+    configLoader: IConfigLoader,
     document: TextDocumentRef,
     settings: CSpellSettingsWithSourceTrace,
     stopSearchAt: readonly (URL | StopAtLocation)[] | undefined,
@@ -651,7 +651,7 @@ async function searchForDocumentConfig(
     const url = documentUriToURL(document.uri);
     const { usePnP, pnpFiles } = settings;
     try {
-        return (await searchForConfig(url, { stopSearchAt, usePnP, pnpFiles })) || settings;
+        return (await configLoader.searchForConfig(url, { stopSearchAt, usePnP, pnpFiles })) || settings;
     } catch (e) {
         if (url.protocol !== 'file:') return settings;
         throw e;
@@ -706,6 +706,7 @@ export async function shouldCheckDocument(
     settings: CSpellUserSettings,
 ): Promise<ShouldCheckDocumentResult> {
     const errors: Error[] = [];
+    const configLoader = configLoaderOrDefault(options.configLoader);
 
     function addPossibleError(error: Error | undefined | unknown): undefined {
         if (!error) return undefined;
@@ -717,9 +718,9 @@ export async function shouldCheckDocument(
         const useSearchForConfig =
             (!options.noConfigSearch && !settings.noConfigSearch) || options.noConfigSearch === false;
         const pLocalConfig = options.configFile
-            ? loadConfig(options.configFile, settings)
+            ? configLoader.readSettingsAsync(options.configFile, undefined, settings)
             : useSearchForConfig
-              ? searchForDocumentConfig(doc, settings, options.stopConfigSearchAt)
+              ? searchForDocumentConfig(configLoader, doc, settings, options.stopConfigSearchAt)
               : undefined;
 
         const localConfig = (await catchPromiseError(pLocalConfig, addPossibleError)) || {};

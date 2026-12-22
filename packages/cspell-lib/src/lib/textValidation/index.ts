@@ -6,6 +6,10 @@ export { checkText, checkTextDocument, IncludeExcludeFlag } from './checkText.js
 export type { DocumentValidatorOptions } from './docValidator.js';
 export { DocumentValidator, shouldCheckDocument } from './docValidator.js';
 export { calcTextInclusionRanges } from './textValidator.js';
-export type { ValidateDocumentOptions, ValidateTextOptions } from './ValidateTextOptions.js';
+export type {
+    ValidateDocumentOptions,
+    ValidateDocumentOptionsBase,
+    ValidateTextOptions,
+} from './ValidateTextOptions.js';
 export type { CheckOptions, IncludeExcludeOptions, ValidationOptions } from './ValidationTypes.js';
 export { validateText } from './validator.js';

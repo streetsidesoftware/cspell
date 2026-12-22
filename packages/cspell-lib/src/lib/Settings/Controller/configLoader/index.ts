@@ -1,17 +1,12 @@
-export {
-    __testing__,
-    ConfigLoader,
-    createConfigLoader,
-    defaultFileName,
-    loadPnP,
-    sectionCSpell,
-} from './configLoader.js';
+export type { IConfigLoader } from './configLoader.js';
+export { ConfigLoader, createConfigLoader, defaultFileName, loadPnP, sectionCSpell } from './configLoader.js';
 export type { ConfigLoaderContext } from './ConfigLoaderContext.js';
 export { defaultConfigFilenames } from './configLocations.js';
 export type { StopAtLocation } from './configSearch.js';
 export type { CSpellConfigFile, ICSpellConfigFile } from './defaultConfigLoader.js';
 export {
     clearCachedSettingsFiles,
+    configLoaderOrDefault,
     getCachedFileSize,
     getDefaultConfigLoader,
     getGlobalSettings,
