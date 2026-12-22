@@ -232,7 +232,7 @@ const trustedSearch: Map<string, readonly string[]> = new Map([
 const unTrustedSearch: Map<string, readonly string[]> = new Map([['*', defaultExtensions]]);
 
 export class ConfigLoader implements IConfigLoader {
-    public onReady: Promise<void>;
+    #onReady: Promise<void> | undefined;
     readonly fileResolver: FileResolver;
     #isTrusted = true;
     #context: ConfigLoaderContext;
@@ -250,8 +250,14 @@ export class ConfigLoader implements IConfigLoader {
         this.configSearch = new ConfigSearch(searchPlaces, trustedSearch, fs);
         this.cspellConfigFileReaderWriter = createReaderWriter(undefined, undefined, createIO(fs));
         this.fileResolver = new FileResolver(fs);
-        this.onReady = this.init();
         this.subscribeToEvents();
+    }
+
+    /**
+     * Resolved when the loader is ready to read files. The first use starts the setup.
+     */
+    get onReady(): Promise<void> {
+        return (this.#onReady ??= this.init());
     }
 
     private subscribeToEvents() {
@@ -263,7 +269,7 @@ export class ConfigLoader implements IConfigLoader {
     protected cachedPendingConfigFile: AutoResolveMap<string, Promise<Error | CSpellConfigFile>> = new AutoResolveMap();
     protected cachedMergedConfig: WeakMap<CSpellConfigFile, CacheMergeConfigFileWithImports> = new WeakMap();
     protected cachedCSpellConfigFileInMemory: WeakMap<CSpellSettings, Map<string, CSpellConfigFile>> = new WeakMap();
-    protected globalSettings: CSpellSettingsI | undefined;
+    protected globalSettings: Promise<CSpellSettingsI> | undefined;
     protected cspellConfigFileReaderWriter: CSpellConfigFileReaderWriter;
     protected configSearch: ConfigSearch;
     protected stopSearchAtCache: WeakMap<SearchForConfigFileOptions, (URL | StopAtLocation)[]> = new WeakMap();
@@ -275,7 +281,6 @@ export class ConfigLoader implements IConfigLoader {
         relativeTo?: string | URL,
         pnpSettings?: PnPSettingsOptional,
     ): Promise<CSpellSettingsI> {
-        await this.onReady;
         const ref = await this.resolveFilename(filename, relativeTo || toFileDirURL('./'));
         const entry = this.importSettings(ref, pnpSettings || defaultPnPSettings, []);
         return entry.onReady;
@@ -285,6 +290,7 @@ export class ConfigLoader implements IConfigLoader {
         filenameOrURL: string | URL,
         relativeTo?: string | URL,
     ): Promise<CSpellConfigFile | Error> {
+        await this.onReady;
         const ref = await this.resolveFilename(filenameOrURL.toString(), relativeTo || toFileDirURL('./'));
         const url = toFileURL(ref.filename);
         const href = url.href;
@@ -346,19 +352,16 @@ export class ConfigLoader implements IConfigLoader {
         return this.mergeConfigFileWithImports(configFile, options);
     }
 
-    public getGlobalSettings(): CSpellSettingsI {
-        assert(this.globalSettings, 'Global settings not loaded');
+    public getGlobalSettingsAsync(): Promise<CSpellSettingsI> {
+        this.globalSettings ??= this.#loadGlobalSettings();
         return this.globalSettings;
     }
 
-    public async getGlobalSettingsAsync(): Promise<CSpellSettingsI> {
-        if (!this.globalSettings) {
-            const globalConfFile = await getGlobalConfig();
-            const normalized = await this.mergeConfigFileWithImports(globalConfFile, undefined);
-            normalized.id ??= 'global_config';
-            this.globalSettings = normalized;
-        }
-        return this.globalSettings;
+    async #loadGlobalSettings(): Promise<CSpellSettingsI> {
+        const globalConfFile = await getGlobalConfig();
+        const normalized = await this.mergeConfigFileWithImports(globalConfFile, undefined);
+        normalized.id ??= 'global_config';
+        return normalized;
     }
 
     public clearCachedSettingsFiles(): void {
@@ -371,7 +374,6 @@ export class ConfigLoader implements IConfigLoader {
         this.cachedMergedConfig = new WeakMap();
         this.cachedCSpellConfigFileInMemory = new WeakMap();
         this.stopSearchAtCache = new WeakMap();
-        this.prefetchGlobalSettingsAsync();
         this.#knownVirtualFiles.clear();
     }
 
@@ -385,21 +387,15 @@ export class ConfigLoader implements IConfigLoader {
         return this.mergeConfigFileWithImports(settingsFile, settings);
     }
 
-    protected init(): Promise<void> {
-        this.onReady = Promise.all([this.prefetchGlobalSettingsAsync(), this.resolveDefaultConfig()]).then(
-            () => undefined,
-        );
-        return this.onReady;
-    }
-
-    protected async prefetchGlobalSettingsAsync(): Promise<void> {
-        await this.getGlobalSettingsAsync().catch((e) => logError(e));
+    protected async init(): Promise<void> {
+        await this.resolveDefaultConfig();
     }
 
     protected async resolveDefaultConfig(): Promise<URL> {
         const r = await this.fileResolver.resolveFile(defaultConfigFileModuleRef, srcDirectory);
         const url = toFileURL(r.filename);
-        const baseUrl = new URL('../..', url); // go up two directories to get out of the node_modules directory.
+        // The `node_modules` folder that contains `@cspell/cspell-bundled-dicts`. In this repo, it is the repo root.
+        const baseUrl = new URL('../..', url);
         this.cspellConfigFileReaderWriter.setTrustedUrls([baseUrl]);
         return url;
     }

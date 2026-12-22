@@ -81,7 +81,6 @@ export {
     getDefaultSettings,
     getDictionary,
     getDictionaryDefinitionInfo,
-    getGlobalSettings,
     getGlobalSettingsAsync,
     getLanguageIdsForBaseFilename,
     getLanguagesForExt,

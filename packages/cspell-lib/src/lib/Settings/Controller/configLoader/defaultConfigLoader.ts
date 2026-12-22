@@ -73,14 +73,6 @@ export async function resolveConfigFiles(configFiles: readonly ICSpellConfigFile
 }
 
 /**
- * Might throw if the settings have not yet been loaded.
- * @deprecated use {@link getGlobalSettingsAsync} instead.
- */
-export function getGlobalSettings(): CSpellSettingsI {
-    return gcl().getGlobalSettings();
-}
-
-/**
  * Loads and caches the global settings.
  * @returns - global settings
  */

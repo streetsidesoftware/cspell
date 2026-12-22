@@ -1,7 +1,7 @@
 import type { CSpellUserSettings } from '@cspell/cspell-types';
 import { describe, expect, test } from 'vitest';
 
-import { getGlobalSettings } from './Controller/configLoader/index.js';
+import { getGlobalSettingsAsync } from './Controller/configLoader/index.js';
 import { mergeSettings } from './CSpellSettingsServer.js';
 import { getDefaultBundledSettingsAsync } from './DefaultSettings.js';
 import * as LS from './LanguageSettings.js';
@@ -100,7 +100,7 @@ describe('Validate LanguageSettings', () => {
     );
 
     test('merged settings with global', async () => {
-        const merged = mergeSettings(await getDefaultBundledSettingsAsync(), await getGlobalSettings());
+        const merged = mergeSettings(await getDefaultBundledSettingsAsync(), await getGlobalSettingsAsync());
         const sPHP = calcSettingsForLanguage(merged.languageSettings || [], 'php', 'en');
         expect(Object.keys(sPHP)).not.toHaveLength(0);
     });
