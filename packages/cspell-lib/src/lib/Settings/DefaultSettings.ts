@@ -21,6 +21,11 @@ const regExpSpellCheckerDisable = [
     new PatternRegExp(RegPat.regExSpellingGuardNext),
 ];
 
+const regExpIgnoreInDocSetting = [
+    new PatternRegExp(RegPat.regExIgnoreSpellingDirectives),
+    new PatternRegExp(RegPat.regExSpellingDirectives),
+];
+
 // cspell:ignore filetypes
 const predefinedPatterns = [
     // Exclude patterns
@@ -47,7 +52,7 @@ const predefinedPatterns = [
     { name: 'SpellCheckerDisableBlock', pattern: RegPat.regExSpellingGuardBlock },
     { name: 'SpellCheckerDisableLine', pattern: RegPat.regExSpellingGuardLine },
     { name: 'SpellCheckerDisableNext', pattern: RegPat.regExSpellingGuardNext },
-    { name: 'SpellCheckerIgnoreInDocSetting', pattern: RegPat.regExIgnoreSpellingDirectives },
+    { name: 'SpellCheckerIgnoreInDocSetting', pattern: regExpIgnoreInDocSetting },
 
     // Include Patterns
     { name: 'PhpHereDoc', pattern: RegPat.regExPhpHereDoc },
