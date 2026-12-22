@@ -4,7 +4,7 @@ import os from 'node:os';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { describe, expect, test } from 'vitest';
 
-import { __testing__ } from './index.js';
+import { __testing__ } from './reporter.js';
 
 const { csvHeaders, getCpuModel, stringifyCsvRecord } = __testing__;
 
