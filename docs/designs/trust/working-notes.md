@@ -71,7 +71,7 @@ source of truth.
     It walks on up, and a parent folder's config loads in its place.
   - Reporters. They load outside the config loader, in `packages/cspell/src/lint/lint.ts`:
     `cfg.options.reporter ?? configInfo.config.reporters`. That's the `--config` files, or the config the root search
-    finds. Configs found near each file never add reporters.
+    finds. Configs found near each file never add reporters, and neither does the user's global config.
 - cspell loads `cspell-default.json` from `@cspell/cspell-bundled-dicts`, which imports `cspell-default.config.js`.
 - cspell already follows the order of precedence. `--root` overrides `CSPELL_ROOT`. `--config` overrides
   `CSPELL_CONFIG_PATH`. `--follow-symlinks` and `--glob-symlinks` override their environment variables, which have no
@@ -84,8 +84,8 @@ source of truth.
 ### Who it affects
 
 - People running the CLI, locally and in CI: opt-in in v10.
-- Config authors: at low, a JavaScript or TypeScript config that wasn't named on the command line, or imported by one
-  that was, doesn't run. JSON, YAML, and TOML configs work as before, unless they use
+- Config authors: at low, a JavaScript or TypeScript config runs only when it's named on the command line, or imported
+  by a named config or the user's global config. JSON, YAML, and TOML configs work as before, unless they use
   `${env:NAME}`.
 - Config authors: at low, `${env:NAME}` isn't replaced in any config, and a config that uses it is rejected. They need
   full trust, or a JavaScript config named on the command line. The placeholder isn't documented, so few configs should
