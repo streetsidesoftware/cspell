@@ -65,7 +65,8 @@ at every level.
 
 ### Skipped config code
 
-CSpell reports the config code it skips. A skip isn't an error and doesn't change the exit code, so a project can be
+CSpell always reports the config code it skips, once for each file. Without the report, nothing would explain why a
+project's words and settings don't apply. A skip isn't an error and doesn't change the exit code, so a project can be
 checked even when some of its config code doesn't run.
 
 ### Setting the level

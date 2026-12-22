@@ -34,6 +34,7 @@ source of truth.
   - [ ] Loading: flip the switch after the named configs, and reporters.
   - [ ] Which files count as cspell's own.
   - [ ] Reporting skipped config code.
+    - [x] Always report a skip, once for each file, not only with `--verbose`, decided 2026-12-22.
 - [ ] Settle the whole-feature questions in the [design questions](../../design-questions.md).
 
 ## Open questions
@@ -41,7 +42,7 @@ source of truth.
 - The name of the lint API option (`CSpellApplicationOptions`).
 - Later, if config files get a trust setting: when config settings merge, which file's setting takes precedence.
   People will want trust settings in their own config, the one they use. Other people's files are the hard part.
-- When the report of skipped config code shows. Skips usually show only with `--verbose`.
+- Whether the report of a skip says how to allow the config, such as with `--trust-level full`.
 - CLI: which commands get the flags. `lint`, `trace`, `check`, `suggest`, and `dictionaries` take `--config`. `init`
   and `config` take it too, but they parse the file as text and never run its code.
 - Which packages count as cspell's own. `@cspell/cspell-json-reporter` is a dependency of `cspell`, and
