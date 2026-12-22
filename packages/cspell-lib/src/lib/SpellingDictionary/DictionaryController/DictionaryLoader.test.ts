@@ -289,6 +289,18 @@ describe('Validate DictionaryLoader', () => {
         expect(d.has(word)).toBe(hasWord);
     });
 
+    test.each`
+        type         | hasWord
+        ${'T'}       | ${true}
+        ${undefined} | ${false}
+    `('type $type reads a trie file without `.trie` in its name as a trie: $hasWord', async ({ type, hasWord }) => {
+        const file = path.join(root, 'temp/loader-type-t/cities.dic');
+        await fs.mkdir(path.dirname(file), { recursive: true });
+        await fs.copyFile(dict('cities.trie'), file);
+        const d = await dictionaryLoader.loadDictionary(dDef({ name: `cities-${type}`, path: file, type }));
+        expect(d.has('London')).toBe(hasWord);
+    });
+
     // cspell:ignore İnceleme Ispanak İSTANBUL turkish
     test.each`
         locale       | word          | ignoreCase | hasWord
