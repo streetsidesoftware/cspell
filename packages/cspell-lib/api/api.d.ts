@@ -375,10 +375,17 @@ interface StopAtLocation {
 type PnPSettingsOptional = OptionalOrUndefined<PnPSettings>;
 type CSpellSettingsWST = CSpellSettingsWithSourceTrace;
 type CSpellSettingsI = CSpellSettingsInternal;
-type StopSearchAt = URL | string | (URL | string)[] | undefined;
+type StopLocation = URL | string | StopAtLocation;
+type StopSearchAt = StopLocation | readonly StopLocation[] | undefined;
 export declare const sectionCSpell = "cSpell";
 export declare const defaultFileName = "cspell.json";
 interface SearchForConfigFileOptions {
+  /**
+   * Directories where the search stops.
+   *
+   * - A path or a `URL` is inclusive: a configuration file in that directory is still found.
+   * - A {@link StopAtLocation} with `exclusive: true` stops without looking in that directory.
+   */
   stopSearchAt?: StopSearchAt;
 }
 interface SearchForConfigOptions extends SearchForConfigFileOptions, PnPSettingsOptional {}
@@ -399,16 +406,6 @@ interface IConfigLoader {
    * @returns the resulting settings
    */
   searchForConfig(searchFrom: URL | string | undefined, options?: SearchForConfigOptions): Promise<CSpellSettingsI | undefined>;
-  /**
-   * Search for a configuration file and merge it with its imports.
-   *
-   * Unlike `searchForConfig`, the search can stop without looking in a stop directory.
-   * @param searchFrom - the directory / file URL to start searching from.
-   * @param stopSearchAt - directories where the search stops.
-   * @param pnpSettings - optional settings related to Using Yarn PNP.
-   * @returns the resulting settings
-   */
-  searchForConfigWithResolvedStops(searchFrom: URL | string | undefined, stopSearchAt: readonly (URL | StopAtLocation)[] | undefined, pnpSettings: PnPSettingsOptional | undefined): Promise<CSpellSettingsI | undefined>;
   resolveConfigFileLocation(filenameOrURL: string | URL, relativeTo?: string | URL): Promise<URL | undefined>;
   getGlobalSettingsAsync(): Promise<CSpellSettingsI>;
   /**

@@ -649,9 +649,9 @@ async function searchForDocumentConfig(
     stopSearchAt: readonly (URL | StopAtLocation)[] | undefined,
 ): Promise<CSpellSettingsWithSourceTrace> {
     const url = documentUriToURL(document.uri);
+    const { usePnP, pnpFiles } = settings;
     try {
-        const found = await configLoader.searchForConfigWithResolvedStops(url, stopSearchAt, settings);
-        return found || settings;
+        return (await configLoader.searchForConfig(url, { stopSearchAt, usePnP, pnpFiles })) || settings;
     } catch (e) {
         if (url.protocol !== 'file:') return settings;
         throw e;

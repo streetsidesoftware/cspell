@@ -108,10 +108,10 @@ interface StopAtLocation {
   current directory to a folder URL ending in `/`, and works out the stops for `--config`. cspell-lib takes the
   per-file stops as given, and doesn't know about `--config`. It takes a URL without a trailing `/` as a file, and
   stops at that file's folder.
-- The startup search gets the same resolved URLs. The public `StopSearchAt` type of `searchForConfig` doesn't change,
-  and keeps accepting strings for now. The startup search never needs an exclusive stop: without `--config` there are
-  none, and with `--config` there's no startup search. Exclusive stops reach the per-file search only inside
-  cspell-lib, so the per-file search no longer calls the public `searchForConfig`.
+- The startup search gets the same resolved URLs. It never needs an exclusive stop: without `--config` there are none,
+  and with `--config` there's no startup search.
+- Both searches use the public `searchForConfig`. Its stops can be a `StopAtLocation` too, and it keeps accepting
+  strings for now.
 - `cspell lint` passes the flag's folders as inclusive. With `--config`, it also passes the root as exclusive, unless a
   given stop is at or above it. The set is worked out once at startup, and the walk stops at the first stop it
   meets. Both kinds go through `stopConfigSearchAt` in the two per-file calls.

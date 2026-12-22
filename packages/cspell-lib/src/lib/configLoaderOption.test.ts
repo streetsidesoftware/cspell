@@ -15,7 +15,7 @@ const loaderMethods = [
     'readConfigFile',
     'readSettingsAsync',
     'resolveSettingsImports',
-    'searchForConfigWithResolvedStops',
+    'searchForConfig',
 ] as const satisfies (keyof IConfigLoader)[];
 
 const uri = new URL('virtual/sample.txt', pathPackageFixturesURL).href;
@@ -120,16 +120,14 @@ describe('configLoader option', () => {
     test('the default loader is used when the option is not set', async () => {
         const defaultCalls = spyOnDefaultLoader();
         await spellCheckDocument(doc, {}, {});
-        expect(defaultCalls()).toEqual(
-            expect.arrayContaining(['getGlobalSettingsAsync', 'searchForConfigWithResolvedStops']),
-        );
+        expect(defaultCalls()).toEqual(expect.arrayContaining(['getGlobalSettingsAsync', 'searchForConfig']));
     });
 });
 
 function createTestLoader(): IConfigLoader {
     const loader = createConfigLoader();
     vi.spyOn(loader, 'getGlobalSettingsAsync').mockResolvedValue({ words: [fromGlobal] } as never);
-    vi.spyOn(loader, 'searchForConfigWithResolvedStops').mockResolvedValue({ words: [fromSearch] } as never);
+    vi.spyOn(loader, 'searchForConfig').mockResolvedValue({ words: [fromSearch] } as never);
     vi.spyOn(loader, 'readSettingsAsync').mockResolvedValue({ words: [fromConfigFile] } as never);
     vi.spyOn(loader, 'resolveSettingsImports').mockResolvedValue({ words: [fromSettings] } as never);
     return loader;
