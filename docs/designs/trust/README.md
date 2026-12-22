@@ -81,6 +81,9 @@ gives no advice, because the advice could be wrong.
 A skip isn't an error and doesn't change the exit code, so a project can be checked even when some of its config code
 doesn't run.
 
+The config search goes on after a skip, as if the file weren't there. A project can keep a `cspell.json` next to its
+JavaScript config, and that one is used at `low`.
+
 ### Setting the level
 
 One setting holds the level. The flag `--trust-level <level>`, the environment variable `CSPELL_TRUST_LEVEL`, and the

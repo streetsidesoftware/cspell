@@ -46,11 +46,11 @@ source of truth.
     - [x] Always report a skip, once for each file, not only with `--verbose`, decided 2026-12-22.
     - [x] The report states the file and the level, with no advice on how to allow it, decided 2026-12-22. The loader
           reports the fact, and the host shows it.
+    - [x] The search goes on after a skip, as cspell-lib's untrusted mode already does, decided 2026-12-22.
 - [ ] Settle the whole-feature questions in the [design questions](../../design-questions.md).
 
 ## Open questions
 
-- When a JavaScript or TypeScript config is skipped, does the search go on to other configs, or stop there?
 - Later, if config files get a trust setting: when config settings merge, which file's setting takes precedence.
   People will want trust settings in their own config, the one they use. Other people's files are the hard part.
 
@@ -80,6 +80,16 @@ source of truth.
   (`cacheFingerprint.ts`).
 - The [config loader split](../config-loader-split/README.md) moves reading and trust out of the loader in its paths
   phase 5.
+
+### Existing behavior that changes
+
+- v10, with no level set: nothing.
+- v11, with no level set, because the default becomes `low`:
+  - a JavaScript or TypeScript config that cspell finds doesn't run, and the skip is reported;
+  - a reporter listed in a config that cspell finds doesn't load;
+  - a config that uses `${env:NAME}` in a path is rejected.
+- Everything else stays as it is, such as the config search, the exit codes, and what happens to a path that isn't
+  found.
 
 ### Who it affects
 
