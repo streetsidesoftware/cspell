@@ -9,8 +9,9 @@ export interface RunConfigLoader extends IConfigLoader, Disposable {}
 /**
  * Create the config loader for a run.
  *
- * It shares nothing with the loader of another run. It is untrusted when the program running cspell made the default
- * loader untrusted.
+ * Its context and the config files it keeps in memory are its own, so runs don't affect each other.
+ *
+ * It is untrusted when the program running cspell made the default loader untrusted.
  */
 export function createRunConfigLoader(context?: ConfigLoaderContext): RunConfigLoader {
     const loader = createConfigLoader(undefined, context);
