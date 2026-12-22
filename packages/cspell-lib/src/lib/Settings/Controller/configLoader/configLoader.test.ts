@@ -43,6 +43,7 @@ import type { ImportFileRefWithError } from '../../CSpellSettingsServer.js';
 import { extractDependencies, getSources, mergeSettings } from '../../CSpellSettingsServer.js';
 import { _defaultSettings, getDefaultBundledSettingsAsync } from '../../DefaultSettings.js';
 import { getDictionaryDefinitionInfo } from '../../DictionaryDefinitionInfo.js';
+import { getGlobalConfig } from '../../GlobalSettings.js';
 import type { CSpellSettingsInternal, DictionaryFileDefinitionInternal } from '../../internal/index.js';
 import { calcDictionaryDefsToLoad, mapDictDefsToInternal } from '../../internal/index.js';
 import {
@@ -59,7 +60,6 @@ import {
     clearCachedSettingsFiles,
     getCachedFileSize,
     getDefaultConfigLoader,
-    getGlobalSettings,
     getGlobalSettingsAsync,
     loadConfig,
     readConfigFile,
@@ -93,6 +93,7 @@ function expectError(err: string | Error) {
 }
 
 vi.mock('../../../util/logger');
+vi.mock('../../GlobalSettings.js', { spy: true });
 
 const mockedLogError = vi.mocked(logError);
 const mockedLogWarning = vi.mocked(logWarning);
@@ -157,8 +158,21 @@ describe('Validate CSpellSettingsServer', () => {
         expect(errors.map((ref) => ref.error.toString())).toContainEqual(expect.stringMatching('Failed to resolve'));
     });
 
+    test('the global settings are loaded when asked for', async () => {
+        const mockedGetGlobalConfig = vi.mocked(getGlobalConfig);
+        mockedGetGlobalConfig.mockClear();
+        const loader = createConfigLoader();
+        await loader.readSettingsAsync(path.join(pathPackageSamples, 'linked/cspell-import.json'));
+        loader.clearCachedSettingsFiles();
+        expect(mockedGetGlobalConfig).not.toHaveBeenCalled();
+
+        await loader.getGlobalSettingsAsync();
+        expect(mockedGetGlobalConfig).toHaveBeenCalledOnce();
+        loader.dispose();
+    });
+
     test('makes sure global settings is an object', async () => {
-        const settings = getGlobalSettings();
+        const settings = await getGlobalSettingsAsync();
         expect(await getGlobalSettingsAsync()).toBe(settings);
         expect(Object.keys(settings)).not.toHaveLength(0);
         const merged = mergeSettings(await getDefaultBundledSettingsAsync(), await getGlobalSettingsAsync());

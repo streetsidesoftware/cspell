@@ -9,7 +9,6 @@ export {
     configLoaderOrDefault,
     getCachedFileSize,
     getDefaultConfigLoader,
-    getGlobalSettings,
     getGlobalSettingsAsync,
     loadConfig,
     readConfigFile,

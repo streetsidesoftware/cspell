@@ -52,7 +52,6 @@ export {
     getDefaultConfigLoader,
     getDefaultSettings,
     getDictionaryDefinitionInfo,
-    getGlobalSettings,
     getGlobalSettingsAsync,
     getSources,
     ImportError,

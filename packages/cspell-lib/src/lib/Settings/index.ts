@@ -19,7 +19,6 @@ export {
     extractImportRefs,
     getCachedFileSize,
     getDefaultConfigLoader,
-    getGlobalSettings,
     getGlobalSettingsAsync,
     loadConfig,
     loadPnP,

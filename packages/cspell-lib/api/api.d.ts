@@ -492,11 +492,6 @@ export declare function resolveConfigFileImports(configFile: ICSpellConfigFile$1
  */
 export declare function resolveConfigFiles(configFiles: readonly ICSpellConfigFile$1[]): Promise<CSpellSettingsI>;
 /**
- * Might throw if the settings have not yet been loaded.
- * @deprecated use {@link getGlobalSettingsAsync} instead.
- */
-export declare function getGlobalSettings(): CSpellSettingsI;
-/**
  * Loads and caches the global settings.
  * @returns - global settings
  */

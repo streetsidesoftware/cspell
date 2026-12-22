@@ -346,11 +346,6 @@ export class ConfigLoader implements IConfigLoader {
         return this.mergeConfigFileWithImports(configFile, options);
     }
 
-    public getGlobalSettings(): CSpellSettingsI {
-        assert(this.globalSettings, 'Global settings not loaded');
-        return this.globalSettings;
-    }
-
     public async getGlobalSettingsAsync(): Promise<CSpellSettingsI> {
         if (!this.globalSettings) {
             const globalConfFile = await getGlobalConfig();
@@ -371,7 +366,6 @@ export class ConfigLoader implements IConfigLoader {
         this.cachedMergedConfig = new WeakMap();
         this.cachedCSpellConfigFileInMemory = new WeakMap();
         this.stopSearchAtCache = new WeakMap();
-        this.prefetchGlobalSettingsAsync();
         this.#knownVirtualFiles.clear();
     }
 
@@ -386,14 +380,8 @@ export class ConfigLoader implements IConfigLoader {
     }
 
     protected init(): Promise<void> {
-        this.onReady = Promise.all([this.prefetchGlobalSettingsAsync(), this.resolveDefaultConfig()]).then(
-            () => undefined,
-        );
+        this.onReady = this.resolveDefaultConfig().then(() => undefined);
         return this.onReady;
-    }
-
-    protected async prefetchGlobalSettingsAsync(): Promise<void> {
-        await this.getGlobalSettingsAsync().catch((e) => logError(e));
     }
 
     protected async resolveDefaultConfig(): Promise<URL> {
