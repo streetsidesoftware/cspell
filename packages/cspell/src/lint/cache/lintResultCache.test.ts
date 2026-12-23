@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { FileDataCache } from '../../file-metadata-cache/index.js';
 import { createDiskFileDataCache } from '../../file-metadata-cache/index.js';
 import type { LintFileResult } from '../../reporters/index.js';
-import { extractContext } from '../../util/extractContext.js';
+import { extractContext } from '../../text/index.js';
 import type { LintCacheSettings } from './cacheSettings.js';
 import { createLintResultCache } from './lintResultCache.js';
 

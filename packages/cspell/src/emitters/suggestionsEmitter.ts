@@ -3,8 +3,7 @@ import type { SuggestedWord } from 'cspell-lib';
 
 import { console } from '../console.js';
 import type { TimedSuggestionsForWordResult } from '../suggestions/index.js';
-import { width } from '../util/ansi.js';
-import { padLeft, padWidth } from '../util/pad.js';
+import { padLeft, padWidth, width } from '../text/index.js';
 
 export interface EmitSuggestionOptions {
     verbose?: number;

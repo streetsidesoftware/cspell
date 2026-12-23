@@ -4,9 +4,8 @@ import chalk from 'chalk';
 
 import type { TraceResult } from '../application.mjs';
 import { console } from '../console.js';
-import { getOutputWidth } from '../util/outputWidth.js';
-import type { TableRow } from '../util/table.js';
-import { tableToLines } from '../util/table.js';
+import type { TableRow } from '../output/index.js';
+import { getOutputWidth, tableToLines } from '../output/index.js';
 import type { DictionaryPathFormat } from './DictionaryPathFormat.js';
 import type { PathInterface } from './helpers.js';
 import { formatDictionaryLocation } from './helpers.js';
