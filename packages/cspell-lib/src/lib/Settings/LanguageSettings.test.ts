@@ -1,9 +1,8 @@
 import type { CSpellUserSettings } from '@cspell/cspell-types';
 import { describe, expect, test } from 'vitest';
 
-import { getGlobalSettingsAsync } from './Controller/configLoader/index.js';
+import { getDefaultBundledSettingsAsync, getGlobalSettingsAsync } from './Controller/configLoader/index.js';
 import { mergeSettings } from './CSpellSettingsServer.js';
-import { getDefaultBundledSettingsAsync } from './DefaultSettings.js';
 import * as LS from './LanguageSettings.js';
 import { calcSettingsForLanguage, calcUserSettingsForLanguage } from './LanguageSettings.js';
 
