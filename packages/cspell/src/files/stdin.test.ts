@@ -2,7 +2,7 @@ import * as readline from 'node:readline';
 
 import { describe, expect, test, vi } from 'vitest';
 
-import { asyncIterableToArray, mergeAsyncIterables } from './async.js';
+import { asyncIterableToArray, mergeAsyncIterables } from '../util/async.js';
 import { readStdin } from './stdin.js';
 
 vi.mock('readline');

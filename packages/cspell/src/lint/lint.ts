@@ -19,6 +19,22 @@ import { calcIgnorePathGlobs, isBinaryFile as cspellIsBinaryFile, mergeSettings,
 import { console } from '../console.js';
 import { getEnvironmentVariable, truthy } from '../environment.js';
 import { getFeatureFlags } from '../featureFlags/index.js';
+import type { GlobOptions, SymlinkChecker } from '../files/index.js';
+import {
+    buildGlobMatcher,
+    createSymlinkChecker,
+    extractGlobsFromMatcher,
+    extractPatterns,
+    findFiles,
+    isFile,
+    isNotDir,
+    normalizeFileOrGlobsToRoot,
+    normalizeGlobsToRoot,
+    readFileListFiles,
+    relativeToCwd,
+    resolveFilename,
+    writeFileOrStream,
+} from '../files/index.js';
 import type { CSpellReporterConfiguration } from '../models.js';
 import { npmPackage } from '../pkgInfo.js';
 import type { FinalizedReporter } from '../reporters/index.js';
@@ -27,20 +43,8 @@ import type { ConfigInfo } from '../request/index.js';
 import { createRequestConfigLoader } from '../request/index.js';
 import { wordWrapAnsiText } from '../text/index.js';
 import { applicationAssert, CheckFailed, toApplicationError } from '../util/errors.js';
-import { findFiles, isFile, isNotDir, readFileListFiles, relativeToCwd, resolveFilename } from '../util/fileHelper.js';
-import type { GlobOptions } from '../util/glob.js';
-import {
-    buildGlobMatcher,
-    extractGlobsFromMatcher,
-    extractPatterns,
-    normalizeFileOrGlobsToRoot,
-    normalizeGlobsToRoot,
-} from '../util/glob.js';
-import type { SymlinkChecker } from '../util/symlinks.js';
-import { createSymlinkChecker } from '../util/symlinks.js';
 import { getTimeMeasurer } from '../util/timer.js';
 import * as util from '../util/util.js';
-import { writeFileOrStream } from '../util/writeFile.js';
 import { calcCacheSettings } from './cache/index.js';
 import type { LintRequest } from './LintRequest.js';
 import type { LintRequestState } from './LintRequestState.js';

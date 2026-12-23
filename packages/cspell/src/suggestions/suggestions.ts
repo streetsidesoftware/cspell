@@ -3,11 +3,11 @@ import type { SuggestionsForWordResult } from 'cspell-lib';
 import { SuggestionError, suggestionsForWords } from 'cspell-lib';
 
 import { console } from '../console.js';
+import { readStdin } from '../files/index.js';
 import type { SuggestionOptions } from '../options.js';
 import { fixLegacy } from '../options.js';
 import { simpleRepl } from '../repl/index.js';
 import { createRequestConfigLoader, createRequestContext } from '../request/index.js';
-import { readStdin } from '../util/stdin.js';
 import { getTimeMeasurer } from '../util/timer.js';
 import * as util from '../util/util.js';
 

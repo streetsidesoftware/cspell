@@ -1,9 +1,9 @@
 import { toFileDirURL } from '@cspell/url';
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
+import type { FolderLookup } from '../files/index.js';
+import { createFolderLookup } from '../files/index.js';
 import { applicationAssert } from '../util/errors.js';
-import type { FolderLookup } from '../util/folderOnDisk.js';
-import { createFolderLookup } from '../util/folderOnDisk.js';
 
 /**
  * What one API request, such as a call to `lint`, sets for loading its config files.
