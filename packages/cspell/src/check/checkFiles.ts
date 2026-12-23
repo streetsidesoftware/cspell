@@ -15,7 +15,7 @@ import * as util from '../util/util.js';
 /**
  * The result of checking one file, or the error that prevented it.
  *
- * An error without a filename is a config that can't be loaded. No file is checked then.
+ * An error without a filename means that the config can't be loaded. No file is checked then.
  */
 export type CheckResult =
     | { readonly filename: string; readonly result: CheckTextInfo; readonly error?: undefined }
