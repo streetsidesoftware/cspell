@@ -19,7 +19,7 @@ import type { CSpellLintResultCache, LintCacheSettings } from './cache/index.js'
 import { createLintResultCache } from './cache/index.js';
 import { LinterError } from './LinterError.js';
 import type { LintRequest } from './LintRequest.js';
-import type { ProcessFileOptions } from './processFile.js';
+import type { ProcessFileOptions, ReportedConfigProblems } from './processFile.js';
 import { processFile } from './processFile.js';
 import type {
     FileToProcess,
@@ -107,15 +107,13 @@ function prefetch(fileToProcess: FileToProcess, cfg: PrefetchConfig): PrefetchFi
     return { ...fileToProcess, result };
 }
 
-export interface ProcessFilesOptions {
+export interface ProcessFilesOptions extends ReportedConfigProblems {
     readonly lintReporter: LintReporter;
     readonly configInfo: ConfigInfo;
     readonly documentConfigOptions: DocumentConfigOptions;
     readonly verboseLevel: number;
     readonly useColor: boolean;
     readonly cfg: LintRequest;
-    readonly configErrors: Set<string>;
-    readonly configWarnings: Set<string>;
     readonly chalk: ChalkInstance;
     readonly userSettings: CSpellSettingsWithSourceTrace;
     readonly cacheSettings: LintCacheSettings;

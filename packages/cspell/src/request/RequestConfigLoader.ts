@@ -1,10 +1,4 @@
-import type {
-    CSpellSettingsWithSourceTrace,
-    CSpellUserSettings,
-    DocumentValidatorOptions,
-    IConfigLoader,
-    StopAtLocation,
-} from 'cspell-lib';
+import type { CSpellSettingsWithSourceTrace, CSpellUserSettings, IConfigLoader, StopAtLocation } from 'cspell-lib';
 import { createConfigLoader, getDefaultConfigLoader } from 'cspell-lib';
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
@@ -31,9 +25,11 @@ export interface ConfigInfo {
  *
  * Pass them on as they are.
  */
-export type DocumentConfigOptions = Readonly<
-    Pick<DocumentValidatorOptions, 'configLoader' | 'root' | 'stopConfigSearchAt'>
->;
+export interface DocumentConfigOptions {
+    readonly configLoader: IConfigLoader;
+    readonly root: URL;
+    readonly stopConfigSearchAt: (URL | StopAtLocation)[] | undefined;
+}
 
 /**
  * Loads the configs of one request.

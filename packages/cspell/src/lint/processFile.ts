@@ -36,22 +36,23 @@ import { LinterError } from './LinterError.js';
 import type { LintRequest } from './LintRequest.js';
 import type { FileToProcess, PrefetchResult } from './types.js';
 
-export interface ProcessFileOptions {
+/**
+ * The config errors and warnings that were reported in this run, so each is reported once.
+ */
+export interface ReportedConfigProblems {
+    readonly configErrors: Set<string>;
+    readonly configWarnings: Set<string>;
+}
+
+export interface ProcessFileOptions extends ReportedConfigProblems {
     readonly configInfo: ConfigInfo;
     readonly documentConfigOptions: DocumentConfigOptions;
     readonly verboseLevel: number;
     readonly useColor: boolean;
     readonly cfg: LintRequest;
-    readonly configErrors: Set<string>;
-    readonly configWarnings: Set<string>;
     readonly chalk: ChalkInstance;
     readonly userSettings: CSpellSettingsWithSourceTrace;
 }
-
-/**
- * The config errors and warnings that were reported in this run, so each is reported once.
- */
-export type ReportedConfigProblems = Pick<ProcessFileOptions, 'configErrors' | 'configWarnings'>;
 
 export async function processFile(
     file: FileToProcess,
