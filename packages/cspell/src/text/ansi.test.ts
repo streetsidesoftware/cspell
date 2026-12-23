@@ -71,8 +71,6 @@ describe('Validate Pad', () => {
     });
 
     // cspell:ignore bcde cdef
-    const red = (s: string) => `\u001B[31m${s}\u001B[39m`;
-
     test.each`
         text                              | width | expected
         ${red('abcdef')}                  | ${6}  | ${red('abcdef')}
@@ -107,3 +105,7 @@ describe('Validate Pad', () => {
         expect(ansiWidth(result)).toBeLessThanOrEqual(width);
     });
 });
+
+function red(s: string): string {
+    return `\u001B[31m${s}\u001B[39m`;
+}
