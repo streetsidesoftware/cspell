@@ -1,4 +1,4 @@
-import type { RequestConfigLoader } from '../util/RequestConfigLoader.js';
+import type { RequestConfigLoader } from '../request/index.js';
 
 /**
  * The state of one lint run.

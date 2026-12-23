@@ -7,7 +7,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { environmentKeys } from '../environment.js';
 import { pathPackageRoot } from '../test/test.helper.js';
-import { readConfig, readConfigOrThrow } from '../util/configFileHelper.js';
+import { readConfig, readConfigOrThrow } from './configFileHelper.js';
 
 const root = pathPackageRoot;
 const samples = path.resolve(root, 'samples');

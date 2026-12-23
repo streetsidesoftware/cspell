@@ -2,7 +2,7 @@ import { toFileDirURL } from '@cspell/url';
 import { extractImportErrors, getDefaultConfigLoader } from 'cspell-lib';
 
 import type { BaseOptions } from '../options.js';
-import { ConfigReadError } from './errors.js';
+import { ConfigReadError } from '../util/errors.js';
 import type { ConfigInfo } from './RequestConfigLoader.js';
 import { RequestConfigLoader } from './RequestConfigLoader.js';
 

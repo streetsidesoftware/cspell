@@ -23,11 +23,11 @@ import {
 
 import type { LintFileResult, ProcessFileReporter } from '../reporters/LintFileResult.js';
 import { mergeReportIssueOptions, ReportItemCollector } from '../reporters/reporters.js';
+import type { ConfigInfo, DocumentConfigOptions } from '../request/index.js';
 import type { NodeError } from '../util/errors.js';
 import { toError } from '../util/errors.js';
 import { extractContext } from '../util/extractContext.js';
 import { fileInfoToDocument, readFileInfo, relativeToCwd } from '../util/fileHelper.js';
-import type { ConfigInfo, DocumentConfigOptions } from '../util/RequestConfigLoader.js';
 import { getTimeMeasurer } from '../util/timer.js';
 import * as util from '../util/util.js';
 import { wordWrapAnsiText } from '../util/wrap.js';

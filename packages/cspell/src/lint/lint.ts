@@ -23,6 +23,8 @@ import type { CSpellReporterConfiguration } from '../models.js';
 import { npmPackage } from '../pkgInfo.js';
 import type { FinalizedReporter } from '../reporters/index.js';
 import { LintReporter } from '../reporters/index.js';
+import type { ConfigInfo, RequestState } from '../request/index.js';
+import { createRequestConfigLoader } from '../request/index.js';
 import { applicationAssert, CheckFailed, toApplicationError } from '../util/errors.js';
 import { findFiles, isFile, isNotDir, readFileListFiles, relativeToCwd, resolveFilename } from '../util/fileHelper.js';
 import type { GlobOptions } from '../util/glob.js';
@@ -33,9 +35,6 @@ import {
     normalizeFileOrGlobsToRoot,
     normalizeGlobsToRoot,
 } from '../util/glob.js';
-import type { ConfigInfo } from '../util/RequestConfigLoader.js';
-import { createRequestConfigLoader } from '../util/RequestConfigLoader.js';
-import type { RequestState } from '../util/RequestState.js';
 import type { SymlinkChecker } from '../util/symlinks.js';
 import { createSymlinkChecker } from '../util/symlinks.js';
 import { getTimeMeasurer } from '../util/timer.js';

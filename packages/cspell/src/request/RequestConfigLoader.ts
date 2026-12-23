@@ -9,9 +9,9 @@ import { createConfigLoader, getDefaultConfigLoader } from 'cspell-lib';
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
 import type { BaseOptions, CSpellConfigFile } from '../options.js';
+import { toError } from '../util/errors.js';
+import { filenameToUrl } from '../util/fileHelper.js';
 import { calcFileConfigSearchStops } from './configSearchStops.js';
-import { toError } from './errors.js';
-import { filenameToUrl } from './fileHelper.js';
 import type { RequestState } from './RequestState.js';
 
 export interface ConfigInfo {
