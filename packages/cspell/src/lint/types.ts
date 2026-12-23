@@ -1,7 +1,7 @@
 import type { ReportIssueOptions } from '@cspell/cspell-types';
 
 import type { ReadFileInfoResult } from '../files/index.js';
-import type { LintFileResult } from '../reporters/LintFileResult.js';
+import type { LintFileResult } from '../reporters/index.js';
 
 export interface PrefetchResult {
     fileResult?: LintFileResult | undefined;

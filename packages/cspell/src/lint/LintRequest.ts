@@ -7,7 +7,7 @@ import { unknownWordsChoices } from '@cspell/cspell-types';
 import type { GlobSrcInfo } from '../files/index.js';
 import { calcExcludeGlobInfo, createFolderLookup } from '../files/index.js';
 import type { LinterCliOptions, LinterOptions } from '../options.js';
-import type { FinalizedReporter } from '../reporters/LintFileResult.js';
+import type { FinalizedReporter } from '../reporters/index.js';
 import type { RequestContext } from '../request/index.js';
 import { createRequestContext, resolveStopFolders } from '../request/index.js';
 import { sizeToNumber } from '../util/unitNumbers.js';

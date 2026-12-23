@@ -1,9 +1,9 @@
 import type { Command } from 'commander';
 
-import { createInit } from './application.mjs';
+import { createInit } from '../application.mjs';
+import type { InitOptions } from '../config/index.js';
+import { DEFAULT_CONFIG_FORMAT } from '../config/index.js';
 import { collect, crOpt, dropDefaults } from './commandHelpers.js';
-import type { InitOptions } from './config/index.js';
-import { DEFAULT_CONFIG_FORMAT } from './config/index.js';
 
 export function commandInit(prog: Command): Command {
     const command = prog

@@ -1,8 +1,8 @@
 import * as iPath from 'node:path';
 
 import chalk from 'chalk';
+import type { TraceResult } from 'cspell-lib';
 
-import type { TraceResult } from '../application.mjs';
 import { console } from '../console.js';
 import type { TableRow } from '../output/index.js';
 import { getOutputWidth, tableToLines } from '../output/index.js';

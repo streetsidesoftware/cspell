@@ -1,14 +1,14 @@
 import type { Command } from 'commander';
 import { Option as CommanderOption } from 'commander';
 
-import * as App from './application.mjs';
+import * as App from '../application.mjs';
+import { console } from '../console.js';
+import { isDictionaryPathFormat } from '../emitters/DictionaryPathFormat.js';
+import { emitTraceResults } from '../emitters/traceEmitter.js';
+import type { TraceOptions } from '../options.js';
+import { canUseColor } from '../output/index.js';
+import { CheckFailed } from '../util/errors.js';
 import { collect, prefixCollect } from './commandHelpers.js';
-import { console } from './console.js';
-import { isDictionaryPathFormat } from './emitters/DictionaryPathFormat.js';
-import { emitTraceResults } from './emitters/traceEmitter.js';
-import type { TraceOptions } from './options.js';
-import { canUseColor } from './output/index.js';
-import { CheckFailed } from './util/errors.js';
 
 // interface InitOptions extends Options {}
 
