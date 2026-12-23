@@ -294,11 +294,11 @@ export interface DictionariesOptions {
      * `CSPELL_DEFAULT_CONFIG_PATH`. A reporter is named by the `reporter` option, or by a named configuration file.
      *
      * JSON, YAML, and TOML configuration files are used at every level. Below `full`, `${env:NAME}` is not replaced
-     * in them.
+     * in configuration files.
      *
      * When the environment variable `CSPELL_TRUST_LEVEL` is set, this option can only lower the level.
      *
-     * @default 'full'
+     * @default "full"
      */
     trustLevel?: ConfigTrustLevel | undefined;
 
@@ -374,11 +374,11 @@ export interface BaseOptions {
      * `CSPELL_DEFAULT_CONFIG_PATH`. A reporter is named by the `reporter` option, or by a named configuration file.
      *
      * JSON, YAML, and TOML configuration files are used at every level. Below `full`, `${env:NAME}` is not replaced
-     * in them.
+     * in configuration files.
      *
      * When the environment variable `CSPELL_TRUST_LEVEL` is set, this option can only lower the level.
      *
-     * @default 'full'
+     * @default "full"
      */
     trustLevel?: ConfigTrustLevel | undefined;
     /**

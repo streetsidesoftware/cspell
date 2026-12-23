@@ -105,7 +105,7 @@ describe('each command', () => {
     const file = path.join(fixture, 'code/sample.txt');
     type Options = Pick<LinterCliOptions, 'config' | 'trustLevel'>;
 
-    /** Each gives the words of the config that it found. */
+    /** Each result lists what the command found in the config. It is empty when the config is skipped. */
     const commands = {
         lint: async (options: Options) =>
             knownWords((await lint('code', { ...options, reporter: ['default'] })).issues),

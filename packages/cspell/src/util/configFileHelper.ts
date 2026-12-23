@@ -48,23 +48,23 @@ export async function readConfig(
     const named = namedConfigs(configFile);
     const rootUrl = toFileDirURL(root);
 
-    if (trustLevel !== 'full') {
-        cspell.getDefaultConfigLoader().setIsTrusted(false);
-    }
-
     if (named.length) {
-        return withNamedConfigTrust(trustLevel, async () => {
+        return loadNamedConfigs(trustLevel, async () => {
             const cfgFiles = await Promise.all(
                 named.map((cfg) => (typeof cfg === 'string' ? readConfigHandleError(cfg) : cfg)),
             );
             return configFilesToConfigInfo(cfgFiles, rootUrl, givenStops);
         });
     }
+
+    if (trustLevel !== 'full') {
+        cspell.getDefaultConfigLoader().setIsTrusted(false);
+    }
     const config = await cspell.searchForConfig(root, { stopSearchAt: givenStops });
 
     const defaultConfigFile = getEnvironmentVariable(environmentKeys.CSPELL_DEFAULT_CONFIG_PATH);
     if (!config && defaultConfigFile) {
-        const configInfo = await withNamedConfigTrust(trustLevel, async () => {
+        const configInfo = await loadNamedConfigs(trustLevel, async () => {
             const cfgFile = await readConfigFile(defaultConfigFile).catch(() => undefined);
             return cfgFile && configFilesToConfigInfo([cfgFile], rootUrl, givenStops);
         });
@@ -99,12 +99,14 @@ export async function readConfigOrThrow(
 }
 
 /**
- * Load named config files. At `low` trust, they and their imports can run code while `load` runs.
+ * Call `load` with the trust that named config files have. At `low`, that is more than files found later have.
+ *
+ * Below `full`, the default loader is untrusted afterward.
  */
-async function withNamedConfigTrust<T>(trustLevel: ConfigTrustLevel, load: () => Promise<T>): Promise<T> {
-    if (trustLevel !== 'low') return load();
+async function loadNamedConfigs<T>(trustLevel: ConfigTrustLevel, load: () => Promise<T>): Promise<T> {
+    if (trustLevel === 'full') return load();
     const loader = cspell.getDefaultConfigLoader();
-    loader.setIsTrusted(true);
+    loader.setIsTrusted(trustLevel === 'low');
     try {
         return await load();
     } finally {
