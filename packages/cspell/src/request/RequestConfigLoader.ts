@@ -101,14 +101,8 @@ export class RequestConfigLoader implements Disposable {
         };
     }
 
-    /**
-     * Get the default settings that come with cspell.
-     *
-     * @param useDefaultDictionaries - `false` leaves out the bundled dictionaries, and the default settings for
-     *   languages, file types and ignored text.
-     */
-    getDefaultSettings(useDefaultDictionaries: boolean): Promise<CSpellSettingsWithSourceTrace> {
-        return this.#loader.getDefaultSettings(useDefaultDictionaries);
+    getDefaultSettings(loadDefaultConfiguration: boolean): Promise<CSpellSettingsWithSourceTrace> {
+        return this.#loader.getDefaultSettings(loadDefaultConfiguration);
     }
 
     getGlobalSettings(): Promise<CSpellSettingsWithSourceTrace> {
@@ -152,7 +146,7 @@ export class RequestConfigLoader implements Disposable {
 /**
  * Create the config loader for a request.
  *
- * It shares no settings or cached config files with other requests.
+ * It shares no config files or global settings with other requests. The default settings are shared by all loaders.
  */
 export function createRequestConfigLoader(context: RequestContext): RequestConfigLoader {
     const rootUrl = new URL(context.rootHref);

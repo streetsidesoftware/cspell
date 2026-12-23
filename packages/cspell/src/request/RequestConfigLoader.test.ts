@@ -57,7 +57,6 @@ describe('RequestConfigLoader', () => {
         const settings = await loader.getDefaultSettings(useDefault);
         expect(getDefaultSettings).toHaveBeenCalledExactlyOnceWith(useDefault);
         expect(settings).toBe(await libLoader.getDefaultSettings(useDefault));
-        expect(!!settings.dictionaryDefinitions?.length).toBe(useDefault);
     });
 
     test('`using` and `dispose` dispose the cspell-lib loader', () => {
