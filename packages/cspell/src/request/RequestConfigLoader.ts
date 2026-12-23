@@ -101,6 +101,10 @@ export class RequestConfigLoader implements Disposable {
         };
     }
 
+    getDefaultSettings(loadDefaultConfiguration: boolean): Promise<CSpellSettingsWithSourceTrace> {
+        return this.#loader.getDefaultSettings(loadDefaultConfiguration);
+    }
+
     getGlobalSettings(): Promise<CSpellSettingsWithSourceTrace> {
         return this.#loader.getGlobalSettingsAsync();
     }
@@ -142,7 +146,7 @@ export class RequestConfigLoader implements Disposable {
 /**
  * Create the config loader for a request.
  *
- * It shares no settings or cached config files with other requests.
+ * It shares no config files or global settings with other requests. The default settings are shared by all loaders.
  */
 export function createRequestConfigLoader(context: RequestContext): RequestConfigLoader {
     const rootUrl = new URL(context.rootHref);

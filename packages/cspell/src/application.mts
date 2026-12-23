@@ -1,7 +1,7 @@
 import { toAsyncIterable } from '@cspell/cspell-pipe';
 import type { CSpellReporter, CSpellSettings, RunResult } from '@cspell/cspell-types';
 import type { CheckTextInfo, FeatureFlags, TraceWordResult } from 'cspell-lib';
-import { getDefaultSettings, mergeSettings, traceWordsAsync } from 'cspell-lib';
+import { mergeSettings, traceWordsAsync } from 'cspell-lib';
 
 import { checkFile } from './check/index.js';
 import { getReporter } from './cli-reporter.js';
@@ -67,7 +67,7 @@ export async function* trace(words: string[], options: TraceOptions): AsyncItera
     }
 
     const config = mergeSettings(
-        await getDefaultSettings(loadDefault),
+        await configLoader.getDefaultSettings(loadDefault),
         await configLoader.getGlobalSettings(),
         configInfo.config,
         additionalSettings,
