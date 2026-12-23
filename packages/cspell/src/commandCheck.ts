@@ -7,6 +7,7 @@ import { checkFiles } from './check/index.js';
 import { collect } from './commandHelpers.js';
 import { console } from './console.js';
 import type { BaseOptions } from './options.js';
+import type { NodeError } from './util/errors.js';
 import { CheckFailed } from './util/errors.js';
 
 type CheckCommandOptions = BaseOptions & { json: boolean };
@@ -53,15 +54,15 @@ export function commandCheck(prog: Command): Command {
 
 async function processRequestAnsi(files: string[], options: CheckCommandOptions): Promise<number> {
     let issueCount = 0;
-    for await (const checked of checkFiles(files, options)) {
-        const { filename, error } = checked;
+    for await (const { filename, result, error } of checkFiles(files, options)) {
+        if (filename === undefined) throw error;
         logFileHeader(filename);
         if (error) {
             const message = toMessage(error);
             console.error(`${message} "${filename}"`);
             throw new CheckFailed(message, 1);
         }
-        for (const item of checked.result.items) {
+        for (const item of result.items) {
             const fn =
                 item.flagIE === App.IncludeExcludeFlag.EXCLUDE
                     ? chalk.gray
@@ -94,15 +95,15 @@ async function processRequestJSON(files: string[], options: CheckCommandOptions)
 
     const results: FileResult[] = [];
 
-    for await (const checked of checkFiles(files, options)) {
-        const { filename, error } = checked;
+    for await (const { filename, result, error } of checkFiles(files, options)) {
+        if (filename === undefined) throw error;
         if (error) {
             const message = toMessage(error);
             results.push({ filename, error: message });
             console.log(JSON.stringify(results, undefined, 2));
             throw new CheckFailed(message, 1);
         }
-        const { items } = checked.result;
+        const { items } = result;
         results.push({ filename, items });
         for (const item of items) {
             issueCount += item.isError ? 1 : 0;
@@ -113,10 +114,6 @@ async function processRequestJSON(files: string[], options: CheckCommandOptions)
     return issueCount;
 }
 
-function toMessage(error: Error): string {
-    return isErrNoEnt(error) ? 'File not found' : String(error);
-}
-
-function isErrNoEnt(error: unknown): boolean {
-    return (error as NodeJS.ErrnoException)?.code === 'ENOENT';
+function toMessage(error: NodeError): string {
+    return error.code === 'ENOENT' ? 'File not found' : String(error);
 }

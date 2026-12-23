@@ -5,14 +5,15 @@ import { getDefaultConfigLoader } from 'cspell-lib';
 import { describe, expect, onTestFinished, test, vi } from 'vitest';
 
 import { createTempFolder } from '../test/test.helper.js';
+import { asyncIterableToArray } from '../util/async.js';
 import { ConfigReadError } from '../util/errors.js';
-import type { CheckedFile } from './checkFiles.js';
+import type { CheckResult } from './checkFiles.js';
 import { checkFiles } from './checkFiles.js';
 
 describe('checkFiles', () => {
     test('gives back the result of each file, in order', async () => {
         const { a, b, config } = await createFiles();
-        const checked = await toArray(checkFiles([b, a], { config }));
+        const checked = await asyncIterableToArray(checkFiles([b, a], { config }));
         expect(checked.map(({ filename }) => filename)).toEqual([b, a]);
         expect(checked.map(issues)).toEqual([[], ['zqxbad']]);
     });
@@ -20,7 +21,7 @@ describe('checkFiles', () => {
     test('gives back the error of a file it cannot read', async () => {
         const { a, b, config } = await createFiles();
         const missing = path.join(path.dirname(a), 'missing.txt');
-        const checked = await toArray(checkFiles([a, missing, b], { config }));
+        const checked = await asyncIterableToArray(checkFiles([a, missing, b], { config }));
         expect(checked.map(({ filename }) => filename)).toEqual([a, missing, b]);
         expect(checked.map(({ error }) => error)).toEqual([
             undefined,
@@ -43,19 +44,31 @@ describe('checkFiles', () => {
         const { a, b, config } = await createFiles();
         const readConfigFile = vi.spyOn(getDefaultConfigLoader(), 'readConfigFile');
         onTestFinished(() => readConfigFile.mockRestore());
-        await toArray(checkFiles([a, b, a], { config }));
+        await asyncIterableToArray(checkFiles([a, b, a], { config }));
         expect(readConfigFile.mock.calls.filter(([file]) => file === config)).toHaveLength(1);
     });
 
-    test('throws when the config cannot be read', async () => {
-        const { a } = await createFiles();
-        const config = path.join(path.dirname(a), 'missing.json');
-        await expect(toArray(checkFiles([a], { config }))).rejects.toThrow(ConfigReadError);
+    test.each`
+        config            | comment
+        ${'missing.json'} | ${'missing file'}
+        ${'https://['}    | ${'malformed URL'}
+    `('gives back only the error of a config that is a $comment', async ({ config }) => {
+        const { a, b } = await createFiles();
+        const checked = await asyncIterableToArray(checkFiles([a, b], { config }));
+        expect(checked).toEqual([{ filename: undefined, error: expect.any(ConfigReadError) }]);
+    });
+
+    test('gives back the error of a malformed CSPELL_ROOT with the file', async () => {
+        vi.stubEnv('CSPELL_ROOT', 'https://[');
+        onTestFinished(() => void vi.unstubAllEnvs());
+        const { a, config } = await createFiles();
+        const checked = await asyncIterableToArray(checkFiles([a], { config }));
+        expect(checked).toEqual([{ filename: a, error: expect.any(Error) }]);
     });
 });
 
 async function createFiles() {
-    const root = await createTempFolder(import.meta.url, 'files');
+    const root = await createTempFolder(import.meta.url);
     const a = path.join(root, 'a.txt');
     const b = path.join(root, 'b.txt');
     const config = path.join(root, 'cspell.json');
@@ -65,15 +78,9 @@ async function createFiles() {
     return { a, b, config };
 }
 
-function issues(checked: CheckedFile): string[] {
+function issues(checked: CheckResult): string[] {
     if (checked.error) throw checked.error;
     return checked.result.items.filter((item) => item.isError).map((item) => item.text);
-}
-
-async function toArray<T>(items: AsyncIterable<T>): Promise<T[]> {
-    const result: T[] = [];
-    for await (const item of items) result.push(item);
-    return result;
 }
 
 // cspell:ignore zqxgood zqxbad zqxlater
