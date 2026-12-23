@@ -117,7 +117,11 @@ export interface SearchForConfigOptions extends SearchForConfigFileOptions, PnPS
 
 let defaultConfigLoader: ConfigLoaderInternal | undefined = undefined;
 
-/** Shared by all loaders. Loading it is slow, and `mergeSettings` recognizes settings it already merged by object. */
+/**
+ * The default settings with the bundled configuration, shared by all loaders.
+ *
+ * `mergeSettings` caches its results by object. With one object for every loader, a new loader reuses those results.
+ */
 let bundledDefaultSettings: Promise<CSpellSettingsI> | undefined = undefined;
 
 interface CacheMergeConfigFileWithImports {
