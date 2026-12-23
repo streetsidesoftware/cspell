@@ -17,7 +17,7 @@ import type { BaseOptions, LegacyOptions, LinterCliOptions, SuggestionOptions, T
 import { fixLegacy } from './options.js';
 import { simpleRepl } from './repl/index.js';
 import { finalizeReporter } from './reporters/index.js';
-import { createDefaultRequestContext, createRequestConfigLoader, loadConfigOrThrow } from './request/index.js';
+import { createDefaultRequestContext, createRequestConfigLoader } from './request/index.js';
 import { readStdin } from './util/stdin.js';
 import { getTimeMeasurer } from './util/timer.js';
 import * as util from './util/util.js';
@@ -61,7 +61,7 @@ export async function* trace(words: string[], options: TraceOptions): AsyncItera
     const iWords = options.stdin ? toAsyncIterable(words, readStdin()) : words;
     const { languageId, locale, allowCompoundWords, ignoreCase } = options;
     using configLoader = createRequestConfigLoader(createDefaultRequestContext());
-    const configInfo = await loadConfigOrThrow(configLoader, options.config);
+    const configInfo = await configLoader.loadConfigOrThrow(options.config);
     const loadDefault = options.defaultConfiguration ?? configInfo.config.loadDefaultConfiguration ?? true;
     const additionalSettings: CSpellSettings = {};
     if (options.dictionary) {
@@ -89,7 +89,7 @@ export async function* suggestions(
 ): AsyncIterable<TimedSuggestionsForWordResult> {
     options = fixLegacy(options);
     using configLoader = createRequestConfigLoader(createDefaultRequestContext());
-    const configInfo = await loadConfigOrThrow(configLoader, options.config);
+    const configInfo = await configLoader.loadConfigOrThrow(options.config);
     const loadingOptions = configLoader.getConfigLoadingOptions(configInfo);
     const suggestionOptions = util.clean({ ...options, configLoader: loadingOptions.configLoader });
     let timer: undefined | (() => number);

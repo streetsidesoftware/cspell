@@ -1,9 +1,9 @@
 import type { CSpellSettingsWithSourceTrace, CSpellUserSettings, IConfigLoader, StopAtLocation } from 'cspell-lib';
-import { createConfigLoader } from 'cspell-lib';
+import { createConfigLoader, extractImportErrors } from 'cspell-lib';
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
 import type { BaseOptions, CSpellConfigFile } from '../options.js';
-import { toError } from '../util/errors.js';
+import { ConfigReadError, toError } from '../util/errors.js';
 import { filenameToUrl } from '../util/fileHelper.js';
 import { calcFileConfigSearchStops } from './configSearchStops.js';
 import type { RequestContext } from './RequestContext.js';
@@ -76,6 +76,16 @@ export class RequestConfigLoader implements Disposable {
             urls: filename ? [filenameToUrl(filename)] : [],
             stopConfigSearchAt: calcFileConfigSearchStops(givenStops, this.#rootUrl, !!config),
         };
+    }
+
+    /**
+     * Load the request's config, for a request that has no reporter to report config errors.
+     */
+    async loadConfigOrThrow(configFile: BaseOptions['config']): Promise<ConfigInfo> {
+        const configInfo = await this.loadConfig(configFile);
+        const errors = extractImportErrors(configInfo.config);
+        if (errors.length) throw new ConfigReadError(errors.map((ref) => ref.error));
+        return configInfo;
     }
 
     /**

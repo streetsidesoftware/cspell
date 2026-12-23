@@ -6,7 +6,8 @@ import { checkTextDocument, mergeSettings } from 'cspell-lib';
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
 import type { BaseOptions, LegacyOptions } from '../options.js';
 import { fixLegacy } from '../options.js';
-import { readConfigOrThrow } from '../request/index.js';
+import type { RequestConfigLoader } from '../request/index.js';
+import { createDefaultRequestContext, createRequestConfigLoader } from '../request/index.js';
 import { ConfigReadError, toError } from '../util/errors.js';
 import { fileInfoToDocument, readFileInfo } from '../util/fileHelper.js';
 import * as util from '../util/util.js';
@@ -39,7 +40,8 @@ export async function* checkFiles(
     filenames: readonly string[],
     options: BaseOptions & LegacyOptions,
 ): AsyncIterable<CheckResult> {
-    const config = await loadCheckConfig(options).catch(toConfigReadError);
+    using configLoader = createRequestConfigLoader(createDefaultRequestContext());
+    const config = await loadCheckConfig(configLoader, options).catch(toConfigReadError);
     if (config instanceof ConfigReadError) {
         yield { filename: undefined, error: config };
         return;
@@ -53,22 +55,32 @@ export async function* checkFiles(
 }
 
 export async function checkFile(filename: string, options: BaseOptions & LegacyOptions): Promise<CheckTextInfo> {
-    return checkFileWithConfig(filename, await loadCheckConfig(options));
+    using configLoader = createRequestConfigLoader(createDefaultRequestContext());
+    return await checkFileWithConfig(filename, await loadCheckConfig(configLoader, options));
 }
 
-async function loadCheckConfig(givenOptions: BaseOptions & LegacyOptions): Promise<CheckConfig> {
+async function loadCheckConfig(
+    configLoader: RequestConfigLoader,
+    givenOptions: BaseOptions & LegacyOptions,
+): Promise<CheckConfig> {
     const options = fixLegacy(givenOptions);
     const { languageId, locale, validateDirectives } = options;
-    const { config, stopConfigSearchAt } = await readConfigOrThrow(options.config);
+    const configInfo = await configLoader.loadConfigOrThrow(options.config);
+    const loadingOptions = configLoader.getConfigLoadingOptions(configInfo);
     const settingsFromCommandLine = util.clean({
         languageId,
         language: locale,
         loadDefaultConfiguration: options.defaultConfiguration,
     });
-    const settings = mergeSettings(config, settingsFromCommandLine);
+    const settings = mergeSettings(configInfo.config, settingsFromCommandLine);
     const envRoot = getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
     const root = envRoot ? toFileDirURL(envRoot) : undefined;
-    const checkOptions = util.clean({ validateDirectives, stopConfigSearchAt, root });
+    const checkOptions = util.clean({
+        configLoader: loadingOptions.configLoader,
+        stopConfigSearchAt: configInfo.stopConfigSearchAt,
+        validateDirectives,
+        root,
+    });
     return { settings, checkOptions, languageId, locale };
 }
 

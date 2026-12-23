@@ -628,6 +628,11 @@ describe('each API call loads the config files itself', () => {
             const results = await asyncIterableToArray(App.suggestions(['zqxwor'], { config }));
             return results.some((r) => r.suggestions.some((s) => s.word === 'zqxword'));
         },
+        checkText: async (config: string) => {
+            const file = j(path.dirname(config), 'text.txt');
+            await fs.writeFile(file, 'zqxword\n');
+            return !(await App.checkText(file, { config })).items.some((item) => item.isError);
+        },
         listDictionaries: async (config: string) =>
             (await App.listDictionaries({ config })).some((dict) => dict.name === '[words]'),
     };
