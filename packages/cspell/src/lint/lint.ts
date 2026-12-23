@@ -23,7 +23,7 @@ import type { CSpellReporterConfiguration } from '../models.js';
 import { npmPackage } from '../pkgInfo.js';
 import type { FinalizedReporter } from '../reporters/index.js';
 import { LintReporter } from '../reporters/index.js';
-import type { ConfigInfo, RequestState } from '../request/index.js';
+import type { ConfigInfo, RequestContext } from '../request/index.js';
 import { createRequestConfigLoader } from '../request/index.js';
 import { applicationAssert, CheckFailed, toApplicationError } from '../util/errors.js';
 import { findFiles, isFile, isNotDir, readFileListFiles, relativeToCwd, resolveFilename } from '../util/fileHelper.js';
@@ -88,7 +88,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
 
     async function run(): Promise<RunResult> {
         using _ = measurePerf('runLint');
-        using configLoader = createRequestConfigLoader(calcRequestState(cfg));
+        using configLoader = createRequestConfigLoader(calcRequestContext(cfg));
         return await runWithState({ configLoader });
     }
 
@@ -205,7 +205,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
     }
 }
 
-function calcRequestState(cfg: LintRequest): RequestState {
+function calcRequestContext(cfg: LintRequest): RequestContext {
     return {
         rootHref: cfg.rootUrl.href,
         isRootGiven: !!cfg.options.root,

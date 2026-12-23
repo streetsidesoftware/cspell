@@ -6,7 +6,7 @@ import type { BaseOptions, CSpellConfigFile } from '../options.js';
 import { toError } from '../util/errors.js';
 import { filenameToUrl } from '../util/fileHelper.js';
 import { calcFileConfigSearchStops } from './configSearchStops.js';
-import type { RequestState } from './RequestState.js';
+import type { RequestContext } from './RequestContext.js';
 
 export interface ConfigInfo {
     config: CSpellUserSettings;
@@ -148,12 +148,12 @@ export class DisposableRequestConfigLoader extends RequestConfigLoader implement
  *
  * It is trusted only when the shared loader is, so a program can still call `setIsTrusted` on that one.
  */
-export function createRequestConfigLoader(request: RequestState): DisposableRequestConfigLoader {
-    const rootUrl = new URL(request.rootHref);
+export function createRequestConfigLoader(context: RequestContext): DisposableRequestConfigLoader {
+    const rootUrl = new URL(context.rootHref);
     const loader = createConfigLoader(undefined, {
-        root: request.isRootGiven ? rootUrl : undefined,
-        legacyGlobBehavior: request.legacyGlobBehavior,
-        envSubstitution: request.envSubstitution,
+        root: context.isRootGiven ? rootUrl : undefined,
+        legacyGlobBehavior: context.legacyGlobBehavior,
+        envSubstitution: context.envSubstitution,
     });
     // The new loader has nothing to clear. This makes it import JavaScript configs under a new URL. Without that, Node.js
     // returns the module it loaded for an earlier request, even when the file has changed.

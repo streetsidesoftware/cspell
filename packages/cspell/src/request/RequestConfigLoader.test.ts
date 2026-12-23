@@ -8,11 +8,11 @@ import { describe, expect, test, vi } from 'vitest';
 
 import { pathSamples } from '../test/test.helper.js';
 import { createRequestConfigLoader, DisposableRequestConfigLoader } from './RequestConfigLoader.js';
-import type { RequestState } from './RequestState.js';
+import type { RequestContext } from './RequestContext.js';
 
 const rootUrl = toFileDirURL(path.join(pathSamples, 'environment_config'));
 
-const request: RequestState = {
+const context: RequestContext = {
     rootHref: rootUrl.href,
     isRootGiven: true,
     legacyGlobBehavior: undefined,
@@ -21,8 +21,8 @@ const request: RequestState = {
 
 describe('RequestConfigLoader', () => {
     test('each request has its own cspell-lib loader', () => {
-        using a = createRequestConfigLoader(request);
-        using b = createRequestConfigLoader(request);
+        using a = createRequestConfigLoader(context);
+        using b = createRequestConfigLoader(context);
         const loaderA = a.getDocumentConfigOptions({ config: {}, urls: [] }).configLoader;
         const loaderB = b.getDocumentConfigOptions({ config: {}, urls: [] }).configLoader;
         expect(loaderA).toBeDefined();
@@ -31,7 +31,7 @@ describe('RequestConfigLoader', () => {
     });
 
     test('loads the config and gives the options for the documents', async () => {
-        using loader = createRequestConfigLoader(request);
+        using loader = createRequestConfigLoader(context);
         const configInfo = await loader.loadConfig(path.join(pathSamples, 'environment_config/cspell.custom.json'));
         expect(configInfo.urls).toEqual([
             pathToFileURL(path.join(pathSamples, 'environment_config/cspell.custom.json')),
