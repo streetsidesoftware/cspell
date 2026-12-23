@@ -4,7 +4,7 @@ import { toFileDirURL } from '@cspell/url';
 
 import type { LinterCliOptions, LinterOptions } from '../options.js';
 import type { FinalizedReporter } from '../reporters/LintFileResult.js';
-import { resolveStopFolders } from '../util/configSearchStops.js';
+import { resolveStopFolders } from '../request/index.js';
 import { applicationAssert } from '../util/errors.js';
 import { createFolderLookup } from '../util/folderOnDisk.js';
 import type { GlobSrcInfo } from '../util/glob.js';

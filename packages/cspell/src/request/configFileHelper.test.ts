@@ -2,12 +2,12 @@ import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { toFileDirURL } from '@cspell/url';
-import { searchForConfig } from 'cspell-lib';
+import { getDefaultConfigLoader } from 'cspell-lib';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { environmentKeys } from '../environment.js';
 import { pathPackageRoot } from '../test/test.helper.js';
-import { readConfig, readConfigOrThrow } from '../util/configFileHelper.js';
+import { readConfig, readConfigOrThrow } from './configFileHelper.js';
 
 const root = pathPackageRoot;
 const samples = path.resolve(root, 'samples');
@@ -19,15 +19,6 @@ const j = path.join;
 function stopAtRoot(root: string) {
     return [{ url: toFileDirURL(root), exclusive: true }];
 }
-
-vi.mock('cspell-lib', async (importOriginal) => {
-    const cspellLib = await importOriginal<typeof import('cspell-lib')>();
-
-    return {
-        ...cspellLib,
-        searchForConfig: vi.fn(cspellLib.searchForConfig),
-    };
-});
 
 describe('Config File Helper', () => {
     afterEach(() => {
@@ -57,7 +48,7 @@ describe('Config File Helper', () => {
 
         process.env[environmentKeys.CSPELL_DEFAULT_CONFIG_PATH] = defaultConfig;
 
-        vi.mocked(searchForConfig).mockImplementationOnce(async () => undefined);
+        vi.spyOn(getDefaultConfigLoader(), 'searchForConfig').mockResolvedValueOnce(undefined);
 
         const result = await readConfig(undefined, environmentSamples);
 
@@ -65,13 +56,26 @@ describe('Config File Helper', () => {
         expect(result.stopConfigSearchAt).toEqual(stopAtRoot(environmentSamples));
     });
 
-    test('throws an error when the specified config file does not exist', async () => {
+    test('ignores a CSPELL_DEFAULT_CONFIG_PATH that is a malformed URL', async () => {
+        process.env[environmentKeys.CSPELL_DEFAULT_CONFIG_PATH] = 'https://[';
+        vi.spyOn(getDefaultConfigLoader(), 'searchForConfig').mockResolvedValueOnce(undefined);
+
+        const result = await readConfig(undefined, environmentSamples);
+
+        expect(result).toEqual({ config: {}, urls: [], stopConfigSearchAt: stopAtRoot(environmentSamples) });
+    });
+
+    test('a config file that does not exist is a config error', async () => {
         const rootConfig = j(environmentSamples, 'nonexistent.json');
 
         process.env[environmentKeys.CSPELL_CONFIG_PATH] = rootConfig;
 
         const readConfigResult = await readConfig(undefined, environmentSamples);
         expect(readConfigResult.urls).toEqual([pathToFileURL(rootConfig)]);
+        expect(readConfigResult.config).toHaveProperty(
+            ['__importRef', 'error'],
+            expect.objectContaining({ message: expect.stringContaining('Failed to read config file') }),
+        );
     });
 
     test('handles malformed config file gracefully', async () => {
@@ -176,7 +180,7 @@ describe('readConfigOrThrow', () => {
             root,
             'fixtures/import/import-errors/missing-import.yaml',
         );
-        vi.mocked(searchForConfig).mockImplementationOnce(async () => undefined);
+        vi.spyOn(getDefaultConfigLoader(), 'searchForConfig').mockResolvedValueOnce(undefined);
 
         await expect(readConfigOrThrow(undefined)).rejects.toThrow('"./missing.config.yaml"');
     });
