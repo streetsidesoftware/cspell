@@ -542,6 +542,25 @@ describe('Validate cli', () => {
         },
     );
 
+    test.each`
+        flags                       | exitCode
+        ${[]}                       | ${1}
+        ${['--no-must-find-files']} | ${0}
+    `('lint $flags when the files setting matches nothing', async ({ flags, exitCode }) => {
+        const root = await createTempFolder(import.meta.url, 'unmatched-files');
+        await fsp.writeFile(Path.join(root, 'cspell.json'), '{"version": "0.2", "files": ["*.txt"]}');
+        const result = app.run(getCommander(), argv('lint', '--root', root, ...flags));
+        if (exitCode) {
+            await expect(result).rejects.toMatchObject({ exitCode });
+            expect(logger.normalizedHistory()).toContain('No files found to check.');
+        } else {
+            await expect(result).resolves.toBeUndefined();
+            expect(logger.normalizedHistory()).not.toContain('No files found to check.');
+        }
+        expect(captureStdout.text).toEqual([]);
+        expect(logger.normalizedHistory()).toContain('Files checked: 0');
+    });
+
     describe('--follow-symlinks', () => {
         let tmp = '';
 

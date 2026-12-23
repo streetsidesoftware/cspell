@@ -12,7 +12,7 @@ import {
     prefixCollect,
 } from './commandHelpers.js';
 import { console } from './console.js';
-import { DEFAULT_CACHE_LOCATION, DEFAULT_CACHE_STRATEGY } from './lint/index.js';
+import { DEFAULT_CACHE_LOCATION, DEFAULT_CACHE_STRATEGY, hasUnmatchedGlobs } from './lint/index.js';
 import type { LinterCliCommandOptions, LinterCliOptions } from './options.js';
 import { cvtLinterCliCommandOptionsToLinterCliOptions, ReportChoicesAll } from './options.js';
 import { canUseColor } from './util/canUseColor.js';
@@ -301,7 +301,7 @@ async function action(this: Command, fileGlobs: string[], cliOptions: LinterCliC
         this.error('error: mixing globs and --force-check is not supported');
     }
     const result = await App.lint(fileGlobs, options);
-    if (!fileGlobs.length && !result.files && !result.errors && !fileList && !files?.length && !file?.length) {
+    if (!result.files && !result.errors && !hasUnmatchedGlobs(result) && !fileList && !files?.length && !file?.length) {
         this.outputHelp();
         throw new CheckFailed('outputHelp', 1);
     }
