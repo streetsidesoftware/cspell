@@ -10,6 +10,7 @@ import { checkTextDocument, DocumentValidator, shouldCheckDocument } from './tex
 import { asyncIterableToArray } from './util/util.js';
 
 const loaderMethods = [
+    'getDefaultSettings',
     'getGlobalSettingsAsync',
     'mergeConfigFileWithImports',
     'readConfigFile',
@@ -32,7 +33,7 @@ const doc = { uri, text, languageId: 'plaintext' };
 const configFile = { url: configUrl, settings: { words: [fromSettings] } };
 
 describe('configLoader option', () => {
-    // The default settings are cspell's own. They are loaded once, by the default loader.
+    // Every loader shares the bundled default settings. The first one asked loads them.
     beforeAll(() => getDefaultSettings());
 
     afterEach(() => {
@@ -62,6 +63,7 @@ describe('configLoader option', () => {
         const document = createTextDocument({ uri, content: 'one', languageId: 'plaintext' });
         const validator = new DocumentValidator(document, { configLoader, noConfigSearch: true }, {});
         await validator.prepare();
+        expect(configLoader.getDefaultSettings).toHaveBeenCalledTimes(1);
         expect(configLoader.getGlobalSettingsAsync).toHaveBeenCalledTimes(1);
 
         await validator.updateDocumentText(fromGlobal);
@@ -120,12 +122,15 @@ describe('configLoader option', () => {
     test('the default loader is used when the option is not set', async () => {
         const defaultCalls = spyOnDefaultLoader();
         await spellCheckDocument(doc, {}, {});
-        expect(defaultCalls()).toEqual(expect.arrayContaining(['getGlobalSettingsAsync', 'searchForConfig']));
+        expect(defaultCalls()).toEqual(
+            expect.arrayContaining(['getDefaultSettings', 'getGlobalSettingsAsync', 'searchForConfig']),
+        );
     });
 });
 
 function createTestLoader(): IConfigLoader {
     const loader = createConfigLoader();
+    vi.spyOn(loader, 'getDefaultSettings');
     vi.spyOn(loader, 'getGlobalSettingsAsync').mockResolvedValue({ words: [fromGlobal] } as never);
     vi.spyOn(loader, 'searchForConfig').mockResolvedValue({ words: [fromSearch] } as never);
     vi.spyOn(loader, 'readSettingsAsync').mockResolvedValue({ words: [fromConfigFile] } as never);

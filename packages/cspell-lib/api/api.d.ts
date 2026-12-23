@@ -414,7 +414,7 @@ interface IConfigLoader {
   /**
    * Get the default settings that come with cspell.
    *
-   * The loader loads them once, and again after its cache is cleared.
+   * They are loaded once. Clearing the loader's cache doesn't reload them.
    *
    * @param useDefaultDictionaries - `false` leaves out the bundled dictionaries, the settings for each language and
    *   file type, and the default ignore patterns, such as those for URLs and email addresses. Default: `true`.
@@ -808,7 +808,12 @@ interface SuggestionOptions extends FromSuggestOptions {
    */
   includeDefaultConfig?: boolean;
   /**
-   * The config loader that loads the user's global configuration and the imports of a configuration file.
+   * The config loader to use.
+   *
+   * It loads:
+   * - the default settings that come with cspell;
+   * - the user's global configuration;
+   * - the imports of a configuration file.
    *
    * When not set, the default config loader is used.
    */
@@ -936,6 +941,7 @@ interface DocumentSettingsOptions extends RootFolderOptions {
    * The config loader to use for this document.
    *
    * It loads:
+   * - the default settings that come with cspell;
    * - the document's configuration file;
    * - the user's global configuration;
    * - the imports of the settings passed in.

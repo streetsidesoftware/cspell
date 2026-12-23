@@ -160,7 +160,7 @@ export interface IConfigLoader {
     /**
      * Get the default settings that come with cspell.
      *
-     * The loader loads them once, and again after its cache is cleared.
+     * They are loaded once. Clearing the loader's cache doesn't reload them.
      *
      * @param useDefaultDictionaries - `false` leaves out the bundled dictionaries, the settings for each language and
      *   file type, and the default ignore patterns, such as those for URLs and email addresses. Default: `true`.
@@ -243,6 +243,14 @@ const trustedSearch: Map<string, readonly string[]> = new Map([
 const unTrustedSearch: Map<string, readonly string[]> = new Map([['*', defaultExtensions]]);
 
 export class ConfigLoader implements IConfigLoader {
+    /**
+     * The default settings with the bundled configuration, shared by all loaders.
+     *
+     * The bundled inline dictionaries are cached by their word lists. A separate copy for each loader would build them
+     * again.
+     */
+    static #defaultSettings: Promise<CSpellSettingsI> | undefined;
+
     #onReady: Promise<void> | undefined;
     readonly fileResolver: FileResolver;
     #isTrusted = true;
@@ -281,7 +289,6 @@ export class ConfigLoader implements IConfigLoader {
     protected cachedMergedConfig: WeakMap<CSpellConfigFile, CacheMergeConfigFileWithImports> = new WeakMap();
     protected cachedCSpellConfigFileInMemory: WeakMap<CSpellSettings, Map<string, CSpellConfigFile>> = new WeakMap();
     protected globalSettings: Promise<CSpellSettingsI> | undefined;
-    protected defaultSettings: Promise<CSpellSettingsI> | undefined;
     protected cspellConfigFileReaderWriter: CSpellConfigFileReaderWriter;
     protected configSearch: ConfigSearch;
     protected stopSearchAtCache: WeakMap<SearchForConfigFileOptions, (URL | StopAtLocation)[]> = new WeakMap();
@@ -378,8 +385,8 @@ export class ConfigLoader implements IConfigLoader {
 
     public getDefaultSettings(useDefaultDictionaries = true): Promise<CSpellSettingsI> {
         if (!useDefaultDictionaries) return Promise.resolve(_defaultSettingsBasis);
-        this.defaultSettings ??= this.#loadDefaultSettings();
-        return this.defaultSettings;
+        ConfigLoader.#defaultSettings ??= this.#loadDefaultSettings();
+        return ConfigLoader.#defaultSettings;
     }
 
     async #loadDefaultSettings(): Promise<CSpellSettingsI> {
@@ -395,7 +402,6 @@ export class ConfigLoader implements IConfigLoader {
 
     public clearCachedSettingsFiles(): void {
         this.globalSettings = undefined;
-        this.defaultSettings = undefined;
         this.cachedConfig.clear();
         this.cachedConfigFiles.clear();
         this.configSearch.clearCache();

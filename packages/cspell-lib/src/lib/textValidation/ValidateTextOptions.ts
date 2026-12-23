@@ -27,6 +27,7 @@ export interface DocumentSettingsOptions extends RootFolderOptions {
      * The config loader to use for this document.
      *
      * It loads:
+     * - the default settings that come with cspell;
      * - the document's configuration file;
      * - the user's global configuration;
      * - the imports of the settings passed in.

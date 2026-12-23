@@ -218,34 +218,37 @@ describe('Validate CSpellSettingsServer', () => {
         loader.dispose();
     });
 
-    test('a loader loads its own default settings once', async () => {
-        const defaultLoader = getDefaultConfigLoader();
-        const readWithDefaultLoader = vi.spyOn(defaultLoader, 'readSettingsAsync');
-        onTestFinished(() => readWithDefaultLoader.mockRestore());
+    test('all loaders share the bundled default settings', async () => {
+        const settings = await getDefaultSettings();
         const loader = createConfigLoader();
-        const other = createConfigLoader();
-
-        // `not.toBe` compares these large objects in depth, which takes seconds.
-        const [a, b] = await Promise.all([loader.getDefaultSettings(), loader.getDefaultSettings()]);
-        expect(b === a).toBe(true);
-        expect((await other.getDefaultSettings()) === a).toBe(false);
-        expect(readWithDefaultLoader).not.toHaveBeenCalled();
+        expect(await loader.getDefaultSettings()).toBe(settings);
+        expect(await getDefaultConfigLoader().getDefaultSettings()).toBe(settings);
+        expect(await getDefaultBundledSettingsAsync()).toBe(settings);
 
         loader.clearCachedSettingsFiles();
-        const reloaded = await loader.getDefaultSettings();
-        expect(reloaded === a).toBe(false);
-        expect(reloaded.dictionaryDefinitions).toEqual(a.dictionaryDefinitions);
+        expect(await loader.getDefaultSettings()).toBe(settings);
         loader.dispose();
-        other.dispose();
     });
 
-    test('an untrusted loader gives the bundled default settings', async () => {
+    test('the loader that is asked first loads the bundled default settings', async () => {
+        // New modules, so no loader has loaded the settings yet.
+        vi.resetModules();
+        const { createConfigLoader } = await import('./configLoader.js');
         const loader = createConfigLoader();
         loader.setIsTrusted(false);
-        const settings = await loader.getDefaultSettings();
-        expect(settings.dictionaryDefinitions).toEqual((await getDefaultSettings()).dictionaryDefinitions);
-        expect(extractImportErrors(settings)).toEqual([]);
+        const other = createConfigLoader();
+        const readSettings = vi.spyOn(loader, 'readSettingsAsync');
+        const readSettingsOther = vi.spyOn(other, 'readSettingsAsync');
+
+        const [a, b] = await Promise.all([loader.getDefaultSettings(), other.getDefaultSettings()]);
+
+        expect(b).toBe(a);
+        expect(readSettings).toHaveBeenCalledOnce();
+        expect(readSettingsOther).not.toHaveBeenCalled();
+        expect(a.dictionaryDefinitions).toEqual((await getDefaultSettings()).dictionaryDefinitions);
+        expect(extractImportErrors(a)).toEqual([]);
         loader.dispose();
+        other.dispose();
     });
 
     test('makes sure global settings is an object', async () => {
