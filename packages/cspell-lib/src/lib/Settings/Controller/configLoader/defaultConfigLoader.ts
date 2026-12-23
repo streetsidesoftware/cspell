@@ -12,6 +12,10 @@ import type { CSpellSettingsI, CSpellSettingsWST } from './types.js';
 export type { CSpellConfigFile, ICSpellConfigFile } from 'cspell-config-lib';
 
 const gcl = getDefaultConfigLoaderInternal;
+
+/** Kept for the whole process. Clearing the default loader's cache doesn't reload them. */
+let defaultSettings: Promise<CSpellSettingsI> | undefined = undefined;
+
 /**
  *
  * @param searchFrom the directory / file to start searching from.
@@ -87,14 +91,16 @@ export function getGlobalSettingsAsync(): Promise<CSpellSettingsI> {
  *   file type, and the default ignore patterns, such as those for URLs and email addresses. Default: `true`.
  */
 export function getDefaultSettings(useDefaultDictionaries = true): Promise<CSpellSettingsI> {
-    return gcl().getDefaultSettings(useDefaultDictionaries);
+    if (!useDefaultDictionaries) return gcl().getDefaultSettings(false);
+    defaultSettings ??= gcl().getDefaultSettings();
+    return defaultSettings;
 }
 
 /**
  * Get the default settings that come with cspell, with the bundled dictionaries.
  */
 export function getDefaultBundledSettingsAsync(): Promise<CSpellSettingsI> {
-    return gcl().getDefaultSettings();
+    return getDefaultSettings();
 }
 
 export function getCachedFileSize(): number {

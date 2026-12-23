@@ -117,13 +117,6 @@ export interface SearchForConfigOptions extends SearchForConfigFileOptions, PnPS
 
 let defaultConfigLoader: ConfigLoaderInternal | undefined = undefined;
 
-/**
- * The default settings with the bundled configuration, shared by all loaders.
- *
- * The bundled inline dictionaries are cached by their word lists. A separate copy for each loader would build them again.
- */
-let bundledDefaultSettings: Promise<CSpellSettingsI> | undefined = undefined;
-
 interface CacheMergeConfigFileWithImports {
     // cfgFile: CSpellConfigFile;
     pnpSettings: PnPSettingsOptional | undefined;
@@ -167,7 +160,8 @@ export interface IConfigLoader {
     /**
      * Get the default settings that come with cspell.
      *
-     * They are loaded once and shared by all loaders. Clearing the cache of a loader doesn't reload them.
+     * The loader loads them once, and again after its cache is cleared.
+     *
      * @param useDefaultDictionaries - `false` leaves out the bundled dictionaries, the settings for each language and
      *   file type, and the default ignore patterns, such as those for URLs and email addresses. Default: `true`.
      */
@@ -287,6 +281,7 @@ export class ConfigLoader implements IConfigLoader {
     protected cachedMergedConfig: WeakMap<CSpellConfigFile, CacheMergeConfigFileWithImports> = new WeakMap();
     protected cachedCSpellConfigFileInMemory: WeakMap<CSpellSettings, Map<string, CSpellConfigFile>> = new WeakMap();
     protected globalSettings: Promise<CSpellSettingsI> | undefined;
+    protected defaultSettings: Promise<CSpellSettingsI> | undefined;
     protected cspellConfigFileReaderWriter: CSpellConfigFileReaderWriter;
     protected configSearch: ConfigSearch;
     protected stopSearchAtCache: WeakMap<SearchForConfigFileOptions, (URL | StopAtLocation)[]> = new WeakMap();
@@ -383,12 +378,24 @@ export class ConfigLoader implements IConfigLoader {
 
     public getDefaultSettings(useDefaultDictionaries = true): Promise<CSpellSettingsI> {
         if (!useDefaultDictionaries) return Promise.resolve(_defaultSettingsBasis);
-        bundledDefaultSettings ??= loadBundledDefaultSettings();
-        return bundledDefaultSettings;
+        this.defaultSettings ??= this.#loadDefaultSettings();
+        return this.defaultSettings;
+    }
+
+    async #loadDefaultSettings(): Promise<CSpellSettingsI> {
+        const bundled = await this.readSettingsAsync(defaultConfigFileModuleRef, srcDirectory);
+        const settings = mergeSettings(_defaultSettings, bundled);
+        if (bundled.name !== undefined) {
+            settings.name = bundled.name;
+        } else {
+            delete settings.name;
+        }
+        return settings;
     }
 
     public clearCachedSettingsFiles(): void {
         this.globalSettings = undefined;
+        this.defaultSettings = undefined;
         this.cachedConfig.clear();
         this.cachedConfigFiles.clear();
         this.configSearch.clearCache();
@@ -924,21 +931,6 @@ export function getDefaultConfigLoaderInternal(): ConfigLoaderInternal {
     if (defaultConfigLoader) return defaultConfigLoader;
 
     return (defaultConfigLoader = createConfigLoaderInternal());
-}
-
-/**
- * Uses the default loader, so the shared settings don't depend on the file system or trust of the loader that asks first.
- */
-async function loadBundledDefaultSettings(): Promise<CSpellSettingsI> {
-    const loader = getDefaultConfigLoaderInternal();
-    const bundled = await loader.readSettingsAsync(defaultConfigFileModuleRef, srcDirectory);
-    const settings = mergeSettings(_defaultSettings, bundled);
-    if (bundled.name !== undefined) {
-        settings.name = bundled.name;
-    } else {
-        delete settings.name;
-    }
-    return settings;
 }
 
 function createIO(fs: VFileSystem): IO {

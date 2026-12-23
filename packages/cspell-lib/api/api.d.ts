@@ -414,7 +414,8 @@ interface IConfigLoader {
   /**
    * Get the default settings that come with cspell.
    *
-   * They are loaded once and shared by all loaders. Clearing the cache of a loader doesn't reload them.
+   * The loader loads them once, and again after its cache is cleared.
+   *
    * @param useDefaultDictionaries - `false` leaves out the bundled dictionaries, the settings for each language and
    *   file type, and the default ignore patterns, such as those for URLs and email addresses. Default: `true`.
    */

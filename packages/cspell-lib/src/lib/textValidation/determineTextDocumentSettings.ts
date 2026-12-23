@@ -3,7 +3,7 @@ import { findMatchingFileTypes } from '@cspell/filetypes';
 
 import type { TextDocument, TextDocumentRef } from '../Models/TextDocument.js';
 import type { CSpellSettingsInternal } from '../Settings/index.js';
-import { calcOverrideSettings, configLoaderOrDefault, mergeSettings } from '../Settings/index.js';
+import { calcOverrideSettings, configLoaderOrDefault, getDefaultSettings, mergeSettings } from '../Settings/index.js';
 import { combineTextAndLanguageSettings } from '../Settings/TextDocumentSettings.js';
 import { uriToFilePath } from '../util/Uri.js';
 import type { DocumentSettingsOptions } from './ValidateTextOptions.js';
@@ -19,7 +19,7 @@ import type { DocumentSettingsOptions } from './ValidateTextOptions.js';
  *   `locale` - if defined will be used unless it is overridden by an in-document setting.
  *   `languageId` - if defined will be used to select appropriate file type dictionaries.
  * @param settings - The near final settings. Should already be the combination of all configuration files.
- * @param options - The root folder used by the `overrides` globs, and the loader for the default and global settings.
+ * @param options - The root folder used by the `overrides` globs, and the loader for the global settings.
  */
 
 export async function determineTextDocumentSettings(
@@ -28,10 +28,9 @@ export async function determineTextDocumentSettings(
     options?: DocumentSettingsOptions,
 ): Promise<CSpellSettingsInternal> {
     const filename = uriToFilePath(doc.uri);
-    const configLoader = configLoaderOrDefault(options?.configLoader);
     const settingsWithDefaults = mergeSettings(
-        await configLoader.getDefaultSettings(settings.loadDefaultConfiguration ?? true),
-        await configLoader.getGlobalSettingsAsync(),
+        await getDefaultSettings(settings.loadDefaultConfiguration ?? true),
+        await configLoaderOrDefault(options?.configLoader).getGlobalSettingsAsync(),
         settings,
     );
     const fileSettings = calcOverrideSettings(settingsWithDefaults, filename, options);

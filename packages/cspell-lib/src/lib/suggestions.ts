@@ -7,7 +7,7 @@ import type { ICSpellConfigFile } from 'cspell-config-lib';
 import { satisfiesCSpellConfigFile } from 'cspell-config-lib';
 
 import type { IConfigLoader } from './Settings/index.js';
-import { configLoaderOrDefault, finalizeSettings, mergeSettings } from './Settings/index.js';
+import { configLoaderOrDefault, finalizeSettings, getDefaultSettings, mergeSettings } from './Settings/index.js';
 import { calcSettingsForLanguageId, normalizeLocaleForIntl } from './Settings/LanguageSettings.js';
 import type { SpellingDictionaryCollection, SuggestionResult, SuggestOptions } from './SpellingDictionary/index.js';
 import { getDictionaryInternal, refreshDictionaryCache } from './SpellingDictionary/index.js';
@@ -170,11 +170,10 @@ async function _suggestionsForWord(
 
     await refreshDictionaryCache();
 
-    const configLoader = configLoaderOrDefault(options.configLoader);
     const config = includeDefaultConfig
         ? mergeSettings(
-              await configLoader.getDefaultSettings(settings.loadDefaultConfiguration ?? true),
-              await configLoader.getGlobalSettingsAsync(),
+              await getDefaultSettings(settings.loadDefaultConfiguration ?? true),
+              await configLoaderOrDefault(options.configLoader).getGlobalSettingsAsync(),
               settings,
           )
         : settings;
@@ -201,11 +200,10 @@ async function _suggestionsForWordAsync(
     } = options;
     const ignoreCase = !strict;
 
-    const configLoader = configLoaderOrDefault(options.configLoader);
     const config = includeDefaultConfig
         ? mergeSettings(
-              await configLoader.getDefaultSettings(settings.loadDefaultConfiguration ?? true),
-              await configLoader.getGlobalSettingsAsync(),
+              await getDefaultSettings(settings.loadDefaultConfiguration ?? true),
+              await configLoaderOrDefault(options.configLoader).getGlobalSettingsAsync(),
               settings,
           )
         : settings;
