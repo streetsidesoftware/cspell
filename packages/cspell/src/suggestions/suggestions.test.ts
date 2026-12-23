@@ -46,26 +46,26 @@ describe('suggestions', () => {
             const config = path.join(await createTempFolder(import.meta.url), 'cspell.json');
             await fs.writeFile(config, JSON.stringify(settings));
 
-            const [result] = await asyncIterableToArray(suggestions(['helo'], { config, defaultConfiguration }));
+            const words = await suggestWords({ config, defaultConfiguration });
 
-            expect(result.suggestions.some(({ word }) => word === 'hello')).toBe(expected);
+            expect(words.includes('hello')).toBe(expected);
         },
     );
 
     test('an empty language ID counts as not set', { timeout: 10_000 }, async () => {
         const config = path.join(await createTempFolder(import.meta.url), 'cspell.json');
         await fs.writeFile(config, JSON.stringify({ language: 'en,fr', languageId: 'php' }));
-        const suggest = async (options: SuggestionOptions) => {
-            const [result] = await asyncIterableToArray(
-                suggestions(['helo'], { config, numSuggestions: 4, ...options }),
-            );
-            return result.suggestions.map(({ word }) => word);
-        };
+        const options = { config, numSuggestions: 4 };
 
-        const fromConfig = await suggest({});
-        expect(await suggest({ languageId: '' })).toEqual(fromConfig);
-        expect(await suggest({ languageId: 'plaintext' })).not.toEqual(fromConfig);
+        const fromConfig = await suggestWords(options);
+        expect(await suggestWords({ ...options, languageId: '' })).toEqual(fromConfig);
+        expect(await suggestWords({ ...options, languageId: 'plaintext' })).not.toEqual(fromConfig);
     });
 });
+
+async function suggestWords(options: SuggestionOptions): Promise<string[]> {
+    const [result] = await asyncIterableToArray(suggestions(['helo'], options));
+    return result.suggestions.map(({ word }) => word);
+}
 
 // cspell:ignore helo
