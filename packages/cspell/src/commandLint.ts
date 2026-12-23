@@ -15,9 +15,8 @@ import { console } from './console.js';
 import { DEFAULT_CACHE_LOCATION, DEFAULT_CACHE_STRATEGY } from './lint/index.js';
 import type { LinterCliCommandOptions, LinterCliOptions } from './options.js';
 import { cvtLinterCliCommandOptionsToLinterCliOptions, ReportChoicesAll } from './options.js';
-import { canUseColor } from './util/canUseColor.js';
+import { canUseColor, getOutputWidth } from './output/index.js';
 import { CheckFailed } from './util/errors.js';
-import { getOutputWidth } from './util/outputWidth.js';
 import { validateUnitSize } from './util/unitNumbers.js';
 
 // interface InitOptions extends Options {}

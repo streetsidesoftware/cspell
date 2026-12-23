@@ -8,8 +8,8 @@ import {
     listGlobalImportsResultToTable,
     removePathsFromGlobalImports,
 } from './link.js';
+import { tableToLines } from './output/index.js';
 import { CheckFailed } from './util/errors.js';
-import { tableToLines } from './util/table.js';
 
 export function commandLink(prog: Command): Command {
     const linkCommand = prog

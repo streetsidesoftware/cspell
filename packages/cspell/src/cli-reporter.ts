@@ -23,12 +23,10 @@ import type { IOChalk, ReporterIssue } from './formatIssue.js';
 import { checkTemplate, formatIssue } from './formatIssue.js';
 import type { CSpellReporterConfiguration } from './models.js';
 import type { LinterCliOptions } from './options.js';
+import type { PerfMeasurement, Table, TableRow } from './output/index.js';
+import { getPerfMeasurements, tableToLines } from './output/index.js';
 import type { FinalizedReporter } from './reporters/index.js';
 import { STDIN, STDINProtocol } from './util/constants.js';
-import type { PerfMeasurement } from './util/perfMeasurements.js';
-import { getPerfMeasurements } from './util/perfMeasurements.js';
-import type { Table, TableRow } from './util/table.js';
-import { tableToLines } from './util/table.js';
 import { uniqueFilterFnGenerator } from './util/util.js';
 
 const templateIssue = `{green $filename}:{yellow $row:$col} - $message ({red $text}) $quickFix`;

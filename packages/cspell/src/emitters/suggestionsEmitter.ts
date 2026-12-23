@@ -2,9 +2,8 @@ import chalk from 'chalk';
 import type { SuggestedWord } from 'cspell-lib';
 
 import { console } from '../console.js';
+import { padLeft, padWidth, width } from '../output/index.js';
 import type { TimedSuggestionsForWordResult } from '../suggestions/index.js';
-import { width } from '../util/ansi.js';
-import { padLeft, padWidth } from '../util/pad.js';
 
 export interface EmitSuggestionOptions {
     verbose?: number;
