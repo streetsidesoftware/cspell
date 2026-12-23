@@ -9,13 +9,13 @@ import type { InitOptions } from './config/index.js';
 import { configInit } from './config/index.js';
 import { console } from './console.js';
 import { getFeatureFlags, parseFeatureFlags } from './featureFlags/index.js';
+import { readStdin } from './files/index.js';
 import { createLintRequest, extractUnknownWordsConfig, runLint } from './lint/index.js';
 import type { CSpellReporterConfiguration } from './models.js';
 import type { BaseOptions, LegacyOptions, LinterCliOptions, TraceOptions } from './options.js';
 import { fixLegacy } from './options.js';
 import { finalizeReporter } from './reporters/index.js';
 import { createRequestConfigLoader, createRequestContext, determineRoot } from './request/index.js';
-import { readStdin } from './util/stdin.js';
 import * as util from './util/util.js';
 
 export { listDictionaries } from './dictionaries/index.js';

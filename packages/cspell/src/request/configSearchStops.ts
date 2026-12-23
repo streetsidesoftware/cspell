@@ -1,8 +1,8 @@
 import { isUrlLike, toFileDirURL, toFilePathOrHref } from '@cspell/url';
 import type { StopAtLocation } from 'cspell-lib';
 
+import type { FolderLookup } from '../files/index.js';
 import { applicationAssert } from '../util/errors.js';
-import type { FolderLookup } from '../util/folderOnDisk.js';
 
 /**
  * Resolve the `--stop-config-search-at` folders against the current directory, spelled as on disk.

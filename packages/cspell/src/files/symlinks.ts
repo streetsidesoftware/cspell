@@ -3,8 +3,8 @@ import * as path from 'node:path';
 
 import { isDynamicPattern } from 'tinyglobby';
 
-import { STDIN } from './constants.js';
-import { isError } from './errors.js';
+import { STDIN } from '../util/constants.js';
+import { isError } from '../util/errors.js';
 import { isStdinUrl } from './stdinUrl.js';
 
 export interface SymlinkChecker {

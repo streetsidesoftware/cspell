@@ -1,14 +1,14 @@
 import { promises as fs, realpath } from 'node:fs';
 import * as path from 'node:path';
 
-import type { CSpellUserSettings, Glob } from '@cspell/cspell-types';
+import type { Glob } from '@cspell/cspell-types';
 import type { GlobPatternWithRoot } from 'cspell-glob';
 import { fileOrGlobToGlob, globInFolder, GlobMatcher } from 'cspell-glob';
 import type { GlobOptions as TinyGlobbyOptions } from 'tinyglobby';
 import { glob as tinyGlob } from 'tinyglobby';
 
+import { clean } from '../util/util.js';
 import { createSymlinkChecker, isMissingPathError } from './symlinks.js';
-import { clean } from './util.js';
 
 // cspell:ignore tinyglobby
 
@@ -133,14 +133,6 @@ export function calcExcludeGlobInfo(root: string, commandLineExclude: string[] |
             source: choice.source,
         },
     ];
-}
-
-export function extractGlobExcludesFromConfig(root: string, source: string, config: CSpellUserSettings): GlobSrcInfo[] {
-    if (!config.ignorePaths || !config.ignorePaths.length) {
-        return [];
-    }
-    const matcher = new GlobMatcher(config.ignorePaths, { root, dot: true });
-    return [{ source, matcher }];
 }
 
 /**

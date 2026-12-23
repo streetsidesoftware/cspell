@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 
 import { toFileDirURL } from '@cspell/url';
 
-import { isOnHostOf } from '../util/url.js';
+import { isOnHostOf } from '../files/index.js';
 import type { DictionaryPathFormat } from './DictionaryPathFormat.js';
 
 export interface PathInterface {

@@ -1,7 +1,7 @@
 import type { FileDataCache } from '../../file-metadata-cache/index.js';
 import { createDiskFileDataCache, createNoOpFileDataCache } from '../../file-metadata-cache/index.js';
+import { readFileInfo } from '../../files/index.js';
 import type { LintFileResult } from '../../reporters/index.js';
-import { readFileInfo } from '../../util/fileHelper.js';
 import type { CachedLintResult } from './cachedLintResult.js';
 import { fromCachedLintResult, needsDocumentText, toCachedLintResult } from './cachedLintResult.js';
 import type { LintCacheSettings } from './cacheSettings.js';

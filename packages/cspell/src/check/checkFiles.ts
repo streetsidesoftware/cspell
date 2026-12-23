@@ -2,12 +2,12 @@ import type { CSpellSettings } from '@cspell/cspell-types';
 import type { CheckTextInfo, DocumentValidatorOptions } from 'cspell-lib';
 import { checkTextDocument, mergeSettings } from 'cspell-lib';
 
+import { fileInfoToDocument, readFileInfo } from '../files/index.js';
 import type { BaseOptions, LegacyOptions } from '../options.js';
 import { fixLegacy } from '../options.js';
 import type { RequestConfigLoader } from '../request/index.js';
 import { createRequestConfigLoader, createRequestContext } from '../request/index.js';
 import { ApplicationError, ConfigReadError, toError } from '../util/errors.js';
-import { fileInfoToDocument, readFileInfo } from '../util/fileHelper.js';
 import * as util from '../util/util.js';
 
 /**

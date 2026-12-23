@@ -6,8 +6,8 @@ import { toFileURL } from '@cspell/url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { pathPackageRoot } from '../test/test.helper.js';
-import { asyncIterableToArray } from './async.js';
-import { IOError } from './errors.js';
+import { asyncIterableToArray } from '../util/async.js';
+import { IOError } from '../util/errors.js';
 import {
     getFileSize,
     isDir,

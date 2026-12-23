@@ -2,9 +2,9 @@ import type { CSpellSettingsWithSourceTrace, CSpellUserSettings, IConfigLoader, 
 import { createConfigLoader, extractImportErrors } from 'cspell-lib';
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
+import { filenameToUrl } from '../files/index.js';
 import type { BaseOptions, CSpellConfigFile } from '../options.js';
 import { ConfigReadError, toError } from '../util/errors.js';
-import { filenameToUrl } from '../util/fileHelper.js';
 import { calcFileConfigSearchStops } from './configSearchStops.js';
 import type { RequestContext } from './RequestContext.js';
 

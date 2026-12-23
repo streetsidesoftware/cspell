@@ -4,13 +4,12 @@ import { fileURLToPath } from 'node:url';
 import type { CSpellUserSettings, UnknownWordsConfiguration } from '@cspell/cspell-types';
 import { unknownWordsChoices } from '@cspell/cspell-types';
 
+import type { GlobSrcInfo } from '../files/index.js';
+import { calcExcludeGlobInfo, createFolderLookup } from '../files/index.js';
 import type { LinterCliOptions, LinterOptions } from '../options.js';
 import type { FinalizedReporter } from '../reporters/LintFileResult.js';
 import type { RequestContext } from '../request/index.js';
 import { createRequestContext, resolveStopFolders } from '../request/index.js';
-import { createFolderLookup } from '../util/folderOnDisk.js';
-import type { GlobSrcInfo } from '../util/glob.js';
-import { calcExcludeGlobInfo } from '../util/glob.js';
 import { sizeToNumber } from '../util/unitNumbers.js';
 
 const defaultContextRange = 20;
