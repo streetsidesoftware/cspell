@@ -58,12 +58,12 @@ describe('checkFiles', () => {
         expect(checked).toEqual([{ filename: undefined, error: expect.any(ConfigReadError) }]);
     });
 
-    test('gives back the error of a malformed CSPELL_ROOT with the file', async () => {
+    test('gives back only the error of a malformed CSPELL_ROOT', async () => {
         vi.stubEnv('CSPELL_ROOT', 'https://[');
         onTestFinished(() => void vi.unstubAllEnvs());
-        const { a, config } = await createFiles();
-        const checked = await asyncIterableToArray(checkFiles([a], { config }));
-        expect(checked).toEqual([{ filename: a, error: expect.any(Error) }]);
+        const { a, b, config } = await createFiles();
+        const checked = await asyncIterableToArray(checkFiles([a, b], { config }));
+        expect(checked).toEqual([{ filename: undefined, error: expect.any(ConfigReadError) }]);
     });
 });
 

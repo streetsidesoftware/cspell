@@ -1,12 +1,11 @@
 import type { CSpellSettings } from '@cspell/cspell-types';
 import { toFileDirURL } from '@cspell/url';
-import type { CheckTextInfo } from 'cspell-lib';
+import type { CheckTextInfo, DocumentValidatorOptions } from 'cspell-lib';
 import { checkTextDocument, mergeSettings } from 'cspell-lib';
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
 import type { BaseOptions, LegacyOptions } from '../options.js';
 import { fixLegacy } from '../options.js';
-import type { ConfigInfo } from '../request/index.js';
 import { readConfigOrThrow } from '../request/index.js';
 import { ConfigReadError, toError } from '../util/errors.js';
 import { fileInfoToDocument, readFileInfo } from '../util/fileHelper.js';
@@ -15,16 +14,20 @@ import * as util from '../util/util.js';
 /**
  * The result of checking one file, or the error that prevented it.
  *
- * An error without a filename means that the config can't be loaded. No file is checked then.
+ * An error without a filename is about the whole run, such as a config that can't be loaded. No file is checked then.
  */
 export type CheckResult =
     | { readonly filename: string; readonly result: CheckTextInfo; readonly error?: undefined }
     | { readonly filename: string | undefined; readonly result?: undefined; readonly error: Error | ConfigReadError };
 
+/**
+ * What is decided once and used for every file.
+ */
 interface CheckConfig {
-    readonly options: BaseOptions;
     readonly settings: CSpellSettings;
-    readonly stopConfigSearchAt: ConfigInfo['stopConfigSearchAt'];
+    readonly checkOptions: DocumentValidatorOptions;
+    readonly languageId: string | undefined;
+    readonly locale: string | undefined;
 }
 
 /**
@@ -55,24 +58,24 @@ export async function checkFile(filename: string, options: BaseOptions & LegacyO
 
 async function loadCheckConfig(givenOptions: BaseOptions & LegacyOptions): Promise<CheckConfig> {
     const options = fixLegacy(givenOptions);
-    const configInfo = await readConfigOrThrow(options.config);
+    const { languageId, locale, validateDirectives } = options;
+    const { config, stopConfigSearchAt } = await readConfigOrThrow(options.config);
     const settingsFromCommandLine = util.clean({
-        languageId: options.languageId,
-        language: options.locale,
+        languageId,
+        language: locale,
         loadDefaultConfiguration: options.defaultConfiguration,
     });
-    const settings = mergeSettings(configInfo.config, settingsFromCommandLine);
-    return { options, settings, stopConfigSearchAt: configInfo.stopConfigSearchAt };
+    const settings = mergeSettings(config, settingsFromCommandLine);
+    const envRoot = getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
+    const root = envRoot ? toFileDirURL(envRoot) : undefined;
+    const checkOptions = util.clean({ validateDirectives, stopConfigSearchAt, root });
+    return { settings, checkOptions, languageId, locale };
 }
 
 async function checkFileWithConfig(filename: string, config: CheckConfig): Promise<CheckTextInfo> {
-    const { settings, stopConfigSearchAt } = config;
-    const { locale, languageId, validateDirectives } = config.options;
     const fileInfo = await readFileInfo(filename);
-    const doc = fileInfoToDocument(fileInfo, languageId, locale);
-    const envRoot = getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
-    const root = envRoot ? toFileDirURL(envRoot) : undefined;
-    return checkTextDocument(doc, util.clean({ validateDirectives, stopConfigSearchAt, root }), settings);
+    const doc = fileInfoToDocument(fileInfo, config.languageId, config.locale);
+    return checkTextDocument(doc, config.checkOptions, config.settings);
 }
 
 function toConfigReadError(e: unknown): ConfigReadError {
