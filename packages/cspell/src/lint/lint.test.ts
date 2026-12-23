@@ -4,8 +4,8 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { CheckFailed } from '../app.mjs';
 import { environmentKeys } from '../environment.js';
+import { InMemoryReporter } from '../reporters/index.js';
 import { pathPackageRoot } from '../test/test.helper.js';
-import { InMemoryReporter } from '../util/InMemoryReporter.js';
 import { runLint } from './lint.js';
 import { createLintRequest } from './LintRequest.js';
 

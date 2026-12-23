@@ -13,10 +13,10 @@ import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } fro
 import * as App from './application.mjs';
 import { console } from './console.js';
 import type { CSpellConfigFile, LinterCliOptions, LinterOptions, TraceOptions } from './options.js';
+import { InMemoryReporter } from './reporters/index.js';
 import { createTempFolder, pathPackageRoot, pathSamples } from './test/test.helper.js';
 import { asyncIterableToArray } from './util/async.js';
 import { ConfigReadError } from './util/errors.js';
-import { InMemoryReporter } from './util/InMemoryReporter.js';
 
 const packageRoot = pathPackageRoot;
 const samplesRoot = r(packageRoot, 'samples');
