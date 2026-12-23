@@ -77,7 +77,7 @@ async function loadCheckConfig(
     const root = envRoot ? toFileDirURL(envRoot) : undefined;
     const checkOptions = util.clean({
         configLoader: loadingOptions.configLoader,
-        stopConfigSearchAt: configInfo.stopConfigSearchAt,
+        stopConfigSearchAt: loadingOptions.stopConfigSearchAt,
         validateDirectives,
         root,
     });
