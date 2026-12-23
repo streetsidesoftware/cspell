@@ -1,28 +1,26 @@
-import { opMap, opTap, pipeAsync, toAsyncIterable } from '@cspell/cspell-pipe';
+import { toAsyncIterable } from '@cspell/cspell-pipe';
 import type { CSpellReporter, CSpellSettings, RunResult } from '@cspell/cspell-types';
-import type { CheckTextInfo, FeatureFlags, SuggestionsForWordResult, TraceWordResult } from 'cspell-lib';
-import { getDefaultSettings, mergeSettings, SuggestionError, suggestionsForWords, traceWordsAsync } from 'cspell-lib';
+import type { CheckTextInfo, FeatureFlags, TraceWordResult } from 'cspell-lib';
+import { getDefaultSettings, mergeSettings, traceWordsAsync } from 'cspell-lib';
 
 import { checkFile } from './check/index.js';
 import { getReporter } from './cli-reporter.js';
 import type { InitOptions } from './config/index.js';
 import { configInit } from './config/index.js';
 import { console } from './console.js';
-import type { TimedSuggestionsForWordResult } from './emitters/suggestionsEmitter.js';
 import { environmentKeys, getEnvironmentVariable } from './environment.js';
 import { getFeatureFlags, parseFeatureFlags } from './featureFlags/index.js';
 import { createLintRequest, extractUnknownWordsConfig, runLint } from './lint/index.js';
 import type { CSpellReporterConfiguration } from './models.js';
-import type { BaseOptions, LegacyOptions, LinterCliOptions, SuggestionOptions, TraceOptions } from './options.js';
+import type { BaseOptions, LegacyOptions, LinterCliOptions, TraceOptions } from './options.js';
 import { fixLegacy } from './options.js';
-import { simpleRepl } from './repl/index.js';
 import { finalizeReporter } from './reporters/index.js';
 import { createDefaultRequestContext, createRequestConfigLoader } from './request/index.js';
 import { readStdin } from './util/stdin.js';
-import { getTimeMeasurer } from './util/timer.js';
 import * as util from './util/util.js';
 
 export { listDictionaries } from './dictionaries/index.js';
+export { suggestions } from './suggestions/index.js';
 export type { TraceResult } from 'cspell-lib';
 export { IncludeExcludeFlag } from 'cspell-lib';
 
@@ -81,42 +79,6 @@ export type CheckTextResult = CheckTextInfo;
 
 export async function checkText(filename: string, options: BaseOptions & LegacyOptions): Promise<CheckTextResult> {
     return checkFile(filename, options);
-}
-
-export async function* suggestions(
-    words: string[],
-    options: SuggestionOptions,
-): AsyncIterable<TimedSuggestionsForWordResult> {
-    options = fixLegacy(options);
-    using configLoader = createRequestConfigLoader(createDefaultRequestContext());
-    const configInfo = await configLoader.loadConfigOrThrow(options.config);
-    const loadingOptions = configLoader.getConfigLoadingOptions(configInfo);
-    const suggestionOptions = util.clean({ ...options, configLoader: loadingOptions.configLoader });
-    let timer: undefined | (() => number);
-    function tapStart() {
-        timer = getTimeMeasurer();
-    }
-    function mapStart<T>(v: T) {
-        tapStart();
-        return v;
-    }
-    function mapEnd(v: SuggestionsForWordResult): TimedSuggestionsForWordResult {
-        const elapsedTimeMs = timer?.();
-        return elapsedTimeMs ? { ...v, elapsedTimeMs } : v;
-    }
-    const iWords = options.repl
-        ? pipeAsync(toAsyncIterable(words, simpleRepl()), opTap(tapStart))
-        : options.useStdin
-          ? pipeAsync(toAsyncIterable(words, readStdin()), opTap(tapStart))
-          : words.map(mapStart);
-    try {
-        const results = pipeAsync(suggestionsForWords(iWords, suggestionOptions, configInfo.config), opMap(mapEnd));
-        yield* results;
-    } catch (e) {
-        if (!(e instanceof SuggestionError)) throw e;
-        console.error(e.message);
-        process.exitCode = 1;
-    }
 }
 
 export function createInit(options: InitOptions): Promise<void> {
