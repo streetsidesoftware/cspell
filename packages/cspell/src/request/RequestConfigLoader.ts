@@ -101,6 +101,16 @@ export class RequestConfigLoader implements Disposable {
         };
     }
 
+    /**
+     * Get the default settings that come with cspell.
+     *
+     * @param useDefaultDictionaries - `false` leaves out the bundled dictionaries, and the default settings for
+     *   languages, file types and ignored text.
+     */
+    getDefaultSettings(useDefaultDictionaries: boolean): Promise<CSpellSettingsWithSourceTrace> {
+        return this.#loader.getDefaultSettings(useDefaultDictionaries);
+    }
+
     getGlobalSettings(): Promise<CSpellSettingsWithSourceTrace> {
         return this.#loader.getGlobalSettingsAsync();
     }
