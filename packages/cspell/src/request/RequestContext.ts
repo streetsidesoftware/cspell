@@ -11,10 +11,10 @@ import { createFolderLookup } from '../util/folderOnDisk.js';
  * It holds only plain values, which can be copied to another thread. A `URL` can't be, so the root is an href.
  */
 export interface RequestContext {
-    /** The root folder: the given root, or else the current folder. */
+    /** The root folder: the specified root, or else the current folder. */
     readonly rootHref: string;
-    /** The root was given, with `--root` or `CSPELL_ROOT`. */
-    readonly isRootGiven: boolean;
+    /** The root was specified, with `--root` or `CSPELL_ROOT`. */
+    readonly isRootSpecified: boolean;
     readonly legacyGlobBehavior: boolean | undefined;
     readonly envSubstitution: boolean | undefined;
 }
@@ -37,20 +37,22 @@ export async function createRequestContext(
     options: RequestContextOptions = {},
     lookup: FolderLookup = createFolderLookup(),
 ): Promise<RequestContext> {
-    const givenRoot = getGivenRoot(options.root);
-    const root = await lookup.find(givenRoot ?? process.cwd());
-    applicationAssert(root, 'The root, given with --root or CSPELL_ROOT, must be an existing folder.');
+    const root = determineRoot(options.root);
+    const rootFolder = await lookup.find(root ?? process.cwd());
+    applicationAssert(rootFolder, 'The root, given with --root or CSPELL_ROOT, must be an existing folder.');
     return {
-        rootHref: toFileDirURL(root).href,
-        isRootGiven: givenRoot !== undefined,
+        rootHref: toFileDirURL(rootFolder).href,
+        isRootSpecified: root !== undefined,
         legacyGlobBehavior: options.legacyGlobBehavior,
         envSubstitution: options.envSubstitution,
     };
 }
 
 /**
- * Get the root as the user gave it: `--root`, or else `CSPELL_ROOT`. An empty value counts as not given.
+ * Determine the specified root: `--root`, or else `CSPELL_ROOT`.
+ *
+ * It's `undefined` when neither is set. An empty value counts as not set.
  */
-export function getGivenRoot(rootOption: string | undefined): string | undefined {
+export function determineRoot(rootOption: string | undefined): string | undefined {
     return rootOption || getEnvironmentVariable(environmentKeys.CSPELL_ROOT) || undefined;
 }

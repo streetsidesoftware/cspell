@@ -14,7 +14,7 @@ import type { CSpellReporterConfiguration } from './models.js';
 import type { BaseOptions, LegacyOptions, LinterCliOptions, TraceOptions } from './options.js';
 import { fixLegacy } from './options.js';
 import { finalizeReporter } from './reporters/index.js';
-import { createRequestConfigLoader, createRequestContext, getGivenRoot } from './request/index.js';
+import { createRequestConfigLoader, createRequestContext, determineRoot } from './request/index.js';
 import { readStdin } from './util/stdin.js';
 import * as util from './util/util.js';
 
@@ -40,7 +40,7 @@ export async function lint(
 ): Promise<RunResult> {
     options = fixLegacy(options);
     const unknownWordsConfig = extractUnknownWordsConfig(options);
-    const root = getGivenRoot(options.root);
+    const root = determineRoot(options.root);
     const rootOption = root ? { root } : undefined;
     const useOptions = { ...options, ...unknownWordsConfig, ...rootOption };
 

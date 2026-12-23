@@ -21,7 +21,7 @@ const rootUrl = toFileDirURL(environmentSamples);
 
 const context: RequestContext = {
     rootHref: rootUrl.href,
-    isRootGiven: true,
+    isRootSpecified: true,
     legacyGlobBehavior: undefined,
     envSubstitution: undefined,
 };

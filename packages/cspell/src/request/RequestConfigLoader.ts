@@ -147,7 +147,7 @@ export class RequestConfigLoader implements Disposable {
 export function createRequestConfigLoader(context: RequestContext): RequestConfigLoader {
     const rootUrl = new URL(context.rootHref);
     const loader = createConfigLoader(undefined, {
-        root: context.isRootGiven ? rootUrl : undefined,
+        root: context.isRootSpecified ? rootUrl : undefined,
         legacyGlobBehavior: context.legacyGlobBehavior,
         envSubstitution: context.envSubstitution,
     });

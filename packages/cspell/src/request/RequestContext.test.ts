@@ -11,18 +11,18 @@ describe('createRequestContext', () => {
     });
 
     test.each`
-        root         | envRoot      | folder   | isRootGiven | comment
-        ${undefined} | ${undefined} | ${'.'}   | ${false}    | ${'the current folder by default'}
-        ${''}        | ${''}        | ${'.'}   | ${false}    | ${'empty values count as not given'}
-        ${undefined} | ${'src'}     | ${'src'} | ${true}     | ${'CSPELL_ROOT'}
-        ${'src'}     | ${undefined} | ${'src'} | ${true}     | ${'the option'}
-        ${'src'}     | ${'missing'} | ${'src'} | ${true}     | ${'the option overrides CSPELL_ROOT'}
-        ${''}        | ${'src'}     | ${'src'} | ${true}     | ${'CSPELL_ROOT when the option is empty'}
-    `('root: $comment', async ({ root, envRoot, folder, isRootGiven }) => {
+        root         | envRoot      | folder   | isRootSpecified | comment
+        ${undefined} | ${undefined} | ${'.'}   | ${false}        | ${'the current folder by default'}
+        ${''}        | ${''}        | ${'.'}   | ${false}        | ${'empty values count as not set'}
+        ${undefined} | ${'src'}     | ${'src'} | ${true}         | ${'CSPELL_ROOT'}
+        ${'src'}     | ${undefined} | ${'src'} | ${true}         | ${'the option'}
+        ${'src'}     | ${'missing'} | ${'src'} | ${true}         | ${'the option overrides CSPELL_ROOT'}
+        ${''}        | ${'src'}     | ${'src'} | ${true}         | ${'CSPELL_ROOT when the option is empty'}
+    `('root: $comment', async ({ root, envRoot, folder, isRootSpecified }) => {
         vi.stubEnv('CSPELL_ROOT', envRoot);
         expect(await createRequestContext({ root })).toEqual({
             rootHref: toFileDirURL(path.resolve(folder)).href,
-            isRootGiven,
+            isRootSpecified,
             legacyGlobBehavior: undefined,
             envSubstitution: undefined,
         });
