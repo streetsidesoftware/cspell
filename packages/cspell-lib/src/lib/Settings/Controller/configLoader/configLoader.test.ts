@@ -27,6 +27,8 @@ import {
     pathRepoTestFixtures,
     pathRepoTestFixturesURL,
 } from '../../../../test-util/test.locations.js';
+import { dispatchClearCache } from '../../../events/index.js';
+import { getVirtualFS } from '../../../fileSystem.js';
 import { FilePathError } from '../../../util/FilePathError.js';
 import { logError, logWarning } from '../../../util/logger.js';
 import { FileResolver } from '../../../util/resolveFile.js';
@@ -42,7 +44,7 @@ import {
 import { currentSettingsFileVersion, defaultConfigFileModuleRef } from '../../constants.js';
 import type { ImportFileRefWithError } from '../../CSpellSettingsServer.js';
 import { extractDependencies, getSources, mergeSettings } from '../../CSpellSettingsServer.js';
-import { _defaultSettings, getDefaultBundledSettingsAsync } from '../../DefaultSettings.js';
+import { _defaultSettings, _defaultSettingsBasis } from '../../DefaultSettings.js';
 import { getDictionaryDefinitionInfo } from '../../DictionaryDefinitionInfo.js';
 import { getGlobalConfig } from '../../GlobalSettings.js';
 import type { CSpellSettingsInternal, DictionaryFileDefinitionInternal } from '../../internal/index.js';
@@ -50,6 +52,7 @@ import { calcDictionaryDefsToLoad, mapDictDefsToInternal } from '../../internal/
 import {
     __testing__ as __configLoader_testing__,
     ConfigFileRejectedError,
+    ConfigLoader,
     ConfigurationLoaderFailedToResolveError,
     createConfigLoader,
     defaultExtensionsAll,
@@ -60,7 +63,9 @@ import { configToRawSettings } from './configToRawSettings.js';
 import {
     clearCachedSettingsFiles,
     getCachedFileSize,
+    getDefaultBundledSettingsAsync,
     getDefaultConfigLoader,
+    getDefaultSettings,
     getGlobalSettingsAsync,
     loadConfig,
     readConfigFile,
@@ -199,6 +204,78 @@ describe('Validate CSpellSettingsServer', () => {
         loader.dispose();
     });
 
+    test('a loader gives the bundled default settings', async () => {
+        const loader = createConfigLoader();
+        const settings = await loader.getDefaultSettings();
+        expect(settings.name).toBe('cspell default settings');
+        expect(settings.dictionaryDefinitions?.map((def) => def.name)).toContain('typescript');
+        expect(extractImportErrors(settings)).toEqual([]);
+        loader.dispose();
+    });
+
+    test('a loader gives the default settings without the bundled configuration', async () => {
+        const loader = createConfigLoader();
+        const settings = await loader.getDefaultSettings(false);
+        expect(settings).toBe(_defaultSettingsBasis);
+        expect(settings.ignoreRegExpList).toEqual([]);
+        loader.dispose();
+    });
+
+    test('all loaders share the bundled default settings', async () => {
+        const settings = await getDefaultSettings();
+        const loader = createConfigLoader();
+        expect(await loader.getDefaultSettings()).toBe(settings);
+        expect(await getDefaultConfigLoader().getDefaultSettings()).toBe(settings);
+        expect(await getDefaultBundledSettingsAsync()).toBe(settings);
+
+        loader.clearCachedSettingsFiles();
+        expect(await loader.getDefaultSettings()).toBe(settings);
+        loader.dispose();
+    });
+
+    test('the bundled default settings do not depend on the loader that is asked first', async () => {
+        // New modules, so the settings aren't loaded yet.
+        vi.resetModules();
+        const { createConfigLoader } = await import('./configLoader.js');
+        const noFiles = { readFile: () => Promise.reject(new Error('no files')) };
+        const loader = createConfigLoader({ ...getVirtualFS().fs, ...noFiles }, { root: urlIssues });
+        const other = createConfigLoader();
+
+        const [a, b] = await Promise.all([loader.getDefaultSettings(), other.getDefaultSettings()]);
+
+        expect(b).toBe(a);
+        expect(extractImportErrors(a)).toEqual([]);
+        const expected = await getDefaultSettings();
+        expect(a.dictionaryDefinitions).toEqual(expected.dictionaryDefinitions);
+        expect(a.overrides).toEqual(expected.overrides);
+        loader.dispose();
+        other.dispose();
+    });
+
+    test('clearing all caches keeps the bundled default settings', async () => {
+        const settings = await getDefaultSettings();
+        dispatchClearCache();
+        expect(await getDefaultSettings()).toBe(settings);
+    });
+
+    test('a loader keeps its default settings when the shared ones are cleared', async () => {
+        const loader = createConfigLoader();
+        const other = createConfigLoader();
+        const settings = await loader.getDefaultSettings();
+
+        ConfigLoader.clearDefaultSettings();
+        const reloaded = await other.getDefaultSettings();
+        // `not.toBe` compares these large objects in depth, which takes seconds.
+        expect(reloaded === settings).toBe(false);
+        expect(reloaded.dictionaryDefinitions).toEqual(settings.dictionaryDefinitions);
+        expect(await loader.getDefaultSettings()).toBe(settings);
+
+        loader.clearCachedSettingsFiles();
+        expect(await loader.getDefaultSettings()).toBe(reloaded);
+        loader.dispose();
+        other.dispose();
+    });
+
     test('makes sure global settings is an object', async () => {
         const settings = await getGlobalSettingsAsync();
         expect(await getGlobalSettingsAsync()).toBe(settings);
@@ -208,10 +285,17 @@ describe('Validate CSpellSettingsServer', () => {
     });
 
     test('verify clearing the file cache works', async () => {
-        mergeSettings(await getDefaultBundledSettingsAsync(), await getGlobalSettingsAsync());
+        await readSettings(path.join(samplesDir, 'linked/cspell-import.json'));
         expect(getCachedFileSize()).toBeGreaterThan(0);
         clearCachedSettingsFiles();
         expect(getCachedFileSize()).toBe(0);
+    });
+
+    test('getDefaultSettings keeps its settings when the cache is cleared', async () => {
+        const settings = await getDefaultSettings();
+        clearCachedSettingsFiles();
+        expect(await getDefaultSettings()).toBe(settings);
+        expect(await getDefaultBundledSettingsAsync()).toBe(settings);
     });
 
     test('the loaded defaults contain expected settings', async () => {

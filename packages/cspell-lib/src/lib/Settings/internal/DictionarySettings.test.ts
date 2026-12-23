@@ -8,7 +8,7 @@ import type { DictionaryDefinition, DictionaryDefinitionLegacy } from '@cspell/c
 import { describe, expect, test } from 'vitest';
 
 import { isDefined } from '../../util/util.js';
-import { getDefaultBundledSettingsAsync } from '../DefaultSettings.js';
+import { getDefaultBundledSettingsAsync } from '../Controller/configLoader/index.js';
 import { createDictionaryReferenceCollection as createRefCol } from '../DictionaryReferenceCollection.js';
 import { createCSpellSettingsInternal as csi } from './CSpellSettingsInternalDef.js';
 import * as DictSettings from './DictionarySettings.js';
