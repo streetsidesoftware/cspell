@@ -252,14 +252,10 @@ describe('Validate CSpellSettingsServer', () => {
         other.dispose();
     });
 
-    test('clearing all caches reloads the bundled default settings', async () => {
+    test('clearing all caches keeps the bundled default settings', async () => {
         const settings = await getDefaultSettings();
         dispatchClearCache();
-        const reloaded = await getDefaultSettings();
-        // `not.toBe` compares these large objects in depth, which takes seconds.
-        expect(reloaded === settings).toBe(false);
-        expect(reloaded.name).toBe(settings.name);
-        expect(reloaded.dictionaryDefinitions).toEqual(settings.dictionaryDefinitions);
+        expect(await getDefaultSettings()).toBe(settings);
     });
 
     test('a loader keeps its default settings when the shared ones are cleared', async () => {
@@ -269,7 +265,9 @@ describe('Validate CSpellSettingsServer', () => {
 
         ConfigLoader.clearDefaultSettings();
         const reloaded = await other.getDefaultSettings();
+        // `not.toBe` compares these large objects in depth, which takes seconds.
         expect(reloaded === settings).toBe(false);
+        expect(reloaded.dictionaryDefinitions).toEqual(settings.dictionaryDefinitions);
         expect(await loader.getDefaultSettings()).toBe(settings);
 
         loader.clearCachedSettingsFiles();

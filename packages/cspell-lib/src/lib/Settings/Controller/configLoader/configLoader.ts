@@ -160,8 +160,7 @@ export interface IConfigLoader {
     /**
      * Get the default settings that come with cspell.
      *
-     * They are loaded once per process. Clearing the loader's cache doesn't reload them. To reload them, use
-     * {@link clearCaches}.
+     * They are loaded once per process. Clearing the caches doesn't reload them.
      *
      * @param useDefaultDictionaries - `false` leaves out the bundled dictionaries, the settings for each language and
      *   file type, and the default ignore patterns, such as those for URLs and email addresses. Default: `true`.
@@ -878,8 +877,6 @@ export class ConfigLoader implements IConfigLoader {
         return new URL('.', url);
     }
 }
-
-onClearCache(() => ConfigLoader.clearDefaultSettings());
 
 class ConfigLoaderInternal extends ConfigLoader {
     constructor(vfs: VFileSystem, context?: ConfigLoaderContext) {
