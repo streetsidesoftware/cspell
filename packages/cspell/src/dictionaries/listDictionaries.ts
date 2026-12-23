@@ -15,6 +15,7 @@ import {
 
 import type { DictionariesOptions } from '../options.js';
 import { readConfigOrThrow } from '../util/configFileHelper.js';
+import { resolveTrustLevel } from '../util/trustLevel.js';
 
 export interface ListDictionariesResult {
     /**
@@ -172,7 +173,7 @@ function extractSpecialDictionaries(config: CSpellSettingsWithSourceTrace): List
 }
 
 export async function listDictionaries(options: DictionariesOptions): Promise<ListDictionariesResult[]> {
-    const configInfo = await readConfigOrThrow(options.config);
+    const configInfo = await readConfigOrThrow(options.config, resolveTrustLevel(options.trustLevel));
     const loadDefault = options.defaultConfiguration ?? configInfo.config.loadDefaultConfiguration ?? true;
 
     const configBase = mergeSettings(

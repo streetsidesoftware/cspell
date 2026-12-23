@@ -10,6 +10,7 @@ import {
     formatOptionGroups,
     groupIndentWidth,
     prefixCollect,
+    trustLevelOption,
 } from './commandHelpers.js';
 import { console } from './console.js';
 import { DEFAULT_CACHE_LOCATION, DEFAULT_CACHE_STRATEGY } from './lint/index.js';
@@ -156,6 +157,7 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .addOption(crOpt('--default-configuration', 'Load the default configuration and dictionaries.').hideHelp())
         .addOption(crOpt('--no-default-configuration', 'Do not load the default configuration and dictionaries.'))
         .option('--no-env-substitution', 'Do not replace environment variables in configuration files.')
+        .addOption(trustLevelOption())
 
         .optionsGroup('Spell Checking Options:')
         .option(

@@ -29,6 +29,7 @@ import { readConfigOrThrow } from './util/configFileHelper.js';
 import { fileInfoToDocument, readFileInfo } from './util/fileHelper.js';
 import { readStdin } from './util/stdin.js';
 import { getTimeMeasurer } from './util/timer.js';
+import { resolveTrustLevel } from './util/trustLevel.js';
 import * as util from './util/util.js';
 
 export { listDictionaries } from './dictionaries/index.js';
@@ -54,7 +55,8 @@ export async function lint(
     const unknownWordsConfig = extractUnknownWordsConfig(options);
     const root = options.root || getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
     const rootOption = root ? { root } : undefined;
-    const useOptions = { ...options, ...unknownWordsConfig, ...rootOption };
+    const trustLevel = resolveTrustLevel(options.trustLevel);
+    const useOptions = { ...options, ...unknownWordsConfig, ...rootOption, trustLevel };
 
     const reporterOptions: CSpellReporterConfiguration = { ...useOptions, console };
     const cfg = await createLintRequest(
@@ -69,7 +71,7 @@ export async function* trace(words: string[], options: TraceOptions): AsyncItera
     options = fixLegacy(options);
     const iWords = options.stdin ? toAsyncIterable(words, readStdin()) : words;
     const { languageId, locale, allowCompoundWords, ignoreCase } = options;
-    const configInfo = await readConfigOrThrow(options.config);
+    const configInfo = await readConfigOrThrow(options.config, resolveTrustLevel(options.trustLevel));
     const loadDefault = options.defaultConfiguration ?? configInfo.config.loadDefaultConfiguration ?? true;
     const additionalSettings: CSpellSettings = {};
     if (options.dictionary) {
@@ -89,7 +91,7 @@ export type CheckTextResult = CheckTextInfo;
 
 export async function checkText(filename: string, options: BaseOptions & LegacyOptions): Promise<CheckTextResult> {
     options = fixLegacy(options);
-    const configInfo = await readConfigOrThrow(options.config);
+    const configInfo = await readConfigOrThrow(options.config, resolveTrustLevel(options.trustLevel));
     const fileInfo = await readFileInfo(filename);
     const { locale, languageId, validateDirectives } = options;
     const doc = fileInfoToDocument(fileInfo, languageId, locale);
@@ -110,7 +112,7 @@ export async function* suggestions(
     options: SuggestionOptions,
 ): AsyncIterable<TimedSuggestionsForWordResult> {
     options = fixLegacy(options);
-    const configInfo = await readConfigOrThrow(options.config);
+    const configInfo = await readConfigOrThrow(options.config, resolveTrustLevel(options.trustLevel));
     let timer: undefined | (() => number);
     function tapStart() {
         timer = getTimeMeasurer();

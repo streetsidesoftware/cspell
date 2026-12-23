@@ -725,6 +725,9 @@ describe('Linter File Caching', () => {
             [{}, { cachedFiles: 0, issues: 1 }],
             [{ showSuggestions: true }, { cachedFiles: 0, issues: 1 }],
             [{ validateDirectives: true }, { cachedFiles: 0, issues: 1 }],
+            [{ trustLevel: 'low' }, { cachedFiles: 0, issues: 1 }],
+            [{ trustLevel: 'low' }, { cachedFiles: 1, issues: 1 }],
+            [{ trustLevel: 'zero' }, { cachedFiles: 0, issues: 1 }],
         ];
 
         let r = 0;

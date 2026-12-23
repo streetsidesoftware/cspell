@@ -4,7 +4,7 @@ import { formatWithOptions } from 'node:util';
 import { enablePerformanceMeasurements, measurePerf } from '@cspell/cspell-performance-monitor';
 import { isAsyncIterable, operators, opFilter, pipeAsync } from '@cspell/cspell-pipe';
 import { pipe } from '@cspell/cspell-pipe/sync';
-import type { Glob, RunResult } from '@cspell/cspell-types';
+import type { CSpellSettings, Glob, RunResult } from '@cspell/cspell-types';
 import { MessageTypes } from '@cspell/cspell-types';
 import { toFileDirURL, toFileURL } from '@cspell/url';
 import { unindent } from '@streetsidesoftware/unindent';
@@ -26,6 +26,7 @@ import { console } from '../console.js';
 import { getEnvironmentVariable, truthy } from '../environment.js';
 import { getFeatureFlags } from '../featureFlags/index.js';
 import type { CSpellReporterConfiguration } from '../models.js';
+import type { ConfigTrustLevel, LinterOptions } from '../options.js';
 import { npmPackage } from '../pkgInfo.js';
 import type { FinalizedReporter } from '../reporters/index.js';
 import { LintReporter } from '../reporters/index.js';
@@ -94,14 +95,15 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
 
     async function run(): Promise<RunResult> {
         using _ = measurePerf('runLint');
+        const trustLevel = cfg.options.trustLevel ?? 'full';
         // Each run sets the context, so a run without a root doesn't keep the root of an earlier run.
         getDefaultConfigLoader().setContext({
             root: cfg.options.root ? cfg.rootUrl : undefined,
             legacyGlobBehavior: cfg.options.legacyGlobBehavior,
-            envSubstitution: cfg.options.envSubstitution,
+            envSubstitution: trustLevel === 'full' ? cfg.options.envSubstitution : false,
         });
 
-        const configInfo: ConfigInfo = await readConfig(cfg.configFile, cfg.root, cfg.stopConfigSearchAt);
+        const configInfo: ConfigInfo = await readConfig(cfg.configFile, cfg.root, cfg.stopConfigSearchAt, trustLevel);
 
         const processFileOptions = getProcessFileOptions(configInfo);
 
@@ -114,7 +116,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
             console,
         });
 
-        const reporters = cfg.options.reporter ?? configInfo.config.reporters;
+        const reporters = selectReporters(cfg.options.reporter, configInfo, trustLevel);
         reporter.config = reporterConfig;
         await reporter.loadReportersAndFinalize(reporters);
         setLogger(getLoggerFromReporter(reporter, useColor));
@@ -225,6 +227,19 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         };
         return processFileOptionsGeneral;
     }
+}
+
+/**
+ * The reporters that can load at the trust level. `undefined` for the default reporter.
+ */
+function selectReporters(
+    given: LinterOptions['reporter'],
+    configInfo: ConfigInfo,
+    trustLevel: ConfigTrustLevel,
+): CSpellSettings['reporters'] {
+    if (trustLevel === 'zero') return undefined;
+    if (trustLevel === 'low' && !configInfo.named) return given;
+    return given ?? configInfo.config.reporters;
 }
 
 interface AppGlobInfo {

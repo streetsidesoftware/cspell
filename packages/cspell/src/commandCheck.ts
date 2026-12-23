@@ -4,10 +4,11 @@ import { Option as CommanderOption } from 'commander';
 
 import * as App from './application.mjs';
 import { checkText } from './application.mjs';
-import { collect } from './commandHelpers.js';
+import { collect, trustLevelOption } from './commandHelpers.js';
 import { console } from './console.js';
 import type { BaseOptions } from './options.js';
 import { CheckFailed, ConfigReadError } from './util/errors.js';
+import { resolveTrustLevel } from './util/trustLevel.js';
 
 type CheckCommandOptions = BaseOptions & { json: boolean };
 
@@ -20,6 +21,7 @@ export function commandCheck(prog: Command): Command {
             'Specify a configuration file to use. This option can be used multiple times.',
             collect,
         )
+        .addOption(trustLevelOption())
         .option('--validate-directives', 'Validate in-document CSpell directives.')
         .option('--no-validate-directives', 'Do not validate in-document CSpell directives.')
         .option('--no-color', 'Turn off color.')
@@ -41,6 +43,8 @@ export function commandCheck(prog: Command): Command {
         .action(async (files: string[], options: CheckCommandOptions) => {
             const useExitCode = options.exitCode ?? true;
             App.parseApplicationFeatureFlags(options.flag);
+            // An invalid level is reported once, not as a problem with the first file.
+            options.trustLevel = resolveTrustLevel(options.trustLevel);
             const issueCount = options.json
                 ? await processRequestJSON(files, options)
                 : await processRequestAnsi(files, options);

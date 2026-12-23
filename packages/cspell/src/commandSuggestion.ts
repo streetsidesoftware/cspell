@@ -2,7 +2,7 @@ import type { Command } from 'commander';
 import { Option as CommanderOption } from 'commander';
 
 import * as App from './application.mjs';
-import { collect as collectValues } from './commandHelpers.js';
+import { collect as collectValues, trustLevelOption } from './commandHelpers.js';
 import { emitSuggestionResult } from './emitters/suggestionsEmitter.js';
 import type { SuggestionOptions } from './options.js';
 import { CheckFailed } from './util/errors.js';
@@ -43,6 +43,7 @@ export function commandSuggestion(prog: Command): Command {
             'Specify a configuration file to use. This option can be used multiple times.',
             collectValues,
         )
+        .addOption(trustLevelOption())
         .option(
             '--locale <locale>',
             'Set language locales. i.e. "en,fr" for English and French, or "en-GB" for British English.',

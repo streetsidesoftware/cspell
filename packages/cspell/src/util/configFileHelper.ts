@@ -3,7 +3,7 @@ import type { CSpellUserSettings, StopAtLocation } from 'cspell-lib';
 import * as cspell from 'cspell-lib';
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
-import type { BaseOptions, CSpellConfigFile } from '../options.js';
+import type { BaseOptions, ConfigTrustLevel, CSpellConfigFile } from '../options.js';
 import { calcFileConfigSearchStops } from './configSearchStops.js';
 import { ConfigReadError } from './errors.js';
 import { filenameToUrl } from './fileHelper.js';
@@ -14,6 +14,10 @@ export interface ConfigInfo {
      * The config files that were loaded, in merge order. Empty when there are none.
      */
     urls: URL[];
+    /**
+     * The config files were named, not found by searching.
+     */
+    named: boolean;
     /**
      * Where the search for each file's config stops.
      */
@@ -32,35 +36,46 @@ export interface FileConfigInfo {
  *
  * Also work out where the search for each file's config stops. The given stops are the resolved
  * `--stop-config-search-at` folders.
+ *
+ * Below `full` trust, the default loader is left untrusted, for the config files found later.
  */
 export async function readConfig(
     configFile: BaseOptions['config'],
     root: string,
     givenStops?: URL[] | undefined,
+    trustLevel: ConfigTrustLevel = 'full',
 ): Promise<ConfigInfo> {
     const named = namedConfigs(configFile);
     const rootUrl = toFileDirURL(root);
 
+    if (trustLevel !== 'full') {
+        cspell.getDefaultConfigLoader().setIsTrusted(false);
+    }
+
     if (named.length) {
-        const cfgFiles = await Promise.all(
-            named.map((cfg) => (typeof cfg === 'string' ? readConfigHandleError(cfg) : cfg)),
-        );
-        return configFilesToConfigInfo(cfgFiles, rootUrl, givenStops);
+        return withNamedConfigTrust(trustLevel, async () => {
+            const cfgFiles = await Promise.all(
+                named.map((cfg) => (typeof cfg === 'string' ? readConfigHandleError(cfg) : cfg)),
+            );
+            return configFilesToConfigInfo(cfgFiles, rootUrl, givenStops);
+        });
     }
     const config = await cspell.searchForConfig(root, { stopSearchAt: givenStops });
 
     const defaultConfigFile = getEnvironmentVariable(environmentKeys.CSPELL_DEFAULT_CONFIG_PATH);
     if (!config && defaultConfigFile) {
-        const cfgFile = await readConfigFile(defaultConfigFile).catch(() => undefined);
-        if (cfgFile) {
-            return configFilesToConfigInfo([cfgFile], rootUrl, givenStops);
-        }
+        const configInfo = await withNamedConfigTrust(trustLevel, async () => {
+            const cfgFile = await readConfigFile(defaultConfigFile).catch(() => undefined);
+            return cfgFile && configFilesToConfigInfo([cfgFile], rootUrl, givenStops);
+        });
+        if (configInfo) return configInfo;
     }
 
     const filename = config?.__importRef?.filename;
     return {
         config: config || {},
         urls: filename ? [filenameToUrl(filename)] : [],
+        named: false,
         stopConfigSearchAt: calcFileConfigSearchStops(givenStops, rootUrl, !!config),
     };
 }
@@ -70,11 +85,31 @@ export async function readConfig(
  *
  * Without a named config, search from the current folder, as `lint` does when no root is given.
  */
-export async function readConfigOrThrow(configFile: BaseOptions['config']): Promise<ConfigInfo> {
-    const configInfo = await readConfig(configFile, process.cwd());
+export async function readConfigOrThrow(
+    configFile: BaseOptions['config'],
+    trustLevel: ConfigTrustLevel = 'full',
+): Promise<ConfigInfo> {
+    if (trustLevel !== 'full') {
+        cspell.getDefaultConfigLoader().setContext({ envSubstitution: false });
+    }
+    const configInfo = await readConfig(configFile, process.cwd(), undefined, trustLevel);
     const errors = cspell.extractImportErrors(configInfo.config);
     if (errors.length) throw new ConfigReadError(errors.map((ref) => ref.error));
     return configInfo;
+}
+
+/**
+ * Load named config files. At `low` trust, they and their imports can run code while `load` runs.
+ */
+async function withNamedConfigTrust<T>(trustLevel: ConfigTrustLevel, load: () => Promise<T>): Promise<T> {
+    if (trustLevel !== 'low') return load();
+    const loader = cspell.getDefaultConfigLoader();
+    loader.setIsTrusted(true);
+    try {
+        return await load();
+    } finally {
+        loader.setIsTrusted(false);
+    }
 }
 
 /**
@@ -97,6 +132,7 @@ async function configFilesToConfigInfo(
     return {
         config,
         urls: cfgFiles.map((cfgFile) => cfgFile.url),
+        named: true,
         stopConfigSearchAt: calcFileConfigSearchStops(givenStops, rootUrl, false),
     };
 }
