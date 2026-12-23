@@ -159,7 +159,8 @@ export function createRequestConfigLoader(request: RequestState): DisposableRequ
         legacyGlobBehavior: request.legacyGlobBehavior,
         envSubstitution: request.envSubstitution,
     });
-    // Node.js caches imported modules. Clearing the cache makes the next import of a JavaScript config read the file again.
+    // The new loader has nothing to clear. This makes it import JavaScript configs under a new URL. Without that, Node.js
+    // returns the module it loaded for an earlier request, even when the file has changed.
     loader.clearCachedSettingsFiles();
     if (!getDefaultConfigLoader().isTrusted) loader.setIsTrusted(false);
     return new DisposableRequestConfigLoader(loader, rootUrl);
