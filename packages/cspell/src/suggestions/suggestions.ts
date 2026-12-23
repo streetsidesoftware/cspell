@@ -6,7 +6,7 @@ import { console } from '../console.js';
 import type { SuggestionOptions } from '../options.js';
 import { fixLegacy } from '../options.js';
 import { simpleRepl } from '../repl/index.js';
-import { createDefaultRequestContext, createRequestConfigLoader } from '../request/index.js';
+import { createRequestConfigLoader, createRequestContext } from '../request/index.js';
 import { readStdin } from '../util/stdin.js';
 import { getTimeMeasurer } from '../util/timer.js';
 import * as util from '../util/util.js';
@@ -20,7 +20,7 @@ export async function* suggestions(
     options: SuggestionOptions,
 ): AsyncIterable<TimedSuggestionsForWordResult> {
     options = fixLegacy(options);
-    using configLoader = createRequestConfigLoader(createDefaultRequestContext());
+    using configLoader = createRequestConfigLoader(await createRequestContext());
     const configInfo = await configLoader.loadConfigOrThrow(options.config);
     const loadingOptions = configLoader.getConfigLoadingOptions(configInfo);
     const suggestionOptions = util.clean({ ...options, configLoader: loadingOptions.configLoader });

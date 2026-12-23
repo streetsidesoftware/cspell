@@ -13,7 +13,7 @@ import {
 } from 'cspell-lib';
 
 import type { DictionariesOptions } from '../options.js';
-import { createDefaultRequestContext, createRequestConfigLoader } from '../request/index.js';
+import { createRequestConfigLoader, createRequestContext } from '../request/index.js';
 
 export interface ListDictionariesResult {
     /**
@@ -171,7 +171,7 @@ function extractSpecialDictionaries(config: CSpellSettingsWithSourceTrace): List
 }
 
 export async function listDictionaries(options: DictionariesOptions): Promise<ListDictionariesResult[]> {
-    using configLoader = createRequestConfigLoader(createDefaultRequestContext());
+    using configLoader = createRequestConfigLoader(await createRequestContext());
     const configInfo = await configLoader.loadConfigOrThrow(options.config);
     const loadDefault = options.defaultConfiguration ?? configInfo.config.loadDefaultConfiguration ?? true;
 
