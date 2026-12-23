@@ -65,7 +65,6 @@ source of truth.
         needs its own discussion.
   - [ ] v11: the default becomes `low`.
 - [ ] Come back to later:
-  - [ ] Adjust the default trusted locations.
   - [ ] Dictionary lookup: decide which copy of a dictionary cspell loads at each trust level. See
         [How dictionaries are found](#how-dictionaries-are-found).
 
@@ -103,15 +102,6 @@ source of truth.
 
 ### How dictionaries are found
 
-What it should do:
-
-- cspell-lib looks for `@cspell/cspell-bundled-dicts` from its own location, takes the nearest one, and looks nowhere
-  else.
-- That package is a list of the dictionaries to load. Newer versions of them can be installed where cspell runs, which
-  can be far from where cspell is installed. The idea is to load the newest version, not only the one installed with
-  cspell.
-- The search for these local copies has to be explicit for each trust level.
-
 What it does today, checked 2026-12-23:
 
 - The search for `@cspell/cspell-bundled-dicts` starts from cspell-lib's own location.
@@ -123,6 +113,16 @@ What it does today, checked 2026-12-23:
   The imported copy replaces the default dictionary with the same name.
 
 Still to find out: whether the default dictionaries were ever looked up from where cspell runs.
+
+What it could do instead. None of this is decided, and each change is a choice of its own, made by what it does at each
+trust level:
+
+- cspell-lib looks for `@cspell/cspell-bundled-dicts` from its own location, takes the nearest one, and looks nowhere
+  else.
+- That package is a list of the dictionaries to load. Newer versions of them can be installed where cspell runs, which
+  can be far from where cspell is installed. The idea is to load the newest version, not only the one installed with
+  cspell.
+- The search for these local copies has to be explicit for each trust level.
 
 ### Existing behavior that changes
 
