@@ -1,4 +1,4 @@
-import { opMap, opTap, pipeAsync, pipeSync, toAsyncIterable } from '@cspell/cspell-pipe';
+import { opMap, opTap, pipeAsync, toAsyncIterable } from '@cspell/cspell-pipe';
 import type { SuggestionsForWordResult } from 'cspell-lib';
 import { SuggestionError, suggestionsForWords } from 'cspell-lib';
 
@@ -32,11 +32,7 @@ export async function* suggestions(
         const elapsedTimeMs = timer?.();
         return elapsedTimeMs ? { ...v, elapsedTimeMs } : v;
     }
-    const iWords = options.repl
-        ? pipeAsync(toAsyncIterable(words, simpleRepl()), opTap(tapStart))
-        : options.useStdin
-          ? pipeAsync(toAsyncIterable(words, readStdin()), opTap(tapStart))
-          : pipeSync(words, opTap(tapStart));
+    const iWords = pipeAsync(toAsyncIterable(words, readMoreWords(options)), opTap(tapStart));
     try {
         const results = pipeAsync(suggestionsForWords(iWords, suggestionOptions, configInfo.config), opMap(mapEnd));
         yield* results;
@@ -45,4 +41,10 @@ export async function* suggestions(
         console.error(e.message);
         process.exitCode = 1;
     }
+}
+
+function readMoreWords(options: SuggestionOptions): Iterable<string> | AsyncIterable<string> {
+    if (options.repl) return simpleRepl();
+    if (options.useStdin) return readStdin();
+    return [];
 }
