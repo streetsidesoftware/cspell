@@ -4,6 +4,8 @@
 export interface FileDataCache<T> {
     /**
      * The data stored for a file, or `undefined` when there is none or it is no longer valid.
+     *
+     * Don't change the data: files with equal data can share it, and it can be frozen.
      */
     get(filename: string): Promise<T | undefined>;
     /**
