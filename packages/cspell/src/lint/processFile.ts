@@ -22,8 +22,8 @@ import {
 } from 'cspell-lib';
 
 import { fileInfoToDocument, readFileInfo, relativeToCwd } from '../files/index.js';
-import type { LintFileResult, ProcessFileReporter } from '../reporters/LintFileResult.js';
-import { mergeReportIssueOptions, ReportItemCollector } from '../reporters/reporters.js';
+import type { LintFileResult, ProcessFileReporter } from '../reporters/index.js';
+import { mergeReportIssueOptions, ReportItemCollector } from '../reporters/index.js';
 import type { ConfigInfo, ConfigLoadingOptions } from '../request/index.js';
 import { extractContext, wordWrapAnsiText } from '../text/index.js';
 import type { NodeError } from '../util/errors.js';

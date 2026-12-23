@@ -13,9 +13,8 @@ import {
     readFileInfo,
     relativeToCwd,
 } from '../files/index.js';
-import type { LintFileReporter, LintFileResult } from '../reporters/LintFileResult.js';
-import type { LintReporter } from '../reporters/reporters.js';
-import { extractReporterIssueOptions, replayReportItems, ReportItemCollector } from '../reporters/reporters.js';
+import type { LintFileReporter, LintFileResult, LintReporter } from '../reporters/index.js';
+import { extractReporterIssueOptions, replayReportItems, ReportItemCollector } from '../reporters/index.js';
 import type { ConfigInfo, ConfigLoadingOptions } from '../request/index.js';
 import { applicationAssert, toApplicationError } from '../util/errors.js';
 import { prefetchIterable } from '../util/prefetch.js';
