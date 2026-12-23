@@ -88,9 +88,10 @@ export async function* suggestions(
     options: SuggestionOptions,
 ): AsyncIterable<TimedSuggestionsForWordResult> {
     options = fixLegacy(options);
-    using requestLoader = createRequestConfigLoader(createDefaultRequestContext());
-    const configInfo = await loadConfigOrThrow(requestLoader, options.config);
-    const { configLoader } = requestLoader.getConfigLoadingOptions(configInfo);
+    using configLoader = createRequestConfigLoader(createDefaultRequestContext());
+    const configInfo = await loadConfigOrThrow(configLoader, options.config);
+    const loadingOptions = configLoader.getConfigLoadingOptions(configInfo);
+    const suggestionOptions = util.clean({ ...options, configLoader: loadingOptions.configLoader });
     let timer: undefined | (() => number);
     function tapStart() {
         timer = getTimeMeasurer();
@@ -109,10 +110,7 @@ export async function* suggestions(
           ? pipeAsync(toAsyncIterable(words, readStdin()), opTap(tapStart))
           : words.map(mapStart);
     try {
-        const results = pipeAsync(
-            suggestionsForWords(iWords, util.clean({ ...options, configLoader }), configInfo.config),
-            opMap(mapEnd),
-        );
+        const results = pipeAsync(suggestionsForWords(iWords, suggestionOptions, configInfo.config), opMap(mapEnd));
         yield* results;
     } catch (e) {
         if (!(e instanceof SuggestionError)) throw e;

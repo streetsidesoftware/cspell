@@ -91,9 +91,6 @@ export class RequestConfigLoader implements Disposable {
         };
     }
 
-    /**
-     * Load the user's global settings, such as the dictionaries added with `cspell link`.
-     */
     getGlobalSettings(): Promise<CSpellSettingsWithSourceTrace> {
         return this.#loader.getGlobalSettingsAsync();
     }

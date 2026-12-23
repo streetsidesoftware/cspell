@@ -15,7 +15,7 @@ export interface RequestContext {
 }
 
 /**
- * The context of a request that has no root option, such as `trace`.
+ * The context of a request that sets nothing. Its root is the current folder.
  */
 export function createDefaultRequestContext(): RequestContext {
     return {

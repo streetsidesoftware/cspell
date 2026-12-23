@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 
 import type { Issue, RunResult } from '@cspell/cspell-types';
 import type { CheckTextInfo } from 'cspell-lib';
-import { getDefaultConfigLoader } from 'cspell-lib';
+import { getDefaultConfigLoader, getDefaultSettings } from 'cspell-lib';
 import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 
 import * as App from './application.mjs';
@@ -651,6 +651,8 @@ describe('each API call loads the config files itself', () => {
         const root = await createTempFolder(import.meta.url, 'own-loader-' + name);
         const config = j(root, 'cspell.json');
         await fs.writeFile(config, JSON.stringify({ words: ['zqxword'] }));
+        // The bundled defaults are loaded once, with the default config loader.
+        await getDefaultSettings();
         const defaultLoader = getDefaultConfigLoader();
         const readConfigFile = vi.spyOn(defaultLoader, 'readConfigFile');
         const getGlobalSettings = vi.spyOn(defaultLoader, 'getGlobalSettingsAsync');
