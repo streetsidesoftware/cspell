@@ -1,7 +1,8 @@
 import chalk from 'chalk';
-import type { SuggestedWord, SuggestionsForWordResult } from 'cspell-lib';
+import type { SuggestedWord } from 'cspell-lib';
 
 import { console } from '../console.js';
+import type { TimedSuggestionsForWordResult } from '../suggestions/index.js';
 import { width } from '../util/ansi.js';
 import { padLeft, padWidth } from '../util/pad.js';
 
@@ -11,10 +12,6 @@ export interface EmitSuggestionOptions {
     output?: {
         log: (text: string) => void;
     };
-}
-
-export interface TimedSuggestionsForWordResult extends SuggestionsForWordResult {
-    elapsedTimeMs?: number;
 }
 
 // eslint-disable-next-line no-misleading-character-class
