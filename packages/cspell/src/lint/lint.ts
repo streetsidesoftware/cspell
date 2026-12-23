@@ -94,7 +94,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
 
     async function runWithState(state: LintRequestState): Promise<RunResult> {
         const configInfo = await state.configLoader.loadConfig(cfg.configFile, cfg.stopConfigSearchAt);
-        const documentConfigOptions = state.configLoader.getDocumentConfigOptions(configInfo);
+        const configLoadingOptions = state.configLoader.getConfigLoadingOptions(configInfo);
 
         configInfo.config = mergeSettings(configInfo.config, cfg.cspellSettingsFromCliOptions);
         const reporterConfig: CSpellReporterConfiguration = util.clean({
@@ -147,7 +147,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
             const processFilesOptions: ProcessFilesOptions = {
                 chalk,
                 configInfo,
-                documentConfigOptions,
+                configLoadingOptions,
                 cfg,
                 verboseLevel,
                 useColor,

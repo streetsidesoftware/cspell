@@ -23,7 +23,7 @@ import {
 
 import type { LintFileResult, ProcessFileReporter } from '../reporters/LintFileResult.js';
 import { mergeReportIssueOptions, ReportItemCollector } from '../reporters/reporters.js';
-import type { ConfigInfo, DocumentConfigOptions } from '../request/index.js';
+import type { ConfigInfo, ConfigLoadingOptions } from '../request/index.js';
 import type { NodeError } from '../util/errors.js';
 import { toError } from '../util/errors.js';
 import { extractContext } from '../util/extractContext.js';
@@ -46,7 +46,7 @@ export interface ReportedConfigProblems {
 
 export interface ProcessFileOptions extends ReportedConfigProblems {
     readonly configInfo: ConfigInfo;
-    readonly documentConfigOptions: DocumentConfigOptions;
+    readonly configLoadingOptions: ConfigLoadingOptions;
     readonly verboseLevel: number;
     readonly useColor: boolean;
     readonly cfg: LintRequest;
@@ -63,7 +63,7 @@ export async function processFile(
     if (prefetch?.fileResult) return prefetch.fileResult;
     const { filename } = file;
 
-    const { cfg, configInfo, documentConfigOptions, userSettings } = processFileOptions;
+    const { cfg, configInfo, configLoadingOptions, userSettings } = processFileOptions;
 
     const getElapsedTimeMs = getTimeMeasurer();
     const reportIssueOptions = prefetch?.reportIssueOptions;
@@ -109,7 +109,7 @@ export async function processFile(
     try {
         const { showSuggestions: generateSuggestions, validateDirectives, skipValidation, forceCheck } = cfg.options;
         const numSuggestions = configInfo.config.numSuggestions ?? 5;
-        const { configLoader, root, stopConfigSearchAt } = documentConfigOptions;
+        const { configLoader, root, stopConfigSearchAt } = configLoadingOptions;
         const validateOptions = util.clean({
             generateSuggestions,
             numSuggestions,

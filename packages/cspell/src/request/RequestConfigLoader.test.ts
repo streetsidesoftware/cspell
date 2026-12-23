@@ -23,8 +23,8 @@ describe('RequestConfigLoader', () => {
     test('each request has its own cspell-lib loader', () => {
         using a = createRequestConfigLoader(context);
         using b = createRequestConfigLoader(context);
-        const loaderA = a.getDocumentConfigOptions({ config: {}, urls: [] }).configLoader;
-        const loaderB = b.getDocumentConfigOptions({ config: {}, urls: [] }).configLoader;
+        const loaderA = a.getConfigLoadingOptions({ config: {}, urls: [] }).configLoader;
+        const loaderB = b.getConfigLoadingOptions({ config: {}, urls: [] }).configLoader;
         expect(loaderA).toBeDefined();
         expect(loaderA).not.toBe(loaderB);
         expect(loaderA).not.toBe(getDefaultConfigLoader());
@@ -36,7 +36,7 @@ describe('RequestConfigLoader', () => {
         expect(configInfo.urls).toEqual([
             pathToFileURL(path.join(pathSamples, 'environment_config/cspell.custom.json')),
         ]);
-        expect(loader.getDocumentConfigOptions(configInfo)).toEqual({
+        expect(loader.getConfigLoadingOptions(configInfo)).toEqual({
             configLoader: expect.any(Object),
             root: rootUrl,
             stopConfigSearchAt: [{ url: rootUrl, exclusive: true }],

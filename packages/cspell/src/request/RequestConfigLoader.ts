@@ -21,11 +21,13 @@ export interface ConfigInfo {
 }
 
 /**
- * The options `cspell-lib` needs to load a document's own config.
+ * The options for loading a config with an existing config loader.
+ *
+ * To create a loader, use `ConfigLoaderContext` from `cspell-lib` instead.
  *
  * Pass every one of them to `cspell-lib`. Without `configLoader`, it uses the shared loader.
  */
-export interface DocumentConfigOptions {
+export interface ConfigLoadingOptions {
     readonly configLoader: IConfigLoader;
     readonly root: URL;
     readonly stopConfigSearchAt: readonly (URL | StopAtLocation)[] | undefined;
@@ -81,11 +83,11 @@ export class RequestConfigLoader {
     }
 
     /**
-     * Get the options for loading the config of each document in the request.
+     * Get the options for loading more configs in the request with this loader.
      *
      * @param configInfo - the request's config, from `loadConfig`.
      */
-    getDocumentConfigOptions(configInfo: ConfigInfo): DocumentConfigOptions {
+    getConfigLoadingOptions(configInfo: ConfigInfo): ConfigLoadingOptions {
         return {
             configLoader: this.#loader,
             root: this.#rootUrl,

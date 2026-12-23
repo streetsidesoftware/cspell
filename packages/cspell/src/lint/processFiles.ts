@@ -7,7 +7,7 @@ import { isIgnoredByPresets, shouldCheckDocument } from 'cspell-lib';
 import type { LintFileReporter, LintFileResult } from '../reporters/LintFileResult.js';
 import type { LintReporter } from '../reporters/reporters.js';
 import { extractReporterIssueOptions, replayReportItems, ReportItemCollector } from '../reporters/reporters.js';
-import type { ConfigInfo, DocumentConfigOptions } from '../request/index.js';
+import type { ConfigInfo, ConfigLoadingOptions } from '../request/index.js';
 import { applicationAssert, toApplicationError } from '../util/errors.js';
 import { filenameToUri, getFileSize, isBinaryFile, readFileInfo, relativeToCwd } from '../util/fileHelper.js';
 import { prefetchIterable } from '../util/prefetch.js';
@@ -38,7 +38,7 @@ interface PrefetchConfig {
     readonly rootUrl: URL;
     readonly maxFileSize: LintRequest['maxFileSize'];
     readonly forceCheck: boolean;
-    readonly documentConfigOptions: DocumentConfigOptions;
+    readonly configLoadingOptions: ConfigLoadingOptions;
     readonly symlinks: SymlinkChecker;
     readonly followSymlinks: boolean;
     readonly verbose: boolean;
@@ -81,7 +81,7 @@ function prefetch(fileToProcess: FileToProcess, cfg: PrefetchConfig): PrefetchFi
             return { fileResult };
         }
         const { languageId, locale, forceCheck } = cfg;
-        const { configLoader, root, stopConfigSearchAt } = cfg.documentConfigOptions;
+        const { configLoader, root, stopConfigSearchAt } = cfg.configLoadingOptions;
         const checkResult = await shouldCheckDocument(
             { uri: url.href, languageId, locale },
             { forceCheck, configLoader, root, stopConfigSearchAt },
@@ -111,7 +111,7 @@ function prefetch(fileToProcess: FileToProcess, cfg: PrefetchConfig): PrefetchFi
 export interface ProcessFilesOptions extends ReportedConfigProblems {
     readonly lintReporter: LintReporter;
     readonly configInfo: ConfigInfo;
-    readonly documentConfigOptions: DocumentConfigOptions;
+    readonly configLoadingOptions: ConfigLoadingOptions;
     readonly verboseLevel: number;
     readonly useColor: boolean;
     readonly cfg: LintRequest;
@@ -138,7 +138,7 @@ export async function processFiles(
         rootUrl: options.cfg.rootUrl,
         maxFileSize: options.cfg.maxFileSize,
         forceCheck: !!options.cfg.options.forceCheck,
-        documentConfigOptions: options.documentConfigOptions,
+        configLoadingOptions: options.configLoadingOptions,
         symlinks: options.symlinks ?? createSymlinkChecker(options.cfg.root),
         followSymlinks: !!options.followSymlinks,
         verbose: options.verboseLevel > 0,
@@ -150,7 +150,7 @@ export async function processFiles(
     const processFileOptionsGeneral: ProcessFileOptions = {
         chalk: options.chalk,
         configInfo: options.configInfo,
-        documentConfigOptions: options.documentConfigOptions,
+        configLoadingOptions: options.configLoadingOptions,
         cfg: options.cfg,
         verboseLevel: options.verboseLevel,
         useColor: options.useColor,
