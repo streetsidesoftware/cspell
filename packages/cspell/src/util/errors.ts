@@ -19,7 +19,7 @@ export class ApplicationError extends Error {
 }
 
 /**
- * Thrown when a config file, or a file it imports, cannot be read.
+ * Thrown when the config of a run can't be loaded, such as a config file that can't be read or a malformed `CSPELL_ROOT`.
  */
 export class ConfigReadError extends ApplicationError {
     constructor(readonly errors: Error[]) {
