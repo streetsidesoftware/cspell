@@ -1,8 +1,8 @@
 import type { Command } from 'commander';
 
+import type { UpdateConfigOptions } from '../config/options.js';
+import { updateConfig } from '../config/updateConfig.js';
 import { collect, crOpt } from './commandHelpers.js';
-import type { UpdateConfigOptions } from './config/options.js';
-import { updateConfig } from './config/updateConfig.js';
 
 export function commandInit(prog: Command): Command {
     const command = prog

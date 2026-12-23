@@ -5,16 +5,16 @@ import type { Option } from 'commander';
 import { Command } from 'commander';
 import { describe, expect, test, vi } from 'vitest';
 
-import { run } from './app.mjs';
-import * as App from './application.mjs';
+import { run } from '../app.mjs';
+import * as App from '../application.mjs';
+import { calcCacheSettings } from '../lint/cache/index.js';
+import { extractUnknownWordsConfig } from '../lint/index.js';
+import type { ReportChoices } from '../options.js';
+import { pathFixtures } from '../test/test.helper.js';
 import { commandLint } from './commandLint.js';
-import { calcCacheSettings } from './lint/cache/index.js';
-import { extractUnknownWordsConfig } from './lint/index.js';
-import type { ReportChoices } from './options.js';
-import { pathFixtures } from './test/test.helper.js';
 
-vi.mock('./application.mjs', async (importOriginal) => {
-    const original = await importOriginal<typeof import('./application.mjs')>();
+vi.mock('../application.mjs', async (importOriginal) => {
+    const original = await importOriginal<typeof import('../application.mjs')>();
     return {
         ...original,
         lint: vi.fn(async () => ({ files: 1, filesWithIssues: new Set<string>(), issues: 0, errors: 0 })),

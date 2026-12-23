@@ -1,7 +1,14 @@
 import { unindent } from '@streetsidesoftware/unindent';
 import type { AddHelpTextContext, Command, CommandOptions, Help } from 'commander';
 
-import * as App from './application.mjs';
+import * as App from '../application.mjs';
+import { console } from '../console.js';
+import { DEFAULT_CACHE_LOCATION, DEFAULT_CACHE_STRATEGY } from '../lint/index.js';
+import type { LinterCliCommandOptions, LinterCliOptions } from '../options.js';
+import { cvtLinterCliCommandOptionsToLinterCliOptions, ReportChoicesAll } from '../options.js';
+import { canUseColor, getOutputWidth } from '../output/index.js';
+import { CheckFailed } from '../util/errors.js';
+import { validateUnitSize } from '../util/unitNumbers.js';
 import {
     collect,
     createNestedHelp,
@@ -11,13 +18,6 @@ import {
     groupIndentWidth,
     prefixCollect,
 } from './commandHelpers.js';
-import { console } from './console.js';
-import { DEFAULT_CACHE_LOCATION, DEFAULT_CACHE_STRATEGY } from './lint/index.js';
-import type { LinterCliCommandOptions, LinterCliOptions } from './options.js';
-import { cvtLinterCliCommandOptionsToLinterCliOptions, ReportChoicesAll } from './options.js';
-import { canUseColor, getOutputWidth } from './output/index.js';
-import { CheckFailed } from './util/errors.js';
-import { validateUnitSize } from './util/unitNumbers.js';
 
 // interface InitOptions extends Options {}
 

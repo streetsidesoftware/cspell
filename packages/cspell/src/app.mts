@@ -2,15 +2,19 @@ import type { Command } from 'commander';
 import { program } from 'commander';
 import { satisfies as semverSatisfies } from 'semver';
 
-import { commandCheck } from './commandCheck.js';
-import { commandDictionaries } from './commandDictionaries.js';
-import { commandInit } from './commandInit.js';
-import { commandLink } from './commandLink.js';
-import { commandLint, lintHelpForProgram } from './commandLint.js';
-import { commandSuggestion } from './commandSuggestion.js';
-import { commandTrace } from './commandTrace.js';
+import {
+    addGlobalOptionsAndHooks,
+    addGlobalOptionsToAction,
+    commandCheck,
+    commandDictionaries,
+    commandInit,
+    commandLink,
+    commandLint,
+    commandSuggestion,
+    commandTrace,
+    lintHelpForProgram,
+} from './commands/index.js';
 import { console } from './console.js';
-import { addGlobalOptionsAndHooks, addGlobalOptionsToAction } from './globalOptions.js';
 import { getOutputWidth } from './output/index.js';
 import { npmPackage } from './pkgInfo.js';
 import { applicationAssert, CheckFailed, ConfigReadError } from './util/errors.js';

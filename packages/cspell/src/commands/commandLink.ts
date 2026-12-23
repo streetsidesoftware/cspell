@@ -1,15 +1,15 @@
 import type { Command } from 'commander';
 
-import { console } from './console.js';
+import { console } from '../console.js';
 import {
     addPathsToGlobalImports,
     addPathsToGlobalImportsResultToTable,
     listGlobalImports,
     listGlobalImportsResultToTable,
     removePathsFromGlobalImports,
-} from './link.js';
-import { tableToLines } from './output/index.js';
-import { CheckFailed } from './util/errors.js';
+} from '../link.js';
+import { tableToLines } from '../output/index.js';
+import { CheckFailed } from '../util/errors.js';
 
 export function commandLink(prog: Command): Command {
     const linkCommand = prog
