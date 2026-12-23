@@ -1,4 +1,4 @@
-import { opMap, opTap, pipeAsync, toAsyncIterable } from '@cspell/cspell-pipe';
+import { opMap, opTap, pipeAsync, pipeSync, toAsyncIterable } from '@cspell/cspell-pipe';
 import type { SuggestionsForWordResult } from 'cspell-lib';
 import { SuggestionError, suggestionsForWords } from 'cspell-lib';
 
@@ -28,10 +28,6 @@ export async function* suggestions(
     function tapStart() {
         timer = getTimeMeasurer();
     }
-    function mapStart<T>(v: T) {
-        tapStart();
-        return v;
-    }
     function mapEnd(v: SuggestionsForWordResult): TimedSuggestionsForWordResult {
         const elapsedTimeMs = timer?.();
         return elapsedTimeMs ? { ...v, elapsedTimeMs } : v;
@@ -40,7 +36,7 @@ export async function* suggestions(
         ? pipeAsync(toAsyncIterable(words, simpleRepl()), opTap(tapStart))
         : options.useStdin
           ? pipeAsync(toAsyncIterable(words, readStdin()), opTap(tapStart))
-          : words.map(mapStart);
+          : pipeSync(words, opTap(tapStart));
     try {
         const results = pipeAsync(suggestionsForWords(iWords, suggestionOptions, configInfo.config), opMap(mapEnd));
         yield* results;
