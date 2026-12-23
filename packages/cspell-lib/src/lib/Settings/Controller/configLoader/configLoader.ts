@@ -1045,13 +1045,9 @@ function listSection(heading: string, items: string[]): string {
 }
 
 export const __testing__: {
-    getDefaultConfigLoaderInternal: typeof getDefaultConfigLoaderInternal;
-    normalizeCacheSettings: typeof normalizeCacheSettings;
     validateRawConfigVersion: typeof validateRawConfigVersion;
     resolveGlobRoot: typeof resolveGlobRoot;
 } = {
-    getDefaultConfigLoaderInternal,
-    normalizeCacheSettings,
     validateRawConfigVersion,
     resolveGlobRoot,
 };
