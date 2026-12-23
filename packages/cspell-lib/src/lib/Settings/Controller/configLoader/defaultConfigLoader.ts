@@ -83,8 +83,8 @@ export function getGlobalSettingsAsync(): Promise<CSpellSettingsI> {
 /**
  * Get the default settings that come with cspell.
  *
- * @param useDefaultDictionaries - `false` leaves out the bundled configuration: its dictionaries, and its settings
- *   for each language and file type. Default: `true`.
+ * @param useDefaultDictionaries - `false` leaves out the bundled dictionaries, the settings for each language and
+ *   file type, and the default ignore patterns, such as those for URLs and email addresses. Default: `true`.
  */
 export function getDefaultSettings(useDefaultDictionaries = true): Promise<CSpellSettingsI> {
     return gcl().getDefaultSettings(useDefaultDictionaries);

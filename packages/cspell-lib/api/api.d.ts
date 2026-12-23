@@ -415,8 +415,8 @@ interface IConfigLoader {
    * Get the default settings that come with cspell.
    *
    * They are loaded once and shared by all loaders. Clearing the cache of a loader doesn't reload them.
-   * @param useDefaultDictionaries - `false` leaves out the bundled configuration: its dictionaries, and its settings
-   *   for each language and file type. Default: `true`.
+   * @param useDefaultDictionaries - `false` leaves out the bundled dictionaries, the settings for each language and
+   *   file type, and the default ignore patterns, such as those for URLs and email addresses. Default: `true`.
    */
   getDefaultSettings(useDefaultDictionaries?: boolean): Promise<CSpellSettingsI>;
   /**
@@ -507,8 +507,8 @@ export declare function getGlobalSettingsAsync(): Promise<CSpellSettingsI>;
 /**
  * Get the default settings that come with cspell.
  *
- * @param useDefaultDictionaries - `false` leaves out the bundled configuration: its dictionaries, and its settings
- *   for each language and file type. Default: `true`.
+ * @param useDefaultDictionaries - `false` leaves out the bundled dictionaries, the settings for each language and
+ *   file type, and the default ignore patterns, such as those for URLs and email addresses. Default: `true`.
  */
 export declare function getDefaultSettings(useDefaultDictionaries?: boolean): Promise<CSpellSettingsI>;
 /**

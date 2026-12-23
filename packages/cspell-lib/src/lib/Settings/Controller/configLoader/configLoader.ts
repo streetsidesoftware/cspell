@@ -18,7 +18,7 @@ import { toError } from '../../../util/errors.js';
 import type { FilePathError, PlaceholderIssue } from '../../../util/FilePathError.js';
 import { formatPlaceholderIssue, PlaceholderSubstitutionError } from '../../../util/FilePathError.js';
 import { logError, logWarning } from '../../../util/logger.js';
-import { FileResolver, resolveFile } from '../../../util/resolveFile.js';
+import { FileResolver } from '../../../util/resolveFile.js';
 import { EnvSubstitution } from '../../../util/substituteEnv.js';
 import {
     addTrailingSlash,
@@ -120,7 +120,7 @@ let defaultConfigLoader: ConfigLoaderInternal | undefined = undefined;
 /**
  * The default settings with the bundled configuration, shared by all loaders.
  *
- * `mergeSettings` caches its results by object. With one object for every loader, a new loader reuses those results.
+ * The bundled inline dictionaries are cached by their word lists. A separate copy for each loader would build them again.
  */
 let bundledDefaultSettings: Promise<CSpellSettingsI> | undefined = undefined;
 
@@ -168,8 +168,8 @@ export interface IConfigLoader {
      * Get the default settings that come with cspell.
      *
      * They are loaded once and shared by all loaders. Clearing the cache of a loader doesn't reload them.
-     * @param useDefaultDictionaries - `false` leaves out the bundled configuration: its dictionaries, and its settings
-     *   for each language and file type. Default: `true`.
+     * @param useDefaultDictionaries - `false` leaves out the bundled dictionaries, the settings for each language and
+     *   file type, and the default ignore patterns, such as those for URLs and email addresses. Default: `true`.
      */
     getDefaultSettings(useDefaultDictionaries?: boolean): Promise<CSpellSettingsI>;
 
@@ -930,8 +930,8 @@ export function getDefaultConfigLoaderInternal(): ConfigLoaderInternal {
  * Uses the default loader, so the shared settings don't depend on the file system or trust of the loader that asks first.
  */
 async function loadBundledDefaultSettings(): Promise<CSpellSettingsI> {
-    const { filename } = await resolveFile(defaultConfigFileModuleRef, srcDirectory);
-    const bundled = await getDefaultConfigLoaderInternal().readSettingsAsync(filename);
+    const loader = getDefaultConfigLoaderInternal();
+    const bundled = await loader.readSettingsAsync(defaultConfigFileModuleRef, srcDirectory);
     const settings = mergeSettings(_defaultSettings, bundled);
     if (bundled.name !== undefined) {
         settings.name = bundled.name;

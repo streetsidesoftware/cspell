@@ -213,7 +213,9 @@ describe('Validate CSpellSettingsServer', () => {
 
     test('a loader gives the default settings without the bundled configuration', async () => {
         const loader = createConfigLoader();
-        expect(await loader.getDefaultSettings(false)).toBe(_defaultSettingsBasis);
+        const settings = await loader.getDefaultSettings(false);
+        expect(settings).toBe(_defaultSettingsBasis);
+        expect(settings.ignoreRegExpList).toEqual([]);
         loader.dispose();
     });
 
