@@ -7,8 +7,8 @@ import { Command } from 'commander';
 import { cspellConfigFileSchema } from 'cspell-config-lib';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
-import { run } from './app.mjs';
-import { createTempFolder, pathPackageRoot } from './test/test.helper.js';
+import { run } from '../app.mjs';
+import { createTempFolder, pathPackageRoot } from '../test/test.helper.js';
 
 const execFileAsync = promisify(execFile);
 

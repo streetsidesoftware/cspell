@@ -2,13 +2,13 @@ import chalk from 'chalk';
 import type { Command } from 'commander';
 import { Option as CommanderOption } from 'commander';
 
-import * as App from './application.mjs';
-import { checkFiles } from './check/index.js';
+import * as App from '../application.mjs';
+import { checkFiles } from '../check/index.js';
+import { console } from '../console.js';
+import type { BaseOptions } from '../options.js';
+import type { NodeError } from '../util/errors.js';
+import { CheckFailed } from '../util/errors.js';
 import { collect } from './commandHelpers.js';
-import { console } from './console.js';
-import type { BaseOptions } from './options.js';
-import type { NodeError } from './util/errors.js';
-import { CheckFailed } from './util/errors.js';
 
 type CheckCommandOptions = BaseOptions & { json: boolean };
 
