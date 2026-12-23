@@ -160,7 +160,8 @@ export interface IConfigLoader {
     /**
      * Get the default settings that come with cspell.
      *
-     * They are loaded once per process. Clearing the loader's cache doesn't reload them.
+     * They are loaded once per process. Clearing the loader's cache doesn't reload them. To reload them, use
+     * {@link clearCaches}.
      *
      * @param useDefaultDictionaries - `false` leaves out the bundled dictionaries, the settings for each language and
      *   file type, and the default ignore patterns, such as those for URLs and email addresses. Default: `true`.
@@ -385,19 +386,35 @@ export class ConfigLoader implements IConfigLoader {
 
     public getDefaultSettings(useDefaultDictionaries = true): Promise<CSpellSettingsI> {
         if (!useDefaultDictionaries) return Promise.resolve(_defaultSettingsBasis);
-        ConfigLoader.#defaultSettings ??= this.#loadDefaultSettings();
+        ConfigLoader.#defaultSettings ??= ConfigLoader.#loadDefaultSettings();
         return ConfigLoader.#defaultSettings;
     }
 
-    async #loadDefaultSettings(): Promise<CSpellSettingsI> {
-        const bundled = await this.readSettingsAsync(defaultConfigFileModuleRef, srcDirectory);
-        const settings = mergeSettings(_defaultSettings, bundled);
-        if (bundled.name !== undefined) {
-            settings.name = bundled.name;
-        } else {
-            delete settings.name;
+    /**
+     * Uses a loader of its own, so the result doesn't depend on the file system, trust or context of the loader that is
+     * asked.
+     */
+    static async #loadDefaultSettings(): Promise<CSpellSettingsI> {
+        const loader = new ConfigLoader(getVirtualFS().fs);
+        try {
+            const bundled = await loader.readSettingsAsync(defaultConfigFileModuleRef, srcDirectory);
+            const settings = mergeSettings(_defaultSettings, bundled);
+            if (bundled.name !== undefined) {
+                settings.name = bundled.name;
+            } else {
+                delete settings.name;
+            }
+            return settings;
+        } finally {
+            loader.dispose();
         }
-        return settings;
+    }
+
+    /**
+     * The next loader that is asked for the default settings loads them again.
+     */
+    static clearDefaultSettings(): void {
+        ConfigLoader.#defaultSettings = undefined;
     }
 
     public clearCachedSettingsFiles(): void {
@@ -858,6 +875,8 @@ export class ConfigLoader implements IConfigLoader {
         return new URL('.', url);
     }
 }
+
+onClearCache(() => ConfigLoader.clearDefaultSettings());
 
 class ConfigLoaderInternal extends ConfigLoader {
     constructor(vfs: VFileSystem, context?: ConfigLoaderContext) {

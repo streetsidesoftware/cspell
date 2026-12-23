@@ -33,7 +33,7 @@ const doc = { uri, text, languageId: 'plaintext' };
 const configFile = { url: configUrl, settings: { words: [fromSettings] } };
 
 describe('configLoader option', () => {
-    // Every loader shares the bundled default settings. The first one asked loads them.
+    // Every loader shares the bundled default settings. Load them before the tests mock the loaders.
     beforeAll(() => getDefaultSettings());
 
     afterEach(() => {

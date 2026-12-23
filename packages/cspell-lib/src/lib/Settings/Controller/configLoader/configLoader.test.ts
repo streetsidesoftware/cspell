@@ -27,6 +27,8 @@ import {
     pathRepoTestFixtures,
     pathRepoTestFixturesURL,
 } from '../../../../test-util/test.locations.js';
+import { dispatchClearCache } from '../../../events/index.js';
+import { getVirtualFS } from '../../../fileSystem.js';
 import { FilePathError } from '../../../util/FilePathError.js';
 import { logError, logWarning } from '../../../util/logger.js';
 import { FileResolver } from '../../../util/resolveFile.js';
@@ -230,25 +232,33 @@ describe('Validate CSpellSettingsServer', () => {
         loader.dispose();
     });
 
-    test('the loader that is asked first loads the bundled default settings', async () => {
-        // New modules, so no loader has loaded the settings yet.
+    test('the bundled default settings do not depend on the loader that is asked first', async () => {
+        // New modules, so the settings aren't loaded yet.
         vi.resetModules();
         const { createConfigLoader } = await import('./configLoader.js');
-        const loader = createConfigLoader();
-        loader.setIsTrusted(false);
+        const noFiles = { readFile: () => Promise.reject(new Error('no files')) };
+        const loader = createConfigLoader({ ...getVirtualFS().fs, ...noFiles }, { root: urlIssues });
         const other = createConfigLoader();
-        const readSettings = vi.spyOn(loader, 'readSettingsAsync');
-        const readSettingsOther = vi.spyOn(other, 'readSettingsAsync');
 
         const [a, b] = await Promise.all([loader.getDefaultSettings(), other.getDefaultSettings()]);
 
         expect(b).toBe(a);
-        expect(readSettings).toHaveBeenCalledOnce();
-        expect(readSettingsOther).not.toHaveBeenCalled();
-        expect(a.dictionaryDefinitions).toEqual((await getDefaultSettings()).dictionaryDefinitions);
         expect(extractImportErrors(a)).toEqual([]);
+        const expected = await getDefaultSettings();
+        expect(a.dictionaryDefinitions).toEqual(expected.dictionaryDefinitions);
+        expect(a.overrides).toEqual(expected.overrides);
         loader.dispose();
         other.dispose();
+    });
+
+    test('clearing all caches reloads the bundled default settings', async () => {
+        const settings = await getDefaultSettings();
+        dispatchClearCache();
+        const reloaded = await getDefaultSettings();
+        // `not.toBe` compares these large objects in depth, which takes seconds.
+        expect(reloaded === settings).toBe(false);
+        expect(reloaded.name).toBe(settings.name);
+        expect(reloaded.dictionaryDefinitions).toEqual(settings.dictionaryDefinitions);
     });
 
     test('makes sure global settings is an object', async () => {
@@ -260,7 +270,7 @@ describe('Validate CSpellSettingsServer', () => {
     });
 
     test('verify clearing the file cache works', async () => {
-        mergeSettings(await getDefaultBundledSettingsAsync(), await getGlobalSettingsAsync());
+        await readSettings(path.join(samplesDir, 'linked/cspell-import.json'));
         expect(getCachedFileSize()).toBeGreaterThan(0);
         clearCachedSettingsFiles();
         expect(getCachedFileSize()).toBe(0);
