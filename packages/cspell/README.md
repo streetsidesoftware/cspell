@@ -623,11 +623,12 @@ Spell checking is a two step process:
    globs are given), or from `--file`/`--files`/`--file-list`, filtered against `ignorePaths`, `--exclude`, and
    `.gitignore`.
 1. **Determine the settings, and check the document** -- merge the built-in defaults, the configuration loaded
-   at start up (the project's configuration file, found searching upward from the current directory, or from
-   `--root` or `CSPELL_ROOT`, or given with `--config`, plus a few CLI flags like `--dictionary`,
-   `--disable-dictionary`, and `--report`), and the configuration file nearest the document, which overrides all of
-   the above. Then apply `overrides` and `languageSettings` that match the document, then any in-document directives
-   (`cspell:ignore`, `cspell:words`, etc.), which always take precedence.
+   at start up (the project's configuration file, found searching upward from the root folder, or given with
+   `--config`, plus a few CLI flags like `--dictionary`, `--disable-dictionary`, and `--report`), and the
+   configuration file nearest the document, which overrides all of the above. Then apply `overrides` and
+   `languageSettings` that match the document, then any in-document directives (`cspell:ignore`, `cspell:words`,
+   etc.), which always take precedence. The root folder is the folder given with `--root`, or else `CSPELL_ROOT`,
+   or else the current directory.
 
 Most other CLI flags (`--no-progress`, `--show-suggestions`, `-v`/`--verbose`, `--color`, ...) only control what
 the CLI reports and are not part of this process.
