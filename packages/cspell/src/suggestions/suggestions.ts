@@ -7,7 +7,7 @@ import { readStdin } from '../files/index.js';
 import type { SuggestionOptions } from '../options.js';
 import { fixLegacy } from '../options.js';
 import { simpleRepl } from '../repl/index.js';
-import { createRequestConfigLoader, createRequestContext } from '../request/index.js';
+import { determineInitialConfig } from '../request/index.js';
 import { getTimeMeasurer } from '../util/timer.js';
 import * as util from '../util/util.js';
 
@@ -20,9 +20,8 @@ export async function* suggestions(
     options: SuggestionOptions,
 ): AsyncIterable<TimedSuggestionsForWordResult> {
     options = fixLegacy(options);
-    using configLoader = createRequestConfigLoader(await createRequestContext());
-    const configInfo = await configLoader.loadConfigOrThrow(options.config);
-    const loadingOptions = configLoader.getConfigLoadingOptions(configInfo);
+    using initial = await determineInitialConfig(options);
+    const loadingOptions = initial.configLoader.getConfigLoadingOptions(initial);
     const suggestionOptions = util.clean({ ...options, configLoader: loadingOptions.configLoader });
     let timer: undefined | (() => number);
     function tapStart() {
@@ -34,7 +33,7 @@ export async function* suggestions(
     }
     const iWords = pipeAsync(toAsyncIterable(words, readMoreWords(options)), opTap(tapStart));
     try {
-        const results = pipeAsync(suggestionsForWords(iWords, suggestionOptions, configInfo.config), opMap(mapEnd));
+        const results = pipeAsync(suggestionsForWords(iWords, suggestionOptions, initial.config), opMap(mapEnd));
         yield* results;
     } catch (e) {
         if (!(e instanceof SuggestionError)) throw e;

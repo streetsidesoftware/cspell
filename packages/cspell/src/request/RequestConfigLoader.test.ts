@@ -51,18 +51,17 @@ describe('RequestConfigLoader', () => {
     });
 
     test.each`
-        option       | inConfig     | expected
-        ${undefined} | ${undefined} | ${true}
-        ${undefined} | ${false}     | ${false}
-        ${true}      | ${false}     | ${true}
-        ${false}     | ${true}      | ${false}
+        loadDefaultConfiguration | expected
+        ${undefined}             | ${true}
+        ${true}                  | ${true}
+        ${false}                 | ${false}
     `(
-        'mergeWithBaseSettings loads the default configuration: option $option, config $inConfig',
-        async ({ option, inConfig, expected }) => {
+        'mergeWithBaseSettings loads the default configuration: $loadDefaultConfiguration',
+        async ({ loadDefaultConfiguration, expected }) => {
             const libLoader: IConfigLoader = createConfigLoader();
             const getDefaultSettings = vi.spyOn(libLoader, 'getDefaultSettings');
             using loader = new RequestConfigLoader(libLoader, rootUrl);
-            await loader.mergeWithBaseSettings({ loadDefaultConfiguration: inConfig }, option);
+            await loader.mergeWithBaseSettings({ loadDefaultConfiguration });
             expect(getDefaultSettings).toHaveBeenCalledExactlyOnceWith(expected);
         },
     );
@@ -76,11 +75,11 @@ describe('RequestConfigLoader', () => {
         vi.spyOn(libLoader, 'getGlobalSettingsAsync').mockResolvedValue(globals);
         using loader = new RequestConfigLoader(libLoader, rootUrl);
 
-        const inherited = await loader.mergeWithBaseSettings({ words: ['config'] }, undefined);
+        const inherited = await loader.mergeWithBaseSettings({ words: ['config'] });
         expect(inherited.language).toBe('fr');
         expect(inherited.words).toEqual(['default', 'global', 'config']);
 
-        const overridden = await loader.mergeWithBaseSettings({ language: 'de' }, undefined);
+        const overridden = await loader.mergeWithBaseSettings({ language: 'de' });
         expect(overridden.language).toBe('de');
     });
 

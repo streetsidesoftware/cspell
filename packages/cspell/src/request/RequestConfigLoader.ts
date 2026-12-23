@@ -80,9 +80,11 @@ export class RequestConfigLoader implements Disposable {
 
     /**
      * Load the request's config, for a request that has no reporter to report config errors.
+     *
+     * @param givenStops - the resolved `--stop-config-search-at` folders.
      */
-    async loadConfigOrThrow(configFile: BaseOptions['config']): Promise<ConfigInfo> {
-        const configInfo = await this.loadConfig(configFile);
+    async loadConfigOrThrow(configFile: BaseOptions['config'], givenStops?: URL[] | undefined): Promise<ConfigInfo> {
+        const configInfo = await this.loadConfig(configFile, givenStops);
         const errors = extractImportErrors(configInfo.config);
         if (errors.length) throw new ConfigReadError(errors.map((ref) => ref.error));
         return configInfo;
@@ -103,17 +105,10 @@ export class RequestConfigLoader implements Disposable {
 
     /**
      * Merge the default settings, the global settings, and `config`, in that order.
-     *
-     * @param defaultConfiguration - the `--default-configuration` option. It overrides `loadDefaultConfiguration` in
-     *   `config`.
      */
-    async mergeWithBaseSettings(
-        config: CSpellUserSettings,
-        defaultConfiguration: boolean | undefined,
-    ): Promise<CSpellSettingsWithSourceTrace> {
-        const loadDefault = defaultConfiguration ?? config.loadDefaultConfiguration ?? true;
+    async mergeWithBaseSettings(config: CSpellUserSettings): Promise<CSpellSettingsWithSourceTrace> {
         return mergeSettings(
-            await this.#loader.getDefaultSettings(loadDefault),
+            await this.#loader.getDefaultSettings(config.loadDefaultConfiguration ?? true),
             await this.#loader.getGlobalSettingsAsync(),
             config,
         );

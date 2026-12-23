@@ -11,7 +11,7 @@ import {
 } from 'cspell-lib';
 
 import type { DictionariesOptions } from '../options.js';
-import { createRequestConfigLoader, createRequestContext } from '../request/index.js';
+import { determineInitialConfig } from '../request/index.js';
 
 export interface ListDictionariesResult {
     /**
@@ -169,16 +169,11 @@ function extractSpecialDictionaries(config: CSpellSettingsWithSourceTrace): List
 }
 
 export async function listDictionaries(options: DictionariesOptions): Promise<ListDictionariesResult[]> {
-    using configLoader = createRequestConfigLoader(await createRequestContext());
-    const configInfo = await configLoader.loadConfigOrThrow(options.config);
-    const configBase = await configLoader.mergeWithBaseSettings(configInfo.config, options.defaultConfiguration);
+    const languageId = options.fileType === 'text' ? 'plaintext' : options.fileType;
+    using initial = await determineInitialConfig({ ...options, languageId });
+    const configBase = await initial.configLoader.mergeWithBaseSettings(initial.config);
 
-    const useFileType = options.fileType === 'text' ? 'plaintext' : options.fileType;
-    if (options.locale) {
-        configBase.language = options.locale;
-    }
-
-    const config = combineTextAndLanguageSettings(configBase, '', useFileType || configBase.languageId || 'plaintext');
+    const config = combineTextAndLanguageSettings(configBase, '', configBase.languageId || 'plaintext');
     const dictRefs = createDictionaryReferenceCollection(config.dictionaries || []);
     const allDictionaries = [...dictRefs.enabled(), ...dictRefs.blocked()];
 

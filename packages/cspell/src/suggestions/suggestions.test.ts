@@ -1,5 +1,9 @@
+import fs from 'node:fs/promises';
+import * as path from 'node:path';
+
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
+import { createTempFolder } from '../test/test.helper.js';
 import { asyncIterableToArray } from '../util/async.js';
 import { getTimeMeasurer } from '../util/timer.js';
 import { suggestions } from './suggestions.js';
@@ -27,4 +31,23 @@ describe('suggestions', () => {
             ['again', 3],
         ]);
     });
+
+    test.each`
+        defaultConfiguration | expected
+        ${undefined}         | ${true}
+        ${false}             | ${false}
+    `(
+        'uses the default dictionaries, defaultConfiguration: $defaultConfiguration',
+        { timeout: 10_000 },
+        async ({ defaultConfiguration, expected }) => {
+            const config = path.join(await createTempFolder(import.meta.url), 'cspell.json');
+            await fs.writeFile(config, '{}');
+
+            const [result] = await asyncIterableToArray(suggestions(['helo'], { config, defaultConfiguration }));
+
+            expect(result.suggestions.some(({ word }) => word === 'hello')).toBe(expected);
+        },
+    );
 });
+
+// cspell:ignore helo
