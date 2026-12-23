@@ -4,9 +4,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import type { LintFileResult } from '../../reporters/index.js';
+import { extractContext } from '../../text/index.js';
 import type { FileDataCache } from '../../util/cache/index.js';
 import { createDiskFileDataCache } from '../../util/cache/index.js';
-import { extractContext } from '../../util/extractContext.js';
 import type { LintCacheSettings } from './cacheSettings.js';
 import { createLintResultCache } from './lintResultCache.js';
 

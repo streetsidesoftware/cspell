@@ -21,13 +21,12 @@ import {
     Text as cspellText,
 } from 'cspell-lib';
 
-import { wordWrapAnsiText } from '../output/index.js';
 import type { LintFileResult, ProcessFileReporter } from '../reporters/LintFileResult.js';
 import { mergeReportIssueOptions, ReportItemCollector } from '../reporters/reporters.js';
 import type { ConfigInfo, ConfigLoadingOptions } from '../request/index.js';
+import { extractContext, wordWrapAnsiText } from '../text/index.js';
 import type { NodeError } from '../util/errors.js';
 import { toError } from '../util/errors.js';
-import { extractContext } from '../util/extractContext.js';
 import { fileInfoToDocument, readFileInfo, relativeToCwd } from '../util/fileHelper.js';
 import { getTimeMeasurer } from '../util/timer.js';
 import * as util from '../util/util.js';
