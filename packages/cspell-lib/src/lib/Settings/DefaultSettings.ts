@@ -150,11 +150,6 @@ class DefaultSettingsLoader {
     settings: CSpellSettingsInternal | undefined = undefined;
     pending: Promise<CSpellSettingsInternal> | undefined = undefined;
 
-    constructor() {
-        // start loading.
-        this.getDefaultSettingsAsync().catch(() => undefined);
-    }
-
     getDefaultSettingsAsync(useDefaultDictionaries = true): Promise<CSpellSettingsInternal> {
         if (!useDefaultDictionaries) {
             return Promise.resolve(_defaultSettingsBasis);
