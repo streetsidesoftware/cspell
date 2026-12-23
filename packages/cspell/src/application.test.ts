@@ -13,7 +13,7 @@ import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import * as App from './application.mjs';
 import { console } from './console.js';
 import type { CSpellConfigFile, LinterCliOptions, LinterOptions, TraceOptions } from './options.js';
-import { pathPackageRoot, pathSamples } from './test/test.helper.js';
+import { createTempFolder, pathPackageRoot, pathSamples } from './test/test.helper.js';
 import { asyncIterableToArray } from './util/async.js';
 import { ConfigReadError } from './util/errors.js';
 import { InMemoryReporter } from './util/InMemoryReporter.js';
@@ -310,28 +310,35 @@ describe('Validate the Application', () => {
             expect(reportedWords(reporter)).not.toContain('zqxgenerated');
         });
 
-        test('--root and CSPELL_ROOT give the config loader the same root', testOptions, async () => {
-            const setContext = vi.spyOn(getDefaultConfigLoader(), 'setContext');
+        test('--root and CSPELL_ROOT give the same result', testOptions, async () => {
             const root = j(globRoot, 'project');
-            await App.lint(['**/*.zqx'], { root, config }, new InMemoryReporter());
+            const byOption = new InMemoryReporter();
+            await App.lint(['**'], { root, config }, byOption);
             vi.stubEnv('CSPELL_ROOT', root);
-            await App.lint(['**/*.zqx'], { config }, new InMemoryReporter());
-            const expected = {
-                root: pathToFileURL(root + path.sep),
-                legacyGlobBehavior: undefined,
-                envSubstitution: undefined,
-            };
-            expect(setContext.mock.calls).toEqual([[expected], [expected]]);
+            const byVariable = new InMemoryReporter();
+            await App.lint(['**'], { config }, byVariable);
+            expect(reportedWords(byOption)).not.toContain('zqxgenerated');
+            expect(reportedWords(byVariable)).toEqual(reportedWords(byOption));
         });
 
-        test('a run without a root gives the config loader no root', testOptions, async () => {
-            const setContext = vi.spyOn(getDefaultConfigLoader(), 'setContext');
-            await App.lint(['**/*.zqx'], { config }, new InMemoryReporter());
-            expect(setContext).toHaveBeenLastCalledWith({
-                root: undefined,
-                legacyGlobBehavior: undefined,
-                envSubstitution: undefined,
-            });
+        test('a run without a root has no glob root', testOptions, async () => {
+            const cwd = vi.spyOn(process, 'cwd').mockReturnValue(j(globRoot, 'project'));
+            onTestFinished(() => cwd.mockRestore());
+            const reporter = new InMemoryReporter();
+            await App.lint(['**'], { config }, reporter);
+            expect(reportedWords(reporter)).toContain('zqxgenerated');
+        });
+
+        test('each run has its own glob root when runs overlap', testOptions, async () => {
+            const root = j(globRoot, 'project');
+            const legacy = new InMemoryReporter();
+            const current = new InMemoryReporter();
+            await Promise.all([
+                App.lint(['**'], { root, config }, legacy),
+                App.lint(['**'], { root, config, legacyGlobBehavior: false }, current),
+            ]);
+            expect(reportedWords(legacy)).not.toContain('zqxgenerated');
+            expect(reportedWords(current)).toContain('zqxgenerated');
         });
     });
 
@@ -346,6 +353,69 @@ describe('Validate the Application', () => {
         const options: LinterCliOptions = { root: j(featuresRoot, 'env-substitution'), envSubstitution };
         const result = await App.lint(['*.md'], options, new InMemoryReporter());
         expect(result).toEqual(expect.objectContaining({ files, errors, issues: 0 }));
+    });
+
+    test('a lint run does not change how a later command reads its config', testOptions, async () => {
+        vi.stubEnv('CSPELL_TEST_DICT_DIR', 'dicts');
+        onTestFinished(() => void vi.unstubAllEnvs());
+        const root = j(featuresRoot, 'env-substitution');
+        await App.lint(['*.md'], { root, envSubstitution: false }, new InMemoryReporter());
+        const dictionaries = await App.listDictionaries({ config: j(root, 'cspell.json') });
+        expect(dictionaries).toContainEqual(oc({ name: 'env-words', path: j(root, 'dicts', 'words.txt') }));
+    });
+
+    test('each lint run reads the config files again', testOptions, async () => {
+        const root = await createTempFolder(import.meta.url, 'changed-config');
+        await fs.mkdir(j(root, 'nested'));
+        await fs.writeFile(j(root, 'nested/sample.txt'), 'zqxroot zqxnested\n');
+
+        async function lintWith(rootWords: string[], nestedWords: string[]) {
+            await fs.writeFile(j(root, 'cspell.json'), JSON.stringify({ words: rootWords }));
+            await fs.writeFile(j(root, 'nested/cspell.json'), JSON.stringify({ words: nestedWords }));
+            const reporter = new InMemoryReporter();
+            await App.lint(['**/*.txt'], { root }, reporter);
+            return reporter.issues.map((issue) => issue.text);
+        }
+
+        expect(await lintWith(['zqxroot'], [])).toEqual(['zqxnested']);
+        expect(await lintWith([], ['zqxnested'])).toEqual(['zqxroot']);
+    });
+
+    test('each lint run reads again which files to skip', testOptions, async () => {
+        const root = await createTempFolder(import.meta.url, 'changed-ignore-paths');
+        await fs.mkdir(j(root, 'nested'));
+        await fs.writeFile(j(root, 'cspell.json'), '{}');
+        await fs.writeFile(j(root, 'nested/sample.txt'), 'zqxnested\n');
+
+        async function lintWith(ignorePaths: string[]) {
+            await fs.writeFile(j(root, 'nested/cspell.json'), JSON.stringify({ ignorePaths }));
+            return App.lint(['**/*.txt'], { root }, new InMemoryReporter());
+        }
+
+        expect(await lintWith(['*.txt'])).toEqual(oc({ files: 1, skippedFiles: 1, issues: 0 }));
+        expect(await lintWith([])).toEqual(oc({ files: 1, skippedFiles: 0, issues: 1 }));
+    });
+
+    test.each`
+        isTrusted | expected
+        ${true}   | ${[]}
+        ${false}  | ${['zqxnested', 'zqxroot']}
+    `('lint uses the trust of the default config loader: $isTrusted', testOptions, async ({ isTrusted, expected }) => {
+        const root = await createTempFolder(import.meta.url, 'trust');
+        await fs.mkdir(j(root, 'nested'));
+        await fs.writeFile(j(root, 'cspell.config.mjs'), "export default { words: ['zqxroot'] };\n");
+        await fs.writeFile(j(root, 'nested/cspell.config.mjs'), "export default { words: ['zqxnested'] };\n");
+        await fs.writeFile(j(root, 'sample.txt'), 'zqxroot\n');
+        await fs.writeFile(j(root, 'nested/sample.txt'), 'zqxnested\n');
+        const defaultLoader = getDefaultConfigLoader();
+        defaultLoader.setIsTrusted(isTrusted);
+        onTestFinished(() => defaultLoader.setIsTrusted(true));
+
+        const reporter = new InMemoryReporter();
+        // Stop at the root, so an untrusted search doesn't find this repo's config above it.
+        await App.lint(['**/*.txt'], { root, stopConfigSearchAt: [root] }, reporter);
+        expect(reporter.errors).toEqual([]);
+        expect(reporter.issues.map((issue) => issue.text).sort()).toEqual(expected);
     });
 
     test('a stop that is not an existing folder is an error', testOptions, async () => {
@@ -974,4 +1044,4 @@ function sampleTests(): SampleTest[] {
     // cspell:enable
 }
 
-// cspell:ignore rootword ciword nestedword baseword closeword fooword colour zzextraword zzteamword envword namedword folderword
+// cspell:ignore rootword ciword nestedword baseword closeword fooword colour zzextraword zzteamword envword namedword folderword zqxgenerated zqxnested zqxroot

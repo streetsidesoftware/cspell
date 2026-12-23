@@ -1,0 +1,162 @@
+import type {
+    CSpellSettingsWithSourceTrace,
+    CSpellUserSettings,
+    DocumentValidatorOptions,
+    IConfigLoader,
+    StopAtLocation,
+} from 'cspell-lib';
+import { createConfigLoader, getDefaultConfigLoader } from 'cspell-lib';
+
+import { environmentKeys, getEnvironmentVariable } from '../environment.js';
+import type { BaseOptions, CSpellConfigFile } from '../options.js';
+import { calcFileConfigSearchStops } from './configSearchStops.js';
+import { toError } from './errors.js';
+import { filenameToUrl } from './fileHelper.js';
+import type { RequestState } from './requestState.js';
+
+export interface ConfigInfo {
+    config: CSpellUserSettings;
+    /**
+     * The config files that were loaded, in merge order. Empty when there are none.
+     */
+    urls: URL[];
+    /**
+     * Where the search for each file's config stops.
+     */
+    stopConfigSearchAt?: (URL | StopAtLocation)[] | undefined;
+}
+
+/**
+ * The options `cspell-lib` needs to load a document's own config. Pass them on as they are.
+ */
+export type DocumentConfigOptions = Readonly<
+    Pick<DocumentValidatorOptions, 'configLoader' | 'root' | 'stopConfigSearchAt'>
+>;
+
+/**
+ * Loads the configs of one request.
+ */
+export class RequestConfigLoader implements Disposable {
+    readonly #loader: IConfigLoader;
+    readonly #rootUrl: URL;
+
+    /**
+     * Use `createRequestConfigLoader` for a request with a loader of its own.
+     * @param loader - disposed with this object, so don't dispose this object when the loader is shared.
+     */
+    constructor(loader: IConfigLoader, rootUrl: URL) {
+        this.#loader = loader;
+        this.#rootUrl = rootUrl;
+    }
+
+    /**
+     * Load the request's config. The first of these that gives a config is used:
+     * 1. The config files named by `configFile` or, without one, by `CSPELL_CONFIG_PATH`.
+     * 2. The config found by searching from the root.
+     * 3. The config file named by `CSPELL_DEFAULT_CONFIG_PATH`.
+     *
+     * Also work out where the search for each file's config stops.
+     * @param givenStops - the resolved `--stop-config-search-at` folders.
+     */
+    async loadConfig(configFile: BaseOptions['config'], givenStops?: URL[] | undefined): Promise<ConfigInfo> {
+        const named = namedConfigs(configFile);
+        if (named.length) {
+            const cfgFiles = await Promise.all(
+                named.map((cfg) => (typeof cfg === 'string' ? this.#readConfigHandleError(cfg) : cfg)),
+            );
+            return this.#mergeConfigFiles(cfgFiles, givenStops);
+        }
+        const config = await this.#loader.searchForConfig(this.#rootUrl, { stopSearchAt: givenStops });
+
+        const defaultConfigFile = getEnvironmentVariable(environmentKeys.CSPELL_DEFAULT_CONFIG_PATH);
+        if (!config && defaultConfigFile) {
+            const cfgFile = await this.#readConfigFile(defaultConfigFile);
+            if (!(cfgFile instanceof Error)) {
+                return this.#mergeConfigFiles([cfgFile], givenStops);
+            }
+        }
+
+        const filename = config?.__importRef?.filename;
+        return {
+            config: config || {},
+            urls: filename ? [filenameToUrl(filename)] : [],
+            stopConfigSearchAt: calcFileConfigSearchStops(givenStops, this.#rootUrl, !!config),
+        };
+    }
+
+    /**
+     * @param configInfo - the request's config, from `loadConfig`.
+     */
+    getDocumentConfigOptions(configInfo: ConfigInfo): DocumentConfigOptions {
+        return {
+            configLoader: this.#loader,
+            root: this.#rootUrl,
+            stopConfigSearchAt: configInfo.stopConfigSearchAt,
+        };
+    }
+
+    getStats(): ReturnType<IConfigLoader['getStats']> {
+        return this.#loader.getStats();
+    }
+
+    dispose(): void {
+        this.#loader.dispose();
+    }
+
+    [Symbol.dispose](): void {
+        this.dispose();
+    }
+
+    async #mergeConfigFiles(cfgFiles: CSpellConfigFile[], givenStops: URL[] | undefined): Promise<ConfigInfo> {
+        const config = await this.#loader.mergeConfigFilesWithImports(cfgFiles);
+        return {
+            config,
+            urls: cfgFiles.map((cfgFile) => cfgFile.url),
+            stopConfigSearchAt: calcFileConfigSearchStops(givenStops, this.#rootUrl, false),
+        };
+    }
+
+    async #readConfigHandleError(filename: string): Promise<CSpellConfigFile> {
+        const result = await this.#readConfigFile(filename);
+        if (!(result instanceof Error)) return result;
+        const settings: CSpellSettingsWithSourceTrace = { __importRef: { filename, error: result } };
+        return { url: filenameToUrl(filename), settings };
+    }
+
+    async #readConfigFile(filename: string): Promise<CSpellConfigFile | Error> {
+        // The loader returns most errors, but throws for a malformed URL.
+        return this.#loader.readConfigFile(filename).catch(toError);
+    }
+}
+
+/**
+ * Create the config loader for a request. It shares no settings or cached config files with other requests.
+ *
+ * It is trusted only when the shared loader is, so a program can still call `setIsTrusted` on that one.
+ */
+export function createRequestConfigLoader(request: RequestState): RequestConfigLoader {
+    const rootUrl = new URL(request.rootHref);
+    const loader = createConfigLoader(undefined, {
+        root: request.isRootGiven ? rootUrl : undefined,
+        legacyGlobBehavior: request.legacyGlobBehavior,
+        envSubstitution: request.envSubstitution,
+    });
+    if (!getDefaultConfigLoader().isTrusted) loader.setIsTrusted(false);
+    return new RequestConfigLoader(loader, rootUrl);
+}
+
+/**
+ * The config files named by `--config` or, without one, by `CSPELL_CONFIG_PATH`.
+ */
+function namedConfigs(configFile: BaseOptions['config']): (string | CSpellConfigFile)[] {
+    const given = toConfigList(configFile);
+    if (given.length) return given;
+    const envConfigFile = getEnvironmentVariable(environmentKeys.CSPELL_CONFIG_PATH);
+    // An empty environment variable counts as unset.
+    return envConfigFile ? [envConfigFile] : [];
+}
+
+function toConfigList(configFile: BaseOptions['config']): (string | CSpellConfigFile)[] {
+    if (configFile === undefined) return [];
+    return Array.isArray(configFile) ? configFile : [configFile];
+}

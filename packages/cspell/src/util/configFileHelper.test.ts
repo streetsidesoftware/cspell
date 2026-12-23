@@ -2,7 +2,7 @@ import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { toFileDirURL } from '@cspell/url';
-import { searchForConfig } from 'cspell-lib';
+import { getDefaultConfigLoader } from 'cspell-lib';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { environmentKeys } from '../environment.js';
@@ -19,15 +19,6 @@ const j = path.join;
 function stopAtRoot(root: string) {
     return [{ url: toFileDirURL(root), exclusive: true }];
 }
-
-vi.mock('cspell-lib', async (importOriginal) => {
-    const cspellLib = await importOriginal<typeof import('cspell-lib')>();
-
-    return {
-        ...cspellLib,
-        searchForConfig: vi.fn(cspellLib.searchForConfig),
-    };
-});
 
 describe('Config File Helper', () => {
     afterEach(() => {
@@ -57,12 +48,21 @@ describe('Config File Helper', () => {
 
         process.env[environmentKeys.CSPELL_DEFAULT_CONFIG_PATH] = defaultConfig;
 
-        vi.mocked(searchForConfig).mockImplementationOnce(async () => undefined);
+        vi.spyOn(getDefaultConfigLoader(), 'searchForConfig').mockResolvedValueOnce(undefined);
 
         const result = await readConfig(undefined, environmentSamples);
 
         expect(result.urls).toEqual([pathToFileURL(defaultConfig)]);
         expect(result.stopConfigSearchAt).toEqual(stopAtRoot(environmentSamples));
+    });
+
+    test('ignores a CSPELL_DEFAULT_CONFIG_PATH that is a malformed URL', async () => {
+        process.env[environmentKeys.CSPELL_DEFAULT_CONFIG_PATH] = 'https://[';
+        vi.spyOn(getDefaultConfigLoader(), 'searchForConfig').mockResolvedValueOnce(undefined);
+
+        const result = await readConfig(undefined, environmentSamples);
+
+        expect(result).toEqual({ config: {}, urls: [], stopConfigSearchAt: stopAtRoot(environmentSamples) });
     });
 
     test('throws an error when the specified config file does not exist', async () => {
@@ -176,7 +176,7 @@ describe('readConfigOrThrow', () => {
             root,
             'fixtures/import/import-errors/missing-import.yaml',
         );
-        vi.mocked(searchForConfig).mockImplementationOnce(async () => undefined);
+        vi.spyOn(getDefaultConfigLoader(), 'searchForConfig').mockResolvedValueOnce(undefined);
 
         await expect(readConfigOrThrow(undefined)).rejects.toThrow('"./missing.config.yaml"');
     });

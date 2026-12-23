@@ -23,11 +23,11 @@ import {
 
 import type { LintFileResult, ProcessFileReporter } from '../reporters/LintFileResult.js';
 import { mergeReportIssueOptions, ReportItemCollector } from '../reporters/reporters.js';
-import type { ConfigInfo } from '../util/configFileHelper.js';
 import type { NodeError } from '../util/errors.js';
 import { toError } from '../util/errors.js';
 import { extractContext } from '../util/extractContext.js';
 import { fileInfoToDocument, readFileInfo, relativeToCwd } from '../util/fileHelper.js';
+import type { ConfigInfo, DocumentConfigOptions } from '../util/RequestConfigLoader.js';
 import { getTimeMeasurer } from '../util/timer.js';
 import * as util from '../util/util.js';
 import { wordWrapAnsiText } from '../util/wrap.js';
@@ -38,6 +38,7 @@ import type { FileToProcess, PrefetchResult } from './types.js';
 
 export interface ProcessFileOptions {
     readonly configInfo: ConfigInfo;
+    readonly documentConfigOptions: DocumentConfigOptions;
     readonly verboseLevel: number;
     readonly useColor: boolean;
     readonly cfg: LintRequest;
@@ -56,7 +57,7 @@ export async function processFile(
     if (prefetch?.fileResult) return prefetch.fileResult;
     const { filename } = file;
 
-    const { cfg, configInfo, userSettings } = processFileOptions;
+    const { cfg, configInfo, documentConfigOptions, userSettings } = processFileOptions;
 
     const getElapsedTimeMs = getTimeMeasurer();
     const reportIssueOptions = prefetch?.reportIssueOptions;
@@ -108,8 +109,7 @@ export async function processFile(
             validateDirectives,
             skipValidation,
             forceCheck,
-            stopConfigSearchAt: configInfo.stopConfigSearchAt,
-            root: cfg.rootUrl,
+            ...documentConfigOptions,
         });
         const r = await spellCheckDocument(doc, validateOptions, userSettings);
         // console.warn('filename: %o %o', path.relative(process.cwd(), filename), r.perf);

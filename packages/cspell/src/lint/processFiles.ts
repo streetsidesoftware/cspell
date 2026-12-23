@@ -2,16 +2,15 @@ import { isAsyncIterable } from '@cspell/cspell-pipe';
 import { opMap, pipe } from '@cspell/cspell-pipe/sync';
 import type { CSpellSettings, CSpellSettingsWithSourceTrace, RunResult } from '@cspell/cspell-types';
 import type { ChalkInstance } from 'chalk';
-import type { StopAtLocation } from 'cspell-lib';
 import { isIgnoredByPresets, shouldCheckDocument } from 'cspell-lib';
 
 import type { LintFileReporter, LintFileResult } from '../reporters/LintFileResult.js';
 import type { LintReporter } from '../reporters/reporters.js';
 import { extractReporterIssueOptions, replayReportItems, ReportItemCollector } from '../reporters/reporters.js';
-import type { ConfigInfo } from '../util/configFileHelper.js';
 import { applicationAssert, toApplicationError } from '../util/errors.js';
 import { filenameToUri, getFileSize, isBinaryFile, readFileInfo, relativeToCwd } from '../util/fileHelper.js';
 import { prefetchIterable } from '../util/prefetch.js';
+import type { ConfigInfo, DocumentConfigOptions } from '../util/RequestConfigLoader.js';
 import type { SymlinkChecker } from '../util/symlinks.js';
 import { createSymlinkChecker } from '../util/symlinks.js';
 import { getTimeMeasurer } from '../util/timer.js';
@@ -39,7 +38,7 @@ interface PrefetchConfig {
     readonly rootUrl: URL;
     readonly maxFileSize: LintRequest['maxFileSize'];
     readonly forceCheck: boolean;
-    readonly stopConfigSearchAt: readonly (URL | StopAtLocation)[] | undefined;
+    readonly documentConfigOptions: DocumentConfigOptions;
     readonly symlinks: SymlinkChecker;
     readonly followSymlinks: boolean;
     readonly verbose: boolean;
@@ -84,7 +83,7 @@ function prefetch(fileToProcess: FileToProcess, cfg: PrefetchConfig): PrefetchFi
         const { languageId, locale } = cfg;
         const checkResult = await shouldCheckDocument(
             { uri: url.href, languageId, locale },
-            { forceCheck: cfg.forceCheck, stopConfigSearchAt: cfg.stopConfigSearchAt, root: cfg.rootUrl },
+            { ...cfg.documentConfigOptions, forceCheck: cfg.forceCheck },
             cfg.config,
         );
         if (!checkResult.shouldCheck) {
@@ -111,6 +110,7 @@ function prefetch(fileToProcess: FileToProcess, cfg: PrefetchConfig): PrefetchFi
 export interface ProcessFilesOptions {
     readonly lintReporter: LintReporter;
     readonly configInfo: ConfigInfo;
+    readonly documentConfigOptions: DocumentConfigOptions;
     readonly verboseLevel: number;
     readonly useColor: boolean;
     readonly cfg: LintRequest;
@@ -139,7 +139,7 @@ export async function processFiles(
         rootUrl: options.cfg.rootUrl,
         maxFileSize: options.cfg.maxFileSize,
         forceCheck: !!options.cfg.options.forceCheck,
-        stopConfigSearchAt: options.configInfo.stopConfigSearchAt,
+        documentConfigOptions: options.documentConfigOptions,
         symlinks: options.symlinks ?? createSymlinkChecker(options.cfg.root),
         followSymlinks: !!options.followSymlinks,
         verbose: options.verboseLevel > 0,
@@ -151,6 +151,7 @@ export async function processFiles(
     const processFileOptionsGeneral: ProcessFileOptions = {
         chalk: options.chalk,
         configInfo: options.configInfo,
+        documentConfigOptions: options.documentConfigOptions,
         cfg: options.cfg,
         verboseLevel: options.verboseLevel,
         useColor: options.useColor,
