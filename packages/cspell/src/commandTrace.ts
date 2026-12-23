@@ -7,7 +7,7 @@ import { console } from './console.js';
 import { isDictionaryPathFormat } from './emitters/DictionaryPathFormat.js';
 import { emitTraceResults } from './emitters/traceEmitter.js';
 import type { TraceOptions } from './options.js';
-import { canUseColor } from './util/canUseColor.js';
+import { canUseColor } from './output/index.js';
 import { CheckFailed } from './util/errors.js';
 
 // interface InitOptions extends Options {}

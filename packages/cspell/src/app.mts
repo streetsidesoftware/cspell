@@ -11,9 +11,9 @@ import { commandSuggestion } from './commandSuggestion.js';
 import { commandTrace } from './commandTrace.js';
 import { console } from './console.js';
 import { addGlobalOptionsAndHooks, addGlobalOptionsToAction } from './globalOptions.js';
+import { getOutputWidth } from './output/index.js';
 import { npmPackage } from './pkgInfo.js';
 import { applicationAssert, CheckFailed, ConfigReadError } from './util/errors.js';
-import { getOutputWidth } from './util/outputWidth.js';
 
 export type { LinterCliOptions as Options } from './options.js';
 export { ApplicationError, CheckFailed } from './util/errors.js';

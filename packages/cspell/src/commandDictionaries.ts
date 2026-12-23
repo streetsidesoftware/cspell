@@ -5,7 +5,7 @@ import { collect, crOpt } from './commandHelpers.js';
 import { emitListDictionariesResults } from './emitters/dictionaryListEmitter.js';
 import { isDictionaryPathFormat } from './emitters/DictionaryPathFormat.js';
 import type { DictionariesOptions } from './options.js';
-import { canUseColor } from './util/canUseColor.js';
+import { canUseColor } from './output/index.js';
 
 // interface InitOptions extends Options {}
 

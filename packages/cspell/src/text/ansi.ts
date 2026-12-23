@@ -85,16 +85,19 @@ export function pruneAnsiTextEnd(str: string, maxWidth: number | undefined, pad:
     const fragments = parseAnsiStr(str);
     const maxWidthWithPad = maxWidth - padWidth;
     let remaining = maxWidthWithPad;
+    let ellipsis = pad; // Added once, where the text is cut
 
     for (const frag of fragments) {
         if (frag.type !== 'text') continue;
         if (remaining <= 0) {
-            frag.text = '';
+            frag.text = ellipsis;
+            ellipsis = '';
             continue;
         }
         const pruned = pruneTextEnd(frag.text, remaining, pad);
         if (pruned !== frag.text) {
             frag.text = pruned;
+            ellipsis = '';
             remaining = 0; // Stop processing further fragments
             continue;
         }
@@ -118,16 +121,19 @@ export function pruneAnsiTextStart(str: string, maxWidth: number | undefined, pa
     const fragments = parseAnsiStr(str);
     const maxWidthWithPad = maxWidth - padWidth;
     let remaining = maxWidthWithPad;
+    let ellipsis = pad; // Added once, where the text is cut
 
     for (const frag of fragments.reverse()) {
         if (frag.type !== 'text') continue;
         if (remaining <= 0) {
-            frag.text = '';
+            frag.text = ellipsis;
+            ellipsis = '';
             continue;
         }
         const pruned = pruneTextStart(frag.text, remaining, pad);
         if (pruned !== frag.text) {
             frag.text = pruned;
+            ellipsis = '';
             remaining = 0; // Stop processing further fragments
             continue;
         }
