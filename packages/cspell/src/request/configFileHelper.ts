@@ -7,7 +7,7 @@ import type { ConfigInfo } from './RequestConfigLoader.js';
 import { RequestConfigLoader } from './RequestConfigLoader.js';
 
 /**
- * Read the config for a command, with the config loader that all commands except `lint` share.
+ * Read the config for a command, with the shared config loader.
  *
  * Also work out where the search for each file's config stops. The given stops are the resolved
  * `--stop-config-search-at` folders.

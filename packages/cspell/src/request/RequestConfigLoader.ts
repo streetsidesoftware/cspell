@@ -22,10 +22,6 @@ export interface ConfigInfo {
 
 /**
  * The options for loading a config with an existing config loader.
- *
- * To create a loader, use `ConfigLoaderContext` from `cspell-lib` instead.
- *
- * Pass every one of them to `cspell-lib`. Without `configLoader`, it uses the shared loader.
  */
 export interface ConfigLoadingOptions {
     readonly configLoader: IConfigLoader;
@@ -122,9 +118,7 @@ export class RequestConfigLoader {
 }
 
 /**
- * A request's config loader that owns its `cspell-lib` loader.
- *
- * Declare it with `using`, or call `dispose` when the request ends.
+ * A request's config loader that owns its `cspell-lib` loader, and disposes of it.
  */
 export class DisposableRequestConfigLoader extends RequestConfigLoader implements Disposable {
     readonly #ownLoader: IConfigLoader;

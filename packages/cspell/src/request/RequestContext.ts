@@ -1,7 +1,7 @@
 /**
  * What one API request, such as a call to `lint`, sets for loading its config files.
  *
- * Only plain values, so the context can be sent to a worker thread. That is why the root is an href and not a `URL`.
+ * It holds only plain values, which can be copied to another thread. A `URL` can't be, so the root is an href.
  */
 export interface RequestContext {
     /** The root folder: the given root, or else the current folder. */

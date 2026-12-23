@@ -1,10 +1,7 @@
 import type { RequestConfigLoader } from '../request/index.js';
 
 /**
- * The state of one lint run.
- *
- * Something belongs here only when it lasts for the whole run and more than one part of the linter needs it. Functions
- * that process files get only the values they need, not this state.
+ * The state that the parts of the linter share for one whole run.
  */
 export interface LintRequestState {
     readonly configLoader: RequestConfigLoader;
