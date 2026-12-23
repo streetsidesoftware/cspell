@@ -2,18 +2,10 @@ import type { PredefinedPatterns, RegExpPatternDefinition } from '@cspell/cspell
 import { parsers } from 'cspell-grammar';
 
 import { PatternRegExp } from '../Models/PatternRegExp.js';
-import { srcDirectory } from '../pkg-info.mjs';
-import { resolveFile } from '../util/resolveFile.js';
-import { defaultConfigFileModuleRef } from './constants.js';
-import { readSettings } from './Controller/configLoader/index.js';
-import { mergeSettings } from './CSpellSettingsServer.js';
 import type { CSpellSettingsInternal } from './internal/index.js';
 import { createCSpellSettingsInternal } from './internal/index.js';
 import * as LanguageSettings from './LanguageSettings.js';
 import * as RegPat from './RegExpPatterns.js';
-
-// Do not use require.resolve because webpack will mess it up.
-const defaultConfigFile = () => resolveConfigModule(defaultConfigFileModuleRef);
 
 const regExpSpellCheckerDisable = [
     new PatternRegExp(RegPat.regExSpellingGuardBlock),
@@ -131,10 +123,6 @@ export const _defaultSettings: Readonly<CSpellSettingsInternal> = Object.freeze(
     }),
 );
 
-async function resolveConfigModule(configModuleName: string) {
-    return (await resolveFile(configModuleName, srcDirectory)).filename;
-}
-
 function normalizePattern(pat: RegExpPatternDefinition): RegExpPatternDefinition {
     const { name, pattern, description } = pat;
     if (!(pattern instanceof RegExp)) return pat;
@@ -144,40 +132,4 @@ function normalizePattern(pat: RegExpPatternDefinition): RegExpPatternDefinition
         pattern: new PatternRegExp(pattern),
         description,
     };
-}
-
-class DefaultSettingsLoader {
-    settings: CSpellSettingsInternal | undefined = undefined;
-    pending: Promise<CSpellSettingsInternal> | undefined = undefined;
-
-    getDefaultSettingsAsync(useDefaultDictionaries = true): Promise<CSpellSettingsInternal> {
-        if (!useDefaultDictionaries) {
-            return Promise.resolve(_defaultSettingsBasis);
-        }
-        if (this.settings) return Promise.resolve(this.settings);
-        if (this.pending) return this.pending;
-
-        this.pending = (async () => {
-            const defaultConfigLocation = await defaultConfigFile();
-            const jsonSettings = await readSettings(defaultConfigLocation);
-            this.settings = mergeSettings(_defaultSettings, jsonSettings);
-            if (jsonSettings.name !== undefined) {
-                this.settings.name = jsonSettings.name;
-            } else {
-                delete this.settings.name;
-            }
-            return this.settings;
-        })();
-        return this.pending;
-    }
-}
-
-export const defaultSettingsLoader: DefaultSettingsLoader = new DefaultSettingsLoader();
-
-export function getDefaultSettings(useDefaultDictionaries = true): Promise<CSpellSettingsInternal> {
-    return defaultSettingsLoader.getDefaultSettingsAsync(useDefaultDictionaries);
-}
-
-export function getDefaultBundledSettingsAsync(): Promise<CSpellSettingsInternal> {
-    return defaultSettingsLoader.getDefaultSettingsAsync();
 }

@@ -18,7 +18,7 @@ import { toError } from '../../../util/errors.js';
 import type { FilePathError, PlaceholderIssue } from '../../../util/FilePathError.js';
 import { formatPlaceholderIssue, PlaceholderSubstitutionError } from '../../../util/FilePathError.js';
 import { logError, logWarning } from '../../../util/logger.js';
-import { FileResolver } from '../../../util/resolveFile.js';
+import { FileResolver, resolveFile } from '../../../util/resolveFile.js';
 import { EnvSubstitution } from '../../../util/substituteEnv.js';
 import {
     addTrailingSlash,
@@ -35,6 +35,7 @@ import {
     defaultConfigFileModuleRef,
 } from '../../constants.js';
 import { getMergeStats, mergeSettings, toInternalSettings } from '../../CSpellSettingsServer.js';
+import { _defaultSettings, _defaultSettingsBasis } from '../../DefaultSettings.js';
 import { getGlobalConfig } from '../../GlobalSettings.js';
 import { createCSpellSettingsInternal as csi } from '../../internal/index.js';
 import { ConfigFileReadError, ImportError } from '../ImportError.js';
@@ -116,6 +117,9 @@ export interface SearchForConfigOptions extends SearchForConfigFileOptions, PnPS
 
 let defaultConfigLoader: ConfigLoaderInternal | undefined = undefined;
 
+/** Shared by all loaders. Loading it is slow, and `mergeSettings` recognizes settings it already merged by object. */
+let bundledDefaultSettings: Promise<CSpellSettingsI> | undefined = undefined;
+
 interface CacheMergeConfigFileWithImports {
     // cfgFile: CSpellConfigFile;
     pnpSettings: PnPSettingsOptional | undefined;
@@ -155,6 +159,15 @@ export interface IConfigLoader {
     resolveConfigFileLocation(filenameOrURL: string | URL, relativeTo?: string | URL): Promise<URL | undefined>;
 
     getGlobalSettingsAsync(): Promise<CSpellSettingsI>;
+
+    /**
+     * Get the default settings that come with cspell.
+     *
+     * They are loaded once and shared by all loaders. Clearing the cache of a loader doesn't reload them.
+     * @param useDefaultDictionaries - `false` leaves out the bundled configuration: its dictionaries, and its settings
+     *   for each language and file type. Default: `true`.
+     */
+    getDefaultSettings(useDefaultDictionaries?: boolean): Promise<CSpellSettingsI>;
 
     /**
      * The loader caches configuration files for performance. This method clears the cache.
@@ -362,6 +375,12 @@ export class ConfigLoader implements IConfigLoader {
         const normalized = await this.mergeConfigFileWithImports(globalConfFile, undefined);
         normalized.id ??= 'global_config';
         return normalized;
+    }
+
+    public getDefaultSettings(useDefaultDictionaries = true): Promise<CSpellSettingsI> {
+        if (!useDefaultDictionaries) return Promise.resolve(_defaultSettingsBasis);
+        bundledDefaultSettings ??= loadBundledDefaultSettings();
+        return bundledDefaultSettings;
     }
 
     public clearCachedSettingsFiles(): void {
@@ -901,6 +920,21 @@ export function getDefaultConfigLoaderInternal(): ConfigLoaderInternal {
     if (defaultConfigLoader) return defaultConfigLoader;
 
     return (defaultConfigLoader = createConfigLoaderInternal());
+}
+
+/**
+ * Uses the default loader, so the shared settings don't depend on the file system or trust of the loader that asks first.
+ */
+async function loadBundledDefaultSettings(): Promise<CSpellSettingsI> {
+    const { filename } = await resolveFile(defaultConfigFileModuleRef, srcDirectory);
+    const bundled = await getDefaultConfigLoaderInternal().readSettingsAsync(filename);
+    const settings = mergeSettings(_defaultSettings, bundled);
+    if (bundled.name !== undefined) {
+        settings.name = bundled.name;
+    } else {
+        delete settings.name;
+    }
+    return settings;
 }
 
 function createIO(fs: VFileSystem): IO {

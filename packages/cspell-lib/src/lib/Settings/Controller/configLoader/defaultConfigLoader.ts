@@ -80,6 +80,23 @@ export function getGlobalSettingsAsync(): Promise<CSpellSettingsI> {
     return gcl().getGlobalSettingsAsync();
 }
 
+/**
+ * Get the default settings that come with cspell.
+ *
+ * @param useDefaultDictionaries - `false` leaves out the bundled configuration: its dictionaries, and its settings
+ *   for each language and file type. Default: `true`.
+ */
+export function getDefaultSettings(useDefaultDictionaries = true): Promise<CSpellSettingsI> {
+    return gcl().getDefaultSettings(useDefaultDictionaries);
+}
+
+/**
+ * Get the default settings that come with cspell, with the bundled dictionaries.
+ */
+export function getDefaultBundledSettingsAsync(): Promise<CSpellSettingsI> {
+    return gcl().getDefaultSettings();
+}
+
 export function getCachedFileSize(): number {
     return cachedFiles().size;
 }

@@ -2,8 +2,7 @@ import type { CSpellSettings } from '@cspell/cspell-types';
 import { loremIpsum } from 'lorem-ipsum';
 import { describe, expect, test } from 'vitest';
 
-import { getDefaultSettings } from '../Settings/DefaultSettings.js';
-import { mergeSettings } from '../Settings/index.js';
+import { getDefaultSettings, mergeSettings } from '../Settings/index.js';
 import * as tds from '../Settings/TextDocumentSettings.js';
 import type { ValidationIssue } from '../validator.js';
 import * as Validator from './validator.js';

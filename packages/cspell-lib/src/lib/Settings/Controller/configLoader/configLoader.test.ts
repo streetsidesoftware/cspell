@@ -27,6 +27,7 @@ import {
     pathRepoTestFixtures,
     pathRepoTestFixturesURL,
 } from '../../../../test-util/test.locations.js';
+import { getVirtualFS } from '../../../fileSystem.js';
 import { FilePathError } from '../../../util/FilePathError.js';
 import { logError, logWarning } from '../../../util/logger.js';
 import { FileResolver } from '../../../util/resolveFile.js';
@@ -42,7 +43,7 @@ import {
 import { currentSettingsFileVersion, defaultConfigFileModuleRef } from '../../constants.js';
 import type { ImportFileRefWithError } from '../../CSpellSettingsServer.js';
 import { extractDependencies, getSources, mergeSettings } from '../../CSpellSettingsServer.js';
-import { _defaultSettings, getDefaultBundledSettingsAsync } from '../../DefaultSettings.js';
+import { _defaultSettings, _defaultSettingsBasis } from '../../DefaultSettings.js';
 import { getDictionaryDefinitionInfo } from '../../DictionaryDefinitionInfo.js';
 import { getGlobalConfig } from '../../GlobalSettings.js';
 import type { CSpellSettingsInternal, DictionaryFileDefinitionInternal } from '../../internal/index.js';
@@ -60,7 +61,9 @@ import { configToRawSettings } from './configToRawSettings.js';
 import {
     clearCachedSettingsFiles,
     getCachedFileSize,
+    getDefaultBundledSettingsAsync,
     getDefaultConfigLoader,
+    getDefaultSettings,
     getGlobalSettingsAsync,
     loadConfig,
     readConfigFile,
@@ -196,6 +199,48 @@ describe('Validate CSpellSettingsServer', () => {
         const [a, b] = await Promise.all([loader.getGlobalSettingsAsync(), loader.getGlobalSettingsAsync()]);
         expect(b).toBe(a);
         expect(mockedGetGlobalConfig).toHaveBeenCalledOnce();
+        loader.dispose();
+    });
+
+    test('a loader gives the bundled default settings', async () => {
+        const loader = createConfigLoader();
+        const settings = await loader.getDefaultSettings();
+        expect(settings.name).toBe('cspell default settings');
+        expect(settings.dictionaryDefinitions?.map((def) => def.name)).toContain('typescript');
+        expect(extractImportErrors(settings)).toEqual([]);
+        loader.dispose();
+    });
+
+    test('a loader gives the default settings without the bundled configuration', async () => {
+        const loader = createConfigLoader();
+        expect(await loader.getDefaultSettings(false)).toBe(_defaultSettingsBasis);
+        loader.dispose();
+    });
+
+    test('all loaders share the bundled default settings', async () => {
+        const settings = await getDefaultSettings();
+        const cleared = createConfigLoader();
+        cleared.clearCachedSettingsFiles();
+        const untrusted = createConfigLoader();
+        untrusted.setIsTrusted(false);
+
+        expect(await cleared.getDefaultSettings()).toBe(settings);
+        expect(await untrusted.getDefaultSettings()).toBe(settings);
+        expect(await getDefaultConfigLoader().getDefaultSettings()).toBe(settings);
+        expect(await getDefaultBundledSettingsAsync()).toBe(settings);
+        cleared.dispose();
+        untrusted.dispose();
+    });
+
+    test('the bundled default settings do not depend on the loader that asks first', async () => {
+        vi.resetModules();
+        const { createConfigLoader } = await import('./configLoader.js');
+        const noFiles = { readFile: () => Promise.reject(new Error('no files')) };
+        const loader = createConfigLoader({ ...getVirtualFS().fs, ...noFiles });
+        const [a, b] = await Promise.all([loader.getDefaultSettings(), loader.getDefaultSettings()]);
+        expect(b).toBe(a);
+        expect(a.name).toBe('cspell default settings');
+        expect(a.dictionaryDefinitions?.length).toBeGreaterThan(0);
         loader.dispose();
     });
 

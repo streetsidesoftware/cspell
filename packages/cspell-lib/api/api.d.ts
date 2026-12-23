@@ -412,6 +412,14 @@ interface IConfigLoader {
   resolveConfigFileLocation(filenameOrURL: string | URL, relativeTo?: string | URL): Promise<URL | undefined>;
   getGlobalSettingsAsync(): Promise<CSpellSettingsI>;
   /**
+   * Get the default settings that come with cspell.
+   *
+   * They are loaded once and shared by all loaders. Clearing the cache of a loader doesn't reload them.
+   * @param useDefaultDictionaries - `false` leaves out the bundled configuration: its dictionaries, and its settings
+   *   for each language and file type. Default: `true`.
+   */
+  getDefaultSettings(useDefaultDictionaries?: boolean): Promise<CSpellSettingsI>;
+  /**
    * The loader caches configuration files for performance. This method clears the cache.
    */
   clearCachedSettingsFiles(): void;
@@ -496,6 +504,17 @@ export declare function resolveConfigFiles(configFiles: readonly ICSpellConfigFi
  * @returns - global settings
  */
 export declare function getGlobalSettingsAsync(): Promise<CSpellSettingsI>;
+/**
+ * Get the default settings that come with cspell.
+ *
+ * @param useDefaultDictionaries - `false` leaves out the bundled configuration: its dictionaries, and its settings
+ *   for each language and file type. Default: `true`.
+ */
+export declare function getDefaultSettings(useDefaultDictionaries?: boolean): Promise<CSpellSettingsI>;
+/**
+ * Get the default settings that come with cspell, with the bundled dictionaries.
+ */
+export declare function getDefaultBundledSettingsAsync(): Promise<CSpellSettingsI>;
 export declare function getCachedFileSize(): number;
 export declare function getDefaultConfigLoader(): IConfigLoader;
 export declare function readRawSettings(filename: string | URL, relativeTo?: string | URL): Promise<CSpellSettingsWST>;
@@ -540,8 +559,6 @@ export declare class ImportError extends Error {
   readonly cause: Error | undefined;
   constructor(msg: string, cause?: Error | unknown);
 }
-export declare function getDefaultSettings(useDefaultDictionaries?: boolean): Promise<CSpellSettingsInternal>;
-export declare function getDefaultBundledSettingsAsync(): Promise<CSpellSettingsInternal>;
 /**
  * Information about a dictionary defined in the settings.
  */
