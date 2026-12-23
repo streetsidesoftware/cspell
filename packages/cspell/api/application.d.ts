@@ -63,9 +63,6 @@ interface InitOptions extends BaseConfigOptions {
    */
   format?: "yaml" | "yml" | "json" | "jsonc";
 }
-interface TimedSuggestionsForWordResult extends SuggestionsForWordResult {
-  elapsedTimeMs?: number;
-}
 interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfiguration {
   /**
    * Display verbose information
@@ -536,6 +533,10 @@ interface ListDictionariesResult {
   fileTypes?: string[] | undefined;
 }
 export declare function listDictionaries(options: DictionariesOptions): Promise<ListDictionariesResult[]>;
+interface TimedSuggestionsForWordResult extends SuggestionsForWordResult {
+  elapsedTimeMs?: number;
+}
+export declare function suggestions(words: string[], options: SuggestionOptions): AsyncIterable<TimedSuggestionsForWordResult>;
 /**
  * The same shape as `NodeJS.ErrnoException`, declared here so the published types do not need `@types/node`.
  */
@@ -549,7 +550,6 @@ export declare function lint(fileGlobs: string[], options: LinterCliOptions, rep
 export declare function trace(words: string[], options: TraceOptions): AsyncIterableIterator<TraceWordResult>;
 export type CheckTextResult = CheckTextInfo;
 export declare function checkText(filename: string, options: BaseOptions & LegacyOptions): Promise<CheckTextResult>;
-export declare function suggestions(words: string[], options: SuggestionOptions): AsyncIterable<TimedSuggestionsForWordResult>;
 export declare function createInit(options: InitOptions): Promise<void>;
 export declare function parseApplicationFeatureFlags(flags: string[] | undefined): FeatureFlags;
 export { IncludeExcludeFlag, type TraceResult };
