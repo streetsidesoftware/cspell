@@ -7,7 +7,7 @@ export interface InMemoryResult {
 }
 
 /**
- * Simple reporter for test purposes
+ * Reporter that keeps what is reported in memory, so that code can read it after a run.
  */
 export class InMemoryReporter implements CSpellReporter, InMemoryResult {
     log: string[] = [];

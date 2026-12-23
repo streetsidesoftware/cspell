@@ -7,10 +7,10 @@ import { calcIgnorePathGlobs } from 'cspell-lib';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
 import type { LinterCliOptions } from '../options.js';
+import { InMemoryReporter } from '../reporters/index.js';
 import { createTempFolder } from '../test/test.helper.js';
 import { findFiles } from '../util/fileHelper.js';
 import { buildGlobMatcher, extractGlobsFromMatcher } from '../util/glob.js';
-import { InMemoryReporter } from '../util/InMemoryReporter.js';
 import { runLint } from './lint.js';
 import { createLintRequest } from './LintRequest.js';
 

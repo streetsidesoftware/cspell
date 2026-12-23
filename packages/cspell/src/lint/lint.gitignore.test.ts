@@ -7,8 +7,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vite
 
 import { lint } from '../application.mjs';
 import type { LinterCliOptions } from '../options.js';
+import { InMemoryReporter } from '../reporters/index.js';
 import { createTempFolder } from '../test/test.helper.js';
-import { InMemoryReporter } from '../util/InMemoryReporter.js';
 
 vi.mock('cspell-gitignore', async (importOriginal) => {
     const gitignore = await importOriginal<typeof import('cspell-gitignore')>();
