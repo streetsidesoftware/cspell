@@ -1,7 +1,7 @@
 import chalk from 'chalk';
 import { Link } from 'cspell-lib';
 
-import type { Table } from './util/table.js';
+import type { Table } from './output/index.js';
 
 export const listGlobalImports: typeof Link.listGlobalImports = Link.listGlobalImports;
 export const addPathsToGlobalImports: typeof Link.addPathsToGlobalImports = Link.addPathsToGlobalImports;

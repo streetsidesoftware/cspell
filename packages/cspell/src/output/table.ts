@@ -1,7 +1,6 @@
 import chalk from 'chalk';
 
-import { ansiWidth, pruneTextEnd } from './ansi.js';
-import { pad, padLeft } from './pad.js';
+import { ansiWidth, pad, padLeft, pruneTextEnd } from '../text/index.js';
 
 export type RowTextFn = (maxWidth: number | undefined) => string;
 
