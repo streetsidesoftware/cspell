@@ -64,6 +64,10 @@ source of truth.
   - [ ] Reporting skipped configs, after the trust level and before v11. How cspell-lib tells cspell what it skipped
         needs its own discussion.
   - [ ] v11: the default becomes `low`.
+- [ ] Come back to later:
+  - [ ] Adjust the default trusted locations.
+  - [ ] Dictionary lookup: decide which copy of a dictionary cspell loads at each trust level. See
+        [How dictionaries are found](#how-dictionaries-are-found).
 
 ## Open questions
 
@@ -96,6 +100,28 @@ source of truth.
   (`cacheFingerprint.ts`).
 - The [config loader split](../config-loader-split/README.md) moves reading and trust out of the loader in its paths
   phase 5.
+
+### How dictionaries are found
+
+What it should do:
+
+- cspell-lib looks for `@cspell/cspell-bundled-dicts` from its own location, takes the nearest one, and looks nowhere
+  else.
+- That package is a list of the dictionaries to load. Newer versions of them can be installed where cspell runs, which
+  can be far from where cspell is installed. The idea is to load the newest version, not only the one installed with
+  cspell.
+- The search for these local copies has to be explicit for each trust level.
+
+What it does today, checked 2026-12-23:
+
+- The search for `@cspell/cspell-bundled-dicts` starts from cspell-lib's own location.
+- The dictionaries it lists are looked up from that package, not from where cspell runs. A newer copy in the project's
+  `node_modules` isn't used just because it's there.
+- When a project's config imports a dictionary, the project's copy is found first, then the one installed with cspell.
+  The imported copy replaces the default dictionary with the same name.
+
+Still to find out: whether the default dictionaries were ever looked up from where cspell runs, and what other
+fallbacks the lookup has.
 
 ### Existing behavior that changes
 
