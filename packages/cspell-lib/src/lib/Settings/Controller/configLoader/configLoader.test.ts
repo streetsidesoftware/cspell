@@ -225,14 +225,15 @@ describe('Validate CSpellSettingsServer', () => {
         const loader = createConfigLoader();
         const other = createConfigLoader();
 
+        // `not.toBe` compares these large objects in depth, which takes seconds.
         const [a, b] = await Promise.all([loader.getDefaultSettings(), loader.getDefaultSettings()]);
-        expect(b).toBe(a);
-        expect(await other.getDefaultSettings()).not.toBe(a);
+        expect(b === a).toBe(true);
+        expect((await other.getDefaultSettings()) === a).toBe(false);
         expect(readWithDefaultLoader).not.toHaveBeenCalled();
 
         loader.clearCachedSettingsFiles();
         const reloaded = await loader.getDefaultSettings();
-        expect(reloaded).not.toBe(a);
+        expect(reloaded === a).toBe(false);
         expect(reloaded.dictionaryDefinitions).toEqual(a.dictionaryDefinitions);
         loader.dispose();
         other.dispose();
@@ -245,13 +246,6 @@ describe('Validate CSpellSettingsServer', () => {
         expect(settings.dictionaryDefinitions).toEqual((await getDefaultSettings()).dictionaryDefinitions);
         expect(extractImportErrors(settings)).toEqual([]);
         loader.dispose();
-    });
-
-    test('getDefaultSettings keeps its settings when the cache is cleared', async () => {
-        const settings = await getDefaultSettings();
-        clearCachedSettingsFiles();
-        expect(await getDefaultSettings()).toBe(settings);
-        expect(await getDefaultBundledSettingsAsync()).toBe(settings);
     });
 
     test('makes sure global settings is an object', async () => {
@@ -267,6 +261,13 @@ describe('Validate CSpellSettingsServer', () => {
         expect(getCachedFileSize()).toBeGreaterThan(0);
         clearCachedSettingsFiles();
         expect(getCachedFileSize()).toBe(0);
+    });
+
+    test('getDefaultSettings keeps its settings when the cache is cleared', async () => {
+        const settings = await getDefaultSettings();
+        clearCachedSettingsFiles();
+        expect(await getDefaultSettings()).toBe(settings);
+        expect(await getDefaultBundledSettingsAsync()).toBe(settings);
     });
 
     test('the loaded defaults contain expected settings', async () => {
