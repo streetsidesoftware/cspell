@@ -22,7 +22,15 @@ export async function* suggestions(
     options = fixLegacy(options);
     using initial = await determineInitialConfig(options);
     const loadingOptions = initial.configLoader.getConfigLoadingOptions(initial);
-    const suggestionOptions = util.clean({ ...options, configLoader: loadingOptions.configLoader });
+    // The locale and the language ID are already in the config.
+    const suggestionOptions = util.clean({
+        strict: options.strict,
+        dictionaries: options.dictionaries,
+        numSuggestions: options.numSuggestions,
+        numChanges: options.numChanges,
+        includeTies: options.includeTies,
+        configLoader: loadingOptions.configLoader,
+    });
     let timer: undefined | (() => number);
     function tapStart() {
         timer = getTimeMeasurer();

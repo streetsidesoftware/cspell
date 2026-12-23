@@ -1,5 +1,5 @@
 export { resolveStopFolders } from './configSearchStops.js';
-export type { InitialConfig, InitialConfigOptions } from './initialConfig.js';
+export type { InitialConfig } from './initialConfig.js';
 export { determineInitialConfig } from './initialConfig.js';
 export type { ConfigInfo, ConfigLoadingOptions, RequestConfigLoader } from './RequestConfigLoader.js';
 export { createRequestConfigLoader } from './RequestConfigLoader.js';

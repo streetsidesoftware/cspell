@@ -25,7 +25,9 @@ export interface InitialConfigOptions extends RequestContextOptions {
 }
 
 /**
- * What a command starts from. Disposing it disposes the config loader.
+ * The config a command starts from, and the loader for the configs it loads later.
+ *
+ * Disposing it disposes the loader.
  */
 export interface InitialConfig extends ConfigInfo, Disposable {
     readonly configLoader: RequestConfigLoader;
