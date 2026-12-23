@@ -381,6 +381,27 @@ describe('Validate the Application', () => {
         expect(await lintWith([], ['zqxnested'])).toEqual(['zqxroot']);
     });
 
+    test.each`
+        secondRoot  | comment
+        ${''}       | ${'with the same root'}
+        ${'nested'} | ${'with another root'}
+    `('each lint run imports a JavaScript config again $comment', testOptions, async ({ secondRoot }) => {
+        const root = await createTempFolder(import.meta.url, 'changed-js-config', secondRoot || 'same');
+        const config = j(root, 'cspell.config.mjs');
+        await fs.mkdir(j(root, 'nested'));
+        await fs.writeFile(j(root, 'nested/sample.txt'), 'zqxroot zqxnested\n');
+
+        async function lintWith(words: string[], root: string) {
+            await fs.writeFile(config, `export default ${JSON.stringify({ words })};\n`);
+            const reporter = new InMemoryReporter();
+            await App.lint(['**/*.txt'], { root, config }, reporter);
+            return reporter.issues.map((issue) => issue.text);
+        }
+
+        expect(await lintWith(['zqxroot'], root)).toEqual(['zqxnested']);
+        expect(await lintWith(['zqxnested'], j(root, secondRoot))).toEqual(['zqxroot']);
+    });
+
     test('each lint run reads again which files to skip', testOptions, async () => {
         const root = await createTempFolder(import.meta.url, 'changed-ignore-paths');
         await fs.mkdir(j(root, 'nested'));
