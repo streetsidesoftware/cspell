@@ -115,13 +115,14 @@ What it should do:
 What it does today, checked 2026-12-23:
 
 - The search for `@cspell/cspell-bundled-dicts` starts from cspell-lib's own location.
-- The dictionaries it lists are looked up from that package, not from where cspell runs. A newer copy in the project's
-  `node_modules` isn't used just because it's there.
+- The dictionaries it lists are looked up from that package, not from where cspell runs. When cspell is installed
+  somewhere else, such as globally, a newer copy in the project's `node_modules` isn't used just because it's there.
+  When npm installs cspell in the project, the two can share one copy, so a newer version is used if it fits the
+  version range that the package asks for.
 - When a project's config imports a dictionary, the project's copy is found first, then the one installed with cspell.
   The imported copy replaces the default dictionary with the same name.
 
-Still to find out: whether the default dictionaries were ever looked up from where cspell runs, and what other
-fallbacks the lookup has.
+Still to find out: whether the default dictionaries were ever looked up from where cspell runs.
 
 ### Existing behavior that changes
 
