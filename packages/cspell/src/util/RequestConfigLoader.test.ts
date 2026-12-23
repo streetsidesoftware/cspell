@@ -8,7 +8,7 @@ import { describe, expect, test, vi } from 'vitest';
 
 import { pathSamples } from '../test/test.helper.js';
 import { createRequestConfigLoader, RequestConfigLoader } from './RequestConfigLoader.js';
-import type { RequestState } from './requestState.js';
+import type { RequestState } from './RequestState.js';
 
 const rootUrl = toFileDirURL(path.join(pathSamples, 'environment_config'));
 

@@ -35,7 +35,7 @@ import {
 } from '../util/glob.js';
 import type { ConfigInfo, DocumentConfigOptions } from '../util/RequestConfigLoader.js';
 import { createRequestConfigLoader } from '../util/RequestConfigLoader.js';
-import type { RequestState } from '../util/requestState.js';
+import type { RequestState } from '../util/RequestState.js';
 import type { SymlinkChecker } from '../util/symlinks.js';
 import { createSymlinkChecker } from '../util/symlinks.js';
 import { getTimeMeasurer } from '../util/timer.js';

@@ -12,7 +12,7 @@ import type { BaseOptions, CSpellConfigFile } from '../options.js';
 import { calcFileConfigSearchStops } from './configSearchStops.js';
 import { toError } from './errors.js';
 import { filenameToUrl } from './fileHelper.js';
-import type { RequestState } from './requestState.js';
+import type { RequestState } from './RequestState.js';
 
 export interface ConfigInfo {
     config: CSpellUserSettings;
@@ -27,7 +27,9 @@ export interface ConfigInfo {
 }
 
 /**
- * The options `cspell-lib` needs to load a document's own config. Pass them on as they are.
+ * The options `cspell-lib` needs to load a document's own config.
+ *
+ * Pass them on as they are.
  */
 export type DocumentConfigOptions = Readonly<
     Pick<DocumentValidatorOptions, 'configLoader' | 'root' | 'stopConfigSearchAt'>
@@ -42,6 +44,7 @@ export class RequestConfigLoader implements Disposable {
 
     /**
      * Use `createRequestConfigLoader` for a request with a loader of its own.
+     *
      * @param loader - disposed with this object, so don't dispose this object when the loader is shared.
      */
     constructor(loader: IConfigLoader, rootUrl: URL) {
@@ -50,12 +53,13 @@ export class RequestConfigLoader implements Disposable {
     }
 
     /**
-     * Load the request's config. The first of these that gives a config is used:
+     * Load the request's config, and work out where the search for each file's config stops.
+     *
+     * The first of these that gives a config is used:
      * 1. The config files named by `configFile` or, without one, by `CSPELL_CONFIG_PATH`.
      * 2. The config found by searching from the root.
      * 3. The config file named by `CSPELL_DEFAULT_CONFIG_PATH`.
      *
-     * Also work out where the search for each file's config stops.
      * @param givenStops - the resolved `--stop-config-search-at` folders.
      */
     async loadConfig(configFile: BaseOptions['config'], givenStops?: URL[] | undefined): Promise<ConfigInfo> {
@@ -85,6 +89,8 @@ export class RequestConfigLoader implements Disposable {
     }
 
     /**
+     * Get the options for loading the config of each document in the request.
+     *
      * @param configInfo - the request's config, from `loadConfig`.
      */
     getDocumentConfigOptions(configInfo: ConfigInfo): DocumentConfigOptions {
@@ -130,7 +136,9 @@ export class RequestConfigLoader implements Disposable {
 }
 
 /**
- * Create the config loader for a request. It shares no settings or cached config files with other requests.
+ * Create the config loader for a request.
+ *
+ * It shares no settings or cached config files with other requests.
  *
  * It is trusted only when the shared loader is, so a program can still call `setIsTrusted` on that one.
  */
