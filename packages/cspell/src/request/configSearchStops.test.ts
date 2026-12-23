@@ -4,8 +4,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { describe, expect, test } from 'vitest';
 
+import { createFolderLookup } from '../util/folderOnDisk.js';
 import { calcFileConfigSearchStops, resolveStopFolders } from './configSearchStops.js';
-import { createFolderLookup } from './folderOnDisk.js';
 
 const projectRoot = path.resolve('/project');
 

@@ -1,12 +1,10 @@
 import * as path from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { CheckFailed } from '../app.mjs';
 import { environmentKeys } from '../environment.js';
 import { pathPackageRoot } from '../test/test.helper.js';
-import { readConfig } from '../util/configFileHelper.js';
 import { InMemoryReporter } from '../util/InMemoryReporter.js';
 import { runLint } from './lint.js';
 import { createLintRequest } from './LintRequest.js';
@@ -57,19 +55,10 @@ describe('Linter Validation Tests', () => {
         expect(result.issues).toBe(6);
     });
 
-    test('throws an error when the specified config file does not exist', async () => {
+    test('reports an error when the specified config file does not exist', async () => {
         const rootConfig = j(environmentSamples, 'nonexistent.json');
 
         process.env[environmentKeys.CSPELL_CONFIG_PATH] = rootConfig;
-
-        const readConfigResult = await readConfig(undefined, environmentSamples);
-
-        expect(readConfigResult.urls).toEqual([pathToFileURL(rootConfig)]);
-
-        const resultConfig = readConfigResult.config as any;
-        expect(resultConfig.__importRef.error).toBeTruthy();
-        expect(resultConfig.__importRef.error).toBeInstanceOf(Error);
-        expect(resultConfig.__importRef.error.message).toContain('Failed to read config file');
 
         const options = { root: environmentSamples };
         const reporter = new InMemoryReporter();

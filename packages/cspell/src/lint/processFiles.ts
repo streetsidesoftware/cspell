@@ -2,13 +2,12 @@ import { isAsyncIterable } from '@cspell/cspell-pipe';
 import { opMap, pipe } from '@cspell/cspell-pipe/sync';
 import type { CSpellSettings, CSpellSettingsWithSourceTrace, RunResult } from '@cspell/cspell-types';
 import type { ChalkInstance } from 'chalk';
-import type { StopAtLocation } from 'cspell-lib';
 import { isIgnoredByPresets, shouldCheckDocument } from 'cspell-lib';
 
 import type { LintFileReporter, LintFileResult } from '../reporters/LintFileResult.js';
 import type { LintReporter } from '../reporters/reporters.js';
 import { extractReporterIssueOptions, replayReportItems, ReportItemCollector } from '../reporters/reporters.js';
-import type { ConfigInfo } from '../util/configFileHelper.js';
+import type { ConfigInfo, ConfigLoadingOptions } from '../request/index.js';
 import { applicationAssert, toApplicationError } from '../util/errors.js';
 import { filenameToUri, getFileSize, isBinaryFile, readFileInfo, relativeToCwd } from '../util/fileHelper.js';
 import { prefetchIterable } from '../util/prefetch.js';
@@ -20,7 +19,7 @@ import type { CSpellLintResultCache, LintCacheSettings } from './cache/index.js'
 import { createLintResultCache } from './cache/index.js';
 import { LinterError } from './LinterError.js';
 import type { LintRequest } from './LintRequest.js';
-import type { ProcessFileOptions } from './processFile.js';
+import type { ProcessFileOptions, ReportedConfigProblems } from './processFile.js';
 import { processFile } from './processFile.js';
 import type {
     FileToProcess,
@@ -39,7 +38,7 @@ interface PrefetchConfig {
     readonly rootUrl: URL;
     readonly maxFileSize: LintRequest['maxFileSize'];
     readonly forceCheck: boolean;
-    readonly stopConfigSearchAt: readonly (URL | StopAtLocation)[] | undefined;
+    readonly configLoadingOptions: ConfigLoadingOptions;
     readonly symlinks: SymlinkChecker;
     readonly followSymlinks: boolean;
     readonly verbose: boolean;
@@ -81,10 +80,11 @@ function prefetch(fileToProcess: FileToProcess, cfg: PrefetchConfig): PrefetchFi
             const fileResult = { ...cachedResult, elapsedTimeMs: getElapsedTimeMs() };
             return { fileResult };
         }
-        const { languageId, locale } = cfg;
+        const { languageId, locale, forceCheck } = cfg;
+        const { configLoader, root, stopConfigSearchAt } = cfg.configLoadingOptions;
         const checkResult = await shouldCheckDocument(
             { uri: url.href, languageId, locale },
-            { forceCheck: cfg.forceCheck, stopConfigSearchAt: cfg.stopConfigSearchAt, root: cfg.rootUrl },
+            { forceCheck, configLoader, root, stopConfigSearchAt },
             cfg.config,
         );
         if (!checkResult.shouldCheck) {
@@ -108,14 +108,13 @@ function prefetch(fileToProcess: FileToProcess, cfg: PrefetchConfig): PrefetchFi
     return { ...fileToProcess, result };
 }
 
-export interface ProcessFilesOptions {
+export interface ProcessFilesOptions extends ReportedConfigProblems {
     readonly lintReporter: LintReporter;
     readonly configInfo: ConfigInfo;
+    readonly configLoadingOptions: ConfigLoadingOptions;
     readonly verboseLevel: number;
     readonly useColor: boolean;
     readonly cfg: LintRequest;
-    readonly configErrors: Set<string>;
-    readonly configWarnings: Set<string>;
     readonly chalk: ChalkInstance;
     readonly userSettings: CSpellSettingsWithSourceTrace;
     readonly cacheSettings: LintCacheSettings;
@@ -139,7 +138,7 @@ export async function processFiles(
         rootUrl: options.cfg.rootUrl,
         maxFileSize: options.cfg.maxFileSize,
         forceCheck: !!options.cfg.options.forceCheck,
-        stopConfigSearchAt: options.configInfo.stopConfigSearchAt,
+        configLoadingOptions: options.configLoadingOptions,
         symlinks: options.symlinks ?? createSymlinkChecker(options.cfg.root),
         followSymlinks: !!options.followSymlinks,
         verbose: options.verboseLevel > 0,
@@ -151,6 +150,7 @@ export async function processFiles(
     const processFileOptionsGeneral: ProcessFileOptions = {
         chalk: options.chalk,
         configInfo: options.configInfo,
+        configLoadingOptions: options.configLoadingOptions,
         cfg: options.cfg,
         verboseLevel: options.verboseLevel,
         useColor: options.useColor,

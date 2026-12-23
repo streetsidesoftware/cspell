@@ -14,7 +14,7 @@ import {
 } from 'cspell-lib';
 
 import type { DictionariesOptions } from '../options.js';
-import { readConfigOrThrow } from '../util/configFileHelper.js';
+import { readConfigOrThrow } from '../request/index.js';
 
 export interface ListDictionariesResult {
     /**
