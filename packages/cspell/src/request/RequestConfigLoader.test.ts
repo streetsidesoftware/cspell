@@ -50,13 +50,38 @@ describe('RequestConfigLoader', () => {
         });
     });
 
-    test.each([true, false])('gets the default settings from the cspell-lib loader: %s', async (useDefault) => {
+    test.each`
+        option       | inConfig     | expected
+        ${undefined} | ${undefined} | ${true}
+        ${undefined} | ${false}     | ${false}
+        ${true}      | ${false}     | ${true}
+        ${false}     | ${true}      | ${false}
+    `(
+        'mergeWithBaseSettings loads the default configuration: option $option, config $inConfig',
+        async ({ option, inConfig, expected }) => {
+            const libLoader: IConfigLoader = createConfigLoader();
+            const getDefaultSettings = vi.spyOn(libLoader, 'getDefaultSettings');
+            using loader = new RequestConfigLoader(libLoader, rootUrl);
+            await loader.mergeWithBaseSettings({ loadDefaultConfiguration: inConfig }, option);
+            expect(getDefaultSettings).toHaveBeenCalledExactlyOnceWith(expected);
+        },
+    );
+
+    test('mergeWithBaseSettings merges the default settings, the global settings, and the config in order', async () => {
         const libLoader: IConfigLoader = createConfigLoader();
-        const getDefaultSettings = vi.spyOn(libLoader, 'getDefaultSettings');
+        const settings = await libLoader.getDefaultSettings(false);
+        const defaults = { ...settings, language: 'en', words: ['default'] };
+        const globals = { ...settings, language: 'fr', words: ['global'] };
+        vi.spyOn(libLoader, 'getDefaultSettings').mockResolvedValue(defaults);
+        vi.spyOn(libLoader, 'getGlobalSettingsAsync').mockResolvedValue(globals);
         using loader = new RequestConfigLoader(libLoader, rootUrl);
-        const settings = await loader.getDefaultSettings(useDefault);
-        expect(getDefaultSettings).toHaveBeenCalledExactlyOnceWith(useDefault);
-        expect(settings).toBe(await libLoader.getDefaultSettings(useDefault));
+
+        const inherited = await loader.mergeWithBaseSettings({ words: ['config'] }, undefined);
+        expect(inherited.language).toBe('fr');
+        expect(inherited.words).toEqual(['default', 'global', 'config']);
+
+        const overridden = await loader.mergeWithBaseSettings({ language: 'de' }, undefined);
+        expect(overridden.language).toBe('de');
     });
 
     test('`using` and `dispose` dispose the cspell-lib loader', () => {

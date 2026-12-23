@@ -1,5 +1,5 @@
 import type { CSpellSettingsWithSourceTrace, CSpellUserSettings, IConfigLoader, StopAtLocation } from 'cspell-lib';
-import { createConfigLoader, extractImportErrors } from 'cspell-lib';
+import { createConfigLoader, extractImportErrors, mergeSettings } from 'cspell-lib';
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
 import { filenameToUrl } from '../files/index.js';
@@ -101,12 +101,22 @@ export class RequestConfigLoader implements Disposable {
         };
     }
 
-    getDefaultSettings(loadDefaultConfiguration: boolean): Promise<CSpellSettingsWithSourceTrace> {
-        return this.#loader.getDefaultSettings(loadDefaultConfiguration);
-    }
-
-    getGlobalSettings(): Promise<CSpellSettingsWithSourceTrace> {
-        return this.#loader.getGlobalSettingsAsync();
+    /**
+     * Merge the default settings, the global settings, and `config`, in that order.
+     *
+     * @param defaultConfiguration - the `--default-configuration` option. It overrides `loadDefaultConfiguration` in
+     *   `config`.
+     */
+    async mergeWithBaseSettings(
+        config: CSpellUserSettings,
+        defaultConfiguration: boolean | undefined,
+    ): Promise<CSpellSettingsWithSourceTrace> {
+        const loadDefault = defaultConfiguration ?? config.loadDefaultConfiguration ?? true;
+        return mergeSettings(
+            await this.#loader.getDefaultSettings(loadDefault),
+            await this.#loader.getGlobalSettingsAsync(),
+            config,
+        );
     }
 
     getStats(): ReturnType<IConfigLoader['getStats']> {

@@ -8,7 +8,6 @@ import {
     combineTextAndLanguageSettings,
     createDictionaryReferenceCollection,
     getDictionaryDefinitionInfo,
-    mergeSettings,
 } from 'cspell-lib';
 
 import type { DictionariesOptions } from '../options.js';
@@ -172,13 +171,7 @@ function extractSpecialDictionaries(config: CSpellSettingsWithSourceTrace): List
 export async function listDictionaries(options: DictionariesOptions): Promise<ListDictionariesResult[]> {
     using configLoader = createRequestConfigLoader(await createRequestContext());
     const configInfo = await configLoader.loadConfigOrThrow(options.config);
-    const loadDefault = options.defaultConfiguration ?? configInfo.config.loadDefaultConfiguration ?? true;
-
-    const configBase = mergeSettings(
-        await configLoader.getDefaultSettings(loadDefault),
-        await configLoader.getGlobalSettings(),
-        configInfo.config,
-    );
+    const configBase = await configLoader.mergeWithBaseSettings(configInfo.config, options.defaultConfiguration);
 
     const useFileType = options.fileType === 'text' ? 'plaintext' : options.fileType;
     if (options.locale) {

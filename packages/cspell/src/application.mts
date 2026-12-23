@@ -59,16 +59,13 @@ export async function* trace(words: string[], options: TraceOptions): AsyncItera
     const { languageId, locale, allowCompoundWords, ignoreCase } = options;
     using configLoader = createRequestConfigLoader(await createRequestContext());
     const configInfo = await configLoader.loadConfigOrThrow(options.config);
-    const loadDefault = options.defaultConfiguration ?? configInfo.config.loadDefaultConfiguration ?? true;
     const additionalSettings: CSpellSettings = {};
     if (options.dictionary) {
         additionalSettings.dictionaries = options.dictionary;
     }
 
     const config = mergeSettings(
-        await configLoader.getDefaultSettings(loadDefault),
-        await configLoader.getGlobalSettings(),
-        configInfo.config,
+        await configLoader.mergeWithBaseSettings(configInfo.config, options.defaultConfiguration),
         additionalSettings,
     );
     yield* traceWordsAsync(iWords, config, util.clean({ languageId, locale, ignoreCase, allowCompoundWords }));
