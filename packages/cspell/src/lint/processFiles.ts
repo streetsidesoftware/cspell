@@ -80,10 +80,11 @@ function prefetch(fileToProcess: FileToProcess, cfg: PrefetchConfig): PrefetchFi
             const fileResult = { ...cachedResult, elapsedTimeMs: getElapsedTimeMs() };
             return { fileResult };
         }
-        const { languageId, locale } = cfg;
+        const { languageId, locale, forceCheck } = cfg;
+        const { configLoader, root, stopConfigSearchAt } = cfg.documentConfigOptions;
         const checkResult = await shouldCheckDocument(
             { uri: url.href, languageId, locale },
-            { ...cfg.documentConfigOptions, forceCheck: cfg.forceCheck },
+            { forceCheck, configLoader, root, stopConfigSearchAt },
             cfg.config,
         );
         if (!checkResult.shouldCheck) {

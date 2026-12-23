@@ -1,10 +1,4 @@
-import type {
-    CSpellSettingsWithSourceTrace,
-    CSpellUserSettings,
-    DocumentValidatorOptions,
-    IConfigLoader,
-    StopAtLocation,
-} from 'cspell-lib';
+import type { CSpellSettingsWithSourceTrace, CSpellUserSettings, IConfigLoader, StopAtLocation } from 'cspell-lib';
 import { createConfigLoader, getDefaultConfigLoader } from 'cspell-lib';
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
@@ -96,7 +90,7 @@ export class RequestConfigLoader {
             configLoader: this.#loader,
             root: this.#rootUrl,
             stopConfigSearchAt: configInfo.stopConfigSearchAt,
-        } satisfies DocumentValidatorOptions;
+        };
     }
 
     getStats(): ReturnType<IConfigLoader['getStats']> {

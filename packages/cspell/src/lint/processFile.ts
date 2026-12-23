@@ -109,13 +109,16 @@ export async function processFile(
     try {
         const { showSuggestions: generateSuggestions, validateDirectives, skipValidation, forceCheck } = cfg.options;
         const numSuggestions = configInfo.config.numSuggestions ?? 5;
+        const { configLoader, root, stopConfigSearchAt } = documentConfigOptions;
         const validateOptions = util.clean({
             generateSuggestions,
             numSuggestions,
             validateDirectives,
             skipValidation,
             forceCheck,
-            ...documentConfigOptions,
+            configLoader,
+            root,
+            stopConfigSearchAt,
         });
         const r = await spellCheckDocument(doc, validateOptions, userSettings);
         // console.warn('filename: %o %o', path.relative(process.cwd(), filename), r.perf);
