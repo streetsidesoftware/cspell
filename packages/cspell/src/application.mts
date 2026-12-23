@@ -1,9 +1,7 @@
 import { opMap, opTap, pipeAsync, toAsyncIterable } from '@cspell/cspell-pipe';
 import type { CSpellReporter, CSpellSettings, RunResult } from '@cspell/cspell-types';
-import { toFileDirURL } from '@cspell/url';
 import type { CheckTextInfo, FeatureFlags, SuggestionsForWordResult, TraceWordResult } from 'cspell-lib';
 import {
-    checkTextDocument,
     getDefaultSettings,
     getGlobalSettingsAsync,
     mergeSettings,
@@ -12,6 +10,7 @@ import {
     traceWordsAsync,
 } from 'cspell-lib';
 
+import { checkFile } from './check/index.js';
 import { getReporter } from './cli-reporter.js';
 import type { InitOptions } from './config/index.js';
 import { configInit } from './config/index.js';
@@ -26,7 +25,6 @@ import { fixLegacy } from './options.js';
 import { simpleRepl } from './repl/index.js';
 import { finalizeReporter } from './reporters/index.js';
 import { readConfigOrThrow } from './request/index.js';
-import { fileInfoToDocument, readFileInfo } from './util/fileHelper.js';
 import { readStdin } from './util/stdin.js';
 import { getTimeMeasurer } from './util/timer.js';
 import * as util from './util/util.js';
@@ -88,21 +86,7 @@ export async function* trace(words: string[], options: TraceOptions): AsyncItera
 export type CheckTextResult = CheckTextInfo;
 
 export async function checkText(filename: string, options: BaseOptions & LegacyOptions): Promise<CheckTextResult> {
-    options = fixLegacy(options);
-    const configInfo = await readConfigOrThrow(options.config);
-    const fileInfo = await readFileInfo(filename);
-    const { locale, languageId, validateDirectives } = options;
-    const doc = fileInfoToDocument(fileInfo, languageId, locale);
-    const settingsFromCommandLine = util.clean({
-        languageId,
-        language: locale,
-        loadDefaultConfiguration: options.defaultConfiguration,
-    });
-    const settings = mergeSettings(configInfo.config, settingsFromCommandLine);
-    const { stopConfigSearchAt } = configInfo;
-    const envRoot = getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
-    const root = envRoot ? toFileDirURL(envRoot) : undefined;
-    return checkTextDocument(doc, util.clean({ validateDirectives, stopConfigSearchAt, root }), settings);
+    return checkFile(filename, options);
 }
 
 export async function* suggestions(

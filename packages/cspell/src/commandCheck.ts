@@ -3,11 +3,12 @@ import type { Command } from 'commander';
 import { Option as CommanderOption } from 'commander';
 
 import * as App from './application.mjs';
-import { checkText } from './application.mjs';
+import { checkFiles } from './check/index.js';
 import { collect } from './commandHelpers.js';
 import { console } from './console.js';
 import type { BaseOptions } from './options.js';
-import { CheckFailed, ConfigReadError } from './util/errors.js';
+import type { NodeError } from './util/errors.js';
+import { CheckFailed } from './util/errors.js';
 
 type CheckCommandOptions = BaseOptions & { json: boolean };
 
@@ -53,18 +54,14 @@ export function commandCheck(prog: Command): Command {
 
 async function processRequestAnsi(files: string[], options: CheckCommandOptions): Promise<number> {
     let issueCount = 0;
-    for (const filename of files) {
-        let result: App.CheckTextResult;
-        try {
-            result = await checkText(filename, options);
-        } catch (e) {
-            if (e instanceof ConfigReadError) throw e;
-            logFileHeader(filename);
-            const message = isErrNoEnt(e) ? 'File not found' : String(e);
+    for await (const { filename, result, error } of checkFiles(files, options)) {
+        if (filename === undefined) throw error;
+        logFileHeader(filename);
+        if (error) {
+            const message = toMessage(error);
             console.error(`${message} "${filename}"`);
             throw new CheckFailed(message, 1);
         }
-        logFileHeader(filename);
         for (const item of result.items) {
             const fn =
                 item.flagIE === App.IncludeExcludeFlag.EXCLUDE
@@ -98,22 +95,18 @@ async function processRequestJSON(files: string[], options: CheckCommandOptions)
 
     const results: FileResult[] = [];
 
-    for (const filename of files) {
-        try {
-            const result = await checkText(filename, options);
-            results.push({
-                filename,
-                items: result.items,
-            });
-            for (const item of result.items) {
-                issueCount += item.isError ? 1 : 0;
-            }
-        } catch (e) {
-            if (e instanceof ConfigReadError) throw e;
-            const message = isErrNoEnt(e) ? 'File not found' : String(e);
+    for await (const { filename, result, error } of checkFiles(files, options)) {
+        if (filename === undefined) throw error;
+        if (error) {
+            const message = toMessage(error);
             results.push({ filename, error: message });
             console.log(JSON.stringify(results, undefined, 2));
             throw new CheckFailed(message, 1);
+        }
+        const { items } = result;
+        results.push({ filename, items });
+        for (const item of items) {
+            issueCount += item.isError ? 1 : 0;
         }
     }
 
@@ -121,6 +114,6 @@ async function processRequestJSON(files: string[], options: CheckCommandOptions)
     return issueCount;
 }
 
-function isErrNoEnt(error: unknown): boolean {
-    return (error as NodeJS.ErrnoException)?.code === 'ENOENT';
+function toMessage(error: NodeError): string {
+    return error.code === 'ENOENT' ? 'File not found' : String(error);
 }
