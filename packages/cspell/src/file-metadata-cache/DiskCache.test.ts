@@ -154,6 +154,27 @@ describe('DiskCache', () => {
             expect(descriptor.meta?.data).toEqual({ v: calcVersion('version'), r: data, d: [] });
         });
 
+        test('shares equal data between files', async () => {
+            const descriptors: Record<string, { meta: DiskCacheMeta<TestData> }> = {
+                loaded: entry({ count: 1, words: ['example'] }),
+                fileA: { meta: {} },
+                fileB: { meta: {} },
+                different: { meta: {} },
+            };
+            const fileEntryCache = await getFileEntryCache();
+            fileEntryCache.getFileDescriptor.mockImplementation((file: string) => descriptors[file]);
+
+            await diskCache.get('loaded');
+            await diskCache.set('fileA', { count: 1, words: ['example'] }, []);
+            await diskCache.set('fileB', { count: 1, words: ['example'] }, []);
+            await diskCache.set('different', { count: 1, words: ['other'] }, []);
+
+            const { loaded, fileA, fileB, different } = descriptors;
+            expect(fileA.meta?.data?.r).toBe(loaded.meta?.data?.r);
+            expect(fileB.meta?.data).toBe(fileA.meta?.data);
+            expect(different.meta?.data?.r).toEqual({ count: 1, words: ['other'] });
+        });
+
         test('handles remote dependencies', { timeout: 60_000 }, async () => {
             const descriptor: { meta: DiskCacheMeta<TestData> } = { meta: { size: 0 } };
             const fileEntryCache = await getFileEntryCache();
