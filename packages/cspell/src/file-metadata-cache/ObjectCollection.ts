@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 interface Tree<V extends object> {
     v?: V;
     c?: Map<string, Map<unknown, Tree<V>>>;
@@ -41,132 +39,96 @@ export class ShallowObjectCollection<T extends object> {
     }
 }
 
-interface Value {
-    string?: string;
-    number?: number;
-    boolean?: boolean;
-    object?: object;
-    array?: Array<unknown>;
-    bigint?: bigint;
-    function?: any;
-    symbol?: symbol;
-    undefined?: undefined;
-    null?: null;
-}
+/** The number of objects to add before the older ones move to their second chance. */
+const DEFAULT_MAX_SIZE = 10_000;
 
-type Types = keyof Value;
-
-// type TypeMask = {
-//     [K in Types]?: boolean;
-// };
-
-interface Col {
-    v?: Value;
-    c?: Record<string, Map<unknown, Col>>;
-}
-
-interface CollectionRoot extends Col {
-    contains: WeakMap<any, any>;
-}
-
+/**
+ * A collection of unique objects.
+ *
+ * Equal objects become one object, at every level of nesting.
+ *
+ * To limit memory, it only remembers objects that were used recently. When an equal object comes back much later, the
+ * two can stay separate.
+ */
 export class Collection {
-    private col: CollectionRoot = { contains: new Map() };
+    readonly #maxSize: number;
+    /** Identifies each unique object in the keys of the objects that contain it. */
+    readonly #ids = new WeakMap<object, number>();
+    #nextId = 0;
+    #recent = new Map<string, object>();
+    #secondChance = new Map<string, object>();
+
+    constructor(maxSize: number = DEFAULT_MAX_SIZE) {
+        this.#maxSize = maxSize;
+    }
 
     /**
-     * Add a plain object to the collection.
-     * The actual object used is returned.
-     * By adding the object to the collection, it is now owned by the collection.
-     * Do not add class objects.
-     * @param v any object or primitive
-     * @returns v or the matching object.
+     * Add a value to the collection.
+     *
+     * The value is now owned by the collection:
+     * - It is frozen, along with its nested objects.
+     * - Its nested objects can be replaced by equal ones.
+     *
+     * @param value - plain data, as in JSON, without circular references.
+     * @returns the equal object that is already in the collection, or `value`.
      */
-    add<T>(v: T): T {
-        return addToCollection(this.col, v);
+    add<T>(value: T): T {
+        return isObject(value) ? this.#addObject(value) : value;
+    }
+
+    #addObject<T extends object>(obj: T): T {
+        if (this.#ids.has(obj)) return obj;
+
+        const key = this.#shareNestedObjects(obj);
+        const found = this.#find(key);
+        // Objects with the same key have the same content.
+        if (found) return found as T;
+
+        this.#ids.set(obj, this.#nextId++);
+        this.#remember(key, obj);
+        return Object.freeze(obj);
+    }
+
+    /**
+     * Replace the nested objects by the unique ones.
+     * @returns the key that identifies the content of the object.
+     */
+    #shareNestedObjects(obj: object): string {
+        const isArray = Array.isArray(obj);
+        const isFrozen = Object.isFrozen(obj);
+        const fields = obj as Record<string, unknown>;
+        let key = isArray ? '[' : '{';
+        for (const [name, value] of Object.entries(obj)) {
+            if (value === undefined && !isArray) continue;
+            const unique = this.add(value);
+            if (unique !== value && !isFrozen) {
+                fields[name] = unique;
+            }
+            const content = isObject(unique) ? `#${this.#ids.get(unique)}` : JSON.stringify(unique);
+            key += `${JSON.stringify(name)}:${content},`;
+        }
+        return key;
+    }
+
+    #find(key: string): object | undefined {
+        const recent = this.#recent.get(key);
+        if (recent) return recent;
+        const found = this.#secondChance.get(key);
+        if (found) {
+            this.#remember(key, found);
+        }
+        return found;
+    }
+
+    #remember(key: string, obj: object): void {
+        if (this.#recent.size >= this.#maxSize) {
+            this.#secondChance = this.#recent;
+            this.#recent = new Map();
+        }
+        this.#recent.set(key, obj);
     }
 }
 
-// const objectLike: TypeMask = {
-//     array: true,
-//     object: true,
-// };
-
-function addToCollection<T>(root: CollectionRoot, v: T): T {
-    const known = root.contains;
-
-    function addValToCol(c: Col, v: T): T {
-        const t = toValueType(v);
-        const val = c.v || Object.create(null);
-        const r = val[t] ?? v;
-        val[t] = r;
-        c.v = val;
-        return val[t];
-    }
-
-    function walk(col: Col, path: [string, any][]): Col {
-        path = path.filter((entry) => entry[1] !== undefined).sort((a, b) => compare(a[0], b[0]));
-
-        for (const [k, v] of path) {
-            const c: Record<string, Map<any, Col>> = col.c || Object.create(null);
-            col.c = c;
-            const m = c[k] || new Map();
-            c[k] = m;
-            const has = m.get(v);
-            col = has || Object.create(null);
-            if (!has) {
-                m.set(v, col);
-            }
-        }
-        return col;
-    }
-
-    function normalizeObjectEntries(entries: [string, any][]): [string, any][] {
-        for (const entry of entries) {
-            entry[1] = add(entry[1]);
-        }
-        return entries;
-    }
-
-    function normalizeToPath<T>(v: T): [string, any][] {
-        if (typeof v !== 'object' || !v) {
-            return [['', v]];
-        }
-
-        const entries = normalizeObjectEntries(Object.entries(v));
-        const obj: any = v;
-
-        if (!Object.isFrozen(v)) {
-            for (const [k, v] of entries) {
-                obj[k] = v;
-            }
-            Object.freeze(obj);
-        }
-        return entries;
-    }
-
-    function add(v: T): T {
-        const isObjectLike = typeof v === 'object' && !!v;
-        if (isObjectLike) {
-            const cached = known.get(v);
-            if (cached !== undefined) {
-                return cached;
-            }
-            known.set(v, v);
-        }
-        const path = normalizeToPath(v);
-        const c = walk(root, path);
-        const r = addValToCol(c, v);
-        if (isObjectLike) {
-            known.set(v, r);
-        }
-        return r;
-    }
-    return add(v);
-}
-
-function toValueType(v: any): Types {
-    const t = typeof v;
-    if (t !== 'object') return t;
-    if (Array.isArray(v)) return 'array';
-    if (v === null) return 'null';
-    return t;
+function isObject(value: unknown): value is object {
+    return typeof value === 'object' && value !== null;
 }
