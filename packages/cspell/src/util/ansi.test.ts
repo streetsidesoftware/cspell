@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { pruneTextEnd, pruneTextStart, width } from './ansi.js';
+import { ansiWidth, pruneAnsiTextEnd, pruneAnsiTextStart, pruneTextEnd, pruneTextStart, width } from './ansi.js';
 
 describe('Validate Pad', () => {
     test.each`
@@ -68,5 +68,42 @@ describe('Validate Pad', () => {
         ${aeAccent.repeat(6)}        | ${6}  | ${'…' + eAccent + aeAccent.repeat(2)}
     `('pruneStart $text $width', ({ text, width, expected }) => {
         expect(pruneTextStart(text, width)).toBe(expected);
+    });
+
+    // cspell:ignore bcde cdef
+    const red = (s: string) => `\u001B[31m${s}\u001B[39m`;
+
+    test.each`
+        text                              | width | expected
+        ${red('abcdef')}                  | ${6}  | ${red('abcdef')}
+        ${red('abcdef')}                  | ${5}  | ${red('abc…')}
+        ${red('abcd') + 'e'}              | ${5}  | ${red('abcd') + 'e'}
+        ${red('abc') + 'def'}             | ${5}  | ${red('abc') + '…'}
+        ${red('abcd') + 'ef'}             | ${5}  | ${red('abcd') + '…'}
+        ${red('abc') + 'd' + red('ef')}   | ${5}  | ${red('abc') + 'd' + red('…')}
+        ${red('abcd') + 'e' + red('f')}   | ${5}  | ${red('abcd') + '…' + red('')}
+        ${red('ab') + 'cdef' + red('gh')} | ${5}  | ${red('ab') + 'c…' + red('')}
+        ${red('ab') + 'c'}                | ${1}  | ${red('…')}
+    `('pruneAnsiTextEnd $text $width', ({ text, width, expected }) => {
+        const result = pruneAnsiTextEnd(text, width);
+        expect(result).toBe(expected);
+        expect(ansiWidth(result)).toBeLessThanOrEqual(width);
+    });
+
+    test.each`
+        text                              | width | expected
+        ${red('abcdef')}                  | ${6}  | ${red('abcdef')}
+        ${red('abcdef')}                  | ${5}  | ${red('…def')}
+        ${'a' + red('bcde')}              | ${5}  | ${'a' + red('bcde')}
+        ${'abc' + red('def')}             | ${5}  | ${'…' + red('def')}
+        ${'ab' + red('cdef')}             | ${5}  | ${'…' + red('cdef')}
+        ${red('ab') + 'c' + red('def')}   | ${5}  | ${red('…') + 'c' + red('def')}
+        ${red('a') + 'b' + red('cdef')}   | ${5}  | ${red('') + '…' + red('cdef')}
+        ${red('ab') + 'cdef' + red('gh')} | ${5}  | ${red('') + '…f' + red('gh')}
+        ${'a' + red('bc')}                | ${1}  | ${red('…')}
+    `('pruneAnsiTextStart $text $width', ({ text, width, expected }) => {
+        const result = pruneAnsiTextStart(text, width);
+        expect(result).toBe(expected);
+        expect(ansiWidth(result)).toBeLessThanOrEqual(width);
     });
 });
