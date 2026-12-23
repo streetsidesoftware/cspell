@@ -15,7 +15,7 @@ import { isUrlLike, toFilePathOrHref } from '@cspell/url';
 import type { FileDataCache } from './FileDataCache.js';
 import type { FileDescriptor, FileEntryCache } from './fileEntryCache.js';
 import { createFromFile } from './fileEntryCache.js';
-import { ShallowObjectCollection } from './ObjectCollection.js';
+import { Collection, ShallowObjectCollection } from './ObjectCollection.js';
 
 /**
  * This is the data cached.
@@ -83,7 +83,7 @@ export class DiskCache<T extends object> implements FileDataCache<T> {
     private dependencyCache: Map<string, Dependency> = new Map();
     private dependencyCacheTree: DependencyCacheTree = {};
     private objectCollection = new ShallowObjectCollection<CachedData<T>>();
-    private ocData = new ShallowObjectCollection<T>();
+    private ocData = new Collection();
     readonly version: string;
 
     constructor(
@@ -130,7 +130,7 @@ export class DiskCache<T extends object> implements FileDataCache<T> {
         if (dd.d) {
             dd.d = setTreeEntry(this.dependencyCacheTree, dd.d);
         }
-        dd.r = this.ocData.get(result);
+        dd.r = this.ocData.add(result);
         meta.data = this.objectCollection.get(dd);
 
         return dd.r;
@@ -145,7 +145,7 @@ export class DiskCache<T extends object> implements FileDataCache<T> {
 
         meta.data = this.objectCollection.get({
             v: this.version,
-            r: this.ocData.get(data),
+            r: this.ocData.add(data),
             d: await this.calcDependencyHashes(dependsUponFiles),
             ...(this.contextTag ? { o: this.contextTag } : {}),
         });
@@ -160,7 +160,7 @@ export class DiskCache<T extends object> implements FileDataCache<T> {
         this.dependencyCache.clear();
         this.dependencyCacheTree = {};
         this.objectCollection = new ShallowObjectCollection<CachedData<T>>();
-        this.ocData = new ShallowObjectCollection<T>();
+        this.ocData = new Collection();
     }
 
     private async calcDependencyHashes(dependsUponFiles: string[]): Promise<Dependency[]> {

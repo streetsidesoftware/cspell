@@ -8,6 +8,8 @@ export interface FileDataCache<T> {
     get(filename: string): Promise<T | undefined>;
     /**
      * Stores the data for a file.
+     *
+     * Don't change the data afterwards: files with equal data can share it, and it can be frozen.
      * @param dependsUponFiles - The data is only valid while these files are unchanged.
      */
     set(filename: string, data: T, dependsUponFiles: string[]): Promise<void>;
