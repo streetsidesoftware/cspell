@@ -65,13 +65,17 @@ describe('Config File Helper', () => {
         expect(result).toEqual({ config: {}, urls: [], stopConfigSearchAt: stopAtRoot(environmentSamples) });
     });
 
-    test('throws an error when the specified config file does not exist', async () => {
+    test('a config file that does not exist is a config error', async () => {
         const rootConfig = j(environmentSamples, 'nonexistent.json');
 
         process.env[environmentKeys.CSPELL_CONFIG_PATH] = rootConfig;
 
         const readConfigResult = await readConfig(undefined, environmentSamples);
         expect(readConfigResult.urls).toEqual([pathToFileURL(rootConfig)]);
+        expect(readConfigResult.config).toHaveProperty(
+            ['__importRef', 'error'],
+            expect.objectContaining({ message: expect.stringContaining('Failed to read config file') }),
+        );
     });
 
     test('handles malformed config file gracefully', async () => {

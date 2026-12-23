@@ -1,4 +1,4 @@
-export { readConfig, readConfigOrThrow } from './configFileHelper.js';
+export { readConfigOrThrow } from './configFileHelper.js';
 export { resolveStopFolders } from './configSearchStops.js';
 export type { ConfigInfo, DocumentConfigOptions, RequestConfigLoader } from './RequestConfigLoader.js';
 export { createRequestConfigLoader } from './RequestConfigLoader.js';
