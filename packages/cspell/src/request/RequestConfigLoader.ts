@@ -23,7 +23,7 @@ export interface ConfigInfo {
 /**
  * The options `cspell-lib` needs to load a document's own config.
  *
- * Pass them on as they are.
+ * Pass every one of them to `cspell-lib`. Without `configLoader`, it uses the shared loader.
  */
 export interface DocumentConfigOptions {
     readonly configLoader: IConfigLoader;
