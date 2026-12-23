@@ -127,7 +127,7 @@ export class TrieBlob implements TrieData {
             findExact: this.has.bind(this),
             find: this.find.bind(this),
             nodeToITrieNodeId: trieBlobNodeRefToITrieNodeId,
-            fromITrieNodeId: iTrieNodeIdToTrieBlobNodeRefParts,
+            fromITrieNodeId: (id) => this.#cvtToRefPfx(iTrieNodeIdToTrieBlobNodeRefParts(id)),
             hasCompoundWords: this.hasCompoundWords,
             hasForbiddenWords: this.hasForbiddenWords,
             hasNonStrictWords: this.hasNonStrictWords,
@@ -155,10 +155,14 @@ export class TrieBlob implements TrieData {
     }
 
     /**
-     * Find the node index for the given Utf8 character sequence.
-     * @param nodeIdx - node index to start the search
-     * @param seq - the byte sequence of the character to look for
-     * @returns
+     * Follow the text from the given position in the trie.
+     *
+     * The text can end inside a node's prefix. In the result:
+     * - `prefix` is set when some of the node's prefix is still unmatched. It is the whole prefix, and `pfx` is the
+     *   number of its bytes already matched.
+     * - `prefix` is `undefined` when the node has no prefix, or all of it was matched.
+     *
+     * @returns the position where the text ends, or `undefined` if the text is not in the trie.
      */
     #findNode(nodeRef: Ref | undefined, text: string): RefPfx | undefined {
         if (!nodeRef) return undefined;
@@ -177,9 +181,13 @@ export class TrieBlob implements TrieData {
             const prefixIdx = node >>> pfxShift;
             prefix ||= prefixIdx ? this.#stringTable.getStringBytes(prefixIdx) : undefined;
             const pfxCursor = prefix && createUint8ArrayCursor(prefix, pfx);
-            if (pfxCursor && !matchEntirePrefix(t, pfxCursor)) {
-                // If the text is finished, then we are part way through matching the prefix.
-                return t.done ? { nodeIdx, pfx: pfxCursor.i, prefix } : undefined;
+            if (pfxCursor) {
+                if (!matchEntirePrefix(t, pfxCursor)) {
+                    // If the text is finished, then we are part way through matching the prefix.
+                    return t.done ? { nodeIdx, pfx: pfxCursor.i, prefix } : undefined;
+                }
+                // The text ends where the prefix ends. No `prefix` means it has been consumed.
+                if (t.done) return { nodeIdx, pfx: pfxCursor.i, prefix: undefined };
             }
             prefix = undefined;
             pfx = 0;
@@ -213,7 +221,8 @@ export class TrieBlob implements TrieData {
                 nodeIdx = nodes[i >> 2] >>> 8; // TrieBlob.NodeChildRefShift
             }
         }
-        return { nodeIdx, pfx, prefix };
+        // The node may have a prefix that the text did not reach.
+        return { nodeIdx, pfx, prefix: this.#getNodePrefix(nodeIdx, pfx) };
     }
 
     /**
