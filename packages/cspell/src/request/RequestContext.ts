@@ -1,3 +1,5 @@
+import { toFileDirURL } from '@cspell/url';
+
 /**
  * What one API request, such as a call to `lint`, sets for loading its config files.
  *
@@ -10,4 +12,16 @@ export interface RequestContext {
     readonly isRootGiven: boolean;
     readonly legacyGlobBehavior: boolean | undefined;
     readonly envSubstitution: boolean | undefined;
+}
+
+/**
+ * The context of a request that has no root option, such as `trace`.
+ */
+export function createDefaultRequestContext(): RequestContext {
+    return {
+        rootHref: toFileDirURL(process.cwd()).href,
+        isRootGiven: false,
+        legacyGlobBehavior: undefined,
+        envSubstitution: undefined,
+    };
 }

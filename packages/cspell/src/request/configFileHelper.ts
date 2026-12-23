@@ -22,13 +22,29 @@ export function readConfig(
 }
 
 /**
- * Read the config for a command that has no reporter to report config errors.
+ * Load the config of a request that has no reporter to report config errors.
+ */
+export async function loadConfigOrThrow(
+    configLoader: RequestConfigLoader,
+    configFile: BaseOptions['config'],
+): Promise<ConfigInfo> {
+    const configInfo = await configLoader.loadConfig(configFile);
+    assertConfigWasRead(configInfo);
+    return configInfo;
+}
+
+/**
+ * Read the config for a command that has no reporter to report config errors, with the shared config loader.
  *
  * Without a named config, search from the current folder, as `lint` does when no root is given.
  */
 export async function readConfigOrThrow(configFile: BaseOptions['config']): Promise<ConfigInfo> {
     const configInfo = await readConfig(configFile, process.cwd());
+    assertConfigWasRead(configInfo);
+    return configInfo;
+}
+
+function assertConfigWasRead(configInfo: ConfigInfo): void {
     const errors = extractImportErrors(configInfo.config);
     if (errors.length) throw new ConfigReadError(errors.map((ref) => ref.error));
-    return configInfo;
 }

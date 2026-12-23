@@ -7,7 +7,7 @@ import { createConfigLoader, getDefaultConfigLoader } from 'cspell-lib';
 import { describe, expect, test, vi } from 'vitest';
 
 import { pathSamples } from '../test/test.helper.js';
-import { createRequestConfigLoader, DisposableRequestConfigLoader } from './RequestConfigLoader.js';
+import { createRequestConfigLoader, RequestConfigLoader } from './RequestConfigLoader.js';
 import type { RequestContext } from './RequestContext.js';
 
 const rootUrl = toFileDirURL(path.join(pathSamples, 'environment_config'));
@@ -47,11 +47,11 @@ describe('RequestConfigLoader', () => {
         const libLoader: IConfigLoader = createConfigLoader();
         const dispose = vi.spyOn(libLoader, 'dispose');
         {
-            using _ = new DisposableRequestConfigLoader(libLoader, rootUrl);
+            using _ = new RequestConfigLoader(libLoader, rootUrl);
             expect(dispose).not.toHaveBeenCalled();
         }
         expect(dispose).toHaveBeenCalledTimes(1);
-        new DisposableRequestConfigLoader(libLoader, rootUrl).dispose();
+        new RequestConfigLoader(libLoader, rootUrl).dispose();
         expect(dispose).toHaveBeenCalledTimes(2);
     });
 });

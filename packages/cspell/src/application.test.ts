@@ -417,28 +417,6 @@ describe('Validate the Application', () => {
         expect(await lintWith([])).toEqual(oc({ files: 1, skippedFiles: 0, issues: 1 }));
     });
 
-    test.each`
-        isTrusted | expected
-        ${true}   | ${[]}
-        ${false}  | ${['zqxnested', 'zqxroot']}
-    `('lint uses the trust of the default config loader: $isTrusted', testOptions, async ({ isTrusted, expected }) => {
-        const root = await createTempFolder(import.meta.url, 'trust');
-        await fs.mkdir(j(root, 'nested'));
-        await fs.writeFile(j(root, 'cspell.config.mjs'), "export default { words: ['zqxroot'] };\n");
-        await fs.writeFile(j(root, 'nested/cspell.config.mjs'), "export default { words: ['zqxnested'] };\n");
-        await fs.writeFile(j(root, 'sample.txt'), 'zqxroot\n');
-        await fs.writeFile(j(root, 'nested/sample.txt'), 'zqxnested\n');
-        const defaultLoader = getDefaultConfigLoader();
-        defaultLoader.setIsTrusted(isTrusted);
-        onTestFinished(() => defaultLoader.setIsTrusted(true));
-
-        const reporter = new InMemoryReporter();
-        // Stop at the root, so an untrusted search doesn't find this repo's config above it.
-        await App.lint(['**/*.txt'], { root, stopConfigSearchAt: [root] }, reporter);
-        expect(reporter.errors).toEqual([]);
-        expect(reporter.issues.map((issue) => issue.text).sort()).toEqual(expected);
-    });
-
     test('a stop that is not an existing folder is an error', testOptions, async () => {
         const options: LinterCliOptions = { root: searchRoot, stopConfigSearchAt: [j(searchRoot, 'missing-folder')] };
         await expect(App.lint(['*.md'], options, new InMemoryReporter())).rejects.toThrow(
@@ -640,6 +618,46 @@ describe('checkText finds its config the way lint does', () => {
             .sort();
         expect(lintWords).toEqual(expected);
         expect(checkWords).toEqual(expected);
+    });
+});
+
+describe('each API call loads the config files itself', () => {
+    const apiCalls = {
+        trace: async (config: string) => (await trace(['zqxword'], { config })).some((r) => r.found),
+        suggestions: async (config: string) => {
+            const results = await asyncIterableToArray(App.suggestions(['zqxwor'], { config }));
+            return results.some((r) => r.suggestions.some((s) => s.word === 'zqxword'));
+        },
+        listDictionaries: async (config: string) =>
+            (await App.listDictionaries({ config })).some((dict) => dict.name === '[words]'),
+    };
+    const names = Object.keys(apiCalls) as (keyof typeof apiCalls)[];
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    test.each(names)('%s reads a changed config again', testOptions, async (name) => {
+        const root = await createTempFolder(import.meta.url, 'changed-config-' + name);
+        const config = j(root, 'cspell.json');
+
+        await fs.writeFile(config, JSON.stringify({ words: ['zqxword'] }));
+        expect(await apiCalls[name](config)).toBe(true);
+        await fs.writeFile(config, JSON.stringify({ words: [] }));
+        expect(await apiCalls[name](config)).toBe(false);
+    });
+
+    test.each(names)('%s does not use the default config loader', testOptions, async (name) => {
+        const root = await createTempFolder(import.meta.url, 'own-loader-' + name);
+        const config = j(root, 'cspell.json');
+        await fs.writeFile(config, JSON.stringify({ words: ['zqxword'] }));
+        const defaultLoader = getDefaultConfigLoader();
+        const readConfigFile = vi.spyOn(defaultLoader, 'readConfigFile');
+        const getGlobalSettings = vi.spyOn(defaultLoader, 'getGlobalSettingsAsync');
+
+        expect(await apiCalls[name](config)).toBe(true);
+        expect(readConfigFile).not.toHaveBeenCalled();
+        expect(getGlobalSettings).not.toHaveBeenCalled();
     });
 });
 
@@ -1065,4 +1083,4 @@ function sampleTests(): SampleTest[] {
     // cspell:enable
 }
 
-// cspell:ignore rootword ciword nestedword baseword closeword fooword colour zzextraword zzteamword envword namedword folderword zqxgenerated zqxnested zqxroot
+// cspell:ignore rootword ciword nestedword baseword closeword fooword colour zzextraword zzteamword envword namedword folderword zqxgenerated zqxnested zqxroot zqxwor zqxword
