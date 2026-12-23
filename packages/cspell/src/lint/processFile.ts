@@ -48,6 +48,11 @@ export interface ProcessFileOptions {
     readonly userSettings: CSpellSettingsWithSourceTrace;
 }
 
+/**
+ * The config errors and warnings that were reported in this run, so each is reported once.
+ */
+export type ReportedConfigProblems = Pick<ProcessFileOptions, 'configErrors' | 'configWarnings'>;
+
 export async function processFile(
     file: FileToProcess,
     cache: CSpellLintResultCache,
@@ -214,12 +219,8 @@ function reportImportErrors(
 /**
  * @returns 1 if the error was reported, 0 if it was reported before.
  */
-function reportImportError(
-    reporter: ProcessFileReporter,
-    error: Error,
-    processFileOptions: ProcessFileOptions,
-): number {
-    const { configErrors } = processFileOptions;
+function reportImportError(reporter: ProcessFileReporter, error: Error, reported: ReportedConfigProblems): number {
+    const { configErrors } = reported;
     const key = error.toString();
     if (configErrors.has(key)) return 0;
     configErrors.add(key);
@@ -257,12 +258,12 @@ function reportSpellingResultConfigErrors(
 export function reportConfigProblems(
     reporter: ProcessFileReporter,
     config: CSpellSettingsWithSourceTrace,
-    processFileOptions: ProcessFileOptions,
+    reported: ReportedConfigProblems,
 ): number {
     let count = 0;
     for (const ref of extractImportRefs(config)) {
-        if (ref.error) count += reportImportError(reporter, ref.error, processFileOptions);
-        reportImportWarnings(reporter, ref, processFileOptions);
+        if (ref.error) count += reportImportError(reporter, ref.error, reported);
+        reportImportWarnings(reporter, ref, reported);
     }
     return count;
 }
@@ -284,9 +285,9 @@ function reportConfigWarnings(
 function reportImportWarnings(
     reporter: ProcessFileReporter,
     ref: ImportFileRef,
-    processFileOptions: ProcessFileOptions,
+    reported: ReportedConfigProblems,
 ): void {
-    const { configWarnings } = processFileOptions;
+    const { configWarnings } = reported;
     for (const warning of ref.warnings ?? []) {
         const message = `${configWarningText(warning)}\n  File: "${relativeToCwd(ref.filename)}"`;
         if (configWarnings.has(message)) continue;

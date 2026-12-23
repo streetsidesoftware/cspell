@@ -17,7 +17,6 @@ export function readConfig(
     root: string,
     givenStops?: URL[] | undefined,
 ): Promise<ConfigInfo> {
-    // Not disposed, because the loader is shared.
     const configLoader = new RequestConfigLoader(getDefaultConfigLoader(), toFileDirURL(root));
     return configLoader.loadConfig(configFile, givenStops);
 }

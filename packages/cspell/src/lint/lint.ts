@@ -33,7 +33,7 @@ import {
     normalizeFileOrGlobsToRoot,
     normalizeGlobsToRoot,
 } from '../util/glob.js';
-import type { ConfigInfo, DocumentConfigOptions } from '../util/RequestConfigLoader.js';
+import type { ConfigInfo } from '../util/RequestConfigLoader.js';
 import { createRequestConfigLoader } from '../util/RequestConfigLoader.js';
 import type { RequestState } from '../util/RequestState.js';
 import type { SymlinkChecker } from '../util/symlinks.js';
@@ -45,7 +45,6 @@ import { writeFileOrStream } from '../util/writeFile.js';
 import { calcCacheSettings } from './cache/index.js';
 import type { LintRequest } from './LintRequest.js';
 import type { LintRequestState } from './LintRequestState.js';
-import type { ProcessFileOptions } from './processFile.js';
 import { reportConfigProblems } from './processFile.js';
 import type { ProcessFilesOptions } from './processFiles.js';
 import { processFiles, runResult } from './processFiles.js';
@@ -98,8 +97,6 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         const configInfo = await state.configLoader.loadConfig(cfg.configFile, cfg.stopConfigSearchAt);
         const documentConfigOptions = state.configLoader.getDocumentConfigOptions(configInfo);
 
-        const processFileOptions = getProcessFileOptions(configInfo, documentConfigOptions);
-
         configInfo.config = mergeSettings(configInfo.config, cfg.cspellSettingsFromCliOptions);
         const reporterConfig: CSpellReporterConfiguration = util.clean({
             maxNumberOfProblems: configInfo.config.maxNumberOfProblems,
@@ -130,7 +127,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
             reporter.info(`Config Files Found:\n    ${configFiles}\n`, MessageTypes.Info);
         }
 
-        const configErrorCount = reportConfigProblems(reporter, configInfo.config, processFileOptions);
+        const configErrorCount = reportConfigProblems(reporter, configInfo.config, { configErrors, configWarnings });
         if (configErrorCount && cfg.options.exitCode !== false && !cfg.options.continueOnError) {
             return runResult({ errors: configErrorCount });
         }
@@ -206,24 +203,6 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         if (first === undefined) return 'default';
         if (configFiles.length === 1 && typeof first === 'string') return first;
         return configInfo.urls.map((url) => relativeToCwd(url)).join(', ');
-    }
-
-    function getProcessFileOptions(
-        configInfo: ConfigInfo,
-        documentConfigOptions: DocumentConfigOptions,
-    ): ProcessFileOptions {
-        const processFileOptionsGeneral: ProcessFileOptions = {
-            chalk,
-            configInfo,
-            documentConfigOptions,
-            cfg,
-            verboseLevel,
-            useColor,
-            configErrors,
-            configWarnings,
-            userSettings: configInfo.config,
-        };
-        return processFileOptionsGeneral;
     }
 }
 

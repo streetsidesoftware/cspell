@@ -38,15 +38,10 @@ export type DocumentConfigOptions = Readonly<
 /**
  * Loads the configs of one request.
  */
-export class RequestConfigLoader implements Disposable {
+export class RequestConfigLoader {
     readonly #loader: IConfigLoader;
     readonly #rootUrl: URL;
 
-    /**
-     * Use `createRequestConfigLoader` for a request with a loader of its own.
-     *
-     * @param loader - disposed with this object, so don't dispose this object when the loader is shared.
-     */
     constructor(loader: IConfigLoader, rootUrl: URL) {
         this.#loader = loader;
         this.#rootUrl = rootUrl;
@@ -55,10 +50,11 @@ export class RequestConfigLoader implements Disposable {
     /**
      * Load the request's config, and work out where the search for each file's config stops.
      *
-     * The first of these that gives a config is used:
-     * 1. The config files named by `configFile` or, without one, by `CSPELL_CONFIG_PATH`.
-     * 2. The config found by searching from the root.
-     * 3. The config file named by `CSPELL_DEFAULT_CONFIG_PATH`.
+     * - The config files named by `configFile` are used or, without one, the file named by `CSPELL_CONFIG_PATH`. The
+     *   error of a file that can't be read is in the config.
+     * - When no config file is named, search from the root.
+     * - When the search finds nothing, use the file named by `CSPELL_DEFAULT_CONFIG_PATH`. It's ignored when it can't be
+     *   read.
      *
      * @param givenStops - the resolved `--stop-config-search-at` folders.
      */
@@ -105,14 +101,6 @@ export class RequestConfigLoader implements Disposable {
         return this.#loader.getStats();
     }
 
-    dispose(): void {
-        this.#loader.dispose();
-    }
-
-    [Symbol.dispose](): void {
-        this.dispose();
-    }
-
     async #mergeConfigFiles(cfgFiles: CSpellConfigFile[], givenStops: URL[] | undefined): Promise<ConfigInfo> {
         const config = await this.#loader.mergeConfigFilesWithImports(cfgFiles);
         return {
@@ -136,13 +124,35 @@ export class RequestConfigLoader implements Disposable {
 }
 
 /**
+ * A request's config loader that owns its `cspell-lib` loader.
+ *
+ * Declare it with `using`, or call `dispose` when the request ends.
+ */
+export class DisposableRequestConfigLoader extends RequestConfigLoader implements Disposable {
+    readonly #ownLoader: IConfigLoader;
+
+    constructor(ownLoader: IConfigLoader, rootUrl: URL) {
+        super(ownLoader, rootUrl);
+        this.#ownLoader = ownLoader;
+    }
+
+    dispose(): void {
+        this.#ownLoader.dispose();
+    }
+
+    [Symbol.dispose](): void {
+        this.dispose();
+    }
+}
+
+/**
  * Create the config loader for a request.
  *
  * It shares no settings or cached config files with other requests.
  *
  * It is trusted only when the shared loader is, so a program can still call `setIsTrusted` on that one.
  */
-export function createRequestConfigLoader(request: RequestState): RequestConfigLoader {
+export function createRequestConfigLoader(request: RequestState): DisposableRequestConfigLoader {
     const rootUrl = new URL(request.rootHref);
     const loader = createConfigLoader(undefined, {
         root: request.isRootGiven ? rootUrl : undefined,
@@ -150,7 +160,7 @@ export function createRequestConfigLoader(request: RequestState): RequestConfigL
         envSubstitution: request.envSubstitution,
     });
     if (!getDefaultConfigLoader().isTrusted) loader.setIsTrusted(false);
-    return new RequestConfigLoader(loader, rootUrl);
+    return new DisposableRequestConfigLoader(loader, rootUrl);
 }
 
 /**

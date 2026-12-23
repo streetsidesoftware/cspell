@@ -4,7 +4,7 @@ import type { CSpellSettingsWithSourceTrace, ImportFileRef } from 'cspell-lib';
 import { describe, expect, test } from 'vitest';
 
 import type { ProcessFileReporter } from '../reporters/LintFileResult.js';
-import type { ProcessFileOptions } from './processFile.js';
+import type { ReportedConfigProblems } from './processFile.js';
 import { reportConfigProblems } from './processFile.js';
 
 describe('reportConfigProblems', () => {
@@ -25,10 +25,10 @@ describe('reportConfigProblems', () => {
             error: (...params) => calls.push(['error', ...params]),
             warning: (...params) => calls.push(['warning', ...params]),
         };
-        const options = { configErrors: new Set<string>(), configWarnings: new Set<string>() } as ProcessFileOptions;
+        const reported: ReportedConfigProblems = { configErrors: new Set(), configWarnings: new Set() };
 
-        expect(reportConfigProblems(reporter, config, options)).toBe(1);
-        expect(reportConfigProblems(reporter, config, options)).toBe(0);
+        expect(reportConfigProblems(reporter, config, reported)).toBe(1);
+        expect(reportConfigProblems(reporter, config, reported)).toBe(0);
         expect(calls).toEqual([
             ['error', 'Configuration', error],
             ['warning', 'A test warning for a.\n  File: "a.json"', warningA],
