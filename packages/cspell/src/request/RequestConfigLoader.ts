@@ -1,9 +1,9 @@
 import type { CSpellSettingsWithSourceTrace, CSpellUserSettings, IConfigLoader, StopAtLocation } from 'cspell-lib';
-import { createConfigLoader, getDefaultConfigLoader } from 'cspell-lib';
+import { createConfigLoader, extractImportErrors } from 'cspell-lib';
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
 import type { BaseOptions, CSpellConfigFile } from '../options.js';
-import { toError } from '../util/errors.js';
+import { ConfigReadError, toError } from '../util/errors.js';
 import { filenameToUrl } from '../util/fileHelper.js';
 import { calcFileConfigSearchStops } from './configSearchStops.js';
 import type { RequestContext } from './RequestContext.js';
@@ -32,7 +32,7 @@ export interface ConfigLoadingOptions {
 /**
  * Loads the configs of one request.
  */
-export class RequestConfigLoader {
+export class RequestConfigLoader implements Disposable {
     readonly #loader: IConfigLoader;
     readonly #rootUrl: URL;
 
@@ -79,6 +79,16 @@ export class RequestConfigLoader {
     }
 
     /**
+     * Load the request's config, for a request that has no reporter to report config errors.
+     */
+    async loadConfigOrThrow(configFile: BaseOptions['config']): Promise<ConfigInfo> {
+        const configInfo = await this.loadConfig(configFile);
+        const errors = extractImportErrors(configInfo.config);
+        if (errors.length) throw new ConfigReadError(errors.map((ref) => ref.error));
+        return configInfo;
+    }
+
+    /**
      * Get the options for loading more configs in the request with this loader.
      *
      * @param configInfo - the request's config, from `loadConfig`.
@@ -91,8 +101,20 @@ export class RequestConfigLoader {
         };
     }
 
+    getGlobalSettings(): Promise<CSpellSettingsWithSourceTrace> {
+        return this.#loader.getGlobalSettingsAsync();
+    }
+
     getStats(): ReturnType<IConfigLoader['getStats']> {
         return this.#loader.getStats();
+    }
+
+    dispose(): void {
+        this.#loader.dispose();
+    }
+
+    [Symbol.dispose](): void {
+        this.dispose();
     }
 
     async #mergeConfigFiles(cfgFiles: CSpellConfigFile[], givenStops: URL[] | undefined): Promise<ConfigInfo> {
@@ -118,33 +140,11 @@ export class RequestConfigLoader {
 }
 
 /**
- * A request's config loader that owns its `cspell-lib` loader, and disposes of it.
- */
-export class DisposableRequestConfigLoader extends RequestConfigLoader implements Disposable {
-    readonly #ownLoader: IConfigLoader;
-
-    constructor(ownLoader: IConfigLoader, rootUrl: URL) {
-        super(ownLoader, rootUrl);
-        this.#ownLoader = ownLoader;
-    }
-
-    dispose(): void {
-        this.#ownLoader.dispose();
-    }
-
-    [Symbol.dispose](): void {
-        this.dispose();
-    }
-}
-
-/**
  * Create the config loader for a request.
  *
  * It shares no settings or cached config files with other requests.
- *
- * It is trusted only when the shared loader is, so a program can still call `setIsTrusted` on that one.
  */
-export function createRequestConfigLoader(context: RequestContext): DisposableRequestConfigLoader {
+export function createRequestConfigLoader(context: RequestContext): RequestConfigLoader {
     const rootUrl = new URL(context.rootHref);
     const loader = createConfigLoader(undefined, {
         root: context.isRootGiven ? rootUrl : undefined,
@@ -154,8 +154,7 @@ export function createRequestConfigLoader(context: RequestContext): DisposableRe
     // The new loader has nothing to clear. This makes it import JavaScript configs under a new URL. Without that, Node.js
     // returns the module it loaded for an earlier request, even when the file has changed.
     loader.clearCachedSettingsFiles();
-    if (!getDefaultConfigLoader().isTrusted) loader.setIsTrusted(false);
-    return new DisposableRequestConfigLoader(loader, rootUrl);
+    return new RequestConfigLoader(loader, rootUrl);
 }
 
 /**

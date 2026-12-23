@@ -1,9 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { getDefaultConfigLoader } from 'cspell-lib';
 import { describe, expect, onTestFinished, test, vi } from 'vitest';
 
+import { RequestConfigLoader } from '../request/RequestConfigLoader.js';
 import { createTempFolder } from '../test/test.helper.js';
 import { asyncIterableToArray } from '../util/async.js';
 import { ConfigReadError } from '../util/errors.js';
@@ -42,10 +42,10 @@ describe('checkFiles', () => {
 
     test('loads the config once', async () => {
         const { a, b, config } = await createFiles();
-        const readConfigFile = vi.spyOn(getDefaultConfigLoader(), 'readConfigFile');
-        onTestFinished(() => readConfigFile.mockRestore());
+        const loadConfig = vi.spyOn(RequestConfigLoader.prototype, 'loadConfig');
+        onTestFinished(() => loadConfig.mockRestore());
         await asyncIterableToArray(checkFiles([a, b, a], { config }));
-        expect(readConfigFile.mock.calls.filter(([file]) => file === config)).toHaveLength(1);
+        expect(loadConfig).toHaveBeenCalledTimes(1);
     });
 
     test.each`

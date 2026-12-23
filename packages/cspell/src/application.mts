@@ -1,14 +1,7 @@
 import { opMap, opTap, pipeAsync, toAsyncIterable } from '@cspell/cspell-pipe';
 import type { CSpellReporter, CSpellSettings, RunResult } from '@cspell/cspell-types';
 import type { CheckTextInfo, FeatureFlags, SuggestionsForWordResult, TraceWordResult } from 'cspell-lib';
-import {
-    getDefaultSettings,
-    getGlobalSettingsAsync,
-    mergeSettings,
-    SuggestionError,
-    suggestionsForWords,
-    traceWordsAsync,
-} from 'cspell-lib';
+import { getDefaultSettings, mergeSettings, SuggestionError, suggestionsForWords, traceWordsAsync } from 'cspell-lib';
 
 import { checkFile } from './check/index.js';
 import { getReporter } from './cli-reporter.js';
@@ -24,7 +17,7 @@ import type { BaseOptions, LegacyOptions, LinterCliOptions, SuggestionOptions, T
 import { fixLegacy } from './options.js';
 import { simpleRepl } from './repl/index.js';
 import { finalizeReporter } from './reporters/index.js';
-import { readConfigOrThrow } from './request/index.js';
+import { createDefaultRequestContext, createRequestConfigLoader } from './request/index.js';
 import { readStdin } from './util/stdin.js';
 import { getTimeMeasurer } from './util/timer.js';
 import * as util from './util/util.js';
@@ -67,7 +60,8 @@ export async function* trace(words: string[], options: TraceOptions): AsyncItera
     options = fixLegacy(options);
     const iWords = options.stdin ? toAsyncIterable(words, readStdin()) : words;
     const { languageId, locale, allowCompoundWords, ignoreCase } = options;
-    const configInfo = await readConfigOrThrow(options.config);
+    using configLoader = createRequestConfigLoader(createDefaultRequestContext());
+    const configInfo = await configLoader.loadConfigOrThrow(options.config);
     const loadDefault = options.defaultConfiguration ?? configInfo.config.loadDefaultConfiguration ?? true;
     const additionalSettings: CSpellSettings = {};
     if (options.dictionary) {
@@ -76,7 +70,7 @@ export async function* trace(words: string[], options: TraceOptions): AsyncItera
 
     const config = mergeSettings(
         await getDefaultSettings(loadDefault),
-        await getGlobalSettingsAsync(),
+        await configLoader.getGlobalSettings(),
         configInfo.config,
         additionalSettings,
     );
@@ -94,7 +88,10 @@ export async function* suggestions(
     options: SuggestionOptions,
 ): AsyncIterable<TimedSuggestionsForWordResult> {
     options = fixLegacy(options);
-    const configInfo = await readConfigOrThrow(options.config);
+    using configLoader = createRequestConfigLoader(createDefaultRequestContext());
+    const configInfo = await configLoader.loadConfigOrThrow(options.config);
+    const loadingOptions = configLoader.getConfigLoadingOptions(configInfo);
+    const suggestionOptions = util.clean({ ...options, configLoader: loadingOptions.configLoader });
     let timer: undefined | (() => number);
     function tapStart() {
         timer = getTimeMeasurer();
@@ -113,10 +110,7 @@ export async function* suggestions(
           ? pipeAsync(toAsyncIterable(words, readStdin()), opTap(tapStart))
           : words.map(mapStart);
     try {
-        const results = pipeAsync(
-            suggestionsForWords(iWords, util.clean({ ...options }), configInfo.config),
-            opMap(mapEnd),
-        );
+        const results = pipeAsync(suggestionsForWords(iWords, suggestionOptions, configInfo.config), opMap(mapEnd));
         yield* results;
     } catch (e) {
         if (!(e instanceof SuggestionError)) throw e;
