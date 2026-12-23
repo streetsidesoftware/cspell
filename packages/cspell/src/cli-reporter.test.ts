@@ -117,6 +117,40 @@ describe('cli-reporter perf summary', () => {
     });
 });
 
+describe('cli-reporter errors', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    test('shows the label and the message', () => {
+        const lines = captureStderr();
+        const reporter = getReporter({ fileGlobs: [], progress: false });
+        reporter.error('Linter', new Error('Invalid max file size'));
+        expect(lines.join('')).toBe('Linter: Invalid max file size\n');
+    });
+
+    test('shows the label alone when the message is empty', () => {
+        const lines = captureStderr();
+        const reporter = getReporter({ fileGlobs: [], progress: false });
+        reporter.error('Linter', new Error(''));
+        expect(lines.join('')).toBe('Linter\n');
+    });
+
+    test('shows the label and the whole error with debug', () => {
+        const lines = captureStderr();
+        const reporter = getReporter({ fileGlobs: [], progress: false, debug: true });
+        reporter.error('Linter', new Error('Invalid max file size'));
+        expect(lines.join('').split('\n')[0]).toBe('Linter: Error: Invalid max file size');
+    });
+
+    function captureStderr(): string[] {
+        vi.spyOn(console.stderrChannel, 'getColorLevel').mockReturnValue(0);
+        const lines: string[] = [];
+        vi.spyOn(console.stderrChannel, 'write').mockImplementation((msg) => lines.push(msg));
+        return lines;
+    }
+});
+
 describe('cli-reporter issue file names', () => {
     afterEach(() => {
         vi.restoreAllMocks();

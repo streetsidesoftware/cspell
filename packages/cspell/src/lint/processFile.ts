@@ -95,7 +95,7 @@ export async function processFile(
     if (fileInfo.errorCode) {
         if (fileInfo.errorCode !== 'EISDIR' && cfg.options.mustFindFiles) {
             const err = new LinterError(`File not found: "${filename}"`);
-            reporter.error('Linter:', err);
+            reporter.error('Linter', err);
             result.errors += 1;
         }
         return result;

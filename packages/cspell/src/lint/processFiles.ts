@@ -208,7 +208,7 @@ export async function processFiles(
                 skippedReason: fetchResult.skipReason,
             };
             if (fetchResult.error) {
-                new ReportItemCollector(result).error('Linter:', fetchResult.error);
+                new ReportItemCollector(result).error('Linter', fetchResult.error);
                 result.errors = 1;
             }
             return { filename, sequence, sequenceSize, result };
