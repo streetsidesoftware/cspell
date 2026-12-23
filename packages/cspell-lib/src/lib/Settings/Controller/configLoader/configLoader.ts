@@ -250,8 +250,10 @@ export class ConfigLoader implements IConfigLoader {
      * The bundled inline dictionaries are cached by their word lists. A separate copy for each loader would build them
      * again.
      */
-    static #defaultSettings: Promise<CSpellSettingsI> | undefined;
+    static #sharedDefaultSettings: Promise<CSpellSettingsI> | undefined;
 
+    /** Kept, so the settings this loader gives don't change when the shared ones are cleared. */
+    #defaultSettings: Promise<CSpellSettingsI> | undefined;
     #onReady: Promise<void> | undefined;
     readonly fileResolver: FileResolver;
     #isTrusted = true;
@@ -386,8 +388,8 @@ export class ConfigLoader implements IConfigLoader {
 
     public getDefaultSettings(useDefaultDictionaries = true): Promise<CSpellSettingsI> {
         if (!useDefaultDictionaries) return Promise.resolve(_defaultSettingsBasis);
-        ConfigLoader.#defaultSettings ??= ConfigLoader.#loadDefaultSettings();
-        return ConfigLoader.#defaultSettings;
+        this.#defaultSettings ??= ConfigLoader.#sharedDefaultSettings ??= ConfigLoader.#loadDefaultSettings();
+        return this.#defaultSettings;
     }
 
     /**
@@ -411,14 +413,15 @@ export class ConfigLoader implements IConfigLoader {
     }
 
     /**
-     * The next loader that is asked for the default settings loads them again.
+     * Clear the shared default settings. A loader that already has them keeps them until its own cache is cleared.
      */
     static clearDefaultSettings(): void {
-        ConfigLoader.#defaultSettings = undefined;
+        ConfigLoader.#sharedDefaultSettings = undefined;
     }
 
     public clearCachedSettingsFiles(): void {
         this.globalSettings = undefined;
+        this.#defaultSettings = undefined;
         this.cachedConfig.clear();
         this.cachedConfigFiles.clear();
         this.configSearch.clearCache();

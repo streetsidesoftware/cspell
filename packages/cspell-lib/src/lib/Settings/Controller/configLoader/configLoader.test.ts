@@ -52,6 +52,7 @@ import { calcDictionaryDefsToLoad, mapDictDefsToInternal } from '../../internal/
 import {
     __testing__ as __configLoader_testing__,
     ConfigFileRejectedError,
+    ConfigLoader,
     ConfigurationLoaderFailedToResolveError,
     createConfigLoader,
     defaultExtensionsAll,
@@ -259,6 +260,22 @@ describe('Validate CSpellSettingsServer', () => {
         expect(reloaded === settings).toBe(false);
         expect(reloaded.name).toBe(settings.name);
         expect(reloaded.dictionaryDefinitions).toEqual(settings.dictionaryDefinitions);
+    });
+
+    test('a loader keeps its default settings when the shared ones are cleared', async () => {
+        const loader = createConfigLoader();
+        const other = createConfigLoader();
+        const settings = await loader.getDefaultSettings();
+
+        ConfigLoader.clearDefaultSettings();
+        const reloaded = await other.getDefaultSettings();
+        expect(reloaded === settings).toBe(false);
+        expect(await loader.getDefaultSettings()).toBe(settings);
+
+        loader.clearCachedSettingsFiles();
+        expect(await loader.getDefaultSettings()).toBe(reloaded);
+        loader.dispose();
+        other.dispose();
     });
 
     test('makes sure global settings is an object', async () => {
