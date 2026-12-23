@@ -4,15 +4,21 @@ import type { CSpellSettings, CSpellSettingsWithSourceTrace, RunResult } from '@
 import type { ChalkInstance } from 'chalk';
 import { isIgnoredByPresets, shouldCheckDocument } from 'cspell-lib';
 
+import type { SymlinkChecker } from '../files/index.js';
+import {
+    createSymlinkChecker,
+    filenameToUri,
+    getFileSize,
+    isBinaryFile,
+    readFileInfo,
+    relativeToCwd,
+} from '../files/index.js';
 import type { LintFileReporter, LintFileResult } from '../reporters/LintFileResult.js';
 import type { LintReporter } from '../reporters/reporters.js';
 import { extractReporterIssueOptions, replayReportItems, ReportItemCollector } from '../reporters/reporters.js';
 import type { ConfigInfo, ConfigLoadingOptions } from '../request/index.js';
 import { applicationAssert, toApplicationError } from '../util/errors.js';
-import { filenameToUri, getFileSize, isBinaryFile, readFileInfo, relativeToCwd } from '../util/fileHelper.js';
 import { prefetchIterable } from '../util/prefetch.js';
-import type { SymlinkChecker } from '../util/symlinks.js';
-import { createSymlinkChecker } from '../util/symlinks.js';
 import { getTimeMeasurer } from '../util/timer.js';
 import { sizeToNumber } from '../util/unitNumbers.js';
 import type { CSpellLintResultCache, LintCacheSettings } from './cache/index.js';

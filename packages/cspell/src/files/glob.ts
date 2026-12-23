@@ -7,8 +7,8 @@ import { fileOrGlobToGlob, globInFolder, GlobMatcher } from 'cspell-glob';
 import type { GlobOptions as TinyGlobbyOptions } from 'tinyglobby';
 import { glob as tinyGlob } from 'tinyglobby';
 
+import { clean } from '../util/util.js';
 import { createSymlinkChecker, isMissingPathError } from './symlinks.js';
-import { clean } from './util.js';
 
 // cspell:ignore tinyglobby
 
