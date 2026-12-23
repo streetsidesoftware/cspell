@@ -3,14 +3,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
+import type { FileDataCache } from '../../file-metadata-cache/index.js';
+import { createDiskFileDataCache } from '../../file-metadata-cache/index.js';
 import type { LintFileResult } from '../../reporters/index.js';
 import { extractContext } from '../../text/index.js';
-import type { FileDataCache } from '../../util/cache/index.js';
-import { createDiskFileDataCache } from '../../util/cache/index.js';
 import type { LintCacheSettings } from './cacheSettings.js';
 import { createLintResultCache } from './lintResultCache.js';
 
-vi.mock(import('../../util/cache/index.js'), async (importOriginal) => ({
+vi.mock(import('../../file-metadata-cache/index.js'), async (importOriginal) => ({
     ...(await importOriginal()),
     createDiskFileDataCache: vi.fn(),
 }));
