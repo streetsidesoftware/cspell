@@ -3,7 +3,6 @@ import type { SuggestionsForWordResult } from 'cspell-lib';
 import { SuggestionError, suggestionsForWords } from 'cspell-lib';
 
 import { console } from '../console.js';
-import type { TimedSuggestionsForWordResult } from '../emitters/suggestionsEmitter.js';
 import type { SuggestionOptions } from '../options.js';
 import { fixLegacy } from '../options.js';
 import { simpleRepl } from '../repl/index.js';
@@ -11,6 +10,10 @@ import { createDefaultRequestContext, createRequestConfigLoader } from '../reque
 import { readStdin } from '../util/stdin.js';
 import { getTimeMeasurer } from '../util/timer.js';
 import * as util from '../util/util.js';
+
+export interface TimedSuggestionsForWordResult extends SuggestionsForWordResult {
+    elapsedTimeMs?: number;
+}
 
 export async function* suggestions(
     words: string[],
