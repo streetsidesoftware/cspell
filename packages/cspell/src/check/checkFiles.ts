@@ -1,14 +1,12 @@
 import type { CSpellSettings } from '@cspell/cspell-types';
-import { toFileDirURL } from '@cspell/url';
 import type { CheckTextInfo, DocumentValidatorOptions } from 'cspell-lib';
 import { checkTextDocument, mergeSettings } from 'cspell-lib';
 
-import { environmentKeys, getEnvironmentVariable } from '../environment.js';
 import type { BaseOptions, LegacyOptions } from '../options.js';
 import { fixLegacy } from '../options.js';
 import type { RequestConfigLoader } from '../request/index.js';
-import { createDefaultRequestContext, createRequestConfigLoader } from '../request/index.js';
-import { ConfigReadError, toError } from '../util/errors.js';
+import { createRequestConfigLoader, createRequestContext } from '../request/index.js';
+import { ApplicationError, ConfigReadError, toError } from '../util/errors.js';
 import { fileInfoToDocument, readFileInfo } from '../util/fileHelper.js';
 import * as util from '../util/util.js';
 
@@ -40,22 +38,22 @@ export async function* checkFiles(
     filenames: readonly string[],
     options: BaseOptions & LegacyOptions,
 ): AsyncIterable<CheckResult> {
-    using configLoader = createRequestConfigLoader(createDefaultRequestContext());
-    const config = await loadCheckConfig(configLoader, options).catch(toConfigReadError);
-    if (config instanceof ConfigReadError) {
-        yield { filename: undefined, error: config };
-        return;
-    }
-    for (const filename of filenames) {
-        yield await checkFileWithConfig(filename, config).then(
-            (result) => ({ filename, result }),
-            (e) => ({ filename, error: toError(e) }),
-        );
+    try {
+        using configLoader = createRequestConfigLoader(await createRequestContext());
+        const config = await loadCheckConfig(configLoader, options);
+        for (const filename of filenames) {
+            yield await checkFileWithConfig(filename, config).then(
+                (result) => ({ filename, result }),
+                (e) => ({ filename, error: toError(e) }),
+            );
+        }
+    } catch (e) {
+        yield { filename: undefined, error: toRunError(e) };
     }
 }
 
 export async function checkFile(filename: string, options: BaseOptions & LegacyOptions): Promise<CheckTextInfo> {
-    using configLoader = createRequestConfigLoader(createDefaultRequestContext());
+    using configLoader = createRequestConfigLoader(await createRequestContext());
     return await checkFileWithConfig(filename, await loadCheckConfig(configLoader, options));
 }
 
@@ -73,13 +71,11 @@ async function loadCheckConfig(
         loadDefaultConfiguration: options.defaultConfiguration,
     });
     const settings = mergeSettings(configInfo.config, settingsFromCommandLine);
-    const envRoot = getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
-    const root = envRoot ? toFileDirURL(envRoot) : undefined;
     const checkOptions = util.clean({
         configLoader: loadingOptions.configLoader,
         stopConfigSearchAt: loadingOptions.stopConfigSearchAt,
         validateDirectives,
-        root,
+        root: loadingOptions.root,
     });
     return { settings, checkOptions, languageId, locale };
 }
@@ -90,6 +86,6 @@ async function checkFileWithConfig(filename: string, config: CheckConfig): Promi
     return checkTextDocument(doc, config.checkOptions, config.settings);
 }
 
-function toConfigReadError(e: unknown): ConfigReadError {
-    return e instanceof ConfigReadError ? e : new ConfigReadError([toError(e)]);
+function toRunError(e: unknown): ApplicationError {
+    return e instanceof ApplicationError ? e : new ConfigReadError([toError(e)]);
 }

@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import type { Issue, RunResult } from '@cspell/cspell-types';
 import type { CheckTextInfo } from 'cspell-lib';
 import { getDefaultConfigLoader } from 'cspell-lib';
-import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 
 import * as App from './application.mjs';
 import { console } from './console.js';
@@ -225,6 +225,53 @@ describe('Validate the Application', () => {
         test('check without it uses the current folder', testOptions, async () => {
             const checked = await App.checkText(j(globRoot, 'project', 'src', 'sample.md'), { config });
             expect(checkedWords(checked)).toEqual(['zqxoverride', 'zqxsrc']);
+        });
+
+        describe('is where the search for a config starts', () => {
+            // cspell:ignore zqxproject zqxprojec
+            const word = 'zqxproject';
+            let file: string;
+
+            beforeEach(async () => {
+                const project = await createTempFolder(import.meta.url);
+                file = path.join(project, 'sample.txt');
+                await fs.writeFile(file, word);
+                await fs.writeFile(
+                    path.join(project, 'cspell.json'),
+                    JSON.stringify({
+                        words: [word],
+                        dictionaryDefinitions: [{ name: 'project-dict', path: './sample.txt' }],
+                        dictionaries: ['project-dict'],
+                    }),
+                );
+                vi.stubEnv('CSPELL_ROOT', project);
+            });
+
+            test('checkText', testOptions, async () => {
+                expect(checkedWords(await App.checkText(file, {}))).toEqual([]);
+            });
+
+            test('checkText with a config does not look in the root', testOptions, async () => {
+                const configFolder = await createTempFolder(import.meta.url, 'config');
+                const config = path.join(configFolder, 'cspell.json');
+                await fs.writeFile(config, '{}');
+                expect(checkedWords(await App.checkText(file, { config }))).toEqual([word]);
+            });
+
+            test('trace', testOptions, async () => {
+                const [traced] = await asyncIterableToArray(App.trace([word], {}));
+                expect(traced.filter((r) => r.found).map((r) => r.dictName)).toContain('project-dict');
+            });
+
+            test('suggestions', testOptions, async () => {
+                const [found] = await asyncIterableToArray(App.suggestions(['zqxprojec'], {}));
+                expect(found.suggestions.map((s) => s.word)).toContain(word);
+            });
+
+            test('listDictionaries', testOptions, async () => {
+                const found = await App.listDictionaries({ enabled: true });
+                expect(found.map((d) => d.name)).toContain('project-dict');
+            });
         });
 
         function checkedWords(checked: CheckTextInfo): string[] {

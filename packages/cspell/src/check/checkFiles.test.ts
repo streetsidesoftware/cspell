@@ -6,7 +6,7 @@ import { describe, expect, onTestFinished, test, vi } from 'vitest';
 import { RequestConfigLoader } from '../request/RequestConfigLoader.js';
 import { createTempFolder } from '../test/test.helper.js';
 import { asyncIterableToArray } from '../util/async.js';
-import { ConfigReadError } from '../util/errors.js';
+import { ApplicationError, ConfigReadError } from '../util/errors.js';
 import type { CheckResult } from './checkFiles.js';
 import { checkFiles } from './checkFiles.js';
 
@@ -58,12 +58,13 @@ describe('checkFiles', () => {
         expect(checked).toEqual([{ filename: undefined, error: expect.any(ConfigReadError) }]);
     });
 
-    test('gives back only the error of a malformed CSPELL_ROOT', async () => {
-        vi.stubEnv('CSPELL_ROOT', 'https://[');
+    test('gives back only the error of a CSPELL_ROOT that is not a folder', async () => {
+        vi.stubEnv('CSPELL_ROOT', 'missing-folder');
         onTestFinished(() => void vi.unstubAllEnvs());
         const { a, b, config } = await createFiles();
         const checked = await asyncIterableToArray(checkFiles([a, b], { config }));
-        expect(checked).toEqual([{ filename: undefined, error: expect.any(ConfigReadError) }]);
+        expect(checked).toEqual([{ filename: undefined, error: expect.any(ApplicationError) }]);
+        expect(checked[0].error).not.toBeInstanceOf(ConfigReadError);
     });
 });
 

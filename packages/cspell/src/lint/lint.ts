@@ -23,7 +23,7 @@ import type { CSpellReporterConfiguration } from '../models.js';
 import { npmPackage } from '../pkgInfo.js';
 import type { FinalizedReporter } from '../reporters/index.js';
 import { LintReporter } from '../reporters/index.js';
-import type { ConfigInfo, RequestContext } from '../request/index.js';
+import type { ConfigInfo } from '../request/index.js';
 import { createRequestConfigLoader } from '../request/index.js';
 import { applicationAssert, CheckFailed, toApplicationError } from '../util/errors.js';
 import { findFiles, isFile, isNotDir, readFileListFiles, relativeToCwd, resolveFilename } from '../util/fileHelper.js';
@@ -88,7 +88,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
 
     async function run(): Promise<RunResult> {
         using _ = measurePerf('runLint');
-        using configLoader = createRequestConfigLoader(calcRequestContext(cfg));
+        using configLoader = createRequestConfigLoader(cfg.context);
         return await runWithState({ configLoader });
     }
 
@@ -203,15 +203,6 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         if (configFiles.length === 1 && typeof first === 'string') return first;
         return configInfo.urls.map((url) => relativeToCwd(url)).join(', ');
     }
-}
-
-function calcRequestContext(cfg: LintRequest): RequestContext {
-    return {
-        rootHref: cfg.rootUrl.href,
-        isRootGiven: !!cfg.options.root,
-        legacyGlobBehavior: cfg.options.legacyGlobBehavior,
-        envSubstitution: cfg.options.envSubstitution,
-    };
 }
 
 interface AppGlobInfo {

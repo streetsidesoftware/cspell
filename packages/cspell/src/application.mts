@@ -8,14 +8,13 @@ import { getReporter } from './cli-reporter.js';
 import type { InitOptions } from './config/index.js';
 import { configInit } from './config/index.js';
 import { console } from './console.js';
-import { environmentKeys, getEnvironmentVariable } from './environment.js';
 import { getFeatureFlags, parseFeatureFlags } from './featureFlags/index.js';
 import { createLintRequest, extractUnknownWordsConfig, runLint } from './lint/index.js';
 import type { CSpellReporterConfiguration } from './models.js';
 import type { BaseOptions, LegacyOptions, LinterCliOptions, TraceOptions } from './options.js';
 import { fixLegacy } from './options.js';
 import { finalizeReporter } from './reporters/index.js';
-import { createDefaultRequestContext, createRequestConfigLoader } from './request/index.js';
+import { createRequestConfigLoader, createRequestContext, determineRoot } from './request/index.js';
 import { readStdin } from './util/stdin.js';
 import * as util from './util/util.js';
 
@@ -41,7 +40,7 @@ export async function lint(
 ): Promise<RunResult> {
     options = fixLegacy(options);
     const unknownWordsConfig = extractUnknownWordsConfig(options);
-    const root = options.root || getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
+    const root = determineRoot(options.root);
     const rootOption = root ? { root } : undefined;
     const useOptions = { ...options, ...unknownWordsConfig, ...rootOption };
 
@@ -58,7 +57,7 @@ export async function* trace(words: string[], options: TraceOptions): AsyncItera
     options = fixLegacy(options);
     const iWords = options.stdin ? toAsyncIterable(words, readStdin()) : words;
     const { languageId, locale, allowCompoundWords, ignoreCase } = options;
-    using configLoader = createRequestConfigLoader(createDefaultRequestContext());
+    using configLoader = createRequestConfigLoader(await createRequestContext());
     const configInfo = await configLoader.loadConfigOrThrow(options.config);
     const loadDefault = options.defaultConfiguration ?? configInfo.config.loadDefaultConfiguration ?? true;
     const additionalSettings: CSpellSettings = {};
