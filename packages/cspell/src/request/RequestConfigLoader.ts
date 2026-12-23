@@ -28,7 +28,7 @@ export interface ConfigInfo {
 export interface DocumentConfigOptions {
     readonly configLoader: IConfigLoader;
     readonly root: URL;
-    readonly stopConfigSearchAt: (URL | StopAtLocation)[] | undefined;
+    readonly stopConfigSearchAt: readonly (URL | StopAtLocation)[] | undefined;
 }
 
 /**
