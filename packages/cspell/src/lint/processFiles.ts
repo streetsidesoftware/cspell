@@ -18,7 +18,7 @@ import type { LintReporter } from '../reporters/reporters.js';
 import { extractReporterIssueOptions, replayReportItems, ReportItemCollector } from '../reporters/reporters.js';
 import type { ConfigInfo, ConfigLoadingOptions } from '../request/index.js';
 import { applicationAssert, toApplicationError } from '../util/errors.js';
-import { prefetchIterable } from '../util/prefetch.js';
+import { readAhead } from '../util/readAhead.js';
 import { getTimeMeasurer } from '../util/timer.js';
 import { sizeToNumber } from '../util/unitNumbers.js';
 import type { CSpellLintResultCache, LintCacheSettings } from './cache/index.js';
@@ -168,7 +168,7 @@ export async function processFiles(
     };
 
     function* prefetchFiles(files: FileToProcess[]): Iterable<PrefetchFileResult> {
-        const iter = prefetchIterable(
+        const iter = readAhead(
             pipe(
                 files,
                 opMap((file) => prefetch(file, prefetchConfig)),
@@ -238,7 +238,7 @@ export async function processFiles(
             return;
         }
         yield* pipe(
-            prefetchIterable(
+            readAhead(
                 pipe(
                     prefetchFiles(files),
                     opMap(async (pf) => processPrefetchFileResult(pf)),

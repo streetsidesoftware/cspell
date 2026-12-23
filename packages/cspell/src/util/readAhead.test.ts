@@ -4,12 +4,12 @@ import { toAsyncIterable } from '@cspell/cspell-pipe';
 import { opMap, opTake, pipe } from '@cspell/cspell-pipe/sync';
 import { describe, expect, test } from 'vitest';
 
-import { prefetchIterable } from './prefetch.js';
+import { readAhead } from './readAhead.js';
 
 const wait = promisify(setTimeout);
 
-describe('prefetch', () => {
-    test('prefetch infinite src', () => {
+describe('readAhead', () => {
+    test('infinite src', () => {
         let calls = 0;
 
         function* src() {
@@ -18,7 +18,7 @@ describe('prefetch', () => {
             }
         }
 
-        const iterable = prefetchIterable(src(), 5);
+        const iterable = readAhead(src(), 5);
         const iter = iterable[Symbol.iterator]();
 
         expect(takeFrom(iter, 2)).toEqual([1, 2]);
@@ -29,14 +29,14 @@ describe('prefetch', () => {
         expect(calls).toBe(9);
     });
 
-    test('prefetch array src', () => {
+    test('array src', () => {
         let calls = 0;
         function fn() {
             return ++calls;
         }
         const src = [fn, fn, fn, fn, fn, fn, fn, fn, fn, fn];
 
-        const iterable = prefetchIterable(
+        const iterable = readAhead(
             pipe(
                 src,
                 opMap((fn) => fn()),
@@ -54,7 +54,7 @@ describe('prefetch', () => {
         expect(calls).toBe(8);
     });
 
-    test('prefetch limited 3', () => {
+    test('limited 3', () => {
         let calls = 0;
 
         function* src() {
@@ -63,7 +63,7 @@ describe('prefetch', () => {
             }
         }
 
-        const iterable = prefetchIterable(pipe(src(), opTake(3)), 5);
+        const iterable = readAhead(pipe(src(), opTake(3)), 5);
         const iter = iterable[Symbol.iterator]();
 
         expect(takeFrom(iter, 2)).toEqual([1, 2]);
@@ -74,7 +74,7 @@ describe('prefetch', () => {
         expect(calls).toBe(3);
     });
 
-    test('prefetch limited 7', () => {
+    test('limited 7', () => {
         let calls = 0;
 
         function* src() {
@@ -83,7 +83,7 @@ describe('prefetch', () => {
             }
         }
 
-        const iterable = prefetchIterable(pipe(src(), opTake(7)), 5);
+        const iterable = readAhead(pipe(src(), opTake(7)), 5);
         const iter = iterable[Symbol.iterator]();
 
         expect(takeFrom(iter, 2)).toEqual([1, 2]);
@@ -105,7 +105,7 @@ describe('prefetch', () => {
         }
 
         const values: number[] = [];
-        for (const p of prefetchIterable(src(), 5)) {
+        for (const p of readAhead(src(), 5)) {
             values.push(await p);
             if (values.length >= 6) break;
         }
@@ -125,7 +125,7 @@ describe('prefetch', () => {
         }
 
         const values: number[] = [];
-        for await (const p of prefetchIterable(src(), 5)) {
+        for await (const p of readAhead(src(), 5)) {
             values.push(p);
             if (values.length >= 6) break;
         }
@@ -145,7 +145,7 @@ describe('prefetch', () => {
         }
 
         const values: number[] = [];
-        for await (const p of toAsyncIterable(prefetchIterable(src(), 5))) {
+        for await (const p of toAsyncIterable(readAhead(src(), 5))) {
             values.push(p);
             await wait(3);
             if (values.length >= 6) break;

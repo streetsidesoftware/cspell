@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 
-export function* prefetchIterable<T>(iterable: Iterable<T>, size: number): Iterable<T> {
+export function* readAhead<T>(iterable: Iterable<T>, size: number): Iterable<T> {
     assert(size >= 0);
 
     const buffer: T[] = [];
