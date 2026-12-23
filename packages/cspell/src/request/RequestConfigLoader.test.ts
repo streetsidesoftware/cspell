@@ -50,6 +50,15 @@ describe('RequestConfigLoader', () => {
         });
     });
 
+    test.each([true, false])('gets the default settings from the cspell-lib loader: %s', async (useDefault) => {
+        const libLoader: IConfigLoader = createConfigLoader();
+        const getDefaultSettings = vi.spyOn(libLoader, 'getDefaultSettings');
+        using loader = new RequestConfigLoader(libLoader, rootUrl);
+        const settings = await loader.getDefaultSettings(useDefault);
+        expect(getDefaultSettings).toHaveBeenCalledExactlyOnceWith(useDefault);
+        expect(settings).toBe(await libLoader.getDefaultSettings(useDefault));
+    });
+
     test('`using` and `dispose` dispose the cspell-lib loader', () => {
         const libLoader: IConfigLoader = createConfigLoader();
         const dispose = vi.spyOn(libLoader, 'dispose');

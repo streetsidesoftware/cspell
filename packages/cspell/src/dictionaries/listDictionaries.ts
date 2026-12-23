@@ -7,7 +7,6 @@ import type { DictionaryDefinitionInfo } from 'cspell-lib';
 import {
     combineTextAndLanguageSettings,
     createDictionaryReferenceCollection,
-    getDefaultSettings,
     getDictionaryDefinitionInfo,
     mergeSettings,
 } from 'cspell-lib';
@@ -176,7 +175,7 @@ export async function listDictionaries(options: DictionariesOptions): Promise<Li
     const loadDefault = options.defaultConfiguration ?? configInfo.config.loadDefaultConfiguration ?? true;
 
     const configBase = mergeSettings(
-        await getDefaultSettings(loadDefault),
+        await configLoader.getDefaultSettings(loadDefault),
         await configLoader.getGlobalSettings(),
         configInfo.config,
     );
