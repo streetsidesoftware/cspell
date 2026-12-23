@@ -251,6 +251,13 @@ describe('Validate the Application', () => {
                 expect(checkedWords(await App.checkText(file, {}))).toEqual([]);
             });
 
+            test('checkText with a config does not look in the root', testOptions, async () => {
+                const configFolder = await createTempFolder(import.meta.url, 'config');
+                const config = path.join(configFolder, 'cspell.json');
+                await fs.writeFile(config, '{}');
+                expect(checkedWords(await App.checkText(file, { config }))).toEqual([word]);
+            });
+
             test('trace', testOptions, async () => {
                 const [traced] = await asyncIterableToArray(App.trace([word], {}));
                 expect(traced.filter((r) => r.found).map((r) => r.dictName)).toContain('project-dict');

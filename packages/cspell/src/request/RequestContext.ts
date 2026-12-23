@@ -22,7 +22,7 @@ export interface RequestContext {
 /**
  * The command-line options that set the context.
  */
-export interface RequestContextOptions {
+interface RequestContextOptions {
     readonly root?: string | undefined;
     readonly legacyGlobBehavior?: boolean | undefined;
     readonly envSubstitution?: boolean | undefined;
@@ -49,7 +49,7 @@ export async function createRequestContext(
 }
 
 /**
- * The root as the user gave it: `--root`, or else `CSPELL_ROOT`. An empty value counts as not given.
+ * Get the root as the user gave it: `--root`, or else `CSPELL_ROOT`. An empty value counts as not given.
  */
 export function getGivenRoot(rootOption: string | undefined): string | undefined {
     return rootOption || getEnvironmentVariable(environmentKeys.CSPELL_ROOT) || undefined;
