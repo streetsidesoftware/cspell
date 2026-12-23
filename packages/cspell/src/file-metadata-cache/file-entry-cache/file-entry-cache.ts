@@ -229,12 +229,6 @@ function toError(error: unknown): Error {
     return new Error('Unknown error', { cause: error });
 }
 
-export interface AnalyzedFilesInfo {
-    readonly changedFiles: string[];
-    readonly notFoundFiles: string[];
-    readonly notChangedFiles: string[];
-}
-
 interface UserData {
     data?: unknown;
 }
