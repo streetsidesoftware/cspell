@@ -23,6 +23,7 @@ interface CheckConfig {
     readonly options: BaseOptions;
     readonly settings: CSpellSettings;
     readonly stopConfigSearchAt: ConfigInfo['stopConfigSearchAt'];
+    readonly root: URL | undefined;
 }
 
 /**
@@ -59,15 +60,15 @@ async function loadCheckConfig(givenOptions: BaseOptions & LegacyOptions): Promi
         loadDefaultConfiguration: options.defaultConfiguration,
     });
     const settings = mergeSettings(configInfo.config, settingsFromCommandLine);
-    return { options, settings, stopConfigSearchAt: configInfo.stopConfigSearchAt };
+    const envRoot = getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
+    const root = envRoot ? toFileDirURL(envRoot) : undefined;
+    return { options, settings, stopConfigSearchAt: configInfo.stopConfigSearchAt, root };
 }
 
 async function checkFileWithConfig(filename: string, config: CheckConfig): Promise<CheckTextInfo> {
-    const { settings, stopConfigSearchAt } = config;
+    const { settings, stopConfigSearchAt, root } = config;
     const { locale, languageId, validateDirectives } = config.options;
     const fileInfo = await readFileInfo(filename);
     const doc = fileInfoToDocument(fileInfo, languageId, locale);
-    const envRoot = getEnvironmentVariable(environmentKeys.CSPELL_ROOT);
-    const root = envRoot ? toFileDirURL(envRoot) : undefined;
     return checkTextDocument(doc, util.clean({ validateDirectives, stopConfigSearchAt, root }), settings);
 }
