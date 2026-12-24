@@ -1,7 +1,8 @@
 import { assert } from '../errors/assert.js';
 import type { BufferEncoding } from '../models/BufferEncoding.js';
 import type { FileReference, FileResource, TextFileResource } from '../models/FileResource.js';
-import { decode, decompress, encodeString, isGZipped } from './encode-decode.js';
+import { decode, encodeString, isGZipped } from './encode-decode.js';
+import { gunzip } from './gunzip/index.js';
 
 export interface CFileResourceJson {
     url: string;
@@ -55,7 +56,7 @@ export class CFileResource implements TextFileResource {
             return this.#data;
         }
         if (unzip ?? isGZipped(this.content)) {
-            this.#data = await decompress(this.content, 'gzip');
+            this.#data = await gunzip(this.content);
             return this.#data;
         }
         return this.content;

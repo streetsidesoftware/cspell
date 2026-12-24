@@ -58,6 +58,18 @@ describe('Validate DictionaryLoader', () => {
         expect(errors).toEqual([expectedError]);
     });
 
+    test('a damaged compressed dictionary fails to load', async () => {
+        const file = path.join(root, 'temp/DictionaryLoader/damaged.trie.gz');
+        const zipped = await fs.readFile(dict('cities.trie.gz'));
+        await fs.mkdir(path.dirname(file), { recursive: true });
+        await fs.writeFile(file, zipped.subarray(0, zipped.length / 2));
+
+        const dictionary = await dictionaryLoader.loadDictionary(dDef({ path: file, name: 'damaged' }));
+        expect(dictionary.getErrors?.()).toEqual([
+            oc({ message: 'failed to load', cause: oc({ message: 'unexpected end of file' }) }),
+        ]);
+    });
+
     test.each`
         def                                                                     | raw
         ${{ path: '${env:CSPELL_TEST_DIR}/words.txt' }}                         | ${'${env:CSPELL_TEST_DIR}/words.txt'}

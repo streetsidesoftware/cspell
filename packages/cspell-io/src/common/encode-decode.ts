@@ -1,4 +1,3 @@
-/* eslint-disable n/no-unsupported-features/node-builtins */
 /* eslint-disable unicorn/text-encoding-identifier-case */
 import { Buffer } from 'node:buffer';
 import { gunzipSync } from 'node:zlib';
@@ -154,35 +153,4 @@ function decompressBuffer(data: TypedArrayView): TypedArrayView {
     if (!isGZipped(data)) return data;
     const buf = arrayBufferViewToBuffer(data);
     return gunzipSync(buf);
-}
-
-export async function decompress(
-    data: TypedArrayView,
-    method: CompressionFormat = 'gzip',
-): Promise<Uint8Array<ArrayBuffer>> {
-    const ds = new DecompressionStream(method || 'deflate-raw');
-
-    const writer = ds.writable.getWriter();
-    writer.write(data);
-    writer.close();
-
-    const reader = ds.readable.getReader();
-
-    const chunks: Uint8Array[] = [];
-    let size = 0;
-
-    while (true) {
-        const chunk = await reader.read();
-        if (chunk.done) break;
-        chunks.push(chunk.value);
-        size += chunk.value.length;
-    }
-
-    const result = new Uint8Array(size);
-    for (let offset = 0, i = 0; i < chunks.length; i++) {
-        result.set(chunks[i], offset);
-        offset += chunks[i].length;
-    }
-
-    return result;
 }
