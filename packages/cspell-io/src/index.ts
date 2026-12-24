@@ -9,11 +9,11 @@ export {
 export { compareStats, createTextFileResource } from './common/index.js';
 export type { CSpellIO } from './CSpellIO.js';
 export { CSpellIONode, getDefaultCSpellIO } from './CSpellIONode.js';
+export { readFileTextSync } from './deprecated/index.js';
 export {
     getStat,
     getStatSync,
     readFileText,
-    readFileTextSync,
     writeToFile,
     writeToFileIterable,
     writeToFileIterableP,

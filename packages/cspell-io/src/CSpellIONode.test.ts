@@ -136,7 +136,6 @@ describe('CSpellIONode', () => {
         filename                                                                     | content
         ${__filename}                                                                | ${sc('This bit of text')}
         ${ps('cities.txt')}                                                          | ${sc('San Francisco\n')}
-        ${ps('cities.txt.gz')}                                                       | ${sc('San Francisco\n')}
         ${'data:text/plain;charset=utf8;filename=hello.txt,Hello%2C%20World!'}       | ${sc('Hello, World!')}
         ${'data:text/plain;charset=utf8;base64,SGVsbG8sIFdvcmxkISAlJSUlJCQkJCwsLCw'} | ${sc('Hello, World!')}
     `('readFileSync $filename', ({ filename, content }) => {
@@ -144,6 +143,12 @@ describe('CSpellIONode', () => {
         const result = cspellIo.readFileSync({ url: toFileURL(filename) });
         expect(result.url).toEqual(toFileURL(filename));
         expect(result.getText()).toEqual(content);
+    });
+
+    test('readFileSync does not decompress', () => {
+        const result = new CSpellIONode().readFileSync(ps('cities.txt.gz'));
+        expect(isGZipped(result.content)).toBe(true);
+        expect(() => result.getText()).toThrowError('Compressed content must be decompressed');
     });
 
     const stats = {

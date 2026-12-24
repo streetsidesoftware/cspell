@@ -3,7 +3,7 @@ import { promises as fs } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
 import { pathToSample } from '../test/test.helper.js';
-import { getStat, getStatSync, readFileText, readFileTextSync } from './file.js';
+import { getStat, getStatSync, readFileText } from './file.js';
 
 describe('file', () => {
     test('readFileText', async () => {
@@ -17,12 +17,6 @@ describe('file', () => {
         const bytes = await fs.readFile(file);
         expect(await readFileText(file)).toContain('San Francisco\n');
         expect(await readFileText(file, 'base64')).toBe(bytes.toString('base64'));
-    });
-
-    test('readFileTextSync', async () => {
-        const content = await fs.readFile(new URL(import.meta.url), 'utf8');
-        const text = readFileTextSync(import.meta.url);
-        expect(text).toBe(content);
     });
 
     test('getStat', async () => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert';
 import { promises as fsp } from 'node:fs';
 import { basename } from 'node:path';
-import { gzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -201,9 +201,9 @@ describe('VirtualFs', () => {
         expect(result.url).toEqual(url);
         expect(result.gz).toBe(true);
         expect(isGZipped(result.content)).toBe(compressed);
-        expect(result.getText()).toContain('San Francisco\n');
-        expect(new TextDecoder().decode(await result.getBytes())).toBe(result.getText());
-        expect(new TextDecoder().decode(await result.getBytes(true))).toBe(result.getText());
+        const text = gunzipSync(await fsp.readFile(url)).toString('utf8');
+        expect(new TextDecoder().decode(await result.getBytes())).toBe(text);
+        expect(new TextDecoder().decode(await result.getBytes(true))).toBe(text);
         expect(isGZipped(await result.getBytes(false))).toBe(compressed);
     });
 

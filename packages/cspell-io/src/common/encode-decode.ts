@@ -1,7 +1,7 @@
 /* eslint-disable unicorn/text-encoding-identifier-case */
 import { Buffer as NodeBuffer } from 'node:buffer';
-import { gunzipSync } from 'node:zlib';
 
+import { assert } from '../errors/assert.js';
 import type { TArrayBufferView } from '../types.js';
 import { toUint8Array } from './arrayBuffers.js';
 import type { BufferEncodingExt, TextEncodingExt } from './BufferEncoding.js';
@@ -35,9 +35,7 @@ export function decodeUtf16BE(data: TypedArrayView): string {
 }
 
 export function decodeToString(data: TypedArrayView, encoding?: TextEncodingExt): string {
-    if (isGZipped(data)) {
-        return decodeToString(decompressBuffer(data), encoding);
-    }
+    assert(!isGZipped(data), 'Compressed content must be decompressed before its text is read.');
     const buf = toUint8Array(data);
     const bom = (buf[0] << 8) | buf[1];
     if (bom === BOM_BE || (buf[0] === 0 && buf[1] !== 0)) return decodeUtf16BE(buf);
@@ -171,10 +169,4 @@ export function isGZipped(data: TypedArrayView | string): boolean {
     if (typeof data === 'string') return false;
     const buf = toUint8Array(data);
     return buf[0] === 0x1f && buf[1] === 0x8b;
-}
-
-function decompressBuffer(data: TypedArrayView): TypedArrayView {
-    if (!isGZipped(data)) return data;
-    const buf = arrayBufferViewToBuffer(data);
-    return gunzipSync(buf);
 }

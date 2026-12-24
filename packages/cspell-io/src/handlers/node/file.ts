@@ -3,7 +3,7 @@ import type { Dirent, Stats as FsStats } from 'node:fs';
 import { promises as fs, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { gunzipSync, gzip } from 'node:zlib';
+import { gzip } from 'node:zlib';
 
 import type { Dispatcher, ServiceBus } from '@cspell/cspell-service-bus';
 import { createResponse, createResponseFail, isServiceResponseSuccess } from '@cspell/cspell-service-bus';
@@ -25,7 +25,6 @@ import {
     RequestFsStat,
     RequestFsStatSync,
     RequestFsWriteFile,
-    RequestZlibInflate,
 } from '../../requests/index.js';
 import { RequestFsReadDirectory } from '../../requests/RequestFsReadDirectory.js';
 import type { TArrayBufferView } from '../../types.js';
@@ -87,15 +86,6 @@ const handleRequestFsReadDirectory = RequestFsReadDirectory.createRequestHandler
     },
     undefined,
     'Node: Read Directory.',
-);
-
-/**
- * Handle deflating gzip data
- */
-const handleRequestZlibInflate = RequestZlibInflate.createRequestHandler(
-    ({ params }) => createResponse(gunzipSync(arrayBufferViewToBuffer(params.data))),
-    undefined,
-    'Node: gz deflate.',
 );
 
 const supportedFetchProtocols: Record<string, true | undefined> = { 'http:': true, 'https:': true };
@@ -281,7 +271,6 @@ export function registerHandlers(serviceBus: ServiceBus): void {
         handleRequestFsReadFileData,
         handleRequestFsReadFileSyncData,
         handleRequestFsReadDirectory,
-        handleRequestZlibInflate,
         handleRequestFsStatSync,
         handleRequestFsStat,
         handleRequestFsStatHttp,

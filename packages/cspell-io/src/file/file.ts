@@ -17,15 +17,6 @@ export async function readFileText(filename: string | URL, encoding?: BufferEnco
     return fr.getText();
 }
 
-/**
- * Read the text of a file in sync mode.
- *
- * @deprecated Use the asynchronous version instead: `readFileText`, or `readFile` in `cspell-lib`.
- */
-export function readFileTextSync(filename: string | URL, encoding?: BufferEncoding): string {
-    return getDefaultCSpellIO().readFileSync(filename, encoding).getText();
-}
-
 export async function getStat(filenameOrUri: string): Promise<Stats | Error> {
     try {
         return await getDefaultCSpellIO().getStat(filenameOrUri);
