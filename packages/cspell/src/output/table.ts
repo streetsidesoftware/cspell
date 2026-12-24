@@ -19,10 +19,6 @@ export interface MaxColumnWidths {
     [column: string | number]: number | undefined;
 }
 
-// export interface ColumnDecorators {
-//     [column: string | number]: TextDecorator | undefined;
-// }
-
 export interface Table {
     /**
      * The header of the table.

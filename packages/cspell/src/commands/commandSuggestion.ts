@@ -7,8 +7,6 @@ import type { SuggestionOptions } from '../options.js';
 import { CheckFailed } from '../util/errors.js';
 import { collect as collectValues } from './commandHelpers.js';
 
-// interface InitOptions extends Options {}
-
 interface SuggestionCommandOptions extends SuggestionOptions {
     dictionary?: string[];
     verbose?: number;

@@ -10,8 +10,6 @@ import { canUseColor } from '../output/index.js';
 import { CheckFailed } from '../util/errors.js';
 import { collect, prefixCollect } from './commandHelpers.js';
 
-// interface InitOptions extends Options {}
-
 type TraceCommandOptions = TraceOptions;
 
 export function commandTrace(prog: Command): Command {

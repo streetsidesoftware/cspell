@@ -67,10 +67,7 @@ export function fragmentString<T>(str: string, splitOnRegex: RegExp, sType: T): 
 
 const ansi = ansiRegex();
 
-export interface AnsiStrFragment {
-    type: 'text' | 'ansi';
-    text: string;
-}
+export type AnsiStrFragment = StrFragment<'ansi'>;
 
 export function parseAnsiStr(str: string): AnsiStrFragment[] {
     return fragmentString(str, ansi, 'ansi');
