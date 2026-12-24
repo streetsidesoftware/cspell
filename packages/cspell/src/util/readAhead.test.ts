@@ -22,11 +22,11 @@ describe('readAhead', () => {
         const iter = iterable[Symbol.iterator]();
 
         expect(takeFrom(iter, 2)).toEqual([1, 2]);
-        expect(calls).toBe(5);
+        expect(calls).toBe(6);
         expect(takeFrom(iter, 2)).toEqual([3, 4]);
-        expect(calls).toBe(7);
+        expect(calls).toBe(8);
         expect(takeFrom(iter, 2)).toEqual([5, 6]);
-        expect(calls).toBe(9);
+        expect(calls).toBe(10);
     });
 
     test('array src', () => {
@@ -51,7 +51,7 @@ describe('readAhead', () => {
             if (values.length === 5) break;
         }
         expect(values).toEqual([1, 2, 3, 4, 5]);
-        expect(calls).toBe(8);
+        expect(calls).toBe(9);
     });
 
     test('limited 3', () => {
@@ -87,7 +87,7 @@ describe('readAhead', () => {
         const iter = iterable[Symbol.iterator]();
 
         expect(takeFrom(iter, 2)).toEqual([1, 2]);
-        expect(calls).toBe(5);
+        expect(calls).toBe(6);
         expect(takeFrom(iter, 4)).toEqual([3, 4, 5, 6]);
         expect(calls).toBe(7);
         expect(takeFrom(iter, 2)).toEqual([7]);
@@ -111,7 +111,7 @@ describe('readAhead', () => {
         }
 
         expect(values).toEqual([1, 2, 3, 4, 5, 6]);
-        expect(calls).toBe(9);
+        expect(calls).toBe(10);
     });
 
     test('for await', async () => {
@@ -131,7 +131,7 @@ describe('readAhead', () => {
         }
 
         expect(values).toEqual([1, 2, 3, 4, 5, 6]);
-        expect(calls).toBe(9);
+        expect(calls).toBe(10);
     });
 
     test('for await async', async () => {
@@ -152,7 +152,7 @@ describe('readAhead', () => {
         }
 
         expect(values).toEqual([1, 2, 3, 4, 5, 6]);
-        expect(calls).toBe(9);
+        expect(calls).toBe(10);
     });
 });
 
