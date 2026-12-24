@@ -44,6 +44,15 @@ describe('encode-decode', () => {
     });
 
     test.each`
+        text      | encoding
+        ${'6869'} | ${'hex'}
+        ${'aGk='} | ${'base64'}
+    `('encodeString $encoding without a global Buffer', ({ text, encoding }) => {
+        vi.stubGlobal('Buffer', undefined);
+        expect([...encodeString(text, encoding)]).toEqual([0x68, 0x69]);
+    });
+
+    test.each`
         encoding      | bytes
         ${'utf16le'}  | ${[0x61, 0, 0x87, 0x65]}
         ${'utf-16be'} | ${[0, 0x61, 0x65, 0x87]}

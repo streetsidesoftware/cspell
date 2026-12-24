@@ -1,4 +1,5 @@
 /* eslint-disable unicorn/text-encoding-identifier-case */
+import { Buffer as NodeBuffer } from 'node:buffer';
 import { gunzipSync } from 'node:zlib';
 
 import type { TArrayBufferView } from '../types.js';
@@ -93,7 +94,7 @@ export function encodeString(str: string, encoding?: BufferEncodingExt, bom?: bo
         }
     }
     // Base64 and hex use `Buffer` because it is fast and accepts malformed input.
-    return Buffer.from(str, encoding);
+    return NodeBuffer.from(str, encoding);
 }
 
 export function encodeUtf16LE(str: string, bom = true): Uint8Array<ArrayBuffer> {
@@ -105,7 +106,7 @@ export function encodeUtf16BE(str: string, bom = true): Uint8Array<ArrayBuffer> 
 }
 
 function encodeUtf16(str: string, bom: boolean, littleEndian: boolean): Uint8Array<ArrayBuffer> {
-    // Check the global `Buffer`: a browser doesn't have it, and can't import it.
+    // Check the global `Buffer`: a browser doesn't have it.
     return typeof Buffer === 'undefined'
         ? encodeUtf16WithTypedArray(str, bom, littleEndian)
         : encodeUtf16WithBuffer(str, bom, littleEndian);
