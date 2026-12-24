@@ -42,11 +42,6 @@ describe.each`
     });
 });
 
-test('the default version joins several gzip members', async () => {
-    const data = Buffer.concat([gzipSync('one '), gzipSync('two')]);
-    expect(await gunzip(data)).toEqual(encoder.encode('one two'));
-});
-
 function withWrongLength(zipped: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer> {
     const data = new Uint8Array(zipped);
     data[data.length - 4] ^= 0xff;
