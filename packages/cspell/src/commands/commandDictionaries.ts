@@ -7,8 +7,6 @@ import type { DictionariesOptions } from '../options.js';
 import { canUseColor } from '../output/index.js';
 import { collect, crOpt } from './commandHelpers.js';
 
-// interface InitOptions extends Options {}
-
 export function commandDictionaries(prog: Command): Command {
     return prog
         .command('dictionaries')

@@ -19,8 +19,6 @@ import {
     prefixCollect,
 } from './commandHelpers.js';
 
-// interface InitOptions extends Options {}
-
 const usage = `\
 [options] [globs...] [file://<path> ...]
                    [stdin[://<path>]]
@@ -282,7 +280,6 @@ async function action(this: Command, fileGlobs: string[], cliOptions: LinterCliC
     const options = cvtLinterCliCommandOptionsToLinterCliOptions(
         dropDefaults(this, cliOptions, ['cacheStrategy', 'cacheLocation', 'root', 'report']),
     );
-    // console.error('lint: %o', { fileGlobs, options });
     const useExitCode = options.exitCode ?? true;
     if (options.skipValidation) {
         options.cache = false;
