@@ -805,6 +805,15 @@ interface FileResource {
    */
   readonly content: string | Uint8Array<ArrayBuffer>;
 }
+/**
+ * Read a dictionary file and build a trie from its words.
+ *
+ * The file name in the URL picks the format, ignoring a `.gz` at the end:
+ * - `.trie` or `.btrie` - a compiled dictionary.
+ * - Anything else - a word list.
+ *
+ * Compressed content is recognized by the content itself. The name doesn't need to end in `.gz`.
+ */
 export declare function decodeFile(file: FileResource, options?: Partial<ParseDictionaryOptions>): Promise<ITrie>;
 export declare function convertToBTrie(file: FileResource, options?: Partial<ParseDictionaryOptions>): Promise<FileResource>;
 export declare class GTrieNode<K, V> {

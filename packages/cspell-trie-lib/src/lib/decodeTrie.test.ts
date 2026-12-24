@@ -50,11 +50,11 @@ describe('decodeFile', () => {
     });
 
     test.each`
-        name              | content
-        ${'words.txt'}    | ${gzipSync('one\ntwo\n')}
-        ${'words.txt.gz'} | ${new TextEncoder().encode('one\ntwo\n')}
-        ${'words.txt.gz'} | ${'one\ntwo\n'}
-    `('decode $name by its content, not its name', async ({ name, content }) => {
+        kind                | name              | content
+        ${'compressed'}     | ${'words.txt'}    | ${gzipSync('one\ntwo\n')}
+        ${'not compressed'} | ${'words.txt.gz'} | ${new TextEncoder().encode('one\ntwo\n')}
+        ${'a string'}       | ${'words.txt.gz'} | ${'one\ntwo\n'}
+    `('decode $name when its content is $kind', async ({ name, content }) => {
         const trie = await decodeFile({ url: new URL(name, 'file:///'), content });
         expect([...trie.words()]).toEqual(['one', 'two']);
     });
