@@ -1,7 +1,7 @@
 import { assert } from '../errors/assert.js';
 import type { BufferEncoding } from '../models/BufferEncoding.js';
 import type { FileReference, FileResource, TextFileResource } from '../models/FileResource.js';
-import { decode, encodeString, isGZipped } from './encode-decode.js';
+import { decode, encodeString, isBinaryEncoding, isGZipped } from './encode-decode.js';
 import { gunzip } from './gunzip/index.js';
 
 export interface CFileResourceJson {
@@ -126,10 +126,16 @@ export function fromFileResource(fileResource: FileResource, encoding?: BufferEn
 
 /**
  * Decompress the content of a file if it is gzip compressed.
- * @returns the file with its content decompressed, or the same file when it isn't compressed.
+ * @param file - the file, as it was read.
+ * @param decompress - `false` to keep the content as it is stored. That is the default for `base64`, `base64url`, and
+ *   `hex`.
+ * @returns the file with its content decompressed, or the same file when there is nothing to decompress.
  */
-export async function decompressFileResource(file: TextFileResource): Promise<TextFileResource> {
-    if (!isGZipped(file.content)) return file;
+export async function decompressFileResource(
+    file: TextFileResource,
+    decompress: boolean = !isBinaryEncoding(file.encoding),
+): Promise<TextFileResource> {
+    if (!decompress || !isGZipped(file.content)) return file;
     return CFileResource.from(file, await file.getBytes());
 }
 

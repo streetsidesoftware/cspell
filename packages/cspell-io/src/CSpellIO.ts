@@ -1,4 +1,3 @@
-import { isBinaryEncoding } from './common/encode-decode.js';
 import type { BufferEncoding } from './models/BufferEncoding.js';
 import type { FileReference, TextFileResource, UrlOrFilename, UrlOrReference } from './models/FileResource.js';
 import type { DirEntry, Stats } from './models/index.js';
@@ -23,7 +22,10 @@ export type ReadFileOptionsOrEncoding = ReadFileOptions | BufferEncoding;
 
 export interface CSpellIO {
     /**
-     * Read a file
+     * Read a file.
+     *
+     * Gzip compressed content is decompressed by default. See the `decompress` option.
+     *
      * @param urlOrFilename - uri of the file to read
      * @param options - optional options for reading the file.
      * @returns A TextFileResource.
@@ -125,8 +127,4 @@ export function toReadFileOptions(options?: ReadFileOptionsOrEncoding): ReadFile
         return { encoding: options };
     }
     return options;
-}
-
-export function shouldDecompress(options: ReadFileOptions | undefined): boolean {
-    return options?.decompress ?? !isBinaryEncoding(options?.encoding);
 }

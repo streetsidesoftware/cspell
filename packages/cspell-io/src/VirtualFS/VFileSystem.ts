@@ -28,6 +28,9 @@ export interface FileSystemProviderInfo {
 export interface VFileSystemCore {
     /**
      * Read a file.
+     *
+     * Gzip compressed content is decompressed by default. See the `decompress` option.
+     *
      * @param url - URL to read
      * @param encoding - optional encoding
      * @returns A FileResource, the content will not be decoded. Use `.getText()` to get the decoded text.
@@ -35,6 +38,9 @@ export interface VFileSystemCore {
     readFile(url: UrlOrReference, encoding: BufferEncoding): Promise<TextFileResource>;
     /**
      * Read a file.
+     *
+     * Gzip compressed content is decompressed by default. See the `decompress` option.
+     *
      * @param url - URL to read
      * @param options - options for reading the file.
      * @returns A FileResource, the content will not be decoded. Use `.getText()` to get the decoded text.

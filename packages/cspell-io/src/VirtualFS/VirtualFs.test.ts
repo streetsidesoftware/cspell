@@ -207,6 +207,22 @@ describe('VirtualFs', () => {
         expect(isGZipped(await result.getBytes(false))).toBe(compressed);
     });
 
+    test.each`
+        encoding       | inOptions
+        ${'base64'}    | ${true}
+        ${'base64'}    | ${false}
+        ${'base64url'} | ${false}
+        ${'hex'}       | ${true}
+        ${'hex'}       | ${false}
+    `('readFile compressed $encoding is the stored bytes, in options: $inOptions', async ({ encoding, inOptions }) => {
+        const url = toFileURL(ps('cities.txt.gz'));
+        const io = getDefaultVFileSystem();
+        const result = await (inOptions ? io.readFile(url, encoding) : io.readFile({ url, encoding }));
+        const stored = await fsp.readFile(url);
+        expect(isGZipped(result.content)).toBe(true);
+        expect(result.getText()).toBe(stored.toString(encoding));
+    });
+
     test('readFile decompresses once', async () => {
         const url = toFileURL(pathToTemp('twice.txt.gz.gz'));
         const zipped = await fsp.readFile(ps('cities.txt.gz'));

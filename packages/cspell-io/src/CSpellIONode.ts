@@ -4,7 +4,7 @@ import { isFileReference, toFileReference, toFileResourceRequest } from './commo
 import { CFileResource, decompressFileResource } from './common/CFileResource.js';
 import { compareStats } from './common/stat.js';
 import type { CSpellIO, ReadFileOptionsOrEncoding } from './CSpellIO.js';
-import { shouldDecompress, toReadFileOptions } from './CSpellIO.js';
+import { toReadFileOptions } from './CSpellIO.js';
 import { ErrorNotImplemented } from './errors/errors.js';
 import { registerHandlers } from './handlers/node/file.js';
 import type {
@@ -39,7 +39,7 @@ export class CSpellIONode implements CSpellIO {
         if (!isServiceResponseSuccess(res)) {
             throw genError(res.error, 'readFile');
         }
-        return shouldDecompress(readOptions) ? res.value.then(decompressFileResource) : res.value;
+        return res.value.then((file) => decompressFileResource(file, readOptions?.decompress));
     }
     readDirectory(urlOrFilename: string | URL): Promise<DirEntry[]> {
         const ref = toFileReference(urlOrFilename);

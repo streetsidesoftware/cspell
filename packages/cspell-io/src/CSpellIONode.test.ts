@@ -50,6 +50,22 @@ describe('CSpellIONode', () => {
         expect(isGZipped(result.content)).toBe(compressed);
     });
 
+    test.each`
+        encoding       | inOptions
+        ${'base64'}    | ${true}
+        ${'base64'}    | ${false}
+        ${'base64url'} | ${false}
+        ${'hex'}       | ${true}
+        ${'hex'}       | ${false}
+    `('readFile compressed $encoding is the stored bytes, in options: $inOptions', async ({ encoding, inOptions }) => {
+        const url = toFileURL(ps('cities.txt.gz'));
+        const io = new CSpellIONode();
+        const result = await (inOptions ? io.readFile(url, encoding) : io.readFile({ url, encoding }));
+        const stored = await fs.readFile(url);
+        expect(isGZipped(result.content)).toBe(true);
+        expect(result.getText()).toBe(stored.toString(encoding));
+    });
+
     const urlCities =
         'https://raw.githubusercontent.com/streetsidesoftware/cspell/main/packages/cspell-io/samples/cities.txt';
     const urlCitiesGz =

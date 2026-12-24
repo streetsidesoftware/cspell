@@ -51,8 +51,8 @@ export interface TextFileResource extends FileResource {
     /**
      * Extract the text of the file.
      *
-     * Calling it on compressed content is deprecated and will stop working. `readFile` decompresses the content, unless
-     * its `decompress` option is `false`.
+     * Using it to decompress content is deprecated and will stop working. `readFile` decompresses the content by
+     * default.
      *
      * @param encoding - optional encoding to use when decoding the content.
      *   by default it uses the encoding of the file if one was specified, otherwise it uses `utf8`.
