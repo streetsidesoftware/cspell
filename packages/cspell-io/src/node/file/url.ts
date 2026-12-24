@@ -1,1 +1,1 @@
-export { isFileURL, isURL, isUrlLike, toFileURL, toURL, urlBasename, urlParent as urlDirname } from '@cspell/url';
+export { isFileURL, isUrlLike, toFileURL, toURL, urlBasename, urlParent as urlDirname } from '@cspell/url';
