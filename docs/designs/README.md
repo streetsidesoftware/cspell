@@ -14,11 +14,12 @@ To write one, see:
 
 ## Designs
 
-| Feature                                                         | Description                                                   |
-| --------------------------------------------------------------- | ------------------------------------------------------------- |
-| [Config loader split](./config-loader-split/README.md)          | Split the config loader by job; paths become file references. |
-| [Config search](./config-search/README.md)                      | A named config replaces the configs where `cspell lint` runs. |
-| [Dictionary locale](./dictionary-locale.md)                     | Change case by a dictionary's locale when looking up words.   |
-| [Glob symlinks](./glob-symlinks.md)                             | Follow symbolic links in `cspell lint` glob searches, opt-in. |
-| [Multiple config files](./multiple-config-files/README.md)      | Name more than one config for `cspell lint`.                  |
-| [Placeholders in config paths](./config-placeholders/README.md) | Replace `${env:NAME}` only when a local config file is read.  |
+| Feature                                                         | Description                                                    |
+| --------------------------------------------------------------- | -------------------------------------------------------------- |
+| [Config loader split](./config-loader-split/README.md)          | Split the config loader by job; paths become file references.  |
+| [Config search](./config-search/README.md)                      | A named config replaces the configs where `cspell lint` runs.  |
+| [Dictionary locale](./dictionary-locale.md)                     | Change case by a dictionary's locale when looking up words.    |
+| [Glob symlinks](./glob-symlinks.md)                             | Follow symbolic links in `cspell lint` glob searches, opt-in.  |
+| [Multiple config files](./multiple-config-files/README.md)      | Name more than one config for `cspell lint`.                   |
+| [Placeholders in config paths](./config-placeholders/README.md) | Replace `${env:NAME}` only when a local config file is read.   |
+| [Trust](./trust/README.md)                                      | Control what config files are allowed to do, such as run code. |
