@@ -186,7 +186,9 @@ export function pruneTextStart(str: string, maxWidth: number | undefined, pad: s
 
 /**
  * Find how much of the text after `start` fits in `maxWidth`, without splitting a character.
- * @param graphemes - the segments of `text`
+ *
+ * The `graphemes` are the segments of `text`.
+ *
  * @returns the offset where the part that fits ends
  */
 export function fitAfter(text: string, graphemes: Intl.Segments, start: number, maxWidth: number): number {
@@ -203,7 +205,9 @@ export function fitAfter(text: string, graphemes: Intl.Segments, start: number, 
 
 /**
  * Find how much of the text before `end` fits in `maxWidth`, without splitting a character.
- * @param graphemes - the segments of `text`
+ *
+ * The `graphemes` are the segments of `text`.
+ *
  * @returns the offset where the part that fits starts
  */
 export function fitBefore(text: string, graphemes: Intl.Segments, end: number, maxWidth: number): number {
