@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 // Make sure the types are exported.
 import type { CSpellApplicationOptions } from './index.mjs';
 import * as index from './index.mjs';
-import { InMemoryReporter } from './util/InMemoryReporter.js';
+import { InMemoryReporter } from './reporters/index.js';
 
 describe('Validate index.ts', () => {
     test('index', () => {

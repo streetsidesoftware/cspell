@@ -78,7 +78,7 @@ pnpm test
 
 ## CLI flags
 
-The CLI is `packages/cspell`. Its commands are defined with commander in `packages/cspell/src/command*.ts`:
+The CLI is `packages/cspell`. Its commands are defined with commander in `packages/cspell/src/commands/command*.ts`:
 `commandLint.ts` for `cspell lint`, `commandTrace.ts` for `cspell trace`, and so on. The option types are in
 `packages/cspell/src/options.ts`.
 

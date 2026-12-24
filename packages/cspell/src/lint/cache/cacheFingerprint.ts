@@ -2,8 +2,6 @@ import path from 'node:path';
 
 import { isUrlLike, toFilePathOrHref } from '@cspell/url';
 
-import type { ConfigTrustLevel } from '../../options.js';
-
 /**
  * The options of a run that change a file's result.
  */
@@ -24,8 +22,6 @@ export interface FingerprintOptions {
     legacyGlobBehavior?: boolean | undefined;
     /** Whether `${env:NAME}` is replaced in config files. */
     envSubstitution?: boolean | undefined;
-    /** Which config files can run code. */
-    trustLevel?: ConfigTrustLevel | undefined;
     dictionary?: string[] | undefined;
     disableDictionary?: string[] | undefined;
     forceCheck?: boolean;
@@ -50,7 +46,6 @@ export function calcCacheFingerprint(options: FingerprintOptions, root: string):
         defaultConfiguration: f.defaultConfiguration && undefined,
         legacyGlobBehavior: f.legacyGlobBehavior,
         envSubstitution: f.envSubstitution && undefined,
-        trustLevel: f.trustLevel === 'full' ? undefined : f.trustLevel,
         dictionary: f.dictionary?.length ? f.dictionary : undefined,
         disableDictionary: f.disableDictionary?.length ? f.disableDictionary : undefined,
         forceCheck: f.forceCheck || undefined,

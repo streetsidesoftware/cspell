@@ -21,28 +21,34 @@ import {
     Text as cspellText,
 } from 'cspell-lib';
 
-import type { LintFileResult, ProcessFileReporter } from '../reporters/LintFileResult.js';
-import { mergeReportIssueOptions, ReportItemCollector } from '../reporters/reporters.js';
-import type { ConfigInfo } from '../util/configFileHelper.js';
+import { fileInfoToDocument, readFileInfo, relativeToCwd } from '../files/index.js';
+import type { LintFileResult, ProcessFileReporter } from '../reporters/index.js';
+import { mergeReportIssueOptions, ReportItemCollector } from '../reporters/index.js';
+import type { ConfigInfo, ConfigLoadingOptions } from '../request/index.js';
+import { extractContext, wordWrapAnsiText } from '../text/index.js';
 import type { NodeError } from '../util/errors.js';
 import { toError } from '../util/errors.js';
-import { extractContext } from '../util/extractContext.js';
-import { fileInfoToDocument, readFileInfo, relativeToCwd } from '../util/fileHelper.js';
 import { getTimeMeasurer } from '../util/timer.js';
 import * as util from '../util/util.js';
-import { wordWrapAnsiText } from '../util/wrap.js';
 import type { CSpellLintResultCache } from './cache/index.js';
 import { LinterError } from './LinterError.js';
 import type { LintRequest } from './LintRequest.js';
 import type { FileToProcess, PrefetchResult } from './types.js';
 
-export interface ProcessFileOptions {
+/**
+ * The config errors and warnings that were reported in this run, so each is reported once.
+ */
+export interface ReportedConfigProblems {
+    readonly configErrors: Set<string>;
+    readonly configWarnings: Set<string>;
+}
+
+export interface ProcessFileOptions extends ReportedConfigProblems {
     readonly configInfo: ConfigInfo;
+    readonly configLoadingOptions: ConfigLoadingOptions;
     readonly verboseLevel: number;
     readonly useColor: boolean;
     readonly cfg: LintRequest;
-    readonly configErrors: Set<string>;
-    readonly configWarnings: Set<string>;
     readonly chalk: ChalkInstance;
     readonly userSettings: CSpellSettingsWithSourceTrace;
 }
@@ -56,7 +62,7 @@ export async function processFile(
     if (prefetch?.fileResult) return prefetch.fileResult;
     const { filename } = file;
 
-    const { cfg, configInfo, userSettings } = processFileOptions;
+    const { cfg, configInfo, configLoadingOptions, userSettings } = processFileOptions;
 
     const getElapsedTimeMs = getTimeMeasurer();
     const reportIssueOptions = prefetch?.reportIssueOptions;
@@ -102,14 +108,16 @@ export async function processFile(
     try {
         const { showSuggestions: generateSuggestions, validateDirectives, skipValidation, forceCheck } = cfg.options;
         const numSuggestions = configInfo.config.numSuggestions ?? 5;
+        const { configLoader, root, stopConfigSearchAt } = configLoadingOptions;
         const validateOptions = util.clean({
             generateSuggestions,
             numSuggestions,
             validateDirectives,
             skipValidation,
             forceCheck,
-            stopConfigSearchAt: configInfo.stopConfigSearchAt,
-            root: cfg.rootUrl,
+            configLoader,
+            root,
+            stopConfigSearchAt,
         });
         const r = await spellCheckDocument(doc, validateOptions, userSettings);
         // console.warn('filename: %o %o', path.relative(process.cwd(), filename), r.perf);
@@ -214,12 +222,8 @@ function reportImportErrors(
 /**
  * @returns 1 if the error was reported, 0 if it was reported before.
  */
-function reportImportError(
-    reporter: ProcessFileReporter,
-    error: Error,
-    processFileOptions: ProcessFileOptions,
-): number {
-    const { configErrors } = processFileOptions;
+function reportImportError(reporter: ProcessFileReporter, error: Error, reported: ReportedConfigProblems): number {
+    const { configErrors } = reported;
     const key = error.toString();
     if (configErrors.has(key)) return 0;
     configErrors.add(key);
@@ -257,12 +261,12 @@ function reportSpellingResultConfigErrors(
 export function reportConfigProblems(
     reporter: ProcessFileReporter,
     config: CSpellSettingsWithSourceTrace,
-    processFileOptions: ProcessFileOptions,
+    reported: ReportedConfigProblems,
 ): number {
     let count = 0;
     for (const ref of extractImportRefs(config)) {
-        if (ref.error) count += reportImportError(reporter, ref.error, processFileOptions);
-        reportImportWarnings(reporter, ref, processFileOptions);
+        if (ref.error) count += reportImportError(reporter, ref.error, reported);
+        reportImportWarnings(reporter, ref, reported);
     }
     return count;
 }
@@ -284,9 +288,9 @@ function reportConfigWarnings(
 function reportImportWarnings(
     reporter: ProcessFileReporter,
     ref: ImportFileRef,
-    processFileOptions: ProcessFileOptions,
+    reported: ReportedConfigProblems,
 ): void {
-    const { configWarnings } = processFileOptions;
+    const { configWarnings } = reported;
     for (const warning of ref.warnings ?? []) {
         const message = `${configWarningText(warning)}\n  File: "${relativeToCwd(ref.filename)}"`;
         if (configWarnings.has(message)) continue;

@@ -11213,18 +11213,18 @@ extra_tests/snippets/builtin_str_unicode.py:38:48     - Unknown word (pythn)    
 extra_tests/snippets/builtin_str_unicode.py:39:49     - Unknown word (pythn)      -- encode("idna") == b"xn--pythn-mua.org."
 extra_tests/snippets/builtin_str_unicode.py:42:14     - Unknown word (pythn)      -- assert b"xn--pythn-mua.org".decode("idna
 extra_tests/snippets/builtin_str_unicode.py:43:14     - Unknown word (pythn)      -- assert b"xn--pythn-mua.org.".decode("idna
-extra_tests/snippets/builtin_str_unicode_slice.py:37:19     - Unknown word (רֵאשִ)      -- hebrew_text = "בְּרֵאשִׁית, בָּרָא אֱלֹהִים
-extra_tests/snippets/builtin_str_unicode_slice.py:37:36     - Unknown word (אֱלֹהִים)   -- בְּרֵאשִׁית, בָּרָא אֱלֹהִים, אֵת הַשָּׁמַיִם, ו
-extra_tests/snippets/builtin_str_unicode_slice.py:37:50     - Unknown word (הַשָּׁמַיִם) -- בָּרָא אֱלֹהִים, אֵת הַשָּׁמַיִם, וְאֵת הָאָרֶץ"
-extra_tests/snippets/builtin_str_unicode_slice.py:37:63     - Unknown word (וְאֵת)       -- אֱלֹהִים, אֵת הַשָּׁמַיִם, וְאֵת הָאָרֶץ"
-extra_tests/snippets/builtin_str_unicode_slice.py:37:69     - Unknown word (הָאָרֶץ)     -- אֵת הַשָּׁמַיִם, וְאֵת הָאָרֶץ"
+extra_tests/snippets/builtin_str_unicode_slice.py:37:19     - Unknown word (רֵאשִ)      -- hebrew_text = "בְּרֵאשִׁית, בָּרָא אֱלֹהִים, אֵת הַשָּׁמַיִם
+extra_tests/snippets/builtin_str_unicode_slice.py:37:36     - Unknown word (אֱלֹהִים)   -- text = "בְּרֵאשִׁית, בָּרָא אֱלֹהִים, אֵת הַשָּׁמַיִם, וְאֵת הָאָרֶץ
+extra_tests/snippets/builtin_str_unicode_slice.py:37:50     - Unknown word (הַשָּׁמַיִם) -- בְּרֵאשִׁית, בָּרָא אֱלֹהִים, אֵת הַשָּׁמַיִם, וְאֵת הָאָרֶץ"
+extra_tests/snippets/builtin_str_unicode_slice.py:37:63     - Unknown word (וְאֵת)       -- בָּרָא אֱלֹהִים, אֵת הַשָּׁמַיִם, וְאֵת הָאָרֶץ"
+extra_tests/snippets/builtin_str_unicode_slice.py:37:69     - Unknown word (הָאָרֶץ)     -- אֱלֹהִים, אֵת הַשָּׁמַיִם, וְאֵת הָאָרֶץ"
 extra_tests/snippets/builtin_str_unicode_slice.py:49:32     - Unknown word (מַיִם)       -- hebrew_text[-20:50] == "מַיִם, וְא"
-extra_tests/snippets/builtin_str_unicode_slice.py:51:35     - Unknown word (רֵאשִ)       -- text[:-30:1] == "בְּרֵאשִׁית, בָּרָא אֱלֹהִים
-extra_tests/snippets/builtin_str_unicode_slice.py:51:52     - Unknown word (אֱלֹהִים)    -- בְּרֵאשִׁית, בָּרָא אֱלֹהִים, "
-extra_tests/snippets/builtin_str_unicode_slice.py:53:42     - Unknown word (אֱלֹהִים)    -- :-30] == "ת, בָּרָא אֱלֹהִים, "
+extra_tests/snippets/builtin_str_unicode_slice.py:51:35     - Unknown word (רֵאשִ)       -- hebrew_text[:-30:1] == "בְּרֵאשִׁית, בָּרָא אֱלֹהִים, "
+extra_tests/snippets/builtin_str_unicode_slice.py:51:52     - Unknown word (אֱלֹהִים)    -- :1] == "בְּרֵאשִׁית, בָּרָא אֱלֹהִים, "
+extra_tests/snippets/builtin_str_unicode_slice.py:53:42     - Unknown word (אֱלֹהִים)    -- text[10:-30] == "ת, בָּרָא אֱלֹהִים, "
 extra_tests/snippets/builtin_str_unicode_slice.py:58:34     - Unknown word (אםהֱאּ)      -- hebrew_text[30:10:-3] == "אםהֱאּ "
 extra_tests/snippets/builtin_str_unicode_slice.py:60:37     - Unknown word (םיִהֹלֱא)    -- text[30:10:-1] == "א ,םיִהֹלֱא אָרָּב ,"
-extra_tests/snippets/builtin_str_unicode_slice.py:60:46     - Unknown word (אָרּ)        -- -1] == "א ,םיִהֹלֱא אָרָּב ,"
+extra_tests/snippets/builtin_str_unicode_slice.py:60:46     - Unknown word (אָרּ)        -- 10:-1] == "א ,םיִהֹלֱא אָרָּב ,"
 extra_tests/snippets/builtin_type.py:376:9     - Unknown word (stmethod)   -- def stmethod():
 extra_tests/snippets/builtin_type.py:396:25    - Unknown word (stmethod)   -- assert MyTypeWithMethod.stmethod.__name__ == "stmethod
 extra_tests/snippets/builtin_type.py:396:47    - Unknown word (stmethod)   -- stmethod.__name__ == "stmethod"

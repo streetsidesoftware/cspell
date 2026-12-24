@@ -5,11 +5,11 @@ import { toFileDirURL } from '@cspell/url';
 import { Chalk } from 'chalk';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-import { ApplicationError } from './app.mjs';
 import { getReporter } from './cli-reporter.js';
 import { console } from './console.js';
 import type { ReporterIssue } from './formatIssue.js';
 import { checkTemplate, formatIssue } from './formatIssue.js';
+import { ApplicationError } from './util/errors.js';
 
 const doc = `
 This is a simple document with a bit of text.

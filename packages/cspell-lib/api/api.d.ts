@@ -412,6 +412,15 @@ interface IConfigLoader {
   resolveConfigFileLocation(filenameOrURL: string | URL, relativeTo?: string | URL): Promise<URL | undefined>;
   getGlobalSettingsAsync(): Promise<CSpellSettingsI>;
   /**
+   * Get the default settings that come with cspell.
+   *
+   * They are loaded once per process. Clearing the caches doesn't reload them.
+   *
+   * @param useDefaultDictionaries - `false` leaves out the bundled dictionaries, the settings for each language and
+   *   file type, and the default ignore patterns, such as those for URLs and email addresses. Default: `true`.
+   */
+  getDefaultSettings(useDefaultDictionaries?: boolean): Promise<CSpellSettingsI>;
+  /**
    * The loader caches configuration files for performance. This method clears the cache.
    */
   clearCachedSettingsFiles(): void;
@@ -496,6 +505,17 @@ export declare function resolveConfigFiles(configFiles: readonly ICSpellConfigFi
  * @returns - global settings
  */
 export declare function getGlobalSettingsAsync(): Promise<CSpellSettingsI>;
+/**
+ * Get the default settings that come with cspell.
+ *
+ * @param useDefaultDictionaries - `false` leaves out the bundled dictionaries, the settings for each language and
+ *   file type, and the default ignore patterns, such as those for URLs and email addresses. Default: `true`.
+ */
+export declare function getDefaultSettings(useDefaultDictionaries?: boolean): Promise<CSpellSettingsI>;
+/**
+ * Get the default settings that come with cspell, with the bundled dictionaries.
+ */
+export declare function getDefaultBundledSettingsAsync(): Promise<CSpellSettingsI>;
 export declare function getCachedFileSize(): number;
 export declare function getDefaultConfigLoader(): IConfigLoader;
 export declare function readRawSettings(filename: string | URL, relativeTo?: string | URL): Promise<CSpellSettingsWST>;
@@ -540,8 +560,6 @@ export declare class ImportError extends Error {
   readonly cause: Error | undefined;
   constructor(msg: string, cause?: Error | unknown);
 }
-export declare function getDefaultSettings(useDefaultDictionaries?: boolean): Promise<CSpellSettingsInternal>;
-export declare function getDefaultBundledSettingsAsync(): Promise<CSpellSettingsInternal>;
 /**
  * Information about a dictionary defined in the settings.
  */
@@ -790,7 +808,12 @@ interface SuggestionOptions extends FromSuggestOptions {
    */
   includeDefaultConfig?: boolean;
   /**
-   * The config loader that loads the user's global configuration and the imports of a configuration file.
+   * The config loader to use.
+   *
+   * It loads:
+   * - the default settings that come with cspell;
+   * - the user's global configuration;
+   * - the imports of a configuration file.
    *
    * When not set, the default config loader is used.
    */
@@ -918,6 +941,7 @@ interface DocumentSettingsOptions extends RootFolderOptions {
    * The config loader to use for this document.
    *
    * It loads:
+   * - the default settings that come with cspell;
    * - the document's configuration file;
    * - the user's global configuration;
    * - the imports of the settings passed in.

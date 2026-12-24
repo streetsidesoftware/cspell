@@ -7,15 +7,11 @@ import type { DictionaryDefinitionInfo } from 'cspell-lib';
 import {
     combineTextAndLanguageSettings,
     createDictionaryReferenceCollection,
-    getDefaultSettings,
     getDictionaryDefinitionInfo,
-    getGlobalSettingsAsync,
-    mergeSettings,
 } from 'cspell-lib';
 
 import type { DictionariesOptions } from '../options.js';
-import { readConfigOrThrow } from '../util/configFileHelper.js';
-import { resolveTrustLevel } from '../util/trustLevel.js';
+import { determineInitialConfig } from '../request/index.js';
 
 export interface ListDictionariesResult {
     /**
@@ -173,21 +169,11 @@ function extractSpecialDictionaries(config: CSpellSettingsWithSourceTrace): List
 }
 
 export async function listDictionaries(options: DictionariesOptions): Promise<ListDictionariesResult[]> {
-    const configInfo = await readConfigOrThrow(options.config, resolveTrustLevel(options.trustLevel));
-    const loadDefault = options.defaultConfiguration ?? configInfo.config.loadDefaultConfiguration ?? true;
+    const languageId = options.fileType === 'text' ? 'plaintext' : options.fileType;
+    using initial = await determineInitialConfig({ ...options, languageId });
+    const configBase = await initial.configLoader.mergeWithBaseSettings(initial.config);
 
-    const configBase = mergeSettings(
-        await getDefaultSettings(loadDefault),
-        await getGlobalSettingsAsync(),
-        configInfo.config,
-    );
-
-    const useFileType = options.fileType === 'text' ? 'plaintext' : options.fileType;
-    if (options.locale) {
-        configBase.language = options.locale;
-    }
-
-    const config = combineTextAndLanguageSettings(configBase, '', useFileType || configBase.languageId || 'plaintext');
+    const config = combineTextAndLanguageSettings(configBase, '', configBase.languageId || 'plaintext');
     const dictRefs = createDictionaryReferenceCollection(config.dictionaries || []);
     const allDictionaries = [...dictRefs.enabled(), ...dictRefs.blocked()];
 

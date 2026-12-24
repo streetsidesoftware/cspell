@@ -7,7 +7,6 @@ import * as Util from 'node:util';
 import { toFileDirURL } from '@cspell/url';
 import chalk from 'chalk';
 import * as Commander from 'commander';
-import { getDefaultConfigLoader } from 'cspell-lib';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 
 import * as app from './app.mjs';
@@ -716,34 +715,6 @@ describe('Validate cli', () => {
                 : expect(result).rejects.toThrow(app.CheckFailed));
             const output = JSON.stringify([logger.normalizedHistory(), error.mock.calls]);
             expect(output.includes('${env:CSPELL_TEST_DICT_DIR}/words.txt')).toBe(!replaced);
-        });
-    });
-
-    describe('--trust-level', () => {
-        test.each`
-            command           | args
-            ${'lint'}         | ${['--root', pathFeat('trust-level/data'), 'sample.txt']}
-            ${'trace'}        | ${['hello']}
-            ${'check'}        | ${[pathFeat('trust-level/README.md')]}
-            ${'suggestions'}  | ${['hello']}
-            ${'dictionaries'} | ${[]}
-        `('$command passes the level on', async ({ command, args }) => {
-            const loader = getDefaultConfigLoader();
-            onTestFinished(() => loader.setIsTrusted(true));
-            await app.run(getCommander(), argv(command, '--trust-level', 'none', ...args)).catch(() => undefined);
-            expect(loader.isTrusted).toBe(false);
-        });
-
-        test('an unknown level is an error', async () => {
-            const result = app.run(getCommander(), argv('lint', '--trust-level', 'high', '*.md'));
-            await expect(result).rejects.toThrow('It must be "full", "low", or "zero".');
-        });
-
-        test('check reports an unknown CSPELL_TRUST_LEVEL once, not for a file', async () => {
-            vi.stubEnv('CSPELL_TRUST_LEVEL', 'high');
-            onTestFinished(() => void vi.unstubAllEnvs());
-            const result = app.run(getCommander(), argv('check', pathFeat('trust-level/README.md')));
-            await expect(result).rejects.toThrow('The environment variable CSPELL_TRUST_LEVEL must be');
         });
     });
 

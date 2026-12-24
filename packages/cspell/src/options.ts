@@ -283,26 +283,6 @@ export interface DictionariesOptions {
     config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
 
     /**
-     * How much to trust configuration files that are code, and reporters.
-     *
-     * - `full` - for a project you trust. All of them are used.
-     * - `low` - for a project you don't know. The ones you name are used, with everything they import. The ones the
-     *   project brings are skipped.
-     * - `zero` - for using only configuration files that are data, with the default reporter.
-     *
-     * A configuration file is named by the `config` option, or by the environment variable `CSPELL_CONFIG_PATH` or
-     * `CSPELL_DEFAULT_CONFIG_PATH`. A reporter is named by the `reporter` option, or by a named configuration file.
-     *
-     * JSON, YAML, and TOML configuration files are used at every level. Below `full`, `${env:NAME}` is not replaced
-     * in configuration files.
-     *
-     * When the environment variable `CSPELL_TRUST_LEVEL` is set, this option can only lower the level.
-     *
-     * @default "full"
-     */
-    trustLevel?: ConfigTrustLevel | undefined;
-
-    /**
      * Load the default configuration
      * @default true
      */
@@ -361,26 +341,6 @@ export interface BaseOptions {
      * A list merges in the order given: later files override earlier ones.
      */
     config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
-
-    /**
-     * How much to trust configuration files that are code, and reporters.
-     *
-     * - `full` - for a project you trust. All of them are used.
-     * - `low` - for a project you don't know. The ones you name are used, with everything they import. The ones the
-     *   project brings are skipped.
-     * - `zero` - for using only configuration files that are data, with the default reporter.
-     *
-     * A configuration file is named by the `config` option, or by the environment variable `CSPELL_CONFIG_PATH` or
-     * `CSPELL_DEFAULT_CONFIG_PATH`. A reporter is named by the `reporter` option, or by a named configuration file.
-     *
-     * JSON, YAML, and TOML configuration files are used at every level. Below `full`, `${env:NAME}` is not replaced
-     * in configuration files.
-     *
-     * When the environment variable `CSPELL_TRUST_LEVEL` is set, this option can only lower the level.
-     *
-     * @default "full"
-     */
-    trustLevel?: ConfigTrustLevel | undefined;
     /**
      * Programming Language ID.
      */
@@ -529,11 +489,6 @@ export interface LinterCliCommandOptions extends Omit<LinterCliOptions, 'config'
      */
     verbose?: number;
 }
-
-/**
- * How much to trust configuration files that are code, and reporters.
- */
-export type ConfigTrustLevel = 'full' | 'low' | 'zero';
 
 export type ReportChoices = 'all' | 'simple' | 'typos' | 'flagged';
 

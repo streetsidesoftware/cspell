@@ -1,2 +1,11 @@
-export type { FinalizedReporter, LintFileResult } from './LintFileResult.js';
-export { finalizeReporter, LintReporter, loadReporters, ReportItemCollector } from './reporters.js';
+export { InMemoryReporter } from './InMemoryReporter.js';
+export type { FinalizedReporter, LintFileReporter, LintFileResult, ProcessFileReporter } from './LintFileResult.js';
+export {
+    extractReporterIssueOptions,
+    finalizeReporter,
+    LintReporter,
+    loadReporters,
+    mergeReportIssueOptions,
+    replayReportItems,
+    ReportItemCollector,
+} from './reporters.js';

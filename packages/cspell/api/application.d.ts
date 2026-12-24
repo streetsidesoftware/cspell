@@ -63,9 +63,6 @@ interface InitOptions extends BaseConfigOptions {
    */
   format?: "yaml" | "yml" | "json" | "jsonc";
 }
-interface TimedSuggestionsForWordResult extends SuggestionsForWordResult {
-  elapsedTimeMs?: number;
-}
 interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfiguration {
   /**
    * Display verbose information
@@ -317,25 +314,6 @@ interface DictionariesOptions {
    */
   config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
   /**
-   * How much to trust configuration files that are code, and reporters.
-   *
-   * - `full` - for a project you trust. All of them are used.
-   * - `low` - for a project you don't know. The ones you name are used, with everything they import. The ones the
-   *   project brings are skipped.
-   * - `zero` - for using only configuration files that are data, with the default reporter.
-   *
-   * A configuration file is named by the `config` option, or by the environment variable `CSPELL_CONFIG_PATH` or
-   * `CSPELL_DEFAULT_CONFIG_PATH`. A reporter is named by the `reporter` option, or by a named configuration file.
-   *
-   * JSON, YAML, and TOML configuration files are used at every level. Below `full`, `${env:NAME}` is not replaced
-   * in configuration files.
-   *
-   * When the environment variable `CSPELL_TRUST_LEVEL` is set, this option can only lower the level.
-   *
-   * @default "full"
-   */
-  trustLevel?: ConfigTrustLevel | undefined;
-  /**
    * Load the default configuration
    * @default true
    */
@@ -384,25 +362,6 @@ interface BaseOptions {
    * A list merges in the order given: later files override earlier ones.
    */
   config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
-  /**
-   * How much to trust configuration files that are code, and reporters.
-   *
-   * - `full` - for a project you trust. All of them are used.
-   * - `low` - for a project you don't know. The ones you name are used, with everything they import. The ones the
-   *   project brings are skipped.
-   * - `zero` - for using only configuration files that are data, with the default reporter.
-   *
-   * A configuration file is named by the `config` option, or by the environment variable `CSPELL_CONFIG_PATH` or
-   * `CSPELL_DEFAULT_CONFIG_PATH`. A reporter is named by the `reporter` option, or by a named configuration file.
-   *
-   * JSON, YAML, and TOML configuration files are used at every level. Below `full`, `${env:NAME}` is not replaced
-   * in configuration files.
-   *
-   * When the environment variable `CSPELL_TRUST_LEVEL` is set, this option can only lower the level.
-   *
-   * @default "full"
-   */
-  trustLevel?: ConfigTrustLevel | undefined;
   /**
    * Programming Language ID.
    */
@@ -528,10 +487,6 @@ interface LinterCliOptions extends LinterOptions {
    */
   report?: ReportChoices | undefined;
 }
-/**
- * How much to trust configuration files that are code, and reporters.
- */
-type ConfigTrustLevel = "full" | "low" | "zero";
 type ReportChoices = "all" | "simple" | "typos" | "flagged";
 interface CSpellConfigFile {
   url: URL;
@@ -578,10 +533,14 @@ interface ListDictionariesResult {
   fileTypes?: string[] | undefined;
 }
 export declare function listDictionaries(options: DictionariesOptions): Promise<ListDictionariesResult[]>;
+interface TimedSuggestionsForWordResult extends SuggestionsForWordResult {
+  elapsedTimeMs?: number;
+}
+export declare function suggestions(words: string[], options: SuggestionOptions): AsyncIterable<TimedSuggestionsForWordResult>;
 /**
  * The same shape as `NodeJS.ErrnoException`, declared here so the published types do not need `@types/node`.
  */
-export interface AppError extends Error {
+interface AppError extends Error {
   errno?: number | undefined;
   code?: string | undefined;
   path?: string | undefined;
@@ -589,9 +548,8 @@ export interface AppError extends Error {
 }
 export declare function lint(fileGlobs: string[], options: LinterCliOptions, reporter?: CSpellReporter): Promise<RunResult>;
 export declare function trace(words: string[], options: TraceOptions): AsyncIterableIterator<TraceWordResult>;
-export type CheckTextResult = CheckTextInfo;
+type CheckTextResult = CheckTextInfo;
 export declare function checkText(filename: string, options: BaseOptions & LegacyOptions): Promise<CheckTextResult>;
-export declare function suggestions(words: string[], options: SuggestionOptions): AsyncIterable<TimedSuggestionsForWordResult>;
 export declare function createInit(options: InitOptions): Promise<void>;
 export declare function parseApplicationFeatureFlags(flags: string[] | undefined): FeatureFlags;
-export { IncludeExcludeFlag, type TraceResult };
+export { type AppError, type CheckTextResult, IncludeExcludeFlag, type TraceResult };

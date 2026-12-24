@@ -1,14 +1,15 @@
+import * as path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import type { CSpellUserSettings, UnknownWordsConfiguration } from '@cspell/cspell-types';
 import { unknownWordsChoices } from '@cspell/cspell-types';
-import { toFileDirURL } from '@cspell/url';
 
+import type { GlobSrcInfo } from '../files/index.js';
+import { calcExcludeGlobInfo, createFolderLookup } from '../files/index.js';
 import type { LinterCliOptions, LinterOptions } from '../options.js';
-import type { FinalizedReporter } from '../reporters/LintFileResult.js';
-import { resolveStopFolders } from '../util/configSearchStops.js';
-import { applicationAssert } from '../util/errors.js';
-import { createFolderLookup } from '../util/folderOnDisk.js';
-import type { GlobSrcInfo } from '../util/glob.js';
-import { calcExcludeGlobInfo } from '../util/glob.js';
+import type { FinalizedReporter } from '../reporters/index.js';
+import type { RequestContext } from '../request/index.js';
+import { createRequestContext, resolveStopFolders } from '../request/index.js';
 import { sizeToNumber } from '../util/unitNumbers.js';
 
 const defaultContextRange = 20;
@@ -19,16 +20,7 @@ interface Deprecated {
 }
 
 /**
- * The root and the `--stop-config-search-at` folders, as found on disk.
- */
-export interface LintFolders {
-    readonly root: string;
-    readonly stopConfigSearchAt: URL[] | undefined;
-}
-
-/**
  * Look up the root and the `--stop-config-search-at` folders on disk, then create the request.
- * The root is `options.root`, or else the current folder.
  */
 export async function createLintRequest(
     fileGlobs: string[],
@@ -36,10 +28,9 @@ export async function createLintRequest(
     reporter: FinalizedReporter,
 ): Promise<LintRequest> {
     const lookup = createFolderLookup();
-    const rootFolder = await lookup.find(options.root || process.cwd());
-    applicationAssert(rootFolder, 'The root, given with --root or CSPELL_ROOT, must be an existing folder.');
+    const context = await createRequestContext(options, lookup);
     const stopConfigSearchAt = await resolveStopFolders(options.stopConfigSearchAt, lookup);
-    return new LintRequest(fileGlobs, options, reporter, { root: rootFolder, stopConfigSearchAt });
+    return new LintRequest(fileGlobs, options, reporter, context, stopConfigSearchAt);
 }
 
 export class LintRequest {
@@ -49,7 +40,6 @@ export class LintRequest {
     readonly excludes: GlobSrcInfo[];
     readonly root: string;
     readonly rootUrl: URL;
-    readonly stopConfigSearchAt: URL[] | undefined;
     readonly showContext: number;
     readonly enableGlobDot: boolean | undefined;
     readonly fileLists: string[];
@@ -61,11 +51,12 @@ export class LintRequest {
         readonly fileGlobs: string[],
         readonly options: LinterCliOptions & Deprecated,
         readonly reporter: FinalizedReporter,
-        folders: LintFolders,
+        readonly context: RequestContext,
+        readonly stopConfigSearchAt: URL[] | undefined,
     ) {
-        this.root = folders.root;
-        this.rootUrl = toFileDirURL(folders.root);
-        this.stopConfigSearchAt = folders.stopConfigSearchAt;
+        this.rootUrl = new URL(context.rootHref);
+        // Without the trailing slash of the URL.
+        this.root = path.resolve(fileURLToPath(this.rootUrl));
         this.configFile = options.config;
         this.excludes = calcExcludeGlobInfo(this.root, options.exclude);
         this.locale = options.locale ?? options.local ?? '';

@@ -4,8 +4,8 @@ import path from 'node:path';
 
 import type { CacheStrategy, CSpellSettings } from '@cspell/cspell-types';
 
+import type { CreateCacheSettings } from '../../file-metadata-cache/index.js';
 import type { CacheOptions } from '../../options.js';
-import type { CreateCacheSettings } from '../../util/cache/index.js';
 import { isErrorLike } from '../../util/errors.js';
 import type { FingerprintOptions } from './cacheFingerprint.js';
 import { calcCacheFingerprint } from './cacheFingerprint.js';
