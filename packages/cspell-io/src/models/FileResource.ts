@@ -53,6 +53,8 @@ export interface TextFileResource extends FileResource {
      * @param encoding - optional encoding to use when decoding the content.
      *   by default it uses the encoding of the file if one was specified, otherwise it uses `utf8`.
      *   If the content is a string, then the encoding is ignored.
+     *
+     * Decompressing the content here is deprecated. Read the file with the `decompress` option instead.
      */
     getText(encoding?: BufferEncoding): string;
 

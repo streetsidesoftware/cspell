@@ -27,6 +27,14 @@ export interface FileSystemProviderInfo {
 export interface ReadFileOptions {
     signal?: AbortSignal;
     encoding?: BufferEncoding;
+    /**
+     * Decompress the content if it is gzip compressed.
+     *
+     * Use it when reading a file that can be compressed, before calling `getText()`.
+     *
+     * @default false
+     */
+    decompress?: boolean | undefined;
 }
 
 export interface VFileSystemCore {

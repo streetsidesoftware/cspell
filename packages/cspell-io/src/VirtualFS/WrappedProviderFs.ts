@@ -1,4 +1,4 @@
-import { createTextFileResource, urlOrReferenceToUrl } from '../common/index.js';
+import { createTextFileResource, decompressFileResource, urlOrReferenceToUrl } from '../common/index.js';
 import type { CSpellIO } from '../CSpellIO.js';
 import type { BufferEncoding, DirEntry, FileReference, FileResource, TextFileResource } from '../models/index.js';
 import type { EventMethods, LogEvent, LogEvents } from '../models/LogEvent.js';
@@ -107,7 +107,8 @@ export class WrappedProviderFs implements VFileSystemCore {
         try {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Read, 'readFile', url);
             const readOptions = toOptions(optionsOrEncoding);
-            return createTextFileResource(await this.fs.readFile(urlRef, readOptions), readOptions?.encoding);
+            const file = createTextFileResource(await this.fs.readFile(urlRef, readOptions), readOptions?.encoding);
+            return readOptions?.decompress ? await decompressFileResource(file) : file;
         } catch (e) {
             this.logEvent('readFile', 'error', traceID, url, e instanceof Error ? e.message : '');
             throw wrapError(e);

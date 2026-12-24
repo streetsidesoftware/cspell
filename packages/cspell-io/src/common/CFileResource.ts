@@ -124,6 +124,15 @@ export function fromFileResource(fileResource: FileResource, encoding?: BufferEn
     return CFileResource.from(encoding ? { ...fileResource, encoding } : fileResource);
 }
 
+/**
+ * Decompress the content of a file if it is gzip compressed.
+ * @returns the file with its content decompressed, or the same file when it isn't compressed.
+ */
+export async function decompressFileResource(file: TextFileResource): Promise<TextFileResource> {
+    if (!isGZipped(file.content)) return file;
+    return CFileResource.from(file, await file.getBytes(true));
+}
+
 export function renameFileResource(fileResource: FileResource, url: URL): FileResource {
     return CFileResource.from({ ...fileResource, url });
 }

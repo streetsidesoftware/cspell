@@ -3,6 +3,7 @@ import { basename } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
+import { isGZipped } from '../common/encode-decode.js';
 import { CFileResource } from '../common/index.js';
 import { FileType } from '../models/Stats.js';
 import { toFileURL, urlBasename } from '../node/file/url.js';
@@ -184,6 +185,28 @@ describe('VirtualFs', () => {
         expect(result.getText()).toEqual(expected.content);
         expect(result.baseFilename).toEqual(expected.baseFilename);
         expect(!!result.gz).toEqual(!!gz);
+    });
+
+    test.each`
+        decompress   | compressed
+        ${undefined} | ${true}
+        ${false}     | ${true}
+        ${true}      | ${false}
+    `('readFile compressed, decompress: $decompress', async ({ decompress, compressed }) => {
+        const url = toFileURL(ps('cities.txt.gz'));
+        const result = await getDefaultVFileSystem().readFile(url, { decompress });
+        expect(result.url).toEqual(url);
+        expect(result.gz).toBe(true);
+        expect(isGZipped(result.content)).toBe(compressed);
+        expect(result.getText()).toContain('San Francisco\n');
+        expect(new TextDecoder().decode(await result.getBytes())).toBe(result.getText());
+    });
+
+    test('readFile decompress a file that is not compressed', async () => {
+        const url = toFileURL(ps('cities.txt'));
+        const result = await getDefaultVFileSystem().readFile(url, { decompress: true });
+        expect(result.gz).toBe(false);
+        expect(result.getText()).toContain('San Francisco\n');
     });
 
     test.each`
