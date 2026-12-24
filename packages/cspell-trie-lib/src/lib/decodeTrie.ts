@@ -30,11 +30,7 @@ export interface FileResource {
 /**
  * Read a dictionary file and build a trie from its words.
  *
- * The file name in the URL picks the format, ignoring a `.gz` at the end:
- * - `.trie` or `.btrie` - a compiled dictionary.
- * - Anything else - a word list.
- *
- * Compressed content is recognized by the content itself. The name doesn't need to end in `.gz`.
+ * It accepts `.trie` files, `.btrie` files, and word lists. Content compressed with gzip is detected automatically.
  */
 export async function decodeFile(file: FileResource, options?: Partial<ParseDictionaryOptions>): Promise<ITrie> {
     const pathname = file.url.pathname.replace(/\.gz$/, '');
