@@ -165,7 +165,7 @@ describe('Utf8Accumulator', () => {
         const text = sampleText();
         const acc = new Utf8Accumulator();
         const codePoints = [...encoder.encode(text)].map((byte) => acc.decode(byte)).filter((cp) => cp !== undefined);
-        expect(codePoints).toEqual(textToCodePoints(text));
+        expect(codePoints).toEqual([...text].map((c) => c.codePointAt(0)));
     });
 
     test('Utf8Accumulator isMultiByte', () => {

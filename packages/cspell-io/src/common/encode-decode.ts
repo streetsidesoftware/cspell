@@ -19,13 +19,13 @@ const encoderUTF8 = new TextEncoder();
 
 export type TypedArrayView = TArrayBufferView<ArrayBuffer>;
 
-export function decodeUtf16LE(data: TypedArrayView): string {
+function decodeUtf16LE(data: TypedArrayView): string {
     const buf = toUint8Array(data);
     const bom = (buf[0] << 8) | buf[1];
     return decoderUTF16LE.decode(bom === BOM_LE ? buf.subarray(2) : buf);
 }
 
-export function decodeUtf16BE(data: TypedArrayView): string {
+function decodeUtf16BE(data: TypedArrayView): string {
     const buf = toUint8Array(data);
     const bom = (buf[0] << 8) | buf[1];
     return decoderUTF16BE.decode(bom === BOM_BE ? buf.subarray(2) : buf);
@@ -93,7 +93,7 @@ export function encodeString(str: string, encoding?: BufferEncodingExt, bom?: bo
     return Buffer.from(str, encoding);
 }
 
-export function encodeUtf16LE(str: string, bom = true): Uint8Array<ArrayBuffer> {
+function encodeUtf16LE(str: string, bom = true): Uint8Array<ArrayBuffer> {
     const buf = Buffer.from(str, 'utf16le');
 
     if (bom) {
@@ -105,22 +105,8 @@ export function encodeUtf16LE(str: string, bom = true): Uint8Array<ArrayBuffer> 
     return buf;
 }
 
-export function encodeUtf16BE(str: string, bom = true): Uint8Array<ArrayBuffer> {
+function encodeUtf16BE(str: string, bom = true): Uint8Array<ArrayBuffer> {
     return swap16(encodeUtf16LE(str, bom));
-}
-
-export function calcEncodingFromBom(data: TArrayBufferView): 'utf16be' | 'utf16le' | undefined {
-    const buf = toUint8Array(data);
-    if (buf.length < 2) return undefined;
-    switch ((buf[0] << 8) | buf[1]) {
-        case BOM_BE: {
-            return 'utf16be';
-        }
-        case BOM_LE: {
-            return 'utf16le';
-        }
-    }
-    return undefined;
 }
 
 function createTextDecoderUtf16BE() {
