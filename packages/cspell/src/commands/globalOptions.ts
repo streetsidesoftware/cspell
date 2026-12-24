@@ -22,6 +22,6 @@ export function addGlobalOptionsAndHooks(command: Command): Command {
     return command;
 }
 
-export function processGlobalOptions(options: BaseOptions): void {
+function processGlobalOptions(options: BaseOptions): void {
     parseApplicationFeatureFlags(options.flag);
 }
