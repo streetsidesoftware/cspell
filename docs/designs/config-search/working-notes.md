@@ -35,7 +35,7 @@ touches `website/`, so docs merged with the feature would describe behavior user
 - The overrides page, "Loading Configuration":
   - The configuration loaded at start up: the file's own settings are merged in last, "so they override the settings
     it imports", in place of "so it always wins over what it imports".
-  - The configuration nearest the document: drop "even when `--config` is specified". With `--config`, the search for
+  - The configuration nearest the document: drop "even when `--config` is given". With `--config`, the search for
     each file stops at the root without loading the configuration files there or above it, and configuration files
     deeper in the project still apply. With `--stop-config-search-at <dir>`, the search stops at `<dir>`, after
     looking in it. With `--config`, a `<dir>` at or above the root takes the place of the root, so the configuration

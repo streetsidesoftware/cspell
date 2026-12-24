@@ -241,7 +241,7 @@ explaining, so it gets a sentence in the text, not a `@param`.
  * The file can be an absolute path, a `file:` URL, or a URI.
  *
  * The config file for the file is found by searching up from its folder, and merged over the settings passed in. To
- * use a given config file, set `configFile` in the options. To skip the search, set `noConfigSearch`.
+ * use a specific config file, set `configFile` in the options. To skip the search, set `noConfigSearch`.
  *
  * The result's `checked` is `false` when the file wasn't checked: it's binary, its config excludes it, or loading it
  * or its config failed. Problems are reported in the result's `errors`, not thrown.

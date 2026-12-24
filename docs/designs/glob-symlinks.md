@@ -84,7 +84,7 @@ why:
 Glob not searched: "link.md" goes through a symbolic link.
 ```
 
-To check one linked file without following links in globs, name it with `--file` and use `--follow-symlinks`.
+To check one linked file without following links in globs, specify it with `--file` and use `--follow-symlinks`.
 
 ### How it relates to `--follow-symlinks`
 

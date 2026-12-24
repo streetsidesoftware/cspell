@@ -67,7 +67,7 @@ describe('symlinks', () => {
 
     test('files outside the root: only the file itself is checked', async () => {
         const checker = createSymlinkChecker(root);
-        // The path goes through `repo/linked-dir`, but it starts outside the root.
+        // `target` is the folder `repo/linked-dir` links to. `repo2` only shares the start of its name with the root.
         expect(await checker.isReachedThroughSymlink(path.join(tmp, 'target/words.txt'))).toBe(false);
         expect(await checker.isReachedThroughSymlink(path.join(tmp, 'repo2/linked-dir/words.txt'))).toBe(false);
         if (canLinkFiles) {

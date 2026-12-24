@@ -241,7 +241,7 @@ trust") pin this; keep it through the phases:
 
 ### Environment variables in cspell-lib
 
-- `--root` sets `CSPELL_GLOB_ROOT`; `CSPELL_ROOT` doesn't. Today they differ in two places, where `--root` gives the
+- `--root` sets `CSPELL_GLOB_ROOT`; `CSPELL_ROOT` doesn't. Today they differ in two places, where `--root` sets the
   glob root and `CSPELL_ROOT` doesn't. The config loader context removes the difference:
   - the glob root of a config with no version, including one in `.config` or `.vscode`, while the legacy rule
     applies;

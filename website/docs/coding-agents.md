@@ -64,7 +64,7 @@ This output is compact, which keeps an agent's context small. Two alternatives:
 
 ## Check text before writing it
 
-An agent can check a new name or a paragraph before it writes it into a file. Pipe the text to CSpell, and give the path the text is meant for after `stdin://`. The path sets the file type and the configuration, so the check matches what CSpell will report once the text is in that file. The file doesn't need to exist.
+An agent can check a new name or a paragraph before it writes it into a file. Pipe the text to CSpell, and specify the path the text is meant for after `stdin://`. The path sets the file type and the configuration, so the check matches what CSpell will report once the text is in that file. The file doesn't need to exist.
 
 ```sh
 echo 'function fetchUserNmae() {}' | npx cspell --no-progress --show-suggestions stdin://src/user.ts
