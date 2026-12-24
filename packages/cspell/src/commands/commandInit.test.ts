@@ -29,7 +29,7 @@ describe('cspell init', () => {
     async function init(fileName: string, ...args: string[]): Promise<string> {
         const filePath = path.join(tempDir, fileName);
         const format = path.extname(fileName).slice(1);
-        await runInit([...process.argv.slice(0, 2), 'init', '-o', filePath, '--format', format, ...args]);
+        await runInit('-o', filePath, '--format', format, ...args);
         return fs.readFile(filePath, 'utf8');
     }
 
@@ -91,7 +91,7 @@ describe('cspell init', () => {
 
     async function initConfig(fileName: string, ...args: string[]): Promise<string> {
         const filePath = path.join(tempDir, fileName);
-        await runInit([...process.argv.slice(0, 2), 'init', '--config', filePath, ...args]);
+        await runInit('--config', filePath, ...args);
         return fs.readFile(filePath, 'utf8');
     }
 
@@ -107,7 +107,7 @@ describe('cspell init', () => {
 
     test('new JSON file with --output and the default format', async () => {
         const filePath = path.join(tempDir, 'cspell.json');
-        await runInit([...process.argv.slice(0, 2), 'init', '--output', filePath]);
+        await runInit('--output', filePath);
         expect(JSON.parse(await fs.readFile(filePath, 'utf8'))).toEqual(newFileSettings);
     });
 
@@ -239,8 +239,8 @@ describe('cspell init', () => {
     });
 });
 
-async function runInit(args: string[]): Promise<void> {
+async function runInit(...args: string[]): Promise<void> {
     const prog = new Command();
     commandInit(prog);
-    await prog.parseAsync(args);
+    await prog.parseAsync(['init', ...args], { from: 'user' });
 }

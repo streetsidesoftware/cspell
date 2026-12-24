@@ -35,7 +35,7 @@ describe('defaults shown in the help', () => {
         ${['--report', 'all']}                  | ${{ report: 'all' }}
     `('lint passes only typed values $args', async ({ args, expected }) => {
         mockLint.mockClear();
-        await runCommands([...process.argv.slice(0, 2), 'lint', 'README.md', ...args]);
+        await runCommands('lint', 'README.md', ...args);
         const options = mockLint.mock.calls[0][1];
         const shown = {
             cacheStrategy: options.cacheStrategy,
@@ -58,7 +58,7 @@ describe('defaults shown in the help', () => {
         ${['--format', 'yaml']} | ${'yaml'}
     `('init passes only typed values $args', async ({ args, expected }) => {
         mockCreateInit.mockClear();
-        await runCommands([...process.argv.slice(0, 2), 'init', ...args]);
+        await runCommands('init', ...args);
         expect(mockCreateInit.mock.calls[0][0].format).toBe(expected);
     });
 
@@ -83,9 +83,9 @@ function defaultOf(command: Command, flag: string): unknown {
     return option?.defaultValue;
 }
 
-async function runCommands(args: string[]): Promise<void> {
+async function runCommands(...args: string[]): Promise<void> {
     const prog = new Command();
     commandLint(prog, { isDefault: true });
     commandInit(prog);
-    await prog.parseAsync(args);
+    await prog.parseAsync(args, { from: 'user' });
 }
