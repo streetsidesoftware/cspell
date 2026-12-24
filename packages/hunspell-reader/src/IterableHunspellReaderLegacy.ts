@@ -1,5 +1,3 @@
-import * as fs from 'node:fs/promises';
-
 import type { Sequence } from 'gensequence';
 import { genSequence } from 'gensequence';
 import pkgIconvLite from 'iconv-lite';
@@ -7,6 +5,7 @@ import pkgIconvLite from 'iconv-lite';
 import type { AffWord } from './affDef.js';
 import type { Aff } from './affLegacy.js';
 import { parseAffFileToAffLegacy } from './affReader.js';
+import { readFile } from './readFile.js';
 import type { WordInfo } from './types.js';
 import { filterOrderedList } from './util.js';
 
@@ -143,7 +142,7 @@ export class IterableHunspellReaderLegacy implements Iterable<string> {
      */
     static async createFromFiles(affFile: string, dicFile: string): Promise<IterableHunspellReaderLegacy> {
         const aff = await parseAffFileToAffLegacy(affFile, defaultEncoding);
-        const buffer = await fs.readFile(dicFile);
+        const buffer = await readFile(dicFile);
         const dicFileContent = decode(buffer, aff.affInfo.SET);
         const dic = dicFileContent
             .split('\n')
