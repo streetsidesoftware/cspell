@@ -41,18 +41,18 @@ describe('resolveStopFolders', () => {
 
 describe('calcFileConfigSearchStops', () => {
     test.each`
-        desc                                                 | given                           | found    | expected
-        ${'no stops for a config found by searching'}        | ${undefined}                    | ${true}  | ${undefined}
-        ${'the given stops for a config found by searching'} | ${['src']}                      | ${true}  | ${['src']}
-        ${'the root for a config not found by searching'}    | ${undefined}                    | ${false} | ${['!.']}
-        ${'a given stop at the root replaces the root'}      | ${['.']}                        | ${false} | ${['.']}
-        ${'a given stop above the root replaces the root'}   | ${['..']}                       | ${false} | ${['..']}
-        ${'a given stop below the root keeps the root'}      | ${['packages']}                 | ${false} | ${['packages', '!.']}
-        ${'a sibling folder is not a parent'}                | ${['../proj']}                  | ${false} | ${['../proj', '!.']}
-        ${'several given stops'}                             | ${['packages/a', 'packages/b']} | ${false} | ${['packages/a', 'packages/b', '!.']}
-    `('calcFileConfigSearchStops $desc', ({ given, found, expected }) => {
-        const givenStops = given?.map((folder: string) => dirUrl(path.resolve(projectRoot, folder)));
-        const stops = calcFileConfigSearchStops(givenStops, dirUrl(projectRoot), found);
+        desc                                                  | folders                         | found    | expected
+        ${'no stops for a config found by searching'}         | ${undefined}                    | ${true}  | ${undefined}
+        ${'the stop folders for a config found by searching'} | ${['src']}                      | ${true}  | ${['src']}
+        ${'the root for a config not found by searching'}     | ${undefined}                    | ${false} | ${['!.']}
+        ${'a stop folder at the root replaces the root'}      | ${['.']}                        | ${false} | ${['.']}
+        ${'a stop folder above the root replaces the root'}   | ${['..']}                       | ${false} | ${['..']}
+        ${'a stop folder below the root keeps the root'}      | ${['packages']}                 | ${false} | ${['packages', '!.']}
+        ${'a sibling folder is not a parent'}                 | ${['../proj']}                  | ${false} | ${['../proj', '!.']}
+        ${'several stop folders'}                             | ${['packages/a', 'packages/b']} | ${false} | ${['packages/a', 'packages/b', '!.']}
+    `('calcFileConfigSearchStops $desc', ({ folders, found, expected }) => {
+        const stopFolders = folders?.map((folder: string) => dirUrl(path.resolve(projectRoot, folder)));
+        const stops = calcFileConfigSearchStops(stopFolders, dirUrl(projectRoot), found);
         expect(stops?.map(toShortStop)).toEqual(expected);
     });
 });

@@ -642,8 +642,8 @@ describe('checkText finds its config the way lint does', () => {
 
     test.each`
         when                                     | config                 | envConfig            | expected
-        ${'no config is named'}                  | ${undefined}           | ${undefined}         | ${['envword', 'namedword']}
-        ${'a config is given'}                   | ${'cspell.named.json'} | ${undefined}         | ${['envword', 'rootword']}
+        ${'no config is specified'}              | ${undefined}           | ${undefined}         | ${['envword', 'namedword']}
+        ${'a config is specified'}               | ${'cspell.named.json'} | ${undefined}         | ${['envword', 'rootword']}
         ${'CSPELL_CONFIG_PATH is set'}           | ${undefined}           | ${'cspell.env.json'} | ${['namedword', 'rootword']}
         ${'both are set'}                        | ${'cspell.named.json'} | ${'cspell.env.json'} | ${['envword', 'rootword']}
         ${'CSPELL_CONFIG_PATH is set but empty'} | ${undefined}           | ${''}                | ${['envword', 'namedword']}
@@ -899,7 +899,7 @@ describe('Linter File Caching', () => {
         }
     });
 
-    test('cached results follow the named config', async () => {
+    test('cached results follow the specified config', async () => {
         const cacheLocation = tempLocation('.cspellcache-named');
         await fs.rm(cacheLocation, { recursive: true }).catch(() => undefined);
         const root = path.join(searchRoot, 'named-config');
