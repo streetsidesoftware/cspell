@@ -1,59 +1,6 @@
 import type { TArrayBufferView } from '../types.js';
 import type { BufferEncodingExt } from './BufferEncoding.js';
-import { calcEncodingFromBom, decode, decodeUtf16BE, decodeUtf16LE, encodeString } from './encode-decode.js';
-
-export function createDecoderTransformer(
-    encoding?: BufferEncodingExt,
-): (iterable: AsyncIterable<string | TArrayBufferView> | Iterable<string | TArrayBufferView>) => AsyncIterable<string> {
-    function standardDecoder(buf: TArrayBufferView): string {
-        return decode(buf, encoding);
-    }
-
-    let decoder: ((buf: TArrayBufferView) => string) | undefined = undefined;
-
-    if (encoding && !encoding.startsWith('utf')) return decoderNonUtf;
-    return decoderUtf;
-
-    async function* decoderNonUtf(
-        iterable: AsyncIterable<string | TArrayBufferView> | Iterable<string | TArrayBufferView>,
-    ) {
-        for await (const buf of iterable) {
-            yield typeof buf === 'string' ? buf : decode(buf, encoding);
-        }
-    }
-
-    async function* decoderUtf(
-        iterable: AsyncIterable<string | TArrayBufferView> | Iterable<string | TArrayBufferView>,
-    ): AsyncIterable<string> {
-        for await (const sb of iterable) {
-            if (typeof sb === 'string') {
-                yield sb;
-                continue;
-            }
-            if (sb.byteLength < 2) {
-                yield standardDecoder(sb);
-                continue;
-            }
-            if (decoder) {
-                yield decoder(sb);
-                continue;
-            }
-            decoder = standardDecoder;
-            const _encoding = calcEncodingFromBom(sb);
-            if (_encoding === 'utf16le' || encoding === 'utf16le' || encoding === 'utf-16le') {
-                decoder = decodeUtf16LE;
-                yield decoder(sb);
-                continue;
-            }
-            if (_encoding === 'utf16be' || encoding === 'utf16be' || encoding === 'utf-16be') {
-                decoder = decodeUtf16BE;
-                yield decoder(sb);
-                continue;
-            }
-            yield decoder(sb);
-        }
-    }
-}
+import { encodeString } from './encode-decode.js';
 
 export function encoderTransformer(
     iterable: Iterable<string>,

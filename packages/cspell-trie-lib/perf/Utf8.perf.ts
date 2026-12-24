@@ -5,7 +5,6 @@ import { suite } from 'perf-insight';
 import {
     decodeUtf8_32,
     decodeUtf8_32Rev,
-    decodeUtf8ByteStream,
     encodeCodePointsToUtf8Into,
     encodeTextToUtf8,
     encodeTextToUtf8Into,
@@ -13,7 +12,6 @@ import {
     encodeToUtf8_32Rev,
     textToCodePoints,
 } from '../src/lib/TrieBlob/Utf8.ts';
-import { Utf8Encoder, Utf8Encoder2 } from '../src/lib/TrieBlob/Utf8Encoder.ts';
 
 const iterations = 1000;
 const text = sampleText();
@@ -22,8 +20,6 @@ const words = text.split(/\s+/).filter((a) => !!a);
 suite('Utf8 encode', async (test) => {
     const encoder = new TextEncoder();
     const scratchBuffer = new Uint8Array(1024);
-    const utf8Encoder = new Utf8Encoder();
-    const utf8Encoder2 = new Utf8Encoder2(1024);
 
     test(`TextEncoder.encodeInto words (${words.length})`, () => {
         const buffer = scratchBuffer;
@@ -112,24 +108,6 @@ suite('Utf8 encode', async (test) => {
         for (let i = iterations; i > 0; --i) {
             for (const word of _words) {
                 encoder.encodeInto(word, buffer);
-            }
-        }
-    });
-
-    test(`utf8Encoder(word) to array words (${words.length})`, () => {
-        const _words = words;
-        for (let i = iterations; i > 0; --i) {
-            for (const word of _words) {
-                utf8Encoder.encode(word);
-            }
-        }
-    });
-
-    test(`utf8Encoder2(word) to array words (${words.length})`, () => {
-        const _words = words;
-        for (let i = iterations; i > 0; --i) {
-            for (const word of _words) {
-                utf8Encoder2.encode(word);
             }
         }
     });
@@ -338,32 +316,6 @@ suite('Utf8 encode/decode', async (test) => {
         const _text = text;
         for (let i = iterations; i > 0; --i) {
             [..._text].map((a) => a.codePointAt(0) || 0);
-        }
-    });
-});
-
-suite('Utf8 decode buffer', async (test) => {
-    const iterations = 1000;
-    const text = sampleText();
-    const encoder = new TextEncoder();
-    const decoder = new TextDecoder();
-    const bytes = encoder.encode(text);
-
-    test('TextDecoder.decode to string', () => {
-        for (let i = iterations; i > 0; --i) {
-            decoder.decode(bytes);
-        }
-    });
-
-    test('decodeUtf8ByteStream to string', () => {
-        for (let i = iterations; i > 0; --i) {
-            String.fromCodePoint(...decodeUtf8ByteStream(bytes));
-        }
-    });
-
-    test('decodeUtf8ByteStream to string', () => {
-        for (let i = iterations; i > 0; --i) {
-            decodeUtf8ByteStream(bytes);
         }
     });
 });

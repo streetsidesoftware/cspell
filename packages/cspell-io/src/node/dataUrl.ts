@@ -1,11 +1,8 @@
 /* eslint-disable unicorn/text-encoding-identifier-case */
 import { Buffer } from 'node:buffer';
-import { promises as fs } from 'node:fs';
-import * as fsPath from 'node:path';
 
 import { arrayBufferViewToBuffer } from '../common/nodeBuffer.js';
 import type { TArrayBufferView } from '../types.js';
-import { toFileURL } from './file/url.js';
 
 /**
  * Generates a string of the following format:
@@ -84,21 +81,6 @@ export function decodeDataUrl(url: string | URL): DecodedDataUrl {
     const isBase64 = !!match.groups['base64'];
     const data = isBase64 ? Buffer.from(encodedData, 'base64url') : Buffer.from(decodeURIComponent(encodedData));
     return { mediaType, data, encoding, attributes };
-}
-
-export async function encodeDataUrlFromFile(
-    path: string | URL,
-    mediaType?: string,
-    attributes?: Iterable<readonly [string, string]> | undefined,
-): Promise<string> {
-    const url = toFileURL(path);
-    const filename = fsPath.basename(url.pathname);
-    const guess = guessMimeType(filename);
-    mediaType = mediaType || guess?.mimeType || 'text/plain';
-    const _attributes = new Map(attributes || []);
-    filename && _attributes.set('filename', filename);
-    const content = guess?.encoding ? await fs.readFile(url, guess?.encoding) : await fs.readFile(url);
-    return encodeDataUrl(content, mediaType, _attributes);
 }
 
 export interface GuessMimeTypeResult {

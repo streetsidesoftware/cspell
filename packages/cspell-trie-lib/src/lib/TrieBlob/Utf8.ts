@@ -242,38 +242,6 @@ export class Utf8Accumulator {
     }
 }
 
-export function decodeUtf8ByteStream(
-    bytes: Iterable<number> | ReadonlyArray<number> | Uint8Array,
-): Iterable<CodePoint> {
-    if (Array.isArray(bytes) || bytes instanceof Uint8Array) {
-        return decodeUtf8ByteArray(bytes);
-    }
-    return _decodeUtf8ByteStream(bytes);
-}
-
-export function decodeUtf8ByteArray(bytes: ReadonlyArray<number> | Uint8Array): CodePoint[] {
-    const values = new Array<CodePoint>(bytes.length);
-    const acc = new Utf8Accumulator();
-    let i = 0;
-    for (const byte of bytes) {
-        const code = acc.decode(byte);
-        if (code !== undefined) {
-            values[i++] = code;
-        }
-    }
-    return values.slice(0, i);
-}
-
-function* _decodeUtf8ByteStream(bytes: Iterable<number>): Iterable<CodePoint> {
-    const acc = new Utf8Accumulator();
-    for (const byte of bytes) {
-        const code = acc.decode(byte);
-        if (code !== undefined) {
-            yield code;
-        }
-    }
-}
-
 export function encodeUtf8into(code: CodePoint, into: Array<number> | Uint8Array, offset = 0): number {
     if (code < 0x80) {
         into[offset] = code;

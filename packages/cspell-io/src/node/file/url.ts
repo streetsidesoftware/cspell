@@ -11,19 +11,6 @@ export {
     urlParent as urlDirname,
 } from '@cspell/url';
 
-const isZippedRegExp = /\.gz($|[?#])/i;
-
-const supportedProtocols: Record<string, true | undefined> = { 'file:': true, 'http:': true, 'https:': true };
-
-export function isZipped(filename: string | URL): boolean {
-    const path = typeof filename === 'string' ? filename : filename.pathname;
-    return isZippedRegExp.test(path);
-}
-
-export function isSupportedURL(url: URL): boolean {
-    return !!supportedProtocols[url.protocol];
-}
-
 /**
  * return the basename of a path, removing the trailing `/` if present.
  * @param path

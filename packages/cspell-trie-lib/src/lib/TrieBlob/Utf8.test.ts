@@ -5,7 +5,6 @@ import { describe, expect, test } from 'vitest';
 import {
     decodeUtf8_32,
     decodeUtf8_32Rev,
-    decodeUtf8ByteStream,
     encodeCodePointsToUtf8Into,
     encodeTextToUtf8,
     encodeTextToUtf8Into,
@@ -157,27 +156,16 @@ describe('Utf8Accumulator', () => {
         expect(r).toEqual(expected);
     });
 
-    test('decodeUtf8ByteStream', () => {
-        const text = sampleText();
-        const encoder = new TextEncoder();
-        const data = encoder.encode(text);
-
-        expect([...decodeUtf8ByteStream(data)]).toEqual([...text].map((c) => c.codePointAt(0)));
-
-        function* gen() {
-            yield* data;
-        }
-        expect([...decodeUtf8ByteStream(gen())]).toEqual([...text].map((c) => c.codePointAt(0)));
-    });
-
     test('encodeTextToUtf8', () => {
         const text = sampleText();
         expect(encodeTextToUtf8(text)).toEqual([...encoder.encode(text)]);
     });
 
-    test('decodeUtf8ByteStream', () => {
+    test('Utf8Accumulator decodes text', () => {
         const text = sampleText();
-        expect(String.fromCodePoint(...decodeUtf8ByteStream(encoder.encode(text)))).toBe(text);
+        const acc = new Utf8Accumulator();
+        const codePoints = [...encoder.encode(text)].map((byte) => acc.decode(byte)).filter((cp) => cp !== undefined);
+        expect(codePoints).toEqual(textToCodePoints(text));
     });
 
     test('Utf8Accumulator isMultiByte', () => {

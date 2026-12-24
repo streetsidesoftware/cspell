@@ -1,10 +1,7 @@
 /* eslint-disable unicorn/text-encoding-identifier-case */
 import { describe, expect, test } from 'vitest';
 
-import { pathToSample } from '../test/test.helper.js';
-import { decodeDataUrl, encodeDataUrl, encodeDataUrlFromFile, guessMimeType, toDataUrl } from './dataUrl.js';
-
-const sc = (m: string) => expect.stringContaining(m);
+import { decodeDataUrl, encodeDataUrl, guessMimeType, toDataUrl } from './dataUrl.js';
 
 describe('dataUrl', () => {
     test.each`
@@ -32,16 +29,6 @@ describe('dataUrl', () => {
     `('encodeDataUrl $url', ({ url, expected }) => {
         const data = decodeDataUrl(url);
         expect(data).toEqual(expected);
-    });
-
-    test.each`
-        file               | expected
-        ${'cities.txt'}    | ${sc('data:text/plain;charset=utf-8;filename=cities.txt,New%20York')}
-        ${'cities.txt.gz'} | ${sc('data:application/gzip;filename=cities.txt.gz;base64,H')}
-    `('encodeDataUrl $file', async ({ file, expected }) => {
-        file = pathToSample(file);
-        const dataUrl = await encodeDataUrlFromFile(file);
-        expect(dataUrl).toEqual(expected);
     });
 
     test.each`
