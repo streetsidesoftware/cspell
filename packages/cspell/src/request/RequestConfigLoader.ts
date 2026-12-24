@@ -51,31 +51,31 @@ export class RequestConfigLoader implements Disposable {
     /**
      * Load the request's config, and work out where the search for each file's config stops.
      *
-     * - The config files named by `configFile` are used or, without one, the file named by `CSPELL_CONFIG_PATH`. The
-     *   error of a file that can't be read is in the config.
-     * - When no config file is named, search from the root.
-     * - When the search finds nothing, use the file named by `CSPELL_DEFAULT_CONFIG_PATH`. It's ignored when it can't be
-     *   read.
+     * - The config files specified by `configFile` are used or, without one, the file specified by
+     *   `CSPELL_CONFIG_PATH`. The error of a file that can't be read is in the config.
+     * - When no config file is specified, search from the root.
+     * - When the search finds nothing, use the file specified by `CSPELL_DEFAULT_CONFIG_PATH`. It's ignored when it
+     *   can't be read.
      *
-     * @param givenStops - the resolved `--stop-config-search-at` folders.
+     * @param stopFolders - the resolved `--stop-config-search-at` folders.
      */
-    async loadConfig(configFile: BaseOptions['config'], givenStops?: URL[] | undefined): Promise<ConfigInfo> {
-        const named = namedConfigs(configFile);
-        if (named.length) {
+    async loadConfig(configFile: BaseOptions['config'], stopFolders?: URL[] | undefined): Promise<ConfigInfo> {
+        const specifiedConfigs = determineSpecifiedConfigs(configFile);
+        if (specifiedConfigs.length) {
             return this.#loadNamed(async () => {
                 const cfgFiles = await Promise.all(
-                    named.map((cfg) => (typeof cfg === 'string' ? this.#readConfigHandleError(cfg) : cfg)),
+                    specifiedConfigs.map((cfg) => (typeof cfg === 'string' ? this.#readConfigHandleError(cfg) : cfg)),
                 );
-                return this.#mergeConfigFiles(cfgFiles, givenStops);
+                return this.#mergeConfigFiles(cfgFiles, stopFolders);
             });
         }
-        const config = await this.#loader.searchForConfig(this.#rootUrl, { stopSearchAt: givenStops });
+        const config = await this.#loader.searchForConfig(this.#rootUrl, { stopSearchAt: stopFolders });
 
         const defaultConfigFile = getEnvironmentVariable(environmentKeys.CSPELL_DEFAULT_CONFIG_PATH);
         if (!config && defaultConfigFile) {
             const configInfo = await this.#loadNamed(async () => {
                 const cfgFile = await this.#readConfigFile(defaultConfigFile);
-                return cfgFile instanceof Error ? undefined : this.#mergeConfigFiles([cfgFile], givenStops);
+                return cfgFile instanceof Error ? undefined : this.#mergeConfigFiles([cfgFile], stopFolders);
             });
             if (configInfo) return configInfo;
         }
@@ -85,17 +85,17 @@ export class RequestConfigLoader implements Disposable {
             config: config || {},
             urls: filename ? [filenameToUrl(filename)] : [],
             isNamed: false,
-            stopConfigSearchAt: calcFileConfigSearchStops(givenStops, this.#rootUrl, !!config),
+            stopConfigSearchAt: calcFileConfigSearchStops(stopFolders, this.#rootUrl, !!config),
         };
     }
 
     /**
      * Load the request's config, for a request that has no reporter to report config errors.
      *
-     * @param givenStops - the resolved `--stop-config-search-at` folders.
+     * @param stopFolders - the resolved `--stop-config-search-at` folders.
      */
-    async loadConfigOrThrow(configFile: BaseOptions['config'], givenStops?: URL[] | undefined): Promise<ConfigInfo> {
-        const configInfo = await this.loadConfig(configFile, givenStops);
+    async loadConfigOrThrow(configFile: BaseOptions['config'], stopFolders?: URL[] | undefined): Promise<ConfigInfo> {
+        const configInfo = await this.loadConfig(configFile, stopFolders);
         const errors = extractImportErrors(configInfo.config);
         if (errors.length) throw new ConfigReadError(errors.map((ref) => ref.error));
         return configInfo;
@@ -150,13 +150,13 @@ export class RequestConfigLoader implements Disposable {
         }
     }
 
-    async #mergeConfigFiles(cfgFiles: CSpellConfigFile[], givenStops: URL[] | undefined): Promise<ConfigInfo> {
+    async #mergeConfigFiles(cfgFiles: CSpellConfigFile[], stopFolders: URL[] | undefined): Promise<ConfigInfo> {
         const config = await this.#loader.mergeConfigFilesWithImports(cfgFiles);
         return {
             config,
             urls: cfgFiles.map((cfgFile) => cfgFile.url),
             isNamed: true,
-            stopConfigSearchAt: calcFileConfigSearchStops(givenStops, this.#rootUrl, false),
+            stopConfigSearchAt: calcFileConfigSearchStops(stopFolders, this.#rootUrl, false),
         };
     }
 
@@ -193,11 +193,11 @@ export function createRequestConfigLoader(context: RequestContext): RequestConfi
 }
 
 /**
- * The config files named by `--config` or, without one, by `CSPELL_CONFIG_PATH`.
+ * Determine the specified config files: `--config`, or else `CSPELL_CONFIG_PATH`.
  */
-function namedConfigs(configFile: BaseOptions['config']): (string | CSpellConfigFile)[] {
-    const given = toConfigList(configFile);
-    if (given.length) return given;
+function determineSpecifiedConfigs(configFile: BaseOptions['config']): (string | CSpellConfigFile)[] {
+    const configs = toConfigList(configFile);
+    if (configs.length) return configs;
     const envConfigFile = getEnvironmentVariable(environmentKeys.CSPELL_CONFIG_PATH);
     // An empty environment variable counts as unset.
     return envConfigFile ? [envConfigFile] : [];
