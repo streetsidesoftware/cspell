@@ -1,6 +1,6 @@
 import type { TextDocumentOffset, TextOffset } from '@cspell/cspell-types';
 
-import { width } from './ansi.js';
+import { fitAfter, fitBefore } from './ansi.js';
 import { segmentGraphemes } from './graphemes.js';
 
 export function extractContext(
@@ -16,7 +16,9 @@ export function extractContext(
 }
 
 /**
- * @param contextRange - the display width to show on each side. Up to half as many letters are added to finish a word.
+ * Get the text around part of a line.
+ *
+ * Each side shows `contextRange` characters, counted by their width, and up to half as many letters more to finish a word.
  */
 export function lineContext(lineText: string, start: number, end: number, contextRange: number): TextOffset {
     const graphemes = segmentGraphemes(lineText);
@@ -34,14 +36,7 @@ export function lineContext(lineText: string, start: number, end: number, contex
 const startsWithLetter = /^\p{L}/u;
 
 function findLeft(line: string, graphemes: Intl.Segments, start: number, range: number): number {
-    let left = start;
-
-    let remaining = range;
-    for (let prev = graphemes.containing(left - 1); prev; prev = graphemes.containing(left - 1)) {
-        remaining -= width(line.slice(prev.index, left));
-        if (remaining < 0) break;
-        left = prev.index;
-    }
+    let left = fitBefore(line, graphemes, start, range);
 
     for (let n = range / 2; n > 0; n--) {
         const prev = graphemes.containing(left - 1);
@@ -53,15 +48,7 @@ function findLeft(line: string, graphemes: Intl.Segments, start: number, range: 
 }
 
 function findRight(line: string, graphemes: Intl.Segments, end: number, range: number): number {
-    let right = end;
-
-    let remaining = range;
-    for (let next = graphemes.containing(right); next; next = graphemes.containing(right)) {
-        const nextEnd = next.index + next.segment.length;
-        remaining -= width(line.slice(right, nextEnd));
-        if (remaining < 0) break;
-        right = nextEnd;
-    }
+    let right = fitAfter(line, graphemes, end, range);
 
     for (let n = range / 2; n > 0; n--) {
         const next = graphemes.containing(right);

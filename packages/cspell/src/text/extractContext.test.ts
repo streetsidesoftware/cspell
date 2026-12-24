@@ -20,24 +20,27 @@ describe('extractContext', () => {
 
     // Marks, variation selectors, and joiners stay with the character they belong to.
     test.each`
-        text                                           | contextRange | expected                                      | comment
-        ${'..\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'} | ${1}         | ${'\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'}  | ${'family'}
-        ${'..\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'} | ${2}         | ${'.\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'} | ${'family'}
-        ${'..\u2764\uFE0F\u200D\u{1F525}'}             | ${1}         | ${'\u2764\uFE0F\u200D\u{1F525}'}              | ${'heart on fire'}
-        ${'..\u2764\uFE0E'}                            | ${1}         | ${'\u2764\uFE0E'}                             | ${'text variation selector'}
-        ${'..\u845B\u{E0100}'}                         | ${1}         | ${'\u845B\u{E0100}'}                          | ${'supplementary variation selector'}
-        ${'..-\u0301\u0323'}                           | ${1}         | ${'-\u0301\u0323'}                            | ${'two marks'}
-        ${'..\u{1F1F3}\u{1F1F1}'}                      | ${2}         | ${'\u{1F1F3}\u{1F1F1}'}                       | ${'flag'}
-        ${'..\u{1F1F3}\u{1F1F1}'}                      | ${1}         | ${''}                                         | ${'flag, too wide'}
-    `('lineContext keeps characters whole: $comment, $contextRange', ({ text, contextRange, expected }) => {
+        char                                         | contextRange | left                                          | right                                         | comment
+        ${'\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'} | ${1}         | ${'\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'}  | ${'\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'}  | ${'family'}
+        ${'\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'} | ${2}         | ${'.\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'} | ${'\u{1F468}\u200D\u{1F469}\u200D\u{1F467}.'} | ${'family'}
+        ${'\u{1F469}\u{1F3FD}\u200D\u{1F4BB}'}       | ${1}         | ${'\u{1F469}\u{1F3FD}\u200D\u{1F4BB}'}        | ${'\u{1F469}\u{1F3FD}\u200D\u{1F4BB}'}        | ${'skin tone'}
+        ${'\u2764\uFE0F\u200D\u{1F525}'}             | ${1}         | ${'\u2764\uFE0F\u200D\u{1F525}'}              | ${'\u2764\uFE0F\u200D\u{1F525}'}              | ${'heart on fire'}
+        ${'\u2764\uFE0E'}                            | ${1}         | ${'\u2764\uFE0E'}                             | ${'\u2764\uFE0E'}                             | ${'text variation selector'}
+        ${'\u845B\u{E0100}'}                         | ${1}         | ${'\u845B\u{E0100}'}                          | ${'\u845B\u{E0100}'}                          | ${'supplementary variation selector'}
+        ${'-\u0301\u0323'}                           | ${1}         | ${'-\u0301\u0323'}                            | ${'-\u0301\u0323'}                            | ${'two marks'}
+        ${'\u{1F1F3}\u{1F1F1}'}                      | ${2}         | ${'\u{1F1F3}\u{1F1F1}'}                       | ${'\u{1F1F3}\u{1F1F1}'}                       | ${'flag'}
+        ${'\u{1F1F3}\u{1F1F1}'}                      | ${1}         | ${''}                                         | ${''}                                         | ${'flag, too wide'}
+    `('lineContext keeps characters whole: $comment, $contextRange', ({ char, contextRange, left, right }) => {
         const word = '=word=';
-        const before = text + word;
-        expect(lineContext(before, text.length, before.length, contextRange)).toEqual({
-            text: expected + word,
-            offset: text.length - expected.length,
+        const before = '..' + char;
+        expect(lineContext(before + word, before.length, before.length + word.length, contextRange)).toEqual({
+            text: left + word,
+            offset: before.length - left.length,
         });
-        const after = word + expected + '..';
-        expect(lineContext(after, 0, word.length, contextRange).text.startsWith(word + expected)).toBe(true);
+        expect(lineContext(word + char + '..', 0, word.length, contextRange)).toEqual({
+            text: word + right,
+            offset: 0,
+        });
     });
 
     test.each`

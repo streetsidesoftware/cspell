@@ -9,8 +9,8 @@ export function isAnsiString(s: string): boolean {
     return s.includes('\u001B') || s.includes('\u009B');
 }
 
-// A joiner, and the emoji it adds to the one before it.
-const regExJoined = /\u200D\p{Extended_Pictographic}?/gu;
+// What an emoji can add without getting wider: a joiner with the emoji after it, or a skin tone.
+const regExJoined = /\u200D\p{Extended_Pictographic}?|(?<=\p{Emoji_Modifier_Base}\uFE0F?)\p{Emoji_Modifier}/gu;
 
 /**
  *
@@ -164,13 +164,7 @@ export function pruneTextEnd(str: string, maxWidth: number | undefined, pad: str
     if (isAnsiString(str)) return pruneAnsiTextEnd(str, maxWidth, pad);
     if (width(str) <= maxWidth) return str;
 
-    let remaining = maxWidth - width(pad);
-    let end = 0;
-    for (const { segment } of segmentGraphemes(str)) {
-        remaining -= width(segment);
-        if (remaining < 0) break;
-        end += segment.length;
-    }
+    const end = fitAfter(str, segmentGraphemes(str), 0, maxWidth - width(pad));
     return str.slice(0, end) + pad;
 }
 
@@ -186,13 +180,39 @@ export function pruneTextStart(str: string, maxWidth: number | undefined, pad: s
     if (str.length <= maxWidth) return str;
     if (width(str) <= maxWidth) return str;
 
-    const segments = segmentGraphemes(str);
-    let remaining = maxWidth - width(pad);
-    let start = str.length;
-    for (let prev = segments.containing(start - 1); prev; prev = segments.containing(start - 1)) {
-        remaining -= width(prev.segment);
+    const start = fitBefore(str, segmentGraphemes(str), str.length, maxWidth - width(pad));
+    return pad + str.slice(start);
+}
+
+/**
+ * Find how much of the text after `start` fits in `maxWidth`, without splitting a character.
+ * @param graphemes - the segments of `text`
+ * @returns the offset where the part that fits ends
+ */
+export function fitAfter(text: string, graphemes: Intl.Segments, start: number, maxWidth: number): number {
+    let end = start;
+    let remaining = maxWidth;
+    for (let next = graphemes.containing(end); next; next = graphemes.containing(end)) {
+        const nextEnd = next.index + next.segment.length;
+        remaining -= width(text.slice(end, nextEnd));
+        if (remaining < 0) break;
+        end = nextEnd;
+    }
+    return end;
+}
+
+/**
+ * Find how much of the text before `end` fits in `maxWidth`, without splitting a character.
+ * @param graphemes - the segments of `text`
+ * @returns the offset where the part that fits starts
+ */
+export function fitBefore(text: string, graphemes: Intl.Segments, end: number, maxWidth: number): number {
+    let start = end;
+    let remaining = maxWidth;
+    for (let prev = graphemes.containing(start - 1); prev; prev = graphemes.containing(start - 1)) {
+        remaining -= width(text.slice(prev.index, start));
         if (remaining < 0) break;
         start = prev.index;
     }
-    return pad + str.slice(start);
+    return start;
 }
