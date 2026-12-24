@@ -4,7 +4,7 @@ import { ITrieImpl } from './ITrie.ts';
 import type { ParseDictionaryOptions } from './SimpleDictionaryParser.ts';
 import { parseDictionary } from './SimpleDictionaryParser.ts';
 import { encodeITrieToBTrie } from './TrieBlob/index.ts';
-import { gunzip } from './utils/gunzip.ts';
+import { gunzip, isGZipped } from './utils/gunzip.ts';
 import { measurePerf } from './utils/performance.ts';
 
 export function decodeTrie(raw: string | ArrayBufferView<ArrayBuffer> | Uint8Array<ArrayBuffer>): ITrie {
@@ -28,13 +28,10 @@ export interface FileResource {
 }
 
 export async function decodeFile(file: FileResource, options?: Partial<ParseDictionaryOptions>): Promise<ITrie> {
-    let pathname = file.url.pathname;
+    const pathname = file.url.pathname.replace(/\.gz$/, '');
     let content = file.content;
-    if (pathname.endsWith('.gz')) {
-        pathname = pathname.slice(0, -3);
-        if (typeof content !== 'string') {
-            content = await gunzip(content);
-        }
+    if (typeof content !== 'string' && isGZipped(content)) {
+        content = await gunzip(content);
     }
     if (pathname.endsWith('.trie') || pathname.endsWith('.btrie')) {
         return decodeTrie(content);

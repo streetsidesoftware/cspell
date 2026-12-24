@@ -13,3 +13,7 @@ export async function gunzip(data: ArrayBufferView<ArrayBuffer>): Promise<Uint8A
         throw new Error('Failed to unzip the data', { cause });
     }
 }
+
+export function isGZipped(data: Uint8Array): boolean {
+    return data[0] === 0x1f && data[1] === 0x8b;
+}
