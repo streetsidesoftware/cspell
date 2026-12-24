@@ -4,15 +4,22 @@ import { ansiWidth, pruneAnsiTextEnd, pruneAnsiTextStart, pruneTextEnd, pruneTex
 
 describe('Validate Pad', () => {
     test.each`
-        text                         | expected
-        ${''}                        | ${0}
-        ${'hello'}                   | ${5}
-        ${'résumé'}                  | ${6}
-        ${'résumé'.normalize('NFD')} | ${6}
-        ${'a'}                       | ${1}
-        ${'\u0009a'}                 | ${2}
-        ${'😀'}                      | ${1}
-        ${'😀 😀'}                   | ${3}
+        text                                            | expected
+        ${''}                                           | ${0}
+        ${'hello'}                                      | ${5}
+        ${'résumé'}                                     | ${6}
+        ${'résumé'.normalize('NFD')}                    | ${6}
+        ${'a'}                                          | ${1}
+        ${'\u0009a'}                                    | ${2}
+        ${'😀'}                                         | ${1}
+        ${'😀 😀'}                                      | ${3}
+        ${'\u{1F468}\u200D\u{1F469}'}                   | ${1}
+        ${'\u2764\uFE0F\u200D\u{1F525}'}                | ${1}
+        ${'\u{1F44D}\u{1F3FD}'}                         | ${1}
+        ${'\u{1F469}\u{1F3FD}\u200D\u{1F4BB}'}          | ${1}
+        ${'\u{1F468}\u{1F3FD}\u200D\u{1F469}\u{1F3FD}'} | ${1}
+        ${'\u{1F3FD}'}                                  | ${1}
+        ${'\u{1F1F3}\u{1F1F1}'}                         | ${2}
     `('width $text', ({ text, expected }) => {
         expect(width(text)).toBe(expected);
     });
@@ -47,6 +54,23 @@ describe('Validate Pad', () => {
         ${aeAccent.repeat(6)}        | ${6}  | ${aeAccent.repeat(2) + aAccent + '…'}
     `('pruneEnd $text $width', ({ text, width, expected }) => {
         expect(pruneTextEnd(text, width)).toBe(expected);
+    });
+
+    const family = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}';
+    const fire = '\u2764\uFE0F\u200D\u{1F525}';
+    const flag = '\u{1F1F3}\u{1F1F1}';
+
+    test.each`
+        text                | width | end                       | start
+        ${family.repeat(3)} | ${3}  | ${family.repeat(3)}       | ${family.repeat(3)}
+        ${family.repeat(4)} | ${3}  | ${family.repeat(2) + '…'} | ${'…' + family.repeat(2)}
+        ${fire.repeat(4)}   | ${2}  | ${fire + '…'}             | ${'…' + fire}
+        ${'a' + flag + 'b'} | ${3}  | ${'a…'}                   | ${'…b'}
+        ${flag.repeat(3)}   | ${5}  | ${flag.repeat(2) + '…'}   | ${'…' + flag.repeat(2)}
+        ${flag.repeat(2)}   | ${3}  | ${flag + '…'}             | ${'…' + flag}
+    `('prune keeps characters whole $text $width', ({ text, width, end, start }) => {
+        expect(pruneTextEnd(text, width)).toBe(end);
+        expect(pruneTextStart(text, width)).toBe(start);
     });
 
     // cspell:ignore sumé
