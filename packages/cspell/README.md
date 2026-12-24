@@ -169,6 +169,11 @@ Configuration Options:
                                  used multiple times.
   --no-default-configuration     Do not load the default configuration
                                  and dictionaries.
+  --no-env-substitution          Do not replace environment variables in
+                                 configuration files.
+  --trust-level <level>          Set how much to trust configuration
+                                 files that are code: "full", "low", or
+                                 "zero".
 
 Spell Checking Options:
   --locale <locale>              Set language locales, e.g. "en,fr" for
@@ -231,6 +236,10 @@ Options:
                                  files being checked. Add more than one
                                  -v for increased verbosity.
   -h, --help                     display help for command
+
+Legacy Options:
+  --no-legacy-glob-behavior      Make globs in a config file relative to
+                                 the config file, not to --root.
 
 More Examples:
 
@@ -301,6 +310,8 @@ Trace words -- Search for words in the configuration and dictionaries.
 Options:
   -c, --config <file>         Specify a configuration file to use. This
                               option can be used multiple times.
+  --trust-level <level>       Set how much to trust configuration files
+                              that are code: "full", "low", or "zero".
   --locale <locale>           Set language locales. i.e. "en,fr" for
                               English and French, or "en-GB" for British
                               English.
