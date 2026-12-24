@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRedirectProvider } from 'cspell-io';
 import { afterAll, afterEach, beforeAll, describe, expect, onTestFinished, test, vi } from 'vitest';
 
+import { createTempFolder } from '../../../test-util/index.mjs';
 import { pathPackageRoot } from '../../../test-util/test.locations.js';
 import { getFileSystem, getVirtualFS } from '../../fileSystem.js';
 import type {
@@ -59,9 +60,8 @@ describe('Validate DictionaryLoader', () => {
     });
 
     test('a damaged compressed dictionary fails to load', async () => {
-        const file = path.join(root, 'temp/DictionaryLoader/damaged.trie.gz');
+        const file = path.join(await createTempFolder(import.meta.url, 'damaged'), 'damaged.trie.gz');
         const zipped = await fs.readFile(dict('cities.trie.gz'));
-        await fs.mkdir(path.dirname(file), { recursive: true });
         await fs.writeFile(file, zipped.subarray(0, zipped.length / 2));
 
         const dictionary = await dictionaryLoader.loadDictionary(dDef({ path: file, name: 'damaged' }));
