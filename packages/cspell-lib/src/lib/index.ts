@@ -123,7 +123,6 @@ export {
 export {
     asyncIterableToArray,
     readFileText as readFile,
-    readFileTextSync as readFileSync,
     writeToFile,
     writeToFileIterable,
     writeToFileIterableP,
