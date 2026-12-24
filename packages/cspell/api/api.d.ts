@@ -315,6 +315,20 @@ interface DictionariesOptions {
    */
   config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
   /**
+   * How much to trust configuration files that are code, such as `cspell.config.mjs`.
+   *
+   * - `full` - use all of them.
+   * - `low` - use the ones that are specified, such as by `config`, and what they import. Skip the others.
+   * - `zero` - skip the ones found by searching. Specifying one with `config` is an error.
+   *
+   * Below `full`, a configuration file that uses `${env:NAME}` is an error.
+   *
+   * The environment variable `CSPELL_TRUST_LEVEL` sets the highest level.
+   *
+   * @default "full"
+   */
+  trustLevel?: ConfigTrustLevel | undefined;
+  /**
    * Load the default configuration
    * @default true
    */
@@ -363,6 +377,22 @@ interface BaseOptions {
    * A list merges in the order given: later files override earlier ones.
    */
   config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
+  /**
+   * How much to trust configuration files that are code, such as `cspell.config.mjs`.
+   *
+   * - `full` - use all of them.
+   * - `low` - use the ones that are specified, such as by `config`, and what they import. Skip the others.
+   * - `zero` - skip the ones found by searching. Specifying one with `config` is an error.
+   *
+   * For `lint`, it also applies to reporters. At `zero`, only the default reporter is used.
+   *
+   * Below `full`, a configuration file that uses `${env:NAME}` is an error.
+   *
+   * The environment variable `CSPELL_TRUST_LEVEL` sets the highest level.
+   *
+   * @default "full"
+   */
+  trustLevel?: ConfigTrustLevel | undefined;
   /**
    * Programming Language ID.
    */
@@ -488,6 +518,10 @@ interface LinterCliOptions extends LinterOptions {
    */
   report?: ReportChoices | undefined;
 }
+/**
+ * How much to trust configuration files that are code.
+ */
+type ConfigTrustLevel = "full" | "low" | "zero";
 type ReportChoices = "all" | "simple" | "typos" | "flagged";
 interface CSpellConfigFile {
   url: URL;

@@ -5,7 +5,7 @@ import { emitListDictionariesResults } from '../emitters/dictionaryListEmitter.j
 import { isDictionaryPathFormat } from '../emitters/DictionaryPathFormat.js';
 import type { DictionariesOptions } from '../options.js';
 import { canUseColor } from '../output/index.js';
-import { collect, crOpt } from './commandHelpers.js';
+import { collect, crOpt, trustLevelOption } from './commandHelpers.js';
 
 export function commandDictionaries(prog: Command): Command {
     return prog
@@ -16,6 +16,7 @@ export function commandDictionaries(prog: Command): Command {
             'Specify a configuration file to use. This option can be used multiple times.',
             collect,
         )
+        .addOption(trustLevelOption())
         .addOption(
             crOpt('--path-format <format>', 'Configure how to display the dictionary path.')
                 .choices(['hide', 'short', 'long', 'full'])

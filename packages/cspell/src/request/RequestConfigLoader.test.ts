@@ -24,14 +24,15 @@ const context: RequestContext = {
     isRootSpecified: true,
     legacyGlobBehavior: undefined,
     envSubstitution: undefined,
+    trustLevel: 'full',
 };
 
 describe('RequestConfigLoader', () => {
     test('each request has its own cspell-lib loader', () => {
         using a = createRequestConfigLoader(context);
         using b = createRequestConfigLoader(context);
-        const loaderA = a.getConfigLoadingOptions({ config: {}, urls: [] }).configLoader;
-        const loaderB = b.getConfigLoadingOptions({ config: {}, urls: [] }).configLoader;
+        const loaderA = a.getConfigLoadingOptions({ config: {}, urls: [], isSpecified: false }).configLoader;
+        const loaderB = b.getConfigLoadingOptions({ config: {}, urls: [], isSpecified: false }).configLoader;
         expect(loaderA).toBeDefined();
         expect(loaderA).not.toBe(loaderB);
         expect(loaderA).not.toBe(getDefaultConfigLoader());
@@ -60,7 +61,7 @@ describe('RequestConfigLoader', () => {
         async ({ loadDefaultConfiguration, expected }) => {
             const libLoader: IConfigLoader = createConfigLoader();
             const getDefaultSettings = vi.spyOn(libLoader, 'getDefaultSettings');
-            using loader = new RequestConfigLoader(libLoader, rootUrl);
+            using loader = new RequestConfigLoader(libLoader, rootUrl, 'full');
             await loader.mergeWithBaseSettings({ loadDefaultConfiguration });
             expect(getDefaultSettings).toHaveBeenCalledExactlyOnceWith(expected);
         },
@@ -73,7 +74,7 @@ describe('RequestConfigLoader', () => {
         const globals = { ...settings, language: 'fr', words: ['global'] };
         vi.spyOn(libLoader, 'getDefaultSettings').mockResolvedValue(defaults);
         vi.spyOn(libLoader, 'getGlobalSettingsAsync').mockResolvedValue(globals);
-        using loader = new RequestConfigLoader(libLoader, rootUrl);
+        using loader = new RequestConfigLoader(libLoader, rootUrl, 'full');
 
         const inherited = await loader.mergeWithBaseSettings({ words: ['config'] });
         expect(inherited.language).toBe('fr');
@@ -87,12 +88,52 @@ describe('RequestConfigLoader', () => {
         const libLoader: IConfigLoader = createConfigLoader();
         const dispose = vi.spyOn(libLoader, 'dispose');
         {
-            using _ = new RequestConfigLoader(libLoader, rootUrl);
+            using _ = new RequestConfigLoader(libLoader, rootUrl, 'full');
             expect(dispose).not.toHaveBeenCalled();
         }
         expect(dispose).toHaveBeenCalledTimes(1);
-        new RequestConfigLoader(libLoader, rootUrl).dispose();
+        new RequestConfigLoader(libLoader, rootUrl, 'full').dispose();
         expect(dispose).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('trust levels', () => {
+    const specified = j(root, 'fixtures/features/trust-level/named/cspell.config.mjs');
+
+    test.each`
+        trustLevel | config       | trusted
+        ${'full'}  | ${undefined} | ${[true, true]}
+        ${'full'}  | ${specified} | ${[true, true]}
+        ${'low'}   | ${undefined} | ${[false, false]}
+        ${'low'}   | ${specified} | ${[true, false]}
+        ${'zero'}  | ${undefined} | ${[false, false]}
+        ${'zero'}  | ${specified} | ${[false, false]}
+    `('$trustLevel, config $config: trusted while loading and after: $trusted', async (params) => {
+        const { trustLevel, config, trusted } = params;
+        using loader = createRequestConfigLoader({ ...context, trustLevel });
+        const { configLoader } = loader.getConfigLoadingOptions({ config: {}, urls: [], isSpecified: false });
+        expect(configLoader.isTrusted).toBe(trustLevel === 'full');
+
+        const whileLoading = new Set<boolean>();
+        for (const method of ['readConfigFile', 'searchForConfig', 'mergeConfigFilesWithImports'] as const) {
+            const original = configLoader[method].bind(configLoader) as (...args: unknown[]) => Promise<never>;
+            vi.spyOn(configLoader, method).mockImplementation((...args: unknown[]) => {
+                whileLoading.add(configLoader.isTrusted);
+                return original(...args);
+            });
+        }
+        const info = await loader.loadConfig(config);
+
+        expect([...whileLoading, configLoader.isTrusted]).toEqual(trusted);
+        expect(info.isSpecified).toBe(!!config);
+    });
+
+    test('low: the loader is untrusted after a load that fails', async () => {
+        using loader = createRequestConfigLoader({ ...context, trustLevel: 'low' });
+        const { configLoader } = loader.getConfigLoadingOptions({ config: {}, urls: [], isSpecified: false });
+        vi.spyOn(configLoader, 'mergeConfigFilesWithImports').mockRejectedValue(new Error('failed'));
+        await expect(loader.loadConfig(specified)).rejects.toThrow('failed');
+        expect(configLoader.isTrusted).toBe(false);
     });
 });
 
@@ -135,7 +176,12 @@ describe('loadConfig', () => {
 
         const result = await loadConfig(undefined, environmentSamples, createLoaderWithoutSearchResult());
 
-        expect(result).toEqual({ config: {}, urls: [], stopConfigSearchAt: stopAtRoot(environmentSamples) });
+        expect(result).toEqual({
+            config: {},
+            urls: [],
+            isSpecified: false,
+            stopConfigSearchAt: stopAtRoot(environmentSamples),
+        });
     });
 
     test('a config file that does not exist is a config error', async () => {
@@ -264,12 +310,12 @@ function stopAtRoot(root: string) {
 }
 
 async function loadConfig(configFile: BaseOptions['config'], root: string, libLoader = createConfigLoader()) {
-    using loader = new RequestConfigLoader(libLoader, toFileDirURL(root));
+    using loader = new RequestConfigLoader(libLoader, toFileDirURL(root), 'full');
     return await loader.loadConfig(configFile);
 }
 
 async function loadConfigOrThrow(libLoader = createConfigLoader()) {
-    using loader = new RequestConfigLoader(libLoader, toFileDirURL(process.cwd()));
+    using loader = new RequestConfigLoader(libLoader, toFileDirURL(process.cwd()), 'full');
     return await loader.loadConfigOrThrow(undefined);
 }
 

@@ -45,10 +45,21 @@ export class IOError extends ApplicationError {
 }
 
 /**
+ * Throw an error of the given class when the value is falsy.
+ */
+export function assertOrThrow(
+    value: unknown,
+    ErrorClass: new (message: string) => Error,
+    message: string,
+): asserts value {
+    if (!value) throw new ErrorClass(message);
+}
+
+/**
  * For a user's mistake: the CLI prints only the message, with no stack.
  */
 export function applicationAssert(value: unknown, message: string): asserts value {
-    if (!value) throw new ApplicationError(message);
+    assertOrThrow(value, ApplicationError, message);
 }
 
 export function toError(e: unknown): NodeError {
