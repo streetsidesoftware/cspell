@@ -204,6 +204,18 @@ describe('Validate CSpellSettingsServer', () => {
         loader.dispose();
     });
 
+    test('an untrusted loader applies the JSON configs that the global config imports', async () => {
+        const url = pathToFileURL(path.join(pathPackageSamples, 'linked/global-config.json'));
+        const file = createConfigLoader().createCSpellConfigFile(url, { import: ['./cspell-import.json'] });
+        vi.mocked(getGlobalConfig).mockResolvedValueOnce(file);
+        const loader = createConfigLoader();
+        loader.setIsTrusted(false);
+        const settings = await loader.getGlobalSettingsAsync();
+        expect(extractImportErrors(settings)).toEqual([]);
+        expect(settings.words).toContain('import');
+        loader.dispose();
+    });
+
     test('a loader gives the bundled default settings', async () => {
         const loader = createConfigLoader();
         const settings = await loader.getDefaultSettings();

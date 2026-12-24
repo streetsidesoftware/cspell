@@ -8,7 +8,7 @@ import { console } from '../console.js';
 import type { BaseOptions } from '../options.js';
 import type { NodeError } from '../util/errors.js';
 import { CheckFailed } from '../util/errors.js';
-import { collect } from './commandHelpers.js';
+import { collect, trustLevelOption } from './commandHelpers.js';
 
 type CheckCommandOptions = BaseOptions & { json: boolean };
 
@@ -21,6 +21,7 @@ export function commandCheck(prog: Command): Command {
             'Specify a configuration file to use. This option can be used multiple times.',
             collect,
         )
+        .addOption(trustLevelOption())
         .option('--validate-directives', 'Validate in-document CSpell directives.')
         .option('--no-validate-directives', 'Do not validate in-document CSpell directives.')
         .option('--no-color', 'Turn off color.')

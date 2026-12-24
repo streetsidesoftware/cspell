@@ -1,5 +1,8 @@
 import type { Command, Help } from 'commander';
-import { Option as CommanderOption } from 'commander';
+import { InvalidArgumentError, Option as CommanderOption } from 'commander';
+
+import type { ConfigTrustLevel } from '../options.js';
+import { parseTrustLevel, trustLevelRule } from '../request/index.js';
 
 /**
  * Collects string values into an array.
@@ -46,6 +49,23 @@ export function crOpt<T>(
         option.default(defaultValue);
     }
     return option;
+}
+
+/**
+ * Create the `--trust-level` option, shared by the commands that read the configuration.
+ */
+export function trustLevelOption(): CommanderOption {
+    return crOpt(
+        '--trust-level <level>',
+        'Set how much to trust configuration files that are code: "full", "low", or "zero".',
+        parseTrustLevelOption,
+    );
+}
+
+function parseTrustLevelOption(value: string): ConfigTrustLevel {
+    const level = parseTrustLevel(value);
+    if (!level) throw new InvalidArgumentError(`It ${trustLevelRule}`);
+    return level;
 }
 
 /**

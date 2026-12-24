@@ -40,6 +40,11 @@ export interface CSpellEnvironmentVariables {
      * Acceptable values are: 'true', 'false', 't', 'f', 'on', 'off', 'yes', 'no', '1', '0'
      */
     CSPELL_GLOB_SYMLINKS?: string;
+    /**
+     * The highest trust level. The `--trust-level` option can only lower it.
+     * Acceptable values are: 'full', 'low', 'zero'
+     */
+    CSPELL_TRUST_LEVEL?: string;
 }
 
 export type EnvironmentKeys = keyof CSpellEnvironmentVariables;
@@ -57,6 +62,7 @@ export const environmentKeys: EnvironmentKeyNames = {
     CSPELL_DEFAULT_CONFIG_PATH: 'CSPELL_DEFAULT_CONFIG_PATH',
     CSPELL_FOLLOW_SYMLINKS: 'CSPELL_FOLLOW_SYMLINKS',
     CSPELL_GLOB_SYMLINKS: 'CSPELL_GLOB_SYMLINKS',
+    CSPELL_TRUST_LEVEL: 'CSPELL_TRUST_LEVEL',
 };
 
 export function getEnvironmentVariables(): CSpellEnvironmentVariables {

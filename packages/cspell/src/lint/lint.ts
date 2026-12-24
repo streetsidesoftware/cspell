@@ -4,7 +4,7 @@ import { formatWithOptions } from 'node:util';
 import { enablePerformanceMeasurements, measurePerf } from '@cspell/cspell-performance-monitor';
 import { isAsyncIterable, operators, opFilter, pipeAsync } from '@cspell/cspell-pipe';
 import { pipe } from '@cspell/cspell-pipe/sync';
-import type { Glob, RunResult } from '@cspell/cspell-types';
+import type { CSpellSettings, Glob, RunResult } from '@cspell/cspell-types';
 import { MessageTypes } from '@cspell/cspell-types';
 import { toFileDirURL, toFileURL } from '@cspell/url';
 import { unindent } from '@streetsidesoftware/unindent';
@@ -36,6 +36,7 @@ import {
     writeFileOrStream,
 } from '../files/index.js';
 import type { CSpellReporterConfiguration } from '../models.js';
+import type { ConfigTrustLevel, LinterOptions } from '../options.js';
 import { npmPackage } from '../pkgInfo.js';
 import type { FinalizedReporter } from '../reporters/index.js';
 import { LintReporter } from '../reporters/index.js';
@@ -109,7 +110,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
             console,
         });
 
-        const reporters = cfg.options.reporter ?? configInfo.config.reporters;
+        const reporters = selectReporters(cfg.options.reporter, configInfo, cfg.context.trustLevel);
         reporter.config = reporterConfig;
         await reporter.loadReportersAndFinalize(reporters);
         setLogger(getLoggerFromReporter(reporter, useColor));
@@ -141,7 +142,12 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         try {
             const cacheSettings = await calcCacheSettings(
                 configInfo.config,
-                { ...cfg.options, configUrls: configInfo.urls, stopConfigSearchAt: cfg.stopConfigSearchAt },
+                {
+                    ...cfg.options,
+                    configUrls: configInfo.urls,
+                    stopConfigSearchAt: cfg.stopConfigSearchAt,
+                    trustLevel: cfg.context.trustLevel,
+                },
                 root,
                 version,
             );
@@ -207,6 +213,19 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         if (configFiles.length === 1 && typeof first === 'string') return first;
         return configInfo.urls.map((url) => relativeToCwd(url)).join(', ');
     }
+}
+
+/**
+ * The reporters that can load at the trust level. `undefined` for the default reporter.
+ */
+function selectReporters(
+    given: LinterOptions['reporter'],
+    configInfo: ConfigInfo,
+    trustLevel: ConfigTrustLevel,
+): CSpellSettings['reporters'] {
+    if (trustLevel === 'zero') return undefined;
+    if (trustLevel === 'low' && !configInfo.isNamed) return given;
+    return given ?? configInfo.config.reporters;
 }
 
 interface AppGlobInfo {
