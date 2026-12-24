@@ -2,17 +2,17 @@ import chalk from 'chalk';
 
 import { ansiWidth, pad, padLeft, pruneTextEnd } from '../text/index.js';
 
-export type RowTextFn = (maxWidth: number | undefined) => string;
+type RowTextFn = (maxWidth: number | undefined) => string;
 
 export type TableCell = string | RowTextFn;
 export type TableRow = TableCell[] | Record<string, TableCell>;
 
-export type TableHeaderColumnFieldTitle = [field: string, title: string];
-export type TableHeader = string[] | TableHeaderColumnFieldTitle[];
+type TableHeaderColumnFieldTitle = [field: string, title: string];
+type TableHeader = string[] | TableHeaderColumnFieldTitle[];
 
-export type TextDecorator = (t: string, columnIndex: number) => string;
+type TextDecorator = (t: string, columnIndex: number) => string;
 
-export interface MaxColumnWidths {
+interface MaxColumnWidths {
     /**
      * [field name or column index]: number of characters
      */
@@ -222,6 +222,6 @@ function headerDecorator(t: string): string {
     return chalk.bold(chalk.underline(t));
 }
 
-export function decorateRowWith(row: string[], ...decorators: TextDecorator[]): string[] {
+function decorateRowWith(row: string[], ...decorators: TextDecorator[]): string[] {
     return decorators.reduce((row, decorator) => row.map(decorator), row);
 }

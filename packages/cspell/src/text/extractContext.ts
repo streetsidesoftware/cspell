@@ -1,17 +1,12 @@
 /* eslint-disable unicorn/prefer-code-point */
 import type { TextDocumentOffset, TextOffset } from '@cspell/cspell-types';
 
-export function fixOffsetToBeginningOfChar(text: string, offset: number): number {
-    const code = text.charCodeAt(offset) || 0;
-    return offset + ((code & 0xfc00) === 0xdc00 ? 1 : 0);
-}
-
 function prefCharIndex(text: string, offset: number, count = 1): number {
     if (offset - count < 0) return 0;
     for (; count > 0 && offset > 0; count--) {
         let code = text.charCodeAt(--offset) || 0;
         if (code === 0xfe0f) {
-            // Remove zero-width joiner
+            // Skip the variation selector
             code = text.charCodeAt(--offset) || 0;
         }
         offset -= (code & 0xfc00) === 0xdc00 ? 1 : 0;
@@ -25,7 +20,7 @@ function nextCharIndex(text: string, offset: number, count = 1): number {
         const code = text.charCodeAt(offset++) || 0;
         offset += (code & 0xfc00) === 0xd800 ? 1 : 0;
         if (text.charCodeAt(offset) === 0xfe0f) {
-            // Skip zero-width joiner
+            // Skip the variation selector
             offset++;
         }
     }

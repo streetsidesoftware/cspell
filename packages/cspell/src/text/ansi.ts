@@ -2,7 +2,7 @@ import { stripVTControlCharacters } from 'node:util';
 
 import ansiRegex from 'ansi-regex';
 
-export function isAnsiString(s: string): boolean {
+function isAnsiString(s: string): boolean {
     // Check if the string contains ANSI control characters.
     return s.includes('\u001B') || s.includes('\u009B');
 }
@@ -36,7 +36,7 @@ export function ansiWidth(s: string): number {
     return width(stripVTControlCharacters(s));
 }
 
-export interface StrFragment<T> {
+interface StrFragment<T> {
     type: 'text' | T;
     text: string;
 }
@@ -61,12 +61,12 @@ export function fragmentString<T>(str: string, splitOnRegex: RegExp, sType: T): 
 
 const ansi = ansiRegex();
 
-export interface AnsiStrFragment {
+interface AnsiStrFragment {
     type: 'text' | 'ansi';
     text: string;
 }
 
-export function parseAnsiStr(str: string): AnsiStrFragment[] {
+function parseAnsiStr(str: string): AnsiStrFragment[] {
     return fragmentString(str, ansi, 'ansi');
 }
 
