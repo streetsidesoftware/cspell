@@ -23,6 +23,10 @@ describe('readFile', () => {
         expect(Buffer.from(await readFile(file))).toEqual(data);
     });
 
+    test('a filename that looks like a URL', async () => {
+        await expect(readFile('data:,text')).rejects.toThrow();
+    });
+
     test('a missing file', async () => {
         await expect(readFile(path.join(tempDir, 'missing.dic'))).rejects.toThrow('ENOENT');
     });
