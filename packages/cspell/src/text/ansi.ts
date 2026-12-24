@@ -194,7 +194,7 @@ export function pruneTextStart(str: string, maxWidth: number | undefined, pad: s
 export function fitAfter(text: string, graphemes: Intl.Segments, start: number, maxWidth: number): number {
     let end = start;
     let remaining = maxWidth;
-    for (let next = graphemes.containing(end); next; next = graphemes.containing(end)) {
+    for (let next = graphemes.containing(end); next && remaining > 0; next = graphemes.containing(end)) {
         const nextEnd = next.index + next.segment.length;
         remaining -= width(text.slice(end, nextEnd));
         if (remaining < 0) break;
@@ -213,7 +213,7 @@ export function fitAfter(text: string, graphemes: Intl.Segments, start: number, 
 export function fitBefore(text: string, graphemes: Intl.Segments, end: number, maxWidth: number): number {
     let start = end;
     let remaining = maxWidth;
-    for (let prev = graphemes.containing(start - 1); prev; prev = graphemes.containing(start - 1)) {
+    for (let prev = graphemes.containing(start - 1); prev && remaining > 0; prev = graphemes.containing(start - 1)) {
         remaining -= width(text.slice(prev.index, start));
         if (remaining < 0) break;
         start = prev.index;

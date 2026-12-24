@@ -44,11 +44,13 @@ describe('extractContext', () => {
     });
 
     test.each`
-        text                      | start | end  | contextRange | expected                | comment
-        ${'one e\u0301\u0323t.'}  | ${0}  | ${3} | ${1}         | ${'one e\u0301\u0323'}  | ${'finish the word, two marks'}
-        ${'one te\u0301\u0323t.'} | ${0}  | ${3} | ${2}         | ${'one te\u0301\u0323'} | ${'finish the word, two marks'}
-        ${'ae\u0301\u0323t one'}  | ${6}  | ${9} | ${2}         | ${'e\u0301\u0323t one'} | ${'finish the word, two marks'}
-        ${'cafe\u0301\u0323 one'} | ${0}  | ${5} | ${1}         | ${'cafe\u0301\u0323 o'} | ${'the issue ends before a mark'}
+        text                       | start | end  | contextRange | expected                | comment
+        ${'one e\u0301\u0323t.'}   | ${0}  | ${3} | ${1}         | ${'one e\u0301\u0323'}  | ${'finish the word, two marks'}
+        ${'one te\u0301\u0323t.'}  | ${0}  | ${3} | ${2}         | ${'one te\u0301\u0323'} | ${'finish the word, two marks'}
+        ${'ae\u0301\u0323t one'}   | ${6}  | ${9} | ${2}         | ${'e\u0301\u0323t one'} | ${'finish the word, two marks'}
+        ${'cafe\u0301\u0323 one'}  | ${0}  | ${5} | ${1}         | ${'cafe\u0301\u0323 o'} | ${'the issue ends before a mark'}
+        ${'ab =word= cd\u001B[0m'} | ${3}  | ${9} | ${3}         | ${'ab =word= cd'}       | ${'nothing invisible after the last character that fits'}
+        ${'-\u001B-=word='}        | ${3}  | ${9} | ${1}         | ${'-=word='}            | ${'nothing invisible before the first character that fits'}
     `('lineContext $comment $text', ({ text, start, end, contextRange, expected }) => {
         expect(lineContext(text, start, end, contextRange).text).toBe(expected);
     });
