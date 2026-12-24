@@ -540,7 +540,7 @@ export declare function suggestions(words: string[], options: SuggestionOptions)
 /**
  * The same shape as `NodeJS.ErrnoException`, declared here so the published types do not need `@types/node`.
  */
-export interface AppError extends Error {
+interface AppError extends Error {
   errno?: number | undefined;
   code?: string | undefined;
   path?: string | undefined;
@@ -548,8 +548,8 @@ export interface AppError extends Error {
 }
 export declare function lint(fileGlobs: string[], options: LinterCliOptions, reporter?: CSpellReporter): Promise<RunResult>;
 export declare function trace(words: string[], options: TraceOptions): AsyncIterableIterator<TraceWordResult>;
-export type CheckTextResult = CheckTextInfo;
+type CheckTextResult = CheckTextInfo;
 export declare function checkText(filename: string, options: BaseOptions & LegacyOptions): Promise<CheckTextResult>;
 export declare function createInit(options: InitOptions): Promise<void>;
 export declare function parseApplicationFeatureFlags(flags: string[] | undefined): FeatureFlags;
-export { IncludeExcludeFlag, type TraceResult };
+export { type AppError, type CheckTextResult, IncludeExcludeFlag, type TraceResult };

@@ -3,23 +3,23 @@ import type { CSpellReporter, CSpellSettings, RunResult } from '@cspell/cspell-t
 import type { CheckTextInfo, FeatureFlags, TraceWordResult } from 'cspell-lib';
 import { mergeSettings, traceWordsAsync } from 'cspell-lib';
 
-import { checkFile } from './check/index.js';
-import { getReporter } from './cli-reporter.js';
-import type { InitOptions } from './config/index.js';
-import { configInit } from './config/index.js';
-import { console } from './console.js';
-import { getFeatureFlags, parseFeatureFlags } from './featureFlags/index.js';
-import { readStdin } from './files/index.js';
-import { createLintRequest, extractUnknownWordsConfig, runLint } from './lint/index.js';
-import type { CSpellReporterConfiguration } from './models.js';
-import type { BaseOptions, LegacyOptions, LinterCliOptions, TraceOptions } from './options.js';
-import { fixLegacy } from './options.js';
-import { finalizeReporter } from './reporters/index.js';
-import { determineInitialConfig, determineRoot } from './request/index.js';
-import * as util from './util/util.js';
+import { checkFile } from '../check/index.js';
+import { getReporter } from '../cli-reporter.js';
+import type { InitOptions } from '../config/index.js';
+import { configInit } from '../config/index.js';
+import { console } from '../console.js';
+import { getFeatureFlags, parseFeatureFlags } from '../featureFlags/index.js';
+import { readStdin } from '../files/index.js';
+import { createLintRequest, extractUnknownWordsConfig, runLint } from '../lint/index.js';
+import type { CSpellReporterConfiguration } from '../models.js';
+import type { BaseOptions, LegacyOptions, LinterCliOptions, TraceOptions } from '../options.js';
+import { fixLegacy } from '../options.js';
+import { finalizeReporter } from '../reporters/index.js';
+import { determineInitialConfig, determineRoot } from '../request/index.js';
+import * as util from '../util/util.js';
 
-export { listDictionaries } from './dictionaries/index.js';
-export { suggestions } from './suggestions/index.js';
+export { listDictionaries } from '../dictionaries/index.js';
+export { suggestions } from '../suggestions/index.js';
 export type { TraceResult } from 'cspell-lib';
 export { IncludeExcludeFlag } from 'cspell-lib';
 
