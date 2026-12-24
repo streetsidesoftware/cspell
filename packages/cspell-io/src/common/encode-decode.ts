@@ -64,17 +64,18 @@ export function decodeToString(data: TypedArrayView, encoding?: TextEncodingExt)
 }
 
 export function decode(data: TArrayBufferView, encoding?: BufferEncodingExt): string {
-    switch (encoding) {
-        case 'base64':
-        case 'base64url':
-        case 'hex': {
-            return arrayBufferViewToBuffer(data).toString(encoding);
-        }
-    }
+    if (isBinaryEncoding(encoding)) return arrayBufferViewToBuffer(data).toString(encoding);
 
     const result = decodeToString(data, encoding);
     // console.log('decode %o', { data, encoding, result });
     return result;
+}
+
+/**
+ * Check if an encoding shows the bytes of a file, not its text.
+ */
+export function isBinaryEncoding(encoding: BufferEncodingExt | undefined): encoding is 'base64' | 'base64url' | 'hex' {
+    return encoding === 'base64' || encoding === 'base64url' || encoding === 'hex';
 }
 
 export function encodeString(str: string, encoding?: BufferEncodingExt, bom?: boolean): Uint8Array<ArrayBuffer> {

@@ -1,3 +1,4 @@
+import { isBinaryEncoding } from './common/encode-decode.js';
 import type { BufferEncoding } from './models/BufferEncoding.js';
 import type { FileReference, TextFileResource, UrlOrFilename, UrlOrReference } from './models/FileResource.js';
 import type { DirEntry, Stats } from './models/index.js';
@@ -5,6 +6,17 @@ import type { DirEntry, Stats } from './models/index.js';
 export interface ReadFileOptions {
     signal?: AbortSignal;
     encoding?: BufferEncoding;
+    /**
+     * Decompress the content if it is gzip compressed.
+     *
+     * Set it to `false` to get the content as it is stored.
+     *
+     * The default is `true`, except with the encodings `base64`, `base64url`, and `hex`. They show the bytes of the file
+     * as it is stored.
+     *
+     * @default true
+     */
+    decompress?: boolean | undefined;
 }
 
 export type ReadFileOptionsOrEncoding = ReadFileOptions | BufferEncoding;
@@ -113,4 +125,8 @@ export function toReadFileOptions(options?: ReadFileOptionsOrEncoding): ReadFile
         return { encoding: options };
     }
     return options;
+}
+
+export function shouldDecompress(options: ReadFileOptions | undefined): boolean {
+    return options?.decompress ?? !isBinaryEncoding(options?.encoding);
 }

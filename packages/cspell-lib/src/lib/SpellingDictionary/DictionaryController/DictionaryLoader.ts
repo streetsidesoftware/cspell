@@ -250,7 +250,7 @@ export class DictionaryLoader {
 
 function toReader(fs: VFileSystem): Reader {
     function readResource(url: URL): Promise<TextFileResource> {
-        return fs.readFile(url, { decompress: true });
+        return fs.readFile(url);
     }
 
     async function readText(url: URL): Promise<string> {

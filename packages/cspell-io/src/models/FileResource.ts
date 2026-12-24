@@ -50,20 +50,21 @@ export interface FileResource extends FileReference {
 export interface TextFileResource extends FileResource {
     /**
      * Extract the text of the file.
+     *
+     * Calling it on compressed content is deprecated and will stop working. `readFile` decompresses the content, unless
+     * its `decompress` option is `false`.
+     *
      * @param encoding - optional encoding to use when decoding the content.
      *   by default it uses the encoding of the file if one was specified, otherwise it uses `utf8`.
      *   If the content is a string, then the encoding is ignored.
-     *
-     * Decompressing the content here is deprecated. Read the file with the `decompress` option instead.
      */
     getText(encoding?: BufferEncoding): string;
 
     /**
      * Get the bytes of the file.
      * @param gunzip - gunzip the data.
-     *   - `true` to gunzip the data before returning it.
+     *   - `true` or `undefined` to gunzip the data if it is gzip compressed.
      *   - `false` to return the data as is.
-     *   - `undefined` to gunzip the data if the file is marked as gzipped.
      * @returns the bytes of the file.
      */
     getBytes(gunzip?: boolean): Promise<Uint8Array<ArrayBuffer>>;

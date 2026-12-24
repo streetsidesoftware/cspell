@@ -55,7 +55,7 @@ export class CFileResource implements TextFileResource {
             this.#data = encodeString(this.content, this.encoding);
             return this.#data;
         }
-        if (unzip ?? isGZipped(this.content)) {
+        if (unzip !== false && isGZipped(this.content)) {
             this.#data = await gunzip(this.content);
             return this.#data;
         }
@@ -130,7 +130,7 @@ export function fromFileResource(fileResource: FileResource, encoding?: BufferEn
  */
 export async function decompressFileResource(file: TextFileResource): Promise<TextFileResource> {
     if (!isGZipped(file.content)) return file;
-    return CFileResource.from(file, await file.getBytes(true));
+    return CFileResource.from(file, await file.getBytes());
 }
 
 export function renameFileResource(fileResource: FileResource, url: URL): FileResource {

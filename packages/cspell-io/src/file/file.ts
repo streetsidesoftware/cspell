@@ -1,19 +1,26 @@
-import { decompressFileResource } from '../common/index.js';
 import { getDefaultCSpellIO } from '../CSpellIONode.js';
 import { toError } from '../errors/index.js';
 import type { BufferEncoding } from '../models/BufferEncoding.js';
 import type { Stats } from '../models/index.js';
 
+/**
+ * Read the text of a file.
+ *
+ * A gzip compressed file is decompressed. With `base64`, `base64url`, or `hex`, the result is the bytes of the file as
+ * it is stored.
+ *
+ * @param filename - the file to read.
+ * @param encoding - the encoding of the file, `utf8` by default.
+ */
 export async function readFileText(filename: string | URL, encoding?: BufferEncoding): Promise<string> {
     const fr = await getDefaultCSpellIO().readFile(filename, encoding);
-    // Base64 and hex are the bytes of the file as they are, still compressed.
-    if (encoding === 'base64' || encoding === 'base64url' || encoding === 'hex') return fr.getText();
-    return (await decompressFileResource(fr)).getText();
+    return fr.getText();
 }
 
 /**
  * Read the text of a file in sync mode.
- * @deprecated Use `readFileText` instead.
+ *
+ * @deprecated Use the asynchronous version instead: `readFileText`, or `readFile` in `cspell-lib`.
  */
 export function readFileTextSync(filename: string | URL, encoding?: BufferEncoding): string {
     return getDefaultCSpellIO().readFileSync(filename, encoding).getText();

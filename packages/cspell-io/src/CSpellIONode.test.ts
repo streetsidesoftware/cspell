@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 
 import { describe, expect, test } from 'vitest';
 
+import { isGZipped } from './common/encode-decode.js';
 import { CSpellIONode } from './CSpellIONode.js';
 import { toFileURL } from './node/file/url.js';
 import { makePathToFile, pathToSample as ps, pathToTemp } from './test/test.helper.js';
@@ -34,6 +35,19 @@ describe('CSpellIONode', () => {
         expect(result.getText()).toEqual(expected.content);
         expect(result.baseFilename).toEqual(expected.baseFilename);
         expect(!!result.gz).toEqual(!!gz);
+    });
+
+    test.each`
+        options                  | compressed
+        ${undefined}             | ${false}
+        ${'utf8'}                | ${false}
+        ${'base64'}              | ${true}
+        ${{ decompress: true }}  | ${false}
+        ${{ decompress: false }} | ${true}
+    `('readFile compressed $options', async ({ options, compressed }) => {
+        const result = await new CSpellIONode().readFile(ps('cities.txt.gz'), options);
+        expect(result.gz).toBe(true);
+        expect(isGZipped(result.content)).toBe(compressed);
     });
 
     const urlCities =

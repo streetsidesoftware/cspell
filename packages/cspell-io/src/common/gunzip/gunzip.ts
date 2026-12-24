@@ -1,11 +1,10 @@
 import { promisify } from 'node:util';
-import type { ZlibOptions } from 'node:zlib';
 import { gunzip as zlibGunzip } from 'node:zlib';
 
 import type { TArrayBufferView } from '../../types.js';
 import { arrayBufferViewToBuffer } from '../nodeBuffer.js';
 
-const gunzipToBuffer = promisify<Uint8Array, ZlibOptions, Buffer<ArrayBuffer>>(zlibGunzip);
+const gunzipToBuffer = promisify(zlibGunzip);
 
 /** The default of 16 KB makes large files slower than `gunzipSync`. */
 const chunkSize = 256 * 1024;

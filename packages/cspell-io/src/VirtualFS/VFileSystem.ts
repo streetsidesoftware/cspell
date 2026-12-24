@@ -1,3 +1,4 @@
+import type { ReadFileOptions } from '../CSpellIO.js';
 import type {
     BufferEncoding,
     DirEntry,
@@ -22,19 +23,6 @@ export enum FSCapabilityFlags {
 
 export interface FileSystemProviderInfo {
     name: string;
-}
-
-export interface ReadFileOptions {
-    signal?: AbortSignal;
-    encoding?: BufferEncoding;
-    /**
-     * Decompress the content if it is gzip compressed.
-     *
-     * Use it when reading a file that can be compressed, before calling `getText()`.
-     *
-     * @default false
-     */
-    decompress?: boolean | undefined;
 }
 
 export interface VFileSystemCore {

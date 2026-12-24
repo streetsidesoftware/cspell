@@ -1,5 +1,6 @@
 import { createTextFileResource, decompressFileResource, urlOrReferenceToUrl } from '../common/index.js';
-import type { CSpellIO } from '../CSpellIO.js';
+import type { CSpellIO, ReadFileOptions } from '../CSpellIO.js';
+import { shouldDecompress, toReadFileOptions } from '../CSpellIO.js';
 import type { BufferEncoding, DirEntry, FileReference, FileResource, TextFileResource } from '../models/index.js';
 import type { EventMethods, LogEvent, LogEvents } from '../models/LogEvent.js';
 import { fsCapabilities } from './capabilities.js';
@@ -9,7 +10,6 @@ import { VFSError, VFSErrorUnsupportedRequest } from './errors.js';
 import type {
     FileSystemProviderInfo,
     FSCapabilities,
-    ReadFileOptions,
     UrlOrReference,
     VFileSystemCore,
     VfsDirEntry,
@@ -32,7 +32,7 @@ export function cspellIOToFsProvider(cspellIO: CSpellIO): VFileSystemProvider {
     const fs: VProviderFileSystem = {
         providerInfo: { name },
         stat: (url) => cspellIO.getStat(url),
-        readFile: (url, options) => cspellIO.readFile(url, options),
+        readFile: (url, options) => cspellIO.readFile(url, { ...options, decompress: false }),
         readDirectory: (url) => cspellIO.readDirectory(url),
         writeFile: (file) => cspellIO.writeFile(file.url, file.content),
         dispose,
@@ -106,9 +106,9 @@ export class WrappedProviderFs implements VFileSystemCore {
         this.logEvent('readFile', 'start', traceID, url);
         try {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Read, 'readFile', url);
-            const readOptions = toOptions(optionsOrEncoding);
+            const readOptions = toReadFileOptions(optionsOrEncoding);
             const file = createTextFileResource(await this.fs.readFile(urlRef, readOptions), readOptions?.encoding);
-            return readOptions?.decompress ? await decompressFileResource(file) : file;
+            return shouldDecompress(readOptions) ? await decompressFileResource(file) : file;
         } catch (e) {
             this.logEvent('readFile', 'error', traceID, url, e instanceof Error ? e.message : '');
             throw wrapError(e);
@@ -216,8 +216,4 @@ export function chopUrlAtNodeModules(url: URL | undefined): string {
 
 export function rPad(str: string, len: number, ch = ' '): string {
     return str.padEnd(len, ch);
-}
-
-function toOptions(val: BufferEncoding | ReadFileOptions | undefined): ReadFileOptions | undefined {
-    return typeof val === 'string' ? { encoding: val } : val;
 }

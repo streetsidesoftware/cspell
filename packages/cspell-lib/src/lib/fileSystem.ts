@@ -18,6 +18,6 @@ export function registerCSpell(fsp: VFileSystemProvider): void {
 }
 
 export async function readTextFile(url: URL, encoding: TextEncoding = 'utf8'): Promise<string> {
-    const file = await getFileSystem().readFile(url, { encoding, decompress: true });
+    const file = await getFileSystem().readFile(url, encoding);
     return file.getText();
 }

@@ -227,7 +227,7 @@ function isTextDocumentImpl(doc: TextDocument | unknown): doc is TextDocumentImp
 export async function loadTextDocument(filename: string | DocumentUri, languageId?: string): Promise<TextDocument> {
     const uri = toUri(filename);
     const url = new URL(uri.toString());
-    const file = await getFileSystem().readFile(url, { decompress: true });
+    const file = await getFileSystem().readFile(url);
     return createTextDocument({ uri, languageId, content: file.getText() });
 }
 
