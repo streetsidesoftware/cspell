@@ -2,10 +2,10 @@ import * as path from 'node:path';
 
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-import { CheckFailed } from '../app.mjs';
 import { environmentKeys } from '../environment.js';
 import { InMemoryReporter } from '../reporters/index.js';
 import { pathPackageRoot } from '../test/test.helper.js';
+import { CheckFailed } from '../util/errors.js';
 import { runLint } from './lint.js';
 import { createLintRequest } from './LintRequest.js';
 

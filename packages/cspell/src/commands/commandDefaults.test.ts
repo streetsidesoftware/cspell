@@ -5,12 +5,12 @@ import type { Option } from 'commander';
 import { Command } from 'commander';
 import { describe, expect, test, vi } from 'vitest';
 
-import { run } from '../app.mjs';
 import * as App from '../application/index.js';
 import { calcCacheSettings } from '../lint/cache/index.js';
 import { extractUnknownWordsConfig } from '../lint/index.js';
 import type { ReportChoices } from '../options.js';
 import { pathFixtures } from '../test/test.helper.js';
+import { commandInit } from './commandInit.js';
 import { commandLint } from './commandLint.js';
 
 vi.mock('../application/index.js', async (importOriginal) => {
@@ -35,7 +35,7 @@ describe('defaults shown in the help', () => {
         ${['--report', 'all']}                  | ${{ report: 'all' }}
     `('lint passes only typed values $args', async ({ args, expected }) => {
         mockLint.mockClear();
-        await run(new Command(), [...process.argv.slice(0, 2), 'lint', 'README.md', ...args]);
+        await runCommands([...process.argv.slice(0, 2), 'lint', 'README.md', ...args]);
         const options = mockLint.mock.calls[0][1];
         const shown = {
             cacheStrategy: options.cacheStrategy,
@@ -58,7 +58,7 @@ describe('defaults shown in the help', () => {
         ${['--format', 'yaml']} | ${'yaml'}
     `('init passes only typed values $args', async ({ args, expected }) => {
         mockCreateInit.mockClear();
-        await run(new Command(), [...process.argv.slice(0, 2), 'init', ...args]);
+        await runCommands([...process.argv.slice(0, 2), 'init', ...args]);
         expect(mockCreateInit.mock.calls[0][0].format).toBe(expected);
     });
 
@@ -81,4 +81,11 @@ describe('defaults shown in the help', () => {
 function defaultOf(command: Command, flag: string): unknown {
     const option: Option | undefined = command.options.find((option) => option.long === flag);
     return option?.defaultValue;
+}
+
+async function runCommands(args: string[]): Promise<void> {
+    const prog = new Command();
+    commandLint(prog, { isDefault: true });
+    commandInit(prog);
+    await prog.parseAsync(args);
 }
