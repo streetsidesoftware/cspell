@@ -59,7 +59,6 @@ export class TrieBlob implements TrieData {
     constructor(nodes: U32Array, stringTable: StringTable, info: PartialTrieInfo) {
         this.nodes = nodes;
         this.#stringTable = stringTable;
-        trieBlobSort(nodes);
         this.info = mergeOptionalWithDefaults(info);
         // this.#prepLookup();
         this.#rootRef = this.toRef(0);
@@ -584,36 +583,6 @@ function nodesToJson(nodes: U32Array) {
         offset = e.n;
     }
     return elements;
-}
-
-/**
- * Sorts the child nodes in the trie to ensure binary lookup works.
- * @param data
- */
-function trieBlobSort(data: U32Array) {
-    const MaskNumChildren = NodeHeaderNumChildrenMask;
-    const MaskChildCharIndex = NodeMaskCharByte;
-
-    const limit = data.length;
-    let idx = 0;
-    let node = data[0];
-    let nc = node & MaskNumChildren;
-    for (; idx < limit; idx += nc + 1, node = data[idx], nc = node & MaskNumChildren) {
-        if (!nc) continue;
-        const start = idx + 1;
-        const end = start + nc;
-        let last = 0;
-        let i = start;
-        for (; i < end; ++i) {
-            const cIdx = data[i] & MaskChildCharIndex;
-            if (last >= cIdx) break;
-            last = cIdx;
-        }
-        if (i === end) continue;
-
-        const sorted = data.slice(start, end).sort((a, b) => (a & MaskChildCharIndex) - (b & MaskChildCharIndex));
-        sorted.forEach((v, i) => (data[start + i] = v));
-    }
 }
 
 interface RefWithBChar extends TrieBlobNodeRefAndPrefix {
