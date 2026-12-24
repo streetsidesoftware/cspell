@@ -23,7 +23,7 @@ People commit cspell config files and run cspell in CI. A new release shouldn't 
 The CLI, `cspell-lib`, the ESLint plugin, and the VS Code extension report the same issues for the same config and
 file. Teams share one config between them, and expect them to agree.
 
-## A command changes only what the user named
+## A command changes only what the user asked for
 
 A command that writes files, such as `cspell init` or `cspell link`, changes only the file or setting the user asked
 for, with no hidden side effects.

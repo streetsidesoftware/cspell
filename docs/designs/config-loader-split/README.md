@@ -41,7 +41,7 @@ The loader is split by job, and a path written in a config file becomes a value 
   placeholders.
 - **The config loader context** holds what the run supplies: the environment variables, the working directory, the root,
   and whether the legacy glob behavior is enabled. Path resolution uses it, so a path can use `${root}`. The glob root
-  rules only ask it whether a root was given. cspell-lib reads these only through the config loader context.
+  rules only ask it whether a root was specified. cspell-lib reads these only through the config loader context.
 
 The decisions:
 
@@ -94,13 +94,13 @@ The config loader context holds what the run supplies to config loading: the env
 reads, the working directory, the root, and whether the legacy glob behavior is enabled (see [Glob roots](#glob-roots)).
 Each loader has one.
 
-The placeholder `${root}` stands for the root folder: the folder given with `--root` or `CSPELL_ROOT`, or else the
+The placeholder `${root}` stands for the root folder: the folder specified with `--root` or `CSPELL_ROOT`, or else the
 current working directory. Globs already support it. Phase 6 adds it to paths. The root comes from the run, not from the
 config file. A path with `${root}` must be resolved when the config file is read, because an import is read right away.
 So the same config file can resolve differently under two roots.
 
-There is one root. `--root` and `CSPELL_ROOT` give it the same way, as the release notes for `CSPELL_ROOT` say. When no
-root is given, `${root}` in a path is the working directory.
+There is one root. `--root` and `CSPELL_ROOT` specify it the same way, as the release notes for `CSPELL_ROOT` say. When
+no root is specified, `${root}` in a path is the working directory.
 
 ### One global config loader context
 
@@ -111,8 +111,8 @@ checking uses only the flattened settings. Every known caller needs exactly one 
 
 The process owner, such as the CLI, sets the global config loader context. Setting it clears every cache that depends on
 it. Every other caller uses it without seeing it. Until it's set, the global config loader context comes from the
-process: its environment variables and working directory, with no root given. A caller that never sets it sees what it
-sees today.
+process: its environment variables and working directory, with no root specified. A caller that never sets it sees what
+it sees today.
 
 A caller that needs more than one context, such as a language server with several workspace folders, creates its own
 loaders, each with its own context. It uses only the functions that take a loader, and keeping off the ones that use the
@@ -130,22 +130,22 @@ value. The command line is the boundary: it reads variables such as `CSPELL_ROOT
 
 ## Glob roots
 
-When `--root` is given, a config file with no `version` and no `globRoot` takes the root as its glob root, instead of
-making its globs relative to the config file. That was an accident, not a step in moving away from version 0.1. It
+When `--root` is specified, a config file with no `version` and no `globRoot` takes the root as its glob root, instead
+of making its globs relative to the config file. That was an accident, not a step in moving away from version 0.1. It
 breaks the `--root` goal: run from `<folder>`, the same config's globs are relative to the config file. It changes a
 result only when the glob root the config takes without `--root` isn't the root. Few people pass `--root` on the command
 line, but cspell-action always passes a root.
 
 A config in `.vscode` with no version took the working directory as its glob root, or the `--root` folder when one was
-given, until [#9838] fixed it. That was the least predictable rule of all. The same config gave one result from the repo
-root and another from each workspace folder, and it made no sense for nested workspaces.
+specified, until [#9838] fixed it. That was the least predictable rule of all. The same config gave one result from the
+repo root and another from each workspace folder, and it made no sense for nested workspaces.
 
 A glob root is resolved when files are matched, not when the config file is read. That keeps it apart from path
 resolution. A glob root that starts with `${cwd}` or `${root}` keeps the placeholder, and the glob matcher resolves it
 when files are matched: `${root}` against the root its caller gives it, and `${cwd}` against the working directory. Lint
 gives its root, or else the working directory. The legacy rules keep that timing. Version 0.1 takes `${root}` when a
-root was given, else `${cwd}`, as today. A config with no version takes `${root}` while the switch applies and a root
-was given. The loader only asks whether a root was given, never for its value.
+root was specified, else `${cwd}`, as today. A config with no version takes `${root}` while the switch applies and a
+root was specified. The loader only asks whether a root was specified, never for its value.
 
 People want behavior that is consistent, predictable, and reliable. The decisions:
 
@@ -158,7 +158,7 @@ People want behavior that is consistent, predictable, and reliable. The decision
   option for it, so a local run can match CI, and cspell-action keeps passing the root as today and passes the switch
   from an input. It isn't a config setting: someone who edits their config sets `"globRoot": "${root}"` instead.
 - **A warning shows the way.** While the switch is enabled, it warns once for each config file whose globs it moves, and
-  names the file. That's a config with no `version` and no `globRoot`, when a root was given, the glob root it takes
+  names the file. That's a config with no `version` and no `globRoot`, when a root was specified, the glob root it takes
   without the switch isn't the root, and it has a glob whose matches depend on its glob root. A config the switch
   doesn't change gets no warning, so a glob that matches at any depth, such as `**/*.md` or an ignore glob like
   `node_modules`, doesn't count. The warning gives both fixes: `"globRoot": "${root}"` keeps the legacy behavior, and a
@@ -181,7 +181,7 @@ phase 6 needs it for the root, the environment variables and the working directo
 1. **The `.vscode` fix.** A config file in `.vscode` gets its glob root the way one in `.config` gets it.
 2. **The config loader context.** The loader gets a context that holds the root and the legacy switch. The lint API sets
    the global config loader context from its root and the switch, and the command line goes through it. That replaces
-   `CSPELL_GLOB_ROOT` in cspell-lib: the glob root rules ask the config loader context whether a root was given, and
+   `CSPELL_GLOB_ROOT` in cspell-lib: the glob root rules ask the config loader context whether a root was specified, and
    take `${root}`, which the glob matcher resolves as it does today. Nothing reads the variable after this step, the
    command line included: it was only the channel for `--root`. A relative dictionary path in settings passed to the API
    resolves against the working directory, as it does today when the variable isn't set: resolving those paths is the

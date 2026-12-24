@@ -10,9 +10,9 @@ import * as App from './application.js';
 
 const fixture = path.join(pathFixtures, 'features/trust-level');
 const codeFile = path.join(fixture, 'code/sample.txt');
-const specifiedConfig = path.join(fixture, 'named/cspell.config.mjs');
-const slowConfig = path.join(fixture, 'named/slow.config.mjs');
-const envConfig = path.join(fixture, 'named/env.json');
+const specifiedConfig = path.join(fixture, 'specified/cspell.config.mjs');
+const slowConfig = path.join(fixture, 'specified/slow.config.mjs');
+const envConfig = path.join(fixture, 'specified/env.json');
 const silentReporter = path.join(fixture, 'silent-reporter.mjs');
 
 /**
@@ -43,14 +43,14 @@ afterEach(() => {
 
 describe('lint', () => {
     test.each`
-        trustLevel   | folder           | issues                        | comment
-        ${undefined} | ${'code'}        | ${['namedword']}              | ${'a JavaScript config is used by default'}
-        ${'full'}    | ${'code'}        | ${['namedword']}              | ${'a JavaScript config is used'}
-        ${'low'}     | ${'code'}        | ${['foundword', 'namedword']} | ${'a JavaScript config is skipped'}
-        ${'zero'}    | ${'code'}        | ${['foundword', 'namedword']} | ${'a JavaScript config is skipped'}
-        ${'low'}     | ${'data'}        | ${['namedword']}              | ${'a JSON config applies'}
-        ${'zero'}    | ${'data'}        | ${['namedword']}              | ${'a JSON config applies'}
-        ${'full'}    | ${'data-import'} | ${['foundword']}              | ${'a JSON config imports a JavaScript config'}
+        trustLevel   | folder           | issues                            | comment
+        ${undefined} | ${'code'}        | ${['specifiedword']}              | ${'a JavaScript config is used by default'}
+        ${'full'}    | ${'code'}        | ${['specifiedword']}              | ${'a JavaScript config is used'}
+        ${'low'}     | ${'code'}        | ${['foundword', 'specifiedword']} | ${'a JavaScript config is skipped'}
+        ${'zero'}    | ${'code'}        | ${['foundword', 'specifiedword']} | ${'a JavaScript config is skipped'}
+        ${'low'}     | ${'data'}        | ${['specifiedword']}              | ${'a JSON config applies'}
+        ${'zero'}    | ${'data'}        | ${['specifiedword']}              | ${'a JSON config applies'}
+        ${'full'}    | ${'data-import'} | ${['foundword']}                  | ${'a JSON config imports a JavaScript config'}
     `('$trustLevel, found in $folder: $comment', async ({ trustLevel, folder, issues }) => {
         const result = await lint(folder, { trustLevel, reporter: ['default'] });
         expect(result.issues).toEqual(issues);
@@ -91,7 +91,7 @@ describe('lint', () => {
     test('zero: a JavaScript config specified by CSPELL_DEFAULT_CONFIG_PATH is ignored', async () => {
         const options = { ...specifyConfig('CSPELL_DEFAULT_CONFIG_PATH'), stopConfigSearchAt: [fixture] };
         const result = await lint('code', { ...options, trustLevel: 'zero' });
-        expect(result.issues).toEqual(['foundword', 'namedword']);
+        expect(result.issues).toEqual(['foundword', 'specifiedword']);
         expect(result.errors).toEqual([]);
     });
 
@@ -123,7 +123,7 @@ describe('lint', () => {
     });
 
     test('`${env:NAME}` is an error below full', async () => {
-        vi.stubEnv('CSPELL_TEST_DICT_DIR', path.join(fixture, 'named'));
+        vi.stubEnv('CSPELL_TEST_DICT_DIR', path.join(fixture, 'specified'));
         const full = await lint('code', { config: envConfig, trustLevel: 'full' });
         expect(full.errors).toEqual([]);
         const low = await lint('code', { config: envConfig, trustLevel: 'low' });
@@ -133,7 +133,7 @@ describe('lint', () => {
     test('CSPELL_TRUST_LEVEL limits the option', async () => {
         vi.stubEnv('CSPELL_TRUST_LEVEL', 'low');
         const result = await lint('code', { trustLevel: 'full' });
-        expect(result.issues).toEqual(['foundword', 'namedword']);
+        expect(result.issues).toEqual(['foundword', 'specifiedword']);
     });
 });
 
@@ -157,7 +157,7 @@ describe('overlapping calls at low', () => {
     test.each(names)('%s: with and without a slow specified config', async (name) => {
         const call = calls[name];
         const results = await Promise.all([call(slow), call({}), call(slow), call({})]);
-        const [specified, notSpecified] = [['foundword'], ['foundword', 'namedword']];
+        const [specified, notSpecified] = [['foundword'], ['foundword', 'specifiedword']];
         expect(results).toEqual([specified, notSpecified, specified, notSpecified]);
     });
 
@@ -212,4 +212,4 @@ function specifyConfig(source: string): LinterCliOptions {
     return {};
 }
 
-// cspell:ignore unstub foundword namedword
+// cspell:ignore unstub foundword specifiedword

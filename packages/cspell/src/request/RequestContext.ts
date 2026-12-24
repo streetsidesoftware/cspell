@@ -44,7 +44,7 @@ export async function createRequestContext(
 ): Promise<RequestContext> {
     const root = determineRoot(options.root);
     const rootFolder = await lookup.find(root ?? process.cwd());
-    applicationAssert(rootFolder, 'The root, given with --root or CSPELL_ROOT, must be an existing folder.');
+    applicationAssert(rootFolder, 'The root, specified with --root or CSPELL_ROOT, must be an existing folder.');
     return {
         rootHref: toFileDirURL(rootFolder).href,
         isRootSpecified: root !== undefined,

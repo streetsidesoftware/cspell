@@ -220,14 +220,14 @@ describe('Validate cli', () => {
     const failFastRoot = pathSamples('fail-fast');
     const searchStopRoot = pathSamples('config-search/search-stop/src');
     const stopAboveRoot = pathSamples('config-search/stop-above/project');
-    const namedRoot = pathSamples('config-search/named-config');
-    const namedArgs = (config: string, ...args: string[]) => [
-        ...['-r', namedRoot, '--config', Path.join(namedRoot, config), '--report', 'flagged', '**/*.md'],
+    const specifiedRoot = pathSamples('config-search/specified-config');
+    const specifiedArgs = (config: string, ...args: string[]) => [
+        ...['-r', specifiedRoot, '--config', Path.join(specifiedRoot, config), '--report', 'flagged', '**/*.md'],
         ...args,
     ];
-    const namedCi = namedArgs('cspell.ci.json');
-    const namedStrict = namedArgs('packages/foo/cspell.strict.json');
-    const stopAt = (dir: string) => ['--stop-config-search-at', Path.join(namedRoot, dir)];
+    const specifiedCi = specifiedArgs('cspell.ci.json');
+    const specifiedStrict = specifiedArgs('packages/foo/cspell.strict.json');
+    const stopAt = (dir: string) => ['--stop-config-search-at', Path.join(specifiedRoot, dir)];
     const multiRoot = 'samples/config-search/multiple-configs';
     const multiArgs = (...configs: string[]) => [
         ...['-r', multiRoot, '**/*.md'],
@@ -320,11 +320,11 @@ describe('Validate cli', () => {
         ${'nested file uses the parent config'}              | ${['-r', searchStopRoot, 'nested/notes.md']}                                                                                                             | ${undefined}                | ${true}  | ${false} | ${false}
         ${'--stop-config-search-at nested file'}             | ${['-r', searchStopRoot, '--stop-config-search-at', searchStopRoot, 'nested/notes.md']}                                                                  | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
         ${'--stop-config-search-at skips ignorePaths above'} | ${['-r', stopAboveRoot, '--stop-config-search-at', stopAboveRoot, 'ignored/notes.md']}                                                                   | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
-        ${'named-config without --config'}                   | ${['-r', namedRoot, '--report', 'flagged', '**/*.md']}                                                                                                   | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
-        ${'--config beside the root config'}                 | ${namedCi}                                                                                                                                               | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
-        ${'--config in a subfolder'}                         | ${namedStrict}                                                                                                                                           | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
-        ${'--config with a stop at the root'}                | ${[...namedCi, ...stopAt('.')]}                                                                                                                          | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
-        ${'--config with a stop below the root'}             | ${[...namedCi, ...stopAt('packages/foo')]}                                                                                                               | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
+        ${'specified-config without --config'}               | ${['-r', specifiedRoot, '--report', 'flagged', '**/*.md']}                                                                                               | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
+        ${'--config beside the root config'}                 | ${specifiedCi}                                                                                                                                           | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
+        ${'--config in a subfolder'}                         | ${specifiedStrict}                                                                                                                                       | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
+        ${'--config with a stop at the root'}                | ${[...specifiedCi, ...stopAt('.')]}                                                                                                                      | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
+        ${'--config with a stop below the root'}             | ${[...specifiedCi, ...stopAt('packages/foo')]}                                                                                                           | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
         ${'--config twice'}                                  | ${multiArgs('cspell.base.json', 'ci/cspell.ci.json')}                                                                                                    | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
         ${'--config twice in reverse order'}                 | ${multiArgs('ci/cspell.ci.json', 'cspell.base.json')}                                                                                                    | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
         ${'--config twice, one found again'}                 | ${multiArgs('packages/foo/cspell.json', 'cspell.base.json')}                                                                                             | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
@@ -720,12 +720,12 @@ describe('Validate cli', () => {
 
     describe('--trust-level', () => {
         // The config uses `${env:NAME}`, which is an error below `full`.
-        const config = ['-c', pathFeat('trust-level/named/env.json')];
-        const file = pathFeat('trust-level/named/words.txt');
+        const config = ['-c', pathFeat('trust-level/specified/env.json')];
+        const file = pathFeat('trust-level/specified/words.txt');
 
         beforeEach(() => {
             vi.stubEnv('CSPELL_TRUST_LEVEL', undefined);
-            vi.stubEnv('CSPELL_TEST_DICT_DIR', pathFeat('trust-level/named'));
+            vi.stubEnv('CSPELL_TEST_DICT_DIR', pathFeat('trust-level/specified'));
         });
 
         afterEach(() => {

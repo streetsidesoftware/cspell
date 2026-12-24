@@ -46,7 +46,7 @@ export interface DocumentSettingsOptions extends RootFolderOptions {
 export interface ValidateDocumentOptionsBase extends ValidateTextOptions {
     /**
      * Optional path to a configuration file.
-     * If given, it will be used instead of searching for a configuration file.
+     * If specified, it will be used instead of searching for a configuration file.
      */
     configFile?: string;
     /**
