@@ -6,5 +6,10 @@
 export async function gunzip(data: ArrayBufferView<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> {
     // eslint-disable-next-line n/no-unsupported-features/node-builtins
     const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return new Uint8Array(await new Response(stream).arrayBuffer());
+    try {
+        return new Uint8Array(await new Response(stream).arrayBuffer());
+    } catch (cause) {
+        // Node.js gives an error with an empty message.
+        throw new Error('Failed to unzip the data', { cause });
+    }
 }

@@ -56,7 +56,10 @@ describe('decodeFile', () => {
         ${'not gzip'}  | ${new TextEncoder().encode('TrieXv3')}
         ${'cut short'} | ${gzipSync('word\n'.repeat(10_000)).subarray(0, 50)}
     `('reject a damaged .gz file: $name', async ({ content }) => {
-        await expect(decodeFile({ url: new URL('file:///words.trie.gz'), content })).rejects.toThrow();
+        const result = decodeFile({ url: new URL('file:///words.trie.gz'), content });
+        await expect(result).rejects.toThrow(
+            expect.objectContaining({ message: 'Failed to unzip the data', cause: expect.any(Error) }),
+        );
     });
 });
 
