@@ -216,7 +216,9 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
 }
 
 /**
- * The reporters that can load at the trust level. `undefined` for the default reporter.
+ * Select the reporters that can load at the trust level.
+ *
+ * It gives `undefined` for the default reporter.
  */
 function selectReporters(
     given: LinterOptions['reporter'],

@@ -41,13 +41,11 @@ export class RequestConfigLoader implements Disposable {
     readonly #rootUrl: URL;
     readonly #trustLevel: ConfigTrustLevel;
 
-    /**
-     * @param loader - below `full`, it must be untrusted.
-     */
     constructor(loader: IConfigLoader, rootUrl: URL, trustLevel: ConfigTrustLevel) {
         this.#loader = loader;
         this.#rootUrl = rootUrl;
         this.#trustLevel = trustLevel;
+        if (trustLevel !== 'full') loader.setIsTrusted(false);
     }
 
     /**
@@ -182,17 +180,15 @@ export class RequestConfigLoader implements Disposable {
  */
 export function createRequestConfigLoader(context: RequestContext): RequestConfigLoader {
     const rootUrl = new URL(context.rootHref);
-    const isFullTrust = context.trustLevel === 'full';
     const loader = createConfigLoader(undefined, {
         root: context.isRootSpecified ? rootUrl : undefined,
         legacyGlobBehavior: context.legacyGlobBehavior,
         // Named configs are read by a trusted loader at `low`, so its trust doesn't disable this.
-        envSubstitution: isFullTrust ? context.envSubstitution : false,
+        envSubstitution: context.trustLevel === 'full' ? context.envSubstitution : false,
     });
     // The new loader has nothing to clear. This makes it import JavaScript configs under a new URL. Without that, Node.js
     // returns the module it loaded for an earlier request, even when the file has changed.
     loader.clearCachedSettingsFiles();
-    if (!isFullTrust) loader.setIsTrusted(false);
     return new RequestConfigLoader(loader, rootUrl, context.trustLevel);
 }
 
