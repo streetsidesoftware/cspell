@@ -393,7 +393,12 @@ interface SuggestionCollectorOptions extends Omit<GenSuggestionOptionsStrictRO, 
   weightMap?: WeightMap | undefined;
 }
 type SuggestionCollectorOptionsRO = Readonly<SuggestionCollectorOptions>;
-export declare function suggestionCollector(wordToMatch: string, options: SuggestionCollectorOptionsRO): SuggestionCollector;
+/**
+ * Create a collector that ranks spelling suggestions.
+ *
+ * The optional `onBestSuggestion` callback runs when the collector adds a word or records a lower cost for it.
+ */
+export declare function suggestionCollector(wordToMatch: string, options: SuggestionCollectorOptionsRO, onBestSuggestion?: (word: string) => void): SuggestionCollector;
 /**
  * Impersonating a Collector, allows searching for multiple variants on the same word.
  * The collection is still in the original collector.
