@@ -458,6 +458,39 @@ describe('Validate InDocSettings', () => {
         expect(match?.[0]).toBe('cspell\u003AignoreRegExp "(foobar|foobaz)"');
     });
 
+    test('regExIgnoreSpellingDirectives includeRegExp', () => {
+        const match = 'cspell\u003AincludeRegExp /foobar/gi'.match(RegPat.regExIgnoreSpellingDirectives);
+        expect(match).toEqual(['cspell\u003AincludeRegExp /foobar/gi']);
+    });
+
+    // The colon is written as `\u003A` to keep the directives from being applied to this file.
+    test.each`
+        text                                                          | expected
+        ${'// cspell\u003Alocale en,nl'}                              | ${'cspell\u003Alocale en,nl'}
+        ${'// cspell\u003Alocal en'}                                  | ${'cspell\u003Alocal en'}
+        ${'// cspell\u003Alanguage nl\nnext line'}                    | ${'cspell\u003Alanguage nl'}
+        ${'// cspell\u003Alanguage nl\r\nnext line'}                  | ${'cspell\u003Alanguage nl'}
+        ${'<!--- cspell\u003Adictionaries fsharp fonts ---> text'}    | ${'cspell\u003Adictionaries fsharp fonts --->'}
+        ${'/* cspell\u003Adictionary fonts */ text'}                  | ${'cspell\u003Adictionary fonts '}
+        ${'Use `cspell\u003Alocale en` in the text.'}                 | ${'cspell\u003Alocale en'}
+        ${'# spell-checker\u003A forbid apple'}                       | ${'spell-checker\u003A forbid apple'}
+        ${'# spellchecker\u003A\u003AforbidWords apple'}              | ${'spellchecker\u003A\u003AforbidWords apple'}
+        ${'# cSpell\u003Aflag-word apple'}                            | ${'cSpell\u003Aflag-word apple'}
+        ${'<!--- cspell\u003Aenable ---> text'}                       | ${'cspell\u003Aenable'}
+        ${'<!--- cspell\u003AenableCompoundWords ---> text'}          | ${'cspell\u003AenableCompoundWords'}
+        ${'<!--- cspell\u003AdisableAllowCompoundWords ---> text'}    | ${'cspell\u003AdisableAllowCompoundWords'}
+        ${'<!--- cspell\u003AenableCaseSensitive ---> text'}          | ${'cspell\u003AenableCaseSensitive'}
+        ${'// cspell\u003Aunknown text'}                              | ${undefined}
+        ${'// cspell\u003Aenable-line text'}                          | ${undefined}
+        ${'// cspell\u003Alocale-name text'}                          | ${undefined}
+        ${'// cspell\u003Aflagged text'}                              | ${undefined}
+        ${'spell\u003A\n  language: text'}                            | ${undefined}
+        ${'Check the spelling, the locale, and the dictionary text.'} | ${undefined}
+    `('regExSpellingDirectives $text', ({ text, expected }) => {
+        const match = text.match(RegPat.regExSpellingDirectives);
+        expect(match?.[0]).toBe(expected);
+    });
+
     test('regExBase64SingleLine', () => {
         const text = [
             sampleCert,

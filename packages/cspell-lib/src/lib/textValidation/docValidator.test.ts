@@ -62,6 +62,24 @@ describe('docValidator', () => {
         expect(dVal.checkDocument()).toEqual([]);
     });
 
+    // The colon is written as `\u003A` to keep the directives from being applied to this file.
+    // cspell:ignore textt colour
+    test.each`
+        language | text                                                                       | expected
+        ${'nl'}  | ${'<!--- cspell\u003Adictionaries lorem-ipsum --->'}                       | ${[]}
+        ${'nl'}  | ${'<!--- cspell\u003Adictionary fonts --->'}                               | ${[]}
+        ${'nl'}  | ${'<!--- spellchecker\u003AenableCaseSensitive --->'}                      | ${[]}
+        ${'en'}  | ${'<!--- cspell\u003Alocale en ---> The textt after it.'}                  | ${['textt']}
+        ${'en'}  | ${'<!--- cspell\u003Adictionaries fonts ---> The textt after it.'}         | ${['textt']}
+        ${'en'}  | ${'<!--- cspell\u003Aforbid colour --->\n\nThe colour is only used once.'} | ${['colour']}
+    `('directives are not checked for spelling, language: $language $text', async ({ language, text, expected }) => {
+        const doc = td('file:///issue-1630.md', text, 'markdown');
+        const dVal = new DocumentValidator(doc, { generateSuggestions: false, noConfigSearch: true }, { language });
+        await dVal.prepare();
+
+        expect(dVal.checkDocument().map((issue) => issue.text)).toEqual(expected);
+    });
+
     test.each`
         desc                                         | stopConfigSearchAt                                                            | expected
         ${'uses the config above without a stop'}    | ${undefined}                                                                  | ${['hello']}
