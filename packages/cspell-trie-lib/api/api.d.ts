@@ -806,7 +806,7 @@ interface FileResource {
   readonly content: string | Uint8Array<ArrayBuffer>;
 }
 /**
- * Read a dictionary file and build a trie from its words.
+ * Decode the content of a dictionary file into a trie.
  *
  * It accepts `.trie` files, `.btrie` files, and word lists. Content compressed with gzip is detected automatically.
  */
