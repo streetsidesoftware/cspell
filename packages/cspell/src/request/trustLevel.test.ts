@@ -10,7 +10,7 @@ afterEach(() => {
 
 describe('determineTrustLevel', () => {
     test.each`
-        env          | given        | expected
+        env          | option       | expected
         ${undefined} | ${undefined} | ${'full'}
         ${''}        | ${undefined} | ${'full'}
         ${''}        | ${'low'}     | ${'low'}
@@ -23,9 +23,9 @@ describe('determineTrustLevel', () => {
         ${'low'}     | ${'zero'}    | ${'zero'}
         ${'zero'}    | ${'low'}     | ${'zero'}
         ${'full'}    | ${'low'}     | ${'low'}
-    `('CSPELL_TRUST_LEVEL: $env, given: $given', ({ env, given, expected }) => {
+    `('CSPELL_TRUST_LEVEL: $env, option: $option', ({ env, option, expected }) => {
         vi.stubEnv('CSPELL_TRUST_LEVEL', env);
-        expect(determineTrustLevel(given)).toBe(expected);
+        expect(determineTrustLevel(option)).toBe(expected);
     });
 
     test.each(['high', 'Low', '1', 'toString'])('CSPELL_TRUST_LEVEL: %s is an error', (env) => {
@@ -35,9 +35,9 @@ describe('determineTrustLevel', () => {
         );
     });
 
-    test.each(['high', 'none', '0', ''])('the API does not accept: "%s"', (given) => {
+    test.each(['high', 'none', '0', ''])('the API does not accept: "%s"', (option) => {
         vi.stubEnv('CSPELL_TRUST_LEVEL', undefined);
-        expect(() => determineTrustLevel(given as ConfigTrustLevel)).toThrow(
+        expect(() => determineTrustLevel(option as ConfigTrustLevel)).toThrow(
             new ApplicationError('The trust level must be "full", "low", or "zero".'),
         );
     });

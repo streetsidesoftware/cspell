@@ -31,8 +31,8 @@ describe('RequestConfigLoader', () => {
     test('each request has its own cspell-lib loader', () => {
         using a = createRequestConfigLoader(context);
         using b = createRequestConfigLoader(context);
-        const loaderA = a.getConfigLoadingOptions({ config: {}, urls: [], isNamed: false }).configLoader;
-        const loaderB = b.getConfigLoadingOptions({ config: {}, urls: [], isNamed: false }).configLoader;
+        const loaderA = a.getConfigLoadingOptions({ config: {}, urls: [], isSpecified: false }).configLoader;
+        const loaderB = b.getConfigLoadingOptions({ config: {}, urls: [], isSpecified: false }).configLoader;
         expect(loaderA).toBeDefined();
         expect(loaderA).not.toBe(loaderB);
         expect(loaderA).not.toBe(getDefaultConfigLoader());
@@ -98,20 +98,20 @@ describe('RequestConfigLoader', () => {
 });
 
 describe('trust levels', () => {
-    const named = j(root, 'fixtures/features/trust-level/named/cspell.config.mjs');
+    const specified = j(root, 'fixtures/features/trust-level/named/cspell.config.mjs');
 
     test.each`
         trustLevel | config       | trusted
         ${'full'}  | ${undefined} | ${[true, true]}
-        ${'full'}  | ${named}     | ${[true, true]}
+        ${'full'}  | ${specified} | ${[true, true]}
         ${'low'}   | ${undefined} | ${[false, false]}
-        ${'low'}   | ${named}     | ${[true, false]}
+        ${'low'}   | ${specified} | ${[true, false]}
         ${'zero'}  | ${undefined} | ${[false, false]}
-        ${'zero'}  | ${named}     | ${[false, false]}
+        ${'zero'}  | ${specified} | ${[false, false]}
     `('$trustLevel, config $config: trusted while loading and after: $trusted', async (params) => {
         const { trustLevel, config, trusted } = params;
         using loader = createRequestConfigLoader({ ...context, trustLevel });
-        const { configLoader } = loader.getConfigLoadingOptions({ config: {}, urls: [], isNamed: false });
+        const { configLoader } = loader.getConfigLoadingOptions({ config: {}, urls: [], isSpecified: false });
         expect(configLoader.isTrusted).toBe(trustLevel === 'full');
 
         const whileLoading = new Set<boolean>();
@@ -125,14 +125,14 @@ describe('trust levels', () => {
         const info = await loader.loadConfig(config);
 
         expect([...whileLoading, configLoader.isTrusted]).toEqual(trusted);
-        expect(info.isNamed).toBe(!!config);
+        expect(info.isSpecified).toBe(!!config);
     });
 
     test('low: the loader is untrusted after a load that fails', async () => {
         using loader = createRequestConfigLoader({ ...context, trustLevel: 'low' });
-        const { configLoader } = loader.getConfigLoadingOptions({ config: {}, urls: [], isNamed: false });
+        const { configLoader } = loader.getConfigLoadingOptions({ config: {}, urls: [], isSpecified: false });
         vi.spyOn(configLoader, 'mergeConfigFilesWithImports').mockRejectedValue(new Error('failed'));
-        await expect(loader.loadConfig(named)).rejects.toThrow('failed');
+        await expect(loader.loadConfig(specified)).rejects.toThrow('failed');
         expect(configLoader.isTrusted).toBe(false);
     });
 });
@@ -179,7 +179,7 @@ describe('loadConfig', () => {
         expect(result).toEqual({
             config: {},
             urls: [],
-            isNamed: false,
+            isSpecified: false,
             stopConfigSearchAt: stopAtRoot(environmentSamples),
         });
     });

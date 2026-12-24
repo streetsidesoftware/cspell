@@ -188,8 +188,8 @@ interface BaseOptions {
    * How much to trust configuration files that are code, such as `cspell.config.mjs`.
    *
    * - `full` - use all of them.
-   * - `low` - use the ones that are named, such as by `config`, and what they import. Skip the others.
-   * - `zero` - skip the ones found by searching. Naming one with `config` is an error.
+   * - `low` - use the ones that are specified, such as by `config`, and what they import. Skip the others.
+   * - `zero` - skip the ones found by searching. Specifying one with `config` is an error.
    *
    * For `lint`, it also applies to reporters. At `zero`, only the default reporter is used.
    *

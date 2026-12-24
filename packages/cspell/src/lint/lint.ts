@@ -221,13 +221,13 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
  * It gives `undefined` for the default reporter.
  */
 function selectReporters(
-    given: LinterOptions['reporter'],
+    specified: LinterOptions['reporter'],
     configInfo: ConfigInfo,
     trustLevel: ConfigTrustLevel,
 ): CSpellSettings['reporters'] {
     if (trustLevel === 'zero') return undefined;
-    if (trustLevel === 'low' && !configInfo.isNamed) return given;
-    return given ?? configInfo.config.reporters;
+    if (trustLevel === 'low' && !configInfo.isSpecified) return specified;
+    return specified ?? configInfo.config.reporters;
 }
 
 interface AppGlobInfo {

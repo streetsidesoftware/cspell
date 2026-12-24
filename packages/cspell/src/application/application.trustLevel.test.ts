@@ -10,7 +10,7 @@ import * as App from './application.js';
 
 const fixture = path.join(pathFixtures, 'features/trust-level');
 const codeFile = path.join(fixture, 'code/sample.txt');
-const namedConfig = path.join(fixture, 'named/cspell.config.mjs');
+const specifiedConfig = path.join(fixture, 'named/cspell.config.mjs');
 const slowConfig = path.join(fixture, 'named/slow.config.mjs');
 const envConfig = path.join(fixture, 'named/env.json');
 const silentReporter = path.join(fixture, 'silent-reporter.mjs');
@@ -66,27 +66,30 @@ describe('lint', () => {
     );
 
     test.each`
-        trustLevel | named
+        trustLevel | source
         ${'full'}  | ${'config'}
         ${'low'}   | ${'config'}
         ${'full'}  | ${'CSPELL_CONFIG_PATH'}
         ${'low'}   | ${'CSPELL_CONFIG_PATH'}
         ${'low'}   | ${'CSPELL_DEFAULT_CONFIG_PATH'}
-    `('$trustLevel: a config named by $named is used, with its import', async ({ trustLevel, named }) => {
+    `('$trustLevel: a config specified by $source is used, with its import', async ({ trustLevel, source }) => {
         // Search no further than the fixture, so CSPELL_DEFAULT_CONFIG_PATH is used.
         const search = { configSearch: false, stopConfigSearchAt: [fixture] };
-        const result = await lint('code', { ...nameConfig(named), ...search, trustLevel, reporter: ['default'] });
+        const result = await lint('code', { ...specifyConfig(source), ...search, trustLevel, reporter: ['default'] });
         expect(result.issues).toEqual(['foundword']);
         expect(result.errors).toEqual([]);
     });
 
-    test.each(['config', 'CSPELL_CONFIG_PATH'])('zero: a JavaScript config named by %s is an error', async (named) => {
-        const result = await lint('code', { ...nameConfig(named), trustLevel: 'zero' });
-        expect(result.errors).toEqual([expect.stringContaining('cspell.config.mjs')]);
-    });
+    test.each(['config', 'CSPELL_CONFIG_PATH'])(
+        'zero: a JavaScript config specified by %s is an error',
+        async (source) => {
+            const result = await lint('code', { ...specifyConfig(source), trustLevel: 'zero' });
+            expect(result.errors).toEqual([expect.stringContaining('cspell.config.mjs')]);
+        },
+    );
 
-    test('zero: a JavaScript config named by CSPELL_DEFAULT_CONFIG_PATH is ignored', async () => {
-        const options = { ...nameConfig('CSPELL_DEFAULT_CONFIG_PATH'), stopConfigSearchAt: [fixture] };
+    test('zero: a JavaScript config specified by CSPELL_DEFAULT_CONFIG_PATH is ignored', async () => {
+        const options = { ...specifyConfig('CSPELL_DEFAULT_CONFIG_PATH'), stopConfigSearchAt: [fixture] };
         const result = await lint('code', { ...options, trustLevel: 'zero' });
         expect(result.issues).toEqual(['foundword', 'namedword']);
         expect(result.errors).toEqual([]);
@@ -97,9 +100,9 @@ describe('lint', () => {
         ${'full'}  | ${[]}
         ${'low'}   | ${['foundword']}
     `(
-        '$trustLevel: the config found near a file, next to a named config, leaves $issues',
+        '$trustLevel: the config found near a file, next to a specified config, leaves $issues',
         async ({ trustLevel, issues }) => {
-            const options: LinterCliOptions = { config: namedConfig, trustLevel, reporter: ['default'] };
+            const options: LinterCliOptions = { config: specifiedConfig, trustLevel, reporter: ['default'] };
             const result = await lint('.', options, 'code/sample.txt');
             expect(result.issues).toEqual(issues);
             expect(result.errors).toEqual([]);
@@ -113,7 +116,7 @@ describe('lint', () => {
         ${'zero'}  | ${'data'} | ${{}}                             | ${true}
         ${'low'}   | ${'data'} | ${{ reporter: [silentReporter] }} | ${false}
         ${'zero'}  | ${'data'} | ${{ reporter: [silentReporter] }} | ${true}
-        ${'low'}   | ${'code'} | ${{ config: namedConfig }}        | ${false}
+        ${'low'}   | ${'code'} | ${{ config: specifiedConfig }}    | ${false}
     `('$trustLevel: reporters for $folder $options', async ({ trustLevel, folder, options, usesDefault }) => {
         const result = await lint(folder, { ...options, trustLevel });
         expect(result.usedReporter).toBe(usesDefault);
@@ -151,14 +154,14 @@ describe('overlapping calls at low', () => {
     };
     const names = Object.keys(calls) as (keyof typeof calls)[];
 
-    test.each(names)('%s: with and without a slow named config', async (name) => {
+    test.each(names)('%s: with and without a slow specified config', async (name) => {
         const call = calls[name];
         const results = await Promise.all([call(slow), call({}), call(slow), call({})]);
-        const [named, notNamed] = [['foundword'], ['foundword', 'namedword']];
-        expect(results).toEqual([named, notNamed, named, notNamed]);
+        const [specified, notSpecified] = [['foundword'], ['foundword', 'namedword']];
+        expect(results).toEqual([specified, notSpecified, specified, notSpecified]);
     });
 
-    test.each(names)('%s: several with the same named config', async (name) => {
+    test.each(names)('%s: several with the same specified config', async (name) => {
         const results = await Promise.all([1, 2, 3, 4].map(() => calls[name](slow)));
         expect(results).toEqual([1, 2, 3, 4].map(() => ['foundword']));
     });
@@ -203,9 +206,9 @@ async function checkText(options: Pick<LinterCliOptions, 'config' | 'trustLevel'
     return items.filter((item) => item.isError).map((item) => item.text);
 }
 
-function nameConfig(named: string): LinterCliOptions {
-    if (named === 'config') return { config: namedConfig };
-    vi.stubEnv(named, namedConfig);
+function specifyConfig(source: string): LinterCliOptions {
+    if (source === 'config') return { config: specifiedConfig };
+    vi.stubEnv(source, specifiedConfig);
     return {};
 }
 
