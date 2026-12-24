@@ -32,15 +32,6 @@ export interface CSpellIO {
      */
     readFile(urlOrFilename: UrlOrReference, options?: ReadFileOptionsOrEncoding): Promise<TextFileResource>;
     /**
-     * Read a file in Sync mode.
-     * Note: `http` requests will fail.
-     * @param urlOrFilename - uri of the file to read
-     * @param encoding - optional encoding.
-     * @returns A TextFileResource.
-     * @deprecated Use `readFile` instead.
-     */
-    readFileSync(urlOrFilename: UrlOrReference, encoding?: BufferEncoding): TextFileResource;
-    /**
      * Write content to a file using utf-8 encoding.
      * It will fail to write to non-file uris.
      * @param urlOrFilename - uri

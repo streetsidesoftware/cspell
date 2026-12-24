@@ -1,6 +1,6 @@
 /* eslint-disable unicorn/text-encoding-identifier-case */
 import type { Dirent, Stats as FsStats } from 'node:fs';
-import { promises as fs, readFileSync, statSync } from 'node:fs';
+import { promises as fs, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { gzip } from 'node:zlib';
@@ -19,13 +19,7 @@ import { decodeDataUrl, guessMimeType, toDataUrl } from '../../node/dataUrl.js';
 import { fetchURL } from '../../node/file/fetch.js';
 import { getStatHttp } from '../../node/file/stat.js';
 import { urlBasename } from '../../node/file/url.js';
-import {
-    RequestFsReadFile,
-    RequestFsReadFileSync,
-    RequestFsStat,
-    RequestFsStatSync,
-    RequestFsWriteFile,
-} from '../../requests/index.js';
+import { RequestFsReadFile, RequestFsStat, RequestFsStatSync, RequestFsWriteFile } from '../../requests/index.js';
 import { RequestFsReadDirectory } from '../../requests/RequestFsReadDirectory.js';
 import type { TArrayBufferView } from '../../types.js';
 
@@ -65,15 +59,6 @@ async function readLocalFile(url: URL) {
 }
 
 /**
- * Handle Binary File Sync Reads
- */
-const handleRequestFsReadFileSync = RequestFsReadFileSync.createRequestHandler(
-    ({ params }) => createResponse(CFileResource.from({ ...params, content: readFileSync(fileURLToPath(params.url)) })),
-    undefined,
-    'Node: Sync Read Binary File.',
-);
-
-/**
  * Handle Binary File Reads
  */
 const handleRequestFsReadDirectory = RequestFsReadDirectory.createRequestHandler(
@@ -106,30 +91,13 @@ const handleRequestFsReadFileHttp = RequestFsReadFile.createRequestHandler(
 /**
  * Handle decoding a data url
  */
-const handleRequestFsReadFileSyncData = RequestFsReadFileSync.createRequestHandler(
-    (req: RequestFsReadFileSync, next) => {
+const handleRequestFsReadFileData = RequestFsReadFile.createRequestHandler(
+    (req: RequestFsReadFile, next) => {
         const { url, encoding } = req.params;
         if (url.protocol !== 'data:') return next(req);
-        const data = decodeDataUrl(url);
-        // console.error('handleRequestFsReadFileSyncData %o', { url, encoding, data });
-        return createResponse(
-            CFileResource.from({ url, content: data.data, encoding, baseFilename: data.attributes.get('filename') }),
-        );
-    },
-    undefined,
-    'Node: Read data: urls.',
-);
-
-/**
- * Handle decoding a data url
- */
-const handleRequestFsReadFileData = RequestFsReadFile.createRequestHandler(
-    (req: RequestFsReadFile, next, dispatcher) => {
-        const { url } = req.params;
-        if (url.protocol !== 'data:') return next(req);
-        const res = dispatcher.dispatch(RequestFsReadFileSync.create(req.params));
-        if (!isServiceResponseSuccess(res)) return res;
-        return createResponse(Promise.resolve(res.value));
+        const { data, attributes } = decodeDataUrl(url);
+        const file = CFileResource.from({ url, content: data, encoding, baseFilename: attributes.get('filename') });
+        return createResponse(Promise.resolve(file));
     },
     undefined,
     'Node: Read data: urls.',
@@ -263,13 +231,11 @@ export function registerHandlers(serviceBus: ServiceBus): void {
      */
     const handlers = [
         handleRequestFsReadFile,
-        handleRequestFsReadFileSync,
         handleRequestFsWriteFile,
         handleRequestFsWriteFileDataUrl,
         handleRequestFsWriteFileGz,
         handleRequestFsReadFileHttp,
         handleRequestFsReadFileData,
-        handleRequestFsReadFileSyncData,
         handleRequestFsReadDirectory,
         handleRequestFsStatSync,
         handleRequestFsStat,

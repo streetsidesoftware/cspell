@@ -7,22 +7,9 @@ import type { CSpellIO, ReadFileOptionsOrEncoding } from './CSpellIO.js';
 import { toReadFileOptions } from './CSpellIO.js';
 import { ErrorNotImplemented } from './errors/errors.js';
 import { registerHandlers } from './handlers/node/file.js';
-import type {
-    BufferEncoding,
-    DirEntry,
-    FileReference,
-    Stats,
-    TextFileResource,
-    UrlOrReference,
-} from './models/index.js';
+import type { DirEntry, FileReference, Stats, TextFileResource, UrlOrReference } from './models/index.js';
 import { toFileURL, toURL, urlBasename, urlDirname } from './node/file/url.js';
-import {
-    RequestFsReadFile,
-    RequestFsReadFileSync,
-    RequestFsStat,
-    RequestFsStatSync,
-    RequestFsWriteFile,
-} from './requests/index.js';
+import { RequestFsReadFile, RequestFsStat, RequestFsStatSync, RequestFsWriteFile } from './requests/index.js';
 import { RequestFsReadDirectory } from './requests/RequestFsReadDirectory.js';
 
 let defaultCSpellIONode: CSpellIO | undefined = undefined;
@@ -46,14 +33,6 @@ export class CSpellIONode implements CSpellIO {
         const res = this.serviceBus.dispatch(RequestFsReadDirectory.create(ref));
         if (!isServiceResponseSuccess(res)) {
             throw genError(res.error, 'readDirectory');
-        }
-        return res.value;
-    }
-    readFileSync(urlOrFilename: UrlOrReference, encoding?: BufferEncoding): TextFileResource {
-        const ref = toFileReference(urlOrFilename, encoding);
-        const res = this.serviceBus.dispatch(RequestFsReadFileSync.create(ref));
-        if (!isServiceResponseSuccess(res)) {
-            throw genError(res.error, 'readFileSync');
         }
         return res.value;
     }
