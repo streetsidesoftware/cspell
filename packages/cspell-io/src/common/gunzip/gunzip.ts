@@ -6,7 +6,7 @@ import { arrayBufferViewToBuffer } from '../nodeBuffer.js';
 
 const gunzipToBuffer = promisify(zlibGunzip);
 
-/** The default of 16 KB makes large files slower than `gunzipSync`. */
+/** The default of 16 KB is slow for large files. */
 const chunkSize = 256 * 1024;
 
 /**
