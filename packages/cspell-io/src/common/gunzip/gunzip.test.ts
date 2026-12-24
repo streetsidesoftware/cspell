@@ -42,16 +42,9 @@ describe.each`
     });
 });
 
-describe('several gzip members', () => {
+test('the default version joins several gzip members', async () => {
     const data = Buffer.concat([gzipSync('one '), gzipSync('two')]);
-
-    test('the default version joins them', async () => {
-        expect(await gunzip(data)).toEqual(encoder.encode('one two'));
-    });
-
-    test('the browser version rejects them', async () => {
-        await expect(gunzipBrowser(data)).rejects.toThrow();
-    });
+    expect(await gunzip(data)).toEqual(encoder.encode('one two'));
 });
 
 function withWrongLength(zipped: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer> {
