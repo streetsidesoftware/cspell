@@ -91,8 +91,12 @@ export function encodeString(str: string, encoding?: BufferEncodingExt, bom?: bo
         case 'utf16le': {
             return encodeUtf16LE(str, bom);
         }
+        case 'hex': {
+            // `Buffer` stops at the first character that isn't hex, such as a line break.
+            return NodeBuffer.from(str.replaceAll(/\s+/g, ''), encoding);
+        }
     }
-    // Base64 and hex use `Buffer` because it is fast and accepts malformed input.
+    // Base64 uses `Buffer` because it is fast and accepts malformed input.
     return NodeBuffer.from(str, encoding);
 }
 

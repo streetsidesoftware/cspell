@@ -15,11 +15,10 @@ export interface CFileResourceJson {
 /**
  * A file and its content.
  *
- * The content is never base64 or hex:
- * - A string in `base64`, `base64url`, or `hex` is decoded into bytes.
+ * The content is never base64 or hex. When the encoding is `base64`, `base64url`, or `hex`:
+ * - A string is decoded into bytes.
  * - Bytes are kept as they are.
- *
- * Either way, `encoding` is then `undefined`, because the encoding of the text is unknown.
+ * - `encoding` becomes `undefined`, because the encoding of the text is unknown.
  */
 export class CFileResource implements TextFileResource {
     readonly baseFilename?: string | undefined;
@@ -151,8 +150,9 @@ export async function fromStoredFile(
     encoding: BufferEncoding | undefined,
     decompress: boolean = true,
 ): Promise<TextFileResource> {
-    // A file that has such an encoding itself is decoded by `CFileResource`.
-    const isEncoded = isBinaryEncoding(encoding) && !isBinaryEncoding(file.encoding);
+    // `CFileResource` decodes a string, but not bytes, when the file itself has such an encoding.
+    const isDecoded = typeof file.content === 'string' && isBinaryEncoding(file.encoding);
+    const isEncoded = isBinaryEncoding(encoding) && !isDecoded;
     const stored = await unzip(fromFileResource(file, isEncoded ? undefined : encoding));
     return isEncoded ? unzip(decodeStored(stored, encoding)) : stored;
 
@@ -163,9 +163,10 @@ export async function fromStoredFile(
 }
 
 function decodeStored(file: FileResource, encoding: BufferEncoding): TextFileResource {
-    const { url, content, baseFilename } = file;
+    const { url, content, baseFilename, gz } = file;
     const text = typeof content === 'string' ? content : decodeToString(content);
-    return CFileResource.from(url, text, encoding, baseFilename);
+    // The decoded content can be compressed when the stored content isn't.
+    return CFileResource.from(url, text, encoding, baseFilename, gz || undefined);
 }
 
 export function renameFileResource(fileResource: FileResource, url: URL): FileResource {

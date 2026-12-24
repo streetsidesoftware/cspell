@@ -13,7 +13,8 @@ export interface ReadFileOptions {
     /**
      * Decompress the content if it is gzip compressed.
      *
-     * Set it to `false` to keep the content compressed.
+     * Set it to `false` to keep the content compressed. A compressed file in `base64`, `base64url`, or `hex` can't be read
+     * that way, because it has to be decompressed before it is decoded.
      *
      * @default true
      */

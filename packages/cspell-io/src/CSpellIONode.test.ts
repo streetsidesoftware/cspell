@@ -70,6 +70,32 @@ describe('CSpellIONode', () => {
         expect(result.getText()).toBe('café');
     });
 
+    test.each`
+        encoding
+        ${'base64'}
+        ${'hex'}
+    `('readFile decodes a file in $encoding with line breaks', async ({ encoding }) => {
+        const io = new CSpellIONode();
+        const url = toFileURL(pathToTemp('wrapped.txt'));
+        const text = 'A text that is longer than one line. '.repeat(5);
+        const lines = Buffer.from(text)
+            .toString(encoding)
+            .match(/.{1,60}/g);
+        await fs.mkdir(new URL('.', url), { recursive: true });
+        await fs.writeFile(url, lines?.join('\r\n') + '\n');
+        expect((await io.readFile(url, encoding)).getText()).toBe(text);
+    });
+
+    test('readFile a compressed file in base64', async () => {
+        const io = new CSpellIONode();
+        const url = toFileURL(pathToTemp('compressed.txt'));
+        await fs.mkdir(new URL('.', url), { recursive: true });
+        await fs.writeFile(url, gzipSync('aGVsbG8='));
+        const result = await io.readFile(url, 'base64');
+        expect(result.getText()).toBe('hello');
+        expect(result.gz).toBe(true);
+    });
+
     const urlCities =
         'https://raw.githubusercontent.com/streetsidesoftware/cspell/main/packages/cspell-io/samples/cities.txt';
     const urlCitiesGz =

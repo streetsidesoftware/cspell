@@ -32,6 +32,7 @@ export function cspellIOToFsProvider(cspellIO: CSpellIO): VFileSystemProvider {
     const fs: VProviderFileSystem = {
         providerInfo: { name },
         stat: (url) => cspellIO.getStat(url),
+        // `WrappedProviderFs` decodes and decompresses the content.
         readFile: (url, options) =>
             cspellIO.readFile(urlOrReferenceToUrl(url), { ...options, encoding: undefined, decompress: false }),
         readDirectory: (url) => cspellIO.readDirectory(url),

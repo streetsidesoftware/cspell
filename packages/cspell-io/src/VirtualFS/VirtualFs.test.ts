@@ -228,6 +228,32 @@ describe('VirtualFs', () => {
     });
 
     test.each`
+        encoding
+        ${'base64'}
+        ${'hex'}
+    `('readFile decodes a file in $encoding with line breaks', async ({ encoding }) => {
+        const io = getDefaultVFileSystem();
+        const url = toFileURL(pathToTemp('wrapped.txt'));
+        const text = 'A text that is longer than one line. '.repeat(5);
+        const lines = Buffer.from(text)
+            .toString(encoding)
+            .match(/.{1,60}/g);
+        await fsp.mkdir(new URL('.', url), { recursive: true });
+        await fsp.writeFile(url, lines?.join('\r\n') + '\n');
+        expect((await io.readFile(url, encoding)).getText()).toBe(text);
+    });
+
+    test('readFile a compressed file in base64', async () => {
+        const io = getDefaultVFileSystem();
+        const url = toFileURL(pathToTemp('compressed.txt'));
+        await fsp.mkdir(new URL('.', url), { recursive: true });
+        await fsp.writeFile(url, gzipSync('aGVsbG8='));
+        const result = await io.readFile(url, 'base64');
+        expect(result.getText()).toBe('hello');
+        expect(result.gz).toBe(true);
+    });
+
+    test.each`
         stored       | encoding
         ${'base64'}  | ${undefined}
         ${'base64'}  | ${'utf8'}
@@ -248,6 +274,20 @@ describe('VirtualFs', () => {
         await fsp.writeFile(url, gzipSync(zipped));
         const result = await getDefaultVFileSystem().readFile(url);
         expect(result.content).toEqual(new Uint8Array(zipped));
+    });
+
+    test.each`
+        content
+        ${'aGVsbG8='}
+        ${Buffer.from('aGVsbG8=')}
+    `('readFile decodes base64 from a provider that repeats the encoding: $content', async ({ content }) => {
+        const provider = mockFileSystemProvider();
+        const mfs = mockFileSystem();
+        vi.mocked(provider.getFileSystem).mockReturnValue(mfs);
+        virtualFs.registerFileSystemProvider(provider);
+        const url = new URL('mock:///words.txt');
+        vi.mocked(mfs.readFile).mockResolvedValue({ url, content, encoding: 'base64' });
+        expect((await virtualFs.fs.readFile(url, 'base64')).getText()).toBe('hello');
     });
 
     test('readFile decompresses the content from any provider', async () => {
