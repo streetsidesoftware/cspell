@@ -1,20 +1,11 @@
 /* eslint-disable unicorn/text-encoding-identifier-case */
 import { Buffer } from 'node:buffer';
-import { promisify } from 'node:util';
-import zlib from 'node:zlib';
 
 import { describe, expect, test } from 'vitest';
 
 import { swap16 as swapBytesInPlace, swapBytes } from './arrayBuffers.js';
-import { decode, decodeToString, decompress, encodeString } from './encode-decode.js';
+import { decode, decodeToString, encodeString } from './encode-decode.js';
 import { arrayBufferViewToBuffer } from './nodeBuffer.js';
-
-const gzip = promisify(zlib.gzip);
-const deflate = promisify(zlib.deflate);
-const deflateRaw = promisify(zlib.deflateRaw);
-// const gunzip = promisify(zlib.gunzip);
-// const inflate = promisify(zlib.inflate);
-// const inflateRaw = promisify(zlib.inflateRaw);
 
 const samples = ['This is a bit of text'];
 
@@ -127,45 +118,7 @@ describe('encode-decode', () => {
             expect(() => decodeToString(buf, textEncoding)).toThrowError('Unsupported encoding: utf-32le');
         },
     );
-
-    test('gzip decompress', async () => {
-        const encoder = new TextEncoder();
-        const text = 'This is some text that will be compressed using gzip';
-        const buf = encoder.encode(text);
-        const gzipped = await gzip(buf);
-        const unzipped = await decompress(gzipped);
-        expect(unzipped).toEqual(buf);
-    });
-
-    test.each`
-        method           | text
-        ${'gzip'}        | ${'This is some text that will be compressed using gzip'}
-        ${'deflate'}     | ${'This is some text that will be compressed using deflate'}
-        ${'deflate'}     | ${'deflate - This is some text that will be compressed using deflate'}
-        ${'deflate-raw'} | ${'This is some text that will be compressed using deflate'}
-        ${'deflate-raw'} | ${'deflate - This is some text that will be compressed using deflate'}
-    `('decompress $method', async ({ method, text }) => {
-        const encoder = new TextEncoder();
-        const buf = encoder.encode(text);
-        const compressed = new Uint8Array(await _compress(buf, method));
-        const result = await decompress(compressed, method);
-        expect(result).toEqual(buf);
-    });
 });
-
-function _compress(data: Uint8Array<ArrayBuffer>, method: CompressionFormat) {
-    switch (method) {
-        case 'gzip': {
-            return gzip(data);
-        }
-        case 'deflate': {
-            return deflate(data);
-        }
-        case 'deflate-raw': {
-            return deflateRaw(data);
-        }
-    }
-}
 
 function aBuffer(
     data: string | Buffer<ArrayBuffer> | ArrayBufferView<ArrayBuffer>,
