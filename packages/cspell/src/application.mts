@@ -15,7 +15,7 @@ import type { CSpellReporterConfiguration } from './models.js';
 import type { BaseOptions, LegacyOptions, LinterCliOptions, TraceOptions } from './options.js';
 import { fixLegacy } from './options.js';
 import { finalizeReporter } from './reporters/index.js';
-import { createRequestConfigLoader, createRequestContext, determineRoot } from './request/index.js';
+import { determineInitialConfig, determineRoot } from './request/index.js';
 import * as util from './util/util.js';
 
 export { listDictionaries } from './dictionaries/index.js';
@@ -56,22 +56,15 @@ export async function lint(
 export async function* trace(words: string[], options: TraceOptions): AsyncIterableIterator<TraceWordResult> {
     options = fixLegacy(options);
     const iWords = options.stdin ? toAsyncIterable(words, readStdin()) : words;
-    const { languageId, locale, allowCompoundWords, ignoreCase } = options;
-    using configLoader = createRequestConfigLoader(await createRequestContext());
-    const configInfo = await configLoader.loadConfigOrThrow(options.config);
-    const loadDefault = options.defaultConfiguration ?? configInfo.config.loadDefaultConfiguration ?? true;
+    const { allowCompoundWords, ignoreCase } = options;
+    using initial = await determineInitialConfig(options);
     const additionalSettings: CSpellSettings = {};
     if (options.dictionary) {
         additionalSettings.dictionaries = options.dictionary;
     }
 
-    const config = mergeSettings(
-        await configLoader.getDefaultSettings(loadDefault),
-        await configLoader.getGlobalSettings(),
-        configInfo.config,
-        additionalSettings,
-    );
-    yield* traceWordsAsync(iWords, config, util.clean({ languageId, locale, ignoreCase, allowCompoundWords }));
+    const config = mergeSettings(await initial.configLoader.mergeWithBaseSettings(initial.config), additionalSettings);
+    yield* traceWordsAsync(iWords, config, util.clean({ ignoreCase, allowCompoundWords }));
 }
 
 export type CheckTextResult = CheckTextInfo;
