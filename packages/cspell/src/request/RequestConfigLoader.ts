@@ -1,5 +1,5 @@
 import type { CSpellSettingsWithSourceTrace, CSpellUserSettings, IConfigLoader, StopAtLocation } from 'cspell-lib';
-import { createConfigLoader, extractImportErrors } from 'cspell-lib';
+import { createConfigLoader, extractImportErrors, mergeSettings } from 'cspell-lib';
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
 import { filenameToUrl } from '../files/index.js';
@@ -80,9 +80,11 @@ export class RequestConfigLoader implements Disposable {
 
     /**
      * Load the request's config, for a request that has no reporter to report config errors.
+     *
+     * @param givenStops - the resolved `--stop-config-search-at` folders.
      */
-    async loadConfigOrThrow(configFile: BaseOptions['config']): Promise<ConfigInfo> {
-        const configInfo = await this.loadConfig(configFile);
+    async loadConfigOrThrow(configFile: BaseOptions['config'], givenStops?: URL[] | undefined): Promise<ConfigInfo> {
+        const configInfo = await this.loadConfig(configFile, givenStops);
         const errors = extractImportErrors(configInfo.config);
         if (errors.length) throw new ConfigReadError(errors.map((ref) => ref.error));
         return configInfo;
@@ -101,12 +103,15 @@ export class RequestConfigLoader implements Disposable {
         };
     }
 
-    getDefaultSettings(loadDefaultConfiguration: boolean): Promise<CSpellSettingsWithSourceTrace> {
-        return this.#loader.getDefaultSettings(loadDefaultConfiguration);
-    }
-
-    getGlobalSettings(): Promise<CSpellSettingsWithSourceTrace> {
-        return this.#loader.getGlobalSettingsAsync();
+    /**
+     * Merge the default settings, the global settings, and `config`, in that order.
+     */
+    async mergeWithBaseSettings(config: CSpellUserSettings): Promise<CSpellSettingsWithSourceTrace> {
+        return mergeSettings(
+            await this.#loader.getDefaultSettings(config.loadDefaultConfiguration ?? true),
+            await this.#loader.getGlobalSettingsAsync(),
+            config,
+        );
     }
 
     getStats(): ReturnType<IConfigLoader['getStats']> {

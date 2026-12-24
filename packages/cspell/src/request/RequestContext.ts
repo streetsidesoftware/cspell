@@ -22,7 +22,7 @@ export interface RequestContext {
 /**
  * The command-line options that set the context.
  */
-interface RequestContextOptions {
+export interface RequestContextOptions {
     readonly root?: string | undefined;
     readonly legacyGlobBehavior?: boolean | undefined;
     readonly envSubstitution?: boolean | undefined;
