@@ -1,3 +1,8 @@
+/**
+ * Unzip gzip data with only what a browser has.
+ *
+ * This package must work in a browser, so it can't use `node:zlib`.
+ */
 export async function gunzip(data: ArrayBufferView<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> {
     // eslint-disable-next-line n/no-unsupported-features/node-builtins
     const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
