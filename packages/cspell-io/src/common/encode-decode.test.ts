@@ -1,7 +1,7 @@
 /* eslint-disable unicorn/text-encoding-identifier-case */
 import { Buffer } from 'node:buffer';
 
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { decode, decodeToString, encodeString } from './encode-decode.js';
 
@@ -12,11 +12,15 @@ const sampleText2 = [...sampleText].reverse().join('');
 const encoderUTF8 = new TextEncoder();
 
 describe('encode-decode', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
     test.each`
         text          | encoding     | expected
         ${'hello'}    | ${'utf8'}    | ${aBytes('hello')}
         ${samples[0]} | ${'utf8'}    | ${aBytes(samples[0])}
-        ${samples[0]} | ${'utf16le'} | ${aBytes(samples[0], 'utf16le')}
+        ${samples[0]} | ${'utf16le'} | ${Buffer.from(samples[0], 'utf16le')}
     `('encodeString $encoding $text', ({ text, encoding, expected }) => {
         expect(encodeString(text, encoding, false)).toEqual(expected);
     });
@@ -34,6 +38,8 @@ describe('encode-decode', () => {
         ${'\uD83Ea'} | ${'utf16be'}  | ${false}     | ${[0xd8, 0x3e, 0, 0x61]}
         ${'\uFEFFa'} | ${'utf16be'}  | ${true}      | ${[0xfe, 0xff, 0xfe, 0xff, 0, 0x61]}
     `('encodeString bytes $encoding $bom $text', ({ text, encoding, bom, expected }) => {
+        expect([...encodeString(text, encoding, bom)]).toEqual(expected);
+        vi.stubGlobal('Buffer', undefined);
         expect([...encodeString(text, encoding, bom)]).toEqual(expected);
     });
 
