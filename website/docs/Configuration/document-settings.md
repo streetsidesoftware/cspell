@@ -128,7 +128,7 @@ The last setting in the file determines the value for the entire file.
 By default, the entire document is checked for spelling.
 `cSpell:disable`/`cSpell:enable` above allows you to block off sections of the document.
 `ignoreRegExp` and `includeRegExp` give you the ability to ignore or include patterns of text.
-By default the flags `gim` are added if no flags are given.
+By default the flags `gim` are added if no flags are specified.
 
 The spell checker works in the following way:
 

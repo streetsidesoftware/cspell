@@ -327,17 +327,17 @@ interface ResolveFileResult {
 export declare function resolveFile(filename: string | URL, relativeTo: string | URL, fs?: VFileSystem$1): Promise<ResolveFileResult>;
 type LoaderResult = URL | undefined;
 /**
- * What the run supplies to a config loader, such as the root given on the command line.
+ * What the run supplies to a config loader, such as the root specified on the command line.
  */
 interface ConfigLoaderContext {
   /**
-   * The root folder given for the run, such as with `--root`.
-   * Leave it `undefined` when no root is given.
+   * The root folder specified for the run, such as with `--root`.
+   * Leave it `undefined` when no root is specified.
    */
   readonly root?: URL | undefined;
   /**
-   * When enabled and a root is given, globs in a config file with no `version` and no `globRoot` are relative to the
-   * root instead of the config file.
+   * When enabled and a root is specified, globs in a config file with no `version` and no `globRoot` are relative to
+   * the root instead of the config file.
    *
    * The default changes to disabled in v11.
    *
@@ -959,7 +959,7 @@ interface DocumentSettingsOptions extends RootFolderOptions {
 interface ValidateDocumentOptionsBase extends ValidateTextOptions {
   /**
    * Optional path to a configuration file.
-   * If given, it will be used instead of searching for a configuration file.
+   * If specified, it will be used instead of searching for a configuration file.
    */
   configFile?: string;
   /**
