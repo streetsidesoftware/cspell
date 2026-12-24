@@ -1,8 +1,6 @@
 import { promises as fs } from 'node:fs';
 
-import { decompress } from '../../gzip/index.ts';
-
-const isGzFile = /\.gz$/;
+import { decompress, isGZipped } from '../../gzip/index.ts';
 
 export async function readTextFile(filename: string): Promise<string> {
     const buffer = await readFile(filename);
@@ -16,11 +14,9 @@ function detectEncoding(data: Uint8Array): 'utf8' | 'utf-16le' | 'utf-16be' {
     return 'utf8';
 }
 
-export function readFile(filename: string): Promise<Uint8Array<ArrayBuffer>> {
-    const content = fs
-        .readFile(filename)
-        .then(async (buffer) => (isGzFile.test(filename) ? decompress(buffer) : buffer));
-    return content;
+export async function readFile(filename: string): Promise<Uint8Array<ArrayBuffer>> {
+    const buffer = await fs.readFile(filename);
+    return isGZipped(buffer) ? decompress(buffer) : buffer;
 }
 
 export async function readTextFileLines(filename: string): Promise<string[]> {
