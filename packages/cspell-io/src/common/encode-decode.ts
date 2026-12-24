@@ -7,9 +7,11 @@ import { toUint8Array } from './arrayBuffers.js';
 import type { BufferEncodingExt, TextEncodingExt } from './BufferEncoding.js';
 import { arrayBufferViewToBuffer } from './nodeBuffer.js';
 
-const BOM = '\uFEFF';
+const BOM = 0xfeff;
 const BOM_BE = 0xfeff;
 const BOM_LE = 0xfffe;
+
+const isLittleEndian = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
 
 const decoderUTF8 = new TextDecoder('utf8');
 const decoderUTF16LE = new TextDecoder('utf-16le');
@@ -104,14 +106,28 @@ export function encodeUtf16BE(str: string, bom = true): Uint8Array<ArrayBuffer> 
 }
 
 function encodeUtf16(str: string, bom: boolean, littleEndian: boolean): Uint8Array<ArrayBuffer> {
-    const text = bom ? BOM + str : str;
-    const view = new DataView(new ArrayBuffer(text.length * 2));
-    for (let i = 0; i < text.length; ++i) {
-        // Copy each UTF-16 code unit, so a lone surrogate is kept as it is.
-        // eslint-disable-next-line unicorn/prefer-code-point
-        view.setUint16(i * 2, text.charCodeAt(i), littleEndian);
+    const offset = bom ? 1 : 0;
+    const buffer = new ArrayBuffer((str.length + offset) * 2);
+
+    // Both loops copy each UTF-16 code unit, so a lone surrogate is kept as it is.
+    /* eslint-disable unicorn/prefer-code-point */
+    if (littleEndian === isLittleEndian) {
+        const units = new Uint16Array(buffer);
+        if (bom) units[0] = BOM;
+        for (let i = 0; i < str.length; ++i) {
+            units[i + offset] = str.charCodeAt(i);
+        }
+        return new Uint8Array(buffer);
     }
-    return new Uint8Array(view.buffer);
+
+    // A `DataView` is slower, but it can write the byte order the machine doesn't use.
+    const view = new DataView(buffer);
+    if (bom) view.setUint16(0, BOM, littleEndian);
+    for (let i = 0; i < str.length; ++i) {
+        view.setUint16((i + offset) * 2, str.charCodeAt(i), littleEndian);
+    }
+    /* eslint-enable unicorn/prefer-code-point */
+    return new Uint8Array(buffer);
 }
 
 export function calcEncodingFromBom(data: TArrayBufferView): 'utf16be' | 'utf16le' | undefined {
