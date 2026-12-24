@@ -805,6 +805,11 @@ interface FileResource {
    */
   readonly content: string | Uint8Array<ArrayBuffer>;
 }
+/**
+ * Decode the content of a dictionary file into a trie.
+ *
+ * It accepts `.trie` files, `.btrie` files, and word lists. Content compressed with gzip is detected automatically.
+ */
 export declare function decodeFile(file: FileResource, options?: Partial<ParseDictionaryOptions>): Promise<ITrie>;
 export declare function convertToBTrie(file: FileResource, options?: Partial<ParseDictionaryOptions>): Promise<FileResource>;
 export declare class GTrieNode<K, V> {

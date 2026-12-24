@@ -48,6 +48,25 @@ describe('decodeFile', () => {
         const words = [...trie.words()];
         expect(words).toEqual(expect.arrayContaining(['Mormotomyi\uFEFFa', 'Hypsoïdes']));
     });
+
+    test.each`
+        kind                | name              | content
+        ${'compressed'}     | ${'words.txt'}    | ${gzipSync('one\ntwo\n')}
+        ${'not compressed'} | ${'words.txt.gz'} | ${new TextEncoder().encode('one\ntwo\n')}
+        ${'a string'}       | ${'words.txt.gz'} | ${'one\ntwo\n'}
+    `('decode $name when its content is $kind', async ({ name, content }) => {
+        const trie = await decodeFile({ url: new URL(name, 'file:///'), content });
+        expect([...trie.words()]).toEqual(['one', 'two']);
+    });
+
+    // Vitest reports an unhandled rejection as a failure, so this also shows that every error reaches the caller.
+    test('reject gzip data that is cut short', async () => {
+        const content = gzipSync('word\n'.repeat(10_000)).subarray(0, 50);
+        const result = decodeFile({ url: new URL('file:///words.trie.gz'), content });
+        await expect(result).rejects.toThrow(
+            expect.objectContaining({ message: 'Failed to unzip the data', cause: expect.any(Error) }),
+        );
+    });
 });
 
 describe('convertToBTrie', () => {
