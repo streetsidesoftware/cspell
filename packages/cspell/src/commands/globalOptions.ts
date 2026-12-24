@@ -1,7 +1,7 @@
 import type { Command } from 'commander';
 import { Option as CommanderOption } from 'commander';
 
-import { parseApplicationFeatureFlags } from '../application.mjs';
+import { parseApplicationFeatureFlags } from '../application/index.js';
 import type { BaseOptions } from '../options.js';
 import { collect } from './commandHelpers.js';
 

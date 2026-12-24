@@ -1,7 +1,7 @@
 import { unindent } from '@streetsidesoftware/unindent';
 import type { AddHelpTextContext, Command, CommandOptions, Help } from 'commander';
 
-import * as App from '../application.mjs';
+import * as App from '../application/index.js';
 import { console } from '../console.js';
 import { DEFAULT_CACHE_LOCATION, DEFAULT_CACHE_STRATEGY } from '../lint/index.js';
 import type { LinterCliCommandOptions, LinterCliOptions } from '../options.js';

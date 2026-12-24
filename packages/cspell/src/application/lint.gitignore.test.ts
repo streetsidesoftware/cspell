@@ -5,10 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { findRepoRoot } from 'cspell-gitignore';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 
-import { lint } from '../application.mjs';
 import type { LinterCliOptions } from '../options.js';
 import { InMemoryReporter } from '../reporters/index.js';
 import { createTempFolder } from '../test/test.helper.js';
+import { lint } from './application.js';
 
 vi.mock('cspell-gitignore', async (importOriginal) => {
     const gitignore = await importOriginal<typeof import('cspell-gitignore')>();

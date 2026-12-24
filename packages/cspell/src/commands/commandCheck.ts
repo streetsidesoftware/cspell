@@ -2,7 +2,7 @@ import chalk from 'chalk';
 import type { Command } from 'commander';
 import { Option as CommanderOption } from 'commander';
 
-import * as App from '../application.mjs';
+import * as App from '../application/index.js';
 import { checkFiles } from '../check/index.js';
 import { console } from '../console.js';
 import type { BaseOptions } from '../options.js';

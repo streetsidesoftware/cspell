@@ -1,0 +1,90 @@
+import { toAsyncIterable } from '@cspell/cspell-pipe';
+import type { CSpellReporter, CSpellSettings, RunResult } from '@cspell/cspell-types';
+import type { CheckTextInfo, FeatureFlags, TraceWordResult } from 'cspell-lib';
+import { mergeSettings, traceWordsAsync } from 'cspell-lib';
+
+import { checkFile } from '../check/index.js';
+import { getReporter } from '../cli-reporter.js';
+import type { InitOptions } from '../config/index.js';
+import { configInit } from '../config/index.js';
+import { console } from '../console.js';
+import { getFeatureFlags, parseFeatureFlags } from '../featureFlags/index.js';
+import { readStdin } from '../files/index.js';
+import { createLintRequest, extractUnknownWordsConfig, runLint } from '../lint/index.js';
+import type { CSpellReporterConfiguration } from '../models.js';
+import type { BaseOptions, LegacyOptions, LinterCliOptions, TraceOptions } from '../options.js';
+import { fixLegacy } from '../options.js';
+import { finalizeReporter } from '../reporters/index.js';
+import { determineInitialConfig, determineRoot } from '../request/index.js';
+import * as util from '../util/util.js';
+
+export { listDictionaries } from '../dictionaries/index.js';
+export { suggestions } from '../suggestions/index.js';
+export type { TraceResult } from 'cspell-lib';
+export { IncludeExcludeFlag } from 'cspell-lib';
+
+/**
+ * The same shape as `NodeJS.ErrnoException`, declared here so the published types do not need `@types/node`.
+ */
+export interface AppError extends Error {
+    errno?: number | undefined;
+    code?: string | undefined;
+    path?: string | undefined;
+    syscall?: string | undefined;
+}
+
+export async function lint(
+    fileGlobs: string[],
+    options: LinterCliOptions,
+    reporter?: CSpellReporter,
+): Promise<RunResult> {
+    options = fixLegacy(options);
+    const unknownWordsConfig = extractUnknownWordsConfig(options);
+    const root = determineRoot(options.root);
+    const rootOption = root ? { root } : undefined;
+    const useOptions = { ...options, ...unknownWordsConfig, ...rootOption };
+
+    const reporterOptions: CSpellReporterConfiguration = { ...useOptions, console };
+    const cfg = await createLintRequest(
+        fileGlobs,
+        useOptions,
+        finalizeReporter(reporter) ?? getReporter({ ...useOptions, fileGlobs }, reporterOptions),
+    );
+    return runLint(cfg);
+}
+
+export async function* trace(words: string[], options: TraceOptions): AsyncIterableIterator<TraceWordResult> {
+    options = fixLegacy(options);
+    const iWords = options.stdin ? toAsyncIterable(words, readStdin()) : words;
+    const { allowCompoundWords, ignoreCase } = options;
+    using initial = await determineInitialConfig(options);
+    const additionalSettings: CSpellSettings = {};
+    if (options.dictionary) {
+        additionalSettings.dictionaries = options.dictionary;
+    }
+
+    const config = mergeSettings(await initial.configLoader.mergeWithBaseSettings(initial.config), additionalSettings);
+    yield* traceWordsAsync(iWords, config, util.clean({ ignoreCase, allowCompoundWords }));
+}
+
+export type CheckTextResult = CheckTextInfo;
+
+export async function checkText(filename: string, options: BaseOptions & LegacyOptions): Promise<CheckTextResult> {
+    return checkFile(filename, options);
+}
+
+export function createInit(options: InitOptions): Promise<void> {
+    return configInit(options);
+}
+
+function registerApplicationFeatureFlags(): FeatureFlags {
+    const ff = getFeatureFlags();
+    const flags = [{ name: 'timer', description: 'Display elapsed time for command.' }];
+    flags.forEach((flag) => ff.register(flag));
+    return ff;
+}
+
+export function parseApplicationFeatureFlags(flags: string[] | undefined): FeatureFlags {
+    const ff = registerApplicationFeatureFlags();
+    return parseFeatureFlags(flags, ff);
+}

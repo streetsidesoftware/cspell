@@ -1,6 +1,6 @@
 import type { Command } from 'commander';
 
-import * as App from '../application.mjs';
+import * as App from '../application/index.js';
 import { emitListDictionariesResults } from '../emitters/dictionaryListEmitter.js';
 import { isDictionaryPathFormat } from '../emitters/DictionaryPathFormat.js';
 import type { DictionariesOptions } from '../options.js';
