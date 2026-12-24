@@ -1,12 +1,12 @@
 import type { CSpellSettings } from '@cspell/cspell-types';
 import type { CheckTextInfo, DocumentValidatorOptions } from 'cspell-lib';
-import { checkTextDocument, mergeSettings } from 'cspell-lib';
+import { checkTextDocument } from 'cspell-lib';
 
 import { fileInfoToDocument, readFileInfo } from '../files/index.js';
 import type { BaseOptions, LegacyOptions } from '../options.js';
 import { fixLegacy } from '../options.js';
-import type { RequestConfigLoader } from '../request/index.js';
-import { createRequestConfigLoader, createRequestContext } from '../request/index.js';
+import type { InitialConfig } from '../request/index.js';
+import { determineInitialConfig } from '../request/index.js';
 import { ApplicationError, ConfigReadError, toError } from '../util/errors.js';
 import * as util from '../util/util.js';
 
@@ -39,8 +39,9 @@ export async function* checkFiles(
     options: BaseOptions & LegacyOptions,
 ): AsyncIterable<CheckResult> {
     try {
-        using configLoader = createRequestConfigLoader(await createRequestContext());
-        const config = await loadCheckConfig(configLoader, options);
+        const useOptions = fixLegacy(options);
+        using initial = await determineInitialConfig(useOptions);
+        const config = createCheckConfig(initial, useOptions);
         for (const filename of filenames) {
             yield await checkFileWithConfig(filename, config).then(
                 (result) => ({ filename, result }),
@@ -53,31 +54,21 @@ export async function* checkFiles(
 }
 
 export async function checkFile(filename: string, options: BaseOptions & LegacyOptions): Promise<CheckTextInfo> {
-    using configLoader = createRequestConfigLoader(await createRequestContext());
-    return await checkFileWithConfig(filename, await loadCheckConfig(configLoader, options));
+    const useOptions = fixLegacy(options);
+    using initial = await determineInitialConfig(useOptions);
+    return await checkFileWithConfig(filename, createCheckConfig(initial, useOptions));
 }
 
-async function loadCheckConfig(
-    configLoader: RequestConfigLoader,
-    givenOptions: BaseOptions & LegacyOptions,
-): Promise<CheckConfig> {
-    const options = fixLegacy(givenOptions);
+function createCheckConfig(initial: InitialConfig, options: BaseOptions): CheckConfig {
     const { languageId, locale, validateDirectives } = options;
-    const configInfo = await configLoader.loadConfigOrThrow(options.config);
-    const loadingOptions = configLoader.getConfigLoadingOptions(configInfo);
-    const settingsFromCommandLine = util.clean({
-        languageId,
-        language: locale,
-        loadDefaultConfiguration: options.defaultConfiguration,
-    });
-    const settings = mergeSettings(configInfo.config, settingsFromCommandLine);
+    const loadingOptions = initial.configLoader.getConfigLoadingOptions(initial);
     const checkOptions = util.clean({
         configLoader: loadingOptions.configLoader,
         stopConfigSearchAt: loadingOptions.stopConfigSearchAt,
         validateDirectives,
         root: loadingOptions.root,
     });
-    return { settings, checkOptions, languageId, locale };
+    return { settings: initial.config, checkOptions, languageId, locale };
 }
 
 async function checkFileWithConfig(filename: string, config: CheckConfig): Promise<CheckTextInfo> {
