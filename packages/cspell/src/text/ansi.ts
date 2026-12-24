@@ -2,10 +2,15 @@ import { stripVTControlCharacters } from 'node:util';
 
 import ansiRegex from 'ansi-regex';
 
+import { segmentGraphemes } from './graphemes.js';
+
 export function isAnsiString(s: string): boolean {
     // Check if the string contains ANSI control characters.
     return s.includes('\u001B') || s.includes('\u009B');
 }
+
+// A joiner, and the emoji it adds to the one before it.
+const regExJoined = /\u200D\p{Extended_Pictographic}?/gu;
 
 /**
  *
@@ -19,6 +24,7 @@ export function width(s: string, tabWidth: number = 1): number {
         s
             .replaceAll('…', '.')
             .replaceAll('\t', ' '.repeat(tabWidth))
+            .replaceAll(regExJoined, '')
             .replaceAll(/\p{M}/gu, '')
             .replaceAll(/\p{L}/gu, '.')
             // eslint-disable-next-line no-control-regex, no-misleading-character-class
@@ -156,22 +162,16 @@ export function pruneTextEnd(str: string, maxWidth: number | undefined, pad: str
     if (!maxWidth || maxWidth <= 0) return str;
     if (str.length <= maxWidth) return str;
     if (isAnsiString(str)) return pruneAnsiTextEnd(str, maxWidth, pad);
-    const padWidth = width(pad);
-    const maxWidthWithPad = maxWidth - padWidth;
-    const letters = [...str];
-    let len = 0;
-    for (let i = 0; i < letters.length; i++) {
-        const c = letters[i];
-        len += width(c);
-        if (len > maxWidthWithPad) {
-            let j = i + 1;
-            while (j < letters.length && width(letters[j]) === 0) {
-                ++j;
-            }
-            return j === letters.length ? str : letters.slice(0, i).join('') + pad;
-        }
+    if (width(str) <= maxWidth) return str;
+
+    let remaining = maxWidth - width(pad);
+    let end = 0;
+    for (const { segment } of segmentGraphemes(str)) {
+        remaining -= width(segment);
+        if (remaining < 0) break;
+        end += segment.length;
     }
-    return str;
+    return str.slice(0, end) + pad;
 }
 
 /**
@@ -184,20 +184,15 @@ export function pruneTextEnd(str: string, maxWidth: number | undefined, pad: str
 export function pruneTextStart(str: string, maxWidth: number | undefined, pad: string = '…'): string {
     if (!maxWidth || maxWidth <= 0) return str;
     if (str.length <= maxWidth) return str;
-    const padWidth = width(pad);
-    const maxWidthWithPad = maxWidth - padWidth;
-    const letters = [...str];
-    let len = 0;
-    for (let i = letters.length - 1; i >= 1; i--) {
-        const c = letters[i];
-        len += width(c);
-        if (len > maxWidthWithPad) {
-            i += 1;
-            while (i < letters.length && width(letters[i]) === 0) {
-                ++i;
-            }
-            return pad + letters.slice(i).join('');
-        }
+    if (width(str) <= maxWidth) return str;
+
+    const segments = segmentGraphemes(str);
+    let remaining = maxWidth - width(pad);
+    let start = str.length;
+    for (let prev = segments.containing(start - 1); prev; prev = segments.containing(start - 1)) {
+        remaining -= width(prev.segment);
+        if (remaining < 0) break;
+        start = prev.index;
     }
-    return str;
+    return pad + str.slice(start);
 }

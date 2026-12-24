@@ -1,80 +1,7 @@
-/* eslint-disable unicorn/prefer-code-point */
 import type { TextDocumentOffset, TextOffset } from '@cspell/cspell-types';
 
-export function fixOffsetToBeginningOfChar(text: string, offset: number): number {
-    const code = text.charCodeAt(offset) || 0;
-    return offset + ((code & 0xfc00) === 0xdc00 ? 1 : 0);
-}
-
-function prefCharIndex(text: string, offset: number, count = 1): number {
-    if (offset - count < 0) return 0;
-    for (; count > 0 && offset > 0; count--) {
-        let code = text.charCodeAt(--offset) || 0;
-        if (code === 0xfe0f) {
-            // Remove zero-width joiner
-            code = text.charCodeAt(--offset) || 0;
-        }
-        offset -= (code & 0xfc00) === 0xdc00 ? 1 : 0;
-    }
-    return offset < 0 ? 0 : offset;
-}
-
-function nextCharIndex(text: string, offset: number, count = 1): number {
-    if (offset + count >= text.length) return text.length;
-    for (; count > 0 && offset < text.length; count--) {
-        const code = text.charCodeAt(offset++) || 0;
-        offset += (code & 0xfc00) === 0xd800 ? 1 : 0;
-        if (text.charCodeAt(offset) === 0xfe0f) {
-            // Skip zero-width joiner
-            offset++;
-        }
-    }
-    return offset > text.length ? text.length : offset;
-}
-
-export function lineContext(lineText: string, start: number, end: number, contextRange: number): TextOffset {
-    let left = prefCharIndex(lineText, start, contextRange);
-    let right = nextCharIndex(lineText, end, contextRange);
-
-    const isLetter = /^\p{L}$/u;
-    const isMark = /^\p{M}$/u;
-
-    for (let n = contextRange / 2; n > 0 && left > 0; n--, left--) {
-        const c = lineText[left - 1];
-        if (isMark.test(c)) {
-            if (!isLetter.test(lineText[left - 2])) {
-                break;
-            }
-            left--;
-            continue;
-        }
-        if (!isLetter.test(lineText[left - 1])) {
-            break;
-        }
-    }
-
-    for (let n = contextRange / 2; n > 0 && right < lineText.length; n--, right++) {
-        if (!isLetter.test(lineText[right])) {
-            break;
-        }
-        if (isMark.test(lineText[right + 1])) {
-            right++;
-        }
-    }
-
-    left = left < 0 ? 0 : left;
-
-    const t0 = lineText.slice(left, right);
-    const tLeft = t0.trimStart();
-    left = Math.min(left + t0.length - tLeft.length, start);
-    const text = tLeft.trimEnd();
-
-    const context = {
-        text,
-        offset: left,
-    };
-    return context;
-}
+import { width } from './ansi.js';
+import { segmentGraphemes } from './graphemes.js';
 
 export function extractContext(
     tdo: Pick<TextDocumentOffset, 'line' | 'offset' | 'text'>,
@@ -86,4 +13,61 @@ export function extractContext(
     const context = lineContext(line.text, start, start + text.length, contextRange);
     context.offset += line.offset;
     return context;
+}
+
+/**
+ * @param contextRange - the display width to show on each side. Up to half as many letters are added to finish a word.
+ */
+export function lineContext(lineText: string, start: number, end: number, contextRange: number): TextOffset {
+    const graphemes = segmentGraphemes(lineText);
+    const left = findLeft(lineText, graphemes, start, contextRange);
+    const right = findRight(lineText, graphemes, end, contextRange);
+
+    const t0 = lineText.slice(left, right);
+    const tLeft = t0.trimStart();
+    return {
+        text: tLeft.trimEnd(),
+        offset: Math.min(left + t0.length - tLeft.length, start),
+    };
+}
+
+const startsWithLetter = /^\p{L}/u;
+
+function findLeft(line: string, graphemes: Intl.Segments, start: number, range: number): number {
+    let left = start;
+
+    let remaining = range;
+    for (let prev = graphemes.containing(left - 1); prev; prev = graphemes.containing(left - 1)) {
+        remaining -= width(line.slice(prev.index, left));
+        if (remaining < 0) break;
+        left = prev.index;
+    }
+
+    for (let n = range / 2; n > 0; n--) {
+        const prev = graphemes.containing(left - 1);
+        if (!prev || !startsWithLetter.test(prev.segment)) break;
+        left = prev.index;
+    }
+
+    return left;
+}
+
+function findRight(line: string, graphemes: Intl.Segments, end: number, range: number): number {
+    let right = end;
+
+    let remaining = range;
+    for (let next = graphemes.containing(right); next; next = graphemes.containing(right)) {
+        const nextEnd = next.index + next.segment.length;
+        remaining -= width(line.slice(right, nextEnd));
+        if (remaining < 0) break;
+        right = nextEnd;
+    }
+
+    for (let n = range / 2; n > 0; n--) {
+        const next = graphemes.containing(right);
+        if (!next || !startsWithLetter.test(next.segment)) break;
+        right = next.index + next.segment.length;
+    }
+
+    return right;
 }
