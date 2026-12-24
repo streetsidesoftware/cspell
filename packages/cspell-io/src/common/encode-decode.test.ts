@@ -3,7 +3,6 @@ import { Buffer } from 'node:buffer';
 
 import { describe, expect, test } from 'vitest';
 
-import { swap16 as swapBytesInPlace, swapBytes } from './arrayBuffers.js';
 import { decode, decodeToString, encodeString } from './encode-decode.js';
 import { arrayBufferViewToBuffer } from './nodeBuffer.js';
 
@@ -18,38 +17,34 @@ describe('encode-decode', () => {
         text          | encoding     | expected
         ${'hello'}    | ${'utf8'}    | ${aBytes('hello')}
         ${samples[0]} | ${'utf8'}    | ${aBytes(samples[0])}
-        ${samples[0]} | ${'utf16le'} | ${aBuffer(samples[0], 'utf16le')}
+        ${samples[0]} | ${'utf16le'} | ${aBytes(samples[0], 'utf16le')}
     `('encodeString $encoding $text', ({ text, encoding, expected }) => {
         expect(encodeString(text, encoding, false)).toEqual(expected);
     });
 
     test.each`
-        encoding
-        ${'utf16le'}
-    `('swapBytesInPlace $encoding', ({ encoding }) => {
-        const src = aBuffer('The sun is shining.', encoding);
-        const buf = aBuffer(src);
-        expect(buf).toEqual(src);
-        swapBytesInPlace(buf);
-        expect(buf).not.toEqual(src);
-        swapBytesInPlace(buf);
-        expect(buf).toEqual(src);
+        text         | encoding      | bom          | expected
+        ${''}        | ${'utf16le'}  | ${undefined} | ${[0xff, 0xfe]}
+        ${''}        | ${'utf16be'}  | ${undefined} | ${[0xfe, 0xff]}
+        ${''}        | ${'utf16le'}  | ${false}     | ${[]}
+        ${'a文'}     | ${'utf-16le'} | ${true}      | ${[0xff, 0xfe, 0x61, 0, 0x87, 0x65]}
+        ${'a文'}     | ${'utf-16be'} | ${true}      | ${[0xfe, 0xff, 0, 0x61, 0x65, 0x87]}
+        ${'🦄'}      | ${'utf16le'}  | ${false}     | ${[0x3e, 0xd8, 0x84, 0xdd]}
+        ${'🦄'}      | ${'utf16be'}  | ${false}     | ${[0xd8, 0x3e, 0xdd, 0x84]}
+        ${'\uD83Ea'} | ${'utf16le'}  | ${false}     | ${[0x3e, 0xd8, 0x61, 0]}
+        ${'\uD83Ea'} | ${'utf16be'}  | ${false}     | ${[0xd8, 0x3e, 0, 0x61]}
+        ${'\uFEFFa'} | ${'utf16be'}  | ${true}      | ${[0xfe, 0xff, 0xfe, 0xff, 0, 0x61]}
+    `('encodeString bytes $encoding $bom $text', ({ text, encoding, bom, expected }) => {
+        expect([...encodeString(text, encoding, bom)]).toEqual(expected);
     });
 
     test.each`
-        text
-        ${'apple'}
-        ${'123'}
-        ${'1234'}
-    `('swapBytes $encoding', ({ text }) => {
-        const src = aBuffer(text, 'utf16le');
-        const buf = aBuffer(src);
-        expect(buf).toEqual(src);
-        const buf2 = swapBytes(buf);
-        expect(buf).toEqual(src);
-        expect(buf2).not.toEqual(src);
-        const buf3 = swapBytes(buf2);
-        expect([...buf3]).toEqual([...src]);
+        encoding      | bytes
+        ${'utf16le'}  | ${[0x61, 0, 0x87, 0x65]}
+        ${'utf-16be'} | ${[0, 0x61, 0x65, 0x87]}
+    `('decode a view into a larger buffer $encoding', ({ encoding, bytes }) => {
+        const data = new Uint8Array([1, ...bytes, 2]);
+        expect(decode(new DataView(data.buffer, 1, bytes.length), encoding)).toBe('a文');
     });
 
     test.each`

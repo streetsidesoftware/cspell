@@ -3,7 +3,7 @@ import { Buffer } from 'node:buffer';
 import { gunzipSync } from 'node:zlib';
 
 import type { TArrayBufferView } from '../types.js';
-import { swap16, swapBytes, toUint8Array } from './arrayBuffers.js';
+import { toUint8Array } from './arrayBuffers.js';
 import type { BufferEncodingExt, TextEncodingExt } from './BufferEncoding.js';
 import { arrayBufferViewToBuffer } from './nodeBuffer.js';
 
@@ -12,7 +12,7 @@ const BOM_LE = 0xfffe;
 
 const decoderUTF8 = new TextDecoder('utf8');
 const decoderUTF16LE = new TextDecoder('utf-16le');
-const decoderUTF16BE = createTextDecoderUtf16BE();
+const decoderUTF16BE = new TextDecoder('utf-16be');
 
 const encoderUTF8 = new TextEncoder();
 // const encoderUTF16LE = new TextEncoder('utf-16le');
@@ -90,23 +90,30 @@ export function encodeString(str: string, encoding?: BufferEncodingExt, bom?: bo
             return encodeUtf16LE(str, bom);
         }
     }
+    // `Buffer` is much faster than the alternatives, and it accepts malformed base64 and hex.
     return Buffer.from(str, encoding);
 }
 
 export function encodeUtf16LE(str: string, bom = true): Uint8Array<ArrayBuffer> {
-    const buf = Buffer.from(str, 'utf16le');
-
-    if (bom) {
-        const target = Buffer.alloc(buf.length + 2);
-        target.writeUint16LE(BOM_BE);
-        buf.copy(target, 2);
-        return target;
-    }
-    return buf;
+    return encodeUtf16(str, bom, true);
 }
 
 export function encodeUtf16BE(str: string, bom = true): Uint8Array<ArrayBuffer> {
-    return swap16(encodeUtf16LE(str, bom));
+    return encodeUtf16(str, bom, false);
+}
+
+function encodeUtf16(str: string, bom: boolean, littleEndian: boolean): Uint8Array<ArrayBuffer> {
+    const start = bom ? 2 : 0;
+    const view = new DataView(new ArrayBuffer(start + str.length * 2));
+    if (bom) {
+        view.setUint16(0, BOM_BE, littleEndian);
+    }
+    for (let i = 0, pos = start; i < str.length; ++i, pos += 2) {
+        // Copy each UTF-16 code unit, so a lone surrogate is kept as it is.
+        // eslint-disable-next-line unicorn/prefer-code-point
+        view.setUint16(pos, str.charCodeAt(i), littleEndian);
+    }
+    return new Uint8Array(view.buffer);
 }
 
 export function calcEncodingFromBom(data: TArrayBufferView): 'utf16be' | 'utf16le' | undefined {
@@ -121,20 +128,6 @@ export function calcEncodingFromBom(data: TArrayBufferView): 'utf16be' | 'utf16l
         }
     }
     return undefined;
-}
-
-function createTextDecoderUtf16BE() {
-    try {
-        const decoder = new TextDecoder('utf-16be');
-        return decoder;
-    } catch {
-        return {
-            encoding: 'utf-16be',
-            fatal: false,
-            ignoreBOM: false,
-            decode: (input: TArrayBufferView) => decoderUTF16LE.decode(swapBytes(input)),
-        };
-    }
 }
 
 export class UnsupportedEncodingError extends Error {
