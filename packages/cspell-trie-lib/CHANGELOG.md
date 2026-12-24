@@ -154,6 +154,153 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 </details>
 
+## v10.8.0 (2026-12-24)
+
+### Features
+
+- feat: Add `--trust-level` to choose which configuration code to use (<a href="https://github.com/streetsidesoftware/cspell/pull/9899">#9899</a>)
+
+---
+
+</details>
+
+- feat: Use your own config loader to check documents with `cspell-lib` (<a href="https://github.com/streetsidesoftware/cspell/pull/9885">#9885</a>)
+
+---
+
+</details>
+
+- feat: Add `--no-env-substitution` to `cspell lint` (<a href="https://github.com/streetsidesoftware/cspell/pull/9883">#9883</a>)
+
+---
+
+</details>
+
+- feat: Add `--no-legacy-glob-behavior` to `cspell lint` (<a href="https://github.com/streetsidesoftware/cspell/pull/9847">#9847</a>)
+- feat: Add `${root}` to globs and a `CSPELL_ROOT` environment variable (<a href="https://github.com/streetsidesoftware/cspell/pull/9791">#9791</a>)
+
+### Fixes
+
+- fix: Detect UTF-16 and compressed word lists by content in `cspell-tools` (<a href="https://github.com/streetsidesoftware/cspell/pull/9930">#9930</a>)
+- fix: Read UTF-16 word lists when loading or converting dictionaries (<a href="https://github.com/streetsidesoftware/cspell/pull/9929">#9929</a>)
+
+- fix: Detect compressed dictionaries automatically, and report damaged ones (<a href="https://github.com/streetsidesoftware/cspell/pull/9926">#9926</a>)
+- fix: Report a damaged compressed dictionary instead of crashing (<a href="https://github.com/streetsidesoftware/cspell/pull/9924">#9924</a>)
+
+---
+
+</details>
+
+- fix: Keep emoji and accented letters whole when text is cut (<a href="https://github.com/streetsidesoftware/cspell/pull/9919">#9919</a>)
+
+---
+
+</details>
+
+- fix: Normalize config loading across commands (<a href="https://github.com/streetsidesoftware/cspell/pull/9915">#9915</a>)
+
+---
+
+</details>
+
+- fix: Make cache files smaller by sharing equal results (<a href="https://github.com/streetsidesoftware/cspell/pull/9912">#9912</a>)
+
+---
+
+</details>
+
+- fix: Find every word in a compiled BTrie dictionary (<a href="https://github.com/streetsidesoftware/cspell/pull/9889">#9889</a>)
+
+---
+
+</details>
+
+- fix: Always show `…` where colored text is cut (<a href="https://github.com/streetsidesoftware/cspell/pull/9910">#9910</a>)
+- fix: Use `CSPELL_ROOT` the same way in all commands (<a href="https://github.com/streetsidesoftware/cspell/pull/9905">#9905</a>)
+
+- fix: Get the default settings from a config loader in `cspell-lib` (<a href="https://github.com/streetsidesoftware/cspell/pull/9904">#9904</a>)
+- fix: Show the correct time for each word in `cspell suggestions -vv` (<a href="https://github.com/streetsidesoftware/cspell/pull/9903">#9903</a>)
+
+---
+
+</details>
+
+- fix: Load the config files separately for each API call (<a href="https://github.com/streetsidesoftware/cspell/pull/9902">#9902</a>)
+- fix: Load the config files separately for each `lint` API call (<a href="https://github.com/streetsidesoftware/cspell/pull/9900">#9900</a>)
+
+---
+
+</details>
+
+- fix: Load linked settings only when they are needed (<a href="https://github.com/streetsidesoftware/cspell/pull/9896">#9896</a>)
+- fix: Accept exclusive stops in `searchForConfig` (<a href="https://github.com/streetsidesoftware/cspell/pull/9887">#9887</a>)
+
+- fix: Report the legacy glob behavior warning through reporters (<a href="https://github.com/streetsidesoftware/cspell/pull/9850">#9850</a>)
+
+---
+
+</details>
+
+- fix: Show a remote config file's URL in verbose output (<a href="https://github.com/streetsidesoftware/cspell/pull/9858">#9858</a>)
+- fix: Report a broken config found by searching in `check`, `dictionaries`, `trace` and `suggest` (<a href="https://github.com/streetsidesoftware/cspell/pull/9814">#9814</a>)
+
+- fix: Show `<file>` as the value of `--config` in the help (<a href="https://github.com/streetsidesoftware/cspell/pull/9849">#9849</a>)
+- fix: Group the lint options under headings in --help (<a href="https://github.com/streetsidesoftware/cspell/pull/9848">#9848</a>)
+
+- fix: Make `CSPELL_ROOT` set the glob root the same way as `--root` (<a href="https://github.com/streetsidesoftware/cspell/pull/9842">#9842</a>)
+
+---
+
+</details>
+
+- fix: Resolve a relative `globRoot` in `.config` and `.vscode` from the config file's folder (<a href="https://github.com/streetsidesoftware/cspell/pull/9840">#9840</a>)
+- fix: Resolve globs in a `.vscode` config file from the folder above it (<a href="https://github.com/streetsidesoftware/cspell/pull/9838">#9838</a>)
+
+---
+
+</details>
+
+- fix: Leave the user name, password and query out of URLs in error messages (<a href="https://github.com/streetsidesoftware/cspell/pull/9835">#9835</a>)
+- fix: Report a config file that fails to load instead of crashing (<a href="https://github.com/streetsidesoftware/cspell/pull/9832">#9832</a>)
+
+- fix: Reject a config file when an `${env:NAME}` substitution fails (<a href="https://github.com/streetsidesoftware/cspell/pull/9819">#9819</a>)
+- fix: Don't skip files when a dictionary at an unusual file URL fails to load (<a href="https://github.com/streetsidesoftware/cspell/pull/9823">#9823</a>)
+
+---
+
+</details>
+
+- fix: Report an unreadable `CSPELL_CONFIG_PATH` config in `check`, `dictionaries`, `trace`, `suggest` and their API (<a href="https://github.com/streetsidesoftware/cspell/pull/9809">#9809</a>)
+
+---
+
+</details>
+
+- fix: report an unreadable `--config` in `check`, `dictionaries`, `trace` and `suggest` (<a href="https://github.com/streetsidesoftware/cspell/pull/9769">#9769</a>)
+
+## How it was tested
+
+- Added rows to the CLI test table in `packages/cspell/src/app.test.ts` for `check`, `dictionaries`, `trace` and `suggest` with a missing `--config` file, asserting the error output and exit code 1. No existing snapshot changed.
+- `pnpm --filter cspell test` and `pnpm run lint-ci` pass.
+
+---
+
+</details>
+
+- fix: Base the default `.gitignore` root on `--root`, not the current directory (<a href="https://github.com/streetsidesoftware/cspell/pull/9799">#9799</a>)
+- fix: Find a config file in the top folder of a disk or virtual file system (<a href="https://github.com/streetsidesoftware/cspell/pull/9797">#9797</a>)
+
+---
+
+</details>
+
+- fix: Export `urlRemoveFilename` from `@cspell/url` (<a href="https://github.com/streetsidesoftware/cspell/pull/9788">#9788</a>)
+
+### Dictionary Updates
+
+- fix: Workflow Bot -- Update Dictionaries (main) (<a href="https://github.com/streetsidesoftware/cspell/pull/9870">#9870</a>)
+- fix: Workflow Bot -- Update Dictionaries (main) (<a href="https://github.com/streetsidesoftware/cspell/pull/9869">#9869</a>)
+
 ## v10.7.0 (2026-12-02)
 
 ### Features
