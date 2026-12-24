@@ -26,7 +26,7 @@ const plainFiles = [
     'plain-parent/plain/ok.md',
 ];
 
-// The tests run in the package folder, so each root is given from another folder.
+// The tests run in the package folder, so each root is specified from another folder.
 describe('the default .gitignore root follows the root', () => {
     let tmp = '';
 
@@ -76,7 +76,7 @@ describe('the default .gitignore root follows the root', () => {
         ]);
     });
 
-    test('a repository in a folder the outer repository ignores, given with CSPELL_ROOT', async () => {
+    test('a repository in a folder the outer repository ignores, specified with CSPELL_ROOT', async () => {
         vi.stubEnv('CSPELL_ROOT', path.join(tmp, 'outer/cache/clone'));
         expect(await checkedFiles({})).toEqual(['outer/cache/clone/ignored-by-outer.md', 'outer/cache/clone/ok.md']);
     });

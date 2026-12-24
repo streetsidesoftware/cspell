@@ -56,7 +56,7 @@ function addCompileOptions(compileCommand: Command): Command {
         )
         .option(
             '--init',
-            'Create a build command `cspell-tools.config.yaml` file based upon the options given instead of building.',
+            'Create a build command `cspell-tools.config.yaml` file based upon the options specified instead of building.',
         );
 }
 

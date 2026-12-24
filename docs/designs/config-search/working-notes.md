@@ -7,7 +7,8 @@ source of truth.
 
 ## To do
 
-- [x] Work through the search for each file: which folders a named config replaces, and where the search stops for them.
+- [x] Work through the search for each file: which folders a specified config replaces, and where the search stops for
+      them.
 - [x] Work through `--stop-config-search-at`: inclusive in both searches, and with `--config`, replacing the default
       stops at or below its folder.
 - [x] Settle the rest of the whole-feature questions in the [design questions](../../design-questions.md).
@@ -22,7 +23,7 @@ source of truth.
 ### Folders on disk
 
 - Once, at startup, cspell looks up the root and each stop on disk, and passes the result on. Symbolic links are kept
-  as given. cspell-lib takes the stops as given.
+  as specified. cspell-lib takes the stops as given.
 - A root or stop that isn't an existing folder is an error. Before, a missing root found no files, and the search at
   startup used the parent folder of a missing stop.
 
@@ -44,7 +45,7 @@ touches `website/`, so docs merged with the feature would describe behavior user
     as the search reaches it.
   - An example with `cspell.json`, `cspell.custom.json`, and `i18n/de/cspell.json`.
     `cspell lint --config cspell.custom.json "**/*.md"` doesn't load `cspell.json`, and `i18n/de/cspell.json` still
-    applies to the files in `i18n/de/`. To use `cspell.json` as well, import it from `cspell.custom.json`. The named
+    applies to the files in `i18n/de/`. To use `cspell.json` as well, import it from `cspell.custom.json`. The specified
     file is merged after its imports, so its own settings override theirs.
 - The globs page, "Checking Each File":
   - "`--no-config-search` disables this search", in place of "turns this off".
@@ -72,9 +73,9 @@ changed default as breaking.
 - The startup search is `readConfig` in `packages/cspell/src/util/configFileHelper.ts`. It reads `--config`, then
   `CSPELL_CONFIG_PATH`, and otherwise calls `searchForConfig(root, { stopSearchAt })`.
 - The search for each file is `searchForDocumentConfig` in
-  `packages/cspell-lib/src/lib/textValidation/docValidator.ts`. `cspell check` passes the named config as
+  `packages/cspell-lib/src/lib/textValidation/docValidator.ts`. `cspell check` passes the specified config as
   `configFile`, which replaces this search. `cspell lint` doesn't.
-- `cspell check` uses one config per file: the named one, or the nearest one found from the file. It never merges a
+- `cspell check` uses one config per file: the specified one, or the nearest one found from the file. It never merges a
   startup config with a deeper one, so it differs from `cspell lint` with and without `--config`. It stays out of this
   change.
 - The ESLint plugin's `configFile` option works the same way: `DocumentValidator` loads it in place of the search for
@@ -113,10 +114,10 @@ interface StopAtLocation {
 - Both searches use the public `searchForConfig`. Its stops can be a `StopAtLocation` too, and it keeps accepting
   strings for now.
 - `cspell lint` passes the flag's folders as inclusive. With `--config`, it also passes the root as exclusive, unless a
-  given stop is at or above it. The set is worked out once at startup, and the walk stops at the first stop it
+  specified stop is at or above it. The set is worked out once at startup, and the walk stops at the first stop it
   meets. Both kinds go through `stopConfigSearchAt` in the two per-file calls.
-- The flag can be given more than once (`collect` in `commandLint.ts`), so a file may sit under none of the given stops.
-  It keeps the default.
+- The flag can be specified more than once (`collect` in `commandLint.ts`), so a file may sit under none of the
+  specified stops. It keeps the default.
 - An exclusive folder goes in the walk's stop set, and the scan predicate in `ConfigSearch` skips it, so `cspell-io`
   doesn't change. The search cache key includes the kind.
 - `StopAtLocation` is a new public type in `packages/cspell-lib/api/api.d.ts`.
@@ -132,9 +133,9 @@ interface StopAtLocation {
   at or above the root.
 - Imports don't replace the config of their folder. Imports from configs found per file would make results depend on
   the order files are checked, and `import` is for sharing settings.
-- When the stop folder has no config, the walk still stops there. A config further up needs that folder named.
+- When the stop folder has no config, the walk still stops there. A config further up needs that folder specified.
 - A stop below the root limits only the walks that reach it. The startup config is still the base for every file.
-  Keeping it out for the files under the stop would need a base config per stop, and several stops couldn't be given
+  Keeping it out for the files under the stop would need a base config per stop, and several stops couldn't be specified
   at once.
 - A file outside the root never reaches the root on its walk, so configs above it still load. Left as is.
 
@@ -153,34 +154,34 @@ merged. "A + B" means B is merged on top of A.
 4. Config above the project. `cspell.json`, `proj/README.md`, `proj/src/a.md`. From `proj`, `cspell "**/*.md"`.
    - Today and proposed: `cspell.json`.
    - Proposed with `--stop-config-search-at .`: no config.
-5. Named config beside `cspell.json`. `cspell.json`, `cspell.custom.json`, `README.md`. From `.`,
+5. Specified config beside `cspell.json`. `cspell.json`, `cspell.custom.json`, `README.md`. From `.`,
    `cspell --config cspell.custom.json "*.md"`.
    - Today: `cspell.custom.json` + `cspell.json`.
    - Proposed: `cspell.custom.json`.
-6. Named config in the current directory, `cspell.json` above. `cspell.json`, `pkg/a/cspell.custom.yaml`,
+6. Specified config in the current directory, `cspell.json` above. `cspell.json`, `pkg/a/cspell.custom.yaml`,
    `pkg/a/README.md`. From `pkg/a`, `cspell --config cspell.custom.yaml "*.md"`.
    - Today: `cspell.custom.yaml` + `cspell.json`.
    - Proposed: `cspell.custom.yaml`.
    - Proposed with `--stop-config-search-at .`: `cspell.custom.yaml`. There's no config at `.`.
    - Proposed with `--stop-config-search-at ../..`: same as today.
-7. Named config in a subfolder. `cspell.json`, `ci/cspell.ci.json`, `src/a.md`, `pkg/cspell.json`, `pkg/b.md`. From
+7. Specified config in a subfolder. `cspell.json`, `ci/cspell.ci.json`, `src/a.md`, `pkg/cspell.json`, `pkg/b.md`. From
    `.`, `cspell --config ci/cspell.ci.json "**/*.md"`.
    - Today: `src/a.md` gets `ci/cspell.ci.json` + `cspell.json`. `pkg/b.md` gets `ci/cspell.ci.json` +
      `pkg/cspell.json`.
    - Proposed: `src/a.md` gets `ci/cspell.ci.json`. `pkg/b.md` is unchanged.
-8. Named config above the root. `cspell.json`, `pkg/a/cspell.json`, `pkg/a/README.md`. From `pkg/a`,
+8. Specified config above the root. `cspell.json`, `pkg/a/cspell.json`, `pkg/a/README.md`. From `pkg/a`,
    `cspell --config ../../cspell.json "*.md"`.
    - Today: `cspell.json` + `pkg/a/cspell.json`.
    - Proposed: `cspell.json`.
    - Proposed with `--stop-config-search-at .`: same as today.
-9. Named config outside the project. `configs/cspell.json`, `proj/cspell.json`, `proj/README.md`. From `proj`,
+9. Specified config outside the project. `configs/cspell.json`, `proj/cspell.json`, `proj/README.md`. From `proj`,
    `cspell --config ../configs/cspell.json "*.md"`.
    - Today: `configs/cspell.json` + `proj/cspell.json`.
    - Proposed: `configs/cspell.json`.
 10. Two configs in one folder. `pkg/cspell.json`, `pkg/cspell.config.yaml`, `pkg/a.md`. From `.`.
     - Today and proposed, `cspell "**/*.md"`: `pkg/cspell.json`. It comes first in `searchPlaces`.
     - Today and proposed, `cspell --config pkg/cspell.config.yaml "**/*.md"`: `pkg/cspell.config.yaml` +
-      `pkg/cspell.json`. The named config's folder isn't a stop.
+      `pkg/cspell.json`. The specified config's folder isn't a stop.
 11. File outside the root. `cspell.json`, `pkg/a/cspell.custom.yaml`, `pkg/b/b.md`. From `pkg/a`,
     `cspell --config cspell.custom.yaml ../b/b.md`.
     - Today and proposed: `cspell.custom.yaml` + `cspell.json`.
@@ -192,7 +193,7 @@ merged. "A + B" means B is merged on top of A.
     - Today: `packages/a/x.md` gets `cspell.ci.json` + `packages/a/cspell.json`. `src/x.md` gets `cspell.ci.json` +
       `cspell.json`.
     - Proposed: `packages/a/x.md` is unchanged. `src/x.md` gets `cspell.ci.json`.
-14. A config between the named config's folder and the root. `cspell.json`, `packages/cspell.json`,
+14. A config between the specified config's folder and the root. `cspell.json`, `packages/cspell.json`,
     `packages/foo/cspell.strict.json`, `packages/foo/src/a.md`, `packages/bar/b.md`. From `.`,
     `cspell --config packages/foo/cspell.strict.json "**/*.md"`.
     - Today and proposed: both files get `cspell.strict.json` + `packages/cspell.json`.

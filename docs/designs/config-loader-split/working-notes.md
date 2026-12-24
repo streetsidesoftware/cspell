@@ -27,19 +27,19 @@ source of truth.
 
 - [x] The config loader context holds the root and the `legacyGlobBehavior` switch, enabled by default.
 - [x] The lint API (`lint()` in `application.mts`, which cspell-action calls; `runLint` in `lint.ts` sets it) sets the
-      global config loader context from its root when one was given (not the working directory default) and the switch.
-      The CLI passes `--root`, else `CSPELL_ROOT`, as its root. Update the comment in `application.mts`, which says
-      `CSPELL_ROOT` stays out. The CLI goes through it. Results don't change, unless someone set `CSPELL_GLOB_ROOT` by
-      hand. Setting the config loader context clears the caches that depend on it.
+      global config loader context from its root when one was specified (not the working directory default) and the
+      switch. The CLI passes `--root`, else `CSPELL_ROOT`, as its root. Update the comment in `application.mts`, which
+      says `CSPELL_ROOT` stays out. The CLI goes through it. Results don't change, unless someone set `CSPELL_GLOB_ROOT`
+      by hand. Setting the config loader context clears the caches that depend on it.
 - [x] A config with no `version` and no `globRoot` takes `${root}` as its glob root only when the switch is enabled and
-      a root was given.
+      a root was specified.
 - [x] Remove the `CSPELL_GLOB_ROOT` side channel:
   - Remove `setEnvironmentVariable(ENV_CSPELL_GLOB_ROOT, …)` from `lint.ts`. The root reaches the loader through the
     config loader context.
   - `resolveGlobRoot` (`configLoader.ts`) stops reading `getEnv`. Version 0.1 takes `${root}` when the config loader
-    context says a root was given, else `${cwd}`, as today, so a caller that gives the glob matcher its own root sees no
-    change. A config with no version takes `${root}` while the switch applies and the config loader context says a root
-    was given. It never reads the root's value: glob roots are resolved when files are matched.
+    context says a root was specified, else `${cwd}`, as today, so a caller that gives the glob matcher its own root
+    sees no change. A config with no version takes `${root}` while the switch applies and the config loader context says
+    a root was specified. It never reads the root's value: glob roots are resolved when files are matched.
   - `_toInternalSettings` (`CSpellSettingsServer.ts`) resolves a dictionary path in settings without a source against
     the working directory, not `envCSpellGlobRoot`. Resolving those paths is the caller's job. The CLI and
     cspell-action never pass settings without a source that hold dictionary definitions.
@@ -49,18 +49,18 @@ source of truth.
   - Remove `ENV_CSPELL_GLOB_ROOT` from cspell-lib's API. A caller that set it gets a build error, which prompts a fix,
     instead of code that silently stops working.
 - [x] Update the `globRoot` doc comment (`CSpellSettingsDef.ts`), which says version 0.1 defaults to `${cwd}`: it's
-      `${root}` when a root was given, else `${cwd}`. Regenerate the schema.
+      `${root}` when a root was specified, else `${cwd}`. Regenerate the schema.
 - [x] Its own `fix:` PR, from `main`: [#9842]. The config loader context landed with it.
 
 ### Step 3: the switch's options and the warning
 
-- [x] The warning, once per config file, naming the file: a root was given, no `version`, no `globRoot`, its own glob
-      root isn't the root, and it has a glob that depends on its glob root. That's a glob that doesn't start with `**`
-      (after any `!`), `${cwd}` or `${root}`. An `ignorePaths` or `overrides` glob with no slash, or only a trailing
-      one, matches at any depth, so it doesn't depend on the glob root. It says to use `"globRoot": "${root}"` to keep
-      the legacy behavior, or `"."` (`".."` in `.vscode` or `.config`) for the new one.
+- [x] The warning, once per config file, naming the file: a root was specified, no `version`, no `globRoot`, its own
+      glob root isn't the root, and it has a glob that depends on its glob root. That's a glob that doesn't start with
+      `**` (after any `!`), `${cwd}` or `${root}`. An `ignorePaths` or `overrides` glob with no slash, or only a
+      trailing one, matches at any depth, so it doesn't depend on the glob root. It says to use `"globRoot": "${root}"`
+      to keep the legacy behavior, or `"."` (`".."` in `.vscode` or `.config`) for the new one.
 - [x] A command-line option for the switch, `--no-legacy-glob-behavior` under "Legacy Options:", and the lint API takes
-      it. The lint cache's context tag records the switch as given.
+      it. The lint cache's context tag records the switch as specified.
 - [x] Its own PR: [#9847].
 - [x] Every config file's warning reaches the reporter, including the main config file's and its imports'. The loader
       records each warning on the config file's entry, with the file's URL and the suggested `globRoot`. cspell writes
@@ -241,7 +241,7 @@ trust") pin this; keep it through the phases:
 
 ### Environment variables in cspell-lib
 
-- `--root` sets `CSPELL_GLOB_ROOT`; `CSPELL_ROOT` doesn't. Today they differ in two places, where `--root` gives the
+- `--root` sets `CSPELL_GLOB_ROOT`; `CSPELL_ROOT` doesn't. Today they differ in two places, where `--root` sets the
   glob root and `CSPELL_ROOT` doesn't. The config loader context removes the difference:
   - the glob root of a config with no version, including one in `.config` or `.vscode`, while the legacy rule
     applies;
@@ -271,16 +271,16 @@ The shape being explored, not final:
 interface ConfigLoaderContext {
     env: Record<string, string | undefined>;
     cwd: URL | undefined; // undefined: read process.cwd() on each use, as today
-    root: URL | undefined; // --root, else CSPELL_ROOT; undefined when none is given
+    root: URL | undefined; // --root, else CSPELL_ROOT; undefined when none is specified
     legacyGlobBehavior: boolean; // enabled by default in v10
 }
 
 setContext(context: ConfigLoaderContext): void; // sets the context and flushes the caches
 ```
 
-- `root: undefined` means no root was given. Path resolution uses the root's value, or else the working directory (phase
-  6). The glob root rules only ask whether a root was given. The glob matcher resolves `${root}` in a glob root when
-  files are matched.
+- `root: undefined` means no root was specified. Path resolution uses the root's value, or else the working directory
+  (phase 6). The glob root rules only ask whether a root was specified. The glob matcher resolves `${root}` in a glob
+  root when files are matched.
 - Never log the config loader context or put it in an error: it holds environment values.
 - Callers of the shared loader today: the cspell CLI, through the module-level functions in `defaultConfigLoader.ts`
   (`getDefaultConfigLoaderInternal`); inside cspell-lib, `docValidator`, `determineTextDocumentSettings`,

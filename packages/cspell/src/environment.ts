@@ -17,7 +17,7 @@ export interface CSpellEnvironmentVariables {
      */
     CSPELL_ENABLE_DICTIONARY_LOG_FIELDS?: string;
     /**
-     * The root folder, used when `--root` is not given.
+     * The root folder, used when `--root` is not specified.
      */
     CSPELL_ROOT?: string;
     /**

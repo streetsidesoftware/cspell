@@ -277,7 +277,7 @@ describe('Validate tinyglobby assumptions', () => {
             expect(found).toEqual(['t']);
         });
 
-        test.each(['v #w', 'v w', ' a', 'a'])('the folder "%s" named on the command line', async (folder) => {
+        test.each(['v #w', 'v w', ' a', 'a'])('the folder "%s" specified on the command line', async (folder) => {
             const globs = await normalizeFileOrGlobsToRoot([folder], escRoot);
             expect(await tinyGlob(globs, { cwd: escRoot, dot: true })).toEqual([folder + '/file.txt']);
         });

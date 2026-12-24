@@ -98,7 +98,7 @@ describe('RequestConfigLoader', () => {
 });
 
 describe('trust levels', () => {
-    const specified = j(root, 'fixtures/features/trust-level/named/cspell.config.mjs');
+    const specified = j(root, 'fixtures/features/trust-level/specified/cspell.config.mjs');
 
     test.each`
         trustLevel | config       | trusted

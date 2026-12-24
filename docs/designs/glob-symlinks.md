@@ -84,14 +84,14 @@ why:
 Glob not searched: "link.md" goes through a symbolic link.
 ```
 
-To check one linked file without following links in globs, name it with `--file` and use `--follow-symlinks`.
+To check one linked file without following links in globs, specify it with `--file` and use `--follow-symlinks`.
 
 ### How it relates to `--follow-symlinks`
 
-| Option              | Applies to                                                     | Environment variable     |
-| ------------------- | -------------------------------------------------------------- | ------------------------ |
-| `--follow-symlinks` | documents named one by one: `--file`, `--files`, `--file-list` | `CSPELL_FOLLOW_SYMLINKS` |
-| `--glob-symlinks`   | files found by glob searches                                   | `CSPELL_GLOB_SYMLINKS`   |
+| Option              | Applies to                                                         | Environment variable     |
+| ------------------- | ------------------------------------------------------------------ | ------------------------ |
+| `--follow-symlinks` | documents specified one by one: `--file`, `--files`, `--file-list` | `CSPELL_FOLLOW_SYMLINKS` |
+| `--glob-symlinks`   | files found by glob searches                                       | `CSPELL_GLOB_SYMLINKS`   |
 
 Both are off by default, and neither can be set in a configuration file.
 
@@ -99,7 +99,7 @@ Both are off by default, and neither can be set in a configuration file.
 
 #### A separate option, not `--follow-symlinks`
 
-`--follow-symlinks` decides whether a document the user names one by one may be read through a link. Following links
+`--follow-symlinks` decides whether a document the user specifies one by one may be read through a link. Following links
 during a glob search is a different decision: it changes which directories are searched, the way `--dot` does for dot
 files. One flag for both would make it impossible to allow one without the other.
 

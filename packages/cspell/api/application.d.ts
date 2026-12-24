@@ -95,7 +95,8 @@ interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfiguration
    */
   root?: string;
   /**
-   * Makes the globs in a config file with no `version` and no `globRoot` relative to the root, when a root is given.
+   * Makes the globs in a config file with no `version` and no `globRoot` relative to the root, when a root is
+   * specified.
    *
    * Disable it to make those globs relative to the config file. To keep the root for one config file, set
    * `"globRoot": "${root}"` in it.
@@ -310,7 +311,7 @@ interface SuggestionOptions extends BaseOptions {
 interface DictionariesOptions {
   /**
    * The configuration file to use, or a list of them.
-   * A list merges in the order given: later files override earlier ones.
+   * A list merges in the order specified: later files override earlier ones.
    */
   config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
   /**
@@ -373,7 +374,7 @@ interface LegacyOptions {
 interface BaseOptions {
   /**
    * The configuration file to use, or a list of them.
-   * A list merges in the order given: later files override earlier ones.
+   * A list merges in the order specified: later files override earlier ones.
    */
   config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
   /**

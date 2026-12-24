@@ -57,8 +57,8 @@ packages/app/node_modules/react/README.md
 A glob is relative to a folder. Usually that is the current working directory, or the folder of the configuration file
 where the glob is defined.
 
-- Globs on the command line and `--exclude` globs are relative to the root folder: the folder given with `--root`, or
-  the folder in the `CSPELL_ROOT` environment variable, or else the current folder. `--root` overrides `CSPELL_ROOT`.
+- Globs on the command line and `--exclude` globs are relative to the root folder: the folder specified with `--root`,
+  or the folder in the `CSPELL_ROOT` environment variable, or else the current folder. `--root` overrides `CSPELL_ROOT`.
 - A glob in a configuration file is relative to that file's `globRoot`. Usually, `globRoot` is the folder that holds
   the configuration file.
 - A glob that starts with `/` is tied to that folder. In `ignorePaths`, `/fixtures` matches `fixtures/sample.md` but not
@@ -68,8 +68,8 @@ where the glob is defined.
 
 ### `${root}`
 
-`${root}` stands for the root folder: the folder given with `--root` or `CSPELL_ROOT`, or else the current folder. Use
-it when the globs in a configuration file should follow the folder being checked, not the configuration file.
+`${root}` stands for the root folder: the folder specified with `--root` or `CSPELL_ROOT`, or else the current folder.
+Use it when the globs in a configuration file should follow the folder being checked, not the configuration file.
 
 - Set `globRoot` to `${root}` to make the globs in a configuration file relative to the root folder.
 - Start a glob with `${root}` to make that one glob relative to the root folder: `${root}/dist/**`.
@@ -91,7 +91,7 @@ Running `cspell --root project --config shared/cspell.json "**"` ignores `projec
 
 ### `${cwd}`
 
-`${cwd}` stands for the current folder, even when `--root` or `CSPELL_ROOT` gives another root folder. Use `${root}`
+`${cwd}` stands for the current folder, even when `--root` or `CSPELL_ROOT` specifies another root folder. Use `${root}`
 unless the globs must follow where `cspell` runs.
 
 - Set `globRoot` to `${cwd}` to make the globs in a configuration file relative to where `cspell` runs.
@@ -221,10 +221,10 @@ The resolved configuration is used to find files.
 Before checking a file, CSpell loads the configuration file nearest it: the first one found in the file's folder or
 the folders above it. Its `ignorePaths` can still skip the file, and so can an override that sets `"enabled": false`.
 The `--no-config-search` flag disables this search. With `--config`, the search stops before the current folder (or the
-folder given with `--root`), and `--stop-config-search-at` sets where it stops. See
+folder specified with `--root`), and `--stop-config-search-at` sets where it stops. See
 [Loading Configuration](./Configuration/overrides.md#loading-configuration) for the details.
 
-Files given with `--file`, `--files`, or `--file-list` are not searched for, but they are filtered like the files
+Files specified with `--file`, `--files`, or `--file-list` are not searched for, but they are filtered like the files
 CSpell finds. Use `--force-check` to check them anyway.
 
 ## Recipes

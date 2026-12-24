@@ -43,7 +43,7 @@ describe('createRequestContext', () => {
     `('CSPELL_ROOT is a $comment', async ({ envRoot }) => {
         vi.stubEnv('CSPELL_ROOT', envRoot);
         await expect(createRequestContext()).rejects.toThrow(
-            'The root, given with --root or CSPELL_ROOT, must be an existing folder.',
+            'The root, specified with --root or CSPELL_ROOT, must be an existing folder.',
         );
     });
 });
