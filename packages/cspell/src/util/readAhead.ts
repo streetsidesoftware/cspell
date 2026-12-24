@@ -1,7 +1,8 @@
 import assert from 'node:assert';
 
 /**
- * Pull items from an iterable before they are needed, so work they start, such as reading a file, can begin early.
+ * Load items from an iterable before they are needed.
+ *
  * @param iterable - the source of the items
  * @param size - the number of active items: the one in use plus the ones waiting
  */
