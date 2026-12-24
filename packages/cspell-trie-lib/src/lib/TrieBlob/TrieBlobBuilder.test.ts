@@ -17,7 +17,6 @@ import type { TrieNode, TrieRoot } from '../TrieNode/TrieNode.ts';
 import { createTrieBlobFromTrieRoot } from './createTrieBlob.ts';
 import type { TrieBlob } from './TrieBlob.ts';
 import { insertWordsIntoTrieBlobBuilderUsingCursor, TrieBlobBuilder } from './TrieBlobBuilder.ts';
-import { NodeHeaderNumChildrenMask, NodeMaskCharByte } from './TrieBlobFormat.ts';
 
 describe('TrieBlobBuilder', () => {
     const pCompaniesContent = readFixtureFile('dictionaries/companies/companies.txt');
@@ -265,8 +264,7 @@ describe('TrieBlobBuilder', () => {
 });
 
 describe('child order', () => {
-    // The lookup uses a binary search on nodes with many children, so they must be in order.
-    // The words are inserted in reverse order.
+    // The lookup uses a binary search on nodes with many children, so a node's children must be in order.
     const letters = [...genWords(1, 'a', 'z'), ...genWords(1, '\u1F20', '\u1F3F')].reverse();
     const words = [...letters, ...letters.map((c) => 'a' + c)];
     const sortedWords = [...words].sort();
@@ -384,17 +382,10 @@ describe('optimization', () => {
     );
 });
 
-/** @returns the index of each node whose children are not in order. */
+/** @returns the id of each node whose children are not in order. */
 function findUnsortedNodes(trie: TrieBlob): number[] {
-    const nodes = trie.nodes;
-    const unsorted: number[] = [];
-    for (let i = 0; i < nodes.length;) {
-        const end = i + (nodes[i] & NodeHeaderNumChildrenMask) + 1;
-        const chars = [...nodes.subarray(i + 1, end)].map((n) => n & NodeMaskCharByte);
-        if (chars.some((c, j) => j > 0 && c <= chars[j - 1])) unsorted.push(i);
-        i = end;
-    }
-    return unsorted;
+    const { nodes } = trie.toJSON();
+    return nodes.filter(({ c }) => c.some((child, i) => i > 0 && child.c <= c[i - 1].c)).map((node) => node.id);
 }
 
 function sampleWords() {

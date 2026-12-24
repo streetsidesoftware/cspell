@@ -28,6 +28,9 @@
  * - Bits 0-7: Character index (0-255)
  * - Bits 8-30: Reference to the child node (node index shifted right by 8 bits)
  * - Bit 31: Reserved for future use
+ *
+ * The child entries of a node are in ascending order of their character index, without duplicates.
+ * The lookup uses a binary search on nodes with many children.
  */
 
 // Node header constants
