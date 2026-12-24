@@ -3,6 +3,7 @@ import { InvalidArgumentError, Option as CommanderOption } from 'commander';
 
 import type { ConfigTrustLevel } from '../options.js';
 import { parseTrustLevel, trustLevelRule } from '../request/index.js';
+import { assertOrThrow } from '../util/errors.js';
 
 /**
  * Collects string values into an array.
@@ -64,7 +65,7 @@ export function trustLevelOption(): CommanderOption {
 
 function parseTrustLevelOption(value: string): ConfigTrustLevel {
     const level = parseTrustLevel(value);
-    if (!level) throw new InvalidArgumentError(`It ${trustLevelRule}`);
+    assertOrThrow(level, InvalidArgumentError, `It ${trustLevelRule}`);
     return level;
 }
 
