@@ -48,6 +48,16 @@ describe('decodeFile', () => {
         const words = [...trie.words()];
         expect(words).toEqual(expect.arrayContaining(['Mormotomyi\uFEFFa', 'Hypsoïdes']));
     });
+
+    // Vitest reports an unhandled rejection as a failure, so this also shows that every error reaches the caller.
+    test.each`
+        name           | content
+        ${'empty'}     | ${new Uint8Array()}
+        ${'not gzip'}  | ${new TextEncoder().encode('TrieXv3')}
+        ${'cut short'} | ${gzipSync('word\n'.repeat(10_000)).subarray(0, 50)}
+    `('reject a damaged .gz file: $name', async ({ content }) => {
+        await expect(decodeFile({ url: new URL('file:///words.trie.gz'), content })).rejects.toThrow();
+    });
 });
 
 describe('convertToBTrie', () => {
