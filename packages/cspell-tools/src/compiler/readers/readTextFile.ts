@@ -4,11 +4,9 @@ import { decompress } from '../../gzip/index.ts';
 
 const isGzFile = /\.gz$/;
 
-export function readTextFile(filename: string): Promise<string> {
-    const content = readFile(filename).then((buffer) => {
-        return new TextDecoder(detectEncoding(buffer)).decode(buffer);
-    });
-    return content;
+export async function readTextFile(filename: string): Promise<string> {
+    const buffer = await readFile(filename);
+    return new TextDecoder(detectEncoding(buffer)).decode(buffer);
 }
 
 /** Detect the encoding of text from its byte order marker. */
