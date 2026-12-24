@@ -1,18 +1,21 @@
 /* eslint-disable unicorn/text-encoding-identifier-case */
-import { Buffer } from 'node:buffer';
+import { Buffer as NodeBuffer } from 'node:buffer';
 import { gunzipSync } from 'node:zlib';
 
 import type { TArrayBufferView } from '../types.js';
-import { swap16, swapBytes, toUint8Array } from './arrayBuffers.js';
+import { toUint8Array } from './arrayBuffers.js';
 import type { BufferEncodingExt, TextEncodingExt } from './BufferEncoding.js';
 import { arrayBufferViewToBuffer } from './nodeBuffer.js';
 
+const BOM = 0xfeff;
 const BOM_BE = 0xfeff;
 const BOM_LE = 0xfffe;
 
+const isLittleEndian = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
+
 const decoderUTF8 = new TextDecoder('utf8');
 const decoderUTF16LE = new TextDecoder('utf-16le');
-const decoderUTF16BE = createTextDecoderUtf16BE();
+const decoderUTF16BE = new TextDecoder('utf-16be');
 
 const encoderUTF8 = new TextEncoder();
 // const encoderUTF16LE = new TextEncoder('utf-16le');
@@ -90,23 +93,57 @@ export function encodeString(str: string, encoding?: BufferEncodingExt, bom?: bo
             return encodeUtf16LE(str, bom);
         }
     }
-    return Buffer.from(str, encoding);
+    // Base64 and hex use `Buffer` because it is fast and accepts malformed input.
+    return NodeBuffer.from(str, encoding);
 }
 
 export function encodeUtf16LE(str: string, bom = true): Uint8Array<ArrayBuffer> {
-    const buf = Buffer.from(str, 'utf16le');
-
-    if (bom) {
-        const target = Buffer.alloc(buf.length + 2);
-        target.writeUint16LE(BOM_BE);
-        buf.copy(target, 2);
-        return target;
-    }
-    return buf;
+    return encodeUtf16(str, bom, true);
 }
 
 export function encodeUtf16BE(str: string, bom = true): Uint8Array<ArrayBuffer> {
-    return swap16(encodeUtf16LE(str, bom));
+    return encodeUtf16(str, bom, false);
+}
+
+function encodeUtf16(str: string, bom: boolean, littleEndian: boolean): Uint8Array<ArrayBuffer> {
+    // Check the global `Buffer`: a browser doesn't have it.
+    return typeof Buffer === 'undefined'
+        ? encodeUtf16WithTypedArray(str, bom, littleEndian)
+        : encodeUtf16WithBuffer(str, bom, littleEndian);
+}
+
+function encodeUtf16WithBuffer(str: string, bom: boolean, littleEndian: boolean): Uint8Array<ArrayBuffer> {
+    const offset = bom ? 2 : 0;
+    // Every byte is written below, so there is no need to clear the memory first.
+    const buf = Buffer.allocUnsafe(str.length * 2 + offset);
+    if (bom) buf.writeUInt16LE(BOM);
+    buf.write(str, offset, 'utf16le');
+    return littleEndian ? buf : buf.swap16();
+}
+
+function encodeUtf16WithTypedArray(str: string, bom: boolean, littleEndian: boolean): Uint8Array<ArrayBuffer> {
+    const offset = bom ? 1 : 0;
+    const buffer = new ArrayBuffer((str.length + offset) * 2);
+
+    // Both loops copy each UTF-16 code unit, so a lone surrogate is kept as it is.
+    /* eslint-disable unicorn/prefer-code-point */
+    if (littleEndian === isLittleEndian) {
+        const units = new Uint16Array(buffer);
+        if (bom) units[0] = BOM;
+        for (let i = 0; i < str.length; ++i) {
+            units[i + offset] = str.charCodeAt(i);
+        }
+        return new Uint8Array(buffer);
+    }
+
+    // A `DataView` is slower, but it can write the byte order the machine doesn't use.
+    const view = new DataView(buffer);
+    if (bom) view.setUint16(0, BOM, littleEndian);
+    for (let i = 0; i < str.length; ++i) {
+        view.setUint16((i + offset) * 2, str.charCodeAt(i), littleEndian);
+    }
+    /* eslint-enable unicorn/prefer-code-point */
+    return new Uint8Array(buffer);
 }
 
 export function calcEncodingFromBom(data: TArrayBufferView): 'utf16be' | 'utf16le' | undefined {
@@ -121,20 +158,6 @@ export function calcEncodingFromBom(data: TArrayBufferView): 'utf16be' | 'utf16l
         }
     }
     return undefined;
-}
-
-function createTextDecoderUtf16BE() {
-    try {
-        const decoder = new TextDecoder('utf-16be');
-        return decoder;
-    } catch {
-        return {
-            encoding: 'utf-16be',
-            fatal: false,
-            ignoreBOM: false,
-            decode: (input: TArrayBufferView) => decoderUTF16LE.decode(swapBytes(input)),
-        };
-    }
 }
 
 export class UnsupportedEncodingError extends Error {

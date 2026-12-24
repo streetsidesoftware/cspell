@@ -1,6 +1,5 @@
-import assert from 'node:assert';
-
 import { renameFileReference, renameFileResource, urlOrReferenceToUrl } from '../common/index.js';
+import { assert } from '../errors/assert.js';
 import type { DirEntry, FileReference, FileResource } from '../models/index.js';
 import { fsCapabilities } from './capabilities.js';
 import { VFSErrorUnsupportedRequest } from './errors.js';
