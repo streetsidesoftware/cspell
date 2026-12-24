@@ -1,10 +1,10 @@
 import type { Command } from 'commander';
 
-import type { UpdateConfigOptions } from '../config/options.js';
-import { updateConfig } from '../config/updateConfig.js';
+import type { UpdateConfigOptions } from '../config/index.js';
+import { updateConfig } from '../config/index.js';
 import { collect, crOpt } from './commandHelpers.js';
 
-export function commandInit(prog: Command): Command {
+export function commandConfig(prog: Command): Command {
     const command = prog
         .command('config')
         .description('Update a CSpell configuration file.')
