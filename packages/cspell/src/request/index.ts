@@ -5,3 +5,4 @@ export type { ConfigInfo, ConfigLoadingOptions, RequestConfigLoader } from './Re
 export { createRequestConfigLoader } from './RequestConfigLoader.js';
 export type { RequestContext } from './RequestContext.js';
 export { createRequestContext, determineRoot } from './RequestContext.js';
+export { parseTrustLevel, trustLevelRule } from './trustLevel.js';

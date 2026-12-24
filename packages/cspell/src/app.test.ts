@@ -718,6 +718,42 @@ describe('Validate cli', () => {
         });
     });
 
+    describe('--trust-level', () => {
+        // The config uses `${env:NAME}`, which is an error below `full`.
+        const config = ['-c', pathFeat('trust-level/named/env.json')];
+        const file = pathFeat('trust-level/named/words.txt');
+
+        beforeEach(() => {
+            vi.stubEnv('CSPELL_TRUST_LEVEL', undefined);
+            vi.stubEnv('CSPELL_TEST_DICT_DIR', pathFeat('trust-level/named'));
+        });
+
+        afterEach(() => {
+            vi.unstubAllEnvs();
+        });
+
+        test.each`
+            command           | args
+            ${'lint'}         | ${[file]}
+            ${'trace'}        | ${['hello']}
+            ${'check'}        | ${[file]}
+            ${'suggestions'}  | ${['hello']}
+            ${'dictionaries'} | ${[]}
+        `('$command uses the level', async ({ command, args }) => {
+            const run = (level: string) =>
+                app.run(getCommander(), argv(command, ...config, '--trust-level', level, ...args));
+            await expect(run('full')).resolves.toBeUndefined();
+            await expect(run('none')).rejects.toThrow();
+            await expect(run('high')).rejects.toThrow('It must be "full", "low", or "zero".');
+        });
+
+        test('check reports an unknown CSPELL_TRUST_LEVEL once, not for a file', async () => {
+            vi.stubEnv('CSPELL_TRUST_LEVEL', 'high');
+            const result = app.run(getCommander(), argv('check', file));
+            await expect(result).rejects.toThrow('The environment variable CSPELL_TRUST_LEVEL must be');
+        });
+    });
+
     describe('the legacy glob behavior warning', () => {
         test.each`
             flags                            | warns

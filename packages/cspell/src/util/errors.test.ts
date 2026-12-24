@@ -1,6 +1,14 @@
 import { describe, expect, test } from 'vitest';
 
-import { applicationAssert, ApplicationError, CheckFailed, IOError, isErrorLike, toError } from './errors.js';
+import {
+    applicationAssert,
+    ApplicationError,
+    assertOrThrow,
+    CheckFailed,
+    IOError,
+    isErrorLike,
+    toError,
+} from './errors.js';
 
 const oc = (...params: Parameters<typeof expect.objectContaining>) => expect.objectContaining(...params);
 
@@ -52,6 +60,12 @@ describe('errors', () => {
     `('toError $error', ({ error, expected }) => {
         const e = toError(error);
         expect(e).toEqual(expected);
+    });
+
+    test('assertOrThrow throws the given class when the value is falsy', () => {
+        expect(() => assertOrThrow('value', CheckFailed, 'message')).not.toThrow();
+        expect(() => assertOrThrow('', CheckFailed, 'message')).toThrow(CheckFailed);
+        expect(() => assertOrThrow(undefined, CheckFailed, 'message')).toThrow('message');
     });
 
     test('IOError', () => {

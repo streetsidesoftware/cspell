@@ -3,7 +3,9 @@ import { toFileDirURL } from '@cspell/url';
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
 import type { FolderLookup } from '../files/index.js';
 import { createFolderLookup } from '../files/index.js';
+import type { ConfigTrustLevel } from '../options.js';
 import { applicationAssert } from '../util/errors.js';
+import { determineTrustLevel } from './trustLevel.js';
 
 /**
  * What one API request, such as a call to `lint`, sets for loading its config files.
@@ -17,6 +19,8 @@ export interface RequestContext {
     readonly isRootSpecified: boolean;
     readonly legacyGlobBehavior: boolean | undefined;
     readonly envSubstitution: boolean | undefined;
+    /** The lower of `--trust-level` and `CSPELL_TRUST_LEVEL`. */
+    readonly trustLevel: ConfigTrustLevel;
 }
 
 /**
@@ -26,6 +30,7 @@ export interface RequestContextOptions {
     readonly root?: string | undefined;
     readonly legacyGlobBehavior?: boolean | undefined;
     readonly envSubstitution?: boolean | undefined;
+    readonly trustLevel?: ConfigTrustLevel | undefined;
 }
 
 /**
@@ -45,6 +50,7 @@ export async function createRequestContext(
         isRootSpecified: root !== undefined,
         legacyGlobBehavior: options.legacyGlobBehavior,
         envSubstitution: options.envSubstitution,
+        trustLevel: determineTrustLevel(options.trustLevel),
     };
 }
 
