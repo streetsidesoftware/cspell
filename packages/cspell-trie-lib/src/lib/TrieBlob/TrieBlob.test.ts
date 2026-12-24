@@ -9,7 +9,7 @@ import { buildTrieNodeTrieFromWords } from '../TrieNode/TrieNodeBuilder.ts';
 import { createTrieBlob, createTrieBlobFromTrieRoot } from './createTrieBlob.ts';
 import { TrieBlob } from './TrieBlob.ts';
 import { TrieBlobBuilder } from './TrieBlobBuilder.ts';
-import { NodeChildIndexRefShift, NodeHeaderNumChildrenMask } from './TrieBlobFormat.ts';
+import { NodeChildIndexRefShift, NodeHeaderNumChildrenMask, NodeMaskCharByte } from './TrieBlobFormat.ts';
 
 const enUS = await readTrieBlobFromConfig('@cspell/dict-en_us/cspell-ext.json');
 
@@ -258,6 +258,68 @@ describe('TrieBlob encode/decode', () => {
         expect(NodeChildIndexRefShift, 'TrieBlob.NodeChildRefShift has changed, update #findNode.').toBe(8);
     });
 });
+
+describe('sorting the nodes in place', () => {
+    const words = [...'abcdefghijklmnopqrstuvwxyz'].flatMap((c) => [c, 'a' + c, c + 'é']);
+
+    test('trieBlobSort restores the child order', () => {
+        const trie = createTrieBlob(words);
+        const nodes = new Uint32Array(trie.nodes);
+
+        reverseChildren(nodes);
+        const unsorted = new TrieBlob(nodes, trie.stringTable, trie.info);
+        expect(words.every((w) => unsorted.has(w))).toBe(false);
+
+        trieBlobSort(nodes);
+        expect(nodes).toEqual(trie.nodes);
+        expect(words.every((w) => unsorted.has(w))).toBe(true);
+    });
+});
+
+/**
+ * Sort the children of every node in place, by character index.
+ *
+ * Nothing needs this today. It is kept as a reference for how to do it, because the logic is costly to work out again.
+ *
+ * `TrieBlob` used to do this each time it was created, because building a trie could leave children out of order.
+ * `TrieBlobBuilder` now sorts the nodes before it creates the `TrieBlob`.
+ *
+ * @param data - the nodes of a `TrieBlob`
+ */
+function trieBlobSort(data: Uint32Array<ArrayBuffer>): void {
+    const MaskNumChildren = NodeHeaderNumChildrenMask;
+    const MaskChildCharIndex = NodeMaskCharByte;
+
+    const limit = data.length;
+    let idx = 0;
+    let node = data[0];
+    let nc = node & MaskNumChildren;
+    for (; idx < limit; idx += nc + 1, node = data[idx], nc = node & MaskNumChildren) {
+        if (!nc) continue;
+        const start = idx + 1;
+        const end = start + nc;
+        let last = 0;
+        let i = start;
+        for (; i < end; ++i) {
+            const cIdx = data[i] & MaskChildCharIndex;
+            if (last >= cIdx) break;
+            last = cIdx;
+        }
+        if (i === end) continue;
+
+        const sorted = data.slice(start, end).sort((a, b) => (a & MaskChildCharIndex) - (b & MaskChildCharIndex));
+        sorted.forEach((v, i) => (data[start + i] = v));
+    }
+}
+
+/** Reverse the children of every node in place. */
+function reverseChildren(nodes: Uint32Array<ArrayBuffer>): void {
+    for (let i = 0; i < nodes.length; ++i) {
+        const numChildren = nodes[i] & NodeHeaderNumChildrenMask;
+        nodes.subarray(i + 1, i + 1 + numChildren).reverse();
+        i += numChildren;
+    }
+}
 
 function countNodesMatching(blob: TrieBlob, pattern: number, mask: number): number {
     let count = 0;
