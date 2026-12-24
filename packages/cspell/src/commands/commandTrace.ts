@@ -1,7 +1,7 @@
 import type { Command } from 'commander';
 import { Option as CommanderOption } from 'commander';
 
-import * as App from '../application.mjs';
+import * as App from '../application/index.js';
 import { console } from '../console.js';
 import { isDictionaryPathFormat } from '../emitters/DictionaryPathFormat.js';
 import { emitTraceResults } from '../emitters/traceEmitter.js';
