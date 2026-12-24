@@ -311,7 +311,7 @@ interface SuggestionOptions extends BaseOptions {
 interface DictionariesOptions {
   /**
    * The configuration file to use, or a list of them.
-   * A list merges in the order given: later files override earlier ones.
+   * A list merges in the order specified: later files override earlier ones.
    */
   config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
   /**
@@ -374,7 +374,7 @@ interface LegacyOptions {
 interface BaseOptions {
   /**
    * The configuration file to use, or a list of them.
-   * A list merges in the order given: later files override earlier ones.
+   * A list merges in the order specified: later files override earlier ones.
    */
   config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
   /**

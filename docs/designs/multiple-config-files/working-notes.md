@@ -11,7 +11,7 @@ source of truth.
 - [x] Approach: `--config` can be specified more than once.
 - [x] How the specified configs combine with the config found for each file: the closer config goes on top.
 - [x] A specified config that the search for a file finds again: it merges on top again, as an imported one does.
-- [x] How the specified configs merge with each other: as if one config imported them, in the order given.
+- [x] How the specified configs merge with each other: as if one config imported them, in the order specified.
 - [x] Settings that only the starting config uses: they follow the import rules too.
 - [ ] Build it for `cspell lint`.
 - [ ] Whether the change is breaking: decided on the code PR.

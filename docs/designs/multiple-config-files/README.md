@@ -22,9 +22,9 @@ cspell lint --config cspell.json --config cspell.ci.json "**"
 
 Specifying each config on the command line is an intuitive way to load more than one.
 
-The specified configs merge as if one config imported them, in the order given. The example above gives the same result
-as a config that imports `cspell.json` and then `cspell.ci.json`. Users who write that config today already know the
-rules. They cover every setting, including those that apply to the whole run, such as `files` and `ignorePaths`. Paths
+The specified configs merge as if one config imported them, in the order specified. The example above gives the same
+result as a config that imports `cspell.json` and then `cspell.ci.json`. Users who write that config today already know
+the rules. They cover every setting, including those that apply to the whole run, such as `files` and `ignorePaths`. Paths
 and globs resolve against each config's own folder.
 
 The config found for each file still merges on top, so a closer config overrides every specified config.

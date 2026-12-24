@@ -57,7 +57,7 @@ Check each approach against the [design principles](./design-principles.md):
 - **Keep false positives low.** Does it flag more words by default?
 - **Existing configs keep working.** Does it change a default or the meaning of an existing value?
 - **Same config, same result.** Would the CLI and the library, the ESLint plugin, or the extension disagree?
-- **A command changes only what the user named.** Does it write somewhere the user didn't ask for?
+- **A command changes only what the user asked for.** Does it write somewhere the user didn't ask for?
 - **Cost scales with the files checked.** Does it add per-file or per-word work?
 
 If the feature needs a new principle, agree on it before the decisions that depend on it.

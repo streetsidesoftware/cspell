@@ -279,7 +279,7 @@ export interface SuggestionOptions extends BaseOptions {
 export interface DictionariesOptions {
     /**
      * The configuration file to use, or a list of them.
-     * A list merges in the order given: later files override earlier ones.
+     * A list merges in the order specified: later files override earlier ones.
      */
     config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
 
@@ -354,7 +354,7 @@ export type LegacyFixes = Pick<BaseOptions, 'locale'>;
 export interface BaseOptions {
     /**
      * The configuration file to use, or a list of them.
-     * A list merges in the order given: later files override earlier ones.
+     * A list merges in the order specified: later files override earlier ones.
      */
     config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
 
@@ -515,7 +515,7 @@ export interface LinterCliOptions extends LinterOptions {
 
 export interface LinterCliCommandOptions extends Omit<LinterCliOptions, 'config' | 'verbose' | 'verboseLevel'> {
     /**
-     * The `--config` files, in the order given.
+     * The `--config` files, in the order specified.
      */
     config?: string[];
     /**
