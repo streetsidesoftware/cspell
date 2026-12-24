@@ -14,9 +14,7 @@ describe('file', () => {
 
     test('readFileText compressed', async () => {
         const file = pathToSample('cities.txt.gz');
-        const bytes = await fs.readFile(file);
         expect(await readFileText(file)).toContain('San Francisco\n');
-        expect(await readFileText(file, 'base64')).toBe(bytes.toString('base64'));
     });
 
     test('getStat', async () => {

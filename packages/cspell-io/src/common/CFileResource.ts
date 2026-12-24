@@ -1,7 +1,7 @@
 import { assert } from '../errors/assert.js';
-import type { BufferEncoding } from '../models/BufferEncoding.js';
+import type { BufferEncoding, TextEncoding } from '../models/BufferEncoding.js';
 import type { FileReference, FileResource, TextFileResource } from '../models/FileResource.js';
-import { decode, encodeString, isBinaryEncoding, isGZipped } from './encode-decode.js';
+import { decode, decodeToString, encodeString, isBinaryEncoding, isGZipped } from './encode-decode.js';
 import { gunzip } from './gunzip/index.js';
 
 export interface CFileResourceJson {
@@ -12,6 +12,15 @@ export interface CFileResourceJson {
     gz: boolean;
 }
 
+/**
+ * A file and its content.
+ *
+ * The content is never base64 or hex:
+ * - A string in `base64`, `base64url`, or `hex` is decoded into bytes.
+ * - Bytes are kept as they are.
+ *
+ * Either way, `encoding` is then `undefined`, because the encoding of the text is unknown.
+ */
 export class CFileResource implements TextFileResource {
     readonly baseFilename?: string | undefined;
     readonly url: URL;
@@ -29,8 +38,9 @@ export class CFileResource implements TextFileResource {
         gz: boolean | undefined,
     ) {
         this.url = url;
-        this.content = content;
-        this.encoding = encoding;
+        const isBinary = isBinaryEncoding(encoding);
+        this.content = isBinary && typeof content === 'string' ? encodeString(content, encoding) : content;
+        this.encoding = isBinary ? undefined : encoding;
         this.baseFilename = baseFilename ?? ((url.protocol !== 'data:' && url.pathname.split('/').pop()) || undefined);
         this.#gz = gz;
     }
@@ -42,7 +52,7 @@ export class CFileResource implements TextFileResource {
         return isGZipped(this.content);
     }
 
-    getText(encoding?: BufferEncoding): string {
+    getText(encoding?: TextEncoding): string {
         if (this.#text !== undefined) return this.#text;
         const text = typeof this.content === 'string' ? this.content : decode(this.content, encoding ?? this.encoding);
         this.#text = text;
@@ -121,22 +131,41 @@ export class CFileResource implements TextFileResource {
 }
 
 export function fromFileResource(fileResource: FileResource, encoding?: BufferEncoding): TextFileResource {
-    return CFileResource.from(encoding ? { ...fileResource, encoding } : fileResource);
+    const file = CFileResource.from(fileResource);
+    if (!encoding || encoding === file.encoding) return file;
+    return new CFileResource(file.url, file.content, encoding, file.baseFilename, file.gz);
 }
 
 /**
- * Decompress the content of a file if it is gzip compressed.
- * @param file - the file, as it was read.
- * @param decompress - `false` to keep the content as it is stored. That is the default for `base64`, `base64url`, and
- *   `hex`.
- * @returns the file with its content decompressed, or the same file when there is nothing to decompress.
+ * Turn a file into the content to use, from the content as it is stored.
+ *
+ * - Gzip compressed content is decompressed.
+ * - Content in `base64`, `base64url`, or `hex` is decoded into bytes. Those are also decompressed.
+ *
+ * @param file - the file as it is stored.
+ * @param encoding - the encoding of the stored content.
+ * @param decompress - `false` to leave compressed content as it is.
  */
-export async function decompressFileResource(
-    file: TextFileResource,
-    decompress: boolean = !isBinaryEncoding(file.encoding),
+export async function fromStoredFile(
+    file: FileResource,
+    encoding: BufferEncoding | undefined,
+    decompress: boolean = true,
 ): Promise<TextFileResource> {
-    if (!decompress || !isGZipped(file.content)) return file;
-    return CFileResource.from(file, await file.getBytes());
+    // A file that has such an encoding itself is decoded by `CFileResource`.
+    const isEncoded = isBinaryEncoding(encoding) && !isBinaryEncoding(file.encoding);
+    const stored = await unzip(fromFileResource(file, isEncoded ? undefined : encoding));
+    return isEncoded ? unzip(decodeStored(stored, encoding)) : stored;
+
+    async function unzip(file: TextFileResource): Promise<TextFileResource> {
+        if (!decompress || !isGZipped(file.content)) return file;
+        return CFileResource.from(file, await file.getBytes());
+    }
+}
+
+function decodeStored(file: FileResource, encoding: BufferEncoding): TextFileResource {
+    const { url, content, baseFilename } = file;
+    const text = typeof content === 'string' ? content : decodeToString(content);
+    return CFileResource.from(url, text, encoding, baseFilename);
 }
 
 export function renameFileResource(fileResource: FileResource, url: URL): FileResource {

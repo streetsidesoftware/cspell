@@ -208,19 +208,37 @@ describe('VirtualFs', () => {
     });
 
     test.each`
-        encoding       | inOptions
-        ${'base64'}    | ${true}
-        ${'base64'}    | ${false}
-        ${'base64url'} | ${false}
-        ${'hex'}       | ${true}
-        ${'hex'}       | ${false}
-    `('readFile compressed $encoding is the stored bytes, in options: $inOptions', async ({ encoding, inOptions }) => {
-        const url = toFileURL(ps('cities.txt.gz'));
+        encoding       | inOptions | content
+        ${'base64'}    | ${true}   | ${Buffer.from('café')}
+        ${'base64'}    | ${false}  | ${Buffer.from('café')}
+        ${'base64url'} | ${true}   | ${Buffer.from('café')}
+        ${'hex'}       | ${false}  | ${Buffer.from('café')}
+        ${'base64'}    | ${true}   | ${gzipSync('café')}
+        ${'hex'}       | ${false}  | ${gzipSync('café')}
+        ${'base64'}    | ${true}   | ${Buffer.from('\uFEFFcafé', 'utf16le')}
+    `('readFile decodes a file in $encoding, in options: $inOptions', async ({ encoding, inOptions, content }) => {
         const io = getDefaultVFileSystem();
+        const url = toFileURL(pathToTemp(`encoded.${encoding}.txt`));
+        await fsp.mkdir(new URL('.', url), { recursive: true });
+        await fsp.writeFile(url, content.toString(encoding));
         const result = await (inOptions ? io.readFile(url, encoding) : io.readFile({ url, encoding }));
-        const stored = await fsp.readFile(url);
-        expect(isGZipped(result.content)).toBe(true);
-        expect(result.getText()).toBe(stored.toString(encoding));
+        expect(result.content).toBeInstanceOf(Uint8Array);
+        expect(result.encoding).toBeUndefined();
+        expect(result.getText()).toBe('café');
+    });
+
+    test.each`
+        stored       | encoding
+        ${'base64'}  | ${undefined}
+        ${'base64'}  | ${'utf8'}
+        ${'base64'}  | ${'base64'}
+        ${undefined} | ${'base64'}
+    `('readFile a virtual file with base64 content, stored as: $stored, encoding: $encoding', async (params) => {
+        const { stored, encoding } = params;
+        const url = new URL('cspell-vfs:///base64.txt');
+        await virtualFs.fs.writeFile({ url, content: Buffer.from('hello').toString('base64'), encoding: stored });
+        const result = await virtualFs.fs.readFile(url, { encoding });
+        expect(result.getText()).toBe('hello');
     });
 
     test('readFile decompresses once', async () => {

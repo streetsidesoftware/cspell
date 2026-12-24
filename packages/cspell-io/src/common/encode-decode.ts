@@ -70,7 +70,7 @@ export function decode(data: TArrayBufferView, encoding?: BufferEncodingExt): st
 }
 
 /**
- * Check if an encoding shows the bytes of a file, not its text.
+ * Check if an encoding is for bytes, not for text.
  */
 export function isBinaryEncoding(encoding: BufferEncodingExt | undefined): encoding is 'base64' | 'base64url' | 'hex' {
     return encoding === 'base64' || encoding === 'base64url' || encoding === 'hex';

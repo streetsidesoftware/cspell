@@ -1,4 +1,4 @@
-import type { BufferEncoding } from './BufferEncoding.js';
+import type { BufferEncoding, TextEncoding } from './BufferEncoding.js';
 export interface FileReference {
     /**
      * The URL of the File
@@ -51,14 +51,13 @@ export interface TextFileResource extends FileResource {
     /**
      * Extract the text of the file.
      *
-     * The content must not be compressed, except with the encodings `base64`, `base64url`, and `hex`. `readFile`
-     * decompresses the content by default.
+     * The content must not be compressed. `readFile` decompresses the content by default.
      *
      * @param encoding - optional encoding to use when decoding the content.
      *   by default it uses the encoding of the file if one was specified, otherwise it uses `utf8`.
      *   If the content is a string, then the encoding is ignored.
      */
-    getText(encoding?: BufferEncoding): string;
+    getText(encoding?: TextEncoding): string;
 
     /**
      * Get the bytes of the file.

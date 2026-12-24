@@ -1,4 +1,4 @@
-import { createTextFileResource, decompressFileResource, urlOrReferenceToUrl } from '../common/index.js';
+import { fromStoredFile, urlOrReferenceToUrl } from '../common/index.js';
 import type { CSpellIO, ReadFileOptions } from '../CSpellIO.js';
 import { toReadFileOptions } from '../CSpellIO.js';
 import type { BufferEncoding, DirEntry, FileReference, FileResource, TextFileResource } from '../models/index.js';
@@ -32,7 +32,8 @@ export function cspellIOToFsProvider(cspellIO: CSpellIO): VFileSystemProvider {
     const fs: VProviderFileSystem = {
         providerInfo: { name },
         stat: (url) => cspellIO.getStat(url),
-        readFile: (url, options) => cspellIO.readFile(url, { ...options, decompress: false }),
+        readFile: (url, options) =>
+            cspellIO.readFile(urlOrReferenceToUrl(url), { ...options, encoding: undefined, decompress: false }),
         readDirectory: (url) => cspellIO.readDirectory(url),
         writeFile: (file) => cspellIO.writeFile(file.url, file.content),
         dispose,
@@ -107,8 +108,9 @@ export class WrappedProviderFs implements VFileSystemCore {
         try {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Read, 'readFile', url);
             const readOptions = toReadFileOptions(optionsOrEncoding);
-            const file = createTextFileResource(await this.fs.readFile(urlRef, readOptions), readOptions?.encoding);
-            return await decompressFileResource(file, readOptions?.decompress);
+            const encoding = readOptions?.encoding ?? (urlRef instanceof URL ? undefined : urlRef.encoding);
+            const file = await this.fs.readFile(urlRef, readOptions);
+            return await fromStoredFile(file, encoding, readOptions?.decompress);
         } catch (e) {
             this.logEvent('readFile', 'error', traceID, url, e instanceof Error ? e.message : '');
             throw wrapError(e);

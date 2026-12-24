@@ -4,14 +4,16 @@ import type { DirEntry, Stats } from './models/index.js';
 
 export interface ReadFileOptions {
     signal?: AbortSignal;
-    encoding?: BufferEncoding;
+    /**
+     * The encoding of the file.
+     *
+     * A file in `base64`, `base64url`, or `hex` is decoded into bytes.
+     */
+    encoding?: BufferEncoding | undefined;
     /**
      * Decompress the content if it is gzip compressed.
      *
-     * Set it to `false` to get the content as it is stored.
-     *
-     * The default is `true`, except with the encodings `base64`, `base64url`, and `hex`. They show the bytes of the file
-     * as it is stored.
+     * Set it to `false` to keep the content compressed.
      *
      * @default true
      */

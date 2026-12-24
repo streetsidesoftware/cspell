@@ -1,6 +1,7 @@
 import { promises as fs } from 'node:fs';
 import { basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 import { describe, expect, test } from 'vitest';
 
@@ -41,7 +42,6 @@ describe('CSpellIONode', () => {
         options                  | compressed
         ${undefined}             | ${false}
         ${'utf8'}                | ${false}
-        ${'base64'}              | ${true}
         ${{ decompress: true }}  | ${false}
         ${{ decompress: false }} | ${true}
     `('readFile compressed $options', async ({ options, compressed }) => {
@@ -51,19 +51,23 @@ describe('CSpellIONode', () => {
     });
 
     test.each`
-        encoding       | inOptions
-        ${'base64'}    | ${true}
-        ${'base64'}    | ${false}
-        ${'base64url'} | ${false}
-        ${'hex'}       | ${true}
-        ${'hex'}       | ${false}
-    `('readFile compressed $encoding is the stored bytes, in options: $inOptions', async ({ encoding, inOptions }) => {
-        const url = toFileURL(ps('cities.txt.gz'));
+        encoding       | inOptions | content
+        ${'base64'}    | ${true}   | ${Buffer.from('café')}
+        ${'base64'}    | ${false}  | ${Buffer.from('café')}
+        ${'base64url'} | ${true}   | ${Buffer.from('café')}
+        ${'hex'}       | ${false}  | ${Buffer.from('café')}
+        ${'base64'}    | ${true}   | ${gzipSync('café')}
+        ${'hex'}       | ${false}  | ${gzipSync('café')}
+        ${'base64'}    | ${true}   | ${Buffer.from('\uFEFFcafé', 'utf16le')}
+    `('readFile decodes a file in $encoding, in options: $inOptions', async ({ encoding, inOptions, content }) => {
         const io = new CSpellIONode();
+        const url = toFileURL(pathToTemp(`encoded.${encoding}.txt`));
+        await fs.mkdir(new URL('.', url), { recursive: true });
+        await fs.writeFile(url, content.toString(encoding));
         const result = await (inOptions ? io.readFile(url, encoding) : io.readFile({ url, encoding }));
-        const stored = await fs.readFile(url);
-        expect(isGZipped(result.content)).toBe(true);
-        expect(result.getText()).toBe(stored.toString(encoding));
+        expect(result.content).toBeInstanceOf(Uint8Array);
+        expect(result.encoding).toBeUndefined();
+        expect(result.getText()).toBe('café');
     });
 
     const urlCities =

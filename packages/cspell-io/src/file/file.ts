@@ -6,8 +6,7 @@ import type { Stats } from '../models/index.js';
 /**
  * Read the text of a file.
  *
- * A gzip compressed file is decompressed. With `base64`, `base64url`, or `hex`, the result is the bytes of the file as
- * it is stored.
+ * A gzip compressed file is decompressed. A file in `base64`, `base64url`, or `hex` is decoded.
  *
  * @param filename - the file to read.
  * @param encoding - the encoding of the file, `utf8` by default.

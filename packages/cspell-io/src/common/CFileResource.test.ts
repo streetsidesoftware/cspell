@@ -91,6 +91,19 @@ describe('CFileResource', () => {
             expect(cFileResource.gz).toEqual(gz);
         });
 
+        test.each`
+            content                 | encoding
+            ${'aGVsbG8='}           | ${'base64'}
+            ${'68656c6c6f'}         | ${'hex'}
+            ${Buffer.from('hello')} | ${'base64'}
+        `('content in $encoding is binary: $content', async ({ content, encoding }) => {
+            const file = CFileResource.from({ url: new URL('https://example.com/file.txt'), content, encoding });
+            expect(file.content).toEqual(Buffer.from('hello'));
+            expect(file.encoding).toBeUndefined();
+            expect(file.getText()).toBe('hello');
+            expect(await file.getBytes()).toEqual(Buffer.from('hello'));
+        });
+
         test('binary data', async () => {
             const text = 'Hello, world!';
             const encoder = new TextEncoder();
