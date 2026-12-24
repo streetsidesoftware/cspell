@@ -90,7 +90,7 @@ export function encodeString(str: string, encoding?: BufferEncodingExt, bom?: bo
             return encodeUtf16LE(str, bom);
         }
     }
-    // `Buffer` is much faster than the alternatives, and it accepts malformed base64 and hex.
+    // Base64 and hex use `Buffer` because it is fast and accepts malformed input.
     return Buffer.from(str, encoding);
 }
 
