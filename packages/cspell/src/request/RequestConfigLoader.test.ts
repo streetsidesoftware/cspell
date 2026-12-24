@@ -165,7 +165,7 @@ describe('loadConfig', () => {
         expect(resultConfig).toHaveProperty('__importRef');
     });
 
-    test('several named files merge in the order given', async () => {
+    test('several specified files merge in order', async () => {
         const multiple = path.relative(process.cwd(), j(samples, 'config-search/multiple-configs'));
         const files = [j(multiple, 'ci/cspell.ci.json'), j(multiple, 'cspell.base.json')];
 
@@ -218,7 +218,7 @@ describe('loadConfig', () => {
         expect(result.stopConfigSearchAt).toBeUndefined();
     });
 
-    test('a folder named as the config is listed as given', async () => {
+    test('a folder specified as the config is listed, with an error', async () => {
         const folder = j(samples, 'config-search') + path.sep;
 
         const result = await loadConfig(folder, samples);
@@ -235,7 +235,7 @@ describe('loadConfigOrThrow', () => {
         delete process.env[environmentKeys.CSPELL_DEFAULT_CONFIG_PATH];
     });
 
-    test('a config named in CSPELL_CONFIG_PATH that cannot be read', async () => {
+    test('a config specified by CSPELL_CONFIG_PATH that cannot be read', async () => {
         const missing = j(environmentSamples, 'missing.json');
         process.env[environmentKeys.CSPELL_CONFIG_PATH] = missing;
 

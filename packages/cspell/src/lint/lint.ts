@@ -522,8 +522,8 @@ function getLoggerFromReporter(reporter: Pick<FinalizedReporter, 'info' | 'error
 }
 
 async function generateGitIgnore(roots: string | string[] | undefined, root: string): Promise<GitIgnore> {
-    const given = (typeof roots === 'string' ? [roots] : roots || []).filter((r) => !!r);
-    const gitignoreRoots = given.length ? given : [(await findRepoRoot(root)) || root];
+    const specifiedRoots = (typeof roots === 'string' ? [roots] : roots || []).filter((r) => !!r);
+    const gitignoreRoots = specifiedRoots.length ? specifiedRoots : [(await findRepoRoot(root)) || root];
     return new GitIgnore(gitignoreRoots.map((p) => path.resolve(p)));
 }
 

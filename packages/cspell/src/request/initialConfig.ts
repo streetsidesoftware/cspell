@@ -43,10 +43,10 @@ export interface InitialConfig extends ConfigInfo, Disposable {
 export async function determineInitialConfig(options: InitialConfigOptions): Promise<InitialConfig> {
     const lookup = createFolderLookup();
     const context = await createRequestContext(options, lookup);
-    const givenStops = await resolveStopFolders(options.stopConfigSearchAt, lookup);
+    const stopFolders = await resolveStopFolders(options.stopConfigSearchAt, lookup);
     const configLoader = createRequestConfigLoader(context);
     try {
-        const configInfo = await configLoader.loadConfigOrThrow(options.config, givenStops);
+        const configInfo = await configLoader.loadConfigOrThrow(options.config, stopFolders);
         return {
             ...configInfo,
             config: mergeSettings(configInfo.config, settingsFromOptions(options)),

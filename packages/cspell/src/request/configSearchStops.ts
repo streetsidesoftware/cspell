@@ -31,21 +31,21 @@ async function resolveStopFolder(folder: string, lookup: FolderLookup): Promise<
  * Work out where the search for each file's config stops.
  *
  * Unless the config loaded at startup was found by searching, the search stops at the root without looking in it. A
- * given stop at or above the root takes its place.
+ * stop folder at or above the root takes its place.
  *
  * When the search at startup found no config, the stop at the root changes nothing: that search already looked in the
  * root and above it.
  *
- * @param givenStops - the resolved `--stop-config-search-at` folders.
+ * @param stopFolders - the resolved `--stop-config-search-at` folders.
  * @param configFoundBySearch - the config loaded at startup was found by searching.
  */
 export function calcFileConfigSearchStops(
-    givenStops: readonly URL[] | undefined,
+    stopFolders: readonly URL[] | undefined,
     root: URL,
     configFoundBySearch: boolean,
 ): (URL | StopAtLocation)[] | undefined {
-    const stops: (URL | StopAtLocation)[] = givenStops ? [...givenStops] : [];
-    if (!configFoundBySearch && !givenStops?.some((given) => root.href.startsWith(given.href))) {
+    const stops: (URL | StopAtLocation)[] = stopFolders ? [...stopFolders] : [];
+    if (!configFoundBySearch && !stopFolders?.some((folder) => root.href.startsWith(folder.href))) {
         stops.push({ url: root, exclusive: true });
     }
     return stops.length ? stops : undefined;
