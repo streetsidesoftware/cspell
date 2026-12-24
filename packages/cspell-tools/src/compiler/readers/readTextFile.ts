@@ -1,21 +1,22 @@
 import { promises as fs } from 'node:fs';
 
-import { decompress } from '../../gzip/index.ts';
+import { decompress, isGZipped } from '../../gzip/index.ts';
 
-const isGzFile = /\.gz$/;
-
-export function readTextFile(filename: string): Promise<string> {
-    const content = readFile(filename).then((buffer) => {
-        return new TextDecoder('utf-8').decode(buffer);
-    });
-    return content;
+export async function readTextFile(filename: string): Promise<string> {
+    const buffer = await readFile(filename);
+    return new TextDecoder(detectEncoding(buffer)).decode(buffer);
 }
 
-export function readFile(filename: string): Promise<Uint8Array<ArrayBuffer>> {
-    const content = fs
-        .readFile(filename)
-        .then(async (buffer) => (isGzFile.test(filename) ? decompress(buffer) : buffer));
-    return content;
+/** Detect the encoding of text from its byte order marker. */
+function detectEncoding(data: Uint8Array): 'utf8' | 'utf-16le' | 'utf-16be' {
+    if (data[0] === 0xff && data[1] === 0xfe) return 'utf-16le';
+    if (data[0] === 0xfe && data[1] === 0xff) return 'utf-16be';
+    return 'utf8';
+}
+
+export async function readFile(filename: string): Promise<Uint8Array<ArrayBuffer>> {
+    const buffer = await fs.readFile(filename);
+    return isGZipped(buffer) ? decompress(buffer) : buffer;
 }
 
 export async function readTextFileLines(filename: string): Promise<string[]> {
