@@ -4,7 +4,6 @@ import { Buffer } from 'node:buffer';
 import { describe, expect, test } from 'vitest';
 
 import { decode, decodeToString, encodeString } from './encode-decode.js';
-import { arrayBufferViewToBuffer } from './nodeBuffer.js';
 
 const samples = ['This is a bit of text'];
 
@@ -76,7 +75,7 @@ describe('encode-decode', () => {
         ${sampleText} | ${'base64'}    | ${'YSDEgCDwkICAIOaWhyDwn6aE' /* cspell:cspell:disable-line */}
         ${sampleText} | ${'base64url'} | ${'YSDEgCDwkICAIOaWhyDwn6aE' /* cspell:cspell:disable-line */}
     `('decode $data $encoding', ({ data, encoding, expected }) => {
-        const result = decode(aBuffer(data), encoding);
+        const result = decode(aBytes(data), encoding);
         expect(result).toEqual(expected);
     });
 
@@ -114,16 +113,6 @@ describe('encode-decode', () => {
         },
     );
 });
-
-function aBuffer(
-    data: string | Buffer<ArrayBuffer> | ArrayBufferView<ArrayBuffer>,
-    encoding?: BufferEncoding,
-): Buffer<ArrayBuffer> {
-    if (typeof data === 'string') {
-        return Buffer.from(data, encoding);
-    }
-    return data instanceof Buffer ? Buffer.from(data) : Buffer.from(arrayBufferViewToBuffer(data));
-}
 
 function aBytes(data: string | ArrayBufferView<ArrayBuffer>, encoding?: BufferEncoding): Uint8Array<ArrayBuffer>;
 function aBytes(data: string | ArrayBufferView, encoding?: BufferEncoding): Uint8Array;

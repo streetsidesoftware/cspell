@@ -7,6 +7,7 @@ import { toUint8Array } from './arrayBuffers.js';
 import type { BufferEncodingExt, TextEncodingExt } from './BufferEncoding.js';
 import { arrayBufferViewToBuffer } from './nodeBuffer.js';
 
+const BOM = '\uFEFF';
 const BOM_BE = 0xfeff;
 const BOM_LE = 0xfffe;
 
@@ -103,15 +104,12 @@ export function encodeUtf16BE(str: string, bom = true): Uint8Array<ArrayBuffer> 
 }
 
 function encodeUtf16(str: string, bom: boolean, littleEndian: boolean): Uint8Array<ArrayBuffer> {
-    const start = bom ? 2 : 0;
-    const view = new DataView(new ArrayBuffer(start + str.length * 2));
-    if (bom) {
-        view.setUint16(0, BOM_BE, littleEndian);
-    }
-    for (let i = 0, pos = start; i < str.length; ++i, pos += 2) {
+    const text = bom ? BOM + str : str;
+    const view = new DataView(new ArrayBuffer(text.length * 2));
+    for (let i = 0; i < text.length; ++i) {
         // Copy each UTF-16 code unit, so a lone surrogate is kept as it is.
         // eslint-disable-next-line unicorn/prefer-code-point
-        view.setUint16(pos, str.charCodeAt(i), littleEndian);
+        view.setUint16(i * 2, text.charCodeAt(i), littleEndian);
     }
     return new Uint8Array(view.buffer);
 }
