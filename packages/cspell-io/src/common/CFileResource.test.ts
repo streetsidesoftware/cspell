@@ -5,6 +5,7 @@ import zlib from 'node:zlib';
 import { describe, expect, test } from 'vitest';
 
 import { CFileResource, decodeFileResource, fromFileResource, renameFileResource } from './CFileResource.js';
+import { isGZipped } from './encode-decode.js';
 
 const gzip = promisify(zlib.gzip);
 
@@ -180,4 +181,23 @@ describe('CFileResource', () => {
             expect(renamed.gz).toBe(gz);
         },
     );
+
+    test.each`
+        times | expected
+        ${1}  | ${false}
+        ${2}  | ${false}
+        ${3}  | ${true}
+    `('decodeFileResource content compressed $times times', async ({ times, expected }) => {
+        let content = Buffer.from('hello');
+        for (let i = 0; i < times; ++i) content = zlib.gzipSync(content);
+        const file = await decodeFileResource({ url: new URL('https://example.com/file.txt'), content });
+        expect(isGZipped(file.content)).toBe(expected);
+    });
+
+    test('fromFileResource keeps gz with an encoding', async () => {
+        const url = new URL('https://example.com/file.txt');
+        const file = await decodeFileResource({ url, content: zlib.gzipSync('hello') });
+        expect(fromFileResource(file).gz).toBe(true);
+        expect(fromFileResource(file, 'utf8').gz).toBe(true);
+    });
 });

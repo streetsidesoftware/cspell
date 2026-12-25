@@ -115,7 +115,7 @@ export class CFileResource implements TextFileResource {
 }
 
 export function fromFileResource(fileResource: FileResource, encoding?: BufferEncoding): TextFileResource {
-    return CFileResource.from(encoding ? { ...fileResource, encoding } : fileResource);
+    return CFileResource.from(encoding ? { ...fileResource, gz: fileResource.gz, encoding } : fileResource);
 }
 
 /**
@@ -152,10 +152,13 @@ export async function decodeFileResource(file: FileResource, encoding?: BufferEn
     );
 }
 
+/** Some files are compressed twice. */
+const maxDecompressPasses = 2;
+
 async function decompress(content: FileResource['content']): Promise<FileResource['content']> {
     if (typeof content === 'string') return content;
     let data = content;
-    while (isGZipped(data)) {
+    for (let i = 0; i < maxDecompressPasses && isGZipped(data); ++i) {
         data = await gunzip(data);
     }
     return data;
