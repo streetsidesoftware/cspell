@@ -358,7 +358,7 @@ async function determineFilesToCheck(
                 );
             }
         }
-        const { gitIgnore, allGlobs } = globInfo;
+        const { allGlobs } = globInfo;
         const { root } = cfg;
         const globMatcher = await buildExcludeGlobMatcher();
         const enableGlobDot = cfg.enableGlobDot ?? configInfo.config.enableGlobDot;
@@ -382,11 +382,9 @@ async function determineFilesToCheck(
             : cliFiles || [];
 
         const opFilterExcludedFiles = opFilter(filterOutExcludedFilesFn(globMatcher));
-        const filtered =
-            !cfg.options.forceCheck && gitIgnore ? await gitIgnore.filterOutIgnored(foundFiles) : foundFiles;
-        const files = isAsyncIterable(filtered)
-            ? pipeAsync(filtered, opFilterExcludedFiles, filesToProcessAsync)
-            : filesToProcess(pipe(filtered, opFilterExcludedFiles));
+        const files = isAsyncIterable(foundFiles)
+            ? pipeAsync(foundFiles, opFilterExcludedFiles, filesToProcessAsync)
+            : filesToProcess(pipe(foundFiles, opFilterExcludedFiles));
 
         return files;
     }
