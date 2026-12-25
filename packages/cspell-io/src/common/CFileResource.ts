@@ -101,8 +101,9 @@ export class CFileResource implements TextFileResource {
     }
 }
 
-export function fromFileResource(fileResource: FileResource, encoding?: BufferEncoding): TextFileResource {
-    return CFileResource.from(encoding ? { ...fileResource, encoding } : fileResource);
+export function fromFileResource(file: FileResource, encoding?: BufferEncoding): TextFileResource {
+    if (!encoding) return CFileResource.from(file);
+    return CFileResource.from(file.url, file.content, encoding, file.baseFilename);
 }
 
 /**
@@ -115,7 +116,8 @@ export function fromFileResource(fileResource: FileResource, encoding?: BufferEn
  *
  * @param file - the file resource to decode. It isn't changed.
  * @param encoding - optional encoding, such as `base64` for how the content is stored, or `utf16le` for its text.
- *   By default, it uses the encoding of the file resource.
+ *   By default, it uses the encoding of the file resource. If that is `base64`, `base64url`, or `hex`, it is always used
+ *   to decode the content.
  * @returns a new file resource. Its `encoding` is `undefined` if the encoding of the text is unknown. Use `getText()`
  *   to get the text.
  */
@@ -147,6 +149,14 @@ async function decompress(content: FileResource['content']): Promise<FileResourc
     return data;
 }
 
-export function renameFileResource(fileResource: FileResource, url: URL): FileResource {
-    return CFileResource.from({ ...fileResource, url });
+/**
+ * Create a copy of a file resource with a different URL.
+ *
+ * @param file - the file resource to copy. It isn't changed.
+ * @param url - the new URL
+ * @param baseFilename - optional new base filename. By default, the base filename of the file resource is kept.
+ * @returns a new file resource with the same content and encoding.
+ */
+export function renameFileResource(file: FileResource, url: URL, baseFilename?: string): FileResource {
+    return CFileResource.from(url, file.content, file.encoding, baseFilename ?? file.baseFilename);
 }

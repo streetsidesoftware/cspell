@@ -4,10 +4,23 @@ import zlib from 'node:zlib';
 
 import { describe, expect, test } from 'vitest';
 
-import { CFileResource, decodeFileResource, fromFileResource } from './CFileResource.js';
+import type { FileResource } from '../models/FileResource.js';
+import { CFileResource, decodeFileResource, fromFileResource, renameFileResource } from './CFileResource.js';
 import { isGZipped } from './encode-decode.js';
 
 const gzip = promisify(zlib.gzip);
+
+class FileWithGetters implements FileResource {
+    constructor(readonly url: URL) {}
+
+    get content(): string {
+        return 'hello';
+    }
+
+    get baseFilename(): string {
+        return 'original.txt';
+    }
+}
 
 describe('CFileResource', () => {
     describe('from', () => {
@@ -160,6 +173,40 @@ describe('CFileResource', () => {
             expect(cFileResource.getText()).toEqual(content);
             expect(cFileResource.encoding).toEqual(fileResource.encoding);
             expect(cFileResource.baseFilename).toBe('file.txt');
+        });
+
+        test.each`
+            encoding     | expected
+            ${undefined} | ${undefined}
+            ${'utf8'}    | ${'utf8'}
+        `('should accept a file resource with getters, encoding: $encoding', ({ encoding, expected }) => {
+            const url = new URL('https://example.com/file.txt');
+            const file = fromFileResource(new FileWithGetters(url), encoding);
+            expect(file.url).toBe(url);
+            expect(file.getText()).toBe('hello');
+            expect(file.encoding).toBe(expected);
+            expect(file.baseFilename).toBe('original.txt');
+        });
+    });
+
+    describe('renameFileResource', () => {
+        test.each`
+            baseFilename     | expected
+            ${undefined}     | ${'original.txt'}
+            ${'renamed.txt'} | ${'renamed.txt'}
+        `('baseFilename: $baseFilename', ({ baseFilename, expected }) => {
+            const url = new URL('https://example.com/new.txt');
+            const file = renameFileResource(new FileWithGetters(new URL('file.txt', url)), url, baseFilename);
+            expect(file.url).toBe(url);
+            expect(file.content).toBe('hello');
+            expect(file.baseFilename).toBe(expected);
+        });
+
+        test('should use the new URL when there is no base filename', () => {
+            const url = new URL('https://example.com/new.txt');
+            const file = renameFileResource({ url: new URL('file.txt', url), content: 'hello', encoding: 'utf8' }, url);
+            expect(file.baseFilename).toBe('new.txt');
+            expect(file.encoding).toBe('utf8');
         });
     });
 
