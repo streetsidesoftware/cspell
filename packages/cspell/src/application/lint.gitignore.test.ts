@@ -44,6 +44,7 @@ describe('the default .gitignore root follows the root', () => {
             await write(file, 'zqxword\n');
         }
         await write('cspell.json', '{"version": "0.2"}\n');
+        await write('explicit.cspell.json', '{"version": "0.2", "ignorePaths": ["**/ignored-by-outer.md"]}\n');
     });
 
     afterAll(async () => {
@@ -60,10 +61,10 @@ describe('the default .gitignore root follows the root', () => {
         await fsp.writeFile(filePath, content);
     }
 
-    async function checkedFiles(options: LinterCliOptions): Promise<string[]> {
+    async function checkedFiles(options: LinterCliOptions, fileGlobs: string[] = ['**/*.md']): Promise<string[]> {
         const reporter = new InMemoryReporter();
         const config = path.join(tmp, 'cspell.json');
-        await lint(['**/*.md'], { config, gitignore: true, ...options }, reporter);
+        await lint(fileGlobs, { config, gitignore: true, ...options }, reporter);
         const files = reporter.issues.map((i) => toPosix(path.relative(tmp, fileURLToPath(i.uri || ''))));
         return [...new Set(files)].sort();
     }
@@ -101,6 +102,25 @@ describe('the default .gitignore root follows the root', () => {
             'plain-parent/plain/ignored-by-parent.md',
             'plain-parent/plain/ok.md',
         ]);
+    });
+
+    function explicitOptions(): LinterCliOptions {
+        return {
+            root: path.join(tmp, 'outer/cache/clone'),
+            config: path.join(tmp, 'explicit.cspell.json'),
+        };
+    }
+    const expectedExplicitFiles = ['outer/cache/clone/ignored-by-clone.md', 'outer/cache/clone/ok.md'];
+
+    test('explicit files ignore .gitignore but respect ignorePaths', async () => {
+        const files = cloneFiles.map((file) => path.join(tmp, file));
+        expect(await checkedFiles({ ...explicitOptions(), files }, [])).toEqual(expectedExplicitFiles);
+    });
+
+    test('files in a file list ignore .gitignore but respect ignorePaths', async () => {
+        await write('file-list.txt', cloneFiles.map((file) => path.join(tmp, file)).join('\n'));
+        const fileList = [path.join(tmp, 'file-list.txt')];
+        expect(await checkedFiles({ ...explicitOptions(), fileList }, [])).toEqual(expectedExplicitFiles);
     });
 });
 
