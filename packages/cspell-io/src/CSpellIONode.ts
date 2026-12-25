@@ -1,7 +1,7 @@
 import { isServiceResponseSuccess, ServiceBus } from '@cspell/cspell-service-bus';
 
 import { isFileReference, toFileReference, toFileResourceRequest } from './common/CFileReference.js';
-import { CFileResource, fromStoredFile } from './common/CFileResource.js';
+import { CFileResource, decodeFileResource } from './common/CFileResource.js';
 import { compareStats } from './common/stat.js';
 import type { CSpellIO, ReadFileOptionsOrEncoding } from './CSpellIO.js';
 import { toReadFileOptions } from './CSpellIO.js';
@@ -26,7 +26,7 @@ export class CSpellIONode implements CSpellIO {
         if (!isServiceResponseSuccess(res)) {
             throw genError(res.error, 'readFile');
         }
-        return res.value.then((file) => fromStoredFile(file, ref.encoding, readOptions?.decompress));
+        return res.value.then((file) => decodeFileResource(file, ref.encoding));
     }
     readDirectory(urlOrFilename: string | URL): Promise<DirEntry[]> {
         const ref = toFileReference(urlOrFilename);

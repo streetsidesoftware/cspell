@@ -39,15 +39,14 @@ describe('CSpellIONode', () => {
     });
 
     test.each`
-        options                  | compressed
-        ${undefined}             | ${false}
-        ${'utf8'}                | ${false}
-        ${{ decompress: true }}  | ${false}
-        ${{ decompress: false }} | ${true}
-    `('readFile compressed $options', async ({ options, compressed }) => {
+        options
+        ${undefined}
+        ${'utf8'}
+        ${{ encoding: 'utf8' }}
+    `('readFile compressed $options', async ({ options }) => {
         const result = await new CSpellIONode().readFile(ps('cities.txt.gz'), options);
         expect(result.gz).toBe(true);
-        expect(isGZipped(result.content)).toBe(compressed);
+        expect(isGZipped(result.content)).toBe(false);
     });
 
     test.each`
@@ -162,9 +161,11 @@ describe('CSpellIONode', () => {
         await expect(cspellIo.readFile(filename)).rejects.toEqual(expected);
     });
 
-    test('getText fails on compressed content', async () => {
-        const result = await new CSpellIONode().readFile(ps('cities.txt.gz'), { decompress: false });
-        expect(() => result.getText()).toThrowError('Compressed content must be decompressed');
+    test('readFile a file that was compressed twice', async () => {
+        const url = toFileURL(pathToTemp('twice.txt.gz'));
+        await fs.mkdir(new URL('.', url), { recursive: true });
+        await fs.writeFile(url, gzipSync(gzipSync('hello')));
+        expect((await new CSpellIONode().readFile(url)).getText()).toBe('hello');
     });
 
     const stats = {

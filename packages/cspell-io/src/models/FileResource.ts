@@ -51,7 +51,7 @@ export interface TextFileResource extends FileResource {
     /**
      * Extract the text of the file.
      *
-     * The content must not be compressed. `readFile` decompresses the content by default.
+     * The content must not be compressed. `readFile` decompresses it.
      *
      * @param encoding - optional encoding to use when decoding the content.
      *   by default it uses the encoding of the file if one was specified, otherwise it uses `utf8`.
@@ -61,12 +61,9 @@ export interface TextFileResource extends FileResource {
 
     /**
      * Get the bytes of the file.
-     * @param gunzip - gunzip the data.
-     *   - `true` or `undefined` to gunzip the data if it is gzip compressed.
-     *   - `false` to return the data as is.
      * @returns the bytes of the file.
      */
-    getBytes(gunzip?: boolean): Promise<Uint8Array<ArrayBuffer>>;
+    getBytes(): Promise<Uint8Array<ArrayBuffer>>;
 }
 
 export type UrlOrFilename = string | URL;

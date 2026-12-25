@@ -190,21 +190,18 @@ describe('VirtualFs', () => {
     });
 
     test.each`
-        options                  | compressed
-        ${undefined}             | ${false}
-        ${'utf8'}                | ${false}
-        ${{ decompress: true }}  | ${false}
-        ${{ decompress: false }} | ${true}
-    `('readFile compressed $options', async ({ options, compressed }) => {
+        options
+        ${undefined}
+        ${'utf8'}
+        ${{ encoding: 'utf8' }}
+    `('readFile compressed $options', async ({ options }) => {
         const url = toFileURL(ps('cities.txt.gz'));
         const result = await getDefaultVFileSystem().readFile(url, options);
         expect(result.url).toEqual(url);
         expect(result.gz).toBe(true);
-        expect(isGZipped(result.content)).toBe(compressed);
+        expect(isGZipped(result.content)).toBe(false);
         const text = gunzipSync(await fsp.readFile(url)).toString('utf8');
         expect(new TextDecoder().decode(await result.getBytes())).toBe(text);
-        expect(new TextDecoder().decode(await result.getBytes(true))).toBe(text);
-        expect(isGZipped(await result.getBytes(false))).toBe(compressed);
     });
 
     test.each`
@@ -267,13 +264,11 @@ describe('VirtualFs', () => {
         expect(result.getText()).toBe('hello');
     });
 
-    test('readFile decompresses once', async () => {
-        const url = toFileURL(pathToTemp('twice.txt.gz.gz'));
-        const zipped = await fsp.readFile(ps('cities.txt.gz'));
+    test('readFile a file that was compressed twice', async () => {
+        const url = toFileURL(pathToTemp('twice.txt.gz'));
         await fsp.mkdir(new URL('.', url), { recursive: true });
-        await fsp.writeFile(url, gzipSync(zipped));
-        const result = await getDefaultVFileSystem().readFile(url);
-        expect(result.content).toEqual(new Uint8Array(zipped));
+        await fsp.writeFile(url, gzipSync(gzipSync('hello')));
+        expect((await getDefaultVFileSystem().readFile(url)).getText()).toBe('hello');
     });
 
     test.each`

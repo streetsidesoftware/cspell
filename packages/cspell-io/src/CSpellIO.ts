@@ -10,15 +10,6 @@ export interface ReadFileOptions {
      * A file in `base64`, `base64url`, or `hex` is decoded into bytes.
      */
     encoding?: BufferEncoding | undefined;
-    /**
-     * Decompress the content if it is gzip compressed.
-     *
-     * Set it to `false` to keep the content compressed. A compressed file in `base64`, `base64url`, or `hex` can't be read
-     * that way, because it has to be decompressed before it is decoded.
-     *
-     * @default true
-     */
-    decompress?: boolean | undefined;
 }
 
 export type ReadFileOptionsOrEncoding = ReadFileOptions | BufferEncoding;
@@ -27,7 +18,7 @@ export interface CSpellIO {
     /**
      * Read a file.
      *
-     * Gzip compressed content is decompressed by default. See the `decompress` option.
+     * Gzip compressed content is decompressed.
      *
      * @param urlOrFilename - uri of the file to read
      * @param options - optional options for reading the file.

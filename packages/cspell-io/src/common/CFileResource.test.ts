@@ -4,7 +4,7 @@ import zlib from 'node:zlib';
 
 import { describe, expect, test } from 'vitest';
 
-import { CFileResource, fromFileResource } from './CFileResource.js';
+import { CFileResource, decodeFileResource, fromFileResource, renameFileResource } from './CFileResource.js';
 
 const gzip = promisify(zlib.gzip);
 
@@ -96,11 +96,10 @@ describe('CFileResource', () => {
             ${'aGVsbG8='}           | ${'base64'}
             ${'68656c6c6f'}         | ${'hex'}
             ${Buffer.from('hello')} | ${'base64'}
-        `('content in $encoding is binary: $content', async ({ content, encoding }) => {
+        `('keeps the content and encoding as given: $content $encoding', async ({ content, encoding }) => {
             const file = CFileResource.from({ url: new URL('https://example.com/file.txt'), content, encoding });
-            expect(file.content).toEqual(Buffer.from('hello'));
-            expect(file.encoding).toBeUndefined();
-            expect(file.getText()).toBe('hello');
+            expect(file.content).toBe(content);
+            expect(file.encoding).toBe(encoding);
             expect(await file.getBytes()).toEqual(Buffer.from('hello'));
         });
 
@@ -124,8 +123,10 @@ describe('CFileResource', () => {
             const decoder = new TextDecoder();
 
             const cFileResource = CFileResource.from(new URL('https://example.com/file.txt.gz'), content);
+            expect(await cFileResource.getBytes()).toBe(content);
+            expect(() => cFileResource.getText()).toThrowError('Compressed content must be decompressed');
 
-            const fileData = await cFileResource.getBytes();
+            const fileData = await (await decodeFileResource(cFileResource)).getBytes();
             expect([...fileData]).toEqual([...data]);
             expect(decoder.decode(fileData)).toBe(text);
         });
@@ -155,4 +156,28 @@ describe('CFileResource', () => {
             expect(cFileResource.gz).toBeFalsy();
         });
     });
+
+    test.each`
+        content                                      | fileEncoding | encoding     | expected   | textEncoding | gz
+        ${'hello'}                                   | ${undefined} | ${undefined} | ${'hello'} | ${undefined} | ${false}
+        ${Buffer.from('hello')}                      | ${'utf8'}    | ${undefined} | ${'hello'} | ${'utf8'}    | ${false}
+        ${'aGVsbG8='}                                | ${'base64'}  | ${undefined} | ${'hello'} | ${undefined} | ${false}
+        ${'aGVsbG8='}                                | ${'base64'}  | ${'utf8'}    | ${'hello'} | ${'utf8'}    | ${false}
+        ${'aGVsbG8='}                                | ${undefined} | ${'base64'}  | ${'hello'} | ${undefined} | ${false}
+        ${Buffer.from('aGVsbG8=')}                   | ${'base64'}  | ${'base64'}  | ${'hello'} | ${undefined} | ${false}
+        ${Buffer.from('hello')}                      | ${'base64'}  | ${undefined} | ${'hello'} | ${undefined} | ${false}
+        ${zlib.gzipSync('hello')}                    | ${undefined} | ${undefined} | ${'hello'} | ${undefined} | ${true}
+        ${zlib.gzipSync('hello').toString('base64')} | ${'base64'}  | ${undefined} | ${'hello'} | ${undefined} | ${true}
+    `(
+        'decodeFileResource $content, file: $fileEncoding, requested: $encoding',
+        async ({ content, fileEncoding, encoding, expected, textEncoding, gz }) => {
+            const url = new URL('https://example.com/file.txt');
+            const file = await decodeFileResource({ url, content, encoding: fileEncoding }, encoding);
+            expect(file.getText()).toBe(expected);
+            expect(file.encoding).toBe(textEncoding);
+            expect(file.gz).toBe(gz);
+            const renamed = renameFileResource(file, new URL('https://example.com/other.txt'));
+            expect(renamed.gz).toBe(gz);
+        },
+    );
 });

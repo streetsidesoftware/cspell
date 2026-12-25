@@ -2,7 +2,7 @@ export { CFileReference, renameFileReference } from './CFileReference.js';
 export {
     CFileResource,
     fromFileResource as createTextFileResource,
-    fromStoredFile,
+    decodeFileResource,
     renameFileResource,
 } from './CFileResource.js';
 export { compareStats } from './stat.js';

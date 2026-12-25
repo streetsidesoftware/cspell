@@ -29,7 +29,7 @@ export interface VFileSystemCore {
     /**
      * Read a file.
      *
-     * Gzip compressed content is decompressed by default. See the `decompress` option.
+     * Gzip compressed content is decompressed.
      *
      * @param url - URL to read
      * @param encoding - optional encoding
@@ -39,7 +39,7 @@ export interface VFileSystemCore {
     /**
      * Read a file.
      *
-     * Gzip compressed content is decompressed by default. See the `decompress` option.
+     * Gzip compressed content is decompressed.
      *
      * @param url - URL to read
      * @param options - options for reading the file.
