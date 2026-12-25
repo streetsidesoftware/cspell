@@ -99,6 +99,17 @@ describe('CFileResource', () => {
             expect(await file.getBytes()).toEqual(Buffer.from('hello'));
         });
 
+        test.each`
+            content                    | encoding
+            ${'aGVsbG8='}              | ${'base64'}
+            ${Buffer.from('aGVsbG8=')} | ${'base64'}
+            ${Buffer.from('aGVsbG8')}  | ${'base64url'}
+            ${Buffer.from('68656c')}   | ${'hex'}
+        `('getText returns $encoding content as given: $content', ({ content, encoding }) => {
+            const file = CFileResource.from({ url: new URL('https://example.com/file.txt'), content, encoding });
+            expect(file.getText()).toBe(content.toString());
+        });
+
         test('binary data', async () => {
             const text = 'Hello, world!';
             const encoder = new TextEncoder();

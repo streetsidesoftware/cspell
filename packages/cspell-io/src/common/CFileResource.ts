@@ -34,9 +34,11 @@ export class CFileResource implements TextFileResource {
 
     getText(encoding?: TextEncoding): string {
         if (this.#text !== undefined) return this.#text;
-        const text = typeof this.content === 'string' ? this.content : decode(this.content, encoding ?? this.encoding);
-        this.#text = text;
-        return text;
+        if (typeof this.content === 'string') return this.content;
+        // The characters of base64 and hex are plain text.
+        const fileEncoding = isBinaryEncoding(this.encoding) ? undefined : this.encoding;
+        this.#text = decode(this.content, encoding ?? fileEncoding);
+        return this.#text;
     }
 
     async getBytes(): Promise<Uint8Array<ArrayBuffer>> {
