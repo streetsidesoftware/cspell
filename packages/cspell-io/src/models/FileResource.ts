@@ -51,7 +51,7 @@ export interface TextFileResource extends FileResource {
     /**
      * Extract the text of the file.
      *
-     * The content must not be compressed. `readFile` decompresses it.
+     * The content must not be compressed. `readFile` and `decodeFileResource` decompress it.
      *
      * @param encoding - optional encoding to use when decoding the content.
      *   by default it uses the encoding of the file if one was specified, otherwise it uses `utf8`.

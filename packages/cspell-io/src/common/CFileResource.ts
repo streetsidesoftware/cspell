@@ -106,15 +106,18 @@ export function fromFileResource(fileResource: FileResource, encoding?: BufferEn
 }
 
 /**
- * Decode the content of a file.
+ * Decode the content of a file resource, as far as its encoding is known.
  *
  * - Gzip compressed content is decompressed.
  * - Content in `base64`, `base64url`, or `hex` is decoded into bytes. Those are also decompressed.
  *
- * Text in bytes isn't decoded. `getText()` does that.
+ * Use it for a file resource that you created yourself. `readFile` already does this for you.
  *
- * @param file - the file to decode.
- * @param encoding - the encoding to use when the file doesn't have one, or for the text.
+ * @param file - the file resource to decode. It isn't changed.
+ * @param encoding - optional encoding, such as `base64` for how the content is stored, or `utf16le` for its text.
+ *   By default, it uses the encoding of the file resource.
+ * @returns a new file resource. Its `encoding` is `undefined` if the encoding of the text is unknown. Use `getText()`
+ *   to get the text.
  */
 export async function decodeFileResource(file: FileResource, encoding?: BufferEncoding): Promise<TextFileResource> {
     const contentEncoding = isBinaryEncoding(file.encoding) ? file.encoding : encoding;
