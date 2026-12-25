@@ -181,12 +181,10 @@ describe('VirtualFs', () => {
         const fs = getDefaultVFileSystem();
         const expected = { url, content, baseFilename };
         const result = await fs.readFile(url);
-        const gz = filename.endsWith('.gz') || undefined;
         assert(result instanceof CFileResource);
         expect(result.url).toEqual(expected.url);
         expect(result.getText()).toEqual(expected.content);
         expect(result.baseFilename).toEqual(expected.baseFilename);
-        expect(!!result.gz).toEqual(!!gz);
     });
 
     test.each`
@@ -198,7 +196,6 @@ describe('VirtualFs', () => {
         const url = toFileURL(ps('cities.txt.gz'));
         const result = await getDefaultVFileSystem().readFile(url, options);
         expect(result.url).toEqual(url);
-        expect(result.gz).toBe(true);
         expect(isGZipped(result.content)).toBe(false);
         const text = gunzipSync(await fsp.readFile(url)).toString('utf8');
         expect(new TextDecoder().decode(await result.getBytes())).toBe(text);
@@ -247,7 +244,6 @@ describe('VirtualFs', () => {
         await fsp.writeFile(url, gzipSync('aGVsbG8='));
         const result = await io.readFile(url, 'base64');
         expect(result.getText()).toBe('hello');
-        expect(result.gz).toBe(true);
     });
 
     test.each`
@@ -300,7 +296,6 @@ describe('VirtualFs', () => {
     test('readFile a file that is not compressed', async () => {
         const url = toFileURL(ps('cities.txt'));
         const result = await getDefaultVFileSystem().readFile(url);
-        expect(result.gz).toBe(false);
         expect(result.getText()).toContain('San Francisco\n');
     });
 

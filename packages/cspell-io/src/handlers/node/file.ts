@@ -8,7 +8,7 @@ import { gzip } from 'node:zlib';
 import type { Dispatcher, ServiceBus } from '@cspell/cspell-service-bus';
 import { createResponse, createResponseFail, isServiceResponseSuccess } from '@cspell/cspell-service-bus';
 
-import { encodeString, isGZipped } from '../../common/encode-decode.js';
+import { encodeString, isBinaryEncoding, isGZipped } from '../../common/encode-decode.js';
 import { CFileResource } from '../../common/index.js';
 import { arrayBufferViewToBuffer } from '../../common/nodeBuffer.js';
 import { assert } from '../../errors/assert.js';
@@ -163,9 +163,8 @@ const handleRequestFsWriteFile = RequestFsWriteFile.createRequestHandler(
 );
 
 async function writeFile(fileRef: FileReference, content: string | TArrayBufferView): Promise<FileReference> {
-    const gz = isGZipped(content);
-    const { url, encoding, baseFilename } = fileRef;
-    const resultRef: FileReference = { url, encoding, baseFilename, gz };
+    const { url, baseFilename } = fileRef;
+    const resultRef: FileReference = { url, encoding: encodingToRead(fileRef, content), baseFilename };
     await fs.writeFile(fileURLToPath(fileRef.url), encodeContent(fileRef, content));
     return resultRef;
 }
@@ -183,7 +182,7 @@ const handleRequestFsWriteFileDataUrl = RequestFsWriteFile.createRequestHandler(
         const mt = guessMimeType(baseFilename);
         const mediaType = mt?.mimeType || 'text/plain';
         const dataUrl = toDataUrl(fileResource.content, mediaType, [['filename', baseFilename]]);
-        return createResponse(Promise.resolve({ url: dataUrl, baseFilename, gz, encoding: mt?.encoding }));
+        return createResponse(Promise.resolve({ url: dataUrl, baseFilename, encoding: mt?.encoding }));
     },
     undefined,
     'Node: fs.writeFile DataUrl',
@@ -195,11 +194,7 @@ const handleRequestFsWriteFileDataUrl = RequestFsWriteFile.createRequestHandler(
 const handleRequestFsWriteFileGz = RequestFsWriteFile.createRequestHandler(
     (req, next, dispatcher) => {
         const fileResource = req.params;
-        if (
-            !fileResource.gz &&
-            !isGzFile(fileResource.url) &&
-            (!fileResource.baseFilename || !isGzFile(fileResource.baseFilename))
-        ) {
+        if (!isGzFile(fileResource.url) && (!fileResource.baseFilename || !isGzFile(fileResource.baseFilename))) {
             return next(req);
         }
         if (typeof fileResource.content !== 'string' && isGZipped(fileResource.content)) {
@@ -219,7 +214,9 @@ async function compressAndChainWriteRequest(
     content: string | TArrayBufferView,
 ): Promise<FileReference> {
     const buf = await pGzip(encodeContent(fileRef, content));
-    const res = dispatcher.dispatch(RequestFsWriteFile.create({ ...fileRef, content: buf }));
+    const res = dispatcher.dispatch(
+        RequestFsWriteFile.create({ ...fileRef, encoding: encodingToRead(fileRef, content), content: buf }),
+    );
     assert(isServiceResponseSuccess(res));
     return res.value;
 }
@@ -243,6 +240,14 @@ export function registerHandlers(serviceBus: ServiceBus): void {
     ];
 
     handlers.forEach((handler) => serviceBus.addHandler(handler));
+}
+
+/**
+ * Get the encoding needed to read the content after it was written with `encodeContent`.
+ */
+function encodingToRead(ref: FileReference, content: string | TArrayBufferView): FileReference['encoding'] {
+    // A string in `base64`, `base64url`, or `hex` is written as the bytes it stands for.
+    return typeof content === 'string' && isBinaryEncoding(ref.encoding) ? undefined : ref.encoding;
 }
 
 function encodeContent(ref: FileReference, content: string | TArrayBufferView): string | Buffer {

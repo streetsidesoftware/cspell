@@ -58,12 +58,10 @@ describe('Validate RedirectProvider', () => {
         const baseFilename = urlBasename(url);
         const expected = { url, content, baseFilename };
         const result = await fs.readFile(url);
-        const gz = filename.endsWith('.gz') || undefined;
         assert(result instanceof CFileResource);
         expect(result.url.href).toBe(expected.url.href);
         expect(result.getText()).toEqual(expected.content);
         expect(result.baseFilename).toEqual(expected.baseFilename);
-        expect(!!result.gz).toEqual(!!gz);
     });
 
     test('RedirectProvider.stat', async () => {

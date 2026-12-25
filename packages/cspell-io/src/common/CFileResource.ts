@@ -9,7 +9,6 @@ export interface CFileResourceJson {
     content: string;
     encoding?: string | undefined;
     baseFilename?: string | undefined;
-    gz: boolean;
 }
 
 /** A file and its content, exactly as given. To decode the content, use `decodeFileResource`. */
@@ -18,7 +17,6 @@ export class CFileResource implements TextFileResource {
     readonly url: URL;
     readonly content: string | Uint8Array<ArrayBuffer>;
     readonly encoding: BufferEncoding | undefined;
-    #gz?: boolean | undefined;
     #text?: string;
     #data?: Uint8Array<ArrayBuffer>;
 
@@ -27,20 +25,11 @@ export class CFileResource implements TextFileResource {
         content: string | Uint8Array<ArrayBuffer>,
         encoding: BufferEncoding | undefined,
         baseFilename: string | undefined,
-        gz: boolean | undefined,
     ) {
         this.url = url;
         this.content = content;
         this.encoding = encoding;
         this.baseFilename = baseFilename ?? ((url.protocol !== 'data:' && url.pathname.split('/').pop()) || undefined);
-        this.#gz = gz;
-    }
-
-    get gz(): boolean {
-        if (this.#gz !== undefined) return this.#gz;
-        if (this.url.pathname.endsWith('.gz')) return true;
-        if (typeof this.content === 'string') return false;
-        return isGZipped(this.content);
     }
 
     getText(encoding?: TextEncoding): string {
@@ -62,7 +51,6 @@ export class CFileResource implements TextFileResource {
             content: this.getText(),
             encoding: this.encoding,
             baseFilename: this.baseFilename,
-            gz: this.gz,
         };
     }
 
@@ -78,29 +66,27 @@ export class CFileResource implements TextFileResource {
         content: string | Uint8Array<ArrayBuffer>,
         encoding?: BufferEncoding | undefined,
         baseFilename?: string | undefined,
-        gz?: boolean,
     ): CFileResource;
     static from(
         urlOrFileResource: FileResource | FileReference | URL,
         content?: string | Uint8Array<ArrayBuffer>,
         encoding?: BufferEncoding,
         baseFilename?: string | undefined,
-        gz?: boolean,
     ): CFileResource {
         if (CFileResource.isCFileResource(urlOrFileResource)) {
             if (content) {
-                const { url, encoding, baseFilename, gz } = urlOrFileResource;
-                return new CFileResource(url, content, encoding, baseFilename, gz);
+                const { url, encoding, baseFilename } = urlOrFileResource;
+                return new CFileResource(url, content, encoding, baseFilename);
             }
             return urlOrFileResource;
         }
         if (urlOrFileResource instanceof URL) {
             assert(content !== undefined);
-            return new CFileResource(urlOrFileResource, content, encoding, baseFilename, gz);
+            return new CFileResource(urlOrFileResource, content, encoding, baseFilename);
         }
         if (content !== undefined) {
             const fileRef = urlOrFileResource;
-            return new CFileResource(fileRef.url, content, fileRef.encoding, fileRef.baseFilename, fileRef.gz);
+            return new CFileResource(fileRef.url, content, fileRef.encoding, fileRef.baseFilename);
         }
         assert('content' in urlOrFileResource && urlOrFileResource.content !== undefined);
         const fileResource = urlOrFileResource;
@@ -109,13 +95,12 @@ export class CFileResource implements TextFileResource {
             fileResource.content,
             fileResource.encoding,
             fileResource.baseFilename,
-            fileResource.gz,
         );
     }
 }
 
 export function fromFileResource(fileResource: FileResource, encoding?: BufferEncoding): TextFileResource {
-    return CFileResource.from(encoding ? { ...fileResource, gz: fileResource.gz, encoding } : fileResource);
+    return CFileResource.from(encoding ? { ...fileResource, encoding } : fileResource);
 }
 
 /**
@@ -127,28 +112,21 @@ export function fromFileResource(fileResource: FileResource, encoding?: BufferEn
  * Text in bytes isn't decoded. `getText()` does that.
  *
  * @param file - the file to decode.
- * @param encoding - the requested encoding. The default is the encoding of the file.
+ * @param encoding - the encoding to use when the file doesn't have one, or for the text.
  */
 export async function decodeFileResource(file: FileResource, encoding?: BufferEncoding): Promise<TextFileResource> {
-    const { url, baseFilename } = file;
-    // The file knows how a string is encoded. For bytes, its encoding can be the one they were decoded from.
-    const contentEncoding =
-        typeof file.content === 'string' && isBinaryEncoding(file.encoding) ? file.encoding : encoding;
-    let gz = file.gz || isGZipped(file.content);
+    const contentEncoding = isBinaryEncoding(file.encoding) ? file.encoding : encoding;
     let content = await decompress(file.content);
     if (isBinaryEncoding(contentEncoding)) {
         const text = typeof content === 'string' ? content : decodeToString(content);
-        const bytes = encodeString(text, contentEncoding);
-        gz ||= isGZipped(bytes);
-        content = await decompress(bytes);
+        content = await decompress(encodeString(text, contentEncoding));
     }
     const textEncoding = encoding ?? file.encoding;
     return CFileResource.from(
-        url,
+        file.url,
         content,
         isBinaryEncoding(textEncoding) ? undefined : textEncoding,
-        baseFilename,
-        gz || undefined,
+        file.baseFilename,
     );
 }
 
@@ -165,5 +143,5 @@ async function decompress(content: FileResource['content']): Promise<FileResourc
 }
 
 export function renameFileResource(fileResource: FileResource, url: URL): FileResource {
-    return CFileResource.from({ ...fileResource, gz: fileResource.gz, url });
+    return CFileResource.from({ ...fileResource, url });
 }

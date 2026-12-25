@@ -14,13 +14,6 @@ export interface FileReference {
      * The encoding to use when reading the file.
      */
     readonly encoding?: BufferEncoding | undefined;
-
-    /**
-     * - `true` if the content had been gzip compressed.
-     * - `false` if the content was NOT gzip compressed.
-     * - `undefined` if it is unknown
-     */
-    readonly gz?: boolean | undefined;
 }
 
 export interface FileResourceRequest {
@@ -45,6 +38,13 @@ export interface FileResource extends FileReference {
      * The contents of the file
      */
     readonly content: string | Uint8Array<ArrayBuffer>;
+
+    /**
+     * The encoding of `content`.
+     *
+     * After reading a file, it is the encoding of the text, or `undefined` if it is unknown.
+     */
+    readonly encoding?: BufferEncoding | undefined;
 }
 
 export interface TextFileResource extends FileResource {
