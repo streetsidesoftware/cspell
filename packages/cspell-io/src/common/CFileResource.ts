@@ -1,6 +1,11 @@
 import { assert } from '../errors/assert.js';
 import type { BufferEncoding, TextEncoding } from '../models/BufferEncoding.js';
-import type { FileReference, FileResource, FileResourceContent, TextFileResource } from '../models/FileResource.js';
+import type {
+    DecodableTextFileResource,
+    FileReference,
+    FileResource,
+    FileResourceContent,
+} from '../models/FileResource.js';
 import { calcEncodingFromBom, decodeToString, encodeString, isBinaryEncoding, isGZipped } from './encode-decode.js';
 import { gunzip } from './gunzip/index.js';
 
@@ -12,7 +17,7 @@ export interface CFileResourceJson {
 }
 
 /** A file and its content, exactly as given. */
-export class CFileResource implements TextFileResource {
+export class CFileResource implements DecodableTextFileResource {
     readonly baseFilename?: string | undefined;
     readonly url: URL;
     readonly content: FileResourceContent;
@@ -106,7 +111,7 @@ export class CFileResource implements TextFileResource {
     }
 }
 
-export function fromFileResource(file: FileResource, encoding?: BufferEncoding): TextFileResource {
+export function fromFileResource(file: FileResource, encoding?: BufferEncoding): DecodableTextFileResource {
     if (!encoding) return CFileResource.from(file);
     return CFileResource.from(file.url, file.content, encoding, file.baseFilename);
 }
@@ -126,7 +131,10 @@ export function fromFileResource(file: FileResource, encoding?: BufferEncoding):
  *   encoding of the result.
  * @returns a new file resource. Its `encoding` is `undefined` if the encoding of the text is unknown.
  */
-export async function decodeFileResource(file: FileResource, encoding?: BufferEncoding): Promise<TextFileResource> {
+export async function decodeFileResource(
+    file: FileResource,
+    encoding?: BufferEncoding,
+): Promise<DecodableTextFileResource> {
     const stored = file.encoding;
     let content = await decodeContent(file.content, stored);
     if (isBinaryEncoding(encoding) && !isBinaryEncoding(stored)) {
