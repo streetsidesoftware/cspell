@@ -1,25 +1,23 @@
 export { toArray as asyncIterableToArray } from './async/asyncIterable.js';
-export {
-    CFileReference,
-    CFileResource,
-    renameFileReference,
-    renameFileResource,
-    urlOrReferenceToUrl,
-} from './common/index.js';
-export { compareStats, createTextFileResource } from './common/index.js';
+export { renameFileReference, renameFileResource, urlOrReferenceToUrl } from './common/index.js';
+export { compareStats, createTextFileResource, decodeFileResource } from './common/index.js';
 export type { CSpellIO } from './CSpellIO.js';
 export { CSpellIONode, getDefaultCSpellIO } from './CSpellIONode.js';
 export {
     getStat,
     getStatSync,
     readFileText,
-    readFileTextSync,
     writeToFile,
     writeToFileIterable,
     writeToFileIterableP,
 } from './file/index.js';
 export type { BufferEncoding, TextEncoding } from './models/BufferEncoding.js';
-export type { FileReference, FileResource, TextFileResource } from './models/FileResource.js';
+export type {
+    DecodableTextFileResource,
+    FileReference,
+    FileResource,
+    TextFileResource,
+} from './models/FileResource.js';
 export type { Stats } from './models/Stats.js';
 export { FileType as VFileType } from './models/Stats.js';
 export { encodeDataUrl, toDataUrl } from './node/dataUrl.js';

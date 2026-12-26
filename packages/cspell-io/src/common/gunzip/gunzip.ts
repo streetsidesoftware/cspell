@@ -6,12 +6,15 @@ import { arrayBufferViewToBuffer } from '../nodeBuffer.js';
 
 const gunzipToBuffer = promisify(zlibGunzip);
 
+/** The default of 16 KB is slow for large files. */
+const chunkSize = 256 * 1024;
+
 /**
  * Unzip gzip data anywhere `node:zlib` exists: everywhere but a browser.
  *
  * The result can share its `ArrayBuffer` with other data. Use its `byteOffset` and `byteLength` with its `buffer`.
  */
 export async function gunzip(data: TArrayBufferView): Promise<Uint8Array<ArrayBuffer>> {
-    const buf = await gunzipToBuffer(arrayBufferViewToBuffer(data));
+    const buf = await gunzipToBuffer(arrayBufferViewToBuffer(data), { chunkSize });
     return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
 }

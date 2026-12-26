@@ -1,0 +1,27 @@
+import { describe, expect, test } from 'vitest';
+
+import { renameFileReference } from './CFileReference.js';
+
+describe('CFileReference', () => {
+    test.each`
+        newUrl                           | baseFilename      | expected
+        ${'https://example.com/new.txt'} | ${'original.txt'} | ${'new.txt'}
+        ${'https://example.com/new.txt'} | ${undefined}      | ${'new.txt'}
+        ${'https://example.com/'}        | ${'original.txt'} | ${'original.txt'}
+        ${'data:text/plain,hello'}       | ${'original.txt'} | ${'original.txt'}
+        ${'data:text/plain,hello'}       | ${undefined}      | ${undefined}
+    `('renameFileReference $baseFilename to $newUrl', ({ newUrl, baseFilename, expected }) => {
+        const url = new URL(newUrl);
+        const original = { url: new URL('https://example.com/file.txt'), encoding: 'utf16le', baseFilename } as const;
+        const ref = renameFileReference(original, url);
+        expect(ref.url).toBe(url);
+        expect(ref.encoding).toBe('utf16le');
+        expect(ref.baseFilename).toBe(expected);
+    });
+
+    test('renameFileReference with a new base filename', () => {
+        const ref = { url: new URL('https://example.com/file.txt'), baseFilename: 'original.txt' };
+        const renamed = renameFileReference(ref, new URL('https://example.com/new.txt'), 'renamed.txt');
+        expect(renamed.baseFilename).toBe('renamed.txt');
+    });
+});

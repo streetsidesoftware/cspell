@@ -1,4 +1,4 @@
-import type { BufferEncoding } from './BufferEncoding.js';
+import type { BufferEncoding, TextEncoding } from './BufferEncoding.js';
 export interface FileReference {
     /**
      * The URL of the File
@@ -14,13 +14,6 @@ export interface FileReference {
      * The encoding to use when reading the file.
      */
     readonly encoding?: BufferEncoding | undefined;
-
-    /**
-     * - `true` if the content had been gzip compressed.
-     * - `false` if the content was NOT gzip compressed.
-     * - `undefined` if it is unknown
-     */
-    readonly gz?: boolean | undefined;
 }
 
 export interface FileResourceRequest {
@@ -40,31 +33,64 @@ export interface FileResourceRequest {
     readonly signal?: AbortSignal | undefined;
 }
 
+export type FileResourceContent = string | Uint8Array<ArrayBuffer>;
+
 export interface FileResource extends FileReference {
     /**
      * The contents of the file
      */
-    readonly content: string | Uint8Array<ArrayBuffer>;
+    readonly content: FileResourceContent;
+
+    /**
+     * The encoding of `content`, or `undefined` if it is unknown.
+     */
+    readonly encoding?: BufferEncoding | undefined;
 }
 
 export interface TextFileResource extends FileResource {
     /**
      * Extract the text of the file.
-     * @param encoding - optional encoding to use when decoding the content.
-     *   by default it uses the encoding of the file if one was specified, otherwise it uses `utf8`.
-     *   If the content is a string, then the encoding is ignored.
+     *
+     * @param encoding - optional encoding of the text, used only if the file resource doesn't tell it.
      */
-    getText(encoding?: BufferEncoding): string;
+    getText(encoding?: TextEncoding): string;
 
     /**
      * Get the bytes of the file.
-     * @param gunzip - gunzip the data.
-     *   - `true` to gunzip the data before returning it.
-     *   - `false` to return the data as is.
-     *   - `undefined` to gunzip the data if the file is marked as gzipped.
+     *
      * @returns the bytes of the file.
      */
-    getBytes(gunzip?: boolean): Promise<Uint8Array<ArrayBuffer>>;
+    getBytes(): Promise<Uint8Array<ArrayBuffer>>;
+}
+
+/**
+ * A text file resource that decodes its own content.
+ */
+export interface DecodableTextFileResource extends TextFileResource {
+    /**
+     * Extract the text of the file.
+     *
+     * The content is decoded with the encoding of the file resource:
+     *
+     * - Content in `base64`, `base64url`, or `hex` is decoded into bytes, and the text is read from those.
+     * - If the bytes start with a byte order mark (BOM), it is used instead of any other encoding.
+     *
+     * The content must not be compressed.
+     *
+     * @param encoding - optional encoding of the text, used only if the file resource doesn't tell it. By default, UTF-16
+     *   is detected if possible, otherwise it uses `utf8`.
+     */
+    getText(encoding?: TextEncoding): string;
+
+    /**
+     * Get the bytes of the file, decompressed.
+     *
+     * Content in `base64`, `base64url`, or `hex` is decoded. A string of text is encoded with the encoding of the file
+     * resource, or with `utf8` if it doesn't have one.
+     *
+     * @returns the bytes of the file.
+     */
+    getBytes(): Promise<Uint8Array<ArrayBuffer>>;
 }
 
 export type UrlOrFilename = string | URL;

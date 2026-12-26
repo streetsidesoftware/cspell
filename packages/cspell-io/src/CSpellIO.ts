@@ -4,28 +4,23 @@ import type { DirEntry, Stats } from './models/index.js';
 
 export interface ReadFileOptions {
     signal?: AbortSignal;
-    encoding?: BufferEncoding;
+    /**
+     * The encoding of the file.
+     */
+    encoding?: BufferEncoding | undefined;
 }
 
 export type ReadFileOptionsOrEncoding = ReadFileOptions | BufferEncoding;
 
 export interface CSpellIO {
     /**
-     * Read a file
+     * Read a file.
+     *
      * @param urlOrFilename - uri of the file to read
      * @param options - optional options for reading the file.
      * @returns A TextFileResource.
      */
     readFile(urlOrFilename: UrlOrReference, options?: ReadFileOptionsOrEncoding): Promise<TextFileResource>;
-    /**
-     * Read a file in Sync mode.
-     * Note: `http` requests will fail.
-     * @param urlOrFilename - uri of the file to read
-     * @param encoding - optional encoding.
-     * @returns A TextFileResource.
-     * @deprecated Use `readFile` instead.
-     */
-    readFileSync(urlOrFilename: UrlOrReference, encoding?: BufferEncoding): TextFileResource;
     /**
      * Write content to a file using utf-8 encoding.
      * It will fail to write to non-file uris.

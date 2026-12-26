@@ -17,7 +17,7 @@ export function registerCSpell(fsp: VFileSystemProvider): void {
     vfs.registerFileSystemProvider(fsp);
 }
 
-export async function readTextFile(url: URL, encoding: TextEncoding = 'utf8'): Promise<string> {
+export async function readTextFile(url: URL, encoding?: TextEncoding): Promise<string> {
     const file = await getFileSystem().readFile(url, encoding);
     return file.getText();
 }

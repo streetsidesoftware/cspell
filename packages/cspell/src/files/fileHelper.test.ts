@@ -1,3 +1,4 @@
+import fs from 'node:fs/promises';
 import * as path from 'node:path';
 import streamConsumers from 'node:stream/consumers';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -5,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { toFileURL } from '@cspell/url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-import { pathPackageRoot } from '../test/test.helper.js';
+import { createTempFolder, pathPackageRoot } from '../test/test.helper.js';
 import { asyncIterableToArray } from '../util/async.js';
 import { IOError } from '../util/errors.js';
 import {
@@ -80,6 +81,19 @@ describe('fileHelper', () => {
     `('readFile handle $filename $handleNotFound', async ({ filename, handleNotFound, expected }) => {
         filename = filename.startsWith('file:') ? filename : path.relative(process.cwd(), r(__dirname, filename));
         await expect(readFileInfo(filename, undefined, handleNotFound)).resolves.toEqual(expected);
+    });
+
+    test.each`
+        name            | content
+        ${'utf8.txt'}   | ${Buffer.from('some text')}
+        ${'le.txt'}     | ${Buffer.from('some text', 'utf16le')}
+        ${'be.txt'}     | ${Buffer.from('some text', 'utf16le').swap16()}
+        ${'le-bom.txt'} | ${Buffer.from('\uFEFFsome text', 'utf16le')}
+        ${'be-bom.txt'} | ${Buffer.from('\uFEFFsome text', 'utf16le').swap16()}
+    `('readFileInfo $name without knowing its encoding', async ({ name, content }) => {
+        const filename = path.join(await createTempFolder(import.meta.url, name), name);
+        await fs.writeFile(filename, content);
+        await expect(readFileInfo(filename)).resolves.toEqual({ filename, text: 'some text' });
     });
 
     test.each`
