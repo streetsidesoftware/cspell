@@ -26,7 +26,7 @@ export class CSpellIONode implements CSpellIO {
         if (!isServiceResponseSuccess(res)) {
             throw genError(res.error, 'readFile');
         }
-        return res.value.then((file) => decodeFileResource(file, ref.encoding));
+        return res.value.then((file) => decodeFileResource(file));
     }
     readDirectory(urlOrFilename: string | URL): Promise<DirEntry[]> {
         const ref = toFileReference(urlOrFilename);

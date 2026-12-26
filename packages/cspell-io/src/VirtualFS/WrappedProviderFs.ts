@@ -216,7 +216,7 @@ export function chopUrlAtNodeModules(url: URL | undefined): string {
     return href;
 }
 
-/** A provider returns the content as it has it. If it had the encoding, it could apply it too. */
+/** The provider isn't given the encoding, because `readFile` applies it to the content the provider returns. */
 function withoutEncoding(urlRef: UrlOrReference): UrlOrReference {
     return urlRef instanceof URL ? urlRef : { url: urlRef.url, baseFilename: urlRef.baseFilename };
 }

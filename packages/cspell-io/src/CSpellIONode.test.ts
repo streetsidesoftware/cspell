@@ -3,11 +3,14 @@ import { basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
+import { createResponse, ServiceBus } from '@cspell/cspell-service-bus';
 import { describe, expect, test } from 'vitest';
 
 import { isGZipped } from './common/encode-decode.js';
+import { createTextFileResource, decodeFileResource } from './common/index.js';
 import { CSpellIONode } from './CSpellIONode.js';
 import { toFileURL } from './node/file/url.js';
+import { RequestFsReadFile } from './requests/index.js';
 import { makePathToFile, pathToSample as ps, pathToTemp } from './test/test.helper.js';
 
 const sc = (m: string) => expect.stringContaining(m);
@@ -80,6 +83,26 @@ describe('CSpellIONode', () => {
         await fs.mkdir(new URL('.', url), { recursive: true });
         await fs.writeFile(url, lines?.join('\r\n') + '\n');
         expect((await io.readFile(url, encoding)).getText()).toBe(text);
+    });
+
+    test.each`
+        handler                  | decode
+        ${'labels the content'}  | ${false}
+        ${'decodes the content'} | ${true}
+    `('readFile from a registered handler that $handler', async ({ decode }) => {
+        const bus = new ServiceBus();
+        const io = new CSpellIONode(bus);
+        const content = Buffer.from('hello').toString('base64');
+        bus.addHandler(
+            RequestFsReadFile.createRequestHandler(({ params }) => {
+                const { url, encoding } = params;
+                const file = createTextFileResource({ url, content, encoding });
+                return createResponse(decode ? decodeFileResource(file) : Promise.resolve(file));
+            }),
+        );
+        const url = new URL('file:///words.txt');
+        expect((await io.readFile(url, 'base64')).getText()).toBe('hello');
+        expect((await io.readFile({ url, encoding: 'base64' })).getText()).toBe('hello');
     });
 
     test('readFile a compressed file in base64', async () => {
