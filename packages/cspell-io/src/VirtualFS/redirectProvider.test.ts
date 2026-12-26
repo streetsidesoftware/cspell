@@ -168,6 +168,40 @@ describe('Validate RedirectProvider', () => {
         },
     );
 
+    describe('the base filename is kept when it differs from the URL', () => {
+        const publicRoot = new URL('virtual-fs://public/');
+        const privateRoot = new URL('virtual-fs://private/');
+        const publicUrl = new URL('123', publicRoot);
+        const privateUrl = new URL('123', privateRoot);
+        const baseFilename = 'words.txt';
+
+        test('readFile', async () => {
+            const mockFS = createMockFS();
+            vi.mocked(mockFS.readFile).mockResolvedValue({ url: privateUrl, content: 'hello', baseFilename });
+            const fs = getRedirectFS(publicRoot, privateRoot, mockFS);
+            const file = await fs.readFile({ url: publicUrl, baseFilename });
+            expect(mockFS.readFile).toHaveBeenCalledWith(oc({ url: privateUrl, baseFilename }), undefined);
+            expect(file).toEqual(oc({ url: publicUrl, baseFilename }));
+        });
+
+        test('writeFile', async () => {
+            const mockFS = createMockFS();
+            vi.mocked(mockFS.writeFile).mockResolvedValue({ url: privateUrl, baseFilename });
+            const fs = getRedirectFS(publicRoot, privateRoot, mockFS);
+            const ref = await fs.writeFile({ url: publicUrl, content: 'hello', baseFilename });
+            expect(mockFS.writeFile).toHaveBeenCalledWith(oc({ url: privateUrl, baseFilename }));
+            expect(ref).toEqual(oc({ url: publicUrl, baseFilename }));
+        });
+
+        test('stat', async () => {
+            const mockFS = createMockFS();
+            vi.mocked(mockFS.stat).mockResolvedValue({ size: 5, mtimeMs: 0 });
+            const fs = getRedirectFS(publicRoot, privateRoot, mockFS);
+            await fs.stat({ url: publicUrl, baseFilename });
+            expect(mockFS.stat).toHaveBeenCalledWith(oc({ url: privateUrl, baseFilename }));
+        });
+    });
+
     // cspell:ignore Fetc Cetc
     describe('requests stay under the private root', () => {
         const publicRoot = new URL('file:///public/');
@@ -255,13 +289,6 @@ describe('Validate RedirectProvider', () => {
             expect(mockFS.readDirectory).not.toHaveBeenCalled();
             expect(mockFS.writeFile).not.toHaveBeenCalled();
         }
-
-        function getRedirectFS(publicRoot: URL, privateRoot: URL, privateFS: VProviderFileSystem) {
-            const provider = createRedirectProvider('test', publicRoot, privateRoot);
-            const fs = provider.getFileSystem(publicRoot, (url) => (url === privateRoot ? privateFS : undefined));
-            assert(fs);
-            return fs;
-        }
     });
 });
 
@@ -283,6 +310,13 @@ function createVFS(publicURL: URL, pathnameOrURL: string | URL) {
     const provider = createRedirectProvider('test', publicURL, privateURL);
     vfs.registerFileSystemProvider(provider);
     return vfs;
+}
+
+function getRedirectFS(publicRoot: URL, privateRoot: URL, privateFS: VProviderFileSystem) {
+    const provider = createRedirectProvider('test', publicRoot, privateRoot);
+    const fs = provider.getFileSystem(publicRoot, (url) => (url === privateRoot ? privateFS : undefined));
+    assert(fs);
+    return fs;
 }
 
 function createMockFS(): VProviderFileSystem {
