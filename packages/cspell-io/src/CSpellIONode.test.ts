@@ -7,7 +7,7 @@ import { createResponse, ServiceBus } from '@cspell/cspell-service-bus';
 import { describe, expect, test } from 'vitest';
 
 import { isGZipped } from './common/encode-decode.js';
-import { createTextFileResource, decodeFileResource } from './common/index.js';
+import { createTextFileResource, decodeFileResource, renameFileResource } from './common/index.js';
 import { CSpellIONode } from './CSpellIONode.js';
 import { toFileURL } from './node/file/url.js';
 import { RequestFsReadFile } from './requests/index.js';
@@ -253,6 +253,16 @@ describe('CSpellIONode', () => {
         await cspellIo.writeFile(filename, content);
         const result = await cspellIo.readFile(filename);
         expect(result.getText()).toEqual(content);
+    });
+
+    test('writeFile a compressed file under a new name', async () => {
+        const cspellIo = new CSpellIONode();
+        const file = await cspellIo.readFile(ps('cities.txt.gz'));
+        const filename = pathToTemp('renamed-cities.txt');
+        await makePathToFile(filename);
+        const ref = renameFileResource(file, toFileURL(filename));
+        await cspellIo.writeFile(ref, file.content);
+        expect(isGZipped(await fs.readFile(filename))).toBe(false);
     });
 
     test.each`

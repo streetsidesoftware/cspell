@@ -35,7 +35,7 @@ export class CFileResource implements DecodableTextFileResource {
         this.url = url;
         this.content = content;
         this.encoding = encoding;
-        this.baseFilename = baseFilename ?? ((url.protocol !== 'data:' && url.pathname.split('/').pop()) || undefined);
+        this.baseFilename = baseFilename ?? filenameFromUrl(url);
     }
 
     getText(encoding?: TextEncoding): string {
@@ -197,9 +197,15 @@ async function decompress(content: FileResourceContent): Promise<FileResourceCon
  *
  * @param file - the file resource to copy. It isn't changed.
  * @param url - the new URL
- * @param baseFilename - optional new base filename. By default, the base filename of the file resource is kept.
+ * @param baseFilename - optional new base filename. By default, it is the filename in `url`. If `url` doesn't have one,
+ *   such as a `data:` URL, the base filename of the file resource is kept.
  * @returns a new file resource with the same content and encoding.
  */
 export function renameFileResource(file: FileResource, url: URL, baseFilename?: string): FileResource {
-    return CFileResource.from(url, file.content, file.encoding, baseFilename ?? file.baseFilename);
+    const newBaseFilename = baseFilename ?? filenameFromUrl(url) ?? file.baseFilename;
+    return CFileResource.from(url, file.content, file.encoding, newBaseFilename);
+}
+
+function filenameFromUrl(url: URL): string | undefined {
+    return (url.protocol !== 'data:' && url.pathname.split('/').pop()) || undefined;
 }

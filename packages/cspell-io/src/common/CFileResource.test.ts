@@ -284,21 +284,24 @@ describe('CFileResource', () => {
 
     describe('renameFileResource', () => {
         test.each`
-            baseFilename     | expected
-            ${undefined}     | ${'original.txt'}
-            ${'renamed.txt'} | ${'renamed.txt'}
-        `('baseFilename: $baseFilename', ({ baseFilename, expected }) => {
-            const url = new URL('https://example.com/new.txt');
-            const file = renameFileResource(new FileWithGetters(new URL('file.txt', url)), url, baseFilename);
+            newUrl                           | baseFilename     | expected
+            ${'https://example.com/new.txt'} | ${undefined}     | ${'new.txt'}
+            ${'https://example.com/new.txt'} | ${'renamed.txt'} | ${'renamed.txt'}
+            ${'https://example.com/'}        | ${undefined}     | ${'original.txt'}
+            ${'data:text/plain,hello'}       | ${undefined}     | ${'original.txt'}
+            ${'data:text/plain,hello'}       | ${'renamed.txt'} | ${'renamed.txt'}
+        `('to $newUrl, baseFilename: $baseFilename', ({ newUrl, baseFilename, expected }) => {
+            const url = new URL(newUrl);
+            const original = new FileWithGetters(new URL('https://example.com/file.txt'));
+            const file = renameFileResource(original, url, baseFilename);
             expect(file.url).toBe(url);
             expect(file.content).toBe('hello');
             expect(file.baseFilename).toBe(expected);
         });
 
-        test('should use the new URL when there is no base filename', () => {
+        test('should keep the encoding', () => {
             const url = new URL('https://example.com/new.txt');
             const file = renameFileResource({ url: new URL('file.txt', url), content: 'hello', encoding: 'utf8' }, url);
-            expect(file.baseFilename).toBe('new.txt');
             expect(file.encoding).toBe('utf8');
         });
     });
