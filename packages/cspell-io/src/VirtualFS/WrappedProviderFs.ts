@@ -32,8 +32,7 @@ export function cspellIOToFsProvider(cspellIO: CSpellIO): VFileSystemProvider {
     const fs: VProviderFileSystem = {
         providerInfo: { name },
         stat: (url) => cspellIO.getStat(url),
-        // `WrappedProviderFs` applies the encoding.
-        readFile: (url, options) => cspellIO.readFile(urlOrReferenceToUrl(url), { ...options, encoding: undefined }),
+        readFile: (url, options) => cspellIO.readFile(url, options),
         readDirectory: (url) => cspellIO.readDirectory(url),
         writeFile: (file) => cspellIO.writeFile(file.url, file.content),
         dispose,
@@ -109,7 +108,8 @@ export class WrappedProviderFs implements VFileSystemCore {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Read, 'readFile', url);
             const readOptions = toReadFileOptions(optionsOrEncoding);
             const encoding = readOptions?.encoding ?? (urlRef instanceof URL ? undefined : urlRef.encoding);
-            const file = await this.fs.readFile(urlRef, readOptions);
+            const signal = readOptions?.signal;
+            const file = await this.fs.readFile(withoutEncoding(urlRef), signal && { signal });
             return await decodeFileResource(file, encoding);
         } catch (e) {
             this.logEvent('readFile', 'error', traceID, url, e instanceof Error ? e.message : '');
@@ -214,6 +214,11 @@ export function chopUrlAtNodeModules(url: URL | undefined): string {
         return head.join('/') + '/…/' + tail.slice(-3).join('/');
     }
     return href;
+}
+
+/** A provider returns the content as it has it. If it had the encoding, it could apply it too. */
+function withoutEncoding(urlRef: UrlOrReference): UrlOrReference {
+    return urlRef instanceof URL ? urlRef : { url: urlRef.url, baseFilename: urlRef.baseFilename };
 }
 
 export function rPad(str: string, len: number, ch = ' '): string {

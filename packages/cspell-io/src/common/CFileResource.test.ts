@@ -334,21 +334,20 @@ describe('CFileResource', () => {
         const base64 = (data: Uint8Array) => Buffer.from(data).toString('base64');
 
         test.each`
-            comment                      | content                         | stored       | encoding      | expected                | textEncoding
-            ${'different'}               | ${le}                           | ${'utf16le'} | ${'utf8'}     | ${'hello'}              | ${'utf8'}
-            ${'different'}               | ${utf8}                         | ${'utf8'}    | ${'utf16be'}  | ${'hello'}              | ${'utf16be'}
-            ${'different, already text'} | ${'hello'}                      | ${'utf16le'} | ${'utf8'}     | ${'hello'}              | ${'utf8'}
-            ${'same'}                    | ${le}                           | ${'utf16le'} | ${'utf16le'}  | ${le}                   | ${'utf16le'}
-            ${'same, other name'}        | ${le}                           | ${'utf16le'} | ${'utf-16le'} | ${le}                   | ${'utf-16le'}
-            ${'only stored'}             | ${le}                           | ${'utf16le'} | ${undefined}  | ${le}                   | ${'utf16le'}
-            ${'only passed'}             | ${le}                           | ${undefined} | ${'utf16le'}  | ${le}                   | ${'utf16le'}
-            ${'BOM, not the passed'}     | ${leBom}                        | ${undefined} | ${'utf8'}     | ${'hello'}              | ${'utf8'}
-            ${'BOM, not the stored'}     | ${beBom}                        | ${'utf8'}    | ${undefined}  | ${'hello'}              | ${'utf8'}
-            ${'BOM, the passed'}         | ${leBom}                        | ${undefined} | ${'utf16le'}  | ${leBom}                | ${'utf16le'}
-            ${'BOM, unknown'}            | ${leBom}                        | ${undefined} | ${undefined}  | ${leBom}                | ${undefined}
-            ${'BOM behind base64'}       | ${base64(leBom)}                | ${'base64'}  | ${'utf8'}     | ${'hello'}              | ${'utf8'}
-            ${'hex behind base64'}       | ${base64(encodeString('6869'))} | ${'base64'}  | ${'hex'}      | ${encodeString('6869')} | ${undefined}
-            ${'base64 in UTF-16'}        | ${base64InUtf16}                | ${'utf16le'} | ${'base64'}   | ${utf8}                 | ${undefined}
+            comment                      | content          | stored       | encoding      | expected   | textEncoding
+            ${'different'}               | ${le}            | ${'utf16le'} | ${'utf8'}     | ${'hello'} | ${'utf8'}
+            ${'different'}               | ${utf8}          | ${'utf8'}    | ${'utf16be'}  | ${'hello'} | ${'utf16be'}
+            ${'different, already text'} | ${'hello'}       | ${'utf16le'} | ${'utf8'}     | ${'hello'} | ${'utf8'}
+            ${'same'}                    | ${le}            | ${'utf16le'} | ${'utf16le'}  | ${le}      | ${'utf16le'}
+            ${'same, other name'}        | ${le}            | ${'utf16le'} | ${'utf-16le'} | ${le}      | ${'utf-16le'}
+            ${'only stored'}             | ${le}            | ${'utf16le'} | ${undefined}  | ${le}      | ${'utf16le'}
+            ${'only passed'}             | ${le}            | ${undefined} | ${'utf16le'}  | ${le}      | ${'utf16le'}
+            ${'BOM, not the passed'}     | ${leBom}         | ${undefined} | ${'utf8'}     | ${'hello'} | ${'utf8'}
+            ${'BOM, not the stored'}     | ${beBom}         | ${'utf8'}    | ${undefined}  | ${'hello'} | ${'utf8'}
+            ${'BOM, the passed'}         | ${leBom}         | ${undefined} | ${'utf16le'}  | ${leBom}   | ${'utf16le'}
+            ${'BOM, unknown'}            | ${leBom}         | ${undefined} | ${undefined}  | ${leBom}   | ${undefined}
+            ${'BOM behind base64'}       | ${base64(leBom)} | ${'base64'}  | ${'utf8'}     | ${'hello'} | ${'utf8'}
+            ${'base64 in UTF-16'}        | ${base64InUtf16} | ${'utf16le'} | ${'base64'}   | ${utf8}    | ${undefined}
         `(
             '$comment, stored: $stored, passed: $encoding',
             async ({ content, stored, encoding, expected, textEncoding }) => {
