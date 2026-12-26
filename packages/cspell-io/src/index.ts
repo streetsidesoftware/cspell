@@ -1,5 +1,5 @@
 export { toArray as asyncIterableToArray } from './async/asyncIterable.js';
-export { CFileReference, renameFileReference, renameFileResource, urlOrReferenceToUrl } from './common/index.js';
+export { renameFileReference, renameFileResource, urlOrReferenceToUrl } from './common/index.js';
 export { compareStats, createTextFileResource, decodeFileResource } from './common/index.js';
 export type { CSpellIO } from './CSpellIO.js';
 export { CSpellIONode, getDefaultCSpellIO } from './CSpellIONode.js';

@@ -1,4 +1,4 @@
-export { CFileReference, renameFileReference } from './CFileReference.js';
+export { renameFileReference } from './CFileReference.js';
 export {
     CFileResource,
     fromFileResource as createTextFileResource,
