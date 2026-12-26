@@ -29,8 +29,6 @@ export interface VFileSystemCore {
     /**
      * Read a file.
      *
-     * Gzip compressed content is decompressed. Content in `base64`, `base64url`, or `hex` is decoded into bytes.
-     *
      * @param url - URL to read
      * @param encoding - optional encoding
      * @returns A TextFileResource.
@@ -38,8 +36,6 @@ export interface VFileSystemCore {
     readFile(url: UrlOrReference, encoding: BufferEncoding): Promise<TextFileResource>;
     /**
      * Read a file.
-     *
-     * Gzip compressed content is decompressed. Content in `base64`, `base64url`, or `hex` is decoded into bytes.
      *
      * @param url - URL to read
      * @param options - options for reading the file.

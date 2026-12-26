@@ -42,9 +42,7 @@ export interface FileResource extends FileReference {
     readonly content: FileResourceContent;
 
     /**
-     * The encoding of `content`.
-     *
-     * After reading a file, it is the encoding of the text, or `undefined` if it is unknown.
+     * The encoding of `content`, or `undefined` if it is unknown.
      */
     readonly encoding?: BufferEncoding | undefined;
 }
@@ -66,10 +64,7 @@ export interface TextFileResource extends FileResource {
     getText(encoding?: TextEncoding): string;
 
     /**
-     * Get the bytes of the file, decompressed.
-     *
-     * Content in `base64`, `base64url`, or `hex` is decoded. A string of text is encoded with the encoding of the file
-     * resource, or with `utf8` if it doesn't have one.
+     * Get the bytes of the file.
      *
      * @returns the bytes of the file.
      */

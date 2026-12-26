@@ -6,8 +6,6 @@ export interface ReadFileOptions {
     signal?: AbortSignal;
     /**
      * The encoding of the file.
-     *
-     * A file in `base64`, `base64url`, or `hex` is decoded into bytes.
      */
     encoding?: BufferEncoding | undefined;
 }
@@ -17,8 +15,6 @@ export type ReadFileOptionsOrEncoding = ReadFileOptions | BufferEncoding;
 export interface CSpellIO {
     /**
      * Read a file.
-     *
-     * Gzip compressed content is decompressed.
      *
      * @param urlOrFilename - uri of the file to read
      * @param options - optional options for reading the file.

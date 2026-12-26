@@ -19,6 +19,16 @@ export class CSpellIONode implements CSpellIO {
         registerHandlers(serviceBus);
     }
 
+    /**
+     * Read a file.
+     *
+     * - Gzip compressed content is decompressed.
+     * - If the encoding is `base64`, `base64url`, or `hex`, the content is decoded into bytes.
+     *
+     * @param urlOrFilename - the file to read
+     * @param options - optional options, or the encoding of the file
+     * @returns the file. Its `encoding` is the encoding of the text, or `undefined` if it is unknown.
+     */
     readFile(urlOrFilename: UrlOrReference, options?: ReadFileOptionsOrEncoding): Promise<TextFileResource> {
         const readOptions = toReadFileOptions(options);
         const ref = toFileResourceRequest(urlOrFilename, readOptions?.encoding, readOptions?.signal);
