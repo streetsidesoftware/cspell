@@ -117,7 +117,8 @@ export function fromFileResource(file: FileResource, encoding?: BufferEncoding):
  * - Gzip compressed content is decompressed.
  * - Content in `base64`, `base64url`, or `hex` is decoded into bytes. Those are also decompressed.
  *
- * The encoding in `file` is applied first, then `encoding`.
+ * The encoding in `file` is applied first, then `encoding`. If both are `base64`, `base64url`, or `hex`, `encoding` is
+ * ignored.
  *
  * @param file - the file resource to decode. It isn't changed.
  * @param encoding - optional encoding, such as `base64` for how the content is stored, or `utf16le` for its text.
