@@ -53,9 +53,13 @@ export interface TextFileResource extends FileResource {
      *
      * The content must not be compressed. `readFile` and `decodeFileResource` decompress it.
      *
-     * @param encoding - optional encoding to use when decoding the content.
-     *   by default it uses the encoding of the file if one was specified, otherwise it uses `utf8`.
-     *   If the content is a string, then the encoding is ignored.
+     * The content is decoded with the encoding of the file resource. For `base64`, `base64url`, and `hex`, that gives
+     * bytes, and the text is in those bytes.
+     *
+     * If the bytes start with a byte order mark (BOM), it is used instead of any other encoding.
+     *
+     * @param encoding - optional encoding of the text, used only if the file resource doesn't tell it. By default, UTF-16
+     *   is detected if possible, otherwise it uses `utf8`.
      */
     getText(encoding?: TextEncoding): string;
 

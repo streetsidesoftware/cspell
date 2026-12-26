@@ -104,10 +104,11 @@ describe('encode-decode', () => {
         ${'hello'}     | ${'utf-16le'} | ${undefined}  | ${false}
         ${'hello'}     | ${'utf-16be'} | ${undefined}  | ${false}
         ${'hello'}     | ${'utf-16le'} | ${'utf8'}     | ${true}
-        ${'hello'}     | ${'utf-16le'} | ${'utf8'}     | ${false}
         ${sampleText2} | ${'utf-16le'} | ${'utf8'}     | ${true}
         ${sampleText2} | ${'utf-16le'} | ${'utf-16le'} | ${false}
         ${sampleText2} | ${'utf-16be'} | ${'utf-16be'} | ${false}
+        ${'一月'}      | ${'utf-16le'} | ${'utf-16le'} | ${false}
+        ${'一月'}      | ${'utf-16be'} | ${'utf-16be'} | ${false}
     `(
         'decodeToString mismatch $text $encoding -> $textEncoding with BOM $bom',
         ({ text, encoding, textEncoding, bom }) => {

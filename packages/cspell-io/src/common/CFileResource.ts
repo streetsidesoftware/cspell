@@ -1,7 +1,7 @@
 import { assert } from '../errors/assert.js';
 import type { BufferEncoding, TextEncoding } from '../models/BufferEncoding.js';
 import type { FileReference, FileResource, TextFileResource } from '../models/FileResource.js';
-import { decode, decodeToString, encodeString, isBinaryEncoding, isGZipped } from './encode-decode.js';
+import { decodeToString, encodeString, isBinaryEncoding, isGZipped } from './encode-decode.js';
 import { gunzip } from './gunzip/index.js';
 
 export interface CFileResourceJson {
@@ -18,6 +18,7 @@ export class CFileResource implements TextFileResource {
     readonly content: string | Uint8Array<ArrayBuffer>;
     readonly encoding: BufferEncoding | undefined;
     #text?: string;
+    #textEncoding?: TextEncoding | undefined;
     #data?: Uint8Array<ArrayBuffer>;
 
     constructor(
@@ -33,11 +34,14 @@ export class CFileResource implements TextFileResource {
     }
 
     getText(encoding?: TextEncoding): string {
-        if (this.#text !== undefined) return this.#text;
-        if (typeof this.content === 'string') return this.content;
-        // The characters of base64 and hex are plain text.
-        const fileEncoding = isBinaryEncoding(this.encoding) ? undefined : this.encoding;
-        this.#text = decode(this.content, encoding ?? fileEncoding);
+        const isBinary = isBinaryEncoding(this.encoding);
+        if (typeof this.content === 'string' && !isBinary) return this.content;
+
+        const textEncoding = isBinary ? encoding : (this.encoding ?? encoding);
+        if (this.#text === undefined || this.#textEncoding !== textEncoding) {
+            this.#text = decodeToString(decodeBinaryEncoding(this.content, this.encoding), textEncoding);
+            this.#textEncoding = textEncoding;
+        }
         return this.#text;
     }
 
@@ -50,7 +54,7 @@ export class CFileResource implements TextFileResource {
     public toJson(): CFileResourceJson {
         return {
             url: this.url.href,
-            content: this.getText(),
+            content: isBinaryEncoding(this.encoding) ? contentToString(this.content) : this.getText(),
             encoding: this.encoding,
             baseFilename: this.baseFilename,
         };
@@ -125,8 +129,7 @@ export async function decodeFileResource(file: FileResource, encoding?: BufferEn
     const contentEncoding = isBinaryEncoding(file.encoding) ? file.encoding : encoding;
     let content = await decompress(file.content);
     if (isBinaryEncoding(contentEncoding)) {
-        const text = typeof content === 'string' ? content : decodeToString(content);
-        content = await decompress(encodeString(text, contentEncoding));
+        content = await decompress(decodeBinaryEncoding(content, contentEncoding));
     }
     const textEncoding = encoding ?? file.encoding;
     return CFileResource.from(
@@ -135,6 +138,19 @@ export async function decodeFileResource(file: FileResource, encoding?: BufferEn
         isBinaryEncoding(textEncoding) ? undefined : textEncoding,
         file.baseFilename,
     );
+}
+
+/** Decode the characters of `base64`, `base64url`, or `hex` into bytes. Any other bytes are returned as they are. */
+function decodeBinaryEncoding(
+    content: FileResource['content'],
+    encoding: BufferEncoding | undefined,
+): Uint8Array<ArrayBuffer> {
+    if (typeof content !== 'string' && !isBinaryEncoding(encoding)) return content;
+    return encodeString(contentToString(content), encoding);
+}
+
+function contentToString(content: FileResource['content']): string {
+    return typeof content === 'string' ? content : decodeToString(content);
 }
 
 /** Some files are compressed twice. */
