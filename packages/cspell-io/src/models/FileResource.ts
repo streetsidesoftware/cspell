@@ -33,11 +33,13 @@ export interface FileResourceRequest {
     readonly signal?: AbortSignal | undefined;
 }
 
+export type FileResourceContent = string | Uint8Array<ArrayBuffer>;
+
 export interface FileResource extends FileReference {
     /**
      * The contents of the file
      */
-    readonly content: string | Uint8Array<ArrayBuffer>;
+    readonly content: FileResourceContent;
 
     /**
      * The encoding of `content`.

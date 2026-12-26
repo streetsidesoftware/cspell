@@ -13,7 +13,7 @@ import { CFileResource } from '../../common/index.js';
 import { arrayBufferViewToBuffer } from '../../common/nodeBuffer.js';
 import { assert } from '../../errors/assert.js';
 import { toError } from '../../errors/index.js';
-import type { DirEntry, FileReference, Stats } from '../../models/index.js';
+import type { BufferEncoding, DirEntry, FileReference, Stats } from '../../models/index.js';
 import { FileType } from '../../models/index.js';
 import { decodeDataUrl, guessMimeType, toDataUrl } from '../../node/dataUrl.js';
 import { fetchURL } from '../../node/file/fetch.js';
@@ -245,7 +245,7 @@ export function registerHandlers(serviceBus: ServiceBus): void {
 /**
  * Get the encoding needed to read the content after it was written with `encodeContent`.
  */
-function encodingToRead(ref: FileReference, content: string | TArrayBufferView): FileReference['encoding'] {
+function encodingToRead(ref: FileReference, content: string | TArrayBufferView): BufferEncoding | undefined {
     // A string in `base64`, `base64url`, or `hex` is written as the bytes it stands for.
     return typeof content === 'string' && isBinaryEncoding(ref.encoding) ? undefined : ref.encoding;
 }

@@ -1,6 +1,6 @@
 import { assert } from '../errors/assert.js';
 import type { BufferEncoding, TextEncoding } from '../models/BufferEncoding.js';
-import type { FileReference, FileResource, TextFileResource } from '../models/FileResource.js';
+import type { FileReference, FileResource, FileResourceContent, TextFileResource } from '../models/FileResource.js';
 import { calcEncodingFromBom, decodeToString, encodeString, isBinaryEncoding, isGZipped } from './encode-decode.js';
 import { gunzip } from './gunzip/index.js';
 
@@ -15,7 +15,7 @@ export interface CFileResourceJson {
 export class CFileResource implements TextFileResource {
     readonly baseFilename?: string | undefined;
     readonly url: URL;
-    readonly content: string | Uint8Array<ArrayBuffer>;
+    readonly content: FileResourceContent;
     readonly encoding: BufferEncoding | undefined;
     #text?: string;
     #textEncoding?: TextEncoding | undefined;
@@ -23,7 +23,7 @@ export class CFileResource implements TextFileResource {
 
     constructor(
         url: URL,
-        content: string | Uint8Array<ArrayBuffer>,
+        content: FileResourceContent,
         encoding: BufferEncoding | undefined,
         baseFilename: string | undefined,
     ) {
@@ -66,17 +66,17 @@ export class CFileResource implements TextFileResource {
     }
 
     static from(fileResource: FileResource): CFileResource;
-    static from(fileReference: FileReference, content: string | Uint8Array<ArrayBuffer>): CFileResource;
-    static from(fileReference: FileReference | URL, content: string | Uint8Array<ArrayBuffer>): CFileResource;
+    static from(fileReference: FileReference, content: FileResourceContent): CFileResource;
+    static from(fileReference: FileReference | URL, content: FileResourceContent): CFileResource;
     static from(
         url: URL,
-        content: string | Uint8Array<ArrayBuffer>,
+        content: FileResourceContent,
         encoding?: BufferEncoding | undefined,
         baseFilename?: string | undefined,
     ): CFileResource;
     static from(
         urlOrFileResource: FileResource | FileReference | URL,
-        content?: string | Uint8Array<ArrayBuffer>,
+        content?: FileResourceContent,
         encoding?: BufferEncoding,
         baseFilename?: string | undefined,
     ): CFileResource {
@@ -148,9 +148,9 @@ export async function decodeFileResource(file: FileResource, encoding?: BufferEn
 
 /** Decompress the content, and decode `base64`, `base64url`, or `hex` into bytes. Text is returned as it is. */
 async function decodeContent(
-    content: FileResource['content'],
+    content: FileResourceContent,
     encoding: BufferEncoding | undefined,
-): Promise<FileResource['content']> {
+): Promise<FileResourceContent> {
     const data = await decompress(content);
     return isBinaryEncoding(encoding) ? decompress(decodeBinaryEncoding(data, encoding)) : data;
 }
@@ -161,21 +161,21 @@ function isSameEncoding(a: TextEncoding, b: TextEncoding): boolean {
 
 /** Decode the characters of `base64`, `base64url`, or `hex` into bytes. Any other bytes are returned as they are. */
 function decodeBinaryEncoding(
-    content: FileResource['content'],
+    content: FileResourceContent,
     encoding: BufferEncoding | undefined,
 ): Uint8Array<ArrayBuffer> {
     if (typeof content !== 'string' && !isBinaryEncoding(encoding)) return content;
     return encodeString(contentToString(content), encoding);
 }
 
-function contentToString(content: FileResource['content']): string {
+function contentToString(content: FileResourceContent): string {
     return typeof content === 'string' ? content : decodeToString(content);
 }
 
 /** Some files are compressed twice. */
 const maxDecompressPasses = 2;
 
-async function decompress(content: FileResource['content']): Promise<FileResource['content']> {
+async function decompress(content: FileResourceContent): Promise<FileResourceContent> {
     if (typeof content === 'string') return content;
     let data = content;
     for (let i = 0; i < maxDecompressPasses && isGZipped(data); ++i) {
