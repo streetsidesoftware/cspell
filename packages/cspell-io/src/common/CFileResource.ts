@@ -11,7 +11,7 @@ export interface CFileResourceJson {
     baseFilename?: string | undefined;
 }
 
-/** A file and its content, exactly as given. To decode the content, use `decodeFileResource`. */
+/** A file and its content, exactly as given. */
 export class CFileResource implements TextFileResource {
     readonly baseFilename?: string | undefined;
     readonly url: URL;
@@ -117,16 +117,13 @@ export function fromFileResource(file: FileResource, encoding?: BufferEncoding):
  * - Gzip compressed content is decompressed.
  * - Content in `base64`, `base64url`, or `hex` is decoded into bytes. Those are also decompressed.
  *
- * Use it for a file resource that you created yourself. `readFile` already does this for you.
- *
- * The encoding of the file resource is applied first, then the one you pass.
+ * The encoding in `file` is applied first, then `encoding`.
  *
  * @param file - the file resource to decode. It isn't changed.
  * @param encoding - optional encoding, such as `base64` for how the content is stored, or `utf16le` for its text.
  *   If the text is known to be in a different encoding, the content is decoded into a string, and `encoding` becomes the
  *   encoding of the result.
- * @returns a new file resource. Its `encoding` is `undefined` if the encoding of the text is unknown. Use `getText()`
- *   to get the text.
+ * @returns a new file resource. Its `encoding` is `undefined` if the encoding of the text is unknown.
  */
 export async function decodeFileResource(file: FileResource, encoding?: BufferEncoding): Promise<TextFileResource> {
     const stored = file.encoding;

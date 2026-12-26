@@ -51,7 +51,7 @@ export interface TextFileResource extends FileResource {
     /**
      * Extract the text of the file.
      *
-     * The content must not be compressed. `readFile` and `decodeFileResource` decompress it.
+     * The content must not be compressed.
      *
      * The content is decoded with the encoding of the file resource. For `base64`, `base64url`, and `hex`, that gives
      * bytes, and the text is in those bytes.

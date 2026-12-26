@@ -33,7 +33,7 @@ export interface VFileSystemCore {
      *
      * @param url - URL to read
      * @param encoding - optional encoding
-     * @returns A TextFileResource. Use `.getText()` to get the text.
+     * @returns A TextFileResource.
      */
     readFile(url: UrlOrReference, encoding: BufferEncoding): Promise<TextFileResource>;
     /**
@@ -43,7 +43,7 @@ export interface VFileSystemCore {
      *
      * @param url - URL to read
      * @param options - options for reading the file.
-     * @returns A TextFileResource. Use `.getText()` to get the text.
+     * @returns A TextFileResource.
      */
     readFile(url: UrlOrReference, options?: ReadFileOptions | BufferEncoding): Promise<TextFileResource>;
     /**
