@@ -1,6 +1,7 @@
 import type { BufferEncoding } from '../models/BufferEncoding.js';
 import type { FileReference, FileResourceRequest, UrlOrReference } from '../models/FileResource.js';
 import { toFileURL } from '../node/file/url.js';
+import { filenameFromUrl } from './filenameFromUrl.js';
 
 export interface CFileReferenceJson {
     url: string;
@@ -59,8 +60,16 @@ export function isFileReference(ref: UrlOrReference): ref is FileReference {
     return CFileReference.isCFileReference(ref) || (!(ref instanceof URL) && typeof ref !== 'string');
 }
 
+/**
+ * Create a copy of a file reference with a different URL.
+ *
+ * @param ref - the file reference to copy. It isn't changed.
+ * @param newUrl - the new URL
+ * @returns a new file reference with the same encoding. Its base filename is the filename in `newUrl`. If `newUrl`
+ *   doesn't have one, such as a `data:` URL, the base filename of the file reference is kept.
+ */
 export function renameFileReference(ref: FileReference, newUrl: URL): FileReference {
-    return new CFileReference(newUrl, ref.encoding, ref.baseFilename);
+    return new CFileReference(newUrl, ref.encoding, filenameFromUrl(newUrl) ?? ref.baseFilename);
 }
 
 export function toFileResourceRequest(

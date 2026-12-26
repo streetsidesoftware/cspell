@@ -7,6 +7,7 @@ import type {
     FileResourceContent,
 } from '../models/FileResource.js';
 import { calcEncodingFromBom, decodeToString, encodeString, isBinaryEncoding, isGZipped } from './encode-decode.js';
+import { filenameFromUrl } from './filenameFromUrl.js';
 import { gunzip } from './gunzip/index.js';
 
 export interface CFileResourceJson {
@@ -204,8 +205,4 @@ async function decompress(content: FileResourceContent): Promise<FileResourceCon
 export function renameFileResource(file: FileResource, url: URL, baseFilename?: string): FileResource {
     const newBaseFilename = baseFilename ?? filenameFromUrl(url) ?? file.baseFilename;
     return CFileResource.from(url, file.content, file.encoding, newBaseFilename);
-}
-
-function filenameFromUrl(url: URL): string | undefined {
-    return (url.protocol !== 'data:' && url.pathname.split('/').pop()) || undefined;
 }
