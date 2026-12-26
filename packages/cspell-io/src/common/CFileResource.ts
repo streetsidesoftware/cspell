@@ -1,7 +1,7 @@
 import { assert } from '../errors/assert.js';
 import type { BufferEncoding, TextEncoding } from '../models/BufferEncoding.js';
 import type { FileReference, FileResource, TextFileResource } from '../models/FileResource.js';
-import { decodeToString, encodeString, isBinaryEncoding, isGZipped } from './encode-decode.js';
+import { calcEncodingFromBom, decodeToString, encodeString, isBinaryEncoding, isGZipped } from './encode-decode.js';
 import { gunzip } from './gunzip/index.js';
 
 export interface CFileResourceJson {
@@ -46,8 +46,9 @@ export class CFileResource implements TextFileResource {
     }
 
     async getBytes(): Promise<Uint8Array<ArrayBuffer>> {
-        if (typeof this.content !== 'string') return this.content;
-        this.#data ??= encodeString(this.content, this.encoding);
+        if (this.#data) return this.#data;
+        const content = await decodeContent(this.content, this.encoding);
+        this.#data = typeof content === 'string' ? encodeString(content, this.encoding) : content;
         return this.#data;
     }
 
@@ -118,26 +119,46 @@ export function fromFileResource(file: FileResource, encoding?: BufferEncoding):
  *
  * Use it for a file resource that you created yourself. `readFile` already does this for you.
  *
+ * The encoding of the file resource is applied first, then the one you pass.
+ *
  * @param file - the file resource to decode. It isn't changed.
  * @param encoding - optional encoding, such as `base64` for how the content is stored, or `utf16le` for its text.
- *   By default, it uses the encoding of the file resource. If that is `base64`, `base64url`, or `hex`, it is always used
- *   to decode the content.
+ *   If the text is known to be in a different encoding, the content is decoded into a string, and `encoding` becomes the
+ *   encoding of the result.
  * @returns a new file resource. Its `encoding` is `undefined` if the encoding of the text is unknown. Use `getText()`
  *   to get the text.
  */
 export async function decodeFileResource(file: FileResource, encoding?: BufferEncoding): Promise<TextFileResource> {
-    const contentEncoding = isBinaryEncoding(file.encoding) ? file.encoding : encoding;
-    let content = await decompress(file.content);
-    if (isBinaryEncoding(contentEncoding)) {
-        content = await decompress(decodeBinaryEncoding(content, contentEncoding));
+    const stored = file.encoding;
+    let content = await decodeContent(file.content, stored);
+    if (isBinaryEncoding(encoding) && !isBinaryEncoding(stored)) {
+        const text = typeof content === 'string' ? content : decodeToString(content, stored);
+        content = await decodeContent(text, encoding);
+        return CFileResource.from(file.url, content, undefined, file.baseFilename);
     }
-    const textEncoding = encoding ?? file.encoding;
-    return CFileResource.from(
-        file.url,
-        content,
-        isBinaryEncoding(textEncoding) ? undefined : textEncoding,
-        file.baseFilename,
-    );
+
+    const storedTextEncoding = isBinaryEncoding(stored) ? undefined : stored;
+    const textEncoding = isBinaryEncoding(encoding) ? undefined : (encoding ?? storedTextEncoding);
+    if (typeof content !== 'string' && textEncoding) {
+        const actualEncoding = calcEncodingFromBom(content) ?? storedTextEncoding ?? textEncoding;
+        if (!isSameEncoding(actualEncoding, textEncoding)) {
+            content = decodeToString(content, actualEncoding);
+        }
+    }
+    return CFileResource.from(file.url, content, textEncoding, file.baseFilename);
+}
+
+/** Decompress the content, and decode `base64`, `base64url`, or `hex` into bytes. Text is returned as it is. */
+async function decodeContent(
+    content: FileResource['content'],
+    encoding: BufferEncoding | undefined,
+): Promise<FileResource['content']> {
+    const data = await decompress(content);
+    return isBinaryEncoding(encoding) ? decompress(decodeBinaryEncoding(data, encoding)) : data;
+}
+
+function isSameEncoding(a: TextEncoding, b: TextEncoding): boolean {
+    return a.replace('-', '') === b.replace('-', '');
 }
 
 /** Decode the characters of `base64`, `base64url`, or `hex` into bytes. Any other bytes are returned as they are. */
