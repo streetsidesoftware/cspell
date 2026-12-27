@@ -51,16 +51,21 @@ export class CSpellIONode implements CSpellIO {
      *
      * The content is stored in the encoding it is labeled with:
      *
-     * - Text is encoded in the encoding of the file reference, or in UTF-8 if it doesn't have one. In a `data:` URL that
-     *   isn't compressed, text is always in UTF-8.
+     * - Text is encoded in the encoding of the file reference, or in UTF-8 if it doesn't have one.
      * - A string in `base64`, `base64url`, or `hex` isn't decoded. Its characters are stored.
      * - Bytes aren't encoded or decoded.
+     *
+     * A `data:` URL is different, because it can be read without the file reference. The encoding is undone first:
+     *
+     * - Text is stored in UTF-8, also when it is given as bytes in a text encoding.
+     * - Content in `base64`, `base64url`, or `hex` is stored as the bytes it stands for.
+     * - Bytes without an encoding, and compressed content, are stored as they are.
      *
      * If the filename ends in `.gz`, the result is then compressed, unless the content already is.
      *
      * @param urlOrFilename - the file to write. A file reference can give the encoding of the content.
      * @param content - the text or bytes to write
-     * @returns a reference to use for reading the file. It has the encoding of the content, if that is known.
+     * @returns a reference to use for reading the file. It has the encoding of the stored content, if that is known.
      */
     writeFile(urlOrFilename: UrlOrReference, content: string | Uint8Array<ArrayBuffer>): Promise<FileReference> {
         const ref = toFileReference(urlOrFilename);
