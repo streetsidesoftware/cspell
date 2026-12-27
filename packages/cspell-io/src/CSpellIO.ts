@@ -21,7 +21,8 @@ export interface CSpellIO {
      */
     readFile(urlOrFilename: UrlOrReference, options?: ReadFileOptionsOrEncoding): Promise<TextFileResource>;
     /**
-     * Write content to a file using utf-8 encoding.
+     * Write content to a file.
+     *
      * It will fail to write to non-file uris.
      * @param urlOrFilename - uri
      * @param content - string to write.

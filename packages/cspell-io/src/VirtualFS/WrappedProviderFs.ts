@@ -34,7 +34,7 @@ export function cspellIOToFsProvider(cspellIO: CSpellIO): VFileSystemProvider {
         stat: (url) => cspellIO.getStat(url),
         readFile: (url, options) => cspellIO.readFile(url, options),
         readDirectory: (url) => cspellIO.readDirectory(url),
-        writeFile: (file) => cspellIO.writeFile(file.url, file.content),
+        writeFile: (file) => cspellIO.writeFile({ url: file.url, encoding: file.encoding }, file.content),
         dispose,
         capabilities,
         getCapabilities(url) {
