@@ -1,8 +1,8 @@
 # Designing a feature
 
-A design helps you think a feature through before and while you build it. It holds decisions and their reasons: what the
-feature should accomplish, why it's needed, who it affects, and what was chosen. It's for whoever builds the feature,
-for the people who review it, and for anyone who later wonders why it's shaped the way it is.
+A design helps you think a feature through before and while you build it. It holds decisions and their reasons: what is
+being built, why it's needed, who it affects, and what was chosen. It's for whoever builds the feature, for the people
+who review it, and for anyone who later wonders why it's shaped the way it is.
 
 A design doesn't describe how the code behaves. The code, tests, and docs are the source of truth, and most readers
 assume a design is out of date. It isn't a contract either: when building or using a feature shows a better answer,
@@ -26,7 +26,7 @@ Skip it for bug fixes, refactors, dependency updates, and changes whose behavior
 Each feature gets a folder, `docs/designs/<feature>/`, named by a short kebab-case slug, such as
 `ignore-regex-per-language`:
 
-- `README.md` is the design: the goal, the why, the overview, and the parts.
+- `README.md` is the design: the what, the why, the overview, and the parts.
 - `working-notes.md` holds the code-level detail, the checklist, and the open questions while the feature is
   designed and built. See [Working notes](#working-notes).
 - When a part of the design can be read on its own, it gets its own file, named by a slug, such as `merging.md`. The
@@ -49,9 +49,9 @@ feature built over several PRs updates its working notes in each one, and its de
 ```markdown
 # <Feature>
 
-## Goal
+## What
 
-<What we're trying to accomplish: the outcome, in one or two sentences. Not how cspell does it.>
+<What we're building or changing, and its boundaries, in one or two sentences. Not how it will work.>
 
 ## Why
 
@@ -69,9 +69,10 @@ such as whether it's breaking.>
 reason.>
 ```
 
-- Start with the goal, so a reader knows what the feature is for before reading why it's needed. Keep it to the outcome.
-  For example, "users can load several config files in one run" is a goal. "The `--config` flag can be specified more
-  than once" is an approach, and goes in the Overview.
+- Start with the what, so a reader knows what the design is about before reading why it's needed. Name something you can
+  point at when the work is finished. How it will work goes in the Overview.
+  - Do: "Change which config files `cspell lint` searches for and loads when a config is specified on the command line."
+  - Don't: "Users aren't surprised by which config files get loaded." It doesn't say what is being built or changed.
 - Add anything else the reader needs to understand the why, such as who it affects, under Why.
 - Record what's out of scope only when a reader would otherwise assume the feature covers it.
 - Keep a name only when users see it and it's part of the decision, such as a config option, a CLI flag, or an export
@@ -164,25 +165,27 @@ be decided again. A design that dives into details early gets lost in them. Unti
 shapes in an example are placeholders. A detail question is parked in the working notes' Open questions, and comes
 back with its part.
 
-### 1. Settle the goal and the why
+### 1. Settle the what and the why
 
-Look at the issue and the code first, so the goal and the why rest on facts.
+Look at the issue and the code first, so the what and the why rest on facts.
 
-Then state the goal: what are we trying to accomplish? Give the outcome in one or two sentences.
+Then state the what: what are we building or changing, and where does it stop? Keep it to one or two sentences, and
+leave out how it will work.
 
-- When a feature starts as a problem, write what will be true for users once it's solved.
-- When it starts as a solution ("we need an option"), ask what it should make possible, and write that.
+- When a feature starts as a problem, name the part of cspell that has to change to solve it.
+- When it starts as a solution ("we need an option"), name what the solution would change. The solution itself is one of
+  the approaches to explore.
 
 Next, get to the why. Ask "why?" until you reach the reason: who is affected, and what goes wrong for them today. If the
-why shows that the goal is wrong, change the goal.
+why shows that the what is wrong, change the what.
 
 Then settle why now, what success looks like, and what's out of scope. Fill in what the issue and the code show, and ask
-about the rest. For a security feature, the goal and the why are what users gain: see
+about the rest. For a security feature, the why is what users gain: see
 [Keep security details out](#keep-security-details-out).
 
 ### 2. Explore approaches
 
-Find the approaches that could reach the goal, usually two or three. For each, sketch what a user writes (the config or
+Find the approaches that could solve the why, usually two or three. For each, sketch what a user writes (the config or
 the command line), and what cspell does. Compare them against the overview questions in the
 [design questions](./design-questions.md), which include the [design principles](./design-principles.md). Research what
 you don't know. Write the approaches under Overview while you explore.
