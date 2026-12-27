@@ -2,7 +2,7 @@
 
 ## What
 
-Change when cspell replaces `${env:NAME}` in the paths written in a config file, and what happens when it can't.
+Change where cspell replaces `${env:NAME}` and what happens when it can't, and add a way to disable the substitution.
 Anchors, such as `~` and `${cwd}`, don't change.
 
 ## Why

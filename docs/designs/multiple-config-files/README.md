@@ -2,8 +2,8 @@
 
 ## What
 
-Let `cspell lint` load more than one config file specified on the command line. Every command that reads a config should
-support this in the end. This design starts with `cspell lint`, and the other commands can follow one at a time.
+Let `cspell lint` load more than one config file specified on the command line. The other commands that read a config
+should support this in the end, and can follow one at a time.
 
 ## Why
 
