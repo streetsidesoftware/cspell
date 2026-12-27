@@ -170,6 +170,8 @@ async function writeFile(fileRef: FileReference, content: string | TArrayBufferV
 
 /**
  * Handle fs:writeFile to a `data:` URL
+ *
+ * It compresses the content itself, because the encoding has to be undone before compressing.
  */
 const handleRequestFsWriteFileDataUrl = RequestFsWriteFile.createRequestHandler(
     (req, next) => {

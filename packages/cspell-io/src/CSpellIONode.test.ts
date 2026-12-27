@@ -164,20 +164,20 @@ describe('CSpellIONode', () => {
     });
 
     test.each`
-        content                            | encoding       | data                          | refEncoding
-        ${'h\u00E9'}                       | ${undefined}   | ${';charset=utf-8;F,h%C3%A9'} | ${'utf-8'}
-        ${'h\u00E9'}                       | ${'utf16le'}   | ${';charset=utf-8;F,h%C3%A9'} | ${'utf-8'}
-        ${Buffer.from('h\u00E9')}          | ${'utf8'}      | ${';charset=utf-8;F,h%C3%A9'} | ${'utf-8'}
-        ${Buffer.from('hello', 'utf16le')} | ${'utf16le'}   | ${';charset=utf-8;F,hello'}   | ${'utf-8'}
-        ${Buffer.from('hello')}            | ${undefined}   | ${';F;base64,aGVsbG8'}        | ${undefined}
-        ${'aGVsbG8='}                      | ${'base64'}    | ${';F;base64,aGVsbG8'}        | ${undefined}
-        ${'aGVsbG8'}                       | ${'base64url'} | ${';F;base64,aGVsbG8'}        | ${undefined}
-        ${'68656c6c6f'}                    | ${'hex'}       | ${';F;base64,aGVsbG8'}        | ${undefined}
-        ${Buffer.from('aGVsbG8=')}         | ${'base64'}    | ${';F;base64,aGVsbG8'}        | ${undefined}
+        content                            | encoding       | data                                       | refEncoding
+        ${'h\u00E9'}                       | ${undefined}   | ${';charset=utf-8;filename=a.txt,h%C3%A9'} | ${'utf-8'}
+        ${'h\u00E9'}                       | ${'utf16le'}   | ${';charset=utf-8;filename=a.txt,h%C3%A9'} | ${'utf-8'}
+        ${Buffer.from('h\u00E9')}          | ${'utf8'}      | ${';charset=utf-8;filename=a.txt,h%C3%A9'} | ${'utf-8'}
+        ${Buffer.from('hello', 'utf16le')} | ${'utf16le'}   | ${';charset=utf-8;filename=a.txt,hello'}   | ${'utf-8'}
+        ${Buffer.from('hello')}            | ${undefined}   | ${';filename=a.txt;base64,aGVsbG8'}        | ${undefined}
+        ${'aGVsbG8='}                      | ${'base64'}    | ${';filename=a.txt;base64,aGVsbG8'}        | ${undefined}
+        ${'aGVsbG8'}                       | ${'base64url'} | ${';filename=a.txt;base64,aGVsbG8'}        | ${undefined}
+        ${'68656c6c6f'}                    | ${'hex'}       | ${';filename=a.txt;base64,aGVsbG8'}        | ${undefined}
+        ${Buffer.from('aGVsbG8=')}         | ${'base64'}    | ${';filename=a.txt;base64,aGVsbG8'}        | ${undefined}
     `('writeFile stores $content in $encoding in a data URL', async ({ content, encoding, data, refEncoding }) => {
         const cspellIo = new CSpellIONode();
         const ref = await cspellIo.writeFile({ url: new URL('data:'), baseFilename: 'a.txt', encoding }, content);
-        expect(ref.url.href).toBe('data:text/plain' + data.replace('F', 'filename=a.txt'));
+        expect(ref.url.href).toBe('data:text/plain' + data);
         expect(ref.encoding).toBe(refEncoding);
     });
 
