@@ -52,6 +52,10 @@ export type VProviderFileSystemReadDirectoryOptions = OptionAbort;
 
 export interface VProviderFileSystem extends DisposableEx {
     readFile(url: UrlOrReference, options?: VProviderFileSystemReadFileOptions): Promise<FileResource>;
+    /**
+     * Store a file.
+     * @param file - the file to store. Its content is already encoded. A string is stored in UTF-8.
+     */
     writeFile(file: FileResource): Promise<FileReference>;
     /**
      * Information about the provider.

@@ -1,3 +1,4 @@
+import { encodeContent } from '../common/encode-decode.js';
 import { decodeFileResource, urlOrReferenceToUrl } from '../common/index.js';
 import type { CSpellIO, ReadFileOptions } from '../CSpellIO.js';
 import { toReadFileOptions } from '../CSpellIO.js';
@@ -35,7 +36,7 @@ export function cspellIOToFsProvider(cspellIO: CSpellIO): VFileSystemProvider {
         readFile: (url, options) => cspellIO.readFile(url, options),
         readDirectory: (url) => cspellIO.readDirectory(url),
         // The base filename is left out: one that ends in `.gz` would compress the file.
-        writeFile: (file) => cspellIO.writeFile({ url: file.url, encoding: file.encoding }, file.content),
+        writeFile: (file) => cspellIO.writeFile(file.url, file.content),
         dispose,
         capabilities,
         getCapabilities(url) {
@@ -140,7 +141,10 @@ export class WrappedProviderFs implements VFileSystemCore {
         this.logEvent('writeFile', 'start', traceID, url);
         try {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Write, 'writeFile', file.url);
-            return await this.fs.writeFile(file);
+            // The provider only stores the content. Encoding it, and telling how to read it, is done here.
+            const content = encodeContent(file.content, file.encoding);
+            const ref = await this.fs.writeFile({ url, content, baseFilename: file.baseFilename });
+            return { url: ref.url, baseFilename: ref.baseFilename, encoding: file.encoding };
         } catch (e) {
             this.logEvent('writeFile', 'error', traceID, url, e instanceof Error ? e.message : '');
             throw wrapError(e);

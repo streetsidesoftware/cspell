@@ -274,6 +274,8 @@ describe('VirtualFs', () => {
         ${'memory'} | ${Buffer.from('aGVsbG8=')}         | ${'base64'}
         ${'memory'} | ${Buffer.from('hello', 'utf16le')} | ${'utf16le'}
         ${'disk'}   | ${'hello'}                         | ${undefined}
+        ${'disk'}   | ${'hello'}                         | ${'utf16le'}
+        ${'disk'}   | ${'aGVsbG8='}                      | ${'base64'}
         ${'disk'}   | ${Buffer.from('aGVsbG8=')}         | ${'base64'}
         ${'disk'}   | ${Buffer.from('hello', 'utf16le')} | ${'utf16le'}
     `('read from $where with the file resource that was written, $encoding $content', async (params) => {
@@ -480,6 +482,34 @@ describe('VirtualFs', () => {
         await fsp.mkdir(new URL('.', url), { recursive: true });
         await virtualFs.fs.writeFile({ url, content: 'hi', encoding: 'utf16le', baseFilename: 'stored.txt.gz' });
         expect((await fsp.readFile(url)).toString('hex')).toBe('fffe68006900');
+    });
+
+    test.each`
+        content                            | encoding       | stored
+        ${'h\u00E9'}                       | ${undefined}   | ${'h\u00E9'}
+        ${'h\u00E9'}                       | ${'utf8'}      | ${'h\u00E9'}
+        ${'h\u00E9'}                       | ${'utf16le'}   | ${Buffer.from('fffe6800e900', 'hex')}
+        ${'h\u00E9'}                       | ${'utf16be'}   | ${Buffer.from('feff006800e9', 'hex')}
+        ${'aGVsbG8='}                      | ${'base64'}    | ${'aGVsbG8='}
+        ${'aGVsbG8'}                       | ${'base64url'} | ${'aGVsbG8'}
+        ${Buffer.from('aGVsbG8=')}         | ${'base64'}    | ${Buffer.from('aGVsbG8=')}
+        ${Buffer.from('hello', 'utf16le')} | ${'utf16le'}   | ${Buffer.from('hello', 'utf16le')}
+    `('writeFile gives the provider $content in $encoding ready to store', async ({ content, encoding, stored }) => {
+        const provider = mockFileSystemProvider();
+        const mfs = mockFileSystem();
+        vi.mocked(provider.getFileSystem).mockImplementation((_url) => mfs);
+        using _d = virtualFs.registerFileSystemProvider(provider);
+        const url = new URL('mock-vfs:///file.txt');
+        vi.mocked(mfs.writeFile).mockResolvedValue({ url, encoding: 'hex' });
+
+        const ref = await virtualFs.fs.writeFile({ url, content, encoding, baseFilename: 'name.txt' });
+
+        expect(mfs.writeFile).toHaveBeenCalledTimes(1);
+        const file = vi.mocked(mfs.writeFile).mock.calls[0][0];
+        expect(file).toStrictEqual({ url, content: expect.anything(), baseFilename: 'name.txt' });
+        expect(typeof file.content).toBe(typeof stored);
+        expect(Buffer.from(file.content as string)).toEqual(Buffer.from(stored));
+        expect(ref.encoding).toBe(encoding);
     });
 
     test('fsCapabilities', () => {

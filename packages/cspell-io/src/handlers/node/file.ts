@@ -8,12 +8,12 @@ import { gzip } from 'node:zlib';
 import type { Dispatcher, ServiceBus } from '@cspell/cspell-service-bus';
 import { createResponse, createResponseFail, isServiceResponseSuccess } from '@cspell/cspell-service-bus';
 
-import { encodeString, isBinaryEncoding, isGZipped } from '../../common/encode-decode.js';
+import { encodeContent, isBinaryEncoding, isGZipped } from '../../common/encode-decode.js';
 import { CFileResource } from '../../common/index.js';
 import { arrayBufferViewToBuffer } from '../../common/nodeBuffer.js';
 import { assert } from '../../errors/assert.js';
 import { toError } from '../../errors/index.js';
-import type { DirEntry, FileReference, Stats } from '../../models/index.js';
+import type { BufferEncoding, DirEntry, FileReference, Stats } from '../../models/index.js';
 import { FileType } from '../../models/index.js';
 import { decodeDataUrl, guessMimeType, toDataUrl } from '../../node/dataUrl.js';
 import { fetchURL } from '../../node/file/fetch.js';
@@ -163,7 +163,7 @@ const handleRequestFsWriteFile = RequestFsWriteFile.createRequestHandler(
 
 async function writeFile(fileRef: FileReference, content: string | TArrayBufferView): Promise<FileReference> {
     const { url, encoding, baseFilename } = fileRef;
-    await fs.writeFile(fileURLToPath(url), encodeContent(fileRef, content));
+    await fs.writeFile(fileURLToPath(url), encodeForNode(content, encoding));
     return { url, encoding, baseFilename };
 }
 
@@ -214,7 +214,7 @@ async function compressAndChainWriteRequest(
     fileRef: FileReference,
     content: string | TArrayBufferView,
 ): Promise<FileReference> {
-    const buf = await pGzip(encodeContent(fileRef, content));
+    const buf = await pGzip(encodeForNode(content, fileRef.encoding));
     const res = dispatcher.dispatch(RequestFsWriteFile.create({ ...fileRef, content: buf }));
     assert(isServiceResponseSuccess(res));
     return res.value;
@@ -241,15 +241,9 @@ export function registerHandlers(serviceBus: ServiceBus): void {
     handlers.forEach((handler) => serviceBus.addHandler(handler));
 }
 
-/**
- * Encode a string for storing, in the encoding of the file reference. Bytes are returned as they are.
- *
- * A string in `base64`, `base64url`, or `hex` is already encoded, so its characters are stored.
- */
-function encodeContent(ref: FileReference, content: string | TArrayBufferView): Buffer {
-    if (typeof content !== 'string') return arrayBufferViewToBuffer(content);
-    const encoding = isBinaryEncoding(ref.encoding) ? undefined : ref.encoding;
-    return arrayBufferViewToBuffer(encodeString(content, encoding));
+function encodeForNode(content: string | TArrayBufferView, encoding: BufferEncoding | undefined): string | Buffer {
+    const encoded = encodeContent(content, encoding);
+    return typeof encoded === 'string' ? encoded : arrayBufferViewToBuffer(encoded);
 }
 
 function mapperDirentToDirEntry(dir: URL): (dirent: Dirent) => DirEntry {

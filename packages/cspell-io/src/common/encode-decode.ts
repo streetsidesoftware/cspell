@@ -87,6 +87,26 @@ export function isBinaryEncoding(encoding: BufferEncodingExt | undefined): encod
     return encoding === 'base64' || encoding === 'base64url' || encoding === 'hex';
 }
 
+/**
+ * Get what to store for the content, in the given encoding.
+ *
+ * Bytes are returned as they are. A string in `base64`, `base64url`, or `hex` is already encoded, so its characters are
+ * stored.
+ *
+ * @returns bytes, or a string to store in UTF-8.
+ */
+export function encodeContent<T extends ArrayBufferView>(
+    content: string | T,
+    encoding: BufferEncodingExt | undefined,
+): string | T | Uint8Array<ArrayBuffer> {
+    if (typeof content !== 'string' || isBinaryEncoding(encoding) || isUtf8(encoding)) return content;
+    return encodeString(content, encoding);
+}
+
+function isUtf8(encoding: BufferEncodingExt | undefined): boolean {
+    return encoding === undefined || encoding === 'utf8' || encoding === 'utf-8';
+}
+
 export function encodeString(str: string, encoding?: BufferEncodingExt, bom?: boolean): Uint8Array<ArrayBuffer> {
     switch (encoding) {
         case undefined:

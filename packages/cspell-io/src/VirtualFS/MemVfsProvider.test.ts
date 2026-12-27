@@ -44,14 +44,6 @@ describe('MemVFileSystem', () => {
         expect(stats.mtimeMs).toBeGreaterThanOrEqual(now);
     });
 
-    test('writeFile returns the encoding and does not store it', async () => {
-        using memFS = new MemVFileSystem('test', 'cspell-vfs:');
-        const url = new URL('cspell-vfs://test/file.txt');
-        const ref = await memFS.writeFile({ url, content: 'aGVsbG8=', encoding: 'base64' });
-        expect(ref).toEqual({ url, encoding: 'base64' });
-        expect(await memFS.readFile(ref)).toEqual({ url, content: 'aGVsbG8=' });
-    });
-
     test('should throw an error when reading a non-existent file', async () => {
         using memFS = new MemVFileSystem('test', 'cspell-vfs:');
         await expect(memFS.readFile(new URL('cspell-vfs://test/nonexistent.txt'))).rejects.toThrow(VFSNotFoundError);

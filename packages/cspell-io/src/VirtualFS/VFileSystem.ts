@@ -43,6 +43,7 @@ export interface VFileSystemCore {
     /**
      * Write a file
      * @param file - the file to write
+     * @returns a reference to use for reading the file.
      */
     writeFile(file: FileResource): Promise<FileReference>;
     /**
