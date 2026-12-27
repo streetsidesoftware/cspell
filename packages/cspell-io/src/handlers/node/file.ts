@@ -8,7 +8,8 @@ import { gzip } from 'node:zlib';
 import type { Dispatcher, ServiceBus } from '@cspell/cspell-service-bus';
 import { createResponse, createResponseFail, isServiceResponseSuccess } from '@cspell/cspell-service-bus';
 
-import { encodeString, isBinaryEncoding, isGZipped } from '../../common/encode-decode.js';
+import type { BufferEncoding } from '../../common/BufferEncoding.js';
+import { decodeToString, encodeString, isBinaryEncoding, isGZipped } from '../../common/encode-decode.js';
 import { CFileResource } from '../../common/index.js';
 import { arrayBufferViewToBuffer } from '../../common/nodeBuffer.js';
 import { assert } from '../../errors/assert.js';
@@ -168,26 +169,50 @@ async function writeFile(fileRef: FileReference, content: string | TArrayBufferV
 }
 
 /**
- * Handle fs:writeFile
+ * Handle fs:writeFile to a `data:` URL
  */
 const handleRequestFsWriteFileDataUrl = RequestFsWriteFile.createRequestHandler(
     (req, next) => {
-        const fileResource = req.params;
-        const { url, content } = fileResource;
-        if (url.protocol !== 'data:') return next(req);
-        const gz = isGZipped(content);
-        const baseFilename = fileResource.baseFilename || 'file.txt' + (gz ? '.gz' : '');
-        const mediaType = guessMimeType(baseFilename)?.mimeType || 'text/plain';
-        const dataUrl = toDataUrl(content, mediaType, [['filename', baseFilename]]);
-        // `toDataUrl` writes the characters of a string in UTF-8. For text, that is its new encoding. A string in `base64`,
-        // `base64url`, or `hex` is still in that encoding.
-        const isText = typeof content === 'string' && !isBinaryEncoding(fileResource.encoding);
-        const encoding = isText ? 'utf-8' : fileResource.encoding;
-        return createResponse(Promise.resolve({ url: dataUrl, baseFilename, encoding }));
+        if (req.params.url.protocol !== 'data:') return next(req);
+        return createResponse(writeDataUrl(req.params, req.params.content));
     },
     undefined,
     'Node: fs.writeFile DataUrl',
 );
+
+async function writeDataUrl(fileRef: FileReference, source: string | TArrayBufferView): Promise<FileReference> {
+    const { content, encoding } = toTextOrData(source, fileRef.encoding);
+    const gz = isGZipped(content);
+    const baseFilename = fileRef.baseFilename || 'file.txt' + (gz ? '.gz' : '');
+    const mediaType = guessMimeType(baseFilename)?.mimeType || 'text/plain';
+    const data = isGzFile(baseFilename) && !gz ? await compress(content) : content;
+    return { url: toDataUrl(data, mediaType, [['filename', baseFilename]]), baseFilename, encoding };
+}
+
+function compress(content: string | TArrayBufferView): Promise<Buffer<ArrayBuffer>> {
+    return pGzip(typeof content === 'string' ? content : arrayBufferViewToBuffer(content));
+}
+
+/**
+ * Undo the encoding of the content, to get a string if it is text, or bytes if it is data.
+ *
+ * Bytes without an encoding are data. Compressed content is returned as it is, with its encoding.
+ *
+ * @returns the content, and the encoding needed to read it after it is stored in a `data:` URL.
+ */
+function toTextOrData(
+    content: string | TArrayBufferView,
+    encoding: BufferEncoding | undefined,
+): { content: string | TArrayBufferView; encoding: BufferEncoding | undefined } {
+    if (isGZipped(content)) return { content, encoding };
+    if (isBinaryEncoding(encoding)) {
+        const encoded = typeof content === 'string' ? content : decodeToString(content);
+        return { content: encodeString(encoded, encoding), encoding: undefined };
+    }
+    if (typeof content === 'string') return { content, encoding: 'utf-8' };
+    if (!encoding) return { content, encoding };
+    return { content: decodeToString(content, encoding), encoding: 'utf-8' };
+}
 
 /**
  * Handle fs:writeFile compressed
@@ -228,8 +253,8 @@ export function registerHandlers(serviceBus: ServiceBus): void {
     const handlers = [
         handleRequestFsReadFile,
         handleRequestFsWriteFile,
-        handleRequestFsWriteFileDataUrl,
         handleRequestFsWriteFileGz,
+        handleRequestFsWriteFileDataUrl,
         handleRequestFsReadFileHttp,
         handleRequestFsReadFileData,
         handleRequestFsReadDirectory,
