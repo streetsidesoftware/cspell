@@ -1486,7 +1486,16 @@ interface TransformedText extends Mapped {
    */
   rawText?: string | undefined;
 }
-type CreateParser<Options = unknown> = (name: string, options?: Options) => Promise<DocumentParser | undefined> | DocumentParser | undefined;
+type CreateParser<Options = unknown> = (
+/**
+ * The name of the parser to create.
+ */
+name: string,
+/**
+ * The options to be passed to the parser creation function.
+ * These options are defined by the Plugin.
+ */
+options?: Options) => Promise<DocumentParser | undefined> | DocumentParser | undefined;
 /**
  * @since 11.0.0
  */
