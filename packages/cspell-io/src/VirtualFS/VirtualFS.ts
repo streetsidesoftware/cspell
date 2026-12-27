@@ -54,7 +54,7 @@ export interface VProviderFileSystem extends DisposableEx {
     readFile(url: UrlOrReference, options?: VProviderFileSystemReadFileOptions): Promise<FileResource>;
     /**
      * Store a file.
-     * @param file - the file to store. Its content is already encoded. A string is stored in UTF-8.
+     * @param file - the file to store. Its content is the bytes to store.
      */
     writeFile(file: FileResource): Promise<FileReference>;
     /**

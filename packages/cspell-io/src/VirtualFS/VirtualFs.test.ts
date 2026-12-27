@@ -456,7 +456,10 @@ describe('VirtualFs', () => {
         const file = { url: new URL('file:///hello.txt'), content: 'Hello World' };
         const result = await fs.writeFile(file);
         expect(mockedWriteFile).toHaveBeenCalledTimes(1);
-        expect(mockedWriteFile).toHaveBeenLastCalledWith(file);
+        expect(mockedWriteFile).toHaveBeenLastCalledWith({
+            url: file.url,
+            content: new TextEncoder().encode(file.content),
+        });
         expect(result).not.toBe(file);
         expect(result).toStrictEqual(oc({ url: file.url }));
     });
@@ -486,15 +489,15 @@ describe('VirtualFs', () => {
 
     test.each`
         content                            | encoding       | stored
-        ${'h\u00E9'}                       | ${undefined}   | ${'h\u00E9'}
-        ${'h\u00E9'}                       | ${'utf8'}      | ${'h\u00E9'}
+        ${'h\u00E9'}                       | ${undefined}   | ${Buffer.from('h\u00E9')}
+        ${'h\u00E9'}                       | ${'utf8'}      | ${Buffer.from('h\u00E9')}
         ${'h\u00E9'}                       | ${'utf16le'}   | ${Buffer.from('fffe6800e900', 'hex')}
         ${'h\u00E9'}                       | ${'utf16be'}   | ${Buffer.from('feff006800e9', 'hex')}
-        ${'aGVsbG8='}                      | ${'base64'}    | ${'aGVsbG8='}
-        ${'aGVsbG8'}                       | ${'base64url'} | ${'aGVsbG8'}
+        ${'aGVsbG8='}                      | ${'base64'}    | ${Buffer.from('aGVsbG8=')}
+        ${'aGVsbG8'}                       | ${'base64url'} | ${Buffer.from('aGVsbG8')}
         ${Buffer.from('aGVsbG8=')}         | ${'base64'}    | ${Buffer.from('aGVsbG8=')}
         ${Buffer.from('hello', 'utf16le')} | ${'utf16le'}   | ${Buffer.from('hello', 'utf16le')}
-    `('writeFile gives the provider $content in $encoding ready to store', async ({ content, encoding, stored }) => {
+    `('writeFile gives the provider $content in $encoding in bytes', async ({ content, encoding, stored }) => {
         const provider = mockFileSystemProvider();
         const mfs = mockFileSystem();
         vi.mocked(provider.getFileSystem).mockImplementation((_url) => mfs);
@@ -506,9 +509,8 @@ describe('VirtualFs', () => {
 
         expect(mfs.writeFile).toHaveBeenCalledTimes(1);
         const file = vi.mocked(mfs.writeFile).mock.calls[0][0];
-        expect(file).toStrictEqual({ url, content: expect.anything(), baseFilename: 'name.txt' });
-        expect(typeof file.content).toBe(typeof stored);
-        expect(Buffer.from(file.content as string)).toEqual(Buffer.from(stored));
+        expect(file).toStrictEqual({ url, content: expect.any(Uint8Array), baseFilename: 'name.txt' });
+        expect(Buffer.from(file.content as Uint8Array)).toEqual(stored);
         expect(ref.encoding).toBe(encoding);
     });
 

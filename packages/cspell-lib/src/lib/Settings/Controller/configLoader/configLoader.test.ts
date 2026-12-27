@@ -1089,9 +1089,8 @@ describe('ConfigLoader with VirtualFS', () => {
 
         const configFile = loader.createCSpellConfigFile(import.meta.url, config);
         await loader.mergeConfigFileWithImports(configFile);
-        await expect(vfs.fs.readFile(new URL(dataUrl), 'utf8')).resolves.toEqual(
-            expect.objectContaining({ content: 'test' }),
-        );
+        const file = await vfs.fs.readFile(new URL(dataUrl), 'utf8');
+        expect(file.getText()).toBe('test');
         // Check that we did not pollute the global VFS with the test file.
         await expect(getDefaultVirtualFs().fs.readFile(new URL(dataUrl), 'utf8')).rejects.toThrow(
             'Not found: cspell-vfs:///configLoader/test.txt',

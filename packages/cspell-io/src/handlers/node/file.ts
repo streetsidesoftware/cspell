@@ -13,7 +13,7 @@ import { CFileResource } from '../../common/index.js';
 import { arrayBufferViewToBuffer } from '../../common/nodeBuffer.js';
 import { assert } from '../../errors/assert.js';
 import { toError } from '../../errors/index.js';
-import type { BufferEncoding, DirEntry, FileReference, Stats } from '../../models/index.js';
+import type { DirEntry, FileReference, Stats } from '../../models/index.js';
 import { FileType } from '../../models/index.js';
 import { decodeDataUrl, guessMimeType, toDataUrl } from '../../node/dataUrl.js';
 import { fetchURL } from '../../node/file/fetch.js';
@@ -163,7 +163,7 @@ const handleRequestFsWriteFile = RequestFsWriteFile.createRequestHandler(
 
 async function writeFile(fileRef: FileReference, content: string | TArrayBufferView): Promise<FileReference> {
     const { url, encoding, baseFilename } = fileRef;
-    await fs.writeFile(fileURLToPath(url), encodeForNode(content, encoding));
+    await fs.writeFile(fileURLToPath(url), arrayBufferViewToBuffer(encodeContent(content, encoding)));
     return { url, encoding, baseFilename };
 }
 
@@ -214,7 +214,7 @@ async function compressAndChainWriteRequest(
     fileRef: FileReference,
     content: string | TArrayBufferView,
 ): Promise<FileReference> {
-    const buf = await pGzip(encodeForNode(content, fileRef.encoding));
+    const buf = await pGzip(arrayBufferViewToBuffer(encodeContent(content, fileRef.encoding)));
     const res = dispatcher.dispatch(RequestFsWriteFile.create({ ...fileRef, content: buf }));
     assert(isServiceResponseSuccess(res));
     return res.value;
@@ -239,11 +239,6 @@ export function registerHandlers(serviceBus: ServiceBus): void {
     ];
 
     handlers.forEach((handler) => serviceBus.addHandler(handler));
-}
-
-function encodeForNode(content: string | TArrayBufferView, encoding: BufferEncoding | undefined): string | Buffer {
-    const encoded = encodeContent(content, encoding);
-    return typeof encoded === 'string' ? encoded : arrayBufferViewToBuffer(encoded);
 }
 
 function mapperDirentToDirEntry(dir: URL): (dirent: Dirent) => DirEntry {
