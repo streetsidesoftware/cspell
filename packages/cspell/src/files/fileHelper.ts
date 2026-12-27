@@ -9,7 +9,7 @@ import type { Document, SpellCheckFilePerf } from 'cspell-lib';
 import { fileToDocument, isBinaryFile as isUriBinaryFile } from 'cspell-lib';
 
 import { asyncAwait, asyncFlatten, asyncMap, asyncPipe, mergeAsyncIterables } from '../util/async.js';
-import { FileUrlAbsPrefix, FileUrlPrefix, STDIN, STDINProtocol, STDINUrlPrefix, UTF8 } from '../util/constants.js';
+import { FileUrlAbsPrefix, FileUrlPrefix, STDIN, STDINProtocol, STDINUrlPrefix } from '../util/constants.js';
 import { IOError, toApplicationError, toError } from '../util/errors.js';
 import { clean } from '../util/util.js';
 import type { GlobOptions } from './glob.js';
@@ -93,7 +93,7 @@ export function resolveFilename(filename: string, cwd?: string): string {
 
 export function readFileInfo(
     filename: string,
-    encoding: BufferEncoding = UTF8,
+    encoding?: BufferEncoding,
     handleNotFound = false,
 ): Promise<ReadFileInfoResult> {
     filename = resolveFilename(filename);
@@ -122,7 +122,7 @@ export async function getFileSize(filename: string): Promise<number> {
     throw s;
 }
 
-export function readFile(filename: string, encoding: BufferEncoding = UTF8): Promise<string> {
+export function readFile(filename: string, encoding?: BufferEncoding): Promise<string> {
     return readFileInfo(filename, encoding).then((info) => info.text);
 }
 

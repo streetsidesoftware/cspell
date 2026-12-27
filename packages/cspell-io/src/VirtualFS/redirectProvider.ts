@@ -102,11 +102,11 @@ function remapFS(
     const mapToPublic = (url: URL, request: string): URL => mapUrl(url, privateRoot, publicRoot, request);
 
     const mapFileReferenceToPrivate = (ref: FileReference, request: string): FileReference => {
-        return renameFileReference(ref, mapToPrivate(ref.url, request));
+        return renameFileReference(ref, mapToPrivate(ref.url, request), ref.baseFilename);
     };
 
     const mapFileReferenceToPublic = (ref: FileReference, request: string): FileReference => {
-        return renameFileReference(ref, mapToPublic(ref.url, request));
+        return renameFileReference(ref, mapToPublic(ref.url, request), ref.baseFilename);
     };
 
     const mapUrlOrReferenceToPrivate = (urlOrRef: URL | FileReference, request: string): URL | FileReference => {
@@ -114,11 +114,11 @@ function remapFS(
     };
 
     const mapFileResourceToPublic = (res: FileResource, request: string): FileResource => {
-        return renameFileResource(res, mapToPublic(res.url, request));
+        return renameFileResource(res, mapToPublic(res.url, request), res.baseFilename);
     };
 
     const mapFileResourceToPrivate = (res: FileResource, request: string): FileResource => {
-        return renameFileResource(res, mapToPrivate(res.url, request));
+        return renameFileResource(res, mapToPrivate(res.url, request), res.baseFilename);
     };
 
     const mapDirEntryToPublic = (de: DirEntry, request: string): DirEntry => {

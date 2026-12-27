@@ -1,7 +1,7 @@
 /* eslint-disable unicorn/text-encoding-identifier-case */
 import { Buffer as NodeBuffer } from 'node:buffer';
-import { gunzipSync } from 'node:zlib';
 
+import { assert } from '../errors/assert.js';
 import type { TArrayBufferView } from '../types.js';
 import { toUint8Array } from './arrayBuffers.js';
 import type { BufferEncodingExt, TextEncodingExt } from './BufferEncoding.js';
@@ -34,18 +34,20 @@ export function decodeUtf16BE(data: TypedArrayView): string {
     return decoderUTF16BE.decode(bom === BOM_BE ? buf.subarray(2) : buf);
 }
 
+/**
+ * Decode bytes into text.
+ *
+ * A byte order mark is part of the data and tells its encoding, so it is used instead of `encoding`.
+ *
+ * @param data - the bytes to decode, not compressed.
+ * @param encoding - the encoding, if it is known. Without it, UTF-16 is detected, otherwise UTF-8 is used.
+ */
 export function decodeToString(data: TypedArrayView, encoding?: TextEncodingExt): string {
-    if (isGZipped(data)) {
-        return decodeToString(decompressBuffer(data), encoding);
-    }
+    assert(!isGZipped(data), 'Compressed content must be decompressed before its text is read.');
     const buf = toUint8Array(data);
-    const bom = (buf[0] << 8) | buf[1];
-    if (bom === BOM_BE || (buf[0] === 0 && buf[1] !== 0)) return decodeUtf16BE(buf);
-    if (bom === BOM_LE || (buf[0] !== 0 && buf[1] === 0)) return decodeUtf16LE(buf);
+    const textEncoding = calcEncodingFromBom(buf) ?? encoding ?? guessEncoding(buf);
 
-    if (!encoding) return decoderUTF8.decode(buf);
-
-    switch (encoding) {
+    switch (textEncoding) {
         case 'utf-16be':
         case 'utf16be': {
             return decodeUtf16BE(buf);
@@ -60,21 +62,29 @@ export function decodeToString(data: TypedArrayView, encoding?: TextEncodingExt)
         }
     }
 
-    throw new UnsupportedEncodingError(encoding);
+    throw new UnsupportedEncodingError(textEncoding);
+}
+
+/** Most UTF-16 text starts with a character that has a zero byte, such as `68 00` for `h`. */
+function guessEncoding(buf: Uint8Array): 'utf8' | 'utf16be' | 'utf16le' {
+    if (buf[0] === 0 && buf[1]) return 'utf16be';
+    if (buf[0] && buf[1] === 0) return 'utf16le';
+    return 'utf8';
 }
 
 export function decode(data: TArrayBufferView, encoding?: BufferEncodingExt): string {
-    switch (encoding) {
-        case 'base64':
-        case 'base64url':
-        case 'hex': {
-            return arrayBufferViewToBuffer(data).toString(encoding);
-        }
-    }
+    if (isBinaryEncoding(encoding)) return arrayBufferViewToBuffer(data).toString(encoding);
 
     const result = decodeToString(data, encoding);
     // console.log('decode %o', { data, encoding, result });
     return result;
+}
+
+/**
+ * Check if an encoding is for bytes, not for text.
+ */
+export function isBinaryEncoding(encoding: BufferEncodingExt | undefined): encoding is 'base64' | 'base64url' | 'hex' {
+    return encoding === 'base64' || encoding === 'base64url' || encoding === 'hex';
 }
 
 export function encodeString(str: string, encoding?: BufferEncodingExt, bom?: boolean): Uint8Array<ArrayBuffer> {
@@ -92,8 +102,12 @@ export function encodeString(str: string, encoding?: BufferEncodingExt, bom?: bo
         case 'utf16le': {
             return encodeUtf16LE(str, bom);
         }
+        case 'hex': {
+            // `Buffer` stops at the first character that isn't hex, such as a line break.
+            return NodeBuffer.from(str.replaceAll(/\s+/g, ''), encoding);
+        }
     }
-    // Base64 and hex use `Buffer` because it is fast and accepts malformed input.
+    // Base64 uses `Buffer` because it is fast and accepts malformed input.
     return NodeBuffer.from(str, encoding);
 }
 
@@ -146,7 +160,7 @@ function encodeUtf16WithTypedArray(str: string, bom: boolean, littleEndian: bool
     return new Uint8Array(buffer);
 }
 
-export function calcEncodingFromBom(data: TArrayBufferView): 'utf16be' | 'utf16le' | undefined {
+export function calcEncodingFromBom(data: TArrayBufferView): 'utf8' | 'utf16be' | 'utf16le' | undefined {
     const buf = toUint8Array(data);
     if (buf.length < 2) return undefined;
     switch ((buf[0] << 8) | buf[1]) {
@@ -157,7 +171,7 @@ export function calcEncodingFromBom(data: TArrayBufferView): 'utf16be' | 'utf16l
             return 'utf16le';
         }
     }
-    return undefined;
+    return buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf ? 'utf8' : undefined;
 }
 
 export class UnsupportedEncodingError extends Error {
@@ -170,10 +184,4 @@ export function isGZipped(data: TypedArrayView | string): boolean {
     if (typeof data === 'string') return false;
     const buf = toUint8Array(data);
     return buf[0] === 0x1f && buf[1] === 0x8b;
-}
-
-function decompressBuffer(data: TypedArrayView): TypedArrayView {
-    if (!isGZipped(data)) return data;
-    const buf = arrayBufferViewToBuffer(data);
-    return gunzipSync(buf);
 }

@@ -28,8 +28,9 @@ import type { ValidationIssue } from './validator.js';
  */
 interface SpellCheckFileOptionsBase extends ValidateDocumentOptionsBase, Pick<CSpellUserSettings, 'unknownWords'> {
     /**
-     * File encoding
-     * @defaultValue 'utf-8'
+     * The encoding of the file.
+     *
+     * By default, UTF-8 is used, unless the file is detected as UTF-16.
      */
     encoding?: BufferEncoding;
 }

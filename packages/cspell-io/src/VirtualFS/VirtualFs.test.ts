@@ -1,12 +1,16 @@
 import assert from 'node:assert';
+import { promises as fsp } from 'node:fs';
 import { basename } from 'node:path';
+import { gunzipSync, gzipSync } from 'node:zlib';
 
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
+import { isGZipped } from '../common/encode-decode.js';
 import { CFileResource } from '../common/index.js';
+import { getDefaultCSpellIO } from '../CSpellIONode.js';
 import { FileType } from '../models/Stats.js';
 import { toFileURL, urlBasename } from '../node/file/url.js';
-import { pathToSample as ps } from '../test/test.helper.js';
+import { pathToSample as ps, pathToTemp } from '../test/test.helper.js';
 import { createVirtualFS, getDefaultVFileSystem } from './CVirtualFS.js';
 import { VFSErrorUnsupportedRequest } from './errors.js';
 import { FSCapabilityFlags } from './VFileSystem.js';
@@ -178,12 +182,178 @@ describe('VirtualFs', () => {
         const fs = getDefaultVFileSystem();
         const expected = { url, content, baseFilename };
         const result = await fs.readFile(url);
-        const gz = filename.endsWith('.gz') || undefined;
         assert(result instanceof CFileResource);
         expect(result.url).toEqual(expected.url);
         expect(result.getText()).toEqual(expected.content);
         expect(result.baseFilename).toEqual(expected.baseFilename);
-        expect(!!result.gz).toEqual(!!gz);
+    });
+
+    test.each`
+        options
+        ${undefined}
+        ${'utf8'}
+        ${{ encoding: 'utf8' }}
+    `('readFile compressed $options', async ({ options }) => {
+        const url = toFileURL(ps('cities.txt.gz'));
+        const result = await getDefaultVFileSystem().readFile(url, options);
+        expect(result.url).toEqual(url);
+        expect(isGZipped(result.content)).toBe(false);
+        const text = gunzipSync(await fsp.readFile(url)).toString('utf8');
+        expect(new TextDecoder().decode(await result.getBytes())).toBe(text);
+    });
+
+    test.each`
+        encoding       | inOptions | content
+        ${'base64'}    | ${true}   | ${Buffer.from('café')}
+        ${'base64'}    | ${false}  | ${Buffer.from('café')}
+        ${'base64url'} | ${true}   | ${Buffer.from('café')}
+        ${'hex'}       | ${false}  | ${Buffer.from('café')}
+        ${'base64'}    | ${true}   | ${gzipSync('café')}
+        ${'hex'}       | ${false}  | ${gzipSync('café')}
+        ${'base64'}    | ${true}   | ${Buffer.from('\uFEFFcafé', 'utf16le')}
+    `('readFile decodes a file in $encoding, in options: $inOptions', async ({ encoding, inOptions, content }) => {
+        const io = getDefaultVFileSystem();
+        const url = toFileURL(pathToTemp(`encoded.${encoding}.txt`));
+        await fsp.mkdir(new URL('.', url), { recursive: true });
+        await fsp.writeFile(url, content.toString(encoding));
+        const result = await (inOptions ? io.readFile(url, encoding) : io.readFile({ url, encoding }));
+        expect(result.content).toBeInstanceOf(Uint8Array);
+        expect(result.encoding).toBeUndefined();
+        expect(result.getText()).toBe('café');
+    });
+
+    test.each`
+        encoding
+        ${'base64'}
+        ${'hex'}
+    `('readFile decodes a file in $encoding with line breaks', async ({ encoding }) => {
+        const io = getDefaultVFileSystem();
+        const url = toFileURL(pathToTemp('wrapped.txt'));
+        const text = 'A text that is longer than one line. '.repeat(5);
+        const lines = Buffer.from(text)
+            .toString(encoding)
+            .match(/.{1,60}/g);
+        await fsp.mkdir(new URL('.', url), { recursive: true });
+        await fsp.writeFile(url, lines?.join('\r\n') + '\n');
+        expect((await io.readFile(url, encoding)).getText()).toBe(text);
+    });
+
+    test('readFile a compressed file in base64', async () => {
+        const io = getDefaultVFileSystem();
+        const url = toFileURL(pathToTemp('compressed.txt'));
+        await fsp.mkdir(new URL('.', url), { recursive: true });
+        await fsp.writeFile(url, gzipSync('aGVsbG8='));
+        const result = await io.readFile(url, 'base64');
+        expect(result.getText()).toBe('hello');
+    });
+
+    test.each`
+        stored       | encoding
+        ${'base64'}  | ${undefined}
+        ${'base64'}  | ${'utf8'}
+        ${'base64'}  | ${'base64'}
+        ${undefined} | ${'base64'}
+    `('readFile a virtual file with base64 content, stored as: $stored, encoding: $encoding', async (params) => {
+        const { stored, encoding } = params;
+        const url = new URL('cspell-vfs:///base64.txt');
+        await virtualFs.fs.writeFile({ url, content: Buffer.from('hello').toString('base64'), encoding: stored });
+        const result = await virtualFs.fs.readFile(url, { encoding });
+        expect(result.getText()).toBe('hello');
+    });
+
+    test('readFile a file that was compressed twice', async () => {
+        const url = toFileURL(pathToTemp('twice.txt.gz'));
+        await fsp.mkdir(new URL('.', url), { recursive: true });
+        await fsp.writeFile(url, gzipSync(gzipSync('hello')));
+        expect((await getDefaultVFileSystem().readFile(url)).getText()).toBe('hello');
+    });
+
+    test.each`
+        content
+        ${'aGVsbG8='}
+        ${Buffer.from('aGVsbG8=')}
+    `('readFile decodes base64 from a provider that repeats the encoding: $content', async ({ content }) => {
+        const provider = mockFileSystemProvider();
+        const mfs = mockFileSystem();
+        vi.mocked(provider.getFileSystem).mockReturnValue(mfs);
+        virtualFs.registerFileSystemProvider(provider);
+        const url = new URL('mock:///words.txt');
+        vi.mocked(mfs.readFile).mockResolvedValue({ url, content, encoding: 'base64' });
+        expect((await virtualFs.fs.readFile(url, 'base64')).getText()).toBe('hello');
+    });
+
+    describe('readFile from a registered provider', () => {
+        const url = new URL('mock:///words.txt');
+        const fileUrl = toFileURL(pathToTemp('provider/words.txt'));
+
+        type ReadFile = VProviderFileSystem['readFile'];
+
+        const returnsStoredContent: ReadFile = async () => ({
+            url,
+            content: new Uint8Array(await fsp.readFile(fileUrl)),
+        });
+        const usesCSpellIO: ReadFile = (_url, options) => getDefaultCSpellIO().readFile(fileUrl, options);
+        const usesCSpellIOWithReference: ReadFile = (ref, options) =>
+            getDefaultCSpellIO().readFile(ref instanceof URL ? fileUrl : { ...ref, url: fileUrl }, options);
+
+        function registerProvider(readFile: ReadFile): VProviderFileSystem {
+            const provider = mockFileSystemProvider();
+            const mfs = mockFileSystem();
+            vi.mocked(provider.getFileSystem).mockReturnValue(mfs);
+            vi.mocked(mfs.readFile).mockImplementation(readFile);
+            virtualFs.registerFileSystemProvider(provider);
+            return mfs;
+        }
+
+        const base64 = Buffer.from(Buffer.from('一月').toString('base64'));
+        const utf16 = Buffer.from('一月', 'utf16le');
+
+        test.each`
+            provider                      | readFile                     | encoding     | stored
+            ${'returns stored content'}   | ${returnsStoredContent}      | ${'base64'}  | ${base64}
+            ${'returns stored content'}   | ${returnsStoredContent}      | ${'utf16le'} | ${utf16}
+            ${'uses CSpellIO'}            | ${usesCSpellIO}              | ${'base64'}  | ${base64}
+            ${'uses CSpellIO'}            | ${usesCSpellIO}              | ${'utf16le'} | ${utf16}
+            ${'uses CSpellIO, reference'} | ${usesCSpellIOWithReference} | ${'base64'}  | ${base64}
+            ${'uses CSpellIO, reference'} | ${usesCSpellIOWithReference} | ${'utf16le'} | ${utf16}
+        `('decodes $encoding, provider: $provider', async ({ readFile, encoding, stored }) => {
+            await fsp.mkdir(new URL('.', fileUrl), { recursive: true });
+            await fsp.writeFile(fileUrl, stored);
+            registerProvider(readFile);
+            expect((await virtualFs.fs.readFile(url, encoding)).getText()).toBe('一月');
+            expect((await virtualFs.fs.readFile({ url, encoding })).getText()).toBe('一月');
+        });
+
+        test('uses the encoding the provider gives', async () => {
+            registerProvider(async () => ({ url, content: new Uint8Array(utf16), encoding: 'utf16le' }));
+            expect((await virtualFs.fs.readFile(url)).getText()).toBe('一月');
+            expect((await virtualFs.fs.readFile(url, 'utf8')).getText()).toBe('一月');
+        });
+
+        test('gives the provider the URL, the base filename, and the signal', async () => {
+            const mfs = registerProvider(async () => ({ url, content: 'hello' }));
+            const { signal } = new AbortController();
+            await virtualFs.fs.readFile({ url, baseFilename: 'name.txt' }, { signal });
+            expect(mfs.readFile).toHaveBeenLastCalledWith({ url, baseFilename: 'name.txt' }, { signal });
+        });
+    });
+
+    test('readFile decompresses the content from any provider', async () => {
+        const provider = mockFileSystemProvider();
+        const mfs = mockFileSystem();
+        vi.mocked(provider.getFileSystem).mockReturnValue(mfs);
+        virtualFs.registerFileSystemProvider(provider);
+        const url = new URL('mock:///words.txt.gz');
+        vi.mocked(mfs.readFile).mockResolvedValue({ url, content: new Uint8Array(gzipSync('one\n')) });
+        const result = await virtualFs.fs.readFile(url);
+        expect(isGZipped(result.content)).toBe(false);
+        expect(result.getText()).toBe('one\n');
+    });
+
+    test('readFile a file that is not compressed', async () => {
+        const url = toFileURL(ps('cities.txt'));
+        const result = await getDefaultVFileSystem().readFile(url);
+        expect(result.getText()).toContain('San Francisco\n');
     });
 
     test.each`
