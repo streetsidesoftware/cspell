@@ -1,9 +1,9 @@
-import type { ReadFileOptions } from '../CSpellIO.js';
 import type {
     BufferEncoding,
     DirEntry,
     FileReference,
     FileResource,
+    ReadFileOptions,
     Stats,
     TextFileResource,
 } from '../models/index.js';

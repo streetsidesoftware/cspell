@@ -2,12 +2,19 @@ import { isServiceResponseSuccess, ServiceBus } from '@cspell/cspell-service-bus
 
 import { isFileReference, toFileReference, toFileResourceRequest } from './common/CFileReference.js';
 import { CFileResource, decodeFileResource } from './common/CFileResource.js';
+import { toReadFileOptions } from './common/readFileOptions.js';
 import { compareStats } from './common/stat.js';
-import type { CSpellIO, ReadFileOptionsOrEncoding } from './CSpellIO.js';
-import { toReadFileOptions } from './CSpellIO.js';
+import type { CSpellIO } from './CSpellIO.js';
 import { ErrorNotImplemented } from './errors/errors.js';
 import { registerHandlers } from './handlers/node/file.js';
-import type { DirEntry, FileReference, Stats, TextFileResource, UrlOrReference } from './models/index.js';
+import type {
+    DirEntry,
+    FileReference,
+    ReadFileOptionsOrEncoding,
+    Stats,
+    TextFileResource,
+    UrlOrReference,
+} from './models/index.js';
 import { toFileURL, toURL, urlBasename, urlDirname } from './node/file/url.js';
 import { RequestFsReadFile, RequestFsStat, RequestFsStatSync, RequestFsWriteFile } from './requests/index.js';
 import { RequestFsReadDirectory } from './requests/RequestFsReadDirectory.js';
