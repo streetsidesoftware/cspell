@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib';
 
 import { createResponse, ServiceBus } from '@cspell/cspell-service-bus';
 import type { TestHttpServer } from '@internal/test-http-server';
-import { getUnreachableUrl, startTestHttpServer } from '@internal/test-http-server';
+import { startTestHttpServer, unreachableUrl } from '@internal/test-http-server';
 import { describe, expect, test } from 'vitest';
 
 import { isGZipped } from './common/encode-decode.js';
@@ -255,8 +255,7 @@ describe('CSpellIONode', () => {
 
     test('getStat of a server that cannot be reached', async () => {
         const cspellIo = new CSpellIONode();
-        const { href } = await getUnreachableUrl();
-        await expect(cspellIo.getStat(href)).rejects.toEqual(oc({ code: 'ECONNREFUSED' }));
+        await expect(cspellIo.getStat(unreachableUrl.href)).rejects.toEqual(oc({ code: 'ECONNREFUSED' }));
     });
 
     test.each`

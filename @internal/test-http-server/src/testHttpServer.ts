@@ -3,6 +3,13 @@ import type { OutgoingHttpHeaders } from 'node:http';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
+/**
+ * A URL that refuses connections, because nothing listens on its port.
+ *
+ * `fetch` blocks many low ports, such as 1 and 9, without trying to connect. It allows port 2.
+ */
+export const unreachableUrl: URL = new URL('http://127.0.0.1:2/');
+
 export interface TestRoute {
     /** @default 200 */
     status?: number;
@@ -35,10 +42,4 @@ export async function startTestHttpServer(routes: Record<string, TestRoute>): Pr
         url: (path) => new URL(path, `http://127.0.0.1:${port}/`),
         [Symbol.asyncDispose]: () => server[Symbol.asyncDispose](),
     };
-}
-
-/** Get a URL that refuses connections, because nothing listens on its port. */
-export async function getUnreachableUrl(): Promise<URL> {
-    await using server = await startTestHttpServer({});
-    return server.url('/');
 }

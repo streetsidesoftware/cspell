@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib';
 
 import type { TestHttpServer } from '@internal/test-http-server';
-import { getUnreachableUrl, startTestHttpServer } from '@internal/test-http-server';
+import { startTestHttpServer, unreachableUrl } from '@internal/test-http-server';
 import { describe, expect, test } from 'vitest';
 
 import { fetchHead, fetchURL } from './fetch.js';
@@ -48,14 +48,13 @@ describe('fetch', () => {
     });
 
     test('server cannot be reached', async () => {
-        const url = await getUnreachableUrl();
         const expected = oc({
             message: expect.stringContaining('connect ECONNREFUSED'),
             code: 'ECONNREFUSED',
             status: undefined,
         });
-        await expect(fetchHead(url)).rejects.toEqual(expected);
-        await expect(fetchURL(url)).rejects.toEqual(expected);
+        await expect(fetchHead(unreachableUrl)).rejects.toEqual(expected);
+        await expect(fetchURL(unreachableUrl)).rejects.toEqual(expected);
     });
 
     test('abort', async () => {

@@ -3,7 +3,7 @@ import { promises as fsp } from 'node:fs';
 import { basename } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 
-import { getUnreachableUrl } from '@internal/test-http-server';
+import { unreachableUrl } from '@internal/test-http-server';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { isGZipped } from '../common/encode-decode.js';
@@ -409,7 +409,7 @@ describe('VirtualFs', () => {
 
     test('getStat of a server that cannot be reached', async () => {
         const fs = getDefaultVFileSystem();
-        await expect(fs.stat(await getUnreachableUrl())).rejects.toEqual(oc({ code: 'ECONNREFUSED' }));
+        await expect(fs.stat(unreachableUrl)).rejects.toEqual(oc({ code: 'ECONNREFUSED' }));
     });
 
     test('writeFile', async () => {

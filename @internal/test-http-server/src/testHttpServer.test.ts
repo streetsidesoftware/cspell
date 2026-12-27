@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import type { TestHttpServer } from './testHttpServer.js';
-import { getUnreachableUrl, startTestHttpServer } from './testHttpServer.js';
+import { startTestHttpServer, unreachableUrl } from './testHttpServer.js';
 
 describe('testHttpServer', () => {
     test.each`
@@ -28,8 +28,8 @@ describe('testHttpServer', () => {
         await expect(fetch(url)).rejects.toThrow();
     });
 
-    test('getUnreachableUrl refuses connections', async () => {
-        await expect(fetch(await getUnreachableUrl())).rejects.toHaveProperty('cause.code', 'ECONNREFUSED');
+    test('unreachableUrl refuses connections', async () => {
+        await expect(fetch(unreachableUrl)).rejects.toHaveProperty('cause.code', 'ECONNREFUSED');
     });
 });
 
