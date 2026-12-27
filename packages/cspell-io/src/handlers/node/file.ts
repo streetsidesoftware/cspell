@@ -42,9 +42,7 @@ const handleRequestFsReadFile = RequestFsReadFile.createRequestHandler(
     ({ params }) => {
         const baseFilename = urlBasename(params.url);
         return createResponse(
-            readLocalFile(params.url).then((content) =>
-                CFileResource.from(params.url, content, undefined, baseFilename),
-            ),
+            readLocalFile(params.url).then((content) => CFileResource.from({ url: params.url, content, baseFilename })),
         );
     },
     undefined,
