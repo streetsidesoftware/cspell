@@ -1,8 +1,8 @@
 # Designing a feature
 
 A design helps you think a feature through before and while you build it. It holds decisions and their reasons: what is
-being built, why it's needed, who it affects, and what was chosen. It's for whoever builds the feature, for the people
-who review it, and for anyone who later wonders why it's shaped the way it is.
+being built or changed, why it's needed, who it affects, and what was chosen. It's for whoever builds the feature, for
+the people who review it, and for anyone who later wonders why it's shaped the way it is.
 
 A design doesn't describe how the code behaves. The code, tests, and docs are the source of truth, and most readers
 assume a design is out of date. It isn't a contract either: when building or using a feature shows a better answer,
