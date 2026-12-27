@@ -57,8 +57,6 @@ export interface TextFileResource extends FileResource {
 
     /**
      * Get the bytes of the file.
-     *
-     * @returns the bytes of the file.
      */
     getBytes(): Promise<Uint8Array<ArrayBuffer>>;
 }
@@ -87,8 +85,6 @@ export interface DecodableTextFileResource extends TextFileResource {
      *
      * Content in `base64`, `base64url`, or `hex` is decoded. A string of text is encoded with the encoding of the file
      * resource, or with `utf8` if it doesn't have one.
-     *
-     * @returns the bytes of the file.
      */
     getBytes(): Promise<Uint8Array<ArrayBuffer>>;
 }

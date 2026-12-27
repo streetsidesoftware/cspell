@@ -3,12 +3,6 @@ import type { FileReference, FileResourceRequest, UrlOrReference } from '../mode
 import { toFileURL } from '../node/file/url.js';
 import { filenameFromUrl } from './filenameFromUrl.js';
 
-export interface CFileReferenceJson {
-    url: string;
-    encoding?: string | undefined;
-    baseFilename?: string | undefined;
-}
-
 export class CFileReference implements FileReference {
     /**
      * Use to ensure the nominal type separation between CFileReference and FileReference
@@ -26,34 +20,15 @@ export class CFileReference implements FileReference {
         return obj instanceof CFileReference;
     }
 
-    static from(fileReference: FileReference): CFileReference;
-    static from(url: URL, encoding?: BufferEncoding, baseFilename?: string | undefined): CFileReference;
-    static from(fileReference: FileReference | URL, encoding?: BufferEncoding, baseFilename?: string): CFileReference {
+    static from(fileReference: FileReference | URL): CFileReference {
         if (CFileReference.isCFileReference(fileReference)) return fileReference;
-        if (fileReference instanceof URL) return new CFileReference(fileReference, encoding, baseFilename);
+        if (fileReference instanceof URL) return new CFileReference(fileReference, undefined, undefined);
         return new CFileReference(fileReference.url, fileReference.encoding, fileReference.baseFilename);
-    }
-
-    public toJson(): CFileReferenceJson {
-        return {
-            url: this.url.href,
-            encoding: this.encoding,
-            baseFilename: this.baseFilename,
-        };
     }
 }
 
-/**
- *
- * @param file - a URL, file path, or FileReference
- * @param encoding - optional encoding used to decode the file.
- * @param baseFilename - optional base filename used with data URLs.
- * @returns a FileReference
- */
-export function toFileReference(file: UrlOrReference, encoding?: BufferEncoding, baseFilename?: string): FileReference {
-    const fileReference = typeof file === 'string' ? toFileURL(file) : file;
-    if (fileReference instanceof URL) return new CFileReference(fileReference, encoding, baseFilename);
-    return CFileReference.from(fileReference);
+export function toFileReference(file: UrlOrReference): FileReference {
+    return CFileReference.from(typeof file === 'string' ? toFileURL(file) : file);
 }
 
 export function isFileReference(ref: UrlOrReference): ref is FileReference {

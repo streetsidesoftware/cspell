@@ -1,3 +1,4 @@
+/* eslint-disable unicorn/text-encoding-identifier-case */
 import { promises as fs } from 'node:fs';
 import { basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -163,6 +164,26 @@ describe('CSpellIONode', () => {
         expect(result.baseFilename).toBe(expected);
         expect(result.getText()).toBe('hello');
     });
+
+    test.each`
+        baseFilename  | content                            | encoding     | expectedEncoding | expected
+        ${'a.txt'}    | ${Buffer.from('hello', 'utf16le')} | ${'utf16le'} | ${'utf16le'}     | ${'hello'}
+        ${'a.txt'}    | ${Buffer.from('hello', 'utf16le')} | ${undefined} | ${undefined}     | ${'hello'}
+        ${'a.txt'}    | ${Buffer.from('aGVsbG8=')}         | ${'base64'}  | ${'base64'}      | ${'hello'}
+        ${'a.txt'}    | ${'hello'}                         | ${'utf16le'} | ${'utf-8'}       | ${'hello'}
+        ${'a.md'}     | ${'h\u00E9llo'}                    | ${undefined} | ${'utf-8'}       | ${'h\u00E9llo'}
+        ${'a.txt.gz'} | ${'hello'}                         | ${'utf16le'} | ${'utf16le'}     | ${'hello'}
+    `(
+        'writeFile to a data URL returns the encoding, $baseFilename $encoding $content',
+        async ({ baseFilename, content, encoding, expectedEncoding, expected }) => {
+            const cspellIo = new CSpellIONode();
+            const url = new URL('data:text/plain,');
+            const ref = await cspellIo.writeFile({ url, baseFilename, encoding }, content);
+            expect(ref.encoding).toBe(expectedEncoding);
+            const result = await cspellIo.readFile(ref);
+            expect(result.getText()).toBe(expected);
+        },
+    );
 
     test.each`
         filename                         | expected

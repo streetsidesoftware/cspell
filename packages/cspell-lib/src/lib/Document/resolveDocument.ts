@@ -45,15 +45,6 @@ export async function resolveDocumentToTextDocument(doc: Document): Promise<Text
     return documentToTextDocument(await resolveDocument(doc));
 }
 
-async function readDocument(filename: string, encoding?: DocumentEncoding): Promise<DocumentWithText> {
-    const text = await readTextFile(toFileURL(filename), encoding);
-    const uri = Uri.toUri(filename).toString();
-
-    return {
-        uri,
-        text,
-    };
-}
 export function resolveDocument(
     document: DocumentWithText | Document,
     encoding?: DocumentEncoding,
@@ -64,13 +55,14 @@ export function resolveDocument(
         throw new Error(`Unsupported schema: "${uri.scheme}", open "${uri.toString()}"`);
     }
     if (uri.scheme !== 'file') {
-        return readDocumentFromUrl(document.uri, encoding);
+        return readDocument(document.uri, Uri.documentUriToURL(document.uri), encoding);
     }
-    return readDocument(Uri.uriToFilePath(uri), encoding);
+    const filename = Uri.uriToFilePath(uri);
+    return readDocument(Uri.toUri(filename).toString(), toFileURL(filename), encoding);
 }
 
-async function readDocumentFromUrl(uri: string, encoding?: DocumentEncoding): Promise<DocumentWithText> {
-    const text = await readTextFile(Uri.documentUriToURL(uri), encoding);
+async function readDocument(uri: string, url: URL, encoding?: DocumentEncoding): Promise<DocumentWithText> {
+    const text = await readTextFile(url, encoding);
     return { uri, text };
 }
 

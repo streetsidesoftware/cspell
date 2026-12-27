@@ -18,7 +18,6 @@ export interface CSpellIO {
      *
      * @param urlOrFilename - uri of the file to read
      * @param options - optional options for reading the file.
-     * @returns A TextFileResource.
      */
     readFile(urlOrFilename: UrlOrReference, options?: ReadFileOptionsOrEncoding): Promise<TextFileResource>;
     /**

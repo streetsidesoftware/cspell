@@ -10,13 +10,6 @@ import { calcEncodingFromBom, decodeToString, encodeString, isBinaryEncoding, is
 import { filenameFromUrl } from './filenameFromUrl.js';
 import { gunzip } from './gunzip/index.js';
 
-export interface CFileResourceJson {
-    url: string;
-    content: string;
-    encoding?: string | undefined;
-    baseFilename?: string | undefined;
-}
-
 /** A file and its content, exactly as given. */
 export class CFileResource implements DecodableTextFileResource {
     readonly baseFilename?: string | undefined;
@@ -56,15 +49,6 @@ export class CFileResource implements DecodableTextFileResource {
         const content = await decodeContent(this.content, this.encoding);
         this.#data = typeof content === 'string' ? encodeString(content, this.encoding) : content;
         return this.#data;
-    }
-
-    public toJson(): CFileResourceJson {
-        return {
-            url: this.url.href,
-            content: isBinaryEncoding(this.encoding) ? contentToString(this.content) : this.getText(),
-            encoding: this.encoding,
-            baseFilename: this.baseFilename,
-        };
     }
 
     static isCFileResource(obj: unknown): obj is CFileResource {

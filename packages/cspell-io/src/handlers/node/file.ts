@@ -95,9 +95,8 @@ const handleRequestFsReadFileData = RequestFsReadFile.createRequestHandler(
     (req: RequestFsReadFile, next) => {
         const { url, encoding } = req.params;
         if (url.protocol !== 'data:') return next(req);
-        const { data, attributes } = decodeDataUrl(url);
-        const file = CFileResource.from({ url, content: data, encoding, baseFilename: attributes.get('filename') });
-        return createResponse(Promise.resolve(file));
+        const { data } = decodeDataUrl(url);
+        return createResponse(Promise.resolve(CFileResource.from({ url, content: data, encoding })));
     },
     undefined,
     'Node: Read data: urls.',
@@ -175,14 +174,15 @@ async function writeFile(fileRef: FileReference, content: string | TArrayBufferV
 const handleRequestFsWriteFileDataUrl = RequestFsWriteFile.createRequestHandler(
     (req, next) => {
         const fileResource = req.params;
-        const { url } = req.params;
+        const { url, content } = fileResource;
         if (url.protocol !== 'data:') return next(req);
-        const gz = isGZipped(fileResource.content);
+        const gz = isGZipped(content);
         const baseFilename = fileResource.baseFilename || 'file.txt' + (gz ? '.gz' : '');
-        const mt = guessMimeType(baseFilename);
-        const mediaType = mt?.mimeType || 'text/plain';
-        const dataUrl = toDataUrl(fileResource.content, mediaType, [['filename', baseFilename]]);
-        return createResponse(Promise.resolve({ url: dataUrl, baseFilename, encoding: mt?.encoding }));
+        const mediaType = guessMimeType(baseFilename)?.mimeType || 'text/plain';
+        const dataUrl = toDataUrl(content, mediaType, [['filename', baseFilename]]);
+        // `toDataUrl` always writes a string as UTF-8.
+        const encoding = typeof content === 'string' ? 'utf-8' : fileResource.encoding;
+        return createResponse(Promise.resolve({ url: dataUrl, baseFilename, encoding }));
     },
     undefined,
     'Node: fs.writeFile DataUrl',
