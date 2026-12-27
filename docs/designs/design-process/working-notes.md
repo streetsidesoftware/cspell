@@ -18,8 +18,8 @@ Working notes for [the design](./README.md). They aren't kept current once the w
 - [ ] Rewrite the guide.
 - [ ] Rewrite the design questions.
 - [ ] Rewrite the `feature-design` skill.
-- [ ] Check the `config-option` and `cli-option` skills, and the "Designing a feature" section of the agent
-      instructions, for text that suggests a design in one line and carries on.
+- [ ] Find the other text that suggests a design in one line and carries on, such as the `config-option` and
+      `cli-option` skills, and bring it in line.
 
 ## Open questions
 
@@ -28,6 +28,11 @@ Working notes for [the design](./README.md). They aren't kept current once the w
 - What happens to the parts of the guide that weren't discussed: "When the feature is finished", "Changing a design
   later", "Keep security details out", and "Designs and RFCs"?
 - Do the existing designs and their working notes stay as they are?
+- What does a hand-over carry? The design says a builder builds from the design and the notes. It doesn't say what
+  the message that passes work on holds, or what applies when the message and the documents differ.
+- What happens when building shows that a decision in the notes is wrong? The design covers a wrong working pick, and a
+  change that touches the design.
+- Does a small design, such as one file in a package, have working notes?
 
 ## Ideas
 
@@ -41,6 +46,8 @@ Not agreed. They came up in the discussion, or follow from it.
 - A discussion has no numbered question with options. Those are for decisions.
 - A firm what and why is what lets a session decide on a reviewer's finding. Without one, every finding looks equally
   valid.
+- A session that finds a problem in something another session owns sends it there, and doesn't make its own fix. This
+  is already done in practice. What it means to own something, and how a session comes to own it, isn't worked out.
 - A coordinator can own a concept only once the concept is agreed. Before that, it can only collect findings.
 
 ## Working picks
@@ -78,8 +85,9 @@ Found by reading the guide, the design questions, and the skill. Named by sectio
 - **Holding back.** The guide says a design is never required. The skill says never to start it unprompted, and to
   suggest it in one line. The only sign it names is a public, hard-to-undo choice.
 - **One place for designs.** "Where it lives" puts every design under `docs/designs/`.
-- **Merging tied to finishing.** The working notes are tied to the PR that finishes the feature. The design allows a
-  snapshot to merge, and the work to continue in the next PR.
+- **No merge of a design that isn't final.** The guide merges a design on its own before the feature is built, but
+  never says that a design that isn't final can merge. It ties the notes' status and their last edit to the PR that
+  finishes the feature.
 
 ### What past designs showed
 

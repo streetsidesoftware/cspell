@@ -3,9 +3,9 @@
 ## What
 
 Rework how a cspell feature is designed: the [guide](../../feature-design.md), the
-[design questions](../../design-questions.md), and the `feature-design` skill. A design is worked out in a discussion,
-and ends in a design and working notes that someone else can build from. The rework covers how the discussion runs, what
-the two documents hold, who keeps them, and how work is passed on. Existing designs aren't changed.
+[design questions](../../design-questions.md), the `feature-design` skill, and the other text that says when to suggest
+a design. The rework covers how a design is discussed, written down, kept, passed on, and reviewed, and when and where
+one is written.
 
 ## Why
 
@@ -81,6 +81,9 @@ which kind it is:
 
 They also hold the open questions, what is left to do, and who is building what.
 
+**Where an agreed thing goes depends on what it's about, not on how firm it is.** What is being built, its structure,
+and its shape go in the design. How it's built goes in the notes, as a decision.
+
 **The notes exist so the work outlasts its coordinator.** When a coordinator goes away, another one takes over from the
 design and the notes. That is also the test for the notes: a new coordinator can carry on from them. They don't need
 more polish than that.
@@ -88,8 +91,8 @@ more polish than that.
 **A snapshot can be merged.** A design that has most of its pieces but isn't final is fine to merge. The work continues
 in the next pull request. An open pull request is also a good place to keep work in progress.
 
-**Finished notes can be deleted.** When the feature is finished, the notes have done their job. What was decided, and
-why, is in the design.
+**Finished notes can be deleted.** When the feature is finished, the notes have done their job. What was built, and
+why, is in the design. How it was built is in the code.
 
 ## The coordinator and the builders
 
@@ -104,21 +107,20 @@ the notes. The design doesn't need to follow every code change.
 was right. When it shows a better choice, the builder switches and reports it. When the change touches the design, the
 builder asks the coordinator first.
 
-**A finding goes to whoever owns the concept.** A session that finds a problem in something another session owns sends
-it there, and doesn't make its own fix.
-
 ## Reviews and edge cases
 
 **Reviewers aren't restricted.** They look at how the feature is built, raise edge cases, and can be picky. A reviewer
 limited to the what and the why would be weak.
 
 **The session that owns the work decides on each finding.** It fixes what holds, and pushes back on what doesn't. It
-doesn't pass findings on undecided. When it's unsure, or the finding challenges the design, it asks the coordinator. The
-maintainer comes in through the coordinator, when the finding is a real question about the design.
+doesn't pass findings on undecided. When it's unsure, or the finding challenges the design, it asks the coordinator. A
+challenge to the design is picked up there, because that is where the design is kept. A finding goes to the maintainer
+only when the session is stuck.
 
 **An edge case is checked before it costs time.** The owning session first checks whether something in cspell can run
 into it. If nothing can, it says so, and doesn't build for it. If something can, it says what, and shows the code when
-it asks for a decision. A real case that doesn't change a decision goes in the notes.
+it asks for a decision. A real case that doesn't change a decision is recorded in the notes: a builder reports it to
+the coordinator.
 
 ## When to suggest a design
 
@@ -128,7 +130,7 @@ it asks for a decision. A real case that doesn't change a decision goes in the n
 signs:
 
 - a public choice that is hard to undo, with more than one reasonable answer;
-- work that is about to be passed to another session;
+- work that another session is about to take over or build;
 - work that takes several pull requests, or several builders;
 - design questions that keep coming up while building.
 
@@ -138,5 +140,5 @@ Carrying on after a one-line suggestion is how building got ahead of the design.
 
 ## Where a design lives
 
-**A design lives with what it affects.** A design about one package lives in that package. A design that changes several
-packages lives under `docs/designs/`. The working notes go with their design.
+**A design lives with what it affects.** A design about one package lives in that package. Any other design, such as
+one that changes several packages, lives under `docs/designs/`. The working notes go with their design.
