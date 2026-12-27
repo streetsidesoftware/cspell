@@ -34,6 +34,7 @@ export function cspellIOToFsProvider(cspellIO: CSpellIO): VFileSystemProvider {
         stat: (url) => cspellIO.getStat(url),
         readFile: (url, options) => cspellIO.readFile(url, options),
         readDirectory: (url) => cspellIO.readDirectory(url),
+        // The base filename is left out: one that ends in `.gz` would compress the file.
         writeFile: (file) => cspellIO.writeFile({ url: file.url, encoding: file.encoding }, file.content),
         dispose,
         capabilities,

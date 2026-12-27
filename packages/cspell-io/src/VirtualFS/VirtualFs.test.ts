@@ -444,6 +444,13 @@ describe('VirtualFs', () => {
         expect((await virtualFs.fs.readFile(ref)).getText()).toBe(text);
     });
 
+    test('writeFile does not compress a file because of its base filename', async () => {
+        const url = toFileURL(pathToTemp('stored.txt'));
+        await fsp.mkdir(new URL('.', url), { recursive: true });
+        await virtualFs.fs.writeFile({ url, content: 'hi', encoding: 'utf16le', baseFilename: 'stored.txt.gz' });
+        expect((await fsp.readFile(url)).toString('hex')).toBe('fffe68006900');
+    });
+
     test('fsCapabilities', () => {
         const fs = virtualFs.fs;
         const capabilities = fs.getCapabilities(new URL('file:///hello.txt'));

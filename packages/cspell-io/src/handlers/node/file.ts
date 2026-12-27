@@ -179,7 +179,8 @@ const handleRequestFsWriteFileDataUrl = RequestFsWriteFile.createRequestHandler(
         const baseFilename = fileResource.baseFilename || 'file.txt' + (gz ? '.gz' : '');
         const mediaType = guessMimeType(baseFilename)?.mimeType || 'text/plain';
         const dataUrl = toDataUrl(content, mediaType, [['filename', baseFilename]]);
-        // `toDataUrl` always writes a string as UTF-8.
+        // `toDataUrl` writes the characters of a string in UTF-8. For text, that is its new encoding. A string in `base64`,
+        // `base64url`, or `hex` is still in that encoding.
         const isText = typeof content === 'string' && !isBinaryEncoding(fileResource.encoding);
         const encoding = isText ? 'utf-8' : fileResource.encoding;
         return createResponse(Promise.resolve({ url: dataUrl, baseFilename, encoding }));
@@ -241,15 +242,14 @@ export function registerHandlers(serviceBus: ServiceBus): void {
 }
 
 /**
- * Get what to store for the content. It isn't decoded: the characters of `base64`, `base64url`, or `hex` are stored as
- * they are.
+ * Encode a string for storing, in the encoding of the file reference. Bytes are returned as they are.
+ *
+ * A string in `base64`, `base64url`, or `hex` is already encoded, so its characters are stored.
  */
-function encodeContent(ref: FileReference, content: string | TArrayBufferView): string | Buffer {
-    if (typeof content === 'string') {
-        if (isBinaryEncoding(ref.encoding) || [undefined, 'utf8', 'utf-8'].includes(ref.encoding)) return content;
-        return arrayBufferViewToBuffer(encodeString(content, ref.encoding));
-    }
-    return arrayBufferViewToBuffer(content);
+function encodeContent(ref: FileReference, content: string | TArrayBufferView): Buffer {
+    if (typeof content !== 'string') return arrayBufferViewToBuffer(content);
+    const encoding = isBinaryEncoding(ref.encoding) ? undefined : ref.encoding;
+    return arrayBufferViewToBuffer(encodeString(content, encoding));
 }
 
 function mapperDirentToDirEntry(dir: URL): (dirent: Dirent) => DirEntry {

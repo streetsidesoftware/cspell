@@ -23,9 +23,11 @@ export interface CSpellIO {
     /**
      * Write content to a file.
      *
-     * It will fail to write to non-file uris.
-     * @param urlOrFilename - uri
-     * @param content - string to write.
+     * It fails for a URL that can't be written to, such as an `https:` URL.
+     *
+     * @param urlOrFilename - the file to write. A file reference can give the encoding of the content.
+     * @param content - the text or bytes to write
+     * @returns a reference to use for reading the file.
      */
     writeFile(urlOrFilename: UrlOrReference, content: string | ArrayBufferView): Promise<FileReference>;
     /**
