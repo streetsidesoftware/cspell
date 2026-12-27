@@ -112,7 +112,14 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
 
         const reporters = selectReporters(cfg.options.reporter, configInfo, cfg.context.trustLevel);
         reporter.config = reporterConfig;
-        await reporter.loadReportersAndFinalize(reporters);
+        try {
+            await reporter.loadReportersAndFinalize(reporters, cfg.context.trustLevel);
+        } catch (e) {
+            if (cfg.context.trustLevel !== 'zero') throw e;
+            // Report it the way a config file that can't be used is reported.
+            reporter.error('Reporter', toApplicationError(e));
+            return runResult({ errors: 1 });
+        }
         setLogger(getLoggerFromReporter(reporter, useColor));
 
         const globInfo = await determineGlobs(configInfo, cfg);
@@ -216,7 +223,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
 }
 
 /**
- * Select the reporters that can load at the trust level.
+ * Select the reporters to load. Below `full`, the reporters of some or all config files are left out.
  *
  * It gives `undefined` for the default reporter.
  */
@@ -225,7 +232,7 @@ function selectReporters(
     configInfo: ConfigInfo,
     trustLevel: ConfigTrustLevel,
 ): CSpellSettings['reporters'] {
-    if (trustLevel === 'zero') return undefined;
+    if (trustLevel === 'zero') return specified;
     if (trustLevel === 'low' && !configInfo.isSpecified) return specified;
     return specified ?? configInfo.config.reporters;
 }

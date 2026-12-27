@@ -365,7 +365,12 @@ export interface BaseOptions {
      * - `low` - use the ones that are specified, such as by `config`, and what they import. Skip the others.
      * - `zero` - skip the ones found by searching. Specifying one with `config` is an error.
      *
-     * For `lint`, it also applies to reporters. At `zero`, only the default reporter is used.
+     * For `lint`, it also applies to reporters:
+     *
+     * - `full` - use all of them.
+     * - `low` - use the ones from `reporter` or a specified configuration file.
+     * - `zero` - use the ones from `reporter`. Each must be `default` or the name of a package installed with cspell,
+     *   such as `@cspell/cspell-json-reporter`. Any other is an error.
      *
      * Below `full`, a configuration file that uses `${env:NAME}` is an error.
      *

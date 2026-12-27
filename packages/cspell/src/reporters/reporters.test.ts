@@ -21,7 +21,7 @@ const sc = (s: string) => expect.stringContaining(s);
 describe('mergeReporters', () => {
     test('loadReporters', async () => {
         const reporters: ReporterSettings[] = [['@cspell/cspell-json-reporter', { outFile: 'out.json' }]];
-        const loaded = await loadReporters(reporters, defaultReporter, {});
+        const loaded = await loadReporters(reporters, defaultReporter, {}, 'full');
         expect(loaded).toEqual([expect.objectContaining({})]);
     });
 
@@ -32,7 +32,7 @@ describe('mergeReporters', () => {
         ${'@cspell/cspell-unknown-reporter'}       | ${oc({ message: sc("Failed to load reporter @cspell/cspell-unknown-reporter: Cannot find package '@cspell/cspell-unknown-reporter'") })}
     `('loadReporters fail $reporter', async ({ reporter, expected }) => {
         const reporters: ReporterSettings[] = [reporter];
-        const r = loadReporters(reporters, defaultReporter, {});
+        const r = loadReporters(reporters, defaultReporter, {}, 'full');
         await expect(r).rejects.toEqual(expected);
     });
 });

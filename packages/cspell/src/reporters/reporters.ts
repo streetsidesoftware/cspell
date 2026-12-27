@@ -14,10 +14,11 @@ import type {
     RunResult,
 } from '@cspell/cspell-types';
 import { IssueType, MessageTypes, unknownWordsChoices } from '@cspell/cspell-types';
-import { dynamicImport } from '@cspell/dynamic-import';
+import { dynamicImport, importResolveModuleName } from '@cspell/dynamic-import';
 
+import type { ConfigTrustLevel } from '../options.js';
 import { pkgDir } from '../pkgInfo.js';
-import { ApplicationError, toError } from '../util/errors.js';
+import { applicationAssert, ApplicationError, toError } from '../util/errors.js';
 import { clean } from '../util/util.js';
 import type {
     FinalizedReporter,
@@ -73,13 +74,19 @@ function handleIssue(reporter: CSpellReporter, issue: Issue, reportOptions?: Rep
     return reporter.issue(issue, reportOptions);
 }
 
+/** The name of a package, without a path into it. */
+const regExpPackageName = /^(?:@[\w~-][\w.~-]*\/)?[\w~-][\w.~-]*$/;
+
 /**
- * Loads reporter modules configured in cspell config file
+ * Load the reporters.
+ *
+ * At `zero`, a reporter must be `default` or a package found from cspell's own folder.
  */
 export async function loadReporters(
     reporters: FileSettings['reporters'],
     defaultReporter: CSpellReporter,
     config: ReporterConfiguration,
+    trustLevel: ConfigTrustLevel,
 ): Promise<ReadonlyArray<CSpellReporter>> {
     async function loadReporter(reporterSettings: ReporterSettings): Promise<CSpellReporter | undefined> {
         if (reporterSettings === 'default') return defaultReporter;
@@ -89,7 +96,7 @@ export async function loadReporters(
         const [moduleName, settings] = reporterSettings;
 
         try {
-            const { getReporter }: CSpellReporterModule = await dynamicImport(moduleName, [process.cwd(), pkgDir]);
+            const { getReporter }: CSpellReporterModule = await importReporter(moduleName, trustLevel);
             return getReporter(settings, config);
         } catch (e: unknown) {
             throw new ApplicationError(`Failed to load reporter ${moduleName}: ${toError(e).message}`);
@@ -100,6 +107,29 @@ export async function loadReporters(
 
     const loadedReporters = await Promise.all(reporters.map(loadReporter));
     return loadedReporters.filter((v: CSpellReporter | undefined): v is CSpellReporter => v !== undefined);
+}
+
+function importReporter(moduleName: string, trustLevel: ConfigTrustLevel): Promise<CSpellReporterModule> {
+    if (trustLevel !== 'zero') return dynamicImport(moduleName, [process.cwd(), pkgDir]);
+    const url = resolveInstalledPackage(moduleName);
+    applicationAssert(
+        url,
+        'At the trust level "zero", a reporter must be "default" or the name of a package installed with cspell.',
+    );
+    return dynamicImport(url, undefined);
+}
+
+/**
+ * Find a package from cspell's own folder, never from the current folder.
+ * @returns `undefined` when it isn't found, or when `moduleName` is a path or a URL.
+ */
+function resolveInstalledPackage(moduleName: string): URL | undefined {
+    if (!regExpPackageName.test(moduleName)) return undefined;
+    try {
+        return importResolveModuleName(moduleName, [pkgDir]);
+    } catch {
+        return undefined;
+    }
 }
 
 export function finalizeReporter(reporter: undefined): undefined;
@@ -254,9 +284,9 @@ export class LintReporter {
         };
     }
 
-    async loadReportersAndFinalize(reporters: FileSettings['reporters']): Promise<void> {
+    async loadReportersAndFinalize(reporters: FileSettings['reporters'], trustLevel: ConfigTrustLevel): Promise<void> {
         assert(!this.#finalized, 'Cannot change the configuration of a finalized reporter');
-        const loaded = await loadReporters(reporters, this.defaultReporter, this.config);
+        const loaded = await loadReporters(reporters, this.defaultReporter, this.config, trustLevel);
         this.#reporters = [...new Set(loaded)].map((reporter) => finalizeReporter(reporter));
     }
 
