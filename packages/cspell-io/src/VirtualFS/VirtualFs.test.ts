@@ -254,12 +254,34 @@ describe('VirtualFs', () => {
         ${'base64'}  | ${'utf8'}
         ${'base64'}  | ${'base64'}
         ${undefined} | ${'base64'}
-    `('readFile a virtual file with base64 content, stored as: $stored, encoding: $encoding', async (params) => {
+    `('readFile base64 content that the provider labels as: $stored, encoding: $encoding', async (params) => {
         const { stored, encoding } = params;
-        const url = new URL('cspell-vfs:///base64.txt');
-        await virtualFs.fs.writeFile({ url, content: Buffer.from('hello').toString('base64'), encoding: stored });
+        const url = new URL('mock-vfs:///base64.txt');
+        const provider = mockFileSystemProvider();
+        const mfs = mockFileSystem();
+        vi.mocked(provider.getFileSystem).mockImplementation((_url) => mfs);
+        vi.mocked(mfs.readFile).mockResolvedValue({ url, content: 'aGVsbG8=', encoding: stored });
+        using _d = virtualFs.registerFileSystemProvider(provider);
         const result = await virtualFs.fs.readFile(url, { encoding });
         expect(result.getText()).toBe('hello');
+    });
+
+    test.each`
+        href                           | content                            | encoding
+        ${'cspell-vfs:///written.txt'} | ${'hello'}                         | ${undefined}
+        ${'cspell-vfs:///written.txt'} | ${'hello'}                         | ${'utf16le'}
+        ${'cspell-vfs:///written.txt'} | ${'aGVsbG8='}                      | ${'base64'}
+        ${'cspell-vfs:///written.txt'} | ${Buffer.from('aGVsbG8=')}         | ${'base64'}
+        ${'cspell-vfs:///written.txt'} | ${Buffer.from('hello', 'utf16le')} | ${'utf16le'}
+        ${pathToTemp('written.txt')}   | ${'hello'}                         | ${undefined}
+        ${pathToTemp('written.txt')}   | ${Buffer.from('aGVsbG8=')}         | ${'base64'}
+        ${pathToTemp('written.txt')}   | ${Buffer.from('hello', 'utf16le')} | ${'utf16le'}
+    `('read $href with the file resource that was written, $encoding $content', async (params) => {
+        const { href, content, encoding } = params;
+        const file = { url: toFileURL(href), content, encoding };
+        await fsp.mkdir(pathToTemp(), { recursive: true });
+        await virtualFs.fs.writeFile(file);
+        expect((await virtualFs.fs.readFile(file)).getText()).toBe('hello');
     });
 
     test('readFile a file that was compressed twice', async () => {

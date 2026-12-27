@@ -70,8 +70,12 @@ export class MemVFileSystem implements VProviderFileSystem {
     }
 
     /**
-     * Write a file
+     * Write a file.
+     *
+     * Like on a disk, only the content is stored, not its encoding.
+     *
      * @param file - the file to write
+     * @returns a reference to use for reading the file. It has the encoding of the content.
      */
     async writeFile(file: FileResource): Promise<FileReference> {
         const stats: Stats = {
@@ -80,8 +84,9 @@ export class MemVFileSystem implements VProviderFileSystem {
             fileType: FileType.File,
         };
         const u = urlOrReferenceToUrl(file);
-        this.#files.set(u.href, { file, stats });
-        return { url: file.url };
+        const stored: FileResource = { url: file.url, content: file.content, baseFilename: file.baseFilename };
+        this.#files.set(u.href, { file: stored, stats });
+        return { url: file.url, encoding: file.encoding };
     }
 
     /**
