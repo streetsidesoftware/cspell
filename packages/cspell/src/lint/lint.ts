@@ -116,7 +116,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
             await reporter.loadReportersAndFinalize(reporters, cfg.context.trustLevel);
         } catch (e) {
             if (cfg.context.trustLevel !== 'zero') throw e;
-            // Report it the way a config file that can't be used is reported.
+            // Stop, so a run never leaves out a reporter that was specified.
             reporter.error('Reporter', toApplicationError(e));
             return runResult({ errors: 1 });
         }

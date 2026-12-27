@@ -114,7 +114,7 @@ function importReporter(moduleName: string, trustLevel: ConfigTrustLevel): Promi
     const url = resolveInstalledPackage(moduleName);
     applicationAssert(
         url,
-        'At the trust level "zero", a reporter must be "default" or the name of a package installed with cspell.',
+        'It can\'t be used at the trust level "zero". A reporter must be "default" or the name of a package installed with cspell.',
     );
     return dynamicImport(url, undefined);
 }

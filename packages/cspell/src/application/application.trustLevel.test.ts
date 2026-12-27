@@ -144,10 +144,12 @@ describe('lint', () => {
         ${'@cspell/cspell-json-reporter/dist/index.js'}
         ${'@cspell/unknown-reporter'}
         ${'data:text/javascript,export function getReporter() { return {}; }'}
-    `('zero: the reporter $reporter is an error, and no file is checked', async ({ reporter }) => {
+    `('zero: the specified reporter $reporter can not be used, so no file is checked', async ({ reporter }) => {
         vi.spyOn(process, 'cwd').mockReturnValue(fixture);
         const result = await lint('code', { reporter: ['default', reporter], trustLevel: 'zero' });
-        expect(result.errors).toEqual([expect.stringContaining('installed with cspell')]);
+        expect(result.errors).toEqual([
+            expect.stringContaining(`Failed to load reporter ${reporter}: It can't be used at`),
+        ]);
         expect(result.issues).toEqual([]);
         expect(result.runResult).toEqual(expect.objectContaining({ files: 0, errors: 1 }));
     });
