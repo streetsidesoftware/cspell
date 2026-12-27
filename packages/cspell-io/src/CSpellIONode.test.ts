@@ -164,16 +164,22 @@ describe('CSpellIONode', () => {
     });
 
     test.each`
-        content                            | encoding       | data                                       | refEncoding
-        ${'h\u00E9'}                       | ${undefined}   | ${';charset=utf-8;filename=a.txt,h%C3%A9'} | ${'utf-8'}
-        ${'h\u00E9'}                       | ${'utf16le'}   | ${';charset=utf-8;filename=a.txt,h%C3%A9'} | ${'utf-8'}
-        ${Buffer.from('h\u00E9')}          | ${'utf8'}      | ${';charset=utf-8;filename=a.txt,h%C3%A9'} | ${'utf-8'}
-        ${Buffer.from('hello', 'utf16le')} | ${'utf16le'}   | ${';charset=utf-8;filename=a.txt,hello'}   | ${'utf-8'}
-        ${Buffer.from('hello')}            | ${undefined}   | ${';filename=a.txt;base64,aGVsbG8'}        | ${undefined}
-        ${'aGVsbG8='}                      | ${'base64'}    | ${';filename=a.txt;base64,aGVsbG8'}        | ${undefined}
-        ${'aGVsbG8'}                       | ${'base64url'} | ${';filename=a.txt;base64,aGVsbG8'}        | ${undefined}
-        ${'68656c6c6f'}                    | ${'hex'}       | ${';filename=a.txt;base64,aGVsbG8'}        | ${undefined}
-        ${Buffer.from('aGVsbG8=')}         | ${'base64'}    | ${';filename=a.txt;base64,aGVsbG8'}        | ${undefined}
+        content                            | encoding       | data                                          | refEncoding
+        ${'h\u00E9'}                       | ${undefined}   | ${';charset=utf-8;filename=a.txt,h%C3%A9'}    | ${'utf-8'}
+        ${'h\u00E9'}                       | ${'utf16le'}   | ${';charset=utf-8;filename=a.txt,h%C3%A9'}    | ${'utf-8'}
+        ${Buffer.from('h\u00E9')}          | ${'utf8'}      | ${';charset=utf-8;filename=a.txt,h%C3%A9'}    | ${'utf-8'}
+        ${Buffer.from('hello', 'utf16le')} | ${'utf16le'}   | ${';charset=utf-8;filename=a.txt,hello'}      | ${'utf-8'}
+        ${Buffer.from('hello')}            | ${undefined}   | ${';filename=a.txt;base64,aGVsbG8'}           | ${undefined}
+        ${'aGVsbG8='}                      | ${'base64'}    | ${';filename=a.txt;base64,aGVsbG8'}           | ${undefined}
+        ${'aGVsbG8'}                       | ${'base64url'} | ${';filename=a.txt;base64,aGVsbG8'}           | ${undefined}
+        ${'68656c6c6f'}                    | ${'hex'}       | ${';filename=a.txt;base64,aGVsbG8'}           | ${undefined}
+        ${Buffer.from('aGVsbG8=')}         | ${'base64'}    | ${';filename=a.txt;base64,aGVsbG8'}           | ${undefined}
+        ${Buffer.from('a\uFFFD')}          | ${'utf8'}      | ${';charset=utf-8;filename=a.txt,a%EF%BF%BD'} | ${'utf-8'}
+        ${Buffer.from([0, 0xff, 0x61])}    | ${'utf8'}      | ${';filename=a.txt;base64,AP9h'}              | ${undefined}
+        ${Buffer.from([0, 0xff, 0x61])}    | ${'base64'}    | ${';filename=a.txt;base64,AP9h'}              | ${undefined}
+        ${Buffer.from([0x61, 0, 0x62])}    | ${'utf16le'}   | ${';filename=a.txt;base64,YQBi'}              | ${undefined}
+        ${Buffer.from([0x61, 0, 0, 0xd8])} | ${'utf16le'}   | ${';filename=a.txt;base64,YQAA2A'}            | ${undefined}
+        ${Buffer.from([0, 0x61, 0xd8, 0])} | ${'utf16be'}   | ${';filename=a.txt;base64,AGHYAA'}            | ${undefined}
     `('writeFile stores $content in $encoding in a data URL', async ({ content, encoding, data, refEncoding }) => {
         const cspellIo = new CSpellIONode();
         const ref = await cspellIo.writeFile({ url: new URL('data:'), baseFilename: 'a.txt', encoding }, content);
@@ -192,7 +198,9 @@ describe('CSpellIONode', () => {
         ${'aGVsbG8='}                        | ${'base64'}  | ${undefined} | ${'hello'}
         ${gzUtf8.toString('base64')}         | ${'base64'}  | ${undefined} | ${'hello'}
         ${gzUtf8}                            | ${undefined} | ${undefined} | ${'hello'}
-        ${gzUtf16}                           | ${'utf16le'} | ${'utf16le'} | ${'h\u4E2D'}
+        ${gzUtf8}                            | ${'utf8'}    | ${undefined} | ${'hello'}
+        ${gzUtf8}                            | ${'base64'}  | ${undefined} | ${'hello'}
+        ${gzUtf16}                           | ${'utf16le'} | ${undefined} | ${'h\u4E2D'}
     `('writeFile $content in $encoding to a compressed data URL', async (params) => {
         const { content, encoding, refEncoding, expected } = params;
         const cspellIo = new CSpellIONode();
@@ -450,3 +458,5 @@ async function startServer(): Promise<TestHttpServer> {
         '/cities.txt.gz': { body: await fs.readFile(ps('cities.txt.gz')) },
     });
 }
+
+// cspell:ignore YQAA AGHYAA

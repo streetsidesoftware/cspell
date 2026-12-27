@@ -9,7 +9,7 @@ import type { Dispatcher, ServiceBus } from '@cspell/cspell-service-bus';
 import { createResponse, createResponseFail, isServiceResponseSuccess } from '@cspell/cspell-service-bus';
 
 import type { BufferEncoding } from '../../common/BufferEncoding.js';
-import { decodeToString, encodeString, isBinaryEncoding, isGZipped } from '../../common/encode-decode.js';
+import { decodeValidText, encodeString, isBinaryEncoding, isGZipped } from '../../common/encode-decode.js';
 import { CFileResource } from '../../common/index.js';
 import { arrayBufferViewToBuffer } from '../../common/nodeBuffer.js';
 import { assert } from '../../errors/assert.js';
@@ -183,11 +183,12 @@ const handleRequestFsWriteFileDataUrl = RequestFsWriteFile.createRequestHandler(
 );
 
 async function writeDataUrl(fileRef: FileReference, source: string | TArrayBufferView): Promise<FileReference> {
-    const { content, encoding } = toTextOrData(source, fileRef.encoding);
+    const content = toTextOrData(source, fileRef.encoding);
     const gz = isGZipped(content);
     const baseFilename = fileRef.baseFilename || 'file.txt' + (gz ? '.gz' : '');
     const mediaType = guessMimeType(baseFilename)?.mimeType || 'text/plain';
     const data = isGzFile(baseFilename) && !gz ? await compress(content) : content;
+    const encoding = typeof content === 'string' ? 'utf-8' : undefined;
     return { url: toDataUrl(data, mediaType, [['filename', baseFilename]]), baseFilename, encoding };
 }
 
@@ -196,24 +197,21 @@ function compress(content: string | TArrayBufferView): Promise<Buffer<ArrayBuffe
 }
 
 /**
- * Undo the encoding of the content, to get a string if it is text, or bytes if it is data.
+ * Undo the encoding of the content.
  *
- * Bytes without an encoding are data. Compressed content is returned as it is, with its encoding.
+ * Bytes without an encoding are data. So are bytes that can't be in the encoding they are labeled with.
  *
- * @returns the content, and the encoding needed to read it after it is stored in a `data:` URL.
+ * @returns a string if the content is text, or bytes if it is data.
  */
 function toTextOrData(
     content: string | TArrayBufferView,
     encoding: BufferEncoding | undefined,
-): { content: string | TArrayBufferView; encoding: BufferEncoding | undefined } {
-    if (isGZipped(content)) return { content, encoding };
-    if (isBinaryEncoding(encoding)) {
-        const encoded = typeof content === 'string' ? content : decodeToString(content);
-        return { content: encodeString(encoded, encoding), encoding: undefined };
-    }
-    if (typeof content === 'string') return { content, encoding: 'utf-8' };
-    if (!encoding) return { content, encoding };
-    return { content: decodeToString(content, encoding), encoding: 'utf-8' };
+): string | TArrayBufferView {
+    if (typeof content !== 'string' && !encoding) return content;
+    const isBinary = isBinaryEncoding(encoding);
+    const text = typeof content === 'string' ? content : decodeValidText(content, isBinary ? undefined : encoding);
+    if (text === undefined) return content;
+    return isBinary ? encodeString(text, encoding) : text;
 }
 
 /**
