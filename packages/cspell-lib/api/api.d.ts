@@ -1179,7 +1179,9 @@ export declare function validateText(text: string, settings: CSpellUserSettings,
  */
 interface SpellCheckFileOptionsBase extends ValidateDocumentOptionsBase, Pick<CSpellUserSettings, "unknownWords"> {
   /**
-   * File encoding
+   * The encoding of the file.
+   *
+   * By default, the encoding is detected. If it can't be detected, UTF-8 is used.
    */
   encoding?: BufferEncoding;
 }
