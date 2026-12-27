@@ -205,7 +205,7 @@ function compress(content: string | TArrayBufferView): Promise<Buffer<ArrayBuffe
 /**
  * Undo the encoding of the content.
  *
- * Bytes without an encoding are data. So are bytes that can't be in the encoding they are labeled with.
+ * Bytes without an encoding are data. So are bytes that aren't valid text in their text encoding.
  *
  * @returns a string if the content is text, or bytes if it is data.
  */

@@ -17,6 +17,20 @@ const decoderUTF8 = new TextDecoder('utf8');
 const decoderUTF16LE = new TextDecoder('utf-16le');
 const decoderUTF16BE = new TextDecoder('utf-16be');
 
+const strictDecoderUTF8 = new TextDecoder('utf8', { fatal: true });
+const strictDecoderUTF16LE = new TextDecoder('utf-16le', { fatal: true });
+const strictDecoderUTF16BE = new TextDecoder('utf-16be', { fatal: true });
+
+/** These throw if the bytes aren't valid. */
+const strictDecoders: Record<TextEncodingExt, TextDecoder | undefined> = {
+    utf8: strictDecoderUTF8,
+    'utf-8': strictDecoderUTF8,
+    utf16le: strictDecoderUTF16LE,
+    'utf-16le': strictDecoderUTF16LE,
+    utf16be: strictDecoderUTF16BE,
+    'utf-16be': strictDecoderUTF16BE,
+};
+
 const encoderUTF8 = new TextEncoder();
 // const encoderUTF16LE = new TextEncoder('utf-16le');
 
@@ -66,22 +80,21 @@ export function decodeToString(data: TypedArrayView, encoding?: TextEncodingExt)
 }
 
 /**
- * Decode bytes into text, like {@link decodeToString}, but only if nothing is lost.
+ * Decode bytes into text, like {@link decodeToString}, but only if they are valid in the encoding.
  *
  * @returns the text, or `undefined` if the bytes are compressed or aren't valid in the encoding.
  */
 export function decodeValidText(data: TypedArrayView, encoding?: TextEncodingExt): string | undefined {
     if (isGZipped(data)) return undefined;
-    const text = decodeToString(data, encoding);
     const buf = toUint8Array(data);
-    // `TextDecoder` doesn't know the name `utf16le`, only `utf-16le`.
-    const label = calcTextEncoding(buf, encoding).replace('utf16', 'utf-16');
+    const textEncoding = calcTextEncoding(buf, encoding);
+    const decoder = strictDecoders[textEncoding];
+    if (!decoder) throw new UnsupportedEncodingError(textEncoding);
     try {
-        new TextDecoder(label, { fatal: true }).decode(buf);
+        return decoder.decode(buf);
     } catch {
         return undefined;
     }
-    return text;
 }
 
 function calcTextEncoding(buf: Uint8Array<ArrayBuffer>, encoding: TextEncodingExt | undefined): TextEncodingExt {
