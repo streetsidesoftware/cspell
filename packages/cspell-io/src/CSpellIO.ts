@@ -1,16 +1,5 @@
-import type { BufferEncoding } from './models/BufferEncoding.js';
 import type { FileReference, TextFileResource, UrlOrFilename, UrlOrReference } from './models/FileResource.js';
-import type { DirEntry, Stats } from './models/index.js';
-
-export interface ReadFileOptions {
-    signal?: AbortSignal;
-    /**
-     * The encoding of the file.
-     */
-    encoding?: BufferEncoding | undefined;
-}
-
-export type ReadFileOptionsOrEncoding = ReadFileOptions | BufferEncoding;
+import type { DirEntry, ReadFileOptionsOrEncoding, Stats } from './models/index.js';
 
 export interface CSpellIO {
     /**
@@ -99,12 +88,4 @@ export interface CSpellIO {
     //  * @param relativeTo -
     //  */
     // resolveUrl(urlOrFilename: UrlOrFilename, relativeTo: UrlOrFilename): URL;
-}
-
-export function toReadFileOptions(options?: ReadFileOptionsOrEncoding): ReadFileOptions | undefined {
-    if (!options) return options;
-    if (typeof options === 'string') {
-        return { encoding: options };
-    }
-    return options;
 }
