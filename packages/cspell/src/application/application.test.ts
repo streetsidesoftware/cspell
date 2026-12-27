@@ -1062,7 +1062,7 @@ describe('Linter File Caching', () => {
         expect(reporterB.issues.map((issue) => issue.uri)).toEqual([pathToFileURL(r(dirB, 'notes.txt')).href]);
     });
 
-    test('lint caching with a remote config and dictionary', async () => {
+    test('cached results follow the remote config', async () => {
         const routes: Record<string, TestRoute> = {
             '/cspell-ext.json': {
                 headers: { etag: '"config"' },
@@ -1081,7 +1081,6 @@ describe('Linter File Caching', () => {
 
         const options = { ...WithCache, root, cacheLocation: r(root, '.cspellcache') };
         const reporter = new InMemoryReporter();
-        const lint = (glob: string) => App.lint([glob], options, reporter);
 
         expect(await lint('*.ts')).toEqual(oc({ files: 1, cachedFiles: 0, issues: 0 }));
         expect(await lint('*.{md,ts}')).toEqual(oc({ files: 2, cachedFiles: 1, issues: 0 }));
@@ -1089,7 +1088,12 @@ describe('Linter File Caching', () => {
 
         routes['/cspell-ext.json'].headers = { etag: '"changed"' };
         expect(await lint('*.{md,ts}')).toEqual(oc({ files: 2, cachedFiles: 0, issues: 0 }));
-        expect(reporter.errors).toEqual([]);
+
+        async function lint(glob: string): Promise<RunResult> {
+            const result = await App.lint([glob], options, reporter);
+            expect(reporter.errors).toEqual([]);
+            return result;
+        }
     });
 });
 
