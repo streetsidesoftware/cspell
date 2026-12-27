@@ -85,8 +85,11 @@ also how `fetch` works: it undoes the compression a server used, and returns the
 
 ### What is stored
 
-The label says which form the content is already in. A write doesn't add steps, and doesn't undo any. If the content is a
-string, a write only turns its characters into bytes, in the text encoding at the top. If there is none, it uses UTF-8.
+The label says which form the content is already in. A write doesn't undo any steps. It adds one only when the name of the
+file ends in `.gz`: then the content is compressed, unless it already is.
+
+If the content is a string, a write turns its characters into bytes, in the text encoding at the top. If there is none,
+it uses UTF-8.
 
 - Text labeled `utf16le` is stored as UTF-16.
 - The characters `aGVsbG8=` labeled `base64` are stored as those characters. They are already base64.
