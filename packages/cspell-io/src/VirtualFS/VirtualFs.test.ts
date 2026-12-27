@@ -3,6 +3,7 @@ import { promises as fsp } from 'node:fs';
 import { basename } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 
+import { unreachableUrl } from '@internal/test-http-server';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { isGZipped } from '../common/encode-decode.js';
@@ -400,15 +401,15 @@ describe('VirtualFs', () => {
         virtualFs.dispose();
     });
 
-    test.each`
-        url                                                                                   | expected
-        ${'https://raw.gitubusrcotent.com/streetsidesoftware/cspell/main/tsconfig.base.json'} | ${oc({ code: 'ENOTFOUND' })}
-        ${ps(__dirname, 'not-found.nf')}                                                      | ${oc({ code: 'ENOENT' })}
-    `('getStat with error $url', { timeout: 30_000 }, async ({ url, expected }) => {
-        url = toFileURL(url);
+    test('getStat file not found', async () => {
         const fs = getDefaultVFileSystem();
-        const r = fs.stat(url);
-        await expect(r).rejects.toEqual(expected);
+        const r = fs.stat(toFileURL(ps(__dirname, 'not-found.nf')));
+        await expect(r).rejects.toEqual(oc({ code: 'ENOENT' }));
+    });
+
+    test('getStat of a server that cannot be reached', async () => {
+        const fs = getDefaultVFileSystem();
+        await expect(fs.stat(unreachableUrl)).rejects.toEqual(oc({ code: 'ECONNREFUSED' }));
     });
 
     test('writeFile', async () => {
