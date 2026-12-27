@@ -51,6 +51,7 @@ export class CSpellIONode implements CSpellIO {
      *
      * - Bytes are written as they are.
      * - Text is written in the encoding of the file reference, or in UTF-8 if it doesn't have one.
+     * - Text in a `data:` URL is always written in UTF-8, unless it is compressed.
      * - A string in `base64`, `base64url`, or `hex` isn't decoded. Its characters are written as they are.
      * - If the filename ends in `.gz`, the file is compressed, unless the content already is.
      *
