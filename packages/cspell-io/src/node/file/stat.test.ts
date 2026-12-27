@@ -2,25 +2,13 @@ import { join } from 'node:path';
 
 import type { TestHttpServer } from '@internal/test-http-server';
 import { startTestHttpServer } from '@internal/test-http-server';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 
 import { getStat, getStatSync } from './stat.js';
 
 const oc = (...params: Parameters<typeof expect.objectContaining>) => expect.objectContaining(...params);
 
 describe('stat', () => {
-    let server: TestHttpServer;
-
-    beforeAll(async () => {
-        server = await startTestHttpServer({
-            '/etag.txt': { headers: { etag: 'W/"abc"', 'content-length': 12 } },
-            '/no-etag.txt': { headers: { 'content-length': 12 } },
-            '/unavailable': { status: 503 },
-        });
-    });
-
-    afterAll(() => server.close());
-
     test('getStat file', async () => {
         const r = await getStat(__filename);
         expect(r).toEqual(oc({ mtimeMs: expect.any(Number) }));
@@ -31,6 +19,7 @@ describe('stat', () => {
         ${'/etag.txt'}    | ${{ eTag: 'W/"abc"', mtimeMs: 0, size: -1 }}
         ${'/no-etag.txt'} | ${{ eTag: undefined, mtimeMs: 0, size: 12 }}
     `('getStat http $path', async ({ path, expected }) => {
+        await using server = await startServer();
         const r = await getStat(server.url(path).href);
         expect(r).toEqual(expected);
     });
@@ -45,6 +34,7 @@ describe('stat', () => {
         ${'/not-found'}   | ${oc({ message: 'URL not found.', code: 'ENOENT' })}
         ${'/unavailable'} | ${oc({ message: 'Fatal Error' })}
     `('getStat http with error $path', async ({ path, expected }) => {
+        await using server = await startServer();
         const r = await getStat(server.url(path).href);
         expect(r).toEqual(expected);
     });
@@ -66,3 +56,11 @@ describe('stat', () => {
         expect(r).toEqual(expected);
     });
 });
+
+function startServer(): Promise<TestHttpServer> {
+    return startTestHttpServer({
+        '/etag.txt': { headers: { etag: 'W/"abc"', 'content-length': 12 } },
+        '/no-etag.txt': { headers: { 'content-length': 12 } },
+        '/unavailable': { status: 503 },
+    });
+}

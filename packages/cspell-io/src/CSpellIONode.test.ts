@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib';
 import { createResponse, ServiceBus } from '@cspell/cspell-service-bus';
 import type { TestHttpServer } from '@internal/test-http-server';
 import { getUnreachableUrl, startTestHttpServer } from '@internal/test-http-server';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 
 import { isGZipped } from './common/encode-decode.js';
 import { createTextFileResource, decodeFileResource, renameFileResource } from './common/index.js';
@@ -20,17 +20,6 @@ const sc = (m: string) => expect.stringContaining(m);
 const oc = (...params: Parameters<typeof expect.objectContaining>) => expect.objectContaining(...params);
 
 describe('CSpellIONode', () => {
-    let server: TestHttpServer;
-
-    beforeAll(async () => {
-        server = await startTestHttpServer({
-            '/cities.txt': { headers: { etag: 'W/"cities"' }, body: await fs.readFile(ps('cities.txt')) },
-            '/cities.txt.gz': { body: await fs.readFile(ps('cities.txt.gz')) },
-        });
-    });
-
-    afterAll(() => server.close());
-
     test('constructor', () => {
         const cspellIo = new CSpellIONode();
         expect(cspellIo).toBeDefined();
@@ -133,6 +122,7 @@ describe('CSpellIONode', () => {
         ${'cities.txt'}
         ${'cities.txt.gz'}
     `('readFile http $baseFilename', async ({ baseFilename }) => {
+        await using server = await startServer();
         const cspellIo = new CSpellIONode();
         const url = server.url(baseFilename);
         const result = await cspellIo.readFile(url.href);
@@ -212,6 +202,7 @@ describe('CSpellIONode', () => {
         ${'/not_found/cities.txt'}
         ${'/not_found/cities.txt.gz'}
     `('readFile not found http $path', async ({ path }) => {
+        await using server = await startServer();
         const cspellIo = new CSpellIONode();
         await expect(cspellIo.readFile(server.url(path).href)).rejects.toEqual(oc({ code: 'ENOENT' }));
     });
@@ -250,6 +241,7 @@ describe('CSpellIONode', () => {
     });
 
     test('getStat http', async () => {
+        await using server = await startServer();
         const cspellIo = new CSpellIONode();
         const r = await cspellIo.getStat(server.url('/cities.txt').href);
         expect(r).toEqual(oc({ eTag: 'W/"cities"' }));
@@ -391,3 +383,10 @@ describe('CSpellIONode', () => {
         expect(cspellIo.urlDirname(toFileURL(filename)).toString()).toEqual(expected);
     });
 });
+
+async function startServer(): Promise<TestHttpServer> {
+    return startTestHttpServer({
+        '/cities.txt': { headers: { etag: 'W/"cities"' }, body: await fs.readFile(ps('cities.txt')) },
+        '/cities.txt.gz': { body: await fs.readFile(ps('cities.txt.gz')) },
+    });
+}

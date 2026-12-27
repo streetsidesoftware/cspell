@@ -199,23 +199,19 @@ describe('docValidator', () => {
     );
 
     test('checkText with a dictionary from a server', async () => {
-        const server = await startTestHttpServer({
+        await using server = await startTestHttpServer({
             '/words.txt.gz': { body: gzipSync('Helllo\n') },
         });
-        try {
-            const settings: CSpellUserSettings = {
-                dictionaryDefinitions: [{ name: 'remote-words', path: server.url('/words.txt.gz').href }],
-                dictionaries: ['remote-words'],
-            };
-            const text = 'Helllo grrrr';
-            const doc = td('file:///example.txt', text);
-            const dVal = new DocumentValidator(doc, { generateSuggestions: false, noConfigSearch: true }, settings);
-            await dVal.prepare();
-            expect(dVal.errors).toEqual([]);
-            expect(dVal.checkText([0, text.length], text, [])).toEqual([oc({ text: 'grrrr' })]);
-        } finally {
-            await server.close();
-        }
+        const settings: CSpellUserSettings = {
+            dictionaryDefinitions: [{ name: 'remote-words', path: server.url('/words.txt.gz').href }],
+            dictionaries: ['remote-words'],
+        };
+        const text = 'Helllo grrrr';
+        const doc = td('file:///example.txt', text);
+        const dVal = new DocumentValidator(doc, { generateSuggestions: false, noConfigSearch: true }, settings);
+        await dVal.prepare();
+        expect(dVal.errors).toEqual([]);
+        expect(dVal.checkText([0, text.length], text, [])).toEqual([oc({ text: 'grrrr' })]);
     });
 
     test.each`

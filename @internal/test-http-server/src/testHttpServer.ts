@@ -1,5 +1,5 @@
 import { once } from 'node:events';
-import type { OutgoingHttpHeaders, Server } from 'node:http';
+import type { OutgoingHttpHeaders } from 'node:http';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
@@ -10,15 +10,15 @@ export interface TestRoute {
     body?: string | Uint8Array;
 }
 
-export interface TestHttpServer {
+export interface TestHttpServer extends AsyncDisposable {
     /** Get the URL of a path on the server, such as `/words.txt`. */
     url(path: string): URL;
-    close(): Promise<void>;
 }
 
 /**
  * Start an HTTP server on this machine, so tests can use the real `fetch` without the internet.
  *
+ * Declare it with `await using`, so it closes at the end of the test.
  * @param routes - the response for each path. All other paths respond with a 404.
  */
 export async function startTestHttpServer(routes: Record<string, TestRoute>): Promise<TestHttpServer> {
@@ -27,31 +27,18 @@ export async function startTestHttpServer(routes: Record<string, TestRoute>): Pr
         res.writeHead(status, headers);
         res.end(body);
     });
-    const origin = await listen(server);
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    const { port } = server.address() as AddressInfo;
 
     return {
-        url: (path) => new URL(path, origin),
-        close: () => close(server),
+        url: (path) => new URL(path, `http://127.0.0.1:${port}/`),
+        [Symbol.asyncDispose]: () => server[Symbol.asyncDispose](),
     };
 }
 
 /** Get a URL that refuses connections, because nothing listens on its port. */
 export async function getUnreachableUrl(): Promise<URL> {
-    const server = createServer();
-    const origin = await listen(server);
-    await close(server);
-    return new URL(origin);
-}
-
-async function listen(server: Server): Promise<string> {
-    server.listen(0, '127.0.0.1');
-    await once(server, 'listening');
-    const { port } = server.address() as AddressInfo;
-    return `http://127.0.0.1:${port}/`;
-}
-
-async function close(server: Server): Promise<void> {
-    const closed = once(server, 'close');
-    server.close();
-    await closed;
+    await using server = await startTestHttpServer({});
+    return server.url('/');
 }
