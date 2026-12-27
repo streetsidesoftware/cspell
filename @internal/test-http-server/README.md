@@ -77,3 +77,5 @@ a test can't find the package, build them again:
 ```sh
 pnpm --filter @internal/test-http-server run build
 ```
+
+<!-- cspell:ignore ECONNREFUSED -->
