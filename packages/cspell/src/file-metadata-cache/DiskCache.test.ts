@@ -1,5 +1,6 @@
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { startTestHttpServer, unreachableUrl } from '@internal/test-http-server';
 import type { Mock } from 'vitest';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -27,9 +28,6 @@ interface TestData {
 }
 
 const DATA: TestData = { count: 0 };
-
-const urlCSpellReadme =
-    'https://raw.githubusercontent.com/streetsidesoftware/vscode-spell-checker/refs/heads/main/README.md';
 
 describe('DiskCache', () => {
     let diskCache: DiskCache<TestData>;
@@ -175,18 +173,20 @@ describe('DiskCache', () => {
             expect(different.meta?.data?.r).toEqual({ count: 1, words: ['other'] });
         });
 
-        test('handles remote dependencies', { timeout: 60_000 }, async () => {
+        test('handles remote dependencies', async () => {
+            await using server = await startTestHttpServer({ '/words.txt': { headers: { etag: '"words"' } } });
+            const { href } = server.url('/words.txt');
             const descriptor: { meta: DiskCacheMeta<TestData> } = { meta: { size: 0 } };
             const fileEntryCache = await getFileEntryCache();
             fileEntryCache.getFileDescriptor.mockReturnValue(descriptor);
 
-            await diskCache.set('some-file', DATA, [urlCSpellReadme, import.meta.url]);
+            await diskCache.set('some-file', DATA, [href, import.meta.url]);
 
             expect(fileEntryCache.getFileDescriptor).toHaveBeenCalledWith('some-file');
             expect(descriptor.meta?.data?.r).toEqual(DATA);
-            expect(descriptor.meta?.data?.d?.map((d) => d.f)).toEqual([
-                normalizePath(fileURLToPath(import.meta.url)),
-                urlCSpellReadme,
+            expect(descriptor.meta?.data?.d).toEqual([
+                { f: normalizePath(fileURLToPath(import.meta.url)), h: expect.any(String) },
+                { f: href, h: '"words"' },
             ]);
         });
     });
@@ -213,13 +213,23 @@ describe('DiskCache', () => {
 });
 
 describe('getDependencyForUrl', () => {
-    test('getDependencyForUrl', { timeout: 60_000 }, async () => {
-        const url = urlCSpellReadme;
-        const dep = await __testing__.getDependencyForUrl(url);
-        expect(dep).toEqual({
-            f: url,
-            h: expect.any(String),
-        });
+    const date = 'Sun, 27 Dec 2026 12:00:00 GMT';
+
+    test.each`
+        headers                                                             | expected
+        ${{ etag: '"abc"', 'last-modified': date, 'content-length': '12' }} | ${'"abc"'}
+        ${{ 'last-modified': date, 'content-length': '12' }}                | ${date}
+        ${{ 'content-length': '12' }}                                       | ${'12'}
+        ${{}}                                                               | ${''}
+    `('uses the first of etag, last-modified and content-length: $headers', async ({ headers, expected }) => {
+        await using server = await startTestHttpServer({ '/words.txt': { headers } });
+        const url = server.url('/words.txt');
+        expect(await __testing__.getDependencyForUrl(url)).toEqual({ f: url.href, h: expected });
+    });
+
+    test('has an empty hash when the server cannot be reached', async () => {
+        const dep = await __testing__.getDependencyForUrl(unreachableUrl);
+        expect(dep).toEqual({ f: unreachableUrl.href, h: '' });
     });
 });
 
