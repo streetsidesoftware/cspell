@@ -22,7 +22,8 @@ which tests cover a part, go there too. When checking a small change, note every
 Always first, starting with the goal.
 
 - What are we trying to accomplish? State the outcome in one or two sentences, not the approach. If the answer is a
-  solution ("we need an option"), ask what it should make possible.
+  problem, ask what will be true for users once it's solved. If it's a solution ("we need an option"), ask what it
+  should make possible.
 - Why are we doing this? What problem prompted it? Is there an issue? Ask why until the reason is clear.
 - For a security feature, the goal and the why are what users gain. Stop there, as
   [Keep security details out](./feature-design.md#keep-security-details-out) says.

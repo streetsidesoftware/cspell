@@ -70,8 +70,8 @@ reason.>
 ```
 
 - Start with the goal, so a reader knows what the feature is for before reading why it's needed. Keep it to the outcome.
-  For example, "users can load several config files in one run" is a goal. "The `--config` flag can be given more than
-  once" is an approach, and goes in the Overview.
+  For example, "users can load several config files in one run" is a goal. "The `--config` flag can be specified more
+  than once" is an approach, and goes in the Overview.
 - Add anything else the reader needs to understand the why, such as who it affects, under Why.
 - Record what's out of scope only when a reader would otherwise assume the feature covers it.
 - Keep a name only when users see it and it's part of the decision, such as a config option, a CLI flag, or an export

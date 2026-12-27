@@ -69,8 +69,9 @@ Keep the design out of the user's checkout, so it never sits as uncommitted chan
 Know what the feature should accomplish, and why, before deciding anything.
 
 - **Do:** look up the facts first: the issue, the code, a reproduction.
-- **Do:** propose the goal in one or two lines, and let the user correct it. It's the outcome, not the approach: if it
-  reads like a solution, ask what it should make possible, and redraft.
+- **Do:** propose the goal in one or two lines, and let the user correct it. It's the outcome, not the approach. If it
+  reads like a problem, ask what will be true for users once it's solved. If it reads like a solution, ask what it
+  should make possible. Then redraft.
 - **Do:** then propose the why in one or two lines, and let the user correct it. If it still reads like a solution, ask
   "why does that matter?" and redraft. If the why shows that the goal is wrong, go back to the goal.
 - **Do:** for a security feature, write the goal and the why as what users gain, such as more control over which config
