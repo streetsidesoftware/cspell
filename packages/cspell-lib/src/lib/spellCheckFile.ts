@@ -30,7 +30,7 @@ interface SpellCheckFileOptionsBase extends ValidateDocumentOptionsBase, Pick<CS
     /**
      * The encoding of the file.
      *
-     * By default, the encoding is detected. If it can't be detected, UTF-8 is used.
+     * By default, UTF-8 is used, unless the file is detected as UTF-16.
      */
     encoding?: BufferEncoding;
 }
