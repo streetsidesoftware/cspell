@@ -3,6 +3,7 @@ import { promises as fsp } from 'node:fs';
 import { basename } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 
+import { getUnreachableUrl } from '@internal/test-http-server';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { isGZipped } from '../common/encode-decode.js';
@@ -11,7 +12,6 @@ import { getDefaultCSpellIO } from '../CSpellIONode.js';
 import { FileType } from '../models/Stats.js';
 import { toFileURL, urlBasename } from '../node/file/url.js';
 import { pathToSample as ps, pathToTemp } from '../test/test.helper.js';
-import { getUnreachableUrl } from '../test/testHttpServer.js';
 import { createVirtualFS, getDefaultVFileSystem } from './CVirtualFS.js';
 import { VFSErrorUnsupportedRequest } from './errors.js';
 import { FSCapabilityFlags } from './VFileSystem.js';

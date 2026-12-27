@@ -1,0 +1,18 @@
+{
+  "name": "@internal/test-http-server",
+  "version": "1.0.0",
+  "description": "An HTTP server for tests, so they can use the real `fetch` without the internet.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsdown",
+    "postinstall": "pnpm build",
+    "test": "tsc -p . && vitest run"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "exports": {
+    ".": "./dist/index.js"
+  }
+}

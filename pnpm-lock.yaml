@@ -190,6 +190,9 @@ importers:
       '@internal/scripts':
         specifier: workspace:*
         version: link:scripts
+      '@internal/test-http-server':
+        specifier: workspace:*
+        version: link:@internal/test-http-server
       '@internal/tsdown':
         specifier: workspace:*
         version: link:@internal/tsdown
@@ -265,6 +268,8 @@ importers:
       vitest:
         specifier: ~4.1.12
         version: 4.1.12(@types/node@22.20.8)(@vitest/coverage-istanbul@4.1.12)(vite@8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(jiti@1.21.7)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
+
+  '@internal/test-http-server': {}
 
   '@internal/tsdown': {}
 

@@ -1,9 +1,9 @@
 import { join } from 'node:path';
 
+import type { TestHttpServer } from '@internal/test-http-server';
+import { startTestHttpServer } from '@internal/test-http-server';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
-import type { TestHttpServer } from '../../test/testHttpServer.js';
-import { startTestHttpServer } from '../../test/testHttpServer.js';
 import { getStat, getStatSync } from './stat.js';
 
 const oc = (...params: Parameters<typeof expect.objectContaining>) => expect.objectContaining(...params);

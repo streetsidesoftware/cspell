@@ -5,6 +5,8 @@ import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
 import { createResponse, ServiceBus } from '@cspell/cspell-service-bus';
+import type { TestHttpServer } from '@internal/test-http-server';
+import { getUnreachableUrl, startTestHttpServer } from '@internal/test-http-server';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
 import { isGZipped } from './common/encode-decode.js';
@@ -13,8 +15,6 @@ import { CSpellIONode } from './CSpellIONode.js';
 import { toFileURL } from './node/file/url.js';
 import { RequestFsReadFile } from './requests/index.js';
 import { makePathToFile, pathToSample as ps, pathToTemp } from './test/test.helper.js';
-import type { TestHttpServer } from './test/testHttpServer.js';
-import { getUnreachableUrl, startTestHttpServer } from './test/testHttpServer.js';
 
 const sc = (m: string) => expect.stringContaining(m);
 const oc = (...params: Parameters<typeof expect.objectContaining>) => expect.objectContaining(...params);

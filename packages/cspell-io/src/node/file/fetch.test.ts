@@ -1,9 +1,9 @@
 import { gzipSync } from 'node:zlib';
 
+import type { TestHttpServer } from '@internal/test-http-server';
+import { getUnreachableUrl, startTestHttpServer } from '@internal/test-http-server';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
-import type { TestHttpServer } from '../../test/testHttpServer.js';
-import { getUnreachableUrl, startTestHttpServer } from '../../test/testHttpServer.js';
 import { fetchHead, fetchURL } from './fetch.js';
 
 const oc = (...params: Parameters<typeof expect.objectContaining>) => expect.objectContaining(...params);
