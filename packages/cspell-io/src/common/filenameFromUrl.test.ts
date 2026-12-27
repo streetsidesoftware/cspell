@@ -11,6 +11,8 @@ describe('filenameFromUrl', () => {
         ${'data:text/plain,hello'}                                 | ${undefined}
         ${'data:text/plain;filename=,hello'}                       | ${undefined}
         ${'data:text/plain,;filename=content.txt'}                 | ${undefined}
+        ${'data:text/plain;filename=50%.txt,hello'}                | ${undefined}
+        ${'data:text/plain;filename=%E9.txt,hello'}                | ${undefined}
         ${'data:text/plain;filename=hello.txt,Hello'}              | ${'hello.txt'}
         ${'data:text/plain;filename=hello.txt;charset=utf8,Hello'} | ${'hello.txt'}
         ${'data:text/plain;filename=hello.txt;base64,SGVsbG8='}    | ${'hello.txt'}

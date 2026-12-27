@@ -149,6 +149,22 @@ describe('CSpellIONode', () => {
     });
 
     test.each`
+        url                                           | expected
+        ${'data:text/plain;filename=hello.txt,'}      | ${'hello.txt'}
+        ${'data:text/plain;filename=my%20file.txt,'}  | ${'my file.txt'}
+        ${'data:application/gzip;filename=a.txt.gz,'} | ${'a.txt.gz'}
+        ${'data:text/plain;filename=50%.txt,'}        | ${'file.txt'}
+        ${'data:text/plain,'}                         | ${'file.txt'}
+    `('writeFile to $url uses its filename', async ({ url, expected }) => {
+        const cspellIo = new CSpellIONode();
+        const ref = await cspellIo.writeFile(new URL(url), 'hello');
+        const result = await cspellIo.readFile(ref);
+        expect(ref.baseFilename).toBe(expected);
+        expect(result.baseFilename).toBe(expected);
+        expect(result.getText()).toBe('hello');
+    });
+
+    test.each`
         filename                         | expected
         ${ps('cities.not_found.txt')}    | ${oc({ code: 'ENOENT' })}
         ${ps('cities.not_found.txt.gz')} | ${oc({ code: 'ENOENT' })}
