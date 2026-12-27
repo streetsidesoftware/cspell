@@ -8,7 +8,7 @@ import { createResponse, ServiceBus } from '@cspell/cspell-service-bus';
 import { describe, expect, test } from 'vitest';
 
 import { isGZipped } from './common/encode-decode.js';
-import { createTextFileResource, decodeFileResource, renameFileResource } from './common/index.js';
+import { createTextFileResource, renameFileResource } from './common/index.js';
 import { CSpellIONode } from './CSpellIONode.js';
 import { toFileURL } from './node/file/url.js';
 import { RequestFsReadFile } from './requests/index.js';
@@ -87,23 +87,27 @@ describe('CSpellIONode', () => {
     });
 
     test.each`
-        handler                  | decode
-        ${'labels the content'}  | ${false}
-        ${'decodes the content'} | ${true}
-    `('readFile from a registered handler that $handler', async ({ decode }) => {
+        handler                         | stored       | encoding
+        ${'returns only the content'}   | ${undefined} | ${'base64'}
+        ${'knows the encoding'}         | ${'base64'}  | ${undefined}
+        ${'knows the text is in UTF-8'} | ${'utf8'}    | ${'base64'}
+    `('readFile from a registered handler that $handler', async ({ stored, encoding }) => {
         const bus = new ServiceBus();
         const io = new CSpellIONode(bus);
-        const content = Buffer.from('hello').toString('base64');
+        const content = Buffer.from(Buffer.from('hello').toString('base64'));
+        const requests: unknown[] = [];
         bus.addHandler(
             RequestFsReadFile.createRequestHandler(({ params }) => {
-                const { url, encoding } = params;
-                const file = createTextFileResource({ url, content, encoding });
-                return createResponse(decode ? decodeFileResource(file) : Promise.resolve(file));
+                requests.push(params);
+                return createResponse(
+                    Promise.resolve(createTextFileResource({ url: params.url, content, encoding: stored })),
+                );
             }),
         );
         const url = new URL('file:///words.txt');
-        expect((await io.readFile(url, 'base64')).getText()).toBe('hello');
-        expect((await io.readFile({ url, encoding: 'base64' })).getText()).toBe('hello');
+        expect((await io.readFile(url, encoding)).getText()).toBe('hello');
+        expect((await io.readFile({ url, encoding })).getText()).toBe('hello');
+        expect(requests).toEqual([{ url }, { url }]);
     });
 
     test('readFile a compressed file in base64', async () => {

@@ -23,11 +23,6 @@ export interface FileResourceRequest {
     readonly url: URL;
 
     /**
-     * The encoding to use when reading the file.
-     */
-    readonly encoding?: BufferEncoding | undefined;
-
-    /**
      * The signal to use to abort the request.
      */
     readonly signal?: AbortSignal | undefined;

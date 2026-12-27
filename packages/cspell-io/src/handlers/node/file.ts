@@ -43,7 +43,7 @@ const handleRequestFsReadFile = RequestFsReadFile.createRequestHandler(
         const baseFilename = urlBasename(params.url);
         return createResponse(
             readLocalFile(params.url).then((content) =>
-                CFileResource.from(params.url, content, params.encoding, baseFilename),
+                CFileResource.from(params.url, content, undefined, baseFilename),
             ),
         );
     },
@@ -80,9 +80,9 @@ const supportedFetchProtocols: Record<string, true | undefined> = { 'http:': tru
  */
 const handleRequestFsReadFileHttp = RequestFsReadFile.createRequestHandler(
     (req: RequestFsReadFile, next) => {
-        const { url, signal, encoding } = req.params;
+        const { url, signal } = req.params;
         if (!(url.protocol in supportedFetchProtocols)) return next(req);
-        return createResponse(fetchURL(url, signal).then((content) => CFileResource.from({ url, encoding, content })));
+        return createResponse(fetchURL(url, signal).then((content) => CFileResource.from({ url, content })));
     },
     undefined,
     'Node: Read Http(s) file.',
@@ -93,10 +93,10 @@ const handleRequestFsReadFileHttp = RequestFsReadFile.createRequestHandler(
  */
 const handleRequestFsReadFileData = RequestFsReadFile.createRequestHandler(
     (req: RequestFsReadFile, next) => {
-        const { url, encoding } = req.params;
+        const { url } = req.params;
         if (url.protocol !== 'data:') return next(req);
         const { data } = decodeDataUrl(url);
-        return createResponse(Promise.resolve(CFileResource.from({ url, content: data, encoding })));
+        return createResponse(Promise.resolve(CFileResource.from({ url, content: data })));
     },
     undefined,
     'Node: Read data: urls.',
