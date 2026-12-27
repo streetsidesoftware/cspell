@@ -8,8 +8,8 @@ reasons. It isn't built yet.
 A file can be encoded in several steps. For example, a word list is written in UTF-16, turned into base64, saved as a
 UTF-8 text file, and then compressed.
 
-Today, a file has room for only one encoding. When there is more than one, the others get lost along the way, and the
-content can't be read back correctly.
+Today, a file has room for only one encoding. When there is more than one, the others get lost along the way.
+Reading the content then depends on a guess, and the guess can be wrong.
 
 ## A chain is a stack
 
@@ -37,8 +37,14 @@ A single encoding, such as `utf8`, is a chain with one step.
 
 ### Labels are taken literally
 
-Someone who names an encoding gives us information that we might not otherwise have. We use it as it is, and don't second
-guess it. It also isn't our job to support malformed data.
+Someone who names an encoding gives us information that we might not otherwise have. We use it as it is, and don't
+second-guess it. It also isn't our job to support malformed data.
+
+There are two exceptions, and in both the content itself tells us more than the label:
+
+- **A byte order mark overrides the text encoding that was named.** It's an encoding that is already stored in the
+  content.
+- **A named `gzip` is skipped if the content isn't compressed.** See [Compression](#compression).
 
 ## Reading
 
@@ -79,10 +85,11 @@ also how `fetch` works: it undoes the compression a server used, and returns the
 
 ### What is stored
 
-A write stores the content in the encoding it is labeled with:
+The label says which form the content is already in. A write doesn't add steps, and doesn't undo any. If the content is a
+string, a write only turns its characters into bytes, in the text encoding at the top. If there is none, it uses UTF-8.
 
 - Text labeled `utf16le` is stored as UTF-16.
-- The characters `aGVsbG8=` labeled `base64` are stored as those characters. They are already encoded.
+- The characters `aGVsbG8=` labeled `base64` are stored as those characters. They are already base64.
 - The same characters labeled `base64, utf16le` are stored as UTF-16. What is stored is UTF-16 text that contains
   base64.
 
@@ -101,9 +108,10 @@ understand chains.
 ### The reference
 
 A disk stores bytes, not their encoding. That information is lost in the write. So a write returns a reference: the
-location of the file, and what is needed to read it.
+location of the file, and what is needed to read it. `cspell-io` puts the caller's encoding in the reference, because the
+file system isn't told about it.
 
 - The reference can be used right away to read the file, or passed on to someone else who needs to read it.
 - The file that was written can be used as the reference too, unless the write creates a new URL, such as a `data:` URL.
-- A file system that adds a step of its own, such as compressing what it stores, names only that step. It goes on top of
-  the chain, and a read undoes it first.
+- A file system that adds a step of its own, such as compressing what it stores, names only that step, and does so when the
+  file is read. It goes on top of the chain, and a read undoes it first.
