@@ -20,7 +20,7 @@ export interface FileReference {
  * What a handler is given to read a file.
  *
  * It leaves out the caller's encoding on purpose. With it, there would be no way to tell whether a handler applied the
- * encoding or ignored it. `readFile` applies it to the content the handler returns.
+ * encoding or ignored it. Instead, `readFile` applies it to the content the handler returns.
  *
  * A handler sets the encoding of the content only if it knows it.
  */
