@@ -27,7 +27,8 @@ Working notes for [the design](./README.md). They aren't kept current once the w
   tried on one design first?
 - What happens to the parts of the guide that weren't discussed: "When the feature is finished", "Changing a design
   later", "Keep security details out", and "Designs and RFCs"?
-- Do the existing designs and their working notes stay as they are?
+- Do the existing designs and their working notes stay as they are? A separate PR already adds a What to each of them.
+- In which section does a design record what's out of scope? The guide says when to record it, but not where.
 - What does a hand-over carry? The design says a builder builds from the design and the notes. It doesn't say what
   the message that passes work on holds, or what applies when the message and the documents differ.
 - What happens when building shows that a decision in the notes is wrong? The design covers a wrong working pick, and a
