@@ -115,8 +115,8 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         try {
             await reporter.loadReportersAndFinalize(reporters, cfg.context.trustLevel);
         } catch (e) {
+            // At `low` and `full`, callers already rely on the exception. At `zero`, the error is part of the result.
             if (cfg.context.trustLevel !== 'zero') throw e;
-            // Stop, so a run never leaves out a reporter that was specified.
             reporter.error('Reporter', toApplicationError(e));
             return runResult({ errors: 1 });
         }
