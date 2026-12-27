@@ -17,14 +17,17 @@ which tests cover a part, go there too. When checking a small change, note every
 
 ## Overview questions
 
-### Why and who
+### What, why, and who
 
-Always first.
+Always first, starting with the what.
 
-- Why are we doing this? What problem prompted it? Is there an issue?
+- What are we building or changing, and where does it stop? Name something you can point at when the work is finished.
+  Leave out how it will work. If the answer is a problem, ask what has to be built or changed to solve it. If it's a
+  solution ("we need an option"), ask what it would add or change.
+- Why are we doing this? What problem prompted it? Is there an issue? Ask why until the reason is clear.
+- For a security feature, the why is what users gain. Stop there, as
+  [Keep security details out](./feature-design.md#keep-security-details-out) says.
 - Why now: a bug report, a feature request, a limit hit while building something else?
-- If the first answer is a solution ("we need an option"), ask why until the reason is clear. For a security feature,
-  stop at what users gain, as [Keep security details out](./feature-design.md#keep-security-details-out) says.
 - Who is affected, and how? Usually some of:
   - people running the cspell command-line tool, locally and in CI;
   - people writing cspell config, including shared configs other projects `import`;

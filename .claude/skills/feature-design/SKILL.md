@@ -64,21 +64,25 @@ Keep the design out of the user's checkout, so it never sits as uncommitted chan
     a link to the working notes' Open questions. Link to the design rather than copying its decisions.
   - Point the user to the design in the PR, rather than pasting long parts of it in the chat.
 
-### 3. Get to the why
+### 3. Settle the what and the why
 
-Know why the feature exists before deciding anything.
+Know what is being built or changed, and why, before deciding anything.
 
 - **Do:** look up the facts first: the issue, the code, a reproduction.
-- **Do:** propose the why in one or two lines, and let the user correct it. If it still reads like a solution, ask "why
-  does that matter?" and redraft.
+- **Do:** propose the what in one or two lines, and let the user correct it. It names what we're building or changing,
+  and where it stops, not how it will work. It's something you can point at when the work is finished. If it reads like
+  a problem, ask what has to be built or changed to solve it. If it reads like a solution, ask what it would add or
+  change. Then redraft.
+- **Do:** then propose the why in one or two lines, and let the user correct it. If it still reads like a solution, ask
+  "why does that matter?" and redraft. If the why shows that the what is wrong, go back to the what.
 - **Do:** for a security feature, write the why as what users gain, such as more control over which config code runs.
   Don't follow the whys down to the threat, as the guide's "Keep security details out" says.
-- **Do:** draft answers to the rest of `docs/design-questions.md`'s "Why and who" group from the facts: why now, who is
-  affected, what success looks like, and what's out of scope. Show them in the chat together, mark the ones the facts
-  don't answer, and let the user correct the rest.
+- **Do:** draft answers to the rest of `docs/design-questions.md`'s "What, why, and who" group from the facts: why now,
+  who is affected, what success looks like, and what's out of scope. Show them in the chat together, mark the ones the
+  facts don't answer, and let the user correct the rest.
 - **Ask** about the marked ones, one at a time.
 - **Do:** create `docs/designs/<feature>/` with `README.md` and `working-notes.md` from the guide's skeletons, with the
-  Why. Add its line to `docs/designs/README.md`, commit, and push.
+  What and the Why. Add its line to `docs/designs/README.md`, commit, and push.
 
 ### 4. Explore approaches
 
