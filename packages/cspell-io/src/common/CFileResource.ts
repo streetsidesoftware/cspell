@@ -112,6 +112,14 @@ export class CFileResource implements DecodableTextFileResource {
     }
 }
 
+/**
+ * Create a text file resource from a file resource.
+ *
+ * The content is kept as it is. For compressed content, use {@link decodeFileResource}.
+ *
+ * @param file - the file resource to use
+ * @param encoding - optional encoding of the content. It replaces the encoding in `file`.
+ */
 export function fromFileResource(file: FileResource, encoding?: BufferEncoding): DecodableTextFileResource {
     if (!encoding) return CFileResource.from(file);
     return CFileResource.from(file.url, file.content, encoding, file.baseFilename);

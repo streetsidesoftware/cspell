@@ -165,7 +165,7 @@ const handleRequestFsWriteFile = RequestFsWriteFile.createRequestHandler(
 async function writeFile(fileRef: FileReference, content: string | TArrayBufferView): Promise<FileReference> {
     const { url, baseFilename } = fileRef;
     const resultRef: FileReference = { url, encoding: encodingToRead(fileRef, content), baseFilename };
-    await fs.writeFile(fileURLToPath(fileRef.url), encodeContent(fileRef, content));
+    await fs.writeFile(fileURLToPath(url), encodeContent(fileRef, content));
     return resultRef;
 }
 
