@@ -112,6 +112,28 @@ describe('CSpellIONode', () => {
         expect(requests).toEqual([{ url }, { url }]);
     });
 
+    test('readFile gives the signal to a registered handler', async () => {
+        const bus = new ServiceBus();
+        const io = new CSpellIONode(bus);
+        const signals: (AbortSignal | undefined)[] = [];
+        bus.addHandler(
+            RequestFsReadFile.createRequestHandler(({ params }) => {
+                signals.push(params.signal);
+                return createResponse(Promise.resolve(createTextFileResource({ url: params.url, content: 'hello' })));
+            }),
+        );
+        const { signal } = new AbortController();
+        await io.readFile(new URL('file:///words.txt'), { signal });
+        expect(signals).toHaveLength(1);
+        expect(signals[0]).toBe(signal);
+    });
+
+    test('readFile uses the encoding in the options instead of the one in the file reference', async () => {
+        const io = new CSpellIONode();
+        const url = new URL('data:text/plain,aGVsbG8=');
+        expect((await io.readFile({ url, encoding: 'hex' }, 'base64')).getText()).toBe('hello');
+    });
+
     test('readFile a compressed file in base64', async () => {
         const io = new CSpellIONode();
         const url = toFileURL(pathToTemp('compressed.txt'));
