@@ -3,6 +3,12 @@ import type { FileReference, FileResourceRequest, UrlOrReference } from '../mode
 import { toFileURL } from '../node/file/url.js';
 import { filenameFromUrl } from './filenameFromUrl.js';
 
+export interface CFileReferenceJson {
+    url: string;
+    encoding?: string | undefined;
+    baseFilename?: string | undefined;
+}
+
 export class CFileReference implements FileReference {
     /**
      * Use to ensure the nominal type separation between CFileReference and FileReference
@@ -24,6 +30,14 @@ export class CFileReference implements FileReference {
         if (CFileReference.isCFileReference(fileReference)) return fileReference;
         if (fileReference instanceof URL) return new CFileReference(fileReference, undefined, undefined);
         return new CFileReference(fileReference.url, fileReference.encoding, fileReference.baseFilename);
+    }
+
+    public toJson(): CFileReferenceJson {
+        return {
+            url: this.url.href,
+            encoding: this.encoding,
+            baseFilename: this.baseFilename,
+        };
     }
 }
 
