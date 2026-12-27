@@ -26,9 +26,6 @@ test('read a word list', async () => {
 
 The server picks a free port. Use `server.url(path)` to get the full `URL` of a path.
 
-When several tests need the same routes, put the call in a `startServer()` function in the test file, and call it from
-each test.
-
 ## Routes
 
 The routes are an object. Each key is a path that starts with `/`, and each value is the response for that path:
