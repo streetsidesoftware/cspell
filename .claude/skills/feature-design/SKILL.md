@@ -71,8 +71,8 @@ Know what is being built or changed, and why, before deciding anything.
 - **Do:** look up the facts first: the issue, the code, a reproduction.
 - **Do:** propose the what in one or two lines, and let the user correct it. It names what we're building or changing,
   and where it stops, not how it will work. It's something you can point at when the work is finished. If it reads like
-  a problem, ask which part of cspell has to change to solve it. If it reads like a solution, ask what it would change.
-  Then redraft.
+  a problem, ask what has to be built or changed to solve it. If it reads like a solution, ask what it would add or
+  change. Then redraft.
 - **Do:** then propose the why in one or two lines, and let the user correct it. If it still reads like a solution, ask
   "why does that matter?" and redraft. If the why shows that the what is wrong, go back to the what.
 - **Do:** for a security feature, write the why as what users gain, such as more control over which config code runs.

@@ -22,8 +22,8 @@ which tests cover a part, go there too. When checking a small change, note every
 Always first, starting with the what.
 
 - What are we building or changing, and where does it stop? Name something you can point at when the work is finished.
-  Leave out how it will work. If the answer is a problem, ask which part of cspell has to change to solve it. If it's a
-  solution ("we need an option"), ask what it would change.
+  Leave out how it will work. If the answer is a problem, ask what has to be built or changed to solve it. If it's a
+  solution ("we need an option"), ask what it would add or change.
 - Why are we doing this? What problem prompted it? Is there an issue? Ask why until the reason is clear.
 - For a security feature, the why is what users gain. Stop there, as
   [Keep security details out](./feature-design.md#keep-security-details-out) says.

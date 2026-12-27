@@ -172,9 +172,9 @@ Look at the issue and the code first, so the what and the why rest on facts.
 Then state the what: what are we building or changing, and where does it stop? Keep it to one or two sentences, and
 leave out how it will work.
 
-- When a feature starts as a problem, name the part of cspell that has to change to solve it.
-- When it starts as a solution ("we need an option"), name what the solution would change. The solution itself is one of
-  the approaches to explore.
+- When a feature starts as a problem, name what has to be built or changed to solve it.
+- When it starts as a solution ("we need an option"), name what the solution would add or change. The solution itself is
+  one of the approaches to explore.
 
 Next, get to the why. Ask "why?" until you reach the reason: who is affected, and what goes wrong for them today. If the
 why shows that the what is wrong, change the what.
