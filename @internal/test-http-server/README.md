@@ -6,7 +6,7 @@ It's a dev dependency of the repo root. Tests in any package can import it witho
 
 ## Start a server
 
-Each test starts its own server with `await using`. The server closes at the end of the test, also when the test fails.
+Each test starts its own server with `await using`. The server closes at the end of the test, even when the test fails.
 
 ```ts
 import { startTestHttpServer } from '@internal/test-http-server';
@@ -51,7 +51,7 @@ import { gzipSync } from 'node:zlib';
 const routes = {
   // A compressed file.
   '/words.txt.gz': { body: gzipSync('one\ntwo\n') },
-  // A text file that is compressed only while it's sent. `fetch` decompresses it.
+  // A text file that is compressed only while it's sent. A `fetch` call decompresses it.
   '/words.txt': { headers: { 'content-encoding': 'gzip' }, body: gzipSync('one\ntwo\n') },
   '/redirect': { status: 302, headers: { location: '/words.txt' } },
   '/unavailable': { status: 503 }
@@ -73,11 +73,16 @@ test('the server cannot be reached', async () => {
 
 ## Change the server
 
-Tests import the built files in `dist/`. `pnpm install` builds them the first time. After a change to the source, or when
-a test can't find the package, build them again:
+Tests import the built files in `dist/`. `pnpm install` builds them the first time. After a change to the source,
+build them again:
 
 ```sh
 pnpm --filter @internal/test-http-server run build
 ```
+
+If a test can't import the package, the error says what to do:
+
+- "Cannot find package": run `pnpm install`.
+- "Failed to resolve entry for package": run the build command above.
 
 <!-- cspell:ignore ECONNREFUSED -->
