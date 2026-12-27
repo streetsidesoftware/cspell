@@ -63,7 +63,7 @@ export class MemVFileSystem implements VProviderFileSystem {
      * Read a file.
      * @param url - URL to read
      * @param options - options for reading the file.
-     * @returns A FileResource, the content will not be decoded. Use `.getText()` to get the decoded text.
+     * @returns the content as it was written. It isn't decoded, and its encoding isn't given.
      */
     async readFile(url: UrlOrReference, _options?: VProviderFileSystemReadFileOptions): Promise<FileResource> {
         return this.#getEntryOrThrow(url).file;
@@ -72,10 +72,10 @@ export class MemVFileSystem implements VProviderFileSystem {
     /**
      * Write a file.
      *
-     * Like on a disk, only the content is stored, not its encoding.
+     * Like on a disk, the encoding of the content isn't stored. It is in the returned reference.
      *
      * @param file - the file to write
-     * @returns a reference to use for reading the file. It has the encoding of the content.
+     * @returns a reference to use for reading the file.
      */
     async writeFile(file: FileResource): Promise<FileReference> {
         const stats: Stats = {
