@@ -524,7 +524,11 @@ interface LinterCliOptions extends LinterOptions {
   report?: ReportChoices | undefined;
 }
 /**
- * How much to trust configuration files that are code.
+ * How much to trust configuration files that are code, and reporters.
+ *
+ * - `full` - use all of them.
+ * - `low` - use the specified ones.
+ * - `zero` - use only specified reporters that are installed with cspell.
  */
 type ConfigTrustLevel = "full" | "low" | "zero";
 type ReportChoices = "all" | "simple" | "typos" | "flagged";

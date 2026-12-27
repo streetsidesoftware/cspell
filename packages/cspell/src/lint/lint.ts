@@ -223,18 +223,19 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
 }
 
 /**
- * Select the reporters to load. Below `full`, the reporters of some or all config files are left out.
- *
- * It gives `undefined` for the default reporter.
+ * Select the reporters to load. The specified ones replace the ones from a config file, which are used:
+ * - `full` - from any config file.
+ * - `low` - from a specified config file.
+ * - `zero` - never.
+ * @returns `undefined` for the default reporter.
  */
 function selectReporters(
     specified: LinterOptions['reporter'],
     configInfo: ConfigInfo,
     trustLevel: ConfigTrustLevel,
 ): CSpellSettings['reporters'] {
-    if (trustLevel === 'zero') return specified;
-    if (trustLevel === 'low' && !configInfo.isSpecified) return specified;
-    return specified ?? configInfo.config.reporters;
+    const useConfig = trustLevel === 'full' || (trustLevel === 'low' && configInfo.isSpecified);
+    return specified ?? (useConfig ? configInfo.config.reporters : undefined);
 }
 
 interface AppGlobInfo {

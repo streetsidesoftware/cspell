@@ -134,23 +134,28 @@ describe('lint', () => {
         expect(output.issues.map((issue) => issue.text).sort()).toEqual(['foundword', 'specifiedword']);
     });
 
-    test.each`
-        reporter
-        ${silentReporter}
-        ${pathToFileURL(silentReporter).href}
-        ${'./silent-reporter.mjs'}
-        ${'../trust-level/silent-reporter.mjs'}
-        ${'fixture-reporter'}
-        ${'@cspell/cspell-json-reporter/dist/index.js'}
-        ${'@cspell/unknown-reporter'}
-        ${'data:text/javascript,export function getReporter() { return {}; }'}
-    `('zero: the specified reporter $reporter can not be used, so no file is checked', async ({ reporter }) => {
+    test.each([
+        silentReporter,
+        pathToFileURL(silentReporter).href,
+        './silent-reporter.mjs',
+        '../trust-level/silent-reporter.mjs',
+        'fixture-reporter',
+        '@cspell/cspell-json-reporter/dist/index.js',
+        '@cspell/unknown-reporter',
+        'data:text/javascript,export function getReporter() { return {}; }',
+    ])('zero: the specified reporter %s can not be used, so no file is checked', async (reporter) => {
         vi.spyOn(process, 'cwd').mockReturnValue(fixture);
         const result = await lint('code', { reporter: ['default', reporter], trustLevel: 'zero' });
         expect(result.errors).toEqual([
             expect.stringContaining(`Failed to load reporter ${reporter}: It can't be used at`),
         ]);
         expect(result.issues).toEqual([]);
+        expect(result.runResult).toEqual(expect.objectContaining({ files: 0, errors: 1 }));
+    });
+
+    test('zero: a package that is not a reporter is an error, and no file is checked', async () => {
+        const result = await lint('code', { reporter: ['@cspell/cspell-types'], trustLevel: 'zero' });
+        expect(result.errors).toEqual([expect.stringContaining('Failed to load reporter @cspell/cspell-types: ')]);
         expect(result.runResult).toEqual(expect.objectContaining({ files: 0, errors: 1 }));
     });
 

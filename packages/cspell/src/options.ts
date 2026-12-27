@@ -530,7 +530,11 @@ export interface LinterCliCommandOptions extends Omit<LinterCliOptions, 'config'
 }
 
 /**
- * How much to trust configuration files that are code.
+ * How much to trust configuration files that are code, and reporters.
+ *
+ * - `full` - use all of them.
+ * - `low` - use the specified ones.
+ * - `zero` - use only specified reporters that are installed with cspell.
  */
 export type ConfigTrustLevel = 'full' | 'low' | 'zero';
 
