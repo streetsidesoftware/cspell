@@ -1,5 +1,10 @@
 # Placeholders in config paths
 
+## What
+
+Change when cspell replaces `${env:NAME}` in the paths written in a config file, and what happens when it can't.
+Anchors, such as `~` and `${cwd}`, don't change.
+
 ## Why
 
 A config file can contain paths with placeholders in them. CSpell replaces `${env:NAME}` with the value of an

@@ -1,5 +1,10 @@
 # Config search
 
+## What
+
+Change which config files `cspell lint` searches for and loads when a config is specified on the command line. Also
+make `--stop-config-search-at` limit the search for each file, with or without a specified config.
+
 ## Why
 
 The `cspell lint` command looks for configs twice:
