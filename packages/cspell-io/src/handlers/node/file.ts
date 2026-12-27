@@ -13,7 +13,7 @@ import { CFileResource } from '../../common/index.js';
 import { arrayBufferViewToBuffer } from '../../common/nodeBuffer.js';
 import { assert } from '../../errors/assert.js';
 import { toError } from '../../errors/index.js';
-import type { BufferEncoding, DirEntry, FileReference, Stats } from '../../models/index.js';
+import type { DirEntry, FileReference, Stats } from '../../models/index.js';
 import { FileType } from '../../models/index.js';
 import { decodeDataUrl, guessMimeType, toDataUrl } from '../../node/dataUrl.js';
 import { fetchURL } from '../../node/file/fetch.js';
@@ -162,10 +162,9 @@ const handleRequestFsWriteFile = RequestFsWriteFile.createRequestHandler(
 );
 
 async function writeFile(fileRef: FileReference, content: string | TArrayBufferView): Promise<FileReference> {
-    const { url, baseFilename } = fileRef;
-    const resultRef: FileReference = { url, encoding: encodingToRead(fileRef, content), baseFilename };
+    const { url, encoding, baseFilename } = fileRef;
     await fs.writeFile(fileURLToPath(url), encodeContent(fileRef, content));
-    return resultRef;
+    return { url, encoding, baseFilename };
 }
 
 /**
@@ -180,8 +179,10 @@ const handleRequestFsWriteFileDataUrl = RequestFsWriteFile.createRequestHandler(
         const baseFilename = fileResource.baseFilename || 'file.txt' + (gz ? '.gz' : '');
         const mediaType = guessMimeType(baseFilename)?.mimeType || 'text/plain';
         const dataUrl = toDataUrl(content, mediaType, [['filename', baseFilename]]);
-        // `toDataUrl` always writes a string as UTF-8.
-        const encoding = typeof content === 'string' ? 'utf-8' : fileResource.encoding;
+        // `toDataUrl` writes the characters of a string in UTF-8. For text, that is its new encoding. A string in `base64`,
+        // `base64url`, or `hex` is still in that encoding.
+        const isText = typeof content === 'string' && !isBinaryEncoding(fileResource.encoding);
+        const encoding = isText ? 'utf-8' : fileResource.encoding;
         return createResponse(Promise.resolve({ url: dataUrl, baseFilename, encoding }));
     },
     undefined,
@@ -214,9 +215,7 @@ async function compressAndChainWriteRequest(
     content: string | TArrayBufferView,
 ): Promise<FileReference> {
     const buf = await pGzip(encodeContent(fileRef, content));
-    const res = dispatcher.dispatch(
-        RequestFsWriteFile.create({ ...fileRef, encoding: encodingToRead(fileRef, content), content: buf }),
-    );
+    const res = dispatcher.dispatch(RequestFsWriteFile.create({ ...fileRef, content: buf }));
     assert(isServiceResponseSuccess(res));
     return res.value;
 }
@@ -243,19 +242,14 @@ export function registerHandlers(serviceBus: ServiceBus): void {
 }
 
 /**
- * Get the encoding needed to read the content after it was written with `encodeContent`.
+ * Encode a string for storing, in the encoding of the file reference. Bytes are returned as they are.
+ *
+ * A string in `base64`, `base64url`, or `hex` is already encoded, so its characters are stored.
  */
-function encodingToRead(ref: FileReference, content: string | TArrayBufferView): BufferEncoding | undefined {
-    // A string in `base64`, `base64url`, or `hex` is written as the bytes it stands for.
-    return typeof content === 'string' && isBinaryEncoding(ref.encoding) ? undefined : ref.encoding;
-}
-
-function encodeContent(ref: FileReference, content: string | TArrayBufferView): string | Buffer {
-    if (typeof content === 'string') {
-        if ([undefined, 'utf8', 'utf-8'].includes(ref.encoding)) return content;
-        return arrayBufferViewToBuffer(encodeString(content, ref.encoding));
-    }
-    return arrayBufferViewToBuffer(content);
+function encodeContent(ref: FileReference, content: string | TArrayBufferView): Buffer {
+    if (typeof content !== 'string') return arrayBufferViewToBuffer(content);
+    const encoding = isBinaryEncoding(ref.encoding) ? undefined : ref.encoding;
+    return arrayBufferViewToBuffer(encodeString(content, encoding));
 }
 
 function mapperDirentToDirEntry(dir: URL): (dirent: Dirent) => DirEntry {

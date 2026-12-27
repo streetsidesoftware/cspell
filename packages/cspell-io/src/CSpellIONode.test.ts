@@ -2,7 +2,7 @@
 import { promises as fs } from 'node:fs';
 import { basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { gzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 
 import { createResponse, ServiceBus } from '@cspell/cspell-service-bus';
 import type { TestHttpServer } from '@internal/test-http-server';
@@ -167,6 +167,7 @@ describe('CSpellIONode', () => {
         ${'a.txt'}    | ${Buffer.from('hello', 'utf16le')} | ${'utf16le'} | ${'utf16le'}     | ${'hello'}
         ${'a.txt'}    | ${Buffer.from('hello', 'utf16le')} | ${undefined} | ${undefined}     | ${'hello'}
         ${'a.txt'}    | ${Buffer.from('aGVsbG8=')}         | ${'base64'}  | ${'base64'}      | ${'hello'}
+        ${'a.txt'}    | ${'aGVsbG8='}                      | ${'base64'}  | ${'base64'}      | ${'hello'}
         ${'a.txt'}    | ${'hello'}                         | ${'utf16le'} | ${'utf-8'}       | ${'hello'}
         ${'a.md'}     | ${'h\u00E9llo'}                    | ${undefined} | ${'utf-8'}       | ${'h\u00E9llo'}
         ${'a.txt.gz'} | ${'hello'}                         | ${'utf16le'} | ${'utf16le'}     | ${'hello'}
@@ -287,6 +288,32 @@ describe('CSpellIONode', () => {
         await cspellIo.writeFile(filename, content);
         const result = await cspellIo.readFile(filename);
         expect(result.getText()).toEqual(content);
+    });
+
+    test.each`
+        content                            | encoding       | stored
+        ${'h\u00E9'}                       | ${undefined}   | ${'68c3a9'}
+        ${'h\u00E9'}                       | ${'utf8'}      | ${'68c3a9'}
+        ${'h\u00E9'}                       | ${'utf16le'}   | ${'fffe6800e900'}
+        ${'h\u00E9'}                       | ${'utf16be'}   | ${'feff006800e9'}
+        ${'aGVsbG8='}                      | ${'base64'}    | ${'614756736247383d'}
+        ${'aGVsbG8'}                       | ${'base64url'} | ${'61475673624738'}
+        ${'68656c6c6f'}                    | ${'hex'}       | ${'36383635366336633666'}
+        ${Buffer.from('aGVsbG8=')}         | ${'base64'}    | ${'614756736247383d'}
+        ${Buffer.from('hello', 'utf16le')} | ${'utf16le'}   | ${'680065006c006c006f00'}
+    `('writeFile stores $content in $encoding', async ({ content, encoding, stored }) => {
+        const cspellIo = new CSpellIONode();
+        const url = toFileURL(pathToTemp('stored.txt'));
+        const urlGz = toFileURL(pathToTemp('stored.txt.gz'));
+        await fs.mkdir(new URL('.', url), { recursive: true });
+
+        const ref = await cspellIo.writeFile({ url, encoding }, content);
+        const refGz = await cspellIo.writeFile({ url: urlGz, encoding }, content);
+
+        expect((await fs.readFile(url)).toString('hex')).toBe(stored);
+        expect(gunzipSync(await fs.readFile(urlGz)).toString('hex')).toBe(stored);
+        expect(ref.encoding).toBe(encoding);
+        expect(refGz.encoding).toBe(encoding);
     });
 
     test('writeFile a compressed file under a new name', async () => {

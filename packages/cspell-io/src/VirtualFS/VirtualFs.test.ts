@@ -459,6 +459,29 @@ describe('VirtualFs', () => {
         expect(result).toStrictEqual(oc({ url: file.url }));
     });
 
+    test.each`
+        content                             | encoding     | stored                | text
+        ${'h\u00E9'}                        | ${undefined} | ${'68c3a9'}           | ${'h\u00E9'}
+        ${'h\u00E9'}                        | ${'utf16le'} | ${'fffe6800e900'}     | ${'h\u00E9'}
+        ${'aGVsbG8='}                       | ${'base64'}  | ${'614756736247383d'} | ${'hello'}
+        ${Buffer.from('aGVsbG8=')}          | ${'base64'}  | ${'614756736247383d'} | ${'hello'}
+        ${Buffer.from('\u4E00', 'utf16le')} | ${'utf16le'} | ${'004e'}             | ${'\u4E00'}
+    `('writeFile stores $content in $encoding on disk', async ({ content, encoding, stored, text }) => {
+        const url = toFileURL(pathToTemp('stored.txt'));
+        await fsp.mkdir(new URL('.', url), { recursive: true });
+        const ref = await virtualFs.fs.writeFile({ url, content, encoding });
+        expect((await fsp.readFile(url)).toString('hex')).toBe(stored);
+        expect(ref.encoding).toBe(encoding);
+        expect((await virtualFs.fs.readFile(ref)).getText()).toBe(text);
+    });
+
+    test('writeFile does not compress a file because of its base filename', async () => {
+        const url = toFileURL(pathToTemp('stored.txt'));
+        await fsp.mkdir(new URL('.', url), { recursive: true });
+        await virtualFs.fs.writeFile({ url, content: 'hi', encoding: 'utf16le', baseFilename: 'stored.txt.gz' });
+        expect((await fsp.readFile(url)).toString('hex')).toBe('fffe68006900');
+    });
+
     test('fsCapabilities', () => {
         const fs = virtualFs.fs;
         const capabilities = fs.getCapabilities(new URL('file:///hello.txt'));
