@@ -4,12 +4,13 @@ import { renameFileReference } from './CFileReference.js';
 
 describe('CFileReference', () => {
     test.each`
-        newUrl                           | baseFilename      | expected
-        ${'https://example.com/new.txt'} | ${'original.txt'} | ${'new.txt'}
-        ${'https://example.com/new.txt'} | ${undefined}      | ${'new.txt'}
-        ${'https://example.com/'}        | ${'original.txt'} | ${'original.txt'}
-        ${'data:text/plain,hello'}       | ${'original.txt'} | ${'original.txt'}
-        ${'data:text/plain,hello'}       | ${undefined}      | ${undefined}
+        newUrl                                      | baseFilename      | expected
+        ${'https://example.com/new.txt'}            | ${'original.txt'} | ${'new.txt'}
+        ${'https://example.com/new.txt'}            | ${undefined}      | ${'new.txt'}
+        ${'https://example.com/'}                   | ${'original.txt'} | ${'original.txt'}
+        ${'data:text/plain,hello'}                  | ${'original.txt'} | ${'original.txt'}
+        ${'data:text/plain,hello'}                  | ${undefined}      | ${undefined}
+        ${'data:text/plain;filename=new.txt,hello'} | ${'original.txt'} | ${'new.txt'}
     `('renameFileReference $baseFilename to $newUrl', ({ newUrl, baseFilename, expected }) => {
         const url = new URL(newUrl);
         const original = { url: new URL('https://example.com/file.txt'), encoding: 'utf16le', baseFilename } as const;

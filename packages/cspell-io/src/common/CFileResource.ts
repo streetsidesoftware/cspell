@@ -199,7 +199,7 @@ async function decompress(content: FileResourceContent): Promise<FileResourceCon
  * @param file - the file resource to copy. It isn't changed.
  * @param url - the new URL
  * @param baseFilename - optional new base filename. By default, it is the filename in `url`. If `url` doesn't have one,
- *   such as a `data:` URL, the base filename of the file resource is kept.
+ *   the base filename of the file resource is kept.
  * @returns a new file resource with the same content and encoding.
  */
 export function renameFileResource(file: FileResource, url: URL, baseFilename?: string): FileResource {

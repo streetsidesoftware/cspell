@@ -282,14 +282,20 @@ describe('CFileResource', () => {
         });
     });
 
+    test('should take the base filename from a data URL', () => {
+        const url = new URL('data:text/plain;filename=hello.txt,hello');
+        expect(CFileResource.from({ url, content: 'hello' }).baseFilename).toBe('hello.txt');
+    });
+
     describe('renameFileResource', () => {
         test.each`
-            newUrl                           | baseFilename     | expected
-            ${'https://example.com/new.txt'} | ${undefined}     | ${'new.txt'}
-            ${'https://example.com/new.txt'} | ${'renamed.txt'} | ${'renamed.txt'}
-            ${'https://example.com/'}        | ${undefined}     | ${'original.txt'}
-            ${'data:text/plain,hello'}       | ${undefined}     | ${'original.txt'}
-            ${'data:text/plain,hello'}       | ${'renamed.txt'} | ${'renamed.txt'}
+            newUrl                                      | baseFilename     | expected
+            ${'https://example.com/new.txt'}            | ${undefined}     | ${'new.txt'}
+            ${'https://example.com/new.txt'}            | ${'renamed.txt'} | ${'renamed.txt'}
+            ${'https://example.com/'}                   | ${undefined}     | ${'original.txt'}
+            ${'data:text/plain,hello'}                  | ${undefined}     | ${'original.txt'}
+            ${'data:text/plain,hello'}                  | ${'renamed.txt'} | ${'renamed.txt'}
+            ${'data:text/plain;filename=new.txt,hello'} | ${undefined}     | ${'new.txt'}
         `('to $newUrl, baseFilename: $baseFilename', ({ newUrl, baseFilename, expected }) => {
             const url = new URL(newUrl);
             const original = new FileWithGetters(new URL('https://example.com/file.txt'));

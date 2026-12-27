@@ -66,7 +66,7 @@ export function isFileReference(ref: UrlOrReference): ref is FileReference {
  * @param ref - the file reference to copy. It isn't changed.
  * @param newUrl - the new URL
  * @param baseFilename - optional new base filename. By default, it is the filename in `newUrl`. If `newUrl` doesn't have
- *   one, such as a `data:` URL, the base filename of the file reference is kept.
+ *   one, the base filename of the file reference is kept.
  * @returns a new file reference with the same encoding.
  */
 export function renameFileReference(ref: FileReference, newUrl: URL, baseFilename?: string): FileReference {
