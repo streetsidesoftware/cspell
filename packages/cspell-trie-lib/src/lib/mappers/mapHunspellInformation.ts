@@ -264,7 +264,6 @@ export const __testing__: {
     affTryAccents: typeof affTryAccents;
     affTryFirstCharacterReplace: typeof affTryFirstCharacterReplace;
     calcCosts: typeof calcCosts;
-    split: typeof splitMap;
 } = {
     affKey,
     affKeyCaps,
@@ -277,5 +276,4 @@ export const __testing__: {
     affTryAccents,
     affTryFirstCharacterReplace,
     calcCosts,
-    split: splitMap,
 };

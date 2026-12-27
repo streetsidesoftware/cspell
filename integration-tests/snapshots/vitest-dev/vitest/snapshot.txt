@@ -171,7 +171,7 @@ docs/config/preparse.md:6:49      - Unknown word (preparse)   -- Version> <CRoot
 docs/config/restorerandom.md:6:44      - Unknown word (restorerandom) -- Version>5.2.0</Version> {#restorerandom}
 docs/config/retry.md:101:32    - Unknown word (ETIMEDOUT)  -- condition: /ECONNREFUSED|ETIMEDOUT/i, // Retry on connection
 docs/config/sequence.md:154:35    - Unknown word (setupfiles) -- setupFiles {#sequence-setupfiles}
-docs/config/snippets/mcdc-text-report.ansi:1:48      - Unknown word (mistanbul)  -- report from [22m[33mistanbul[39m
+docs/config/snippets/mcdc-text-report.ansi:1:48      - Unknown word (mistanbul)  -- mCoverage report from [22m[33mistanbul[39m
 docs/config/snippets/mcdc-text-report.ansi:3:18      - Unknown word (Stmts)      -- File | % Stmts | % Branch | % Funcs
 docs/config/snippets/mcdc-text-report.ansi:3:39      - Unknown word (Funcs)      -- Stmts | % Branch | % Funcs | % Lines | % MC/DC
 docs/config/snippets/trace-timeline-failure.ansi:21:54     - Unknown word (msrc)       -- +2ms 120ms  [2msrc/search.test.ts:5:12
@@ -189,9 +189,9 @@ docs/guide/browser/index.md:259:8     - Unknown word (qwik)       -- ```ts [qwik
 docs/guide/browser/index.md:36:1      - Unknown word (bunx)       -- bunx vitest init browser
 docs/guide/browser/index.md:380:129   - Unknown word (headlessly) -- UI but have tests run headlessly, you can install the
 docs/guide/browser/index.md:602:6     - Unknown word (solidjs)    -- - [`@solidjs/testing-library`](https
-docs/guide/browser/snippets/trace-failure.ansi:21:26     - Unknown word (mget)       -- fill [36mgetByLabel('Email')
-docs/guide/browser/snippets/trace-failure.ansi:2:25      - Unknown word (mexpect)    -- m[1mError[22m: [2mexpect([22melement[2m).toHaveTextC
-docs/guide/browser/snippets/trace-failure.ansi:2:37      - Unknown word (melement)   -- 22m: [2mexpect([22melement[2m).toHaveTextContent
+docs/guide/browser/snippets/trace-failure.ansi:21:26     - Unknown word (mget)       -- ─ fill           [36mgetByLabel('Email')
+docs/guide/browser/snippets/trace-failure.ansi:2:25      - Unknown word (mexpect)    -- [31m[1mError[22m: [2mexpect([22melement[2m).toHaveTextCon
+docs/guide/browser/snippets/trace-failure.ansi:2:37      - Unknown word (melement)   -- mError[22m: [2mexpect([22melement[2m).toHaveTextContent
 docs/guide/browser/trace-view.md:141:48    - Unknown word (CSSOM)      -- through the browser's CSSOM. Readable `<style>`
 docs/guide/browser/visual-regression-testing.md:162:66    - Unknown word (sunos)      -- linux`, `openbsd`, `sunos`, or `win32`.
 docs/guide/browser/visual-regression-testing.md:273:16    - Unknown word (ssim)       -- - [`@blazediff/ssim`](https://blazediff
@@ -209,10 +209,10 @@ docs/guide/comparisons.md:45:52     - Unknown word (remcovaes)  -- Vite project,
 docs/guide/coverage.md:292:24    - Unknown word (println)    -- this.contentWriter.println('Start of custom coverage
 docs/guide/features.md:323:26    - Unknown word (unhandledrejection) -- window.addEventListener('unhandledrejection', () => {
 docs/guide/index.md:12:25     - Unknown word (veetest)    -- Vitest (pronounced as _"veetest"_) is a next generation
-docs/guide/learn/snippets/debug-output-fail.ansi:14:25     - Unknown word (mtest)      -- m 6|[22m   [34mtest[39m([32m'sets the
-docs/guide/learn/snippets/debug-output-fail.ansi:15:27     - Unknown word (mconst)     -- 7|[22m [35mconst[39m user = [34mcreateUser
-docs/guide/learn/snippets/debug-output-fail.ansi:15:50     - Unknown word (mcreate)    -- mconst[39m user = [34mcreateUser[39m([32m'Alice
-docs/guide/learn/snippets/test-output-fail.ansi:12:49     - Unknown word (msqrt)      -- mexpect[39m(Math.[34msqrt[39m([34m4[39m)).
+docs/guide/learn/snippets/debug-output-fail.ansi:14:25     - Unknown word (mtest)      -- 2m 6|[22m   [34mtest[39m([32m'sets the default
+docs/guide/learn/snippets/debug-output-fail.ansi:15:27     - Unknown word (mconst)     -- m 7|[22m     [35mconst[39m user = [34mcreateUser
+docs/guide/learn/snippets/debug-output-fail.ansi:15:50     - Unknown word (mcreate)    -- mconst[39m user = [34mcreateUser[39m([32m'Alice'
+docs/guide/learn/snippets/test-output-fail.ansi:12:49     - Unknown word (msqrt)      -- mexpect[39m(Math.[34msqrt[39m([34m4[39m)).[34mtoBe
 docs/guide/migration/index.md:211:4     - Unknown word (Automocked) -- ## Automocked Modules Stay Automocked
 docs/guide/migration/index.md:349:4     - Unknown word (Unawaited)  -- ## Unawaited Asynchronous Assertions
 docs/guide/migration/index.md:556:74    - Unknown word (attachements) -- attachmentsdir)): `.vitest-attachements/` → `.vitest/attachments
@@ -227,38 +227,38 @@ docs/guide/recipes/disable-isolation.md:42:24     - Unknown word (deisolate)  --
 docs/guide/recipes/property-based-seed.md:29:10     - Unknown word (xoroshiro)  -- import { xoroshiro128plus } from 'pure
 docs/guide/recipes/reproducible-fake-data.md:63:286    - Unknown word (Balistreri) -- such as `'Mrs. Leonora Balistreri'`, and the `Keep` row
 docs/guide/recipes/reproducible-fake-data.md:67:40     - Unknown word (AQEBBW)     -- ['3383e0359994b954:AQEBBWZha2VyAQGzsQI'] # [!code
-docs/guide/recipes/snippets/flaky-session.ansi:4:24      - Unknown word (mexport)    -- [90m 3|[39m [35mexport[39m [35mfunction
-docs/guide/recipes/snippets/flaky-session.ansi:4:41      - Unknown word (mfunction)  -- [35mexport[39m [35mfunction[39m [34mlogin[39m
-docs/guide/recipes/snippets/flaky-session.ansi:4:60      - Unknown word (mlogin)     -- 5mfunction[39m [34mlogin[39m(user) {
-docs/guide/recipes/snippets/flaky-session.ansi:5:54      - Unknown word (msize)      -- m (sessions[33m.[39msize [33m>=[39m [34m3
-docs/guide/recipes/snippets/flaky-session.ansi:6:28      - Unknown word (mthrow)     -- 0m 5|[39m     [35mthrow[39m [35mnew[39m
-docs/guide/recipes/snippets/flaky-session.ansi:6:44      - Unknown word (mnew)       -- [35mthrow[39m [35mnew[39m [33mError[39m
-docs/guide/recipes/snippets/flaky-session.ansi:9:45      - Unknown word (mset)       -- sessions[33m.[39m[35mset[39m([33mSymbol[3
+docs/guide/recipes/snippets/flaky-session.ansi:4:24      - Unknown word (mexport)    -- [90m 3|[39m [35mexport[39m [35mfunction[39m
+docs/guide/recipes/snippets/flaky-session.ansi:4:41      - Unknown word (mfunction)  -- m [35mexport[39m [35mfunction[39m [34mlogin[39m(user
+docs/guide/recipes/snippets/flaky-session.ansi:4:60      - Unknown word (mlogin)     -- [35mfunction[39m [34mlogin[39m(user) {
+docs/guide/recipes/snippets/flaky-session.ansi:5:54      - Unknown word (msize)      -- 9m (sessions[33m.[39msize [33m>=[39m [34m3[39m
+docs/guide/recipes/snippets/flaky-session.ansi:6:28      - Unknown word (mthrow)     -- [90m 5|[39m     [35mthrow[39m [35mnew[39m [33mError
+docs/guide/recipes/snippets/flaky-session.ansi:6:44      - Unknown word (mnew)       -- [35mthrow[39m [35mnew[39m [33mError[39m([
+docs/guide/recipes/snippets/flaky-session.ansi:9:45      - Unknown word (mset)       -- sessions[33m.[39m[35mset[39m([33mSymbol[39m(user
 docs/guide/recipes/snippets/simulation-failed.ansi:1:57      - Unknown word (mthe)       -- client.test.ts[2m > [22mthe server stores each message
-docs/guide/recipes/snippets/simulation-failed.ansi:6:55      - Unknown word (mlog)       -- 39m(server[33m.[39mlog)[33m.[39m[34mtoEqual
+docs/guide/recipes/snippets/simulation-failed.ansi:6:55      - Unknown word (mlog)       -- mexpect[39m(server[33m.[39mlog)[33m.[39m[34mtoEqual
 docs/guide/reporters.md:443:5     - Unknown word (suitename)  -- - `{suitename}` – top-level `describe
 docs/guide/seeded-tests/random-values.md:19:182    - Unknown word (Ints)       -- also makes floats, BigInts, booleans, strings,
-docs/guide/seeded-tests/snippets/never-reached.ansi:4:26      - Unknown word (msend)      -- [90m 9|[39m   [34msend[39m(message[33m:
+docs/guide/seeded-tests/snippets/never-reached.ansi:4:26      - Unknown word (msend)      -- [90m 9|[39m   [34msend[39m(message[33m:[39m
 docs/guide/seeded-tests/snippets/never-reached.ansi:4:79      - Unknown word (mvoid)      -- string)[33m:[39m [35mvoid[39m {
-docs/guide/seeded-tests/snippets/never-reached.ansi:5:103     - Unknown word (mbool)      -- mrandom[33m.[39m[34mbool[39m([34m0.001[39m
-docs/guide/seeded-tests/snippets/never-reached.ansi:5:61      - Unknown word (mthis)      -- lost [33m=[39m [35mthis[39m[33m.[39mrandom
-docs/guide/seeded-tests/snippets/never-reached.ansi:5:81      - Unknown word (mrandom)    -- mthis[39m[33m.[39mrandom[33m.[39m[34mbool
-docs/guide/seeded-tests/snippets/never-reached.ansi:6:45      - Unknown word (msometimes) -- expect[33m.[39m[34msometimes[39m(lost[33m,[39m
-docs/guide/seeded-tests/snippets/never-reached.ansi:8:48      - Unknown word (mlost)      -- mif[39m ([33m![39mlost) {
-docs/guide/seeded-tests/snippets/never-reached.ansi:9:50      - Unknown word (msent)      -- mthis[39m[33m.[39msent[33m.[39m[34mpush
-docs/guide/seeded-tests/snippets/never-reached.ansi:9:70      - Unknown word (mpush)      -- msent[33m.[39m[34mpush[39m(message)
-docs/guide/seeded-tests/snippets/not-reproduced.ansi:4:26      - Unknown word (mvitest)    -- Replay [22m [2mvitest run src/rates.test.ts
-docs/guide/seeded-tests/snippets/queue-failed.ansi:5:76      - Unknown word (mmany)      -- random[33m.[39m[34mmany[39m([32m'jobs'[3
-docs/guide/seeded-tests/snippets/queue-failed.ansi:6:43      - Unknown word (menqueue)   -- [34mexpect[39m([34menqueue[39m(jobs))[33m.[
-docs/guide/seeded-tests/snippets/words-failed.ansi:13:45     - Unknown word (mpick)      -- random[33m.[39m[34mpick[39m([[32m'red'[3
-docs/guide/seeded-tests/snippets/words-failed.ansi:15:59     - Unknown word (mjoin)      -- words[33m.[39m[34mjoin[39m([32m','[39m)
+docs/guide/seeded-tests/snippets/never-reached.ansi:5:103     - Unknown word (mbool)      -- 9mrandom[33m.[39m[34mbool[39m([34m0.001[39m)
+docs/guide/seeded-tests/snippets/never-reached.ansi:5:61      - Unknown word (mthis)      -- m lost [33m=[39m [35mthis[39m[33m.[39mrandom[
+docs/guide/seeded-tests/snippets/never-reached.ansi:5:81      - Unknown word (mrandom)    -- [35mthis[39m[33m.[39mrandom[33m.[39m[34mbool[39m
+docs/guide/seeded-tests/snippets/never-reached.ansi:6:45      - Unknown word (msometimes) -- expect[33m.[39m[34msometimes[39m(lost[33m,[39m [
+docs/guide/seeded-tests/snippets/never-reached.ansi:8:48      - Unknown word (mlost)      -- [35mif[39m ([33m![39mlost) {
+docs/guide/seeded-tests/snippets/never-reached.ansi:9:50      - Unknown word (msent)      -- [35mthis[39m[33m.[39msent[33m.[39m[34mpush[39m
+docs/guide/seeded-tests/snippets/never-reached.ansi:9:70      - Unknown word (mpush)      -- [39msent[33m.[39m[34mpush[39m(message)
+docs/guide/seeded-tests/snippets/not-reproduced.ansi:4:26      - Unknown word (mvitest)    -- m Replay [22m [2mvitest run src/rates.test.ts
+docs/guide/seeded-tests/snippets/queue-failed.ansi:5:76      - Unknown word (mmany)      -- m random[33m.[39m[34mmany[39m([32m'jobs'[39m[
+docs/guide/seeded-tests/snippets/queue-failed.ansi:6:43      - Unknown word (menqueue)   -- [34mexpect[39m([34menqueue[39m(jobs))[33m.[39m
+docs/guide/seeded-tests/snippets/words-failed.ansi:13:45     - Unknown word (mpick)      -- random[33m.[39m[34mpick[39m([[32m'red'[39m[
+docs/guide/seeded-tests/snippets/words-failed.ansi:15:59     - Unknown word (mjoin)      -- 9m(words[33m.[39m[34mjoin[39m([32m','[39m)[33m
 docs/guide/seeded-tests/snippets/words-failed.ansi:1:55      - Unknown word (msplit)     -- words.test.ts[2m > [22msplit undoes join
-docs/guide/snippets/benchmark-per-project.ansi:4:193     - Unknown word (msamples)   -- [1m rme[22m  [1msamples[22m
-docs/guide/snippets/benchmark-per-project.ansi:4:7       - Unknown word (mname)      -- [1mname [22m  
+docs/guide/snippets/benchmark-per-project.ansi:4:193     - Unknown word (msamples)   -- m [1m   rme[22m  [1msamples[22m
+docs/guide/snippets/benchmark-per-project.ansi:4:7       - Unknown word (mname)      -- [1mname [22m  [1m
 docs/guide/snippets/snapshot-review.ansi:15:18     - Unknown word (maccept)    -- [32ma[39m [0maccept[0m [2mkeep the new
-docs/guide/snippets/snapshot-review.ansi:15:34     - Unknown word (mkeep)      -- m [0maccept[0m  [2mkeep the new snapshot[2
-docs/guide/snippets/snapshot-review.ansi:16:18     - Unknown word (mreject)    -- [31mr[39m [0mreject[0m [2mretain the
-docs/guide/snippets/snapshot-review.ansi:16:34     - Unknown word (mretain)    -- m [0mreject[0m  [2mretain the old snapshot[2
+docs/guide/snippets/snapshot-review.ansi:15:34     - Unknown word (mkeep)      -- 39m [0maccept[0m  [2mkeep the new snapshot[22m
+docs/guide/snippets/snapshot-review.ansi:16:18     - Unknown word (mreject)    -- [31mr[39m [0mreject[0m [2mretain the old
+docs/guide/snippets/snapshot-review.ansi:16:34     - Unknown word (mretain)    -- 39m [0mreject[0m  [2mretain the old snapshot[22m
 docs/guide/snippets/snapshot-review.ansi:3:15      - Unknown word (mrenders)   -- Snapshot: [33mrenders the full name 1[39m
 docs/guide/testing-types.md:120:20    - Unknown word (answr)      -- assertType<string>(answr)
 docs/guide/testing-types.md:80:36     - Unknown word (typeargs)   -- expected" objects vs typeargs
@@ -616,7 +616,7 @@ test/e2e/fixtures/stacktraces/vite.config.ts:37:75     - Unknown word (QAAG)    
 test/e2e/fixtures/stacktraces/vite.config.ts:37:85     - Unknown word (GAAG)       -- MAAM,CAAC,QAAG,CAAC,GAAG,IAAI,IAAI,CAAC;;CACtB
 test/e2e/fixtures/stacktraces/vite.config.ts:37:90     - Unknown word (IAAI)       -- CAAC,QAAG,CAAC,GAAG,IAAI,IAAI,CAAC;;CACtB,MAAM
 test/e2e/test/around-each.test.ts:167:9     - Unknown word (runtest)    -- 'no-runtest.test.ts': `
-test/e2e/test/benchmarking.test.ts:1328:35   - Unknown word (mreceived)   -- [2mexpect([22m[31mreceived[39m[2m).toBeFasterThan
+test/e2e/test/benchmarking.test.ts:1328:35   - Unknown word (mreceived)   -- Error: [2mexpect([22m[31mreceived[39m[2m).toBeFasterThan
 test/e2e/test/benchmarking.test.ts:1328:79   - Unknown word (mexpected)   -- toBeFasterThan([22m[32mexpected[39m[2m)[22m
 test/e2e/test/benchmarking.test.ts:577:6     - Unknown word (readfn)     -- 'readfn.bench.ts',
 test/e2e/test/benchmarking.test.ts:596:6     - Unknown word (missingfile) -- 'missingfile.bench.ts',

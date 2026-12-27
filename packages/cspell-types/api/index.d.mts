@@ -1749,14 +1749,14 @@ interface FileSettings extends ExtendableSettings, CommandLineSettings {
    *
    * Default: the folder that holds this configuration file, with these exceptions:
    * - A configuration file directly in a `.config` or `.vscode` folder: the folder that holds `.config` or `.vscode`.
-   * - A configuration file with version 0.1: `${root}` when a root folder is given, or else `${cwd}`.
+   * - A configuration file with version 0.1: `${root}` when a root folder is specified, or else `${cwd}`.
    *
    * A relative path is relative to the folder that holds this configuration file.
    *
    * Special values:
-   * - `${root}` - the root folder: the folder given with `--root` or the `CSPELL_ROOT`
+   * - `${root}` - the root folder: the folder specified with `--root` or the `CSPELL_ROOT`
    *   environment variable, or else the current working directory. Use it rather than `${cwd}` in most cases.
-   * - `${cwd}` - the current working directory, even when a root folder is given.
+   * - `${cwd}` - the current working directory, even when a root folder is specified.
    * - `.` - the folder that holds this configuration file.
    *
    * Setting `globRoot` does not change the glob root of imported configurations.
@@ -1782,7 +1782,7 @@ interface FileSettings extends ExtendableSettings, CommandLineSettings {
    * Glob patterns are relative to the {@link globRoot} of the configuration file that defines them.
    *
    * The default is `[]`.
-   * Separately, the `cspell` command line skips `node_modules/**` unless `--exclude` is given.
+   * Separately, the `cspell` command line skips `node_modules/**` unless `--exclude` is specified.
    */
   ignorePaths?: Glob[];
   /**

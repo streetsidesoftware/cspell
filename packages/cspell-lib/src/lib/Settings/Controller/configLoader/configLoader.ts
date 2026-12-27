@@ -35,6 +35,7 @@ import {
     defaultConfigFileModuleRef,
 } from '../../constants.js';
 import { getMergeStats, mergeSettings, toInternalSettings } from '../../CSpellSettingsServer.js';
+import { _defaultSettings, _defaultSettingsBasis } from '../../DefaultSettings.js';
 import { getGlobalConfig } from '../../GlobalSettings.js';
 import { createCSpellSettingsInternal as csi } from '../../internal/index.js';
 import { ConfigFileReadError, ImportError } from '../ImportError.js';
@@ -65,10 +66,12 @@ import {
     normalizeSettingsGlobs,
 } from './normalizeRawSettings.js';
 import type { PnPSettingsOptional } from './PnPSettings.js';
-import { defaultPnPSettings, normalizePnPSettings } from './PnPSettings.js';
+import { defaultPnPSettings, isEqualPnPSettings, normalizePnPSettings } from './PnPSettings.js';
 import type { CSpellSettingsI, CSpellSettingsWST } from './types.js';
 
-export type StopSearchAt = URL | string | (URL | string)[] | undefined;
+type StopLocation = URL | string | StopAtLocation;
+
+export type StopSearchAt = StopLocation | readonly StopLocation[] | undefined;
 
 type CSpellSettingsVersion = Exclude<CSpellUserSettings['version'], undefined>;
 const supportedCSpellConfigVersions: CSpellSettingsVersion[] = [configSettingsFileVersion0_2];
@@ -98,6 +101,15 @@ interface ImportedConfigEntry {
 }
 
 export interface SearchForConfigFileOptions {
+    /**
+     * Directories where the search stops.
+     *
+     * - A path, a `URL`, or a {@link StopAtLocation} without `exclusive`, is inclusive: a configuration file in that
+     *   directory is still found.
+     * - A {@link StopAtLocation} with `exclusive: true` stops without looking in that directory.
+     *
+     * A URL that doesn't end in `/` is taken as a file, and the search stops at its directory.
+     */
     stopSearchAt?: StopSearchAt;
 }
 
@@ -146,6 +158,16 @@ export interface IConfigLoader {
     getGlobalSettingsAsync(): Promise<CSpellSettingsI>;
 
     /**
+     * Get the default settings that come with cspell.
+     *
+     * They are loaded once per process. Clearing the caches doesn't reload them.
+     *
+     * @param useDefaultDictionaries - `false` leaves out the bundled dictionaries, the settings for each language and
+     *   file type, and the default ignore patterns, such as those for URLs and email addresses. Default: `true`.
+     */
+    getDefaultSettings(useDefaultDictionaries?: boolean): Promise<CSpellSettingsI>;
+
+    /**
      * The loader caches configuration files for performance. This method clears the cache.
      */
     clearCachedSettingsFiles(): void;
@@ -164,7 +186,7 @@ export interface IConfigLoader {
      * @param pnpSettings - optional settings related to Using Yarn PNP.
      */
     mergeConfigFileWithImports(
-        cfgFile: CSpellConfigFile,
+        cfgFile: ICSpellConfigFile,
         pnpSettings?: PnPSettingsOptional | undefined,
     ): Promise<CSpellSettingsI>;
 
@@ -173,7 +195,7 @@ export interface IConfigLoader {
      * Later files override earlier ones.
      * @param cfgFiles - configuration files to merge.
      */
-    mergeConfigFilesWithImports(cfgFiles: readonly (CSpellConfigFile | ICSpellConfigFile)[]): Promise<CSpellSettingsI>;
+    mergeConfigFilesWithImports(cfgFiles: readonly ICSpellConfigFile[]): Promise<CSpellSettingsI>;
 
     /**
      * Create an in memory CSpellConfigFile.
@@ -221,7 +243,17 @@ const trustedSearch: Map<string, readonly string[]> = new Map([
 const unTrustedSearch: Map<string, readonly string[]> = new Map([['*', defaultExtensions]]);
 
 export class ConfigLoader implements IConfigLoader {
-    public onReady: Promise<void>;
+    /**
+     * The default settings with the bundled configuration, shared by all loaders.
+     *
+     * The bundled inline dictionaries are cached by their word lists. A separate copy for each loader would build them
+     * again.
+     */
+    static #sharedDefaultSettings: Promise<CSpellSettingsI> | undefined;
+
+    /** Kept, so the settings this loader gives don't change when the shared ones are cleared. */
+    #defaultSettings: Promise<CSpellSettingsI> | undefined;
+    #onReady: Promise<void> | undefined;
     readonly fileResolver: FileResolver;
     #isTrusted = true;
     #context: ConfigLoaderContext;
@@ -239,8 +271,14 @@ export class ConfigLoader implements IConfigLoader {
         this.configSearch = new ConfigSearch(searchPlaces, trustedSearch, fs);
         this.cspellConfigFileReaderWriter = createReaderWriter(undefined, undefined, createIO(fs));
         this.fileResolver = new FileResolver(fs);
-        this.onReady = this.init();
         this.subscribeToEvents();
+    }
+
+    /**
+     * Resolved when the loader is ready to read files. The first use starts the setup.
+     */
+    get onReady(): Promise<void> {
+        return (this.#onReady ??= this.init());
     }
 
     private subscribeToEvents() {
@@ -252,10 +290,10 @@ export class ConfigLoader implements IConfigLoader {
     protected cachedPendingConfigFile: AutoResolveMap<string, Promise<Error | CSpellConfigFile>> = new AutoResolveMap();
     protected cachedMergedConfig: WeakMap<CSpellConfigFile, CacheMergeConfigFileWithImports> = new WeakMap();
     protected cachedCSpellConfigFileInMemory: WeakMap<CSpellSettings, Map<string, CSpellConfigFile>> = new WeakMap();
-    protected globalSettings: CSpellSettingsI | undefined;
+    protected globalSettings: Promise<CSpellSettingsI> | undefined;
     protected cspellConfigFileReaderWriter: CSpellConfigFileReaderWriter;
     protected configSearch: ConfigSearch;
-    protected stopSearchAtCache: WeakMap<SearchForConfigFileOptions, URL[] | undefined> = new WeakMap();
+    protected stopSearchAtCache: WeakMap<SearchForConfigFileOptions, (URL | StopAtLocation)[]> = new WeakMap();
 
     protected toDispose: { dispose: () => void }[] = [];
 
@@ -264,7 +302,6 @@ export class ConfigLoader implements IConfigLoader {
         relativeTo?: string | URL,
         pnpSettings?: PnPSettingsOptional,
     ): Promise<CSpellSettingsI> {
-        await this.onReady;
         const ref = await this.resolveFilename(filename, relativeTo || toFileDirURL('./'));
         const entry = this.importSettings(ref, pnpSettings || defaultPnPSettings, []);
         return entry.onReady;
@@ -274,6 +311,7 @@ export class ConfigLoader implements IConfigLoader {
         filenameOrURL: string | URL,
         relativeTo?: string | URL,
     ): Promise<CSpellConfigFile | Error> {
+        await this.onReady;
         const ref = await this.resolveFilename(filenameOrURL.toString(), relativeTo || toFileDirURL('./'));
         const url = toFileURL(ref.filename);
         const href = url.href;
@@ -326,43 +364,63 @@ export class ConfigLoader implements IConfigLoader {
         searchFrom: URL | string | undefined,
         options?: SearchForConfigOptions,
     ): Promise<CSpellSettingsI | undefined> {
-        const stopAt = await this.#extractStopSearchAtURLs(options);
-        return this.searchForConfigWithResolvedStops(searchFrom, stopAt, options);
-    }
-
-    /**
-     * Like `searchForConfig`, but the stops are already resolved, and some may be exclusive.
-     */
-    async searchForConfigWithResolvedStops(
-        searchFrom: URL | string | undefined,
-        stopSearchAt: readonly (URL | StopAtLocation)[] | undefined,
-        pnpSettings: PnPSettingsOptional | undefined,
-    ): Promise<CSpellSettingsI | undefined> {
+        const stopSearchAt = await this.#resolveStops(options);
         const configFile = await this.searchForConfigFile(searchFrom, stopSearchAt);
         if (!configFile) return undefined;
         if (configFile instanceof CSpellConfigFileWithErrors) {
             return toInternalSettings(configFile.settings);
         }
-        return this.mergeConfigFileWithImports(configFile, pnpSettings);
+        return this.mergeConfigFileWithImports(configFile, options);
     }
 
-    public getGlobalSettings(): CSpellSettingsI {
-        assert(this.globalSettings, 'Global settings not loaded');
+    public getGlobalSettingsAsync(): Promise<CSpellSettingsI> {
+        this.globalSettings ??= this.#loadGlobalSettings();
         return this.globalSettings;
     }
 
-    public async getGlobalSettingsAsync(): Promise<CSpellSettingsI> {
-        if (!this.globalSettings) {
-            const globalConfFile = await getGlobalConfig();
-            const normalized = await this.mergeConfigFileWithImports(globalConfFile, undefined);
-            normalized.id ??= 'global_config';
-            this.globalSettings = normalized;
+    async #loadGlobalSettings(): Promise<CSpellSettingsI> {
+        const globalConfFile = await getGlobalConfig();
+        const normalized = await this.mergeConfigFileWithImports(globalConfFile, undefined);
+        normalized.id ??= 'global_config';
+        return normalized;
+    }
+
+    public getDefaultSettings(useDefaultDictionaries = true): Promise<CSpellSettingsI> {
+        if (!useDefaultDictionaries) return Promise.resolve(_defaultSettingsBasis);
+        this.#defaultSettings ??= ConfigLoader.#sharedDefaultSettings ??= ConfigLoader.#loadDefaultSettings();
+        return this.#defaultSettings;
+    }
+
+    /**
+     * Uses a loader of its own, so the result doesn't depend on the file system, trust or context of the loader that is
+     * asked.
+     */
+    static async #loadDefaultSettings(): Promise<CSpellSettingsI> {
+        const loader = new ConfigLoader(getVirtualFS().fs);
+        try {
+            const bundled = await loader.readSettingsAsync(defaultConfigFileModuleRef, srcDirectory);
+            const settings = mergeSettings(_defaultSettings, bundled);
+            if (bundled.name !== undefined) {
+                settings.name = bundled.name;
+            } else {
+                delete settings.name;
+            }
+            return settings;
+        } finally {
+            loader.dispose();
         }
-        return this.globalSettings;
+    }
+
+    /**
+     * Clear the shared default settings. A loader that already has them keeps them until its own cache is cleared.
+     */
+    static clearDefaultSettings(): void {
+        ConfigLoader.#sharedDefaultSettings = undefined;
     }
 
     public clearCachedSettingsFiles(): void {
         this.globalSettings = undefined;
+        this.#defaultSettings = undefined;
         this.cachedConfig.clear();
         this.cachedConfigFiles.clear();
         this.configSearch.clearCache();
@@ -371,7 +429,6 @@ export class ConfigLoader implements IConfigLoader {
         this.cachedMergedConfig = new WeakMap();
         this.cachedCSpellConfigFileInMemory = new WeakMap();
         this.stopSearchAtCache = new WeakMap();
-        this.prefetchGlobalSettingsAsync();
         this.#knownVirtualFiles.clear();
     }
 
@@ -385,21 +442,15 @@ export class ConfigLoader implements IConfigLoader {
         return this.mergeConfigFileWithImports(settingsFile, settings);
     }
 
-    protected init(): Promise<void> {
-        this.onReady = Promise.all([this.prefetchGlobalSettingsAsync(), this.resolveDefaultConfig()]).then(
-            () => undefined,
-        );
-        return this.onReady;
-    }
-
-    protected async prefetchGlobalSettingsAsync(): Promise<void> {
-        await this.getGlobalSettingsAsync().catch((e) => logError(e));
+    protected async init(): Promise<void> {
+        await this.resolveDefaultConfig();
     }
 
     protected async resolveDefaultConfig(): Promise<URL> {
         const r = await this.fileResolver.resolveFile(defaultConfigFileModuleRef, srcDirectory);
         const url = toFileURL(r.filename);
-        const baseUrl = new URL('../..', url); // go up two directories to get out of the node_modules directory.
+        // The `node_modules` folder that contains `@cspell/cspell-bundled-dicts`. In this repo, it is the repo root.
+        const baseUrl = new URL('../..', url);
         this.cspellConfigFileReaderWriter.setTrustedUrls([baseUrl]);
         return url;
     }
@@ -511,13 +562,13 @@ export class ConfigLoader implements IConfigLoader {
     }
 
     public mergeConfigFileWithImports(
-        cfg: CSpellConfigFile | ICSpellConfigFile,
+        cfg: ICSpellConfigFile,
         pnpSettings: PnPSettingsOptional | undefined,
         referencedBy?: string[] | undefined,
     ): Promise<CSpellSettingsI> {
         const cfgFile = this.toCSpellConfigFile(cfg);
         const cached = this.cachedMergedConfig.get(cfgFile);
-        if (cached && cached.pnpSettings === pnpSettings && cached.referencedBy === referencedBy) {
+        if (cached && cached.referencedBy === referencedBy && isEqualPnPSettings(cached.pnpSettings, pnpSettings)) {
             return cached.result;
         }
         // console.warn('missing cache %o', cfgFile.url.href);
@@ -528,13 +579,13 @@ export class ConfigLoader implements IConfigLoader {
         };
 
         const result = this._mergeConfigFileWithImports(cfgFile, pnp, referencedBy);
-        this.cachedMergedConfig.set(cfgFile, { pnpSettings, referencedBy, result });
+        // Copy the values. The caller can change its object and its list later.
+        const mergedWith = { usePnP: pnpSettings?.usePnP, pnpFiles: pnpSettings?.pnpFiles?.slice() };
+        this.cachedMergedConfig.set(cfgFile, { pnpSettings: mergedWith, referencedBy, result });
         return result;
     }
 
-    public async mergeConfigFilesWithImports(
-        cfgFiles: readonly (CSpellConfigFile | ICSpellConfigFile)[],
-    ): Promise<CSpellSettingsI> {
+    public async mergeConfigFilesWithImports(cfgFiles: readonly ICSpellConfigFile[]): Promise<CSpellSettingsI> {
         const settings = await Promise.all(
             cfgFiles.map((cfgFile) => this.mergeConfigFileWithImports(cfgFile, undefined)),
         );
@@ -794,18 +845,18 @@ export class ConfigLoader implements IConfigLoader {
         return this.cspellConfigFileReaderWriter.isTrusted(url);
     }
 
-    async #extractStopSearchAtURLs(options: SearchForConfigOptions | undefined): Promise<URL[] | undefined> {
+    async #resolveStops(options: SearchForConfigOptions | undefined): Promise<(URL | StopAtLocation)[] | undefined> {
         if (!options?.stopSearchAt) return undefined;
+        const cached = this.stopSearchAtCache.get(options);
+        if (cached) return cached;
 
-        if (this.stopSearchAtCache.has(options)) {
-            return this.stopSearchAtCache.get(options);
-        }
+        const stops = await Promise.all([options.stopSearchAt].flat().map((stop) => this.#resolveStop(stop)));
+        this.stopSearchAtCache.set(options, stops);
+        return stops;
+    }
 
-        const rawStops = Array.isArray(options.stopSearchAt) ? options.stopSearchAt : [options.stopSearchAt];
-        const stopURLs = await Promise.all(rawStops.map((s) => this.#normalizeDirURL(s)));
-
-        this.stopSearchAtCache.set(options, stopURLs);
-        return stopURLs;
+    async #resolveStop(stop: StopLocation): Promise<URL | StopAtLocation> {
+        return typeof stop === 'string' || stop instanceof URL ? this.#normalizeDirURL(stop) : stop;
     }
 
     async #normalizeDirURL(input: URL | string): Promise<URL>;
@@ -1049,13 +1100,9 @@ function listSection(heading: string, items: string[]): string {
 }
 
 export const __testing__: {
-    getDefaultConfigLoaderInternal: typeof getDefaultConfigLoaderInternal;
-    normalizeCacheSettings: typeof normalizeCacheSettings;
     validateRawConfigVersion: typeof validateRawConfigVersion;
     resolveGlobRoot: typeof resolveGlobRoot;
 } = {
-    getDefaultConfigLoaderInternal,
-    normalizeCacheSettings,
     validateRawConfigVersion,
     resolveGlobRoot,
 };

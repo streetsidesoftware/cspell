@@ -1,3 +1,5 @@
+import assert from 'node:assert';
+
 import { describe, expect, test } from 'vitest';
 
 import { readTrieBlobFromConfig } from '../../test/dictionaries.test.helper.ts';
@@ -8,6 +10,8 @@ import { createTrieBlob, createTrieBlobFromTrieRoot } from './createTrieBlob.ts'
 import { TrieBlob } from './TrieBlob.ts';
 import { TrieBlobBuilder } from './TrieBlobBuilder.ts';
 import { NodeChildIndexRefShift, NodeHeaderNumChildrenMask } from './TrieBlobFormat.ts';
+
+const enUS = await readTrieBlobFromConfig('@cspell/dict-en_us/cspell-ext.json');
 
 describe('TrieBlob', () => {
     const sampleWords = [
@@ -117,32 +121,115 @@ describe('TrieBlob ITrie support methods', () => {
     });
 });
 
-describe('TrieBlob encode/decode', async () => {
-    const trieBlob = await readTrieBlobFromConfig('@cspell/dict-en_us/cspell-ext.json');
+describe('TrieBlob with a string table', () => {
+    // Encode and decode it, since that is how a compiled dictionary is loaded.
+    function build(words: string[]): TrieBlob {
+        const tb = TrieBlobBuilder.fromWordList(words, undefined, { useStringTable: true, optimize: true });
+        return TrieBlob.decodeBin(tb.encodeBin());
+    }
 
+    test.each`
+        comment                                | words
+        ${'a single word'}                     | ${['worktree']}
+        ${'a single letter'}                   | ${['w']}
+        ${'a word that starts a longer one'}   | ${['worktree', 'worktrees']}
+        ${'words that share an ending'}        | ${['jumping', 'running', 'walking']}
+        ${'words that share a start'}          | ${['workbench', 'workspace', 'worktree']}
+        ${'multi-byte characters'}             | ${['café', 'cafés', '😀😎', '😀🍎🍌']}
+        ${'forbidden and non-strict prefixes'} | ${['!worktree', '!worktrees', '~english', '~englishes']}
+    `('find only the words: $comment', ({ words }: { words: string[] }) => {
+        const tb = build(words);
+        const root = tb.getRoot();
+        const starts = new Set(words.flatMap((word) => [...word].map((_, i, chars) => chars.slice(0, i).join(''))));
+        const candidates = [...new Set([...words, ...starts, ...words.map((w) => w + 'x')])];
+        const wordSet = new Set(words);
+        const expected = candidates.filter((text) => wordSet.has(text));
+
+        expect([...tb.words()].sort()).toEqual([...words].sort());
+        expect(candidates.filter((text) => tb.has(text))).toEqual(expected);
+        expect(candidates.filter((text) => root.findExact?.(text))).toEqual(expected);
+        expect(candidates.filter((text) => root.getNode?.(text)?.eow)).toEqual(expected);
+    });
+
+    test('continue from every position in a word', () => {
+        const words = ['café', 'cafés', 'worktree', 'worktrees', '😀🍎🍌'];
+        const tb = build(words);
+        const root = tb.getRoot();
+
+        for (const chars of words.map((word) => [...word])) {
+            for (let i = 0; i <= chars.length; ++i) {
+                const start = chars.slice(0, i).join('');
+                const rest = chars.slice(i).join('');
+                const matching = words.filter((word) => word.startsWith(start));
+                const nextChars = new Set(matching.map((word) => [...word][i]).filter((c) => c));
+
+                expect([...tb.words(start)], start).toEqual(matching);
+
+                const node = root.getNode?.(start);
+                assert(node, start);
+                expect(node.findExact?.(rest), `${start}|${rest}`).toBe(true);
+                expect(node.getNode?.(rest)?.eow, `${start}|${rest}`).toBe(true);
+                expect(node.hasChildren(), start).toBe(nextChars.size > 0);
+                expect(new Set(node.keys()), start).toEqual(nextChars);
+
+                const resolved = root.resolveId(node.id);
+                expect(resolved.eow, start).toBe(node.eow);
+                expect(resolved.hasChildren(), start).toBe(node.hasChildren());
+                expect([...resolved.keys()], start).toEqual([...node.keys()]);
+            }
+        }
+    });
+
+    test('forbidden words', () => {
+        const tb = build(['!worktree', '!worktrees']);
+        expect(tb.isForbiddenWord('worktree')).toBe(true);
+        expect(tb.isForbiddenWord('worktrees')).toBe(true);
+        expect(tb.isForbiddenWord('work')).toBe(false);
+    });
+
+    test('non-strict words', () => {
+        const tb = build(['~english', '~englishes']);
+        expect(tb.find('english', false)?.found).toBe('english');
+        expect(tb.find('englishes', false)?.found).toBe('englishes');
+        expect(tb.find('eng', false)?.found).toBe(false);
+    });
+
+    test('find every word in a large list, and nothing else', () => {
+        const words = [...enUS.words()].filter((word) => /^[a-z]+$/.test(word));
+        const tb = build(words);
+        const expected = new Set(words);
+        const starts = new Set(words.flatMap((word) => [word.slice(0, -1), word.slice(0, -2), word.slice(0, 3)]));
+
+        expect(words.length).toBeGreaterThan(100_000);
+        expect(words.filter((word) => !tb.has(word))).toEqual([]);
+        expect([...starts].filter((text) => tb.has(text) && !expected.has(text))).toEqual([]);
+    });
+});
+
+describe('TrieBlob encode/decode', () => {
     test('encode/decode', () => {
-        const words = [...trieBlob.words()];
-        const bin = trieBlob.encodeBin();
+        const words = [...enUS.words()];
+        const bin = enUS.encodeBin();
         const r = TrieBlob.decodeBin(bin);
         expect([...r.words()]).toEqual(words);
         expect(words.some((w) => !r.has(w))).toBe(false);
     });
 
     test('node count', () => {
-        const n = countNodesMatching(trieBlob, 1, 0xff);
-        const lengths = countNodeLengths(trieBlob);
-        const refCounts = countNodeReferences(trieBlob);
+        const n = countNodesMatching(enUS, 1, 0xff);
+        const lengths = countNodeLengths(enUS);
+        const refCounts = countNodeReferences(enUS);
 
         // A bit of analyze about the nodes.
         // We want to get an idea of the distribution of node sizes and references.
 
         // // How many nodes have only 1 child? Reducing the size of these nodes would help a lot. Approx 30%
         // console.log(
-        //     `Total nodes: ${trieBlob.nodes.length}, Nodes with 1 child: ${n} (${((n / trieBlob.nodes.length) * 100).toFixed(2)}%)`,
+        //     `Total nodes: ${enUS.nodes.length}, Nodes with 1 child: ${n} (${((n / enUS.nodes.length) * 100).toFixed(2)}%)`,
         // );
         // console.log('Node lengths distribution: %o', lengths);
         // console.log('Top 100 node references: %o', new Map([...refCounts.entries()].slice(0, 100)));
-        expect(n).toBeLessThan(trieBlob.nodes.length / 2);
+        expect(n).toBeLessThan(enUS.nodes.length / 2);
         expect(lengths.size).toBeGreaterThan(10);
         expect(refCounts.size).toBeGreaterThan(100);
     });

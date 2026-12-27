@@ -13,11 +13,12 @@ import type {
 } from '@cspell/cspell-types';
 import { CSpellConfigFile, CSpellConfigFileInMemory } from 'cspell-config-lib';
 import { createRedirectProvider, createVirtualFS, getDefaultVirtualFs } from 'cspell-io';
-import { afterEach, assert, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, assert, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { URI } from 'vscode-uri';
 
 import { createTempFolder } from '../../../../test-util/index.mjs';
 import {
+    pathPackageFixturesURL,
     pathPackageRoot,
     pathPackageSamples,
     pathPackageSamplesURL,
@@ -26,8 +27,11 @@ import {
     pathRepoTestFixtures,
     pathRepoTestFixturesURL,
 } from '../../../../test-util/test.locations.js';
+import { dispatchClearCache } from '../../../events/index.js';
+import { getVirtualFS } from '../../../fileSystem.js';
 import { FilePathError } from '../../../util/FilePathError.js';
 import { logError, logWarning } from '../../../util/logger.js';
+import { FileResolver } from '../../../util/resolveFile.js';
 import { EnvSubstitution } from '../../../util/substituteEnv.js';
 import {
     cwdURL,
@@ -40,13 +44,15 @@ import {
 import { currentSettingsFileVersion, defaultConfigFileModuleRef } from '../../constants.js';
 import type { ImportFileRefWithError } from '../../CSpellSettingsServer.js';
 import { extractDependencies, getSources, mergeSettings } from '../../CSpellSettingsServer.js';
-import { _defaultSettings, getDefaultBundledSettingsAsync } from '../../DefaultSettings.js';
+import { _defaultSettings, _defaultSettingsBasis } from '../../DefaultSettings.js';
 import { getDictionaryDefinitionInfo } from '../../DictionaryDefinitionInfo.js';
+import { getGlobalConfig } from '../../GlobalSettings.js';
 import type { CSpellSettingsInternal, DictionaryFileDefinitionInternal } from '../../internal/index.js';
 import { calcDictionaryDefsToLoad, mapDictDefsToInternal } from '../../internal/index.js';
 import {
     __testing__ as __configLoader_testing__,
     ConfigFileRejectedError,
+    ConfigLoader,
     ConfigurationLoaderFailedToResolveError,
     createConfigLoader,
     defaultExtensionsAll,
@@ -57,8 +63,9 @@ import { configToRawSettings } from './configToRawSettings.js';
 import {
     clearCachedSettingsFiles,
     getCachedFileSize,
+    getDefaultBundledSettingsAsync,
     getDefaultConfigLoader,
-    getGlobalSettings,
+    getDefaultSettings,
     getGlobalSettingsAsync,
     loadConfig,
     readConfigFile,
@@ -79,6 +86,10 @@ const testFixtures = pathRepoTestFixtures;
 
 const urlIssues = new URL('issues/', pathRepoTestFixturesURL);
 
+// `stopDir` has a config file, `projectDir` doesn't.
+const stopDir = new URL('docValidator/stop-config-search/', pathPackageFixturesURL);
+const projectDir = new URL('project/', stopDir);
+
 const oc = (...params: Parameters<typeof expect.objectContaining>) => expect.objectContaining(...params);
 const sm = (s: string | RegExp) => expect.stringMatching(s);
 
@@ -88,6 +99,7 @@ function expectError(err: string | Error) {
 }
 
 vi.mock('../../../util/logger');
+vi.mock('../../GlobalSettings.js', { spy: true });
 
 const mockedLogError = vi.mocked(logError);
 const mockedLogWarning = vi.mocked(logWarning);
@@ -152,8 +164,132 @@ describe('Validate CSpellSettingsServer', () => {
         expect(errors.map((ref) => ref.error.toString())).toContainEqual(expect.stringMatching('Failed to resolve'));
     });
 
+    test('a loader is set up once, when it reads its first file', async () => {
+        const resolveFile = vi.spyOn(FileResolver.prototype, 'resolveFile');
+        onTestFinished(() => resolveFile.mockRestore());
+        const setups = () => resolveFile.mock.calls.filter(([name]) => name === defaultConfigFileModuleRef);
+
+        const loader = createConfigLoader();
+        loader.setIsTrusted(false);
+        expect(resolveFile).not.toHaveBeenCalled();
+
+        // An untrusted loader reads this JavaScript file only after the setup, which trusts the files in this repo.
+        const file = await loader.readConfigFile(path.join(pathPackageSamples, 'linked/cspell.config.js'));
+        expect(file).not.toBeInstanceOf(Error);
+        await loader.readSettingsAsync(path.join(pathPackageSamples, 'linked/cspell-import.json'));
+        expect(setups()).toHaveLength(1);
+        loader.dispose();
+    });
+
+    test('the global settings are loaded when asked for', async () => {
+        const mockedGetGlobalConfig = vi.mocked(getGlobalConfig);
+        mockedGetGlobalConfig.mockClear();
+        const loader = createConfigLoader();
+        await loader.readSettingsAsync(path.join(pathPackageSamples, 'linked/cspell-import.json'));
+        loader.clearCachedSettingsFiles();
+        expect(mockedGetGlobalConfig).not.toHaveBeenCalled();
+
+        await loader.getGlobalSettingsAsync();
+        expect(mockedGetGlobalConfig).toHaveBeenCalledOnce();
+        loader.dispose();
+    });
+
+    test('the global settings are loaded once for simultaneous requests', async () => {
+        const mockedGetGlobalConfig = vi.mocked(getGlobalConfig);
+        mockedGetGlobalConfig.mockClear();
+        const loader = createConfigLoader();
+        const [a, b] = await Promise.all([loader.getGlobalSettingsAsync(), loader.getGlobalSettingsAsync()]);
+        expect(b).toBe(a);
+        expect(mockedGetGlobalConfig).toHaveBeenCalledOnce();
+        loader.dispose();
+    });
+
+    test('an untrusted loader applies the JSON configs that the global config imports', async () => {
+        const url = pathToFileURL(path.join(pathPackageSamples, 'linked/global-config.json'));
+        const file = createConfigLoader().createCSpellConfigFile(url, { import: ['./cspell-import.json'] });
+        vi.mocked(getGlobalConfig).mockResolvedValueOnce(file);
+        const loader = createConfigLoader();
+        loader.setIsTrusted(false);
+        const settings = await loader.getGlobalSettingsAsync();
+        expect(extractImportErrors(settings)).toEqual([]);
+        expect(settings.words).toContain('import');
+        loader.dispose();
+    });
+
+    test('a loader gives the bundled default settings', async () => {
+        const loader = createConfigLoader();
+        const settings = await loader.getDefaultSettings();
+        expect(settings.name).toBe('cspell default settings');
+        expect(settings.dictionaryDefinitions?.map((def) => def.name)).toContain('typescript');
+        expect(extractImportErrors(settings)).toEqual([]);
+        loader.dispose();
+    });
+
+    test('a loader gives the default settings without the bundled configuration', async () => {
+        const loader = createConfigLoader();
+        const settings = await loader.getDefaultSettings(false);
+        expect(settings).toBe(_defaultSettingsBasis);
+        expect(settings.ignoreRegExpList).toEqual([]);
+        loader.dispose();
+    });
+
+    test('all loaders share the bundled default settings', async () => {
+        const settings = await getDefaultSettings();
+        const loader = createConfigLoader();
+        expect(await loader.getDefaultSettings()).toBe(settings);
+        expect(await getDefaultConfigLoader().getDefaultSettings()).toBe(settings);
+        expect(await getDefaultBundledSettingsAsync()).toBe(settings);
+
+        loader.clearCachedSettingsFiles();
+        expect(await loader.getDefaultSettings()).toBe(settings);
+        loader.dispose();
+    });
+
+    test('the bundled default settings do not depend on the loader that is asked first', async () => {
+        // New modules, so the settings aren't loaded yet.
+        vi.resetModules();
+        const { createConfigLoader } = await import('./configLoader.js');
+        const noFiles = { readFile: () => Promise.reject(new Error('no files')) };
+        const loader = createConfigLoader({ ...getVirtualFS().fs, ...noFiles }, { root: urlIssues });
+        const other = createConfigLoader();
+
+        const [a, b] = await Promise.all([loader.getDefaultSettings(), other.getDefaultSettings()]);
+
+        expect(b).toBe(a);
+        expect(extractImportErrors(a)).toEqual([]);
+        const expected = await getDefaultSettings();
+        expect(a.dictionaryDefinitions).toEqual(expected.dictionaryDefinitions);
+        expect(a.overrides).toEqual(expected.overrides);
+        loader.dispose();
+        other.dispose();
+    });
+
+    test('clearing all caches keeps the bundled default settings', async () => {
+        const settings = await getDefaultSettings();
+        dispatchClearCache();
+        expect(await getDefaultSettings()).toBe(settings);
+    });
+
+    test('a loader keeps its default settings when the shared ones are cleared', async () => {
+        const loader = createConfigLoader();
+        const other = createConfigLoader();
+        const settings = await loader.getDefaultSettings();
+
+        ConfigLoader.clearDefaultSettings();
+        const reloaded = await other.getDefaultSettings();
+        // `not.toBe` compares these large objects in depth, which takes seconds.
+        expect(reloaded === settings).toBe(false);
+        expect(reloaded.dictionaryDefinitions).toEqual(settings.dictionaryDefinitions);
+        expect(await loader.getDefaultSettings()).toBe(settings);
+
+        loader.clearCachedSettingsFiles();
+        expect(await loader.getDefaultSettings()).toBe(reloaded);
+        loader.dispose();
+        other.dispose();
+    });
+
     test('makes sure global settings is an object', async () => {
-        const settings = getGlobalSettings();
+        const settings = await getGlobalSettingsAsync();
         expect(await getGlobalSettingsAsync()).toBe(settings);
         expect(Object.keys(settings)).not.toHaveLength(0);
         const merged = mergeSettings(await getDefaultBundledSettingsAsync(), await getGlobalSettingsAsync());
@@ -161,10 +297,17 @@ describe('Validate CSpellSettingsServer', () => {
     });
 
     test('verify clearing the file cache works', async () => {
-        mergeSettings(await getDefaultBundledSettingsAsync(), await getGlobalSettingsAsync());
+        await readSettings(path.join(samplesDir, 'linked/cspell-import.json'));
         expect(getCachedFileSize()).toBeGreaterThan(0);
         clearCachedSettingsFiles();
         expect(getCachedFileSize()).toBe(0);
+    });
+
+    test('getDefaultSettings keeps its settings when the cache is cleared', async () => {
+        const settings = await getDefaultSettings();
+        clearCachedSettingsFiles();
+        expect(await getDefaultSettings()).toBe(settings);
+        expect(await getDefaultBundledSettingsAsync()).toBe(settings);
     });
 
     test('the loaded defaults contain expected settings', async () => {
@@ -265,7 +408,7 @@ describe('Validate Glob resolution', () => {
         );
     });
 
-    test('a root given in the context', async () => {
+    test('a root specified in the context', async () => {
         const loader = createConfigLoader(undefined, { root: pathToFileURL(rp('samples/')) });
         const settingsV = await loader.mergeConfigFileWithImports(cf(srcSampleSettingsFilename, rawSampleSettings), {});
         const settingsV1 = await loader.mergeConfigFileWithImports(
@@ -287,7 +430,7 @@ describe('Validate Glob resolution', () => {
         expect(settingsV1).toEqual(settingsV);
     });
 
-    test('a root given in the context with legacyGlobBehavior disabled', async () => {
+    test('a root specified in the context with legacyGlobBehavior disabled', async () => {
         const root = pathToFileURL(rp('samples/'));
         const loader = createConfigLoader(undefined, { root, legacyGlobBehavior: false });
         const settingsV = await loader.mergeConfigFileWithImports(cf(srcSampleSettingsFilename, rawSampleSettings), {});
@@ -452,6 +595,48 @@ describe('Validate search/load config files', () => {
                 ),
             ),
         );
+    });
+
+    test.each`
+        desc                                 | stopSearchAt                                                      | expected
+        ${'no stop'}                         | ${undefined}                                                      | ${true}
+        ${'an inclusive URL'}                | ${stopDir}                                                        | ${true}
+        ${'an inclusive location'}           | ${{ url: stopDir }}                                               | ${true}
+        ${'an exclusive location'}           | ${{ url: stopDir, exclusive: true }}                              | ${false}
+        ${'an exclusive location in a list'} | ${[{ url: stopDir, exclusive: true }]}                            | ${false}
+        ${'a mixed list'}                    | ${[fileURLToPath(stopDir), { url: projectDir, exclusive: true }]} | ${false}
+    `('searchForConfig stops at $desc', async ({ stopSearchAt, expected }) => {
+        const found = await searchForConfig(projectDir, { stopSearchAt });
+        expect(!!found).toBe(expected);
+    });
+
+    test('that a config is merged once for equal options', async () => {
+        const stopSearchAt = [stopDir];
+        const search = () => searchForConfig(projectDir, { stopSearchAt, usePnP: false, pnpFiles: ['.pnp.js'] });
+        const first = await search();
+        expect(first).toBeDefined();
+        expect(await search()).toBe(first);
+    });
+
+    test('that a stop list changed by the caller is read again with new options', async () => {
+        const stopSearchAt = [projectDir];
+        expect(await searchForConfig(projectDir, { stopSearchAt })).toBeUndefined();
+        stopSearchAt[0] = stopDir;
+        expect(await searchForConfig(projectDir, { stopSearchAt })).toBeDefined();
+    });
+
+    test('that options changed by the caller do not match an earlier merge', async () => {
+        const options = { usePnP: false };
+        const first = await searchForConfig(stopDir, options);
+        options.usePnP = true;
+        expect(await searchForConfig(stopDir, { usePnP: true })).not.toBe(first);
+    });
+
+    test('that a `pnpFiles` list changed by the caller does not match an earlier merge', async () => {
+        const pnpFiles = ['a.pnp.cjs'];
+        const first = await searchForConfig(stopDir, { usePnP: false, pnpFiles });
+        pnpFiles[0] = 'b.pnp.cjs';
+        expect(await searchForConfig(stopDir, { usePnP: false, pnpFiles })).not.toBe(first);
     });
 
     test('that clearing the cache clears the stops found for a search', async () => {
@@ -1839,7 +2024,7 @@ describe('placeholders in config paths', () => {
         method
         ${'readConfigFile'}
         ${'readSettingsAsync'}
-    `('a config file named directly gets no substitution $method', async ({ method }) => {
+    `('a config file specified directly gets no substitution $method', async ({ method }) => {
         vi.stubEnv('CSPELL_TEST_SET', path.dirname(fileURLToPath(configURL)));
         const loader = createConfigLoader();
         const file = '${env:CSPELL_TEST_SET}/cspell.json';

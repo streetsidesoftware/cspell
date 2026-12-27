@@ -1,6 +1,13 @@
-import { createTextFileResource, urlOrReferenceToUrl } from '../common/index.js';
+import { decodeFileResource, toReadFileOptions, urlOrReferenceToUrl } from '../common/index.js';
 import type { CSpellIO } from '../CSpellIO.js';
-import type { BufferEncoding, DirEntry, FileReference, FileResource, TextFileResource } from '../models/index.js';
+import type {
+    BufferEncoding,
+    DirEntry,
+    FileReference,
+    FileResource,
+    ReadFileOptions,
+    TextFileResource,
+} from '../models/index.js';
 import type { EventMethods, LogEvent, LogEvents } from '../models/LogEvent.js';
 import { fsCapabilities } from './capabilities.js';
 import { CFileType } from './CFileType.js';
@@ -9,7 +16,6 @@ import { VFSError, VFSErrorUnsupportedRequest } from './errors.js';
 import type {
     FileSystemProviderInfo,
     FSCapabilities,
-    ReadFileOptions,
     UrlOrReference,
     VFileSystemCore,
     VfsDirEntry,
@@ -106,8 +112,11 @@ export class WrappedProviderFs implements VFileSystemCore {
         this.logEvent('readFile', 'start', traceID, url);
         try {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Read, 'readFile', url);
-            const readOptions = toOptions(optionsOrEncoding);
-            return createTextFileResource(await this.fs.readFile(urlRef, readOptions), readOptions?.encoding);
+            const readOptions = toReadFileOptions(optionsOrEncoding);
+            const encoding = readOptions?.encoding ?? (urlRef instanceof URL ? undefined : urlRef.encoding);
+            const signal = readOptions?.signal;
+            const file = await this.fs.readFile(withoutEncoding(urlRef), signal && { signal });
+            return await decodeFileResource(file, encoding);
         } catch (e) {
             this.logEvent('readFile', 'error', traceID, url, e instanceof Error ? e.message : '');
             throw wrapError(e);
@@ -213,10 +222,11 @@ export function chopUrlAtNodeModules(url: URL | undefined): string {
     return href;
 }
 
-export function rPad(str: string, len: number, ch = ' '): string {
-    return str.padEnd(len, ch);
+/** The provider isn't given the encoding, because `readFile` applies it to the content the provider returns. */
+function withoutEncoding(urlRef: UrlOrReference): UrlOrReference {
+    return urlRef instanceof URL ? urlRef : { url: urlRef.url, baseFilename: urlRef.baseFilename };
 }
 
-function toOptions(val: BufferEncoding | ReadFileOptions | undefined): ReadFileOptions | undefined {
-    return typeof val === 'string' ? { encoding: val } : val;
+export function rPad(str: string, len: number, ch = ' '): string {
+    return str.padEnd(len, ch);
 }

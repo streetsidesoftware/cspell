@@ -1,6 +1,6 @@
 import type { CSpellReporter, Issue, ReportIssueOptions } from '@cspell/cspell-types';
 
-import type { FileInfo, Perf } from '../util/fileHelper.js';
+import type { FileInfo, Perf } from '../files/index.js';
 
 export type FinalizedReporter = Required<CSpellReporter>;
 

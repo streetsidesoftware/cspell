@@ -16,7 +16,7 @@ lines keep working (`docs/design-principles.md`).
 ### 1. Identify the change
 
 Ask what the user wants, if it isn't clear: a new flag, a rename, a deprecation, a behavior or help text change, or a
-removal. Find the command it belongs to in `packages/cspell/src/command*.ts`, and read the flags around it.
+removal. Find the command it belongs to in `packages/cspell/src/commands/command*.ts`, and read the flags around it.
 
 ### 2. Run the design checklist
 

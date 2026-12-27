@@ -515,7 +515,7 @@ The last setting in the file determines the value for the entire file.
 By default, the entire document is checked for spelling.
 `cspell:disable`/`cspell:enable` above allows you to block off sections of the document.
 `ignoreRegExp` and `includeRegExp` give you the ability to ignore or include patterns of text.
-By default the flags `gim` are added if no flags are given.
+By default the flags `gim` are added if no flags are specified.
 
 The spell checker works in the following way:
 
@@ -620,14 +620,15 @@ Or you can specify a path to a config file with the `--config <file>` argument o
 Spell checking is a two step process:
 
 1. **Determine which files to check** -- from command line globs (or the configuration's `files` setting if no
-   globs are given), or from `--file`/`--files`/`--file-list`, filtered against `ignorePaths`, `--exclude`, and
+   globs are specified), or from `--file`/`--files`/`--file-list`, filtered against `ignorePaths`, `--exclude`, and
    `.gitignore`.
 1. **Determine the settings, and check the document** -- merge the built-in defaults, the configuration loaded
-   at start up (the project's configuration file, found searching upward from the current directory or given
-   with `--config`, plus a few CLI flags like `--dictionary`, `--disable-dictionary`, and `--report`), and the
+   at start up (the project's configuration file, found searching upward from the root folder, or specified with
+   `--config`, plus a few CLI flags like `--dictionary`, `--disable-dictionary`, and `--report`), and the
    configuration file nearest the document, which overrides all of the above. Then apply `overrides` and
    `languageSettings` that match the document, then any in-document directives (`cspell:ignore`, `cspell:words`,
-   etc.), which always take precedence.
+   etc.), which always take precedence. The root folder is the folder specified with `--root`, or else `CSPELL_ROOT`,
+   or else the current directory.
 
 Most other CLI flags (`--no-progress`, `--show-suggestions`, `-v`/`--verbose`, `--color`, ...) only control what
 the CLI reports and are not part of this process.

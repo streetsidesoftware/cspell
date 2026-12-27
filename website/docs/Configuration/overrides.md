@@ -14,15 +14,15 @@ Spell checking is a two step process:
 ## Step 1: Determine Which Files to Check
 
 This is based on the command line together with the configuration file loaded at start up (the file nearest
-the current directory, or the one given with `--config` or `CSPELL_CONFIG_PATH`).
+the current directory, or the one specified with `--config` or `CSPELL_CONFIG_PATH`).
 
-- If globs are given on the command line, they are used to search for matching files. (If none are given, the
+- If globs are specified on the command line, they are used to search for matching files. (If none are specified, the
   configuration's `files` setting is used as the globs instead.) The results are filtered against the
   configuration's `ignorePaths` (plus any `--exclude` globs) and against `.gitignore` (unless `--no-gitignore`
   is used).
 - If `--file`, `--files`, or `--file-list` is used, those are treated as exact file names instead of globs. They
   are still filtered against `ignorePaths`/`--exclude` and `.gitignore` by default -- unless `--force-check` is
-  given, which checks them anyway. (When globs are also given on the command line, `--file`/`--file-list`
+  specified, which checks them anyway. (When globs are also specified on the command line, `--file`/`--file-list`
   entries must additionally match one of those globs.)
 
 See [Understanding CSpell Globs](../globs.md) for glob syntax.
@@ -47,7 +47,7 @@ settings (see [Merge Rules](#merge-rules) below for how array-like settings are 
 
 1. **Default Configuration** -- the settings built into `cspell` (disable with `--no-default-configuration`).
 1. **The configuration loaded at start up** -- the same configuration file used in Step 1, found by searching
-   upward from the current directory (or `--root` or `CSPELL_ROOT`), or given explicitly with `--config <file>` or
+   upward from the current directory (or `--root` or `CSPELL_ROOT`), or specified explicitly with `--config <file>` or
    the `CSPELL_CONFIG_PATH` environment variable. Any files it `import`s are merged in first, with the file's own
    settings merged in last, so they override the settings it imports. A few CLI flags adjust these settings
    directly: `--dictionary <name>` / `--disable-dictionary <name>` (enable/disable dictionaries) and
@@ -78,8 +78,8 @@ i18n/de/cspell.json
 ```
 
 `cspell lint --config cspell.custom.json "**/*.md"` doesn't load `cspell.json`, and `i18n/de/cspell.json` still
-applies to the files in `i18n/de/`. To use `cspell.json` as well, import it from `cspell.custom.json`. The named file
-is merged after its imports, so its own settings override theirs.
+applies to the files in `i18n/de/`. To use `cspell.json` as well, import it from `cspell.custom.json`. The specified
+file is merged after its imports, so its own settings override theirs.
 
 **`cspell.custom.json`**
 

@@ -11,13 +11,15 @@ import { dispatchClearCache } from '../events/index.js';
 import { toURL } from '../util/url.js';
 import { calcOverrideSettings } from './calcOverrideSettings.js';
 import { checkFilenameMatchesGlob } from './checkFilenameMatchesGlob.js';
-import { getDefaultConfigLoader, getGlobalSettingsAsync } from './Controller/configLoader/defaultConfigLoader.js';
 import {
-    __testing__ as __configLoader_testing__,
+    getDefaultBundledSettingsAsync,
+    getDefaultConfigLoader,
+    getGlobalSettingsAsync,
+} from './Controller/configLoader/defaultConfigLoader.js';
+import {
     clearCachedSettingsFiles,
     extractImportErrors,
     getCachedFileSize,
-    getGlobalSettings,
     loadConfig,
     readSettings,
     readSettingsFiles,
@@ -32,7 +34,7 @@ import {
     toCSpellSettingsWithSourceTrace,
     toInternalSettings,
 } from './CSpellSettingsServer.js';
-import { _defaultSettings, getDefaultBundledSettingsAsync } from './DefaultSettings.js';
+import { _defaultSettings } from './DefaultSettings.js';
 import { createCSpellSettingsInternal as csi } from './internal/index.js';
 
 const samplesDir = pathPackageSamples;
@@ -304,14 +306,14 @@ describe('Validate CSpellSettingsServer', () => {
     });
 
     test('makes sure global settings is an object', async () => {
-        const settings = getGlobalSettings();
+        const settings = await getGlobalSettingsAsync();
         expect(Object.keys(settings)).not.toHaveLength(0);
-        const merged = mergeSettings(await getDefaultBundledSettingsAsync(), await getGlobalSettings());
+        const merged = mergeSettings(await getDefaultBundledSettingsAsync(), await getGlobalSettingsAsync());
         expect(Object.keys(merged)).not.toHaveLength(0);
     });
 
     test('verify clearing the file cache works', async () => {
-        mergeSettings(await getDefaultBundledSettingsAsync(), await getGlobalSettings());
+        mergeSettings(await getDefaultBundledSettingsAsync(), await getGlobalSettingsAsync());
         expect(getCachedFileSize()).toBeGreaterThan(0);
         clearCachedSettingsFiles();
         expect(getCachedFileSize()).toBe(0);

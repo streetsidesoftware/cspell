@@ -191,11 +191,3 @@ export function documentUriToURL(uri: DocumentUri): URL {
         uri instanceof URL ? uri : typeof uri === 'string' ? toFileURL(uri) : new URL(uriFrom(uri).toString()),
     );
 }
-
-export const __testing__: {
-    UriImpl: typeof UriImpl;
-    normalizeFilePath: typeof normalizeFilePath;
-} = {
-    UriImpl,
-    normalizeFilePath,
-};

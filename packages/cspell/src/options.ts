@@ -32,7 +32,8 @@ export interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfig
      */
     root?: string;
     /**
-     * Makes the globs in a config file with no `version` and no `globRoot` relative to the root, when a root is given.
+     * Makes the globs in a config file with no `version` and no `globRoot` relative to the root, when a root is
+     * specified.
      *
      * Disable it to make those globs relative to the config file. To keep the root for one config file, set
      * `"globRoot": "${root}"` in it.
@@ -278,9 +279,24 @@ export interface SuggestionOptions extends BaseOptions {
 export interface DictionariesOptions {
     /**
      * The configuration file to use, or a list of them.
-     * A list merges in the order given: later files override earlier ones.
+     * A list merges in the order specified: later files override earlier ones.
      */
     config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
+
+    /**
+     * How much to trust configuration files that are code, such as `cspell.config.mjs`.
+     *
+     * - `full` - use all of them.
+     * - `low` - use the ones that are specified, such as by `config`, and what they import. Skip the others.
+     * - `zero` - skip the ones found by searching. Specifying one with `config` is an error.
+     *
+     * Below `full`, a configuration file that uses `${env:NAME}` is an error.
+     *
+     * The environment variable `CSPELL_TRUST_LEVEL` sets the highest level.
+     *
+     * @default "full"
+     */
+    trustLevel?: ConfigTrustLevel | undefined;
 
     /**
      * Load the default configuration
@@ -338,9 +354,27 @@ export type LegacyFixes = Pick<BaseOptions, 'locale'>;
 export interface BaseOptions {
     /**
      * The configuration file to use, or a list of them.
-     * A list merges in the order given: later files override earlier ones.
+     * A list merges in the order specified: later files override earlier ones.
      */
     config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
+
+    /**
+     * How much to trust configuration files that are code, such as `cspell.config.mjs`.
+     *
+     * - `full` - use all of them.
+     * - `low` - use the ones that are specified, such as by `config`, and what they import. Skip the others.
+     * - `zero` - skip the ones found by searching. Specifying one with `config` is an error.
+     *
+     * For `lint`, it also applies to reporters. At `zero`, only the default reporter is used.
+     *
+     * Below `full`, a configuration file that uses `${env:NAME}` is an error.
+     *
+     * The environment variable `CSPELL_TRUST_LEVEL` sets the highest level.
+     *
+     * @default "full"
+     */
+    trustLevel?: ConfigTrustLevel | undefined;
+
     /**
      * Programming Language ID.
      */
@@ -481,7 +515,7 @@ export interface LinterCliOptions extends LinterOptions {
 
 export interface LinterCliCommandOptions extends Omit<LinterCliOptions, 'config' | 'verbose' | 'verboseLevel'> {
     /**
-     * The `--config` files, in the order given.
+     * The `--config` files, in the order specified.
      */
     config?: string[];
     /**
@@ -489,6 +523,11 @@ export interface LinterCliCommandOptions extends Omit<LinterCliOptions, 'config'
      */
     verbose?: number;
 }
+
+/**
+ * How much to trust configuration files that are code.
+ */
+export type ConfigTrustLevel = 'full' | 'low' | 'zero';
 
 export type ReportChoices = 'all' | 'simple' | 'typos' | 'flagged';
 

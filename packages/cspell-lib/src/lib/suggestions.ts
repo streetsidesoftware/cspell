@@ -6,13 +6,8 @@ import { AutoResolveMap } from '@streetsidesoftware/auto-resolve-map';
 import type { ICSpellConfigFile } from 'cspell-config-lib';
 import { satisfiesCSpellConfigFile } from 'cspell-config-lib';
 
-import {
-    finalizeSettings,
-    getDefaultSettings,
-    getGlobalSettingsAsync,
-    mergeSettings,
-    resolveConfigFileImports,
-} from './Settings/index.js';
+import type { IConfigLoader } from './Settings/index.js';
+import { configLoaderOrDefault, finalizeSettings, mergeSettings } from './Settings/index.js';
 import { calcSettingsForLanguageId, normalizeLocaleForIntl } from './Settings/LanguageSettings.js';
 import type { SpellingDictionaryCollection, SuggestionResult, SuggestOptions } from './SpellingDictionary/index.js';
 import { getDictionaryInternal, refreshDictionaryCache } from './SpellingDictionary/index.js';
@@ -92,6 +87,18 @@ export interface SuggestionOptions extends FromSuggestOptions {
      * @default true
      */
     includeDefaultConfig?: boolean;
+
+    /**
+     * The config loader to use.
+     *
+     * It loads:
+     * - the default settings that come with cspell;
+     * - the user's global configuration;
+     * - the imports of a configuration file.
+     *
+     * When not set, the default config loader is used.
+     */
+    configLoader?: IConfigLoader | undefined;
     // allowCompoundWords?: boolean; don't allow for now (maybe never)
 }
 
@@ -103,7 +110,9 @@ export async function* suggestionsForWords(
     options?: SuggestionOptions,
     settings?: CSpellSettings,
 ): AsyncIterable<SuggestionsForWordResult> {
-    const cspellSettings = satisfiesCSpellConfigFile(settings) ? await resolveConfigFileImports(settings) : settings;
+    const cspellSettings = satisfiesCSpellConfigFile(settings)
+        ? await configLoaderOrDefault(options?.configLoader).mergeConfigFileWithImports(settings, settings.settings)
+        : settings;
     for await (const word of words) {
         yield await suggestionsForWord(word, options, cspellSettings);
     }
@@ -124,7 +133,9 @@ export async function suggestionsForWord(
     options: SuggestionOptions = emptySuggestionOptions,
     settings: CSpellSettings | ICSpellConfigFile = emptyCSpellSettings,
 ): Promise<SuggestionsForWordResult> {
-    const cspellSettings = satisfiesCSpellConfigFile(settings) ? await resolveConfigFileImports(settings) : settings;
+    const cspellSettings = satisfiesCSpellConfigFile(settings)
+        ? await configLoaderOrDefault(options.configLoader).mergeConfigFileWithImports(settings, settings.settings)
+        : settings;
     return memoizeSuggestions(options, cspellSettings)(word);
 }
 
@@ -164,10 +175,11 @@ async function _suggestionsForWord(
 
     await refreshDictionaryCache();
 
+    const configLoader = configLoaderOrDefault(options.configLoader);
     const config = includeDefaultConfig
         ? mergeSettings(
-              await getDefaultSettings(settings.loadDefaultConfiguration ?? true),
-              await getGlobalSettingsAsync(),
+              await configLoader.getDefaultSettings(settings.loadDefaultConfiguration ?? true),
+              await configLoader.getGlobalSettingsAsync(),
               settings,
           )
         : settings;
@@ -194,10 +206,11 @@ async function _suggestionsForWordAsync(
     } = options;
     const ignoreCase = !strict;
 
+    const configLoader = configLoaderOrDefault(options.configLoader);
     const config = includeDefaultConfig
         ? mergeSettings(
-              await getDefaultSettings(settings.loadDefaultConfiguration ?? true),
-              await getGlobalSettingsAsync(),
+              await configLoader.getDefaultSettings(settings.loadDefaultConfiguration ?? true),
+              await configLoader.getGlobalSettingsAsync(),
               settings,
           )
         : settings;

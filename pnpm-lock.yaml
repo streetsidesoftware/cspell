@@ -190,6 +190,9 @@ importers:
       '@internal/scripts':
         specifier: workspace:*
         version: link:scripts
+      '@internal/test-http-server':
+        specifier: workspace:*
+        version: link:@internal/test-http-server
       '@internal/tsdown':
         specifier: workspace:*
         version: link:@internal/tsdown
@@ -265,6 +268,8 @@ importers:
       vitest:
         specifier: ~4.1.12
         version: 4.1.12(@types/node@22.20.8)(@vitest/coverage-istanbul@4.1.12)(vite@8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(jiti@1.21.7)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
+
+  '@internal/test-http-server': {}
 
   '@internal/tsdown': {}
 
@@ -905,9 +910,6 @@ importers:
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
-      vitest-fetch-mock:
-        specifier: ^0.4.5
-        version: 0.4.5(vitest@4.1.12)
 
   packages/cspell-json-reporter:
     dependencies:
@@ -11030,12 +11032,6 @@ packages:
         optional: true
       yaml:
         optional: true
-
-  vitest-fetch-mock@0.4.5:
-    resolution: {integrity: sha512-nhWdCQIGtaSEUVl96pMm0WggyDGPDv5FUy/Q9Hx3cs2RGmh3Q/uRsLClGbdG3kXBkJ3br5yTUjB2MeW25TwdOA==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      vitest: '>=2.0.0'
 
   vitest@4.1.12:
     resolution: {integrity: sha512-5eWdz2yb3ajxWF3C8C4TjkXl7FGm3n2E/VlazALrQHzK7nYMSGFnCZto0bbPNl77AwkOZVLk0YnBAejUu0NiWA==}
@@ -23008,10 +23004,6 @@ snapshots:
       sass: 1.109.0
       terser: 5.51.4
       yaml: 2.9.1
-
-  vitest-fetch-mock@0.4.5(vitest@4.1.12):
-    dependencies:
-      vitest: 4.1.12(@types/node@22.20.8)(@vitest/coverage-istanbul@4.1.12)(vite@8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(jiti@1.21.7)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
 
   vitest@4.1.12(@types/node@22.20.8)(@vitest/coverage-istanbul@4.1.12)(vite@8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(jiti@1.21.7)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:

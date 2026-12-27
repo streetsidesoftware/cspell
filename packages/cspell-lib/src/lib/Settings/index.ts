@@ -5,19 +5,22 @@ export { currentSettingsFileVersion } from './constants.js';
 export type {
     ConfigLoaderContext,
     CSpellConfigFile,
+    IConfigLoader,
     ICSpellConfigFile,
     StopAtLocation,
 } from './Controller/configLoader/index.js';
 export {
     clearCachedSettingsFiles,
+    configLoaderOrDefault,
     createConfigLoader,
     defaultConfigFilenames,
     defaultFileName,
     extractImportErrors,
     extractImportRefs,
     getCachedFileSize,
+    getDefaultBundledSettingsAsync,
     getDefaultConfigLoader,
-    getGlobalSettings,
+    getDefaultSettings,
     getGlobalSettingsAsync,
     loadConfig,
     loadPnP,
@@ -29,7 +32,6 @@ export {
     resolveConfigFiles,
     resolveSettingsImports,
     searchForConfig,
-    searchForConfigWithResolvedStops,
     sectionCSpell,
 } from './Controller/configLoader/index.js';
 export { ImportError } from './Controller/ImportError.js';
@@ -42,7 +44,6 @@ export {
     mergeSettings,
     toCSpellSettingsWithOutSourceTrace,
 } from './CSpellSettingsServer.js';
-export { defaultSettingsLoader, getDefaultBundledSettingsAsync, getDefaultSettings } from './DefaultSettings.js';
 export type { DictionaryDefinitionInfo } from './DictionaryDefinitionInfo.js';
 export { getDictionaryDefinitionInfo } from './DictionaryDefinitionInfo.js';
 export type { DictionaryReferenceCollection } from './DictionaryReferenceCollection.js';
