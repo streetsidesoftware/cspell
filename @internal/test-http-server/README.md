@@ -73,14 +73,14 @@ test('the server cannot be reached', async () => {
 
 ## Change the server
 
-Tests import the built files in `dist/`. `pnpm install` builds them the first time. After a change to the source,
-build them again:
+Tests import the built files in `dist/`. The first `pnpm install` builds them. After a change to the source, build
+them again:
 
 ```sh
 pnpm --filter @internal/test-http-server run build
 ```
 
-If a test can't import the package, the error says what to do:
+If a test can't import the package, the fix depends on the error:
 
 - "Cannot find package": run `pnpm install`.
 - "Failed to resolve entry for package": run the build command above.
