@@ -16,12 +16,7 @@ export interface FileReference {
     readonly encoding?: BufferEncoding | undefined;
 }
 
-export interface FileResourceRequest {
-    /**
-     * The URL of the File
-     */
-    readonly url: URL;
-
+export interface ReadFileOptions {
     /**
      * The encoding to use when reading the file.
      */
@@ -31,6 +26,15 @@ export interface FileResourceRequest {
      * The signal to use to abort the request.
      */
     readonly signal?: AbortSignal | undefined;
+}
+
+export type ReadFileOptionsOrEncoding = ReadFileOptions | BufferEncoding;
+
+export interface FileResourceRequest extends ReadFileOptions {
+    /**
+     * The URL of the File
+     */
+    readonly url: URL;
 }
 
 export type FileResourceContent = string | Uint8Array<ArrayBuffer>;

@@ -4,6 +4,8 @@ export type {
     DecodableTextFileResource,
     FileReference,
     FileResource,
+    ReadFileOptions,
+    ReadFileOptionsOrEncoding,
     TextFileResource,
     UrlOrReference,
 } from './FileResource.js';

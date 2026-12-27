@@ -1,7 +1,13 @@
-import { decodeFileResource, urlOrReferenceToUrl } from '../common/index.js';
-import type { CSpellIO, ReadFileOptions } from '../CSpellIO.js';
-import { toReadFileOptions } from '../CSpellIO.js';
-import type { BufferEncoding, DirEntry, FileReference, FileResource, TextFileResource } from '../models/index.js';
+import { decodeFileResource, toReadFileOptions, urlOrReferenceToUrl } from '../common/index.js';
+import type { CSpellIO } from '../CSpellIO.js';
+import type {
+    BufferEncoding,
+    DirEntry,
+    FileReference,
+    FileResource,
+    ReadFileOptions,
+    TextFileResource,
+} from '../models/index.js';
 import type { EventMethods, LogEvent, LogEvents } from '../models/LogEvent.js';
 import { fsCapabilities } from './capabilities.js';
 import { CFileType } from './CFileType.js';
