@@ -5,5 +5,6 @@ export {
     decodeFileResource,
     renameFileResource,
 } from './CFileResource.js';
+export { encodeContent } from './encode-decode.js';
 export { compareStats } from './stat.js';
 export { urlOrReferenceToUrl } from './urlOrReferenceToUrl.js';

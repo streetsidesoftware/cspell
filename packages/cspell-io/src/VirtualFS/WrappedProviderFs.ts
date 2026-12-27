@@ -1,5 +1,4 @@
-import { encodeContent } from '../common/encode-decode.js';
-import { decodeFileResource, urlOrReferenceToUrl } from '../common/index.js';
+import { decodeFileResource, encodeContent, urlOrReferenceToUrl } from '../common/index.js';
 import type { CSpellIO, ReadFileOptions } from '../CSpellIO.js';
 import { toReadFileOptions } from '../CSpellIO.js';
 import type { BufferEncoding, DirEntry, FileReference, FileResource, TextFileResource } from '../models/index.js';
