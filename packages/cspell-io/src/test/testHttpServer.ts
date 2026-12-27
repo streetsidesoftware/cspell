@@ -18,13 +18,14 @@ export interface TestHttpServer {
 
 /**
  * Start an HTTP server on this machine, so tests can use the real `fetch` without the internet.
+ *
  * @param routes - the response for each path. All other paths respond with a 404.
  */
 export async function startTestHttpServer(routes: Record<string, TestRoute>): Promise<TestHttpServer> {
     const server = createServer((req, res) => {
         const { status = 200, headers, body } = routes[req.url || ''] || { status: 404 };
         res.writeHead(status, headers);
-        res.end(req.method === 'HEAD' ? undefined : body);
+        res.end(body);
     });
     const origin = await listen(server);
 
@@ -52,7 +53,5 @@ async function listen(server: Server): Promise<string> {
 async function close(server: Server): Promise<void> {
     const closed = once(server, 'close');
     server.close();
-    // `fetch` keeps connections open for reuse.
-    server.closeAllConnections();
     await closed;
 }

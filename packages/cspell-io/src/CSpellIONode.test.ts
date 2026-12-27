@@ -243,13 +243,10 @@ describe('CSpellIONode', () => {
         expect(r).toEqual(expected);
     });
 
-    test.each`
-        url           | expected
-        ${__filename} | ${oc({ mtimeMs: expect.any(Number) })}
-    `('getStat $url', async ({ url, expected }) => {
+    test('getStat file', async () => {
         const cspellIo = new CSpellIONode();
-        const r = await cspellIo.getStat(url);
-        expect(r).toEqual(expected);
+        const r = await cspellIo.getStat(__filename);
+        expect(r).toEqual(oc({ mtimeMs: expect.any(Number) }));
     });
 
     test('getStat http', async () => {
@@ -258,13 +255,10 @@ describe('CSpellIONode', () => {
         expect(r).toEqual(oc({ eTag: 'W/"cities"' }));
     });
 
-    test.each`
-        url                              | expected
-        ${ps(__dirname, 'not-found.nf')} | ${oc({ code: 'ENOENT' })}
-    `('getStat with error $url', async ({ url, expected }) => {
+    test('getStat file not found', async () => {
         const cspellIo = new CSpellIONode();
-        const r = cspellIo.getStat(url);
-        await expect(r).rejects.toEqual(expected);
+        const r = cspellIo.getStat(ps(__dirname, 'not-found.nf'));
+        await expect(r).rejects.toEqual(oc({ code: 'ENOENT' }));
     });
 
     test('getStat of a server that cannot be reached', async () => {

@@ -401,14 +401,10 @@ describe('VirtualFs', () => {
         virtualFs.dispose();
     });
 
-    test.each`
-        url                              | expected
-        ${ps(__dirname, 'not-found.nf')} | ${oc({ code: 'ENOENT' })}
-    `('getStat with error $url', async ({ url, expected }) => {
-        url = toFileURL(url);
+    test('getStat file not found', async () => {
         const fs = getDefaultVFileSystem();
-        const r = fs.stat(url);
-        await expect(r).rejects.toEqual(expected);
+        const r = fs.stat(toFileURL(ps(__dirname, 'not-found.nf')));
+        await expect(r).rejects.toEqual(oc({ code: 'ENOENT' }));
     });
 
     test('getStat of a server that cannot be reached', async () => {
