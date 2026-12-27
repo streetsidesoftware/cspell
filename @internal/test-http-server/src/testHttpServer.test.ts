@@ -29,13 +29,13 @@ describe('testHttpServer', () => {
     });
 
     test('nothing can connect after the server is closed', async () => {
-        const closed = await startTestHttpServer({ '/': {} });
-        expect((await fetch(closed.url('/'))).status).toBe(200);
-        await closed.close();
-        await expect(fetch(closed.url('/'))).rejects.toThrow();
+        const otherServer = await startTestHttpServer({ '/': {} });
+        expect((await fetch(otherServer.url('/'))).status).toBe(200);
+        await otherServer.close();
+        await expect(fetch(otherServer.url('/'))).rejects.toThrow();
     });
 
-    test('getUnreachableUrl', async () => {
+    test('getUnreachableUrl refuses connections', async () => {
         await expect(fetch(await getUnreachableUrl())).rejects.toHaveProperty('cause.code', 'ECONNREFUSED');
     });
 });

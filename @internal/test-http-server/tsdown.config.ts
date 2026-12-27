@@ -9,5 +9,4 @@ export default defineConfig({
     // Other packages may be reading `dist` while this one builds.
     clean: false,
     dts: true,
-    sourcemap: false,
 }) as UserConfig;
