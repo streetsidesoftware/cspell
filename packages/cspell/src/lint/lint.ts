@@ -112,14 +112,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
 
         const reporters = selectReporters(cfg.options.reporter, configInfo, cfg.context.trustLevel);
         reporter.config = reporterConfig;
-        try {
-            await reporter.loadReportersAndFinalize(reporters, cfg.context.trustLevel);
-        } catch (e) {
-            // At `low` and `full`, callers already rely on the exception. At `zero`, the error is part of the result.
-            if (cfg.context.trustLevel !== 'zero') throw e;
-            reporter.error('Reporter', toApplicationError(e));
-            return runResult({ errors: 1 });
-        }
+        await reporter.loadReportersAndFinalize(reporters);
         setLogger(getLoggerFromReporter(reporter, useColor));
 
         const globInfo = await determineGlobs(configInfo, cfg);

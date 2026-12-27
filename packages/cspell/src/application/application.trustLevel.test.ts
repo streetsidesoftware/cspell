@@ -1,10 +1,7 @@
 import * as path from 'node:path';
-import { pathToFileURL } from 'node:url';
 
-import type { Issue } from '@cspell/cspell-types';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { console } from '../console.js';
 import type { ConfigTrustLevel, LinterCliOptions } from '../options.js';
 import { InMemoryReporter } from '../reporters/index.js';
 import { pathFixtures } from '../test/test.helper.js';
@@ -17,7 +14,6 @@ const specifiedConfig = path.join(fixture, 'specified/cspell.config.mjs');
 const slowConfig = path.join(fixture, 'specified/slow.config.mjs');
 const envConfig = path.join(fixture, 'specified/env.json');
 const silentReporter = path.join(fixture, 'silent-reporter.mjs');
-const jsonReporter = '@cspell/cspell-json-reporter';
 
 /**
  * Make the fixtures count as files of a project. In this repo, a loader takes them as part of cspell.
@@ -119,55 +115,24 @@ describe('lint', () => {
         ${'low'}   | ${'data'} | ${{}}                             | ${true}
         ${'zero'}  | ${'data'} | ${{}}                             | ${true}
         ${'low'}   | ${'data'} | ${{ reporter: [silentReporter] }} | ${false}
-        ${'zero'}  | ${'data'} | ${{ reporter: ['default'] }}      | ${true}
+        ${'zero'}  | ${'data'} | ${{ reporter: [silentReporter] }} | ${false}
         ${'low'}   | ${'code'} | ${{ config: specifiedConfig }}    | ${false}
     `('$trustLevel: reporters for $folder $options', async ({ trustLevel, folder, options, usesDefault }) => {
         const result = await lint(folder, { ...options, trustLevel });
         expect(result.usedReporter).toBe(usesDefault);
     });
 
-    test('zero: a reporter shipped with cspell is used', async () => {
-        const log = vi.spyOn(console, 'log').mockReturnValue();
-        const result = await lint('code', { reporter: [jsonReporter], trustLevel: 'zero' });
-        expect(result.usedReporter).toBe(false);
-        const output: { issues: Issue[] } = JSON.parse(log.mock.lastCall?.[0]);
-        expect(output.issues.map((issue) => issue.text).sort()).toEqual(['foundword', 'specifiedword']);
-    });
-
-    test.each([
-        silentReporter,
-        pathToFileURL(silentReporter).href,
-        './silent-reporter.mjs',
-        '../trust-level/silent-reporter.mjs',
-        'fixture-reporter',
-        '@cspell/cspell-json-reporter/dist/index.js',
-        '@cspell/unknown-reporter',
-        'data:text/javascript,export function getReporter() { return {}; }',
-    ])('zero: the specified reporter %s can not be used, so no file is checked', async (reporter) => {
+    test.each`
+        trustLevel | reporter
+        ${'low'}   | ${'./silent-reporter.mjs'}
+        ${'zero'}  | ${'./silent-reporter.mjs'}
+        ${'low'}   | ${'fixture-reporter'}
+        ${'zero'}  | ${'fixture-reporter'}
+    `('$trustLevel: the reporter $reporter is found from the current folder', async ({ trustLevel, reporter }) => {
         vi.spyOn(process, 'cwd').mockReturnValue(fixture);
-        const result = await lint('code', { reporter: ['default', reporter], trustLevel: 'zero' });
-        expect(result.errors).toEqual([
-            expect.stringContaining(`Failed to load reporter ${reporter}: It can't be used at`),
-        ]);
-        expect(result.issues).toEqual([]);
-        expect(result.runResult).toEqual(expect.objectContaining({ files: 0, errors: 1 }));
+        const result = await lint('code', { reporter: [reporter], trustLevel });
+        expect(result.usedReporter).toBe(false);
     });
-
-    test('zero: a package that is not a reporter is an error, and no file is checked', async () => {
-        const result = await lint('code', { reporter: ['@cspell/cspell-types'], trustLevel: 'zero' });
-        expect(result.errors).toEqual([expect.stringContaining('Failed to load reporter @cspell/cspell-types: ')]);
-        expect(result.runResult).toEqual(expect.objectContaining({ files: 0, errors: 1 }));
-    });
-
-    test.each(['./silent-reporter.mjs', 'fixture-reporter'])(
-        'low: the reporter %s is found from the current folder',
-        async (reporter) => {
-            vi.spyOn(process, 'cwd').mockReturnValue(fixture);
-            const result = await lint('code', { reporter: [reporter], trustLevel: 'low' });
-            expect(result.errors).toEqual([]);
-            expect(result.usedReporter).toBe(false);
-        },
-    );
 
     test('`${env:NAME}` is an error below full', async () => {
         vi.stubEnv('CSPELL_TEST_DICT_DIR', path.join(fixture, 'specified'));
@@ -245,7 +210,6 @@ async function lint(folder: string, options: LinterCliOptions, file = 'sample.tx
         issues: reporter.issues.map((issue) => issue.text).sort(),
         errors: reporter.errors.map((error) => String(error)),
         usedReporter: !!reporter.runResult,
-        runResult: reporter.runResult,
     };
 }
 

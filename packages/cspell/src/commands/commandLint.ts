@@ -7,6 +7,8 @@ import { DEFAULT_CACHE_LOCATION, DEFAULT_CACHE_STRATEGY } from '../lint/index.js
 import type { LinterCliCommandOptions, LinterCliOptions } from '../options.js';
 import { cvtLinterCliCommandOptionsToLinterCliOptions, ReportChoicesAll } from '../options.js';
 import { canUseColor, getOutputWidth } from '../output/index.js';
+import { findInstalledReporter } from '../reporters/index.js';
+import { determineTrustLevel } from '../request/index.js';
 import { CheckFailed } from '../util/errors.js';
 import { validateUnitSize } from '../util/unitNumbers.js';
 import {
@@ -297,6 +299,15 @@ async function action(this: Command, fileGlobs: string[], cliOptions: LinterCliC
     }
     if (fileGlobs.length && forceCheck) {
         this.error('error: mixing globs and --force-check is not supported');
+    }
+    if (options.reporter && determineTrustLevel(options.trustLevel) === 'zero') {
+        options.reporter = options.reporter.map(
+            (reporter) =>
+                findInstalledReporter(reporter) ??
+                this.error(
+                    `error: the reporter ${reporter} can't be used at the trust level "zero". It must be "default" or the name of a package installed with cspell.`,
+                ),
+        );
     }
     const result = await App.lint(fileGlobs, options);
     if (!fileGlobs.length && !result.files && !result.errors && !fileList && !files?.length && !file?.length) {

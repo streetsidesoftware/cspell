@@ -747,6 +747,43 @@ describe('Validate cli', () => {
             await expect(run('high')).rejects.toThrow('It must be "full", "low", or "zero".');
         });
 
+        // cspell:ignore foundword
+        const sample = ['--root', pathFeat('trust-level/code'), '--no-progress', 'sample.txt'];
+        const silentReporter = pathFeat('trust-level/silent-reporter.mjs');
+
+        test.each`
+            level     | env          | reporters
+            ${'zero'} | ${undefined} | ${[silentReporter]}
+            ${'zero'} | ${undefined} | ${['default', silentReporter]}
+            ${'full'} | ${'zero'}    | ${[silentReporter]}
+        `(
+            'lint --trust-level $level --reporter $reporters CSPELL_TRUST_LEVEL=$env stops',
+            async ({ level, env, reporters }) => {
+                vi.stubEnv('CSPELL_TRUST_LEVEL', env);
+                const args = (reporters as string[]).flatMap((reporter) => ['--reporter', reporter]);
+                const result = app.run(getCommander(), argv('lint', '--trust-level', level, ...args, ...sample));
+                await expect(result).rejects.toThrow(`the reporter ${silentReporter} can't be used`);
+                expect(JSON.stringify(logger.normalizedHistory())).not.toContain('foundword');
+            },
+        );
+
+        test.each`
+            level     | reporter
+            ${'zero'} | ${'default'}
+            ${'zero'} | ${'@cspell/cspell-json-reporter'}
+        `('lint --trust-level $level --reporter $reporter shows the issues', async ({ level, reporter }) => {
+            const args = ['--trust-level', level, '--reporter', reporter];
+            const result = app.run(getCommander(), argv('lint', ...args, ...sample));
+            await expect(result).rejects.toThrow(app.CheckFailed);
+            expect(JSON.stringify(logger.normalizedHistory())).toContain('foundword');
+        });
+
+        test('lint --trust-level low --reporter uses a path', async () => {
+            const args = ['--trust-level', 'low', '--reporter', silentReporter];
+            const result = app.run(getCommander(), argv('lint', ...args, ...sample));
+            await expect(result).rejects.toThrow(app.CheckFailed);
+        });
+
         test('check reports an unknown CSPELL_TRUST_LEVEL once, not for a file', async () => {
             vi.stubEnv('CSPELL_TRUST_LEVEL', 'high');
             const result = app.run(getCommander(), argv('check', file));
