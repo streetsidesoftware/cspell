@@ -55,11 +55,12 @@ export class CSpellIONode implements CSpellIO {
      * - A string in `base64`, `base64url`, or `hex` isn't decoded. Its characters are stored.
      * - Bytes aren't encoded or decoded.
      *
-     * A `data:` URL is different, because it can be read without the file reference. The encoding is undone first:
+     * A `data:` URL is different, because it is often read without the file reference. The encoding is undone first:
      *
      * - Text is stored in UTF-8, also when it is given as bytes in a text encoding.
      * - Content in `base64`, `base64url`, or `hex` is stored as the bytes it stands for.
-     * - Bytes without an encoding, and compressed content, are stored as they are.
+     * - Any other bytes are stored as they are, without an encoding. That includes compressed content, and bytes that
+     *   aren't valid in the encoding of the file reference.
      *
      * If the filename ends in `.gz`, the result is then compressed, unless the content already is.
      *

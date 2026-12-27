@@ -45,7 +45,7 @@ export function decodeUtf16BE(data: TypedArrayView): string {
 export function decodeToString(data: TypedArrayView, encoding?: TextEncodingExt): string {
     assert(!isGZipped(data), 'Compressed content must be decompressed before its text is read.');
     const buf = toUint8Array(data);
-    const textEncoding = calcEncodingFromBom(buf) ?? encoding ?? guessEncoding(buf);
+    const textEncoding = calcTextEncoding(buf, encoding);
 
     switch (textEncoding) {
         case 'utf-16be':
@@ -63,6 +63,29 @@ export function decodeToString(data: TypedArrayView, encoding?: TextEncodingExt)
     }
 
     throw new UnsupportedEncodingError(textEncoding);
+}
+
+/**
+ * Decode bytes into text, like {@link decodeToString}, but only if nothing is lost.
+ *
+ * @returns the text, or `undefined` if the bytes are compressed or aren't valid in the encoding.
+ */
+export function decodeValidText(data: TypedArrayView, encoding?: TextEncodingExt): string | undefined {
+    if (isGZipped(data)) return undefined;
+    const text = decodeToString(data, encoding);
+    const buf = toUint8Array(data);
+    // `TextDecoder` doesn't know the name `utf16le`, only `utf-16le`.
+    const label = calcTextEncoding(buf, encoding).replace('utf16', 'utf-16');
+    try {
+        new TextDecoder(label, { fatal: true }).decode(buf);
+    } catch {
+        return undefined;
+    }
+    return text;
+}
+
+function calcTextEncoding(buf: Uint8Array<ArrayBuffer>, encoding: TextEncodingExt | undefined): TextEncodingExt {
+    return calcEncodingFromBom(buf) ?? encoding ?? guessEncoding(buf);
 }
 
 /** Most UTF-16 text starts with a character that has a zero byte, such as `68 00` for `h`. */
