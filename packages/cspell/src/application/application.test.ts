@@ -6,6 +6,8 @@ import streamConsumers from 'node:stream/consumers';
 import { pathToFileURL } from 'node:url';
 
 import type { Issue, RunResult } from '@cspell/cspell-types';
+import type { TestRoute } from '@internal/test-http-server';
+import { startTestHttpServer } from '@internal/test-http-server';
 import type { CheckTextInfo } from 'cspell-lib';
 import { getDefaultConfigLoader } from 'cspell-lib';
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
@@ -1060,24 +1062,37 @@ describe('Linter File Caching', () => {
         expect(reporterB.issues.map((issue) => issue.uri)).toEqual([pathToFileURL(r(dirB, 'notes.txt')).href]);
     });
 
-    test.each`
-        runs                                                                                                                      | root                   | comment
-        ${[run(['*.ts'], WithCache, fc(1, 0)), run(['*.{md,ts}'], WithCache, fc(2, 1)), run(['*.{md,ts}'], WithCache, fc(2, 2))]} | ${fr('cached-remote')} | ${'cached changing glob three runs U WWW'}
-    `('lint caching remote with $root $comment', { timeout: 60_000 }, async ({ runs, root }: TestCase) => {
+    test('cached results follow the remote config', async () => {
+        const routes: Record<string, TestRoute> = {
+            '/cspell-ext.json': {
+                headers: { etag: '"config"' },
+                body: JSON.stringify({
+                    dictionaryDefinitions: [{ name: 'remote-words', path: './words.txt' }],
+                    dictionaries: ['remote-words'],
+                }),
+            },
+            '/words.txt': { headers: { etag: '"words"' }, body: 'flurble\n' },
+        };
+        await using server = await startTestHttpServer(routes);
+        const root = await createTempFolder(import.meta.url, 'remote-config');
+        await fs.writeFile(r(root, 'cspell.json'), JSON.stringify({ import: [server.url('/cspell-ext.json').href] }));
+        await fs.writeFile(r(root, 'code.ts'), '// flurble\n');
+        await fs.writeFile(r(root, 'README.md'), 'flurble\n');
+
+        const options = { ...WithCache, root, cacheLocation: r(root, '.cspellcache') };
         const reporter = new InMemoryReporter();
-        const cacheLocation = tempLocation('.cspellcache');
-        await fs.rm(cacheLocation, { recursive: true }).catch(() => undefined);
 
-        let r = 0;
+        expect(await lint('*.ts')).toEqual(oc({ files: 1, cachedFiles: 0, issues: 0 }));
+        expect(await lint('*.{md,ts}')).toEqual(oc({ files: 2, cachedFiles: 1, issues: 0 }));
+        expect(await lint('*.{md,ts}')).toEqual(oc({ files: 2, cachedFiles: 2, issues: 0 }));
 
-        for (const run of runs) {
-            ++r;
-            const { fileGlobs, options, expected } = run;
-            const useOptions = { ...options, cacheLocation };
-            useOptions.root = root;
-            const result = await App.lint(fileGlobs, useOptions, reporter);
+        routes['/cspell-ext.json'].headers = { etag: '"changed"' };
+        expect(await lint('*.{md,ts}')).toEqual(oc({ files: 2, cachedFiles: 0, issues: 0 }));
+
+        async function lint(glob: string): Promise<RunResult> {
+            const result = await App.lint([glob], options, reporter);
             expect(reporter.errors).toEqual([]);
-            expect(result, `run #${r}`).toEqual(oc(expected));
+            return result;
         }
     });
 });
@@ -1140,4 +1155,4 @@ function sampleTests(): SampleTest[] {
     // cspell:enable
 }
 
-// cspell:ignore rootword ciword nestedword baseword closeword fooword colour zzextraword zzteamword envword specifiedword folderword zqxgenerated zqxnested zqxroot zqxwor zqxword
+// cspell:ignore flurble rootword ciword nestedword baseword closeword fooword colour zzextraword zzteamword envword specifiedword folderword zqxgenerated zqxnested zqxroot zqxwor zqxword
