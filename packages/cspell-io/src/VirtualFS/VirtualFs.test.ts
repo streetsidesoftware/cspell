@@ -11,6 +11,7 @@ import { getDefaultCSpellIO } from '../CSpellIONode.js';
 import { FileType } from '../models/Stats.js';
 import { toFileURL, urlBasename } from '../node/file/url.js';
 import { pathToSample as ps, pathToTemp } from '../test/test.helper.js';
+import { getUnreachableUrl } from '../test/testHttpServer.js';
 import { createVirtualFS, getDefaultVFileSystem } from './CVirtualFS.js';
 import { VFSErrorUnsupportedRequest } from './errors.js';
 import { FSCapabilityFlags } from './VFileSystem.js';
@@ -401,14 +402,18 @@ describe('VirtualFs', () => {
     });
 
     test.each`
-        url                                                                                   | expected
-        ${'https://raw.gitubusrcotent.com/streetsidesoftware/cspell/main/tsconfig.base.json'} | ${oc({ code: 'ENOTFOUND' })}
-        ${ps(__dirname, 'not-found.nf')}                                                      | ${oc({ code: 'ENOENT' })}
-    `('getStat with error $url', { timeout: 30_000 }, async ({ url, expected }) => {
+        url                              | expected
+        ${ps(__dirname, 'not-found.nf')} | ${oc({ code: 'ENOENT' })}
+    `('getStat with error $url', async ({ url, expected }) => {
         url = toFileURL(url);
         const fs = getDefaultVFileSystem();
         const r = fs.stat(url);
         await expect(r).rejects.toEqual(expected);
+    });
+
+    test('getStat of a server that cannot be reached', async () => {
+        const fs = getDefaultVFileSystem();
+        await expect(fs.stat(await getUnreachableUrl())).rejects.toEqual(oc({ code: 'ECONNREFUSED' }));
     });
 
     test('writeFile', async () => {
