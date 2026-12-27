@@ -113,9 +113,9 @@ builder asks the coordinator first.
 limited to the what and the why would be weak.
 
 **The session that owns the work decides on each finding.** It fixes what holds, and pushes back on what doesn't. It
-doesn't pass findings on undecided. When it's unsure, or the finding challenges the design, it asks the coordinator. A
-challenge to the design is picked up there, because that is where the design is kept. A finding goes to the maintainer
-only when the session is stuck.
+doesn't pass findings on undecided. When it's unsure, or the finding challenges the design, it asks the coordinator. The
+coordinator picks up a challenge to the design, because it keeps the design. The session that owns the work passes a
+finding to the maintainer only when it's stuck.
 
 **An edge case is checked before it costs time.** The owning session first checks whether something in cspell can run
 into it. If nothing can, it says so, and doesn't build for it. If something can, it says what, and shows the code when
