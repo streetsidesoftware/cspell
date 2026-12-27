@@ -1,4 +1,5 @@
 import type { TextEncoding } from 'cspell-io';
+import { toFileURL } from 'cspell-io';
 
 import { readTextFile } from '../fileSystem.js';
 import type { BufferEncoding } from '../Models/BufferEncoding.js';
@@ -44,6 +45,15 @@ export async function resolveDocumentToTextDocument(doc: Document): Promise<Text
     return documentToTextDocument(await resolveDocument(doc));
 }
 
+async function readDocument(filename: string, encoding?: DocumentEncoding): Promise<DocumentWithText> {
+    const text = await readTextFile(toFileURL(filename), encoding);
+    const uri = Uri.toUri(filename).toString();
+
+    return {
+        uri,
+        text,
+    };
+}
 export function resolveDocument(
     document: DocumentWithText | Document,
     encoding?: DocumentEncoding,
@@ -54,14 +64,12 @@ export function resolveDocument(
         throw new Error(`Unsupported schema: "${uri.scheme}", open "${uri.toString()}"`);
     }
     if (uri.scheme !== 'file') {
-        return readDocument(document.uri, encoding);
+        return readDocumentFromUrl(document.uri, encoding);
     }
-    // Normalize the drive letter, and drop a query or fragment.
-    const fileUri = Uri.toUri(Uri.uriToFilePath(uri)).toString();
-    return readDocument(fileUri, encoding);
+    return readDocument(Uri.uriToFilePath(uri), encoding);
 }
 
-async function readDocument(uri: string, encoding?: DocumentEncoding): Promise<DocumentWithText> {
+async function readDocumentFromUrl(uri: string, encoding?: DocumentEncoding): Promise<DocumentWithText> {
     const text = await readTextFile(Uri.documentUriToURL(uri), encoding);
     return { uri, text };
 }
