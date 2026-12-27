@@ -534,7 +534,7 @@ export interface LinterCliCommandOptions extends Omit<LinterCliOptions, 'config'
  * How much to trust configuration files that are code, and the reporters that configuration files list.
  *
  * - `full` - use all of them.
- * - `low` - use the ones from specified configuration files.
+ * - `low` - use the specified configuration files, and the reporters they list.
  * - `zero` - use none of them.
  */
 export type ConfigTrustLevel = 'full' | 'low' | 'zero';

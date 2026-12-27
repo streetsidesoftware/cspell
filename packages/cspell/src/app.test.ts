@@ -767,21 +767,21 @@ describe('Validate cli', () => {
             },
         );
 
-        test.each`
-            level     | reporter
-            ${'zero'} | ${'default'}
-            ${'zero'} | ${'@cspell/cspell-json-reporter'}
-        `('lint --trust-level $level --reporter $reporter shows the issues', async ({ level, reporter }) => {
-            const args = ['--trust-level', level, '--reporter', reporter];
-            const result = app.run(getCommander(), argv('lint', ...args, ...sample));
-            await expect(result).rejects.toThrow(app.CheckFailed);
-            expect(JSON.stringify(logger.normalizedHistory())).toContain('foundword');
-        });
+        test.each(['default', '@cspell/cspell-json-reporter'])(
+            'lint --trust-level zero --reporter %s shows the issues',
+            async (reporter) => {
+                const args = ['--trust-level', 'zero', '--reporter', reporter];
+                const result = app.run(getCommander(), argv('lint', ...args, ...sample));
+                await expect(result).rejects.toThrow(app.CheckFailed);
+                expect(JSON.stringify(logger.normalizedHistory())).toContain('foundword');
+            },
+        );
 
         test('lint --trust-level low --reporter uses a path', async () => {
             const args = ['--trust-level', 'low', '--reporter', silentReporter];
             const result = app.run(getCommander(), argv('lint', ...args, ...sample));
             await expect(result).rejects.toThrow(app.CheckFailed);
+            expect(JSON.stringify(logger.normalizedHistory())).not.toContain('foundword');
         });
 
         test('check reports an unknown CSPELL_TRUST_LEVEL once, not for a file', async () => {
