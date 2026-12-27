@@ -46,6 +46,8 @@ The routes are an object. Each key is a path that starts with `/`, and each valu
 Some common routes:
 
 ```ts
+import { gzipSync } from 'node:zlib';
+
 const routes = {
   // A compressed file.
   '/words.txt.gz': { body: gzipSync('one\ntwo\n') },
