@@ -1,11 +1,5 @@
-import type {
-    FileReference,
-    ReadFileOptionsOrEncoding,
-    TextFileResource,
-    UrlOrFilename,
-    UrlOrReference,
-} from './models/FileResource.js';
-import type { DirEntry, Stats } from './models/index.js';
+import type { FileReference, TextFileResource, UrlOrFilename, UrlOrReference } from './models/FileResource.js';
+import type { DirEntry, ReadFileOptionsOrEncoding, Stats } from './models/index.js';
 
 export interface CSpellIO {
     /**

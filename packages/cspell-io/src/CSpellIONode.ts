@@ -2,7 +2,7 @@ import { isServiceResponseSuccess, ServiceBus } from '@cspell/cspell-service-bus
 
 import { isFileReference, toFileReference, toFileResourceRequest } from './common/CFileReference.js';
 import { CFileResource, decodeFileResource } from './common/CFileResource.js';
-import { toReadFileOptions } from './common/readFileOptions.js';
+import { toReadFileOptions } from './common/index.js';
 import { compareStats } from './common/stat.js';
 import type { CSpellIO } from './CSpellIO.js';
 import { ErrorNotImplemented } from './errors/errors.js';
