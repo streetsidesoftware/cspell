@@ -74,6 +74,9 @@ characters.
 
 **Both give back a new file resource.** Its encoding matches its content, so it can be passed on to other code.
 
+**Decompressing is part of decoding.** Code that has a file resource with compressed content decodes it, wherever the
+resource came from.
+
 **Callers can encode as well as decode.** Otherwise each caller writes its own version.
 
 **Both are asynchronous.** A browser can only compress and decompress asynchronously.
@@ -87,9 +90,11 @@ is text, so its text encoding can be detected.
 ## Reading
 
 **A read gives back the content in its final form.** Code that uses a file resource needs either the text or the data.
-None of it needs the content compressed or in base64 today. So a read undoes the containers, such as `base64`, that the
-encoding names. Much of the code also needs the text synchronously, and decompressing is asynchronous, so the read does
-that work.
+None of it needs the content compressed or in base64 today. Much of it also needs the text synchronously, and decoding
+is asynchronous.
+
+**So a read decodes before it gives back the file resource.** The host only gives the content. `cspell-io` decodes it,
+waits for the result, and gives back that new file resource. The read has no decoding rules of its own.
 
 **The caller and the host each know a part of the encoding.** The caller knows what the content is. The host can know
 what was done to it on the way. The host's steps go on top of the caller's. A host may know nothing, and give back only
@@ -106,8 +111,10 @@ files needs the content in its final form. With `decompress: false`, the content
 **Compression that can't be detected has to be named.** If the content turns out not to be in that format, it is an
 error. Gzip can be detected, so this doesn't apply to it.
 
-The rules for when gzip is implied, without being named, aren't agreed yet. See the
-[open questions](./working-notes.md#open-questions).
+**Gzip can be implied.** Decoding undoes it without it being named in two places: around the whole content, and inside a
+container, such as `base64`, when the encoding doesn't say what the container holds.
+
+How many layers can be implied isn't agreed yet. See the [open questions](./working-notes.md#open-questions).
 
 ## Writing
 

@@ -8,11 +8,11 @@ source of truth.
 ## Where the work stands
 
 - The design is being discussed. Nothing is built.
-- The next part to work out is when gzip is implied.
+- The next part to work out is how many layers of gzip can be implied.
 
 ## To do
 
-- [ ] Agree on when gzip is implied.
+- [ ] Agree on how many layers of gzip can be implied.
 - [ ] Agree on what the work optimizes for, and write it in the design.
 - [ ] Go through the open questions that matter for the shape.
 - [ ] Fix UTF-16 text that is stored as UTF-8 when it's written through the virtual file system.
@@ -20,7 +20,7 @@ source of truth.
 
 ## Open questions
 
-- When is gzip implied, without being named? How many layers? See the proposal under Ideas.
+- How many layers of gzip can be implied? See the proposal under Ideas.
 - What does `decompress: false` do when `gzip` is named, or when it's inside base64?
 - How does an encoding in the read options combine with one in the file reference?
 - Where does a host name a step it added: in the reference, or when the file is read? If it did both, the step would
@@ -36,8 +36,7 @@ source of truth.
 
 Not agreed.
 
-- Gzip is implied only where the encoding says nothing about the content: around the whole, or inside the innermost step
-  when that is a container. One layer is undone in each place. Anywhere else, gzip has to be named.
+- One layer of gzip can be implied in each of the two places. A second one has to be named.
 - A stack is written as one string, separated by commas.
 - `decode(x)` means "decode using x". A call without an encoding uses the one the file resource has.
 - `isCompressed()` tells whether the content is compressed, so callers don't need to know which encodings compress.
@@ -54,8 +53,10 @@ None yet.
 
 ### Today's behavior that the design has to account for
 
-- A read undoes up to two layers of gzip in a row. The limit wasn't a design choice. No file compressed twice was found
-  in the repo or in the installed dictionaries.
+- Decoding undoes up to two layers of gzip in a row. The limit wasn't a design choice. No file compressed twice was
+  found in the repo or in the installed dictionaries.
+- A read through the virtual file system with the default provider decodes twice: once in `CSpellIO`, and once in the
+  virtual file system.
 - A write to a file whose name ends in `.gz` compresses the content, unless it already is compressed.
 - A string labeled `base64` is written in two ways. `CSpellIO` writes the bytes it stands for. The virtual file system
   writes the characters. Both drop the label. The design changes that.
