@@ -13,22 +13,15 @@ source of truth.
 ## To do
 
 - [ ] Agree on what the work optimizes for, and write it in the design.
-- [ ] Go through the open questions that matter for the shape.
+- [ ] Settle the public names and types.
 - [ ] Fix UTF-16 text that is stored as UTF-8 when it's written through the virtual file system.
 - [ ] Build the design.
 
 ## Open questions
 
-- What does `decompress: false` do when `gzip` is named, or when it's inside base64?
-- How does an encoding in the read options combine with one in the file reference?
-- Where does a host name a step it added: in the reference, or when the file is read? If it did both, the step would
-  count twice.
-- How are encodings handled in a `data:` URL?
-- Is the `charset` that a server sends used?
-- What happens when `gzip` is named, but the content isn't gzip? The earlier choice was to skip the step, because
-  `fetch` may have decompressed the content already.
-- How does a caller ask for less than decoding as far as it can?
+- What does the work optimize for?
 - What are the public names and types, and how is a stack written: as one string, or as a list?
+- How are encodings handled when a `data:` URL is written? Nothing in cspell writes one with an encoding.
 
 ## Ideas
 
@@ -42,6 +35,13 @@ Not agreed.
 - A read and `decode` take the same `decompress` option. The read passes it on.
 - Applying a container to a string that has no text encoding first turns the string into UTF-8. The result's encoding
   then has `utf8`, because at that point it is known.
+- With `decompress: false`, decoding stops when it reaches compressed content, named or not. It still undoes the steps
+  before that, such as `base64`.
+- A named `gzip` is skipped when the content isn't gzip, because `fetch` may have decompressed the content already.
+- When a read gets an encoding in its options and one in the file reference, the one in the options replaces the other,
+  as today. Nothing in cspell passes both.
+- A host names a step that it added when the file is read, not in the reference.
+- The `charset` that a server sends isn't used, as today.
 - A write to a file whose name ends in `.gz` still compresses the content, unless it already is compressed, as today.
 
 ## Decisions
