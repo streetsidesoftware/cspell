@@ -82,8 +82,8 @@ says how to read the text. The text doesn't have to be turned into a string. Tha
 **With an encoding, `decode` can go further.** The caller can know more than the file resource does. For example, the
 result is text in `utf8`, and the caller knows that the text is base64. `decode('base64')` then decodes it.
 
-**Calling `decode` again without an encoding changes nothing.** It returns the file resource that is already decoded.
-Only new information takes it further.
+**Calling `decode` again is for new information.** Without an encoding, a second call normally has nothing left to do,
+and returns the file resource that is already decoded.
 
 **Decompressing is part of decoding.** Code that has a file resource with compressed content decodes it, wherever the
 resource came from.
@@ -122,10 +122,13 @@ files needs the content in its final form. With `decompress: false`, the content
 **Compression that can't be detected has to be named.** If the content turns out not to be in that format, it is an
 error. Gzip can be detected, so this doesn't apply to it.
 
-**Gzip can be implied.** Decoding undoes it without it being named in two places: around the whole content, and inside a
-container, such as `base64`, when the encoding doesn't say what the container holds.
+**Decoding undoes one layer of gzip that isn't named.** It looks for gzip in two places:
 
-How many layers can be implied isn't agreed yet. See the [open questions](./working-notes.md#open-questions).
+- around the whole content, also when there is no encoding at all;
+- after a container such as `base64` or `hex`, before the next step that is named.
+
+For example, content that is labeled `utf8, base64` can hold gzip inside the base64. Decoding undoes the base64, finds
+the gzip, undoes it, and continues with `utf8`.
 
 ## Writing
 

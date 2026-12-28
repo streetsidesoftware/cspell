@@ -9,12 +9,10 @@ source of truth.
 
 - The design is being discussed. Nothing is built.
 - The next part to work out is the overall mechanics: how encode, decode, read, and write use the stack.
-- Implied gzip waits until then. It gets added where it fits.
 
 ## To do
 
 - [ ] Agree on the overall mechanics.
-- [ ] Then decide where implied gzip fits, if it is wanted.
 - [ ] Agree on what the work optimizes for, and write it in the design.
 - [ ] Go through the open questions that matter for the shape.
 - [ ] Fix UTF-16 text that is stored as UTF-8 when it's written through the virtual file system.
@@ -22,7 +20,6 @@ source of truth.
 
 ## Open questions
 
-- How many layers of gzip can be implied? See the proposal under Ideas.
 - What does `decompress: false` do when `gzip` is named, or when it's inside base64?
 - How does an encoding in the read options combine with one in the file reference?
 - Where does a host name a step it added: in the reference, or when the file is read? If it did both, the step would
@@ -30,17 +27,14 @@ source of truth.
 - How are encodings handled in a `data:` URL?
 - Is the `charset` that a server sends used?
 - What happens when `gzip` is named, but the content isn't gzip? The earlier choice was to skip the step, because
-  `fetch` may have decompressed the content already. It's open again, together with when gzip is implied.
+  `fetch` may have decompressed the content already.
 - How does a caller ask for less than decoding as far as it can?
-- What does decoding do when no step is named? It doesn't turn the content into text. What it does with gzip is open.
 - What are the public names and types, and how is a stack written: as one string, or as a list?
 
 ## Ideas
 
 Not agreed.
 
-- Decoding undoes gzip until the content is no longer gzip, up to a limit. Past the limit it fails. If it stopped after
-  one layer, calling `decode` again would find the next one and go further, which breaks a rule of the design.
 - A stack is written as one string, separated by commas.
 - `isCompressed()` tells whether the content is compressed, so callers don't need to know which encodings compress.
 
