@@ -194,9 +194,17 @@ signs:
 
 When a session suggested a design in one line and then continued, building started before the design.
 
-**A design can be small.** One file in a package is a design.
+**A design can be small.** A small design is still a folder with a `README.md`.
 
 ## Where a design lives
 
-**A design lives with what it affects.** A design about one package lives in that package. Any other design, such as one
-that changes several packages, lives under `docs/designs/`. The working notes go with their design.
+**A design lives with what it affects.** A design about one package lives in that package, under
+`packages/<package>/docs/designs/`. Any other design, such as one that changes several packages, lives under
+`docs/designs/` at the root of the repo. The structure is the same at both levels.
+
+**A design is a folder.** The folder is named for the feature. It holds a `README.md`, which is the design, and any file
+that supports the design. The working notes are one of those files, `working-notes.md`. One file for the design and the
+notes together didn't work: a session couldn't tell which part it owned, and which part could change.
+
+**A design isn't a description of how something works.** A description, such as how a package handles encodings, comes
+from the design and the code together, and it follows the code. It lives in the `docs/` folder, next to `designs/`.

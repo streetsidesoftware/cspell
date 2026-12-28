@@ -24,8 +24,7 @@ Working notes for [the design](./README.md). They aren't kept current once the w
   is open for what's out of scope: the guide says when to record it, but not where.
 - What happens when building shows that a decision in the notes is wrong? The design covers a wrong working choice, and
   a change that touches the design.
-- Does a small design, such as one file in a package, have working notes? Where in a package does a design go, and what
-  is the file called?
+- Does a small design have working notes?
 - Does the rule that a design isn't started unasked cover a person who contributes? The old guide let a person write a
   design to think before building. The design, and the new guide, speak only of sessions.
 - Which word does the guide use for an agreed choice in a design? "When the feature is finished" says to keep each
@@ -53,7 +52,6 @@ Not agreed. They came up in the discussion, or follow from it.
   repo.
 - The roles are called "coordinator" and "builder". The person who decides is called "the maintainer".
 - The three kinds of entry in the notes are called "idea", "working choice", and "decision".
-- Under `docs/designs/`, a design and its notes are `README.md` and `working-notes.md` in one folder.
 - The coordinator is the one who deletes finished notes, or marks them finished and leaves them.
 - The design questions stay at their path, as background for the discussion. They are no longer a list to work through.
 - The sections of the guide that the design doesn't discuss are kept. "When the feature is finished" changed in three
@@ -79,7 +77,6 @@ Not agreed. They came up in the discussion, or follow from it.
   were closed.
 - A brief written by another session carried that session's own ideas as if they were agreed. Most corrections that
   followed were against ideas from the brief.
-- A design that followed none of the template, one file in a package, read clearly.
 
 [#9945]: https://github.com/streetsidesoftware/cspell/pull/9945
 [#9946]: https://github.com/streetsidesoftware/cspell/pull/9946
