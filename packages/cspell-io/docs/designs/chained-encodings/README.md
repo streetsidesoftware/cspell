@@ -30,6 +30,8 @@ its own.
 - **Encoding:** the steps that were applied to the content. A step is a text encoding or a container.
 - **Text encoding:** how text was turned into bytes, such as `utf8` or `utf16le`.
 - **Container:** a format that holds binary data, such as `base64`, `hex`, or `gzip`. It doesn't say what the data is.
+- **Implicit encoding:** an encoding that the content itself shows by its first bytes. There are two: a byte order mark,
+  which shows a text encoding such as `utf16le`, and the bytes that every gzip file starts with.
 - **Host:** what reads and stores the files for `cspell-io`, such as VS Code, Node.js, or a server.
 
 ## Overview
@@ -61,8 +63,8 @@ example, the text encoding of a dictionary file is often unknown.
 **An encoding is taken as it is given.** Someone who names one gives us information that we might not have otherwise. It
 isn't second-guessed, and malformed data isn't supported.
 
-**A byte order mark overrides the text encoding that was named.** It is an encoding that is already stored in the
-content.
+**An implicit encoding counts, even when nobody named it.** It is already stored in the content. A byte order mark
+overrides the text encoding that was named. Gzip is undone as described in [Decompressing](#decompressing).
 
 **Every container counts.** Base64 applied twice isn't the same as base64 applied once.
 
@@ -125,7 +127,7 @@ files needs the content in its final form. With `decompress: false`, the content
 **Compression that can't be detected has to be named.** If the content turns out not to be in that format, it is an
 error. Gzip can be detected, so this doesn't apply to it.
 
-**Decoding undoes one layer of gzip that isn't named.** It looks for gzip in two places:
+**Decoding undoes one layer of implicit gzip.** It looks for it in two places:
 
 - around the whole content, also when there is no encoding at all;
 - after a container such as `base64` or `hex`, before the next step that is named.
