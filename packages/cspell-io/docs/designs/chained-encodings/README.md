@@ -27,6 +27,8 @@ its own.
 
 ## Terms
 
+- **Content:** a string or bytes. When it is a string, the text encoding on top of its stack is applied when it is
+  turned into bytes.
 - **Encoding:** the steps that were applied to the content. A step is a text encoding or a container.
 - **Text encoding:** how text was turned into bytes, such as `utf8` or `utf16le`.
 - **Container:** a format that holds binary data, such as `base64`, `hex`, or `gzip`. It doesn't say what the data is.
@@ -85,8 +87,8 @@ characters.
 **The encoding normally names the implicit ones too.** Content that is stored correctly has `gzip` and `utf16le` in its
 encoding. The implicit encoding then confirms the named one. They are the same step, not two.
 
-**An implicit encoding that was left out still counts.** It is stored in the content. Decoding uses it, and adds it to
-the encoding of the result when it still applies.
+**An implicit encoding that was left out still counts.** It is stored in the content, and decoding uses it. A text
+encoding that a byte order mark shows is added to the encoding of the result, because the result still has it.
 
 **A byte order mark overrides the text encoding that was named.** The content shows which one it is.
 
@@ -98,12 +100,13 @@ How many layers of gzip decoding undoes is described in [Decompressing](#decompr
 
 ## Encoding and decoding
 
-**Both give back a new file resource.** Its encoding matches its content, so it can be passed on to other code. There is
-one kind of file resource, not one for decoded and one for encoded content. The encoding tells which steps are left.
+**Neither changes the file resource it is given.** The result has an encoding that matches its content, so it can be
+passed on to other code. There is one kind of file resource, not one for decoded and one for encoded content. The
+encoding tells which steps are left.
 
 **Without an encoding, `decode` goes as far as it can.** It uses the encoding of the file resource. It ends when no
-container is left: with data, or with text in its text encoding. The text encoding stays in the encoding, because it
-says how to read the text. The text doesn't have to be turned into a string. That is an optimization.
+named container is left: with data, or with text in its text encoding. The text encoding stays in the encoding, because
+it says how to read the text. The text doesn't have to be turned into a string. That is an optimization.
 
 **With an encoding, `decode` can go further.** The caller can know more than the file resource does. For example, the
 result is text in `utf8`, and the caller knows that the text is base64. `decode('base64')` then decodes it.
@@ -134,7 +137,8 @@ None of it needs the content compressed or in base64 today. Much of it also need
 is asynchronous.
 
 **So a read decodes before it gives back the file resource.** The host only gives the content. `cspell-io` decodes it,
-waits for the result, and gives back that new file resource. The read has no decoding rules of its own.
+waits for the result, and gives back that new file resource. The read has no decoding rules of its own. It passes its
+options on to `decode`.
 
 **The caller and the host each know a part of the encoding.** The caller knows what the content is. The host can know
 what was done to it on the way. The host's steps go on top of the caller's. A host may know nothing, and give back only
@@ -145,13 +149,13 @@ tell whether it had been applied or ignored.
 
 ## Decompressing
 
-**The `decompress` option says whether a read decompresses. It is enabled by default**, because the code that reads
+**The `decompress` option says whether decoding decompresses. It is enabled by default**, because the code that reads
 files needs the content in its final form. With `decompress: false`, the content stays compressed.
 
 **Compression that can't be detected has to be named.** If the content turns out not to be in that format, it is an
 error. Gzip can be detected, so this doesn't apply to it.
 
-**Decoding undoes one layer of implicit gzip.** It looks for it in two places:
+**Decoding undoes one layer of implicit gzip in each of two places:**
 
 - around the whole content, also when there is no encoding at all;
 - after a container such as `base64` or `hex`, before the next step that is named.
@@ -159,7 +163,7 @@ error. Gzip can be detected, so this doesn't apply to it.
 For example, content that is labeled `utf8, base64` can hold gzip inside the base64. Decoding undoes the base64, finds
 the gzip, undoes it, and continues with `utf8`.
 
-Each call undoes one layer. Data that was compressed three times, with no encoding given, takes three calls.
+Data that was compressed three times, with no encoding given, takes three calls.
 
 ## Writing
 

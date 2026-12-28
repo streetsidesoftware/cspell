@@ -39,7 +39,10 @@ Not agreed.
 
 ## Working choices
 
-None yet.
+- A read and `decode` take the same `decompress` option. The read passes it on.
+- Applying a container to a string that has no text encoding first turns the string into UTF-8. The result's encoding
+  then has `utf8`, because at that point it is known.
+- A write to a file whose name ends in `.gz` still compresses the content, unless it already is compressed, as today.
 
 ## Decisions
 
