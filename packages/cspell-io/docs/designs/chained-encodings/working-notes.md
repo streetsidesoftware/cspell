@@ -36,6 +36,9 @@ source of truth.
 
 Not agreed.
 
+- There are two kinds of file resources: one that is fully decoded, and one that is decodable. Decoding a decodable one
+  gives a decoded one. Today's `DecodableTextFileResource` is what a read gives back, so it's already decoded, and its
+  name says the opposite.
 - One layer of gzip can be implied in each of the two places. A second one has to be named.
 - A stack is written as one string, separated by commas.
 - `decode(x)` means "decode using x". A call without an encoding uses the one the file resource has.
