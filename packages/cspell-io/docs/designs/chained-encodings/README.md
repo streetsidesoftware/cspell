@@ -76,6 +76,10 @@ characters.
 
 **Both are asynchronous.** A browser can only compress and decompress asynchronously.
 
+**Decoding doesn't guess that content is text.** It can be binary data, such as a compiled dictionary. Decoding gives
+text only when a named step or a byte order mark says so. Asking for the text is different: the caller then says that it
+is text, so its text encoding can be detected.
+
 **They don't depend on the file system.** They have to work with any host.
 
 ## Reading
@@ -95,7 +99,8 @@ could tell whether it had been applied or ignored.
 **The `decompress` option says whether a read decompresses. It is enabled by default.** Code that reads a file doesn't
 have to know that the file is compressed. With `decompress: false`, the content stays compressed.
 
-**Compression that can't be detected has to be named.** Content that isn't in the named format is an error.
+**Compression that can't be detected has to be named.** If the content turns out not to be in that format, it is an
+error. Gzip can be detected, so this doesn't apply to it.
 
 The rules for when gzip is implied, without being named, aren't agreed yet. See the
 [open questions](./working-notes.md#open-questions).

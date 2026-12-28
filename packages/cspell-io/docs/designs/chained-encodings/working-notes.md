@@ -25,7 +25,9 @@ source of truth.
 - How does an encoding in the read options combine with one in the file reference?
 - How are encodings handled in a `data:` URL?
 - Is the `charset` that a server sends used?
-- What does decoding do when no step is named?
+- What happens when `gzip` is named, but the content isn't gzip? The earlier choice was to skip the step, because
+  `fetch` may have decompressed the content already. It's open again, together with when gzip is implied.
+- What does decoding do when no step is named? It doesn't turn the content into text. What it does with gzip is open.
 - What are the public names and types, and how is a stack written: as one string, or as a list?
 
 ## Ideas
