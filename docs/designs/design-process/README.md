@@ -2,24 +2,24 @@
 
 ## What
 
-Rework how a cspell feature is designed: the [guide](../../feature-design.md), the
-[design questions](../../design-questions.md), the `feature-design` skill, and the other text that says when to suggest
-a design. The rework covers how a design is discussed, written down, kept, passed on, and reviewed, and when and where
-one is written.
+Rework how a cspell feature is designed: the [guide](../../feature-design.md), the [design
+questions](../../design-questions.md), the `feature-design` skill, and the other text that says when to suggest a
+design. The rework covers how a design is discussed, written down, kept, passed on, and reviewed, and when and where one
+is written.
 
 ## Why
 
 Over several features, designing with coding agents went wrong in the same ways:
 
-- **The work lost its direction.** A session followed the steps, and lost sight of what was being built.
+- **The work lost its direction.** A session followed the steps, and forgot what was being built.
 - **Questions came before background.** The maintainer was given options to pick from before having what was needed to
   answer.
-- **Choices hardened.** A choice made only to keep moving was later treated as final, even when new information showed a
-  better one.
+- **Choices became fixed.** A choice made only to keep moving was later treated as final, even when new information
+  showed a better one.
 - **Building started before there was a design.** Pull requests were opened on single answers, and had to be closed.
 - **A design was lost when it was passed on.** It was clear in the session that worked it out, and unclear to the one
   that had to build it.
-- **Keeping documents in step with the code cost more than it gave.**
+- **Updating the documents each time the code changed took a lot of time, and added little.**
 
 The current guide leads to some of this. It moves forward by settling a list of questions. It has one kind of decision.
 It doesn't say who keeps the documents.
@@ -33,8 +33,7 @@ coding-agent session that holds the design. The discussion goes in this order:
 2. **The shape.** The parts of the design, its structure, and which parts matter.
 3. **The details.** Only the ones that matter, once the shape is agreed.
 
-The order is a direction, not a wall. A detail can come up early without harm. It gets noted, and the discussion goes
-back to where it was.
+The order isn't strict. A detail can come up early. It gets noted, and the discussion goes back to where it was.
 
 The work produces two documents. The design holds what is being built and why. The working notes hold where the work
 stands. The coordinator keeps both. Builders, the sessions or people who write the code, work from them and report back.
@@ -54,23 +53,27 @@ The parts:
 answer given without the background is a guess, and a list of questions hides what the design is for.
 
 **The what and the why stay in use.** They are settled first, and every later step is checked against them. Most
-corrections in past designs were a return to "what are we trying to do here?"
+corrections in past designs went back to "what are we trying to do here?"
 
 **The shape is discussed, not picked from a list.** The discussion stays on what is being built, its structure, and its
-parts. Ways to build it come up along the way, as examples. They are noted as ideas. One is agreed when it needs to be,
-not because a step asks for a winner. Comparing approaches made an early choice look final.
+parts. Ways to build it come up during the discussion, as examples. They are noted as ideas. One is agreed when it needs
+to be, not because a step says to choose one. Comparing approaches made an early choice look final.
 
-**Several rounds are fine.** A good design is found together, and it takes a few passes. Finding the right concept is
-often what makes the rest fall into place.
+**Several rounds are fine.** A good design is found together, and that takes several rounds. Finding the right concept
+often makes the rest clear.
 
 ## The design and the working notes
 
-**The design holds the what, the why, and what was agreed about structure and shape.** It's worded firmly, so someone
-can build from it. If the design is right, building doesn't change it.
+**The design holds the what, the why, and what was agreed about structure and shape.** Its wording is clear and
+definite, so someone can build from it. If the design is right, building doesn't change it.
 
-**A word is checked before it goes into the design.** A discussion makes up shorthand, and that's fine in the chat. A
-term in the design has to be the plain, common word for the thing. Most readers aren't native English speakers, and a
-word that takes working out gets in the way of the decision it names.
+**Words are checked before they go into the design.** A discussion creates its own shorthand: short names for the things
+being discussed. That's fine in the chat. In the design, the choice of words matters. Before a word from the discussion
+is written into the design, check that readers will know it. Most readers aren't native English speakers.
+
+**A design can have a section for its terms.** When a word could mean several things, the design says which meaning it
+uses. For example, in a design about reading files, "encoding" means a character encoding or a binary format, and
+nothing else.
 
 **Code names stay out of the design.** Class, function, and parameter names go in the working notes. The exception is a
 name that is the what: when the design is about a class, its name is part of what is being built.
@@ -79,8 +82,8 @@ name that is the what: when the design is about a class, its name is part of wha
 which kind it is:
 
 - **An idea:** something that came up. It isn't agreed.
-- **A working choice:** the choice for now, made to keep moving. It can be reopened at any time, without having to
-  justify going back.
+- **A working choice:** the choice for now, made so the work can continue. It can be reopened at any time, without
+  giving a reason.
 - **A decision:** agreed and firm, about how the feature is built.
 
 They also hold the open questions, what is left to do, and who is building what.
@@ -88,21 +91,21 @@ They also hold the open questions, what is left to do, and who is building what.
 **Where an agreed thing goes depends on what it's about, not on how firm it is.** What is being built, its structure,
 and its shape go in the design. How it's built goes in the notes, as a decision.
 
-**The notes exist so the work outlasts its coordinator.** When a coordinator goes away, another one takes over from the
-design and the notes. That is also the test for the notes: a new coordinator can carry on from them. They don't need
-more polish than that.
+**The notes exist so the work can continue without its coordinator.** When a coordinator is no longer available, another
+one takes over from the design and the notes. That is also the test for the notes: a new coordinator can continue from
+them. They don't need to be better than that.
 
 **A snapshot can be merged.** A design that has most of its pieces but isn't final is fine to merge. The work continues
 in the next pull request. An open pull request is also a good place to keep work in progress.
 
-**Finished notes can be deleted.** When the feature is finished, the notes have done their job. What was built, and
+**Finished notes can be deleted.** When the feature is finished, the notes are no longer needed. What was built, and
 why, is in the design. How it was built is in the code.
 
 ## The coordinator and the builders
 
 **One coordinator keeps the design and the notes.** Several builders can work at the same time. If each one edited the
-notes, the notes would be spread over their pull requests, or builders would change each other's. One hand on the
-documents avoids both.
+notes, the notes would be spread over their pull requests, or builders would change each other's. With one coordinator
+editing the documents, neither happens.
 
 **A builder reports to the coordinator by message.** The coordinator checks the report against the design, and updates
 the notes. The design doesn't need to follow every code change.
@@ -113,18 +116,18 @@ the builder asks the coordinator first.
 
 ## Reviews and edge cases
 
-**Reviewers aren't restricted.** They look at how the feature is built, raise edge cases, and can be picky. A reviewer
-limited to the what and the why would be weak.
+**Reviewers aren't restricted.** They look at how the feature is built, raise edge cases, and can question small things.
+A reviewer limited to the what and the why would find less.
 
-**The session that owns the work decides on each finding.** It fixes what holds, and pushes back on what doesn't. It
-doesn't pass findings on undecided. When it's unsure, or the finding challenges the design, it asks the coordinator. The
-coordinator picks up a challenge to the design, because it keeps the design. The session that owns the work passes a
-finding to the maintainer only when it's stuck.
+**The session that owns the work decides on each finding.** It fixes a finding that is right, and says why when one is
+wrong. It doesn't pass findings on undecided. When it's unsure, or the finding challenges the design, it asks the
+coordinator. The coordinator handles a challenge to the design, because it keeps the design. The session that owns the
+work passes a finding to the maintainer only when it can't resolve it.
 
-**An edge case is checked before it costs time.** The owning session first checks whether something in cspell can run
-into it. If nothing can, it says so, and doesn't build for it. If something can, it says what, and shows the code when
-it asks for a decision. A real case that doesn't change a decision is recorded in the notes: a builder reports it to
-the coordinator.
+**An edge case is checked before time is spent on it.** The owning session first checks whether the case can happen in
+cspell. If it can't, the session says so, and doesn't build for it. If it can, the session says how, and shows the code
+when it asks for a decision. A real case that doesn't change a decision is recorded in the notes: a builder reports it
+to the coordinator.
 
 ## When to suggest a design
 
@@ -138,11 +141,11 @@ signs:
 - work that takes several pull requests, or several builders;
 - design questions that keep coming up while building.
 
-Carrying on after a one-line suggestion is how building got ahead of the design.
+When a session suggested a design in one line and then continued, building started before the design.
 
 **A design can be small.** One file in a package is a design.
 
 ## Where a design lives
 
-**A design lives with what it affects.** A design about one package lives in that package. Any other design, such as
-one that changes several packages, lives under `docs/designs/`. The working notes go with their design.
+**A design lives with what it affects.** A design about one package lives in that package. Any other design, such as one
+that changes several packages, lives under `docs/designs/`. The working notes go with their design.
