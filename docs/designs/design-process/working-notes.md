@@ -29,7 +29,7 @@ Working notes for [the design](./README.md). They aren't kept current once the w
   later", "Keep security details out", and "Designs and RFCs"?
 - Do the existing designs and their working notes stay as they are? [#9945] already adds a What to each of them.
 - In which section does a design record what's out of scope? The guide says when to record it, but not where.
-- What applies when the message that passes work on differs from the design and the notes? The design says a builder is
+- What applies when a handover message differs from the design and the notes? The design says a builder is
   given both documents and is told its part. It doesn't cover a message that says something else.
 - What happens when building shows that a decision in the notes is wrong? The design covers a wrong working choice, and
   a change that touches the design.
@@ -93,7 +93,7 @@ Found by reading the guide, the design questions, and the skill. Named by sectio
 
 - A design that had no what and no why at the start improved its parts for a long time without agreeing what they were
   for.
-- A design was worked out in one session and passed on in a note. The note left out the what, the why, and the concept,
+- A design was worked out in one session and handed over in a note. The note left out the what, the why, and the concept,
   and listed a proposal as agreed. The session that received it built on single answers, and its pull requests were
   closed.
 - A brief written by another session carried that session's own ideas as if they were agreed. Most corrections that

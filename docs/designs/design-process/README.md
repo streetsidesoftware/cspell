@@ -4,7 +4,7 @@
 
 Rework how a cspell feature is designed: the [guide](../../feature-design.md), the [design
 questions](../../design-questions.md), the `feature-design` skill, and the other text that says when to suggest a
-design. The rework covers how a design is discussed, written down, kept, passed on, and reviewed, and when and where one
+design. The rework covers how a design is discussed, written down, kept, handed over, and reviewed, and when and where one
 is written.
 
 ## Why
@@ -18,7 +18,7 @@ Over several features, designing with coding agents went wrong in the same ways:
   information showed a better one.
 - **Building started before there was a design.** A pull request was opened as soon as one question was answered. Those
   pull requests had to be closed.
-- **A design was lost when it was passed on.** It was clear in the session that worked it out, and unclear to the one
+- **A design was lost in a handover.** It was clear in the session that worked it out, and unclear to the one
   that had to build it.
 - **Updating the documents each time the code changed took a lot of time, and added little.**
 
@@ -68,9 +68,15 @@ often makes the rest clear.
 **The design holds the what, the why, and what was agreed about structure and shape.** Its wording is clear and
 definite, so someone can build from it. If the design is right, building doesn't change it.
 
-**Words are checked before they go into the design.** A discussion creates its own shorthand: short names for the things
-being discussed. That's fine in the chat. In the design, the choice of words matters. Before a word from the discussion
-is written into the design, check that readers will know it. Most readers aren't native English speakers.
+**A design is written for a competent, experienced engineer.** The reader knows data structures, algorithms, memory
+management, and the concepts of TypeScript, and makes the usual trade-offs without help. A design can refer to a
+concept, or point toward one. It doesn't teach it.
+
+**A design uses the terms.** These are the terms of software, of spell checking and grammar, and of documentation. The
+design doesn't explain them. A term is more exact than a description that avoids it.
+
+**An idiom or shorthand is checked before it goes into the design.** Shorthand comes up in a discussion, and that's fine
+in the chat. Most readers aren't native English speakers. They know the terms, and an idiom makes them guess.
 
 **A design can have a section for its terms.** It says what a word means in that design, when the word could mean
 several things. For example, in a design about reading files, "encoding" covers a character encoding and a binary
@@ -120,8 +126,8 @@ the builder asks the coordinator first.
 
 ## Reviews and edge cases
 
-**Reviewers aren't restricted.** They look at how the feature is built, raise edge cases, and can question small things.
-A reviewer limited to the what and the why would find less.
+**Reviewers aren't restricted.** They look at how the feature is built, raise edge cases, and can be strict about
+details. A reviewer limited to the what and the why would find less.
 
 **The session that owns the work decides on each finding.** It fixes a finding that is right, and says why when one is
 wrong. It doesn't pass findings on undecided. When it's unsure, or the finding challenges the design, it asks the
