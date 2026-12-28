@@ -141,8 +141,10 @@ A design states three things. A builder that isn't told one of them decides it, 
 - **With a section for its terms, when it needs one.** It says what a word means in this design, when the word could
   mean several things. For example, in a design about reading files, "encoding" covers a character encoding and a binary
   format, and nothing else. A term used across the repo goes in the [glossary](./glossary.md).
-- **Without code names.** Class, function, and parameter names go in the working notes. The exception is a name that is
-  the what: a config option, a CLI flag, an export of a published package, or a class the design is about.
+- **With a name only when the name is part of what is being designed.** That covers what a published package exposes,
+  such as a class, an interface, a function, or a constant, and a config option or a CLI flag. Internal names, such as
+  variables, helper functions, and private classes, go in the working notes. In a design they read as fixed. A builder
+  follows them as a detailed specification, and every rename in the code becomes a change to the design.
 
 ### The layout
 
@@ -354,7 +356,7 @@ reasons.
 - Keep each decision with its reason.
 - Keep an idea that wasn't chosen only when it's a real lesson that would save the next person from repeating it, and
   write it in the decision's text. A list of rejected ideas reads as a firm ruling, and can stop a later improvement.
-- Remove what only restates the code, such as function names and internal steps. How it was built is in the code.
+- Remove what only restates the code, such as internal names and internal steps. How it was built is in the code.
 - Settle or drop each open question in the working notes. Open an issue only for a real problem someone would act on.
 - Delete the working notes, or set their status to `Status: finished`.
 - Finish each part's own file the same way, and delete one that no longer adds anything.
