@@ -103,7 +103,7 @@ Keep the design out of the user's checkout, so it never sits as uncommitted chan
 - **Do:** mark each entry in the notes as an idea, a working choice, or a decision. Keep the open questions, what is
   left to do, and who is building what.
 - **Check** the design's wording before each push: clear and definite, the terms used, no idiom or shorthand a reader
-  might not know, and a name only when it's part of what is being designed. Other internal names go in the notes.
+  might not know, and a name only when it's part of what is being designed.
 - **Check** the notes with one test: could a new coordinator continue from the design and the notes alone? They don't
   need to be better than that.
 - **Do:** make minor changes yourself, such as fixing the wording of the design, or adding to and clarifying the notes.
