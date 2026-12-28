@@ -73,12 +73,14 @@ often makes the rest clear.
 **The design holds the what, the why, and what was agreed about structure and shape.** Its wording is clear and
 definite, so someone can build from it. If the design is right, building doesn't change it.
 
-**A design states its scope, what the work optimizes for, and what the structure it touches is for.** The scope says how
-far the change reaches: a focused change, or a broader one. What the work optimizes for can be correctness, the smallest
-change, or something else. A builder that isn't told chooses one, and doesn't say which. The code shows the shape of a
-structure, not its purpose. Two data structures with the same signature can have different purposes, such as one for
-reading and one for writing. A layer can exist to separate concerns, so that the higher levels don't depend on the
-details of the lower ones.
+**A design states its scope, what the work optimizes for, and what the structure it touches is for.** A builder that
+isn't told one of them decides it, and doesn't say what it decided.
+
+- **The scope.** How far the change reaches: a focused change, or a broader one.
+- **What the work optimizes for.** It can be correctness, the smallest change, or something else.
+- **What the structure is for.** The code shows the shape of a structure, not its purpose. Two data structures with the
+  same signature can have different purposes, such as one for reading and one for writing. A layer can exist to separate
+  concerns, so that the higher levels don't depend on the details of the lower ones.
 
 **A design is written for a competent, experienced engineer.** The reader knows data structures, algorithms, memory
 management, and the concepts of TypeScript, and makes the usual trade-offs without help. A design can refer to a
@@ -142,13 +144,13 @@ the difference. The coordinator corrects the message, or updates the documents.
 works out its understanding. Then it sends that to the coordinator, and asks whether it matches. Building from
 instructions, without considering whether they are the right thing to build, produces low-quality code.
 
-**A builder stops and goes back to the coordinator when it sees a sign that it has lost the overall structure.** It says
-what its approach optimizes for when it proposes or reports one. The signs:
+**A builder stops and goes back to the coordinator when it sees a sign that it is no longer considering the overall
+structure.** The signs:
 
-- It is about to break a separation of concerns, such as crossing a layer.
-- It is about to merge two things because they have the same shape.
-- It is adding one more parameter to a chain of calls, where a field in the options already passed would do.
-- It is changing code only to make a test pass.
+- a change that makes a higher level depend on the details of a lower one;
+- two things about to be merged because they have the same shape;
+- one more parameter added to a chain of calls, where a field in the options already passed would do;
+- repeated changes to get a test to pass, without looking at the overall problem.
 
 **A builder reports to the coordinator by message.** The coordinator checks the report against the design, and updates
 the notes. The design doesn't need to follow every code change.
