@@ -251,7 +251,7 @@ interface ReporterCommandLineOptions {
      */
     unique?: boolean;
     /**
-     * root directory, defaults to `cwd`
+     * The folder that paths are relative to. Default: the current working directory.
      */
     root?: string;
 }

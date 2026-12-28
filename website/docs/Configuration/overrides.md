@@ -30,11 +30,12 @@ See [Understanding CSpell Globs](../globs.md) for glob syntax.
 A file is also skipped -- regardless of `overrides` or other settings -- if CSpell determines it to be binary,
 or of a known binary / generated file type.
 
-Files that are symbolic links, or are in a linked directory under the root, are skipped too. Glob searches don't go
-through symbolic links unless `--glob-symlinks` is used or the environment variable `CSPELL_GLOB_SYMLINKS=true` is set.
-To check `--file`, `--files`, or `--file-list` documents referenced by symbolic links, use `--follow-symlinks` or set
-the environment variable `CSPELL_FOLLOW_SYMLINKS=true`. `--no-follow-symlinks` overrides the environment variable. A
-`--file-list` file that is referenced by a symbolic link is an error unless links are followed.
+Files that are symbolic links, or are in a linked directory under the current directory, are skipped too. Glob
+searches don't go through symbolic links unless `--glob-symlinks` is used or the environment variable
+`CSPELL_GLOB_SYMLINKS=true` is set. To check `--file`, `--files`, or `--file-list` documents referenced by symbolic
+links, use `--follow-symlinks` or set the environment variable `CSPELL_FOLLOW_SYMLINKS=true`. `--no-follow-symlinks`
+overrides the environment variable. A `--file-list` file that is referenced by a symbolic link is an error unless links
+are followed.
 
 ## Step 2: Determine the Settings and Check the Document
 
@@ -59,11 +60,12 @@ settings (see [Merge Rules](#merge-rules) below for how array-like settings are 
 
 Where the search for the nearest configuration stops:
 
-- With `--config <file>` or `CSPELL_CONFIG_PATH`, the search stops at the root (the current directory, `--root`, or
-  `CSPELL_ROOT`) without looking in it. The configuration files in the root and the folders above it aren't loaded.
+- With `--config <file>` or `CSPELL_CONFIG_PATH`, the search stops at the current directory without looking in it. The
+  configuration files in the current directory and the folders above it aren't loaded.
   Configuration files deeper in the project still apply.
 - With `--stop-config-search-at <dir>`, the search stops at `<dir>`, after looking in it. With `--config`, a `<dir>`
-  at or above the root takes the place of the root, so the search looks in the root and the folders above it, up to
+  at or above the current directory takes its place, so the search looks in the current directory and the folders
+  above it, up to
   `<dir>`.
 
 So the settings in a `cspell.json` next to a file, or in a folder above it, override the configuration loaded at
