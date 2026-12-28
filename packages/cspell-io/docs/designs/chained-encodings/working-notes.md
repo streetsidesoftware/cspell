@@ -8,11 +8,13 @@ source of truth.
 ## Where the work stands
 
 - The design is being discussed. Nothing is built.
-- The next part to work out is how many layers of gzip can be implied.
+- The next part to work out is the overall mechanics: how encode, decode, read, and write use the stack.
+- Implied gzip waits until then. It gets added where it fits.
 
 ## To do
 
-- [ ] Agree on how many layers of gzip can be implied.
+- [ ] Agree on the overall mechanics.
+- [ ] Then decide where implied gzip fits, if it is wanted.
 - [ ] Agree on what the work optimizes for, and write it in the design.
 - [ ] Go through the open questions that matter for the shape.
 - [ ] Fix UTF-16 text that is stored as UTF-8 when it's written through the virtual file system.
