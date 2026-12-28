@@ -115,6 +115,11 @@ why, is in the design. How it was built is in the code.
 notes, the notes would be spread over their pull requests, or builders would change each other's. With one coordinator
 editing the documents, neither happens.
 
+**The coordinator makes minor changes, and raises a change of direction with the maintainer.** It changes the working
+notes as builders bring more information: it adds to them, removes from them, and clarifies them. It makes minor changes
+to the design, such as fixing the wording. A change that affects the overall design, or the overall approach, goes back
+to the maintainer for review.
+
 **A builder is given the whole design and the working notes, and is told which part to work on.** The design and the
 notes give the direction.
 
