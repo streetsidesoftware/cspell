@@ -2,8 +2,9 @@
 
 ## What
 
-Change where cspell replaces `${env:NAME}`, what happens when it can't, and how paths from config files are shown in the
-output. Also add a way to disable the substitution. Anchors, such as `~` and `${cwd}`, don't change.
+Change where cspell replaces `${env:NAME}`, what happens when it can't, and how the output shows substituted paths and
+the locations of dictionaries. Also add a way to disable the substitution. Anchors, such as `~` and `${cwd}`, don't
+change.
 
 ## Why
 
