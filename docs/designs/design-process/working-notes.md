@@ -49,6 +49,8 @@ Not agreed. They came up in the discussion, or follow from it.
 - A session that finds a problem in something another session owns sends it there, and doesn't make its own fix. This
   is already done in practice. What it means to own something, and how a session comes to own it, isn't worked out.
 - A coordinator can own a concept only once the concept is agreed. Before that, it can only collect findings.
+- The coordinator compares what a builder says its approach optimizes for with what the design says the work optimizes
+  for.
 
 ## Working choices
 
