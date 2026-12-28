@@ -20,6 +20,11 @@ Over several features, designing with coding agents went wrong in the same ways:
   pull requests had to be closed.
 - **A design was lost in a handover.** It was clear in the session that worked it out, and unclear to the one
   that had to build it.
+- **A builder built without understanding.** It was given instructions and built them, without considering whether they
+  were the right thing to build. The code that results lowers the quality of the repository. The effect compounds: the
+  lower the quality, the more the next session has to guess.
+- **What a builder optimized for was hidden.** One session optimized for a single copy of a data structure. It removed
+  one of two structures because they had the same signature. The two had different purposes and different audiences.
 - **Updating the documents each time the code changed took a lot of time, and added little.**
 
 The current guide leads to some of this. It moves forward by settling a list of questions. It has one kind of decision.
@@ -67,6 +72,13 @@ often makes the rest clear.
 
 **The design holds the what, the why, and what was agreed about structure and shape.** Its wording is clear and
 definite, so someone can build from it. If the design is right, building doesn't change it.
+
+**A design states its scope, what the work optimizes for, and what the structure it touches is for.** The scope says how
+far the change reaches: a focused change, or a broader one. What the work optimizes for can be correctness, the smallest
+change, or something else. A builder that isn't told chooses one, and doesn't say which. The code shows the shape of a
+structure, not its purpose. Two data structures with the same signature can have different purposes, such as one for
+reading and one for writing. A layer can exist to separate concerns, so that the higher levels don't depend on the
+details of the lower ones.
 
 **A design is written for a competent, experienced engineer.** The reader knows data structures, algorithms, memory
 management, and the concepts of TypeScript, and makes the usual trade-offs without help. A design can refer to a
@@ -125,6 +137,18 @@ notes give the direction.
 
 **The design and the notes apply when the handover message differs from them.** The builder tells the coordinator about
 the difference. The coordinator corrects the message, or updates the documents.
+
+**A builder doesn't build what it doesn't understand.** When the scope or the design is unclear to it, it stops and
+works out its understanding. Then it sends that to the coordinator, and asks whether it matches. Building from
+instructions, without considering whether they are the right thing to build, produces low-quality code.
+
+**A builder stops and goes back to the coordinator when it sees a sign that it has lost the overall structure.** It says
+what its approach optimizes for when it proposes or reports one. The signs:
+
+- It is about to break a separation of concerns, such as crossing a layer.
+- It is about to merge two things because they have the same shape.
+- It is adding one more parameter to a chain of calls, where a field in the options already passed would do.
+- It is changing code only to make a test pass.
 
 **A builder reports to the coordinator by message.** The coordinator checks the report against the design, and updates
 the notes. The design doesn't need to follow every code change.
