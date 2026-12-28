@@ -3,6 +3,12 @@
 This design is temporary. It guides a series of PRs, and is removed once the last phase lands. The code is the source
 of truth.
 
+## What
+
+Restructure the config loader and how it carries the paths of imports, reporters, and dictionaries written in config
+files. The work also changes how config errors are reported, changes the glob root of config files with no `version`,
+and adds `${root}` to paths.
+
 ## Why
 
 The config loader does five jobs in one place: it finds config files, reads them, resolves the paths written in them,
@@ -17,12 +23,9 @@ path travels as a separate parameter beside the resolved one, and code that hits
 caller can keep going. Each fix to how a failed path is reported has added parameters. The code is hard to follow, and
 the next change, `${root}` in paths, would add more of the same.
 
-This work changes the structure that carries paths, reports each config error, changes some glob root rules, and then
-adds `${root}` to paths.
-
-One goal runs through it: `cspell --root <folder>` works as if cspell ran from `<folder>`. The `--root` flag runs cspell
-against another location without changing the current directory. Paths typed on the command line to control the run,
-such as `--config` and `--file-list`, stay relative to the current directory.
+One goal runs through this work: `cspell --root <folder>` works as if cspell ran from `<folder>`. The `--root` flag runs
+cspell against another location without changing the current directory. Paths typed on the command line to control the
+run, such as `--config` and `--file-list`, stay relative to the current directory.
 
 ## Overview
 

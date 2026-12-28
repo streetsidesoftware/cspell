@@ -7,6 +7,11 @@ through the link, not by where it points.
 
 The code and the docs are the source of truth.
 
+## What
+
+Add an option that makes glob searches in `cspell lint` follow symbolic links. It can't be set in a configuration file,
+and it doesn't cover documents specified with `--file`, `--files`, or `--file-list`.
+
 ## Why
 
 Glob searches in `cspell lint` skip symbolic links: a linked file isn't checked, and a linked directory isn't searched.
