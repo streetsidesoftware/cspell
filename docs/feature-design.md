@@ -239,8 +239,9 @@ Not agreed.
 <Names, where things live, findings, and the edge cases that can happen, grouped by part.>
 ```
 
-When the feature is finished, the notes are no longer needed, and the coordinator deletes them. What was built, and why,
-is in the design. How it was built is in the code.
+The status line says whether the feature is in progress or finished. When the feature is finished, the notes are no
+longer needed. The coordinator deletes them, or sets the status to `Status: finished` and leaves them as they are. What
+was built, and why, is in the design. How it was built is in the code.
 
 ## The coordinator and the builders
 
@@ -355,7 +356,7 @@ reasons.
   write it in the decision's text. A list of rejected ideas reads as a firm ruling, and can stop a later improvement.
 - Remove what only restates the code, such as function names and internal steps. How it was built is in the code.
 - Settle or drop each open question in the working notes. Open an issue only for a real problem someone would act on.
-- Delete the working notes. See [The working notes](#the-working-notes).
+- Delete the working notes, or set their status to `Status: finished`.
 - Finish each part's own file the same way, and delete one that no longer adds anything.
 - Have someone new to the feature read only the design, without the code. They should be able to say what was decided,
   why, and how the decisions fit together. A missing decision or reason is a gap; a missing edge case isn't.
@@ -380,8 +381,8 @@ changed. A fix for an edge case changes the code and its tests, not the design.
 A change that fits in one PR updates the design, and leaves finished working notes alone. A larger change, such as a
 new part or a rework over several PRs, reopens the feature:
 
-- Start working notes for the change. If finished notes are still there, set their status back to
-  `Status: in progress`, and replace their contents. Git history keeps the old ones.
+- Set the working notes' status back to `Status: in progress`, or start working notes if there are none.
+- Replace their contents with the change's checklist, open questions, and notes. Git history keeps the old ones.
 - Keep the `tl;dr`, and update it as decisions change.
 - Finish it again as in [When the feature is finished](#when-the-feature-is-finished).
 

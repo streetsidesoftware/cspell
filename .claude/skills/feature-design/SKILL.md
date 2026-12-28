@@ -128,7 +128,7 @@ Keep the design out of the user's checkout, so it never sits as uncommitted chan
 
 - **Stop and ask:** wait until the user says the feature is finished.
 - **Do:** follow the guide's "When the feature is finished". Settle or drop each open question with the user, then
-  delete the working notes.
+  delete the working notes, or set their status to `Status: finished`.
 - **Check:** start a subagent that is given only the paths of the design, and told not to read the code. Ask it to say
   what is being built, why, and how the parts fit together, and to list gaps, contradictions, and anything it had to
   guess. A missing reason is a gap. A missing edge case isn't. Show the user the report, and fix what they agree with.
