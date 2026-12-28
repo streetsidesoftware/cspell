@@ -118,8 +118,8 @@ editing the documents, neither happens.
 **A builder is given the whole design and the working notes, and is told which part to work on.** The design and the
 notes give the direction.
 
-**The design and the notes apply when the message that passes the work on differs from them.** The builder tells the
-coordinator about the difference. The coordinator corrects the message, or updates the documents.
+**The design and the notes apply when the handover message differs from them.** The builder tells the coordinator about
+the difference. The coordinator corrects the message, or updates the documents.
 
 **A builder reports to the coordinator by message.** The coordinator checks the report against the design, and updates
 the notes. The design doesn't need to follow every code change.
