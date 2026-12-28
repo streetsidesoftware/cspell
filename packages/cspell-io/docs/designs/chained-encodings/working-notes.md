@@ -29,7 +29,7 @@ source of truth.
 - Is the `charset` that a server sends used?
 - What happens when `gzip` is named, but the content isn't gzip? The earlier choice was to skip the step, because
   `fetch` may have decompressed the content already. It's open again, together with when gzip is implied.
-- How does a caller say how far to decode, and how far does decoding go when the caller doesn't say?
+- How does a caller ask for less than decoding as far as it can?
 - What does decoding do when no step is named? It doesn't turn the content into text. What it does with gzip is open.
 - What are the public names and types, and how is a stack written: as one string, or as a list?
 
@@ -37,9 +37,6 @@ source of truth.
 
 Not agreed.
 
-- There is one kind of file resource, a decodable one. It has an asynchronous decode method that gives back another
-  decodable one, decoded as many steps as the caller chose. Its encoding tells which steps are left. Separate types for
-  decoded and decodable were considered: internally they are the same object, and only the state differs.
 - One layer of gzip can be implied in each of the two places. A second one has to be named.
 - A stack is written as one string, separated by commas.
 - `decode(x)` means "decode using x". A call without an encoding uses the one the file resource has.

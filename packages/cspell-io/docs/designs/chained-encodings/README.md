@@ -72,7 +72,12 @@ characters.
 
 ## Encoding and decoding
 
-**Both give back a new file resource.** Its encoding matches its content, so it can be passed on to other code.
+**Both give back a new file resource.** Its encoding matches its content, so it can be passed on to other code. There is
+one kind of file resource, not one for decoded and one for encoded content. The encoding tells which steps are left.
+
+**Decoding goes as far as it can, unless the caller asks for less.** It ends when no container is left: with data, or
+with text in its text encoding. The text encoding stays in the encoding, because it says how to read the text. The text
+doesn't have to be turned into a string. That is an optimization.
 
 **Decompressing is part of decoding.** Code that has a file resource with compressed content decodes it, wherever the
 resource came from.
@@ -81,9 +86,9 @@ resource came from.
 
 **Both are asynchronous.** A browser can only compress and decompress asynchronously.
 
-**Decoding doesn't guess that content is text.** It can be binary data, such as a compiled dictionary. Decoding gives
-text only when a named step or a byte order mark says so. Asking for the text is different: the caller then says that it
-is text, so its text encoding can be detected.
+**Decoding doesn't guess that content is text.** It can be binary data, such as a compiled dictionary. It is text only
+when a named step or a byte order mark says so. Asking for the text is different: the caller then says that it is text,
+so its text encoding can be detected.
 
 **They don't depend on the host.** They work the same with any of them.
 
