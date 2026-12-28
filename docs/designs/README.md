@@ -18,6 +18,7 @@ To write one, see:
 | --------------------------------------------------------------- | ----------------------------------------------------------------- |
 | [Config loader split](./config-loader-split/README.md)          | Split the config loader by job; paths become file references.     |
 | [Config search](./config-search/README.md)                      | A specified config replaces the configs where `cspell lint` runs. |
+| [Design process](./design-process/README.md)                    | Design in a discussion; a coordinator keeps the design and notes. |
 | [Dictionary locale](./dictionary-locale.md)                     | Change case by a dictionary's locale when looking up words.       |
 | [Glob symlinks](./glob-symlinks.md)                             | Follow symbolic links in `cspell lint` glob searches, opt-in.     |
 | [Multiple config files](./multiple-config-files/README.md)      | Specify more than one config for `cspell lint`.                   |
