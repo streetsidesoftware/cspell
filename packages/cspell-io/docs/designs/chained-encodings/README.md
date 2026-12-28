@@ -1,0 +1,112 @@
+# Chained encodings
+
+## What
+
+Change file resources in `cspell-io` so that their encoding holds every known step that was applied to the content, in
+order. Add a way to encode and decode a file resource that gives back a new one, and make reading and writing keep the
+whole encoding.
+
+The change stops at `cspell-io`. Code in other packages that packs or unpacks content by hand can move over later.
+
+Encoding and decoding work the same in Node.js, in runtimes compatible with it, such as Deno and Bun, and in a browser.
+
+## Why
+
+The virtual file system is the way to read and write any file: a config file, a document to check, a dictionary, or
+anything else. In some environments, such as inside VS Code, it is the only way. The host reads and writes the files,
+and `cspell-io` doesn't know where they are or how they are stored.
+
+A file resource is what a read gives back, and what one part of the code hands to another. It has to describe its
+content well enough that whoever receives it can use it. Today it can't always do that. Content can be UTF-8 text that
+was compressed and then turned into base64. A file resource has room for one of those steps, and the others are lost.
+
+`cspell-io` makes up for that with assumptions and special cases. Because an encoding can't say that content is
+compressed, a read looks at the content and unzips it automatically. There are also special rules for combining,
+replacing, or dropping an encoding. And there is no common way to apply or undo a step, so other code writes its own.
+
+## Terms
+
+- **Encoding:** the steps that were applied to the content. A step is a text encoding or a container.
+- **Text encoding:** how text was turned into bytes, such as `utf8` or `utf16le`.
+- **Container:** a format that holds binary data, such as `base64`, `hex`, or `gzip`. It doesn't say what the data is.
+
+## Overview
+
+An encoding is a stack of steps, like the list of encodings in an HTTP response. Each step is added in the order it was
+applied. Whoever receives the content undoes them in reverse order.
+
+```text
+utf8, gzip, base64
+```
+
+This is UTF-8 text that was compressed, and then turned into base64. Decoding starts with `base64`.
+
+An encoding describes the content as it is now. It isn't a request to convert it.
+
+The parts:
+
+- [The stack](#the-stack)
+- [Encoding and decoding](#encoding-and-decoding)
+- [Reading](#reading)
+- [Decompressing](#decompressing)
+- [Writing](#writing)
+
+## The stack
+
+**An encoding holds only what is known.** A step that nobody knows is left out, not filled in with a default. For
+example, the text encoding of a dictionary file is often unknown.
+
+**An encoding is taken as it is given.** Someone who names one gives us information that we might not have otherwise. It
+isn't second-guessed, and malformed data isn't supported.
+
+**A byte order mark overrides the text encoding that was named.** It is an encoding that is already stored in the
+content.
+
+**Every container counts.** Base64 applied twice isn't the same as base64 applied once.
+
+**Text encodings directly on top of each other count as one.** The text is the same, and the last one says which form it
+is in now. With a container between them, both count. In `utf16le, base64, utf8`, the last step is for the base64
+characters.
+
+## Encoding and decoding
+
+**Both give back a new file resource.** Its encoding matches its content, so it can be passed on to other code.
+
+**Callers can encode as well as decode.** Otherwise each caller writes its own version.
+
+**Both are asynchronous.** A browser can only compress and decompress asynchronously.
+
+**They don't depend on the file system.** They have to work with any host.
+
+## Reading
+
+**A read gives back content that is ready to use.** Much of the code that uses a file needs its text synchronously, and
+decompressing is asynchronous. So a read does the asynchronous work.
+
+**The caller and the source each know a part of the encoding.** The caller knows what the content is. The source, such
+as a server, knows what was done to it on the way. The source's steps go on top of the caller's. A host may know
+nothing, and give back only bytes.
+
+**The source isn't given the caller's part.** It can come from a third party. If it were given the encoding, nobody
+could tell whether it had been applied or ignored.
+
+## Decompressing
+
+**The `decompress` option says whether a read decompresses. It is enabled by default.** Code that reads a file doesn't
+have to know that the file is compressed. With `decompress: false`, the content stays compressed.
+
+**Compression that can't be detected has to be named.** Content that isn't in the named format is an error.
+
+The rules for when gzip is implied, without being named, aren't agreed yet. See the
+[open questions](./working-notes.md#open-questions).
+
+## Writing
+
+**`cspell-io` turns the content into bytes, and the file system stores them.** The file system isn't told the encoding.
+Only one side is responsible for encoding the content. A host isn't expected to understand a stack of encodings.
+
+**Content is stored in the form its encoding describes.** Text in `utf16le` is stored as UTF-16. The characters of a
+base64 string are stored as those characters.
+
+**A write gives back a reference that holds what is needed to read the file.** A disk stores bytes, not their encoding,
+so that information would be lost. A host can also add a step of its own. It names only that step.

@@ -1,0 +1,72 @@
+# Chained encodings: working notes
+
+Status: in progress
+
+Working notes for [the design](./README.md). They aren't kept current once the feature is finished. The code is the
+source of truth.
+
+## Where the work stands
+
+- The design is being discussed. Nothing is built.
+- The next part to work out is when gzip is implied.
+
+## To do
+
+- [ ] Agree on when gzip is implied.
+- [ ] Agree on what the work optimizes for, and write it in the design.
+- [ ] Go through the open questions that matter for the shape.
+- [ ] Fix UTF-16 text that is stored as UTF-8 when it's written through the virtual file system.
+- [ ] Build the design.
+
+## Open questions
+
+- When is gzip implied, without being named? How many layers? See the proposal under Ideas.
+- What does `decompress: false` do when `gzip` is named, or when it's inside base64?
+- How does an encoding in the read options combine with one in the file reference?
+- How are encodings handled in a `data:` URL?
+- Is the `charset` that a server sends used?
+- What does decoding do when no step is named?
+- What are the public names and types, and how is a stack written: as one string, or as a list?
+
+## Ideas
+
+Not agreed.
+
+- Gzip is implied only where the encoding says nothing about the content: around the whole, or inside the innermost step
+  when that is a container. One layer is undone in each place. Anywhere else, gzip has to be named.
+- A stack is written as one string, separated by commas.
+- `decode(x)` means "decode using x". A call without an encoding uses the one the file resource has.
+- `isCompressed()` tells whether the content is compressed, so callers don't need to know which encodings compress.
+
+## Working choices
+
+None yet.
+
+## Decisions
+
+None yet.
+
+## Notes
+
+### Today's behavior that the design has to account for
+
+- A read undoes up to two layers of gzip in a row. The limit wasn't a design choice. No file compressed twice was found
+  in the repo or in the installed dictionaries.
+- A write to a file whose name ends in `.gz` compresses the content, unless it already is compressed.
+- A string labeled `base64` is written as the bytes it stands for, and the label is dropped. The design changes that.
+- The virtual file system passes the content and its encoding to the host as they are. The design changes that.
+- Compressing uses `node:zlib`. There is no browser version of it yet.
+
+### Where it comes up
+
+- The dictionary bundler plugin stores dictionaries as base64, sometimes compressed. The config loader in `cspell-lib`
+  undoes the base64 by hand.
+- UTF-16 files are more common on Windows. Most have a byte order mark. `cspell-lib` reads dictionaries without naming
+  an encoding, because it doesn't know it.
+
+### The `decompress` option
+
+It was part of the pull request that made reads decompress ([#9931]), first disabled by default, then enabled. It was
+removed before the merge without a decision to do so.
+
+[#9931]: https://github.com/streetsidesoftware/cspell/pull/9931
