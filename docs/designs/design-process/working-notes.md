@@ -55,8 +55,6 @@ Not agreed. They came up in the discussion, or follow from it.
 - The three kinds of entry in the notes are called "idea", "working choice", and "decision".
 - Under `docs/designs/`, a design and its notes are `README.md` and `working-notes.md` in one folder.
 - The coordinator is the one who deletes finished notes, or marks them finished and leaves them.
-- The exception for a name that is the what covers the names users see: a config option, a CLI flag, and an export of a
-  published package.
 - The design questions stay at their path, as background for the discussion. They are no longer a list to work through.
 - The sections of the guide that the design doesn't discuss are kept. "When the feature is finished" changed in three
   ways. The coordinator finishes the design, where the pull request that finished the feature did. Text that only
