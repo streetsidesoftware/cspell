@@ -93,9 +93,9 @@ Found by reading the guide, the design questions, and the skill. Named by sectio
 
 - A design that had no what and no why at the start improved its parts for a long time without agreeing what they were
   for.
-- A design was worked out in one session and handed over in a note. The note left out the what, the why, and the concept,
-  and listed a proposal as agreed. The session that received it built on single answers, and its pull requests were
-  closed.
+- A design was worked out in one session and handed over in a note. The note left out the what, the why, and the
+  concept, and listed a proposal as agreed. The session that received it built on single answers, and its pull requests
+  were closed.
 - A brief written by another session carried that session's own ideas as if they were agreed. Most corrections that
   followed were against ideas from the brief.
 - A design that followed none of the template, one file in a package, read clearly.

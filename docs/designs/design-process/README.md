@@ -4,8 +4,8 @@
 
 Rework how a cspell feature is designed: the [guide](../../feature-design.md), the [design
 questions](../../design-questions.md), the `feature-design` skill, and the other text that says when to suggest a
-design. The rework covers how a design is discussed, written down, kept, handed over, and reviewed, and when and where one
-is written.
+design. The rework covers how a design is discussed, written down, kept, handed over, and reviewed, and when and where
+one is written.
 
 ## Why
 
