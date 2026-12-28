@@ -69,6 +69,7 @@ None yet.
 ### The `decompress` option
 
 It was part of the pull request that made reads decompress ([#9931]), first disabled by default, then enabled. It was
-removed before the merge without a decision to do so.
+removed before the merge, and is part of this design again. In that version, a read of compressed content in base64
+failed with `decompress: false`.
 
 [#9931]: https://github.com/streetsidesoftware/cspell/pull/9931
