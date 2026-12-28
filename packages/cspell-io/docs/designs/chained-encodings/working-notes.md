@@ -37,9 +37,9 @@ source of truth.
 
 Not agreed.
 
-- One layer of gzip can be implied in each of the two places. A second one has to be named.
+- Decoding undoes gzip until the content is no longer gzip, up to a limit. Past the limit it fails. If it stopped after
+  one layer, calling `decode` again would find the next one and go further, which breaks a rule of the design.
 - A stack is written as one string, separated by commas.
-- `decode(x)` means "decode using x". A call without an encoding uses the one the file resource has.
 - `isCompressed()` tells whether the content is compressed, so callers don't need to know which encodings compress.
 
 ## Working choices
