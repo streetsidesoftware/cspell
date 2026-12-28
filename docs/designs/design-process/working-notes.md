@@ -13,7 +13,6 @@ Working notes for [the design](./README.md). They aren't kept current once the w
 
 ## To do
 
-- [ ] Merge the rewrite, [#9947].
 - [ ] State in the design its own scope, and what the rework optimizes for. The design asks this of every design, and
       doesn't do it yet.
 - [ ] Settle or drop each open question.
@@ -37,8 +36,7 @@ Working notes for [the design](./README.md). They aren't kept current once the w
 Not agreed. They came up in the discussion, or follow from it.
 
 - After the overview changes, the coordinator restates the whole design on one screen, without being asked.
-- The first pass is one message: the what, the why, and the rest of the first group of questions together. Today the
-  skill takes up to four rounds for it.
+- The first pass is one message: the what, the why, and who is affected, together.
 - When two options are about the same, the coordinator picks one, says so, and moves on. It doesn't ask.
 - A discussion has no numbered question with options. Those are for decisions.
 - A firm what and why is what lets a session decide on a reviewer's finding. Without one, every finding looks equally
@@ -55,25 +53,24 @@ Not agreed. They came up in the discussion, or follow from it.
   repo.
 - The roles are called "coordinator" and "builder". The person who decides is called "the maintainer".
 - The three kinds of entry in the notes are called "idea", "working choice", and "decision".
-- Under `docs/designs/`, a design and its notes are `README.md` and `working-notes.md` in one folder, as the existing
-  designs are.
+- Under `docs/designs/`, a design and its notes are `README.md` and `working-notes.md` in one folder.
 - The coordinator is the one who deletes finished notes, or marks them finished and leaves them.
 - The exception for a name that is the what covers the names users see: a config option, a CLI flag, and an export of a
   published package.
 - The design questions stay at their path, as background for the discussion. They are no longer a list to work through.
-- The sections of the guide that the design doesn't discuss are kept. "When the feature is finished" changed where it
-  tied finishing the design to a builder's pull request.
+- The sections of the guide that the design doesn't discuss are kept. "When the feature is finished" changed in three
+  ways. The coordinator finishes the design, where the pull request that finished the feature did. Text that only
+  restates the code is removed, where it was moved to the notes. The notes can be deleted.
+- The design questions and the skill are rewritten in place, together with the guide. The design's What names them as
+  part of the rework.
 - The guide's line on when to skip a design applies only when none of the signs shows. A refactor over several pull
   requests shows one.
 
 ## Decisions
 
-- The rewrite replaces the guide, the design questions, and the skill in place. Nothing of the old process is kept next
-  to it.
+- The rewrite replaces the existing guide in place. The old guide isn't kept next to it.
 
 ## Notes
-
-The list of where the old text went against the design is removed, because that text is rewritten. Git history keeps it.
 
 ### What past designs showed
 
