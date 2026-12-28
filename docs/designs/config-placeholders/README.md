@@ -3,7 +3,7 @@
 ## What
 
 Change where cspell replaces `${env:NAME}`, what happens when it can't, and how the output shows substituted paths and
-the locations of dictionaries. Also add a way to disable the substitution. Anchors, such as `~` and `${cwd}`, don't
+the locations of dictionaries, and add a way to disable the substitution. Anchors, such as `~` and `${cwd}`, don't
 change.
 
 ## Why
