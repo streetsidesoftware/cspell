@@ -14,9 +14,10 @@ Over several features, designing with coding agents went wrong in the same ways:
 - **The work lost its direction.** A session followed the steps, and forgot what was being built.
 - **Questions came before background.** The maintainer was given options to pick from before having what was needed to
   answer.
-- **Choices became fixed.** A choice made only to keep moving was later treated as final, even when new information
-  showed a better one.
-- **Building started before there was a design.** Pull requests were opened on single answers, and had to be closed.
+- **Choices became fixed.** A choice made only so the work could continue was later treated as final, even when new
+  information showed a better one.
+- **Building started before there was a design.** A pull request was opened as soon as one question was answered. Those
+  pull requests had to be closed.
 - **A design was lost when it was passed on.** It was clear in the session that worked it out, and unclear to the one
   that had to build it.
 - **Updating the documents each time the code changed took a lot of time, and added little.**
@@ -71,9 +72,9 @@ definite, so someone can build from it. If the design is right, building doesn't
 being discussed. That's fine in the chat. In the design, the choice of words matters. Before a word from the discussion
 is written into the design, check that readers will know it. Most readers aren't native English speakers.
 
-**A design can have a section for its terms.** When a word could mean several things, the design says which meaning it
-uses. For example, in a design about reading files, "encoding" means a character encoding or a binary format, and
-nothing else.
+**A design can have a section for its terms.** It says what a word means in that design, when the word could mean
+several things. For example, in a design about reading files, "encoding" covers a character encoding and a binary
+format, and nothing else.
 
 **Code names stay out of the design.** Class, function, and parameter names go in the working notes. The exception is a
 name that is the what: when the design is about a class, its name is part of what is being built.
