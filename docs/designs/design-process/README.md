@@ -152,6 +152,9 @@ structure.** The signs:
 - one more parameter added to a chain of calls, where a field in the options already passed would do;
 - repeated changes to get a test to pass, without looking at the overall problem.
 
+**A builder says what its approach optimizes for, when it proposes or reports one.** Otherwise it shows only in the
+result. The coordinator compares it with what the design says the work optimizes for.
+
 **A builder reports to the coordinator by message.** The coordinator checks the report against the design, and updates
 the notes. The design doesn't need to follow every code change.
 
