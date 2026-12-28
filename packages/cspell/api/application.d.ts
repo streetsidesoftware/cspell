@@ -89,16 +89,16 @@ interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfiguration
    */
   unique?: boolean;
   /**
-   * The root directory.
+   * The folder that globs and files are relative to.
    *
    * When not set, the `CSPELL_ROOT` environment variable is used, and then the current directory.
    */
   root?: string;
   /**
-   * Makes the globs in a config file with no `version` and no `globRoot` relative to the root, when a root is
-   * specified.
+   * Makes the globs in a config file with no `version` and no `globRoot` relative to the `--root` folder,
+   * when `--root` or `CSPELL_ROOT` is specified.
    *
-   * Disable it to make those globs relative to the config file. To keep the root for one config file, set
+   * Disable it to make those globs relative to the config file. To keep the `--root` folder for one config file, set
    * `"globRoot": "${root}"` in it.
    *
    * The default changes to disabled in v11, and the option is removed in v12.

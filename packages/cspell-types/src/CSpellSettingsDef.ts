@@ -227,8 +227,8 @@ export interface IgnorePathPresets {
     git?: boolean;
 
     /**
-     * Skip git worktrees inside the current directory, such as `.worktrees/feature`. A worktree is another checkout of the
-     * same repository, often of another branch.
+     * Skip git worktrees inside the current directory, such as `.worktrees/feature`. A worktree is another checkout of
+     * the same repository, often of another branch.
      *
      * The worktrees are found in the repository's own records, in `.git/worktrees`, so finding them does not search
      * the folders. Only the worktrees of the repository that holds the current directory are skipped. Submodules and

@@ -61,12 +61,11 @@ settings (see [Merge Rules](#merge-rules) below for how array-like settings are 
 Where the search for the nearest configuration stops:
 
 - With `--config <file>` or `CSPELL_CONFIG_PATH`, the search stops at the current directory without looking in it. The
-  configuration files in the current directory and the folders above it aren't loaded.
-  Configuration files deeper in the project still apply.
+  configuration files in the current directory and the folders above it aren't loaded. Configuration files deeper in
+  the project still apply.
 - With `--stop-config-search-at <dir>`, the search stops at `<dir>`, after looking in it. With `--config`, a `<dir>`
   at or above the current directory takes its place, so the search looks in the current directory and the folders
-  above it, up to
-  `<dir>`.
+  above it, up to `<dir>`.
 
 So the settings in a `cspell.json` next to a file, or in a folder above it, override the configuration loaded at
 start up, as long as the search reaches it.
