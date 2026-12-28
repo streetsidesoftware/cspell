@@ -9,8 +9,8 @@ The code and the docs are the source of truth.
 
 ## What
 
-Add an option that makes glob searches in `cspell lint` follow symbolic links. It doesn't cover documents specified with
-`--file`, `--files`, or `--file-list`.
+Add an option that makes glob searches in `cspell lint` follow symbolic links. It can't be set in a configuration file,
+and it doesn't cover documents specified with `--file`, `--files`, or `--file-list`.
 
 ## Why
 

@@ -5,8 +5,9 @@ of truth.
 
 ## What
 
-Restructure the config loader and how it carries the paths written in config files. The work also changes how config
-errors are reported and some glob root rules, and adds `${root}` to paths.
+Restructure the config loader and how it carries the paths of imports, reporters, and dictionaries written in config
+files. The work also changes how config errors are reported, changes the glob root of config files with no `version`, and
+adds `${root}` to paths.
 
 ## Why
 

@@ -11,7 +11,7 @@ The code and the docs are the source of truth.
 ## What
 
 Change how cspell changes the case of a word when it looks the word up in a dictionary. Suggestions, and how
-`cspell-tools` builds dictionaries, follow later.
+`cspell-tools` builds dictionaries, are separate parts that this design doesn't cover.
 
 ## Why
 
