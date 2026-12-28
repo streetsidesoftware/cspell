@@ -1,25 +1,26 @@
 # Design questions
 
-The questions a [design](./feature-design.md) covers, and where cspell's hard-to-undo decisions hide. There are three
-kinds:
+Background for a [design](./feature-design.md) discussion: what cspell already fixes, and where its hard-to-undo
+choices are.
 
-- **[Overview questions](#overview-questions)** shape the approach. Work through them while exploring approaches and
-  deciding the overview.
-- **[Detail questions](#detail-questions)** shape each part. Work through them part by part, once the overview is
-  agreed.
-- **[Whole-feature questions](#whole-feature-questions)** cover the feature as one change. Work through them once,
-  after the last part, or before you stop designing to build.
+This isn't a list to work through. A design is worked out in a discussion, and the discussion doesn't follow these
+questions. They have three uses:
 
-All the overview groups apply to every feature. Most features touch two or three groups of detail questions. Spend time
-on a question when its answer could change the overview or would be hard to undo once it ships. Settle the rest with a
-proposed default, such as "the other options do Y", and write it in the working notes. Answers about the code, such as
-which tests cover a part, go there too. When checking a small change, note every side effect you find.
+- **Before the discussion.** The coordinator looks up what applies, and explains it as background before it asks
+  anything.
+- **During the discussion.** A question here can show a part of the shape, or a detail that matters, that nobody has
+  raised yet.
+- **When checking a change.** A builder or a reviewer uses them to look for side effects.
 
-## Overview questions
+Most features touch only a few of the groups. Skip a group that doesn't apply. Discuss a question when its answer could
+change the shape of the design, or would be hard to undo once it ships. The rest are settled while building, and
+recorded in the working notes as working choices. When checking a small change, note every side effect you find.
+
+## The feature
 
 ### What, why, and who
 
-Always first, starting with the what.
+These come first in every discussion, starting with the what.
 
 - What are we building or changing, and where does it stop? Name something you can point at when the work is finished.
   Leave out how it will work. If the answer is a problem, ask what has to be built or changed to solve it. If it's a
@@ -40,9 +41,9 @@ Always first, starting with the what.
 
 ### cspell's fixed rules
 
-What cspell already fixes. Every approach has to fit them, and many questions are settled by pointing back at them. At
-the overview level, check the ones that could rule out an approach, rather than assuming them. The rest come up with
-their part. Note the ones that matter next to the decision they shape, in terms a user knows rather than code names.
+What cspell already fixes. Every design has to fit them, and many questions are settled by pointing back at them. Check
+the ones that could rule out a way to build the feature, rather than assuming them. The rest come up with their part. In
+a design, describe a rule in terms a user knows rather than code names.
 
 - **Config resolution:** config files, `import`, then matching `overrides`, then matching `languageSettings`, then
   in-document directives (see "Config resolution" in the [glossary](./glossary.md)).
@@ -55,7 +56,7 @@ their part. Note the ones that matter next to the decision they shape, in terms 
 
 ### Principles
 
-Check each approach against the [design principles](./design-principles.md):
+Check the shape against the [design principles](./design-principles.md):
 
 - **Keep false positives low.** Does it flag more words by default?
 - **Existing configs keep working.** Does it change a default or the meaning of an existing value?
@@ -63,9 +64,9 @@ Check each approach against the [design principles](./design-principles.md):
 - **A command changes only what the user asked for.** Does it write somewhere the user didn't ask for?
 - **Cost scales with the files checked.** Does it add per-file or per-word work?
 
-If the feature needs a new principle, agree on it before the decisions that depend on it.
+If the feature needs a new principle, agree on it before the parts that depend on it.
 
-### The approach
+### The shape
 
 - **What users see.** What does a user write, in the config or on the command line, and what does cspell do in return?
   Is it a config option, a CLI command or flag, a change to what gets flagged, or a change to a published API?
@@ -74,9 +75,11 @@ If the feature needs a new principle, agree on it before the decisions that depe
 - **What it writes.** Does it write anything, such as a config file or a dictionary? Who chooses where?
 - **Existing users.** Does it change a default, what gets flagged, or the meaning of an existing option or flag?
 - **Hard to undo.** Which choices become public as soon as it ships: an option's name or shape, a flag, what gets
-  flagged, a published API? Name them here. The exact names and shapes are settled with their part.
+  flagged, a published API? Name them early. The exact names and shapes come with their part.
 
-## Detail questions
+## The parts
+
+The places where a detail is often hard to undo, by the kind of part.
 
 ### Config options
 
@@ -135,11 +138,11 @@ For a change to a published package's API, such as `cspell-lib` or `cspell-types
 - Which tests cover it, and in which package?
 - Does it need a fixture, an `app.test.ts` case, or a sample in `test-packages/`?
 
-## Whole-feature questions
+## The feature as one change
 
 ### Release surface
 
 - Is it `feat:` or `fix:`, and is it breaking? What does the release note say, for someone using cspell? See
   [Pull requests](./pull-requests.md).
 - Which docs change: the website, a package README, the generated Properties page?
-- Is any name still provisional? Each needs a decision, or an issue saying when it must be decided.
+- Is any name still a working choice? A public name has to be agreed before it ships.
