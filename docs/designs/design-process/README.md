@@ -97,8 +97,11 @@ aren't native English speakers. They know the terms, and an idiom makes them gue
 several things. For example, in a design about reading files, "encoding" covers a character encoding and a binary
 format, and nothing else.
 
-**Code names stay out of the design.** Class, function, and parameter names go in the working notes. The exception is a
-name that is the what: when the design is about a class, its name is part of what is being built.
+**A name goes in the design when the name is part of what is being designed.** That covers what a published package
+exposes, such as a class, an interface, a function, or a constant, and a config option or a CLI flag. It also covers an
+internal class or structure that the design is about. Other internal names, such as variables, helper functions, and
+private classes, go in the working notes. In a design they read as fixed. A builder follows them as a detailed
+specification, and every rename in the code becomes a change to the design.
 
 **The working notes are a snapshot of where the work stands.** They hold what the design leaves out. Each entry says
 which kind it is:
@@ -191,9 +194,17 @@ signs:
 
 When a session suggested a design in one line and then continued, building started before the design.
 
-**A design can be small.** One file in a package is a design.
+**A design can be small.** A small design is still a folder with a `README.md`.
 
 ## Where a design lives
 
-**A design lives with what it affects.** A design about one package lives in that package. Any other design, such as one
-that changes several packages, lives under `docs/designs/`. The working notes go with their design.
+**A design lives with what it affects.** A design about one package lives in that package, under
+`packages/<package>/docs/designs/`. Any other design, such as one that changes several packages, lives under
+`docs/designs/` at the root of the repo. The structure is the same at both levels.
+
+**A design is a folder.** The folder is named for the feature. It holds a `README.md`, which is the design, and any file
+that supports the design. The working notes are one of those files, `working-notes.md`. One file for the design and the
+notes together didn't work: a session couldn't tell which part it owned, and which part could change.
+
+**A design isn't a description of how something works.** A description, such as how a package handles encodings, comes
+from the design and the code together, and it follows the code.

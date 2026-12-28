@@ -6,42 +6,38 @@ Working notes for [the design](./README.md). They aren't kept current once the w
 
 ## Where the work stands
 
-- The design is a first snapshot. Everything in it was agreed in the discussion it came from.
-- Nothing is rewritten yet. The guide, the design questions, and the skill still describe the old process, apart from
-  the What section, which is already in.
-- No builder is working on it.
+- The design is merged, in [#9946].
+- The guide, the design questions, the `feature-design` skill, and the text that says when to suggest a design are
+  rewritten in [#9947], by one builder. The coordinator checked the rewrite against the design.
+- What is left: the open questions below, and the design's own scope.
 
 ## To do
 
-- [ ] Review the design snapshot.
-- [ ] Settle how the rewrite lands. See the open questions.
 - [ ] State in the design its own scope, and what the rework optimizes for. The design asks this of every design, and
       doesn't do it yet.
-- [ ] Rewrite the guide.
-- [ ] Rewrite the design questions.
-- [ ] Rewrite the `feature-design` skill.
-- [ ] Find the other text that suggests a design in one line and carries on, such as the `config-option` and
-      `cli-option` skills, and bring it in line.
+- [ ] Settle or drop each open question.
 
 ## Open questions
 
-- Does the rewrite replace the guide and the skill in place, or is the new process written next to the old one and
-  tried on one design first?
-- What happens to the parts of the guide that weren't discussed: "When the feature is finished", "Changing a design
-  later", "Keep security details out", and "Designs and RFCs"?
-- Do the existing designs and their working notes stay as they are? [#9945] already adds a What to each of them.
-- In which section does a design record what's out of scope? The guide says when to record it, but not where.
+- Do the existing designs and their working notes stay as they are? [#9945] added a What to each of them.
+- Where in a design do the scope, what the work optimizes for, and the purpose of the structure go? The same question
+  is open for what's out of scope: the guide says when to record it, but not where.
 - What happens when building shows that a decision in the notes is wrong? The design covers a wrong working choice, and
   a change that touches the design.
-- Does a small design, such as one file in a package, have working notes?
+- Does a small design have working notes?
+- Is a design that lives in a package listed anywhere? The guide lists the designs under `docs/designs/` in that
+  folder's `README.md`.
+- Does the rule that a design isn't started unasked cover a person who contributes? The old guide let a person write a
+  design to think before building. The design, and the new guide, speak only of sessions.
+- Which word does the guide use for an agreed choice in a design? "When the feature is finished" says to keep each
+  decision with its reason. In the notes, "decision" is now one kind of entry, about how the feature is built.
 
 ## Ideas
 
 Not agreed. They came up in the discussion, or follow from it.
 
 - After the overview changes, the coordinator restates the whole design on one screen, without being asked.
-- The first pass is one message: the what, the why, and the rest of the first group of questions together. Today the
-  skill takes up to four rounds for it.
+- The first pass is one message: the what, the why, and who is affected, together.
 - When two options are about the same, the coordinator picks one, says so, and moves on. It doesn't ask.
 - A discussion has no numbered question with options. Those are for decisions.
 - A firm what and why is what lets a session decide on a reviewer's finding. Without one, every finding looks equally
@@ -58,38 +54,21 @@ Not agreed. They came up in the discussion, or follow from it.
   repo.
 - The roles are called "coordinator" and "builder". The person who decides is called "the maintainer".
 - The three kinds of entry in the notes are called "idea", "working choice", and "decision".
+- The coordinator is the one who deletes finished notes, or marks them finished and leaves them.
+- The design questions stay at their path, as background for the discussion. They are no longer a list to work through.
+- The sections of the guide that the design doesn't discuss are kept. "When the feature is finished" changed in three
+  ways. The coordinator finishes the design, where the pull request that finished the feature did. Text that only
+  restates the code is removed, where it was moved to the notes. The notes can be deleted.
+- The design questions and the skill are rewritten in place, together with the guide. The design's What names them as
+  part of the rework.
+- The guide's line on when to skip a design applies only when none of the signs shows. A refactor over several pull
+  requests shows one.
 
 ## Decisions
 
-None yet about how the rewrite is done.
+- The rewrite replaces the existing guide in place. The old guide isn't kept next to it.
 
 ## Notes
-
-### Where the current text goes against the design
-
-Found by reading the guide, the design questions, and the skill. Named by section, since line numbers move.
-
-- **Interview style.** The skill describes itself as an interview. Its "Decide the overview" step prescribes lettered
-  options, one question at a time. "Discuss before offering options" appears only in "Work through each part".
-- **A contest between approaches.** "Explore approaches" in the guide and the skill lays out two or three approaches to
-  compare, and "Decide the overview" picks one. The guide also says to write the approaches under Overview while
-  exploring, which puts ideas that aren't agreed in the design.
-- **A wall between the levels.** The skill parks every detail question "without asking it", and says not to start on
-  the details before the OK, "even for a detail that looks quick". The guide says the details start only once the
-  overview is agreed.
-- **One kind of decision.** Each choice is written into the design with its reason, committed, and pushed as it's
-  settled. Going back is its own step, and applies only when a detail shows the overview is wrong.
-- **Every question applies.** The design questions say that all the overview groups apply to every feature.
-- **Builders edit the documents.** "Where it lives" in the guide says a feature built over several PRs updates its
-  working notes in each one. "Stop when the code is the easier answer" in the skill says whoever builds keeps the
-  working notes current, and updates the design when the code shows a decision was wrong.
-- **No roles.** The text says "whoever builds" and "anyone who works on the feature". It has no coordinator.
-- **Holding back.** The guide says a design is never required. The skill says never to start it unprompted, and to
-  suggest it in one line. The only sign it names is a public, hard-to-undo choice.
-- **One place for designs.** "Where it lives" puts every design under `docs/designs/`.
-- **No merge of a design that isn't final.** The guide merges a design on its own before the feature is built, but
-  never says that a design that isn't final can merge. It ties the notes' status and their last edit to the PR that
-  finishes the feature.
 
 ### What past designs showed
 
@@ -100,6 +79,7 @@ Found by reading the guide, the design questions, and the skill. Named by sectio
   were closed.
 - A brief written by another session carried that session's own ideas as if they were agreed. Most corrections that
   followed were against ideas from the brief.
-- A design that followed none of the template, one file in a package, read clearly.
 
 [#9945]: https://github.com/streetsidesoftware/cspell/pull/9945
+[#9946]: https://github.com/streetsidesoftware/cspell/pull/9946
+[#9947]: https://github.com/streetsidesoftware/cspell/pull/9947
