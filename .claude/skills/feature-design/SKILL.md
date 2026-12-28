@@ -110,7 +110,6 @@ Keep the design out of the user's checkout, so it never sits as uncommitted chan
   Bring a change that affects the overall design, or the overall approach, to the user before you make it.
 - **Do:** keep the work in a draft PR, and point the user to the design there, rather than pasting long parts of it in
   the chat. A snapshot that has most of its pieces can merge. It's a `docs:` PR, as `docs/pull-requests.md` describes.
-  Ask the user before marking it ready.
 
 ### 7. Work with builders
 

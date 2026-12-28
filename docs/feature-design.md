@@ -351,7 +351,7 @@ reasons.
 - Keep each decision with its reason.
 - Keep an idea that wasn't chosen only when it's a real lesson that would save the next person from repeating it, and
   write it in the decision's text. A list of rejected ideas reads as a firm ruling, and can stop a later improvement.
-- Move what only restates the code, such as function names and internal steps, to the working notes.
+- Remove what only restates the code, such as function names and internal steps. How it was built is in the code.
 - Settle or drop each open question in the working notes. Open an issue only for a real problem someone would act on.
 - Delete the working notes. See [The working notes](#the-working-notes).
 - Finish each part's own file the same way, and delete one that no longer adds anything.
