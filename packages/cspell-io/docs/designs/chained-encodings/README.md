@@ -82,7 +82,7 @@ characters.
 text only when a named step or a byte order mark says so. Asking for the text is different: the caller then says that it
 is text, so its text encoding can be detected.
 
-**They don't depend on the file system.** They have to work with any host.
+**They don't depend on the host.** They work the same with any of them.
 
 ## Reading
 
