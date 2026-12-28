@@ -12,7 +12,7 @@ Encoding and decoding work the same in Node.js, in runtimes compatible with it, 
 
 ## Why
 
-The virtual file system is the way to read and write any file: a config file, a document to check, a dictionary, or
+The virtual file system is there to read and write any file: a config file, a document to check, a dictionary, or
 anything else. In some environments, such as inside VS Code, it is the only way. The host reads and writes the files,
 and `cspell-io` doesn't know where they are or how they are stored.
 
@@ -22,13 +22,15 @@ was compressed and then turned into base64. A file resource has room for one of 
 
 `cspell-io` makes up for that with assumptions and special cases. Because an encoding can't say that content is
 compressed, a read looks at the content and unzips it automatically. There are also special rules for combining,
-replacing, or dropping an encoding. And there is no common way to apply or undo a step, so other code writes its own.
+replacing, or dropping an encoding. And there is no common way to apply a step, or to undo several, so other code writes
+its own.
 
 ## Terms
 
 - **Encoding:** the steps that were applied to the content. A step is a text encoding or a container.
 - **Text encoding:** how text was turned into bytes, such as `utf8` or `utf16le`.
 - **Container:** a format that holds binary data, such as `base64`, `hex`, or `gzip`. It doesn't say what the data is.
+- **Host:** what reads and stores the files for `cspell-io`, such as VS Code, Node.js, or a server.
 
 ## Overview
 
@@ -85,15 +87,16 @@ is text, so its text encoding can be detected.
 ## Reading
 
 **A read gives back the content in its final form.** Code that uses a file resource needs either the text or the data.
-None of it needs the content compressed or in base64 today. Much of it also needs the text synchronously, and
-decompressing is asynchronous. So a read does that work.
+None of it needs the content compressed or in base64 today. So a read undoes the containers, such as `base64`, that the
+encoding names. Much of the code also needs the text synchronously, and decompressing is asynchronous, so the read does
+that work.
 
-**The caller and the source each know a part of the encoding.** The caller knows what the content is. The source, such
-as a server, knows what was done to it on the way. The source's steps go on top of the caller's. A host may know
-nothing, and give back only bytes.
+**The caller and the host each know a part of the encoding.** The caller knows what the content is. The host can know
+what was done to it on the way. The host's steps go on top of the caller's. A host may know nothing, and give back only
+bytes.
 
-**The source isn't given the caller's part.** It can come from a third party. If it were given the encoding, nobody
-could tell whether it had been applied or ignored.
+**The host isn't given the caller's part.** It can come from a third party. If it were given the encoding, nobody could
+tell whether it had been applied or ignored.
 
 ## Decompressing
 
@@ -108,11 +111,12 @@ The rules for when gzip is implied, without being named, aren't agreed yet. See 
 
 ## Writing
 
-**`cspell-io` turns the content into bytes, and the file system stores them.** The file system isn't told the encoding.
-Only one side is responsible for encoding the content. A host isn't expected to understand a stack of encodings.
+**`cspell-io` turns the content into bytes, and the host stores them.** The host isn't told the encoding. Only one side
+is responsible for encoding the content. A host isn't expected to understand a stack of encodings.
 
 **Content is stored in the form its encoding describes.** Text in `utf16le` is stored as UTF-16. The characters of a
 base64 string are stored as those characters.
 
-**A write gives back a reference that holds what is needed to read the file.** A disk stores bytes, not their encoding,
-so that information would be lost. A host can also add a step of its own. It names only that step.
+**A write gives back a reference that holds what is needed to read the file.** Stored bytes don't say how they are
+encoded, so that information would be lost. `cspell-io` puts the caller's encoding in the reference, because the host
+isn't told it. A host that adds a step of its own names only that step.

@@ -23,6 +23,8 @@ source of truth.
 - When is gzip implied, without being named? How many layers? See the proposal under Ideas.
 - What does `decompress: false` do when `gzip` is named, or when it's inside base64?
 - How does an encoding in the read options combine with one in the file reference?
+- Where does a host name a step it added: in the reference, or when the file is read? If it did both, the step would
+  count twice.
 - How are encodings handled in a `data:` URL?
 - Is the `charset` that a server sends used?
 - What happens when `gzip` is named, but the content isn't gzip? The earlier choice was to skip the step, because
@@ -55,7 +57,8 @@ None yet.
 - A read undoes up to two layers of gzip in a row. The limit wasn't a design choice. No file compressed twice was found
   in the repo or in the installed dictionaries.
 - A write to a file whose name ends in `.gz` compresses the content, unless it already is compressed.
-- A string labeled `base64` is written as the bytes it stands for, and the label is dropped. The design changes that.
+- A string labeled `base64` is written in two ways. `CSpellIO` writes the bytes it stands for. The virtual file system
+  writes the characters. Both drop the label. The design changes that.
 - The virtual file system passes the content and its encoding to the host as they are. The design changes that.
 - Compressing uses `node:zlib`. There is no browser version of it yet.
 
