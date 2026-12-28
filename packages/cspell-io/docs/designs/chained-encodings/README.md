@@ -84,8 +84,9 @@ is text, so its text encoding can be detected.
 
 ## Reading
 
-**A read gives back content that is ready to use.** Much of the code that uses a file needs its text synchronously, and
-decompressing is asynchronous. So a read does the asynchronous work.
+**A read gives back the content in its final form.** Code that uses a file resource needs either the text or the data.
+None of it needs the content compressed or in base64 today. Much of it also needs the text synchronously, and
+decompressing is asynchronous. So a read does that work.
 
 **The caller and the source each know a part of the encoding.** The caller knows what the content is. The source, such
 as a server, knows what was done to it on the way. The source's steps go on top of the caller's. A host may know
@@ -96,8 +97,8 @@ could tell whether it had been applied or ignored.
 
 ## Decompressing
 
-**The `decompress` option says whether a read decompresses. It is enabled by default.** Code that reads a file doesn't
-have to know that the file is compressed. With `decompress: false`, the content stays compressed.
+**The `decompress` option says whether a read decompresses. It is enabled by default**, because the code that reads files
+needs the content in its final form. With `decompress: false`, the content stays compressed.
 
 **Compression that can't be detected has to be named.** If the content turns out not to be in that format, it is an
 error. Gzip can be detected, so this doesn't apply to it.
