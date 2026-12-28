@@ -8,11 +8,10 @@ source of truth.
 ## Where the work stands
 
 - The design is being discussed. Nothing is built.
-- The next part to work out is the overall mechanics: how encode, decode, read, and write use the stack.
+- The mechanics are in the design. What is left are the open questions below.
 
 ## To do
 
-- [ ] Agree on the overall mechanics.
 - [ ] Agree on what the work optimizes for, and write it in the design.
 - [ ] Go through the open questions that matter for the shape.
 - [ ] Fix UTF-16 text that is stored as UTF-8 when it's written through the virtual file system.
@@ -55,6 +54,7 @@ None yet.
 - A read through the virtual file system with the default provider decodes twice: once in `CSpellIO`, and once in the
   virtual file system. With the design, it decodes once.
 - A write to a file whose name ends in `.gz` compresses the content, unless it already is compressed.
+- A read doesn't tell the encoding that a byte order mark shows, when none was named. The design changes that.
 - A string labeled `base64` is written in two ways. `CSpellIO` writes the bytes it stands for. The virtual file system
   writes the characters. Both drop the label. The design changes that.
 - The virtual file system passes the content and its encoding to a registered provider as they are. The default provider

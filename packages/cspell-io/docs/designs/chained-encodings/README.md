@@ -47,9 +47,20 @@ This is UTF-8 text that was compressed, and then turned into base64. Decoding st
 
 An encoding describes the content as it is now. It isn't a request to convert it.
 
+Everything works on the content and its stack. For an encoding `x`:
+
+| Operation   | What it does                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------ |
+| `encode(x)` | Applies `x` to the content, and adds it on top.                                            |
+| `decode()`  | Undoes the steps from the top down, as far as it can.                                      |
+| `decode(x)` | Adds `x` at the bottom, because the caller knows what is inside, and then does the same.   |
+| Read        | Gets the content from the host, adds what the caller knows at the bottom, and decodes it.  |
+| Write       | Turns the content into bytes for the host. The reference that it gives back has the stack. |
+
 The parts:
 
 - [The stack](#the-stack)
+- [Implicit encodings](#implicit-encodings)
 - [Encoding and decoding](#encoding-and-decoding)
 - [Reading](#reading)
 - [Decompressing](#decompressing)
@@ -63,14 +74,27 @@ example, the text encoding of a dictionary file is often unknown.
 **An encoding is taken as it is given.** Someone who names one gives us information that we might not have otherwise. It
 isn't second-guessed, and malformed data isn't supported.
 
-**An implicit encoding counts, even when nobody named it.** It is already stored in the content. A byte order mark
-overrides the text encoding that was named. Gzip is undone as described in [Decompressing](#decompressing).
-
 **Every container counts.** Base64 applied twice isn't the same as base64 applied once.
 
 **Text encodings directly on top of each other count as one.** The text is the same, and the last one says which form it
 is in now. With a container between them, both count. In `utf16le, base64, utf8`, the last step is for the base64
 characters.
+
+## Implicit encodings
+
+**The encoding normally names the implicit ones too.** Content that is stored correctly has `gzip` and `utf16le` in its
+encoding. The implicit encoding then confirms the named one. They are the same step, not two.
+
+**An implicit encoding that was left out still counts.** It is stored in the content. Decoding uses it, and adds it to
+the encoding of the result when it still applies.
+
+**A byte order mark overrides the text encoding that was named.** The content shows which one it is.
+
+For example, text is written in UTF-16 with a byte order mark, compressed, and turned into base64. Its encoding should
+be `utf16le, gzip, base64`, but most likely it only says `base64`. Decoding gives the same result for both: the text,
+with the encoding `utf16le`.
+
+How many layers of gzip decoding undoes is described in [Decompressing](#decompressing).
 
 ## Encoding and decoding
 
