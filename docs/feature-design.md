@@ -323,7 +323,7 @@ The design and the notes are separate files. In one file for both, a session cou
 which part could change.
 
 A design isn't a description of how something works. A description, such as how a package handles encodings, comes from
-the design and the code together, and it follows the code. It lives in the `docs/` folder, next to `designs/`.
+the design and the code together, and it follows the code.
 
 For a design under the root `docs/designs/`, add a line to the list in [`docs/designs/README.md`](./designs/README.md)
 in the same PR.
