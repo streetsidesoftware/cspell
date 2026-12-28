@@ -97,8 +97,8 @@ could tell whether it had been applied or ignored.
 
 ## Decompressing
 
-**The `decompress` option says whether a read decompresses. It is enabled by default**, because the code that reads files
-needs the content in its final form. With `decompress: false`, the content stays compressed.
+**The `decompress` option says whether a read decompresses. It is enabled by default**, because the code that reads
+files needs the content in its final form. With `decompress: false`, the content stays compressed.
 
 **Compression that can't be detected has to be named.** If the content turns out not to be in that format, it is an
 error. Gzip can be detected, so this doesn't apply to it.
