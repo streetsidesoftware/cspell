@@ -42,7 +42,7 @@ You keep the design and the working notes. Nobody else edits them.
 ### 1. Pick up earlier work
 
 - **Check** for earlier work on the feature: a worktree, a branch, an open PR, a folder under `docs/designs/`, or a
-  design in the package the feature is about.
+  folder under `packages/<package>/docs/designs/` in the package the feature is about.
 - **Do:** if a design exists, read all of it and all of its working notes before anything else. The notes say where the
   work stands. Continue from there, and tell the user where that is.
 - **Do:** if the feature is finished and the user wants to change it, go to step 8.

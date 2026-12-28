@@ -4,8 +4,8 @@ Each folder here is the design of one cspell feature: what is being built or cha
 its structure and shape. While a feature is built, its working notes sit next to it. The code and the docs are the
 source of truth for how a feature behaves.
 
-A design about one package lives in that package. The designs here are the others, such as one that changes several
-packages.
+A design about one package lives in that package, under `packages/<package>/docs/designs/`. The designs here are the
+others, such as one that changes several packages.
 
 Older designs are single files, until one of their decisions changes. They predate the current guide, so don't use them
 as a model.

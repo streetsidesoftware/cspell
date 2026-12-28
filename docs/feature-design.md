@@ -53,7 +53,7 @@ In cspell, the public choices that are hard to undo are mostly these:
 - a change to the public API of a published package
 - a command that writes to users' config files or dictionaries
 
-A design can be small. One file in a package is a design.
+A design can be small. A small design is still a folder with a `README.md`.
 
 When none of the signs applies, skip a design for bug fixes, refactors, dependency updates, and changes whose behavior
 is already fully specified.
@@ -307,20 +307,26 @@ cspell:
 
 A design lives with what it affects:
 
-- A design about one package lives in that package.
-- Any other design, such as one that changes several packages, lives under `docs/designs/`.
+- A design about one package lives in that package, under `packages/<package>/docs/designs/`.
+- Any other design, such as one that changes several packages, lives under `docs/designs/` at the root of the repo.
 
-The working notes go with their design.
+The structure is the same at both levels.
 
-Under `docs/designs/`, each design gets a folder, `docs/designs/<feature>/`, named by a short kebab-case slug, such as
-`ignore-regex-per-language`:
+A design is a folder, named for the feature by a short kebab-case slug, such as `ignore-regex-per-language`:
 
 - `README.md` is the design.
 - `working-notes.md` holds the working notes.
-- When a part of the design can be read on its own, it gets its own file, named by a slug, such as `merging.md`. The
-  `README.md` links to it.
+- Any other file that supports the design goes in the folder too. When a part of the design can be read on its own, it
+  gets its own file, named by a slug, such as `merging.md`. The `README.md` links to it.
 
-Add a line for the design to the list in [`docs/designs/README.md`](./designs/README.md) in the same PR.
+The design and the notes are separate files. In one file for both, a session couldn't tell which part it owned, and
+which part could change.
+
+A design isn't a description of how something works. A description, such as how a package handles encodings, comes from
+the design and the code together, and it follows the code. It lives in the `docs/` folder, next to `designs/`.
+
+For a design under the root `docs/designs/`, add a line to the list in [`docs/designs/README.md`](./designs/README.md)
+in the same PR.
 
 Edit the files in place as the design changes. Git history keeps the earlier versions, so the files don't have to.
 
