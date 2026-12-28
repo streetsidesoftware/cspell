@@ -40,7 +40,6 @@ Working notes for [the design](./README.md). They aren't kept current once the w
 Not agreed. They came up in the discussion, or follow from it.
 
 - After the overview changes, the coordinator restates the whole design on one screen, without being asked.
-- A message that passes work on carries the design and the notes themselves, not a summary of them.
 - The first pass is one message: the what, the why, and the rest of the first group of questions together. Today the
   skill takes up to four rounds for it.
 - When two options are about the same, the coordinator picks one, says so, and moves on. It doesn't ask.

@@ -109,7 +109,7 @@ notes, the notes would be spread over their pull requests, or builders would cha
 editing the documents, neither happens.
 
 **A builder is given the whole design and the working notes, and is told which part to work on.** The design and the
-notes give the direction. The part says where this builder's work is.
+notes give the direction.
 
 **A builder reports to the coordinator by message.** The coordinator checks the report against the design, and updates
 the notes. The design doesn't need to follow every code change.
