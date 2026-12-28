@@ -207,4 +207,4 @@ that supports the design. The working notes are one of those files, `working-not
 notes together didn't work: a session couldn't tell which part it owned, and which part could change.
 
 **A design isn't a description of how something works.** A description, such as how a package handles encodings, comes
-from the design and the code together, and it follows the code. It lives in the `docs/` folder, next to `designs/`.
+from the design and the code together, and it follows the code.

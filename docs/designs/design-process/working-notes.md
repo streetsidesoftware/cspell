@@ -25,6 +25,8 @@ Working notes for [the design](./README.md). They aren't kept current once the w
 - What happens when building shows that a decision in the notes is wrong? The design covers a wrong working choice, and
   a change that touches the design.
 - Does a small design have working notes?
+- Is a design that lives in a package listed anywhere? The guide lists the designs under `docs/designs/` in that
+  folder's `README.md`.
 - Does the rule that a design isn't started unasked cover a person who contributes? The old guide let a person write a
   design to think before building. The design, and the new guide, speak only of sessions.
 - Which word does the guide use for an agreed choice in a design? "When the feature is finished" says to keep each
