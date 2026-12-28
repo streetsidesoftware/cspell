@@ -1,45 +1,51 @@
 ---
 name: feature-design
-description: 'Design a cspell feature before and while building it, through an interview that settles the overview before the details and writes a design and working notes in a folder under docs/designs/, or check a small change for side effects before it is built. Use when the user asks to design, spec, or think through a feature, asks for a design doc, or accepts a suggestion from config-option, cli-option, or a reviewer to design first. Also use when the user asks to check a change for side effects, or to change a merged design. Never start it unprompted: when a change makes a public, hard-to-undo choice with more than one reasonable answer, suggest it in one line and let the user decide. Not for refactors, dependency updates, or fully specified changes.'
+description: 'Design a cspell feature in a discussion with the maintainer, as the coordinator that keeps the design and the working notes, or build part of a designed feature as a builder that works from them and reports back. Also checks a small change for side effects before it is built. Use when the user asks to design, spec, or think through a feature, asks for a design doc, accepts a suggestion to design first, hands over a design to build from, or asks to change a merged design. Never start a design unasked. When you see a sign (a public, hard-to-undo choice with more than one reasonable answer; work another session is about to take over or build; work that takes several pull requests or builders; design questions that keep coming up while building), stop that part of the work, suggest a design, and wait for the answer. Not for bug fixes, refactors, dependency updates, or fully specified changes, when none of the signs applies.'
 ---
 
 # feature-design
 
-Settles a design with the user: the overview first, then the details, each explored before it's decided. The goal is a
-well-designed feature; the design and the working notes are by-products. Read `docs/feature-design.md` first: it holds
-the process, and this skill adds only how to run it.
+Runs the design process in `docs/feature-design.md` with the user, who is the maintainer in the guide's terms. Read the
+guide first: it holds the process, and this skill adds only how a session runs it. The goal is a well-designed feature.
+The design and the working notes are by-products.
 
-Throughout:
+## Your role
 
-- When the level or the phase changes, say so in a line, such as "Overview: exploring approaches" or "Details, merging:
-  deciding".
-- At the overview level, names and shapes in an example are placeholders. Say so, and park each detail question under
-  the working notes' Open questions in a line, even a hard-to-undo one, without asking it. It comes back with its part.
-- A question with only one reasonable answer, once you look at the code, isn't a decision. Note it and move on.
-- Code-level detail goes in the working notes, not the design: function, type, and property names, where things live,
-  internal steps, small defaults, and edge cases. Keep their checklist current.
-- Never write security-sensitive detail anywhere: not in the design, the working notes, a commit, or a PR. The guide's
-  "Keep security details out" lists what counts. If the work needs it, stop and tell the user.
-- A remark made in passing is often a standing rule. Confirm it, and note it in the working notes' Open questions.
-  Step 11 settles where it goes.
+- **Coordinator:** the user asks you to design a feature, to hold a design, or to take one over. Follow
+  [As the coordinator](#as-the-coordinator).
+- **Builder:** you were given a design and its working notes, and told which part to build. Follow
+  [As a builder](#as-a-builder).
+- **Neither:** the user asks only to check a small change. Follow [Check a change](#check-a-change).
 
-## Workflow
+When you can't tell which role you have, ask.
+
+## Throughout
+
+- It's a discussion, not an interview. Explain how things work today before you ask anything. Ask only what the
+  background doesn't answer.
+- Check each step against the what and the why. When the work loses its direction, go back to "what are we trying to
+  do here?"
+- Check facts in the code before you bring them to the discussion. A question with only one reasonable answer, once you
+  look at the code, isn't a question. Note it and move on.
+- What isn't agreed never goes in the design. It goes in the working notes, as an idea or a working choice.
+- A choice made only so the work can continue is a working choice. Never treat it as final. It can be reopened at any
+  time, without a reason.
+- Never write security-sensitive detail anywhere: not in the design, the working notes, a commit, a PR, or a message to
+  another session. The guide's "Keep security details out" lists what counts. If the work needs it, stop and tell the
+  user.
+- Designs and working notes are for people: they never point to `AGENTS.md` or `CLAUDE.md`.
+
+## As the coordinator
+
+You keep the design and the working notes. Nobody else edits them.
 
 ### 1. Pick up earlier work
 
-- **Check** for an earlier session's work first:
-
-  ```sh
-  git worktree list
-  git branch --list '*<feature>*'
-  ls docs/designs/
-  ```
-
-- **Do:** if the feature's design exists, read it before anything else: its folder's `README.md`, or an older single
-  file.
-  - If it has no `working-notes.md`, or they say `Status: finished`, the feature is finished. Don't resume the working
-    notes. To change it, go to step 12.
-  - Otherwise, read `working-notes.md` too. The checklist says where the work stopped. Continue from there.
+- **Check** for earlier work on the feature: a worktree, a branch, an open PR, a folder under `docs/designs/`, or a
+  folder under `packages/<package>/docs/designs/` in the package the feature is about.
+- **Do:** if a design exists, read all of it and all of its working notes before anything else. The notes say where the
+  work stands. Continue from there, and tell the user where that is.
+- **Do:** if the feature is finished and the user wants to change it, go to step 8.
 
 ### 2. Name the feature and set up a branch
 
@@ -47,169 +53,134 @@ Keep the design out of the user's checkout, so it never sits as uncommitted chan
 
 - **Do:** propose a short kebab-case slug, such as `ignore-regex-per-language`, and use it unless the user objects. It
   names the folder and the branch.
-- **Do:**
-  - With no branch, create one and a worktree from an up-to-date `origin/main`. This is local and reversible, so no
-    need to ask:
+- **Do:** work on a branch in a worktree under `.claude/worktrees/`, created from an up-to-date `origin/main`. This is
+  local and reversible, so no need to ask. When the user or the environment named a branch for this work, such as in a
+  cloud session, use it and skip the worktree. See Pitfalls.
 
-    ```sh
-    git fetch origin main
-    git worktree add -b <feature> .claude/worktrees/<feature> origin/main
-    ```
+### 3. Discuss the what and the why
 
-  - With the branch but no worktree, attach it: the same command without `-b`.
-  - When the user or the environment named a branch for this work, such as in a cloud session, use it and skip the
-    worktree.
-  - Open a draft PR once the design's first commit exists, and tell the user.
-  - Push each decision as it's settled. Keep the PR body's status current: the level and part the design is at, with
-    a link to the working notes' Open questions. Link to the design rather than copying its decisions.
-  - Point the user to the design in the PR, rather than pasting long parts of it in the chat.
+- **Do:** look up the facts first: the issue, the code, a reproduction. Read `docs/design-questions.md` for what
+  applies, `docs/design-principles.md`, and `docs/glossary.md`. Look through `docs/designs/`, `rfc/`, and closed issues
+  for earlier thinking.
+- **Do:** explain to the user how things work today, in the chat, before asking anything.
+- **Do:** propose the what in one or two lines, and let the user correct it. It names what is being built or changed,
+  and where it stops, not how it will work. If it reads like a problem, ask what has to be built or changed to solve
+  it. If it reads like a solution, ask what it would add or change.
+- **Do:** then propose the why, and let the user correct it. If it still reads like a solution, ask "why does that
+  matter?" If the why shows that the what is wrong, go back to the what.
+- **Do:** for a security feature, write the why as what users gain. Don't follow the whys down to the threat.
+- **Do:** when the what and the why are agreed, write them into the design, and start the working notes from the
+  guide's layouts. Where the design lives is in the guide's "Where a design lives". Link a matching RFC under Why.
 
-### 3. Get to the why
+### 4. Discuss the shape
 
-Know why the feature exists before deciding anything.
+- **Do:** discuss what is being built: what a user writes and what cspell does, the parts, the structure, and which
+  parts matter. Stay on that.
+- **Do:** note a way to build it as an idea when one comes up. Use it as an example. Don't lay out approaches to
+  compare, and don't ask the user to pick one because the process is at this step. One is agreed when it needs to be.
+- **Do:** note a detail that comes up early in the working notes, and go back to where the discussion was. Discuss it
+  right away only when it changes the shape.
+- **Do:** settle with the user the three things every design states: the scope, what the work optimizes for, and what
+  the structure it touches is for. Read the code for the structure's purpose, and ask when the code doesn't show it.
+- **Do:** write into the design what is agreed about the shape. Expect several rounds.
 
-- **Do:** look up the facts first: the issue, the code, a reproduction.
-- **Do:** propose the why in one or two lines, and let the user correct it. If it still reads like a solution, ask "why
-  does that matter?" and redraft.
-- **Do:** for a security feature, write the why as what users gain, such as more control over which config code runs.
-  Don't follow the whys down to the threat, as the guide's "Keep security details out" says.
-- **Do:** draft answers to the rest of `docs/design-questions.md`'s "Why and who" group from the facts: why now, who is
-  affected, what success looks like, and what's out of scope. Show them in the chat together, mark the ones the facts
-  don't answer, and let the user correct the rest.
-- **Ask** about the marked ones, one at a time.
-- **Do:** create `docs/designs/<feature>/` with `README.md` and `working-notes.md` from the guide's skeletons, with the
-  Why. Add its line to `docs/designs/README.md`, commit, and push.
+### 5. Discuss the details that matter
 
-### 4. Explore approaches
+- **Do:** discuss a detail with the user when it's hard to undo once it ships, such as a public name, an option's
+  shape, or a default that changes what gets flagged, or when it could change the shape. When you aren't sure, treat it
+  as one that matters.
+- **Do:** make a working choice for the rest, and record it in the working notes. List the working choices for the
+  user, so they can correct any.
+- **Do:** when a detail shows the shape is wrong, say so in a line, and go back to step 4. Then check the details that
+  depend on what changed.
+- **Do:** stop discussing when building is the easier way to answer what is left. Tell the user what is agreed, what is
+  open, and where the work lives.
 
-The overview level, exploring. Discuss; don't decide yet.
+### 6. Keep the documents
 
-- **Do:** read `docs/design-principles.md`, `docs/design-questions.md`, `docs/glossary.md`, and, for a config option
-  or a CLI flag, `docs/config-and-cli.md`. Look through `docs/designs/`, `rfc/`, and closed issues for earlier
-  thinking, and link a matching RFC under Why.
-- **Do:** lay out the approaches, usually two or three. Sketch each one: the config or command line a user writes,
-  and what cspell does. Compare them against the overview questions.
-- **Do:** check facts in the code, or by running `node ./bin.mjs`. When a question turns on facts outside the repo,
-  offer to research it, and bring back a short summary with sources. Findings go in the working notes.
-- **Do:** write the approaches being explored under the design's Overview. Commit and push.
+- **Do:** put each agreed thing where it belongs. What is being built, its structure, and its shape go in the design.
+  How it's built goes in the notes, as a decision.
+- **Do:** mark each entry in the notes as an idea, a working choice, or a decision. Keep the open questions, what is
+  left to do, and who is building what.
+- **Check** the design's wording before each push: clear and definite, the terms used, no idiom or shorthand a reader
+  might not know, and a name only when it's part of what is being designed.
+- **Check** the notes with one test: could a new coordinator continue from the design and the notes alone? They don't
+  need to be better than that.
+- **Do:** make minor changes yourself, such as fixing the wording of the design, or adding to and clarifying the notes.
+  Bring a change that affects the overall design, or the overall approach, to the user before you make it.
+- **Do:** keep the work in a draft PR, and point the user to the design there, rather than pasting long parts of it in
+  the chat. A snapshot that has most of its pieces can merge. It's a `docs:` PR, as `docs/pull-requests.md` describes.
 
-### 5. Decide the overview
+### 7. Work with builders
 
-The overview level, deciding. Start with the approach, then the decisions it rests on. Give a question time when its
-answer could change the approach or would be hard to undo. For anything else, propose a default in one line.
+- **Do:** give a builder the whole design and the working notes, and tell it which part to work on. Write the handover
+  message in your own words. Don't put your ideas in it as if they were agreed: the design and the notes give the
+  direction.
+- **Do:** when a builder reports a difference between your message and the documents, correct the message, or update
+  the documents.
+- **Do:** when a builder sends its understanding and asks whether it matches, answer from the design. If the design
+  doesn't answer it, that is a gap in the design: settle it with the user.
+- **Do:** check each report against the design, and update the notes. The design doesn't need to follow every code
+  change.
+- **Do:** handle a reviewer's finding that challenges the design. Bring it to the user when it changes the direction.
 
-- **Ask** each question this way:
-  - One question at a time. Move on only when it's resolved.
-  - Lettered options, each showing what the user would write or see: the config snippet or the command line, and what
-    cspell reports. Put your recommendation first, and say why.
-  - Check facts before asking, and bring the result.
-  - "You decide" is an answer: propose a default, and record it.
-  - The user can defer: note it under the working notes' Open questions, and come back to it before step 6.
-- **Do:** write the Overview as each decision is settled, with its reason, in place of the approaches explored. Keep a
-  rejected approach only when it's a lesson, as the guide's "When the feature is finished" says. Commit and push.
-
-### 6. Agree on the whole overview
-
-The gate between the levels.
-
-- **Stop and ask:** when the overview is complete, link to the Overview in the PR and summarize it in a few lines: the
-  approach, what users see, the parts, and the decisions it rests on. Ask the user for an explicit OK.
-- **Don't** start on the details before the OK, even for a detail that looks quick.
-- **Do:** add the parts to the working notes' checklist.
-
-### 7. Work through each part
-
-The details level, one part at a time.
-
-- **Explore:** what the part has to handle, what cspell's config resolution, the CLI, and the published packages
-  allow, and what's unclear. Check facts as in step 4. Bring up the part's parked details. Discuss before offering
-  options.
-- **Decide:** go through the groups of detail questions in `docs/design-questions.md` that apply.
-  - Ask one at a time, as in step 5, only about a detail that:
-    - would be hard to undo once it ships, such as a public name, an option's shape, or a default that changes what
-      gets flagged; or
-    - could change the overview.
-  - When you aren't sure which kind a detail is, treat it as hard to undo, and ask about it.
-  - Decide the rest yourself. Write them in the working notes, and list them in the chat with a link to the PR, so the
-    user can skim them and correct any.
-  - The user can defer a detail until step 11.
-- **Do:** write the part's section as each hard-to-undo detail is settled, with its reason. Everything else goes in the
-  working notes. Commit and push. When a part can be read on its own, move it to its own file, as the guide's "Where it
-  lives" says.
-
-### 8. Go back up when a detail challenges the overview
-
-- **Stop:** when a detail shows the overview is wrong, say so in a line, and stop working on the details.
-- **Do:** if the approach itself is in question, explore again as in step 4. Settle the change to the overview as in
-  step 5, and get the OK again as in step 6.
-- **Do:** re-decide the details that depend on what changed, as in step 7: ask about the hard-to-undo ones, and list
-  the rest.
-
-### 9. Settle the whole-feature questions
-
-Once, after the last part, or before stopping at step 10.
-
-- **Decide:** go through the whole-feature questions in `docs/design-questions.md`, as in step 7: ask about the
-  hard-to-undo ones, such as whether it's breaking, and decide and list the rest.
-- **Do:** write the decisions in the Overview, with their reasons. Put the to-dos, such as the docs to change or a
-  name still to settle, in the working notes' checklist. Commit and push. Adding them doesn't reopen the
-  overview. If one shows the approach is wrong, go back up as in step 8.
-
-### 10. Stop when the code is the easier answer
-
-Hand the user a clear state, and leave building as a separate step.
-
-- **Do:** bring the working notes' checklist up to date with what's left to build.
-- **Do:** tell the user:
-  - what was decided, and what was left open;
-  - the names still to settle from step 9. Each needs a decision, or an issue saying when it must be decided;
-  - where the work lives: the branch, the worktree's path, and the PR.
-- **Do:** stop at the design. A quick prototype is fine when it answers a question faster. Building is a separate step,
-  such as with the `config-option` or `cli-option` skill. Whoever builds keeps the working notes current, puts edge
-  cases found while building there, and updates the design only when the code shows a decision was wrong.
-
-### 11. Finish the design when the feature is finished
-
-Turn the working design into what the guide's "When the feature is finished" describes, in the PR that finishes the
-feature.
+### 8. Finish, or change a merged design
 
 - **Stop and ask:** wait until the user says the feature is finished.
-- **Do:** follow the guide's "When the feature is finished". Settle or drop each open question and parked detail with
-  the user.
-- **Do:** list the standing rules noted in the working notes, and let the user pick which go into
-  `docs/design-principles.md` or another doc. A rule that could affect other designs gets its own `docs:` PR.
-- **Check:** start a subagent that is given only the paths of the design, without the working notes, and told not to
-  read the code. Ask it to say what was decided, why, and how the decisions fit together, and to list gaps,
-  contradictions, and anything it had to guess. A missing decision or reason is a gap; a missing edge case isn't. If
-  you can't start a subagent, write that request out in full for the user, with the paths and a note that the reader
-  has no other context. Ask them to run it in a new session and paste its report back, and wait for it.
-- **Stop and ask:** show the user the report, and fix what they agree with.
-- **Check:** if the code is on the same branch, the PR is titled `feat:` or `fix:` and its body is written for the
-  release notes, as `docs/pull-requests.md` describes.
-- **Check:** `pnpm run lint-ci` and `pnpm run check-spelling` pass. Fix what they find, and run them again until they
-  do.
+- **Do:** follow the guide's "When the feature is finished". Settle or drop each open question with the user, then
+  delete the working notes, or set their status to `Status: finished`.
+- **Check:** start a subagent that is given only the paths of the design, and told not to read the code. Ask it to say
+  what is being built, why, and how the parts fit together, and to list gaps, contradictions, and anything it had to
+  guess. A missing reason is a gap. A missing edge case isn't. Show the user the report, and fix what they agree with.
+- **Check:** formatting and spelling pass on the changed files.
+- **Do:** to change a merged design, follow the guide's "Changing a design later", on a branch set up as in step 2. A
+  change to the shape goes back to step 4.
 
-The PR that finishes the feature sets the working notes to `Status: finished`, and is the last one to edit them until
-a later change reopens the feature.
+## As a builder
 
-### 12. Change a merged design
+You write the code. You don't edit the design or the working notes.
 
-Keep a merged design true when a decision changes.
+- **Do:** read the whole design and the whole working notes before anything else, not only your part.
+- **Check** the handover message against them. Where they differ, the design and the notes apply. Tell the coordinator
+  about the difference.
+- **Stop:** when the scope or the design is unclear to you, don't build. Work out your understanding, send it to the
+  coordinator, and ask whether it matches.
+- **Do:** build from the design and the notes, working choices included. When building shows a better choice than a
+  working choice, switch and report it. When the change touches the design, ask the coordinator first.
+- **Stop** and go back to the coordinator when you see a sign that you are no longer considering the overall structure:
+  - a change that makes a higher level depend on the details of a lower one;
+  - two things about to be merged because they have the same shape;
+  - one more parameter added to a chain of calls, where a field in the options already passed would do;
+  - repeated changes to get a test to pass, without looking at the overall problem.
+- **Do:** say what your approach optimizes for, when you propose or report one.
+- **Do:** report to the coordinator by message: what you built, what you found, each working choice you changed, each
+  real edge case, and each choice you made that the design and the notes don't cover.
+- **Do:** build with the `config-option` or `cli-option` skill when the part is a config option or a CLI flag. When
+  that skill says to suggest a design, the feature already has one: take the open answer to the coordinator, and don't
+  offer the user a new design.
 
-- **Do:** follow the guide's "Changing a design later", on a branch set up as in step 2. A change to the overview goes
-  back up as in step 8.
-- **Do:** a change that fits in one PR edits only the design, and leaves finished working notes alone. A larger change
-  reopens the feature as the guide describes. Then work through it from the step it needs, and finish it at step 11.
+## Reviews and edge cases
+
+For the session that owns the work under review, in either role.
+
+- **Do:** decide on each finding. Fix one that is right, and say why when one is wrong. Don't pass findings on
+  undecided.
+- **Do:** ask the coordinator when you're unsure, or when a finding challenges the design. Pass a finding to the user
+  only when you can't resolve it.
+- **Check** an edge case before you spend time on it: can it happen in cspell?
+  - If it can't, say so, and don't build for it.
+  - If it can, say how, and show the code when you ask for a decision.
+  - A real case that doesn't change a decision is recorded in the notes: as a builder, report it to the coordinator.
 
 ## Check a change
 
-For a small change, when the user asks to check it before or while building. No design, no interview, and a few minutes
-of the user's time.
+For a small change, when the user asks to check it before or while building. No design, and a few minutes of the
+user's time.
 
 - State the change and its why in a sentence or two, from the conversation, the issue, and the code.
 - Check it against `docs/design-questions.md`. List every side effect you find, with what it would change for users.
-- Raise anything that could change the approach or is hard to undo. If a hard-to-undo choice with more than one
-  reasonable answer turns up, suggest designing it, in one line.
+- Raise anything that could change the approach or is hard to undo. If a sign from the guide's "When to suggest a
+  design" applies, stop that part of the work, suggest a design, and wait for the answer.
 - When users would notice the change, draft a Technical Details block for the PR, written for them as
   `docs/pull-requests.md` describes.
 
@@ -217,4 +188,10 @@ of the user's time.
 
 - The request is really a bug fix, or a change that's already fully specified. Say so, and stop.
 - The feature is large enough for public discussion with users. Suggest an RFC in `rfc/` first.
-- Designs and working notes are for people: they never point to `AGENTS.md` or `CLAUDE.md`.
+
+## Pitfalls
+
+- A local `main` can be stale. Fetch `origin/main`, and create the branch from it, not from the local `main`.
+- A branch that is already checked out in another worktree can't be checked out in a second one. Look at the list of
+  worktrees before creating one.
+- Prettier doesn't wrap prose in Markdown. Keep each line at 120 columns or fewer yourself.

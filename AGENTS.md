@@ -126,9 +126,19 @@ The PR title and body are published verbatim in the release notes. Follow
 
 ### Designing a feature
 
-For a feature with a public, hard-to-undo choice, a short design helps. It's never required: suggest it in one line and
-let the person decide. [Designing a feature](docs/feature-design.md) describes it, and the `feature-design` skill runs
-it as an interview.
+A design is the maintainer's choice: never start one unasked. When you see one of these signs, stop that part of the
+work, suggest a design, and wait for the answer:
+
+- a public choice that is hard to undo, with more than one reasonable answer;
+- work that another session is about to take over or build;
+- work that takes several pull requests, or several builders;
+- design questions that keep coming up while building.
+
+[Designing a feature](docs/feature-design.md) describes the process: a discussion with the maintainer, a coordinator
+that keeps the design and the working notes, and builders that work from them. The `feature-design` skill runs it.
+
+A design changes only when the design changes, not because the code changed. If you find that a design and the code
+disagree, report it, and don't edit the design.
 
 ### Config options and CLI flags
 
