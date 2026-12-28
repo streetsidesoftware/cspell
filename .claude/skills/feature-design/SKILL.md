@@ -1,6 +1,6 @@
 ---
 name: feature-design
-description: 'Design a cspell feature in a discussion with the maintainer, as the coordinator that keeps the design and the working notes, or build part of a designed feature as a builder that works from them and reports back. Also checks a small change for side effects before it is built. Use when the user asks to design, spec, or think through a feature, asks for a design doc, accepts a suggestion to design first, hands over a design to build from, or asks to change a merged design. Never start a design unasked. When a sign shows up (a public, hard-to-undo choice with more than one reasonable answer; work another session is about to take over or build; work that takes several pull requests or builders; design questions that keep coming up while building), stop that part of the work, suggest a design, and wait for the answer. Not for bug fixes, refactors, dependency updates, or fully specified changes.'
+description: 'Design a cspell feature in a discussion with the maintainer, as the coordinator that keeps the design and the working notes, or build part of a designed feature as a builder that works from them and reports back. Also checks a small change for side effects before it is built. Use when the user asks to design, spec, or think through a feature, asks for a design doc, accepts a suggestion to design first, hands over a design to build from, or asks to change a merged design. Never start a design unasked. When you see a sign (a public, hard-to-undo choice with more than one reasonable answer; work another session is about to take over or build; work that takes several pull requests or builders; design questions that keep coming up while building), stop that part of the work, suggest a design, and wait for the answer. Not for bug fixes, refactors, dependency updates, or fully specified changes, when none of the signs applies.'
 ---
 
 # feature-design
@@ -155,7 +155,9 @@ You write the code. You don't edit the design or the working notes.
 - **Do:** say what your approach optimizes for, when you propose or report one.
 - **Do:** report to the coordinator by message: what you built, what you found, each working choice you changed, each
   real edge case, and each choice you made that the design and the notes don't cover.
-- **Do:** build with the `config-option` or `cli-option` skill when the part is a config option or a CLI flag.
+- **Do:** build with the `config-option` or `cli-option` skill when the part is a config option or a CLI flag. When
+  that skill says to suggest a design, the feature already has one: take the open answer to the coordinator, and don't
+  offer the user a new design.
 
 ## Reviews and edge cases
 
@@ -178,7 +180,7 @@ user's time.
 - State the change and its why in a sentence or two, from the conversation, the issue, and the code.
 - Check it against `docs/design-questions.md`. List every side effect you find, with what it would change for users.
 - Raise anything that could change the approach or is hard to undo. If a sign from the guide's "When to suggest a
-  design" turns up, stop that part of the work, suggest a design, and wait for the answer.
+  design" applies, stop that part of the work, suggest a design, and wait for the answer.
 - When users would notice the change, draft a Technical Details block for the PR, written for them as
   `docs/pull-requests.md` describes.
 

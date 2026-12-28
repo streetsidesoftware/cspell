@@ -29,20 +29,21 @@ The parts of this guide:
 - [When the feature is finished](#when-the-feature-is-finished)
 - [Changing a design later](#changing-a-design-later)
 - [Designs and RFCs](#designs-and-rfcs)
+- [With Claude Code](#with-claude-code)
 
 ## When to suggest a design
 
-A design is the maintainer's choice. Nobody starts one unasked. A reviewer can suggest one.
+A design is the maintainer's choice. A session doesn't start one unasked. A reviewer can suggest one.
 
-Whoever does the work, a person or a coding-agent session, pauses and suggests a design on seeing one of these signs:
+A session pauses and suggests a design when it sees a sign. It stops that part of the work, and waits for an answer.
+The signs:
 
 - a public choice that is hard to undo, with more than one reasonable answer;
-- work that another session or person is about to take over or build;
+- work that another session is about to take over or build;
 - work that takes several pull requests, or several builders;
 - design questions that keep coming up while building.
 
-To pause means to stop that part of the work, and to wait for the maintainer's answer. A suggestion followed by more
-building puts the code before the design.
+A suggestion followed by more building puts the code before the design.
 
 In cspell, the public choices that are hard to undo are mostly these:
 
@@ -54,7 +55,8 @@ In cspell, the public choices that are hard to undo are mostly these:
 
 A design can be small. One file in a package is a design.
 
-Skip a design for bug fixes, refactors, dependency updates, and changes whose behavior is already fully specified.
+When none of the signs applies, skip a design for bug fixes, refactors, dependency updates, and changes whose behavior
+is already fully specified.
 
 ## The discussion
 
@@ -70,7 +72,7 @@ It's a discussion, not an interview. The coordinator explains how things work to
 given without the background is a guess. A list of questions hides what the design is for. Several rounds are fine: a
 good design is found together, and finding the right concept often makes the rest clear.
 
-The [design questions](./design-questions.md) are background for the discussion. They list what cspell already fixes,
+The [design questions](./design-questions.md) are background for the discussion. They list cspell's fixed rules,
 and where its hard-to-undo choices are. They aren't a list to work through.
 
 ### The what and the why

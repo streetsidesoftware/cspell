@@ -1,6 +1,6 @@
 # Design questions
 
-Background for a [design](./feature-design.md) discussion: what cspell already fixes, and where its hard-to-undo
+Background for a [design](./feature-design.md) discussion: cspell's fixed rules, and where its hard-to-undo
 choices are.
 
 This isn't a list to work through. A design is worked out in a discussion, and the discussion doesn't follow these
@@ -41,9 +41,9 @@ These come first in every discussion, starting with the what.
 
 ### cspell's fixed rules
 
-What cspell already fixes. Every design has to fit them, and many questions are settled by pointing back at them. Check
-the ones that could rule out a way to build the feature, rather than assuming them. The rest come up with their part. In
-a design, describe a rule in terms a user knows rather than code names.
+The rules cspell has already set. Every design has to fit them, and many questions are settled by pointing back at
+them. Check the ones that could rule out a way to build the feature, rather than assuming them. The rest come up with
+their part. In a design, describe a rule in terms a user knows rather than code names.
 
 - **Config resolution:** config files, `import`, then matching `overrides`, then matching `languageSettings`, then
   in-document directives (see "Config resolution" in the [glossary](./glossary.md)).
@@ -145,4 +145,4 @@ For a change to a published package's API, such as `cspell-lib` or `cspell-types
 - Is it `feat:` or `fix:`, and is it breaking? What does the release note say, for someone using cspell? See
   [Pull requests](./pull-requests.md).
 - Which docs change: the website, a package README, the generated Properties page?
-- Is any name still a working choice? A public name has to be agreed before it ships.
+- Is any name still provisional? Each needs a decision, or an issue saying when it must be decided.
