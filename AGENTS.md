@@ -137,6 +137,9 @@ work, suggest a design, and wait for the answer:
 [Designing a feature](docs/feature-design.md) describes the process: a discussion with the maintainer, a coordinator
 that keeps the design and the working notes, and builders that work from them. The `feature-design` skill runs it.
 
+A design changes only when the design changes, not because the code changed. If you find that a design and the code
+disagree, report it, and don't edit the design.
+
 ### Config options and CLI flags
 
 To add or change a config option, use the `config-option` skill. For a CLI flag, use the `cli-option` skill. Both
