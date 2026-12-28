@@ -98,9 +98,10 @@ several things. For example, in a design about reading files, "encoding" covers 
 format, and nothing else.
 
 **A name goes in the design when the name is part of what is being designed.** That covers what a published package
-exposes, such as a class, an interface, a function, or a constant, and a config option or a CLI flag. Internal names,
-such as variables, helper functions, and private classes, go in the working notes. In a design they read as fixed. A
-builder follows them as a detailed specification, and every rename in the code becomes a change to the design.
+exposes, such as a class, an interface, a function, or a constant, and a config option or a CLI flag. It also covers an
+internal class or structure that the design is about. Other internal names, such as variables, helper functions, and
+private classes, go in the working notes. In a design they read as fixed. A builder follows them as a detailed
+specification, and every rename in the code becomes a change to the design.
 
 **The working notes are a snapshot of where the work stands.** They hold what the design leaves out. Each entry says
 which kind it is:
