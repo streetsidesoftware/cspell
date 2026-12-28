@@ -76,7 +76,8 @@ concept, or point toward one. It doesn't teach it.
 design doesn't explain them. A term is more exact than a description that avoids it.
 
 **An idiom or shorthand is checked before it goes into the design.** Shorthand comes up in a discussion, and that's fine
-in the chat. Most readers aren't native English speakers. They know the terms, and an idiom makes them guess.
+in the chat. The check is whether readers will know it. If they won't, the term or plain words replace it. Most readers
+aren't native English speakers. They know the terms, and an idiom makes them guess.
 
 **A design can have a section for its terms.** It says what a word means in that design, when the word could mean
 several things. For example, in a design about reading files, "encoding" covers a character encoding and a binary
