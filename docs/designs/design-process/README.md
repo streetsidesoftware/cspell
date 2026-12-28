@@ -68,6 +68,10 @@ often what makes the rest fall into place.
 **The design holds the what, the why, and what was agreed about structure and shape.** It's worded firmly, so someone
 can build from it. If the design is right, building doesn't change it.
 
+**A word is checked before it goes into the design.** A discussion makes up shorthand, and that's fine in the chat. A
+term in the design has to be the plain, common word for the thing. Most readers aren't native English speakers, and a
+word that takes working out gets in the way of the decision it names.
+
 **Code names stay out of the design.** Class, function, and parameter names go in the working notes. The exception is a
 name that is the what: when the design is about a class, its name is part of what is being built.
 
