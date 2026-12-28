@@ -3,7 +3,7 @@
 ## What
 
 Change file resources in `cspell-io` so that their encoding holds every known step that was applied to the content, in
-order. Add a way to encode and decode a file resource that gives back a new one, and make reading and writing keep the
+order. Add a way to encode and decode a file resource that gives back a new one, and make reading and writing use the
 whole encoding.
 
 The change stops at `cspell-io`. Code in other packages that packs or unpacks content by hand can move over later.

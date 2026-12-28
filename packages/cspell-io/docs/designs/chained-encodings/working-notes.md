@@ -59,7 +59,8 @@ None yet.
 - A write to a file whose name ends in `.gz` compresses the content, unless it already is compressed.
 - A string labeled `base64` is written in two ways. `CSpellIO` writes the bytes it stands for. The virtual file system
   writes the characters. Both drop the label. The design changes that.
-- The virtual file system passes the content and its encoding to the host as they are. The design changes that.
+- The virtual file system passes the content and its encoding to a registered provider as they are. The default provider
+  drops the encoding. The design changes both.
 - Compressing uses `node:zlib`. There is no browser version of it yet.
 
 ### Where it comes up
