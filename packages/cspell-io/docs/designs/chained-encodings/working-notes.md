@@ -51,9 +51,9 @@ None yet.
 ### Today's behavior that the design has to account for
 
 - Decoding undoes up to two layers of gzip in a row. The limit wasn't a design choice. No file compressed twice was
-  found in the repo or in the installed dictionaries.
+  found in the repo or in the installed dictionaries. The design changes it to one layer for each call.
 - A read through the virtual file system with the default provider decodes twice: once in `CSpellIO`, and once in the
-  virtual file system.
+  virtual file system. With the design, it decodes once.
 - A write to a file whose name ends in `.gz` compresses the content, unless it already is compressed.
 - A string labeled `base64` is written in two ways. `CSpellIO` writes the bytes it stands for. The virtual file system
   writes the characters. Both drop the label. The design changes that.

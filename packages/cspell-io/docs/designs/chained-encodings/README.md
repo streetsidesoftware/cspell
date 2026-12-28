@@ -82,8 +82,11 @@ says how to read the text. The text doesn't have to be turned into a string. Tha
 **With an encoding, `decode` can go further.** The caller can know more than the file resource does. For example, the
 result is text in `utf8`, and the caller knows that the text is base64. `decode('base64')` then decodes it.
 
-**Calling `decode` again is for new information.** Without an encoding, a second call normally has nothing left to do,
-and returns the file resource that is already decoded.
+**`decode` can be called again on its result.** The caller can pass an encoding that it knows now. Without one, there is
+normally nothing left to do, and the call returns the file resource that is already decoded.
+
+**`cspell-io` helps up to a point.** It covers the usual cases, and doesn't try to anticipate every way that content can
+be packed. Code that has unusual content is responsible for decoding it further.
 
 **Decompressing is part of decoding.** Code that has a file resource with compressed content decodes it, wherever the
 resource came from.
@@ -129,6 +132,8 @@ error. Gzip can be detected, so this doesn't apply to it.
 
 For example, content that is labeled `utf8, base64` can hold gzip inside the base64. Decoding undoes the base64, finds
 the gzip, undoes it, and continues with `utf8`.
+
+Each call undoes one layer. Data that was compressed three times, with no encoding given, takes three calls.
 
 ## Writing
 
