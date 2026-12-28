@@ -27,12 +27,12 @@ Working notes for [the design](./README.md). They aren't kept current once the w
   tried on one design first?
 - What happens to the parts of the guide that weren't discussed: "When the feature is finished", "Changing a design
   later", "Keep security details out", and "Designs and RFCs"?
-- Do the existing designs and their working notes stay as they are? A separate PR already adds a What to each of them.
+- Do the existing designs and their working notes stay as they are? [#9945] already adds a What to each of them.
 - In which section does a design record what's out of scope? The guide says when to record it, but not where.
 - What does a hand-over carry? The design says a builder builds from the design and the notes. It doesn't say what
   the message that passes work on holds, or what applies when the message and the documents differ.
-- What happens when building shows that a decision in the notes is wrong? The design covers a wrong working pick, and a
-  change that touches the design.
+- What happens when building shows that a decision in the notes is wrong? The design covers a wrong working choice, and
+  a change that touches the design.
 - Does a small design, such as one file in a package, have working notes?
 
 ## Ideas
@@ -51,12 +51,12 @@ Not agreed. They came up in the discussion, or follow from it.
   is already done in practice. What it means to own something, and how a session comes to own it, isn't worked out.
 - A coordinator can own a concept only once the concept is agreed. Before that, it can only collect findings.
 
-## Working picks
+## Working choices
 
 - The design lives under `docs/designs/design-process/`, because it changes docs and a skill that apply to the whole
   repo.
 - The roles are called "coordinator" and "builder". The person who decides is called "the maintainer".
-- The three kinds of entry in the notes are called "idea", "working pick", and "decision".
+- The three kinds of entry in the notes are called "idea", "working choice", and "decision".
 
 ## Decisions
 
@@ -100,3 +100,5 @@ Found by reading the guide, the design questions, and the skill. Named by sectio
 - A brief written by another session carried that session's own ideas as if they were agreed. Most corrections that
   followed were against ideas from the brief.
 - A design that followed none of the template, one file in a package, read clearly.
+
+[#9945]: https://github.com/streetsidesoftware/cspell/pull/9945

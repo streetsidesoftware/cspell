@@ -75,7 +75,7 @@ name that is the what: when the design is about a class, its name is part of wha
 which kind it is:
 
 - **An idea:** something that came up. It isn't agreed.
-- **A working pick:** the current choice, made to keep moving. It can be reopened at any time, without having to
+- **A working choice:** the choice for now, made to keep moving. It can be reopened at any time, without having to
   justify going back.
 - **A decision:** agreed and firm, about how the feature is built.
 
@@ -103,9 +103,9 @@ documents avoids both.
 **A builder reports to the coordinator by message.** The coordinator checks the report against the design, and updates
 the notes. The design doesn't need to follow every code change.
 
-**A builder builds from the design and the notes, working picks included.** Building is often what shows whether a pick
-was right. When it shows a better choice, the builder switches and reports it. When the change touches the design, the
-builder asks the coordinator first.
+**A builder builds from the design and the notes, working choices included.** Building is often what shows whether a
+choice was right. When it shows a better one, the builder switches and reports it. When the change touches the design,
+the builder asks the coordinator first.
 
 ## Reviews and edge cases
 
