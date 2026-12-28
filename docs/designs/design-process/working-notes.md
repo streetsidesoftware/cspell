@@ -29,8 +29,8 @@ Working notes for [the design](./README.md). They aren't kept current once the w
   later", "Keep security details out", and "Designs and RFCs"?
 - Do the existing designs and their working notes stay as they are? [#9945] already adds a What to each of them.
 - In which section does a design record what's out of scope? The guide says when to record it, but not where.
-- What does a hand-over carry? The design says a builder builds from the design and the notes. It doesn't say what
-  the message that passes work on holds, or what applies when the message and the documents differ.
+- What applies when the message that passes work on differs from the design and the notes? The design says a builder is
+  given both documents and is told its part. It doesn't cover a message that says something else.
 - What happens when building shows that a decision in the notes is wrong? The design covers a wrong working choice, and
   a change that touches the design.
 - Does a small design, such as one file in a package, have working notes?
