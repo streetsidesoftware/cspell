@@ -1,5 +1,10 @@
 # Multiple config files
 
+## What
+
+Let `cspell lint` load more than one config file specified on the command line. The other commands that read a config
+should support this in the end, and can follow one at a time.
+
 ## Why
 
 Users need explicit control over which config files are loaded. Today there's no easy way to load more than one,
@@ -8,9 +13,6 @@ short of writing a config file that imports the configs they want.
 It's an issue now because, since 10.6.0, the config search stops when a config is specified with `--config`
 ([#9640](https://github.com/streetsidesoftware/cspell/pull/9640), see [Config search](../config-search/README.md)).
 That made loading more than one config file harder.
-
-Every command that reads a config should support this in the end. This design starts with `cspell lint`. The other
-commands can follow one at a time.
 
 ## Overview
 
