@@ -25,8 +25,7 @@ A file resource is what a read gives back, and what one part of the code hands t
 content well enough that whoever receives it can use it. Today it can't always do that. Content can be UTF-8 text that
 was compressed and then turned into base64. A file resource has room for one of those steps, and the others are lost.
 
-Reading mostly works, because a read detects gzip and undoes it. That covers content that is labeled `base64` and holds
-compressed text. What doesn't work, or takes extra code:
+Reading mostly works, because a read detects gzip and undoes it. What doesn't work, or takes extra code:
 
 - **Code that uses the package can't apply steps to a file resource.** It writes its own. To undo steps, it has to know
   about a separate function. Some code does that by hand too: the config loader in `cspell-lib` undoes base64 itself.
@@ -126,23 +125,26 @@ encoding. The implicit encoding then confirms the named one. They are the same s
 
 ### When they are applied
 
-**An implicit encoding that was left out still counts.** For example, text is written in UTF-16 with a byte order mark,
-compressed, and turned into base64. Its encoding should be `utf16le, gzip, base64`, but most likely it only says
-`base64`. Decoding still undoes the gzip, and `getText()` on the result still gives the right text.
+**Decoding looks for them in one place: the leading edge.** That is the content as it came in, before the first step is
+undone. An implicit encoding there was added last, often by someone the caller doesn't know about. Without undoing it,
+decoding can't start.
 
-**A byte order mark says how to read the text, not that it should be read.** It is used when code asks for text: with
+- **Gzip is undone**, also when there is no encoding at all. This is one layer for each call.
+- **A byte order mark is used when the next step needs characters.** Undoing `base64` or `hex` does, and so does a text
+  encoding. For example, base64 characters can be stored as UTF-16, with an encoding that only says `base64`. The byte
+  order mark then says how to read the characters.
+
+**A byte order mark says how to read text, not that it should be read.** It is used when code asks for text: with
 `getText()`, or with a text encoding that is named for `decode`. It then overrides the text encoding that was named.
-
-**Decoding undoes one layer of implicit gzip in each of two places:**
-
-- around the whole content, also when there is no encoding at all;
-- after a container such as `base64` or `hex`, before the next step that is named.
-
-For example, content that is labeled `utf8, base64` can hold gzip inside the base64. Decoding undoes the base64, finds
-the gzip, undoes it, and continues with `utf8`.
+That corrects a named step, so it also applies when the text comes out of a container.
 
 ### When they are not applied
 
+- **What comes out of a container is given back as it was put in.** In content that is labeled `base64`, the base64 can
+  hold compressed text. The result is then the compressed data. To undo the gzip too, name it, or decode the result: the
+  gzip is at the leading edge there.
+- **Nothing is looked for between two named steps.** In content that is labeled `utf8, base64`, what comes out of the
+  base64 is read as text.
 - **Further layers of gzip stay.** Data that was compressed three times, with no encoding given, takes three calls to
   `decode`.
 - **A byte order mark alone doesn't turn data into a string.** The data keeps it.
@@ -156,8 +158,9 @@ the gzip, undoes it, and continues with `utf8`.
 `decode` turns a file resource into its string or its data. It is for code that has a file resource with encoded
 content, wherever the resource came from.
 
-**It goes all the way.** It undoes every step in the encoding, and [implicit gzip](#implicit-encodings). The content of
-the result is then one of two things, and neither has an encoding:
+**It undoes every step that is named.** Before the first one, it also undoes gzip that wasn't named, as described in
+[Implicit encodings](#implicit-encodings). The content of the result is then one of two things, and neither has an
+encoding:
 
 - a string, when the last step to undo is a text encoding, or when it already was a string without an encoding;
 - data, in every other case. What the data is isn't known.
@@ -172,7 +175,7 @@ added at the bottom of the stack, so it is undone last. It can be several steps,
 
 **It can be called again on its result.** The caller can pass an encoding that it knows now. For example, the result is
 a string, and the caller knows that it is base64. Without an encoding, there is normally nothing left to do, and the
-call returns the file resource that is already decoded.
+call returns the file resource that is already decoded. When the result is gzip data, the call undoes that.
 
 **A string doesn't keep the encoding it had.** That would say what the content used to be, not what it is. Code that
 stores the string again says how to store it. Code that needs to know how a file was stored looks at the original file
@@ -191,12 +194,20 @@ other code.
 | Compressed text, as base64               | `utf8, gzip, base64` | `decode()`         | The text, as a string   |
 | Compressed text, as base64               | `gzip, base64`       | `decode('utf8')`   | The text, as a string   |
 | Compressed text, as base64               | `gzip, base64`       | `decode()`         | The text, as data       |
+| Compressed text, as base64               | `base64`             | `decode()`         | The compressed data     |
 | UTF-16 with a byte order mark, as base64 | `base64`             | `decode()`         | The UTF-16 data         |
 | UTF-16 with a byte order mark, as base64 | `base64`             | `decode('utf8')`   | The text, as a string   |
 | A compressed compiled dictionary         | None                 | `decode()`         | The dictionary, as data |
 | A string of base64 characters            | None                 | `decode('base64')` | What the base64 holds   |
 
 When `decode('utf8')` finds a byte order mark for UTF-16, it reads the text as UTF-16.
+
+The characters of base64 can be stored as UTF-16 too:
+
+| How the base64 characters are stored | Encoding          | Call       | Result                |
+| ------------------------------------ | ----------------- | ---------- | --------------------- |
+| UTF-16                               | `base64, utf16le` | `decode()` | What the base64 holds |
+| UTF-16 with a byte order mark        | `base64`          | `decode()` | What the base64 holds |
 
 ## `encode`
 
@@ -272,6 +283,7 @@ turned into a string and then into UTF-8.
 | -------------------------------- | --------- | -------------------- |
 | A compressed compiled dictionary | `gzip`    | The dictionary       |
 | Data, as base64                  | `base64`  | The data             |
+| Compressed data, as base64       | `base64`  | The compressed data  |
 | UTF-16 with a byte order mark    | None      | The same UTF-16 data |
 | UTF-16 text                      | `utf16le` | The text as UTF-8    |
 | A string                         | None      | The string as UTF-8  |

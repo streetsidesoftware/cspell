@@ -16,8 +16,8 @@ source of truth.
 - [ ] Make base64, hex, and compressing work in a browser. They use `node:buffer` and `node:zlib` today.
 - [ ] Build the design.
 - [ ] Update the description of [#9931] if the design is built before the next release. It is used in the release notes.
-      What it says about `getText()`, the encoding after a read, and the encoding that `getBytes()` uses is different in
-      the design.
+      What it says about `getText()`, the encoding after a read, the encoding that `getBytes()` uses, and gzip inside
+      base64 is different in the design.
 
 ## Open questions
 
@@ -27,16 +27,17 @@ source of truth.
 
 ## Ideas for later
 
-- An option for `decode` that says how many steps to undo. For example, one step undoes the base64 and keeps the gzip.
+- An option for `decode` that says how many steps to undo. For example, one step undoes the base64 in `gzip, base64`,
+  and keeps the gzip.
 - `isCompressed()`, to tell whether the content is compressed. It isn't needed now, because `decode` undoes compression
-  like any other step. For gzip that isn't named inside base64, it would have to undo the base64 first.
+  like any other step.
 - Look for null bytes past the first two bytes. In a word list, every line break has one in UTF-16, in any language.
 
 ## Working choices
 
-- `getBytes()` uses `decode`. It gives the same bytes before and after a file resource is decoded. Its doc comment
-  changes, because a string is always given as UTF-8.
-- Base64 and hex are characters, so undoing them reads text. A byte order mark in front of the characters is used then.
+- `getBytes()` uses `decode`. Its doc comment changes, because a string is always given as UTF-8. It gives the same
+  bytes before and after a file resource is decoded, except when the result is gzip data. `getBytes()` on that undoes
+  the gzip.
 - The type of a stack checks the names of the first three steps, but not their order. TypeScript gives up on a type that
   lists every possible stack of seven steps.
 - The code already calls containers binary encodings. Those names stay.
@@ -62,6 +63,10 @@ None yet.
 - Decoding undoes up to two layers of gzip in a row. That came with [#9931], which isn't released. A comment in the code
   says that some files are compressed twice, but no such file was found in the repo or in the installed dictionaries.
   The design changes it to one layer for each call, so there is one clear rule for when gzip is implied.
+- Decoding also undoes gzip inside base64 or hex when only `base64` or `hex` is named. That came with [#9931] too. In
+  v10.7.0, `getBytes()` gave the compressed data for such a string. The design gives back the compressed data. Nothing
+  in cspell depends on it: the config loader undoes the base64 of a bundled dictionary before it stores it, and the
+  base64 of a `data:` URL is undone before its content is decoded.
 - `CFileResource` already is a decodable text file resource, but it has no `decode` or `encode`. A separate function
   decodes, and both read paths call it. `getText` and `getBytes` each undo some of the steps themselves.
 - A read keeps the text encoding that was named, and gives back bytes. `decodeFileResource` does the same. With the
