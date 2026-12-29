@@ -175,9 +175,9 @@ the result as UTF-16. If nobody names it, and there is no byte order mark, it is
 **Null bytes show that text isn't UTF-8.** When nobody names the text encoding, and `getText()` finds null bytes where
 UTF-16 has them, it reads the bytes as UTF-16. Word lists made on Windows can be UTF-16 without a byte order mark.
 
-**`getBytes()` always ends with bytes.** It undoes the containers, and stops there. Text stays in its text encoding.
-When the content is a string, it is turned into bytes with the text encoding on its stack, or else the one that the
-caller names, or else UTF-8.
+**`getBytes()` always ends with bytes.** It undoes the containers, and stops there. Text stays in its text encoding. If
+what is left is a string, it is turned into bytes with the text encoding on its stack, or else the one that the caller
+names, or else UTF-8.
 
 **Callers can encode as well as decode.** Otherwise each caller writes its own version.
 

@@ -18,7 +18,8 @@ source of truth.
 
 ## Open questions
 
-- What happens when content can't be turned into a string with its text encoding? This needs its own discussion.
+- What happens when content can't be turned into a string? This needs its own discussion. It includes `getText()` on
+  compressed content, which fails today.
 - Where does a host name a step it added: in the reference that a write gives back, or when the file is read? If it did
   both, the step would count twice. No host in cspell needs it: gzip is detected.
 - How are encodings handled when a `data:` URL is written? Nothing in cspell writes one with an encoding.
