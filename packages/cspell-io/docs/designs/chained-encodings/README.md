@@ -108,6 +108,9 @@ Each decoding step works on what the step before it gave:
 | `gzip`                          | Bytes                          | Bytes    |
 | A text encoding, such as `utf8` | Bytes. A string stays as it is | A string |
 
+When `base64` or `hex` gets bytes, they are first read as characters: as UTF-8, unless an [implicit encoding](#implicit-
+encodings) says that they are UTF-16.
+
 For example, `base64, utf16le` is base64 that is stored as UTF-16. Decoding `utf16le` gives the base64 characters, and
 decoding `base64` gives the bytes they hold.
 
