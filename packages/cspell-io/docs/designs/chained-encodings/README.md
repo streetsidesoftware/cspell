@@ -30,8 +30,9 @@ Reading mostly works, because a read detects gzip and decodes it. What doesn't w
 - **Code that uses the package can't encode a file resource.** It writes its own code for that. To decode one, it has to
   know about a separate function. Some code does that by hand too: the config loader in `cspell-lib` decodes base64
   itself.
-- **Writing through the virtual file system loses the encoding.** After a write of base64, the reference that comes back
-  doesn't say `base64`, so reading it gives the base64 characters instead of the text.
+- **Writing through the virtual file system loses the encoding.** Text in `utf16le` is stored as UTF-8. After a write of
+  base64, the reference that comes back doesn't say `base64`, so reading it gives the base64 characters instead of the
+  text.
 - **The rules are spread out.** There are special rules for combining, replacing, or dropping an encoding, and a read
   through the virtual file system can decode twice.
 
@@ -382,9 +383,19 @@ tell whether it had been applied or ignored.
 **`cspell-io` turns the content into bytes, and the host stores them.** The host isn't told the encoding, and isn't
 expected to understand an encoding chain.
 
-**A write doesn't convert the content to its encoding.** The encoding says what the content is, not how to store it.
-Bytes are stored as they are. A string is stored as UTF-8, also when it holds base64 characters. To store a string in
-another encoding, call [`encode`](#encode) first, and write the result.
+**Bytes are stored as they are.** Their encoding says what they already are.
+
+**A string is stored in the text encoding at the end of its chain, or else as UTF-8.** A string has to become bytes, and
+that takes a text encoding. Someone who makes a file resource from a string and names `utf16le` means that the text is
+stored as UTF-16. Code that has a file resource can also call [`encode`](#encode), and write the result.
+
+| Content                       | Encoding             | Stored as                   |
+| ----------------------------- | -------------------- | --------------------------- |
+| A string                      | None                 | UTF-8                       |
+| A string                      | `utf16le`            | UTF-16                      |
+| A string of base64 characters | `utf8, gzip, base64` | Those characters, as UTF-8  |
+| A string of base64 characters | `base64, utf16le`    | Those characters, as UTF-16 |
+| Bytes                         | Any                  | The same bytes              |
 
 **The name of a file can ask for compression.** When `cspell-io` stores the file itself, and not a host such as VS Code,
 a name that ends in `.gz` compresses the content, unless it already is compressed.
