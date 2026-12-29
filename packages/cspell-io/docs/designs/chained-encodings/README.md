@@ -59,7 +59,7 @@ For an encoding chain `x`:
 | [`decode()`](#decode)     | Decodes the whole chain. The result is a string or data, without an encoding.         |
 | [`decode(x)`](#decode)    | Does the same, and then decodes `x`, because the caller knows what is inside.         |
 | [`encode()`](#encode)     | Turns a string into bytes.                                                            |
-| [`encode(x)`](#encode)    | Applies `x` to the content, and adds it at the end of the chain.                      |
+| [`encode(x)`](#encode)    | Applies `x` to the content, and adds it to the chain.                                 |
 | [`getText()`](#gettext)   | Gives the content as a string. It doesn't decode the chain.                           |
 | [`getBytes()`](#getbytes) | Decodes, and gives the result as bytes.                                               |
 | [Read](#reading)          | Gets the content from the host, adds what the caller knows at the beginning, decodes. |
@@ -273,8 +273,8 @@ Bytes stay as they are. This is the counterpart of `decode()`.
 **A string can have a text encoding at the end of its chain.** That says which bytes the string stands for. Someone who
 makes a file resource from a string and names `utf16le` means that the text is stored as UTF-16.
 
-**With an encoding, it can go further.** It applies the encodings it is given, in order, and adds them at the end of the
-chain. The first one decides how it starts:
+**With an encoding, it can go further.** It applies the encodings it is given, in order, and adds them to the chain. The
+first one decides how it starts:
 
 - A container, such as `gzip`, works on bytes. So the string is first turned into bytes, the same as without an
   encoding.
@@ -416,8 +416,8 @@ tell whether it had been applied or ignored.
 
 ## Writing
 
-**A write calls `encode()`, and the host stores the bytes.** A string becomes bytes, and bytes are stored as they are.
-The write has no encoding rules of its own.
+**A write calls [`encode()`](#encode), and the host stores the bytes.** A string becomes bytes, and bytes are stored as
+they are. The write has no encoding rules of its own.
 
 **The host isn't told the encoding**, and isn't expected to understand an encoding chain.
 
