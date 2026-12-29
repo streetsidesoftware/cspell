@@ -115,11 +115,23 @@ describe('lint', () => {
         ${'low'}   | ${'data'} | ${{}}                             | ${true}
         ${'zero'}  | ${'data'} | ${{}}                             | ${true}
         ${'low'}   | ${'data'} | ${{ reporter: [silentReporter] }} | ${false}
-        ${'zero'}  | ${'data'} | ${{ reporter: [silentReporter] }} | ${true}
+        ${'zero'}  | ${'data'} | ${{ reporter: [silentReporter] }} | ${false}
         ${'low'}   | ${'code'} | ${{ config: specifiedConfig }}    | ${false}
     `('$trustLevel: reporters for $folder $options', async ({ trustLevel, folder, options, usesDefault }) => {
         const result = await lint(folder, { ...options, trustLevel });
         expect(result.usedReporter).toBe(usesDefault);
+    });
+
+    test.each`
+        trustLevel | reporter
+        ${'low'}   | ${'./silent-reporter.mjs'}
+        ${'zero'}  | ${'./silent-reporter.mjs'}
+        ${'low'}   | ${'fixture-reporter'}
+        ${'zero'}  | ${'fixture-reporter'}
+    `('$trustLevel: the reporter $reporter is found from the current folder', async ({ trustLevel, reporter }) => {
+        vi.spyOn(process, 'cwd').mockReturnValue(fixture);
+        const result = await lint('code', { reporter: [reporter], trustLevel });
+        expect(result.usedReporter).toBe(false);
     });
 
     test('`${env:NAME}` is an error below full', async () => {
