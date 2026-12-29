@@ -107,6 +107,9 @@ for another text encoding. Malformed data isn't supported.
 
 It can't be directly on top of `gzip`, because gzip gives bytes, not text.
 
+**The type of a stack checks the common cases, not everything.** It checks the names to a reasonable depth. After that,
+any string is allowed. It isn't there to protect people from every wrong encoding.
+
 **Text encodings directly on top of each other count as one.** The text is the same, and the last one says which form it
 is in now. With a container between them, both count. In `utf16le, base64, utf8`, the last step is for the base64
 characters.

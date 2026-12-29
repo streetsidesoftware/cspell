@@ -12,21 +12,20 @@ source of truth.
 
 ## To do
 
-- [ ] Settle the type of a stack.
 - [ ] Fix UTF-16 text that is stored as UTF-8 when it's written through the virtual file system.
 - [ ] Make base64, hex, and compressing work in a browser. They use `node:buffer` and `node:zlib` today.
 - [ ] Build the design.
 
 ## Open questions
 
-- How far does the type of a stack check it? TypeScript can check the names and their order for a limited number of
-  steps. Four steps give about 3,000 strings, and six give about 140,000. Seven are too many for TypeScript.
 - Where does a host name a step it added: in the reference that a write gives back, or when the file is read? If it did
   both, the step would count twice. No host in cspell needs it: gzip is detected.
 - How are encodings handled when a `data:` URL is written? Nothing in cspell writes one with an encoding.
 
 ## Working choices
 
+- The type of a stack checks the names of the first three steps, but not their order. TypeScript gives up on a type that
+  lists every possible stack of seven steps.
 - The code already calls containers binary encodings. Those names stay.
 - A read gives back a `DecodableTextFileResource`, so its result has `decode` and `encode`. `TextFileResource` stays as
   it is.
