@@ -34,8 +34,8 @@ Not agreed.
 
 ## Working choices
 
-- A read gives back a `DecodableTextFileResource`, so its result has `decode` and `encode`. `TextFileResource` stays as it
-  is.
+- A read gives back a `DecodableTextFileResource`, so its result has `decode` and `encode`. `TextFileResource` stays as
+  it is.
 - `decodeFileResource` is exported from the package, so it stays. It calls `decode`.
 - A read and `decode` take the same `decompress` option. The read passes it on.
 - Applying a container to a string that has no text encoding first turns the string into UTF-8. The result's encoding
