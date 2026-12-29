@@ -118,8 +118,10 @@ Each decoding step works on what the step before it gave:
 | `gzip`                          | Bytes                          | Bytes    |
 | A text encoding, such as `utf8` | Bytes. A string stays as it is | A string |
 
-When `base64` or `hex` gets bytes, they are first read as characters: as UTF-8, unless an
-[implicit encoding](#implicit-encodings) says that they are UTF-16.
+**`utf8` means UTF-8, unless the bytes turn out to be UTF-16.** Someone who names it asks for a string. A byte order
+mark or null bytes tell that it is UTF-16, as described under [Implicit encodings](#implicit-encodings). The result is a
+string in both cases, and the next decoding step doesn't have to know how it was stored. When `base64` or `hex` gets
+bytes, it reads them the same way.
 
 For example, `base64, utf16le` is base64 that is stored as UTF-16. Decoding `utf16le` gives the base64 characters, and
 decoding `base64` gives the bytes they hold.
@@ -137,7 +139,7 @@ An implicit encoding can be recognized from the first bytes of the content. Ther
 
 - **A byte order mark.** It is part of the content, and says which text encoding the text is in, such as `utf16le`.
 - **The bytes that every gzip file starts with.**
-- **Null bytes in the characters of `base64` or `hex`.** They say that the characters are stored as UTF-16.
+- **Null bytes where UTF-16 has them.** Text in UTF-8 doesn't have them, so they say that the text is in UTF-16.
 
 **The chain normally names the implicit ones too.** Content that is stored correctly has `gzip` and `utf16le` in its
 chain. The implicit encoding then confirms the named one. They are the same encoding, not two.
@@ -148,11 +150,9 @@ chain. The implicit encoding then confirms the named one. They are the same enco
 there was added last, often by someone the caller doesn't know about. The first step can't start until it is decoded.
 
 - **Gzip is decoded**, also when there is no encoding at all. This is one layer at the end of each chain.
-- **A byte order mark is used when characters are needed.** Decoding `base64` or `hex` needs them, and so does a text
-  encoding. For example, base64 characters can be stored as UTF-16, with an encoding that only says `base64`. The byte
-  order mark then says how to read the characters.
-- **Null bytes in `base64` or `hex` mean UTF-16.** Both only allow a small set of characters, and a null character isn't
-  one of them. So the characters are read as UTF-16, also without a byte order mark.
+- **A byte order mark and null bytes are used when characters are needed.** Decoding `base64` or `hex` needs them, and
+  so does a text encoding. For example, base64 characters can be stored as UTF-16, with an encoding that only says
+  `base64`.
 
 **A chain that is given to `decode` has its own end.** Implicit encodings are looked for there too. The chain describes
 what comes out after the chain of the file resource is decoded. The file resource says what it knows, and the caller
@@ -172,9 +172,10 @@ UTF-16 data
 string
 ```
 
-**A byte order mark says how to read text, not that it should be read.** It is used when code asks for text: with
-`getText()`, or with a text encoding that is named for `decode`. It then overrides the text encoding that was named.
-That corrects a named encoding, so it also applies when the text comes out of a container.
+**A byte order mark and null bytes say how to read text, not that it should be read.** They are used when code asks for
+text: with `getText()`, or with a text encoding that is named for `decode`. That is also the case when the text comes
+out of a container. A byte order mark overrides any text encoding that was named. Null bytes only override `utf8`:
+someone who names `utf16le` or `utf16be` already said which one it is.
 
 ### When they are not applied
 
@@ -185,7 +186,7 @@ That corrects a named encoding, so it also applies when the text comes out of a 
   comes out of the base64 is read as text.
 - **Further layers of gzip stay.** Data that was compressed three times, with no encoding on the file resource, takes
   three calls to `decode()`.
-- **A byte order mark alone doesn't turn data into a string.** The data keeps it.
+- **A byte order mark or null bytes alone don't turn data into a string.** The data stays as it is.
 - **`getText()` doesn't decode gzip.** It doesn't decode the chain.
 - **A read with `decode: false` applies none of them.** It gives back the content as it is stored.
 
@@ -205,8 +206,9 @@ wasn't named. The content of the result is then one of two things, and neither h
 **Each encoding in the chain is decoded as it is named.** `decode` doesn't check first whether it is the right one.
 There are two exceptions:
 
-- **A text encoding, when the text has a byte order mark.** The byte order mark decides which text encoding is used. For
-  example, `utf8` is named, but the byte order mark is for UTF-16. The text is then read as UTF-16.
+- **A text encoding, when the bytes tell which one it is.** A byte order mark decides which text encoding is used. Null
+  bytes do that for `utf8`. For example, `utf8` is named, but the text has a byte order mark for UTF-16. It is then read
+  as UTF-16.
 - **`gzip`, when the content isn't gzip.** This decoding step is skipped. For example, `fetch` may have decompressed the
   content already.
 
@@ -247,15 +249,16 @@ other code.
 | A compressed compiled dictionary         | None                 | `decode()`         | The dictionary, as data |
 | A string of base64 characters            | None                 | `decode('base64')` | What the base64 holds   |
 
-When `decode('utf8')` finds a byte order mark for UTF-16, it reads the text as UTF-16.
+When `decode('utf8')` finds a byte order mark or null bytes for UTF-16, it reads the text as UTF-16.
 
 The characters of base64 can be stored as UTF-16 too:
 
-| How the base64 characters are stored | Encoding          | Call       | Result                |
-| ------------------------------------ | ----------------- | ---------- | --------------------- |
-| UTF-16                               | `base64, utf16le` | `decode()` | What the base64 holds |
-| UTF-16 with a byte order mark        | `base64`          | `decode()` | What the base64 holds |
-| UTF-16 without a byte order mark     | `base64`          | `decode()` | What the base64 holds |
+| How the base64 characters are stored      | Encoding          | Call       | Result                |
+| ----------------------------------------- | ----------------- | ---------- | --------------------- |
+| UTF-16                                    | `base64, utf16le` | `decode()` | What the base64 holds |
+| UTF-16 with a byte order mark             | `base64`          | `decode()` | What the base64 holds |
+| UTF-16 without a byte order mark          | `base64`          | `decode()` | What the base64 holds |
+| UTF-16, with or without a byte order mark | `base64, utf8`    | `decode()` | What the base64 holds |
 
 ## `encode`
 
@@ -297,23 +300,24 @@ as the result of a read.
 **The content can include its text encoding.** A byte order mark at the start says which one it is, and overrides the
 one that the caller names.
 
-**Without a byte order mark, null bytes can mean UTF-16.** When the caller names no text encoding, and there are null
-bytes where UTF-16 has them, the text isn't UTF-8, and `getText()` reads it as UTF-16. Word lists made on Windows can be
-UTF-16 without a byte order mark.
+**Without a byte order mark, null bytes mean UTF-16.** When the caller names no text encoding or `utf8`, and there are
+null bytes where UTF-16 has them, `getText()` reads the text as UTF-16. Word lists made on Windows can be UTF-16 without
+a byte order mark.
 
 **It gives a string, also when the bytes aren't text.** On content that is still compressed, the string is meaningless,
 the same as when any other file API reads a gzip file as UTF-8.
 
 **It has to stay synchronous.** Code that uses it can't wait. That is also why it can't decode the chain.
 
-| Content                          | Encoding | Call                 | Result                        |
-| -------------------------------- | -------- | -------------------- | ----------------------------- |
-| A string                         | None     | `getText()`          | The same string               |
-| A string of base64 characters    | `base64` | `getText()`          | The same string, still base64 |
-| UTF-8 bytes                      | None     | `getText()`          | The text                      |
-| UTF-16 with a byte order mark    | None     | `getText()`          | The text                      |
-| UTF-16 without a byte order mark | None     | `getText('utf16le')` | The text                      |
-| Compressed text                  | `gzip`   | `getText()`          | A meaningless string          |
+| Content                          | Encoding | Call                             | Result                        |
+| -------------------------------- | -------- | -------------------------------- | ----------------------------- |
+| A string                         | None     | `getText()`                      | The same string               |
+| A string of base64 characters    | `base64` | `getText()`                      | The same string, still base64 |
+| UTF-8 bytes                      | None     | `getText()`                      | The text                      |
+| UTF-16 with a byte order mark    | None     | `getText()`                      | The text                      |
+| UTF-16 without a byte order mark | None     | `getText()` or `getText('utf8')` | The text                      |
+| UTF-16 without a byte order mark | None     | `getText('utf16le')`             | The text                      |
+| Compressed text                  | `gzip`   | `getText()`                      | A meaningless string          |
 
 ## `getBytes`
 

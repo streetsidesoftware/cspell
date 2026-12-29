@@ -16,8 +16,8 @@ source of truth.
 - [ ] Make base64, hex, and compressing work in a browser. They use `node:buffer` and `node:zlib` today.
 - [ ] Build the design.
 - [ ] Update the description of [#9931] if the design is built before the next release. It is used in the release notes.
-      What it says about `getText()`, the encoding after a read, the encoding that `getBytes()` uses, and gzip inside
-      base64 is different in the design.
+      What it says about `getText()`, the encoding after a read, the encoding that `getBytes()` uses, gzip inside
+      base64, and UTF-16 without a byte order mark that is read as `utf8` is different in the design.
 
 ## Open questions
 
@@ -80,7 +80,7 @@ None yet.
   decompressed bytes. The design goes back to giving a string as it is, but doesn't use the encoding of the file
   resource, and doesn't decompress.
 - When no text encoding is named and there is no byte order mark, `getText()` looks for a null byte in the first two
-  bytes to recognize UTF-16. The design keeps that.
+  bytes to recognize UTF-16. The design also does that when `utf8` is named, as v10.7.0 did.
 - A read through the virtual file system with the default provider decodes twice: once in `CSpellIO`, and once in the
   virtual file system. With the design, it decodes once.
 - A write to a file whose name ends in `.gz` compresses the content, unless it already is compressed.
