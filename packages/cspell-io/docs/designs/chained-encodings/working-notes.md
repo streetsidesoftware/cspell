@@ -7,7 +7,7 @@ source of truth.
 
 ## Where the work stands
 
-- The design is finished. Nothing is built.
+- The design is ready to build from. Nothing is built.
 - The open questions below are about cases that cspell doesn't have. They don't hold up the build.
 
 ## To do
