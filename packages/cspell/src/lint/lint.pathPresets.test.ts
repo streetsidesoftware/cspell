@@ -6,11 +6,10 @@ import { toFileDirURL } from '@cspell/url';
 import { calcIgnorePathGlobs } from 'cspell-lib';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
+import { buildGlobMatcher, extractGlobsFromMatcher, findFiles } from '../files/index.js';
 import type { LinterCliOptions } from '../options.js';
+import { InMemoryReporter } from '../reporters/index.js';
 import { createTempFolder } from '../test/test.helper.js';
-import { findFiles } from '../util/fileHelper.js';
-import { buildGlobMatcher, extractGlobsFromMatcher } from '../util/glob.js';
-import { InMemoryReporter } from '../util/InMemoryReporter.js';
 import { runLint } from './lint.js';
 import { createLintRequest } from './LintRequest.js';
 
@@ -93,7 +92,7 @@ describe('lint with ignorePathPresets', () => {
         ${'.git/config'}                      | ${[]}
         ${'.git/worktrees/wt/COMMIT_EDITMSG'} | ${['.git/worktrees/wt/COMMIT_EDITMSG']}
         ${'wt/.git'}                          | ${[]}
-    `('a file named on the command line: $file', async ({ file, expected }) => {
+    `('a file specified on the command line: $file', async ({ file, expected }) => {
         expect((await lint([file], {})).checked).toEqual(expected);
         expect((await lint([], { file: [file] })).checked).toEqual(expected);
     });
@@ -110,7 +109,7 @@ describe('lint with ignorePathPresets', () => {
         expect(r.result.skippedFiles).toBe(0);
     });
 
-    test('a file named on the command line with git: false', async () => {
+    test('a file specified on the command line with git: false', async () => {
         const r = await lint(['wt/.git', '.git/config'], {}, 'presets-off.json');
         expect(r.checked).toEqual(['.git/config', 'wt/.git']);
     });
@@ -196,7 +195,7 @@ describe('lint with nestedWorktrees', () => {
         );
     });
 
-    test.each(worktreeFiles)('a file in a nested worktree named on the command line: %s', async (file) => {
+    test.each(worktreeFiles)('a file in a nested worktree specified on the command line: %s', async (file) => {
         // A name on the command line is a glob, so `wt (1)/readme.txt` also matches `wt 1/readme.txt`.
         expect(await lint([file], {})).not.toContain(file);
         expect(await lint([file], {}, 'worktrees-off.json')).toContain(file);

@@ -435,9 +435,3 @@ function extractParsers(plugins: CSpellSettingsI['plugins']): Map<string, Parser
 
     return parserCache.getOrInsertComputed(plugins, mapPlugins);
 }
-
-export const __testing__: {
-    mergeObjects: typeof mergeObjects;
-} = {
-    mergeObjects,
-};

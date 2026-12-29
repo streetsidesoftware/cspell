@@ -2,8 +2,10 @@ import assert from 'node:assert';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 import type { CSpellUserSettings } from '@cspell/cspell-types';
+import { startTestHttpServer } from '@internal/test-http-server';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { pathPackageFixtures, pathPackageRoot, pathRepoTestFixtures } from '../../test-util/test.locations.js';
@@ -177,7 +179,6 @@ describe('docValidator', () => {
         ${fix('sample-with-errors.ts')}            | ${'/**'}        | ${'*/'}      | ${[oc({ text: 'dockblock' })]}
         ${fix('sample-with-errors.ts')}            | ${'main'}       | ${undefined} | ${[]}
         ${fix('sample-with-cspell-directives.ts')} | ${'grrrr'}      | ${undefined} | ${[]}
-        ${fixDict('remote/test.txt')}              | ${'New'}        | ${'Paris'}   | ${[]}
     `(
         'checkText async $filename "$startText"',
         async ({ filename, startText, endText, expected }) => {
@@ -196,6 +197,22 @@ describe('docValidator', () => {
         },
         timeout,
     );
+
+    test('checkText with a dictionary from a server', async () => {
+        await using server = await startTestHttpServer({
+            '/words.txt.gz': { body: gzipSync('Helllo\n') },
+        });
+        const settings: CSpellUserSettings = {
+            dictionaryDefinitions: [{ name: 'remote-words', path: server.url('/words.txt.gz').href }],
+            dictionaries: ['remote-words'],
+        };
+        const text = 'Helllo grrrr';
+        const doc = td('file:///example.txt', text);
+        const dVal = new DocumentValidator(doc, { generateSuggestions: false, noConfigSearch: true }, settings);
+        await dVal.prepare();
+        expect(dVal.errors).toEqual([]);
+        expect(dVal.checkText([0, text.length], text, [])).toEqual([oc({ text: 'grrrr' })]);
+    });
 
     test.each`
         filename                                       | expected

@@ -7,13 +7,13 @@ import { createConfig } from '@internal/tsdown';
 const apiEntries: Record<string, string>[] = [
     { api: 'src/index.mts' },
     { app: 'src/app.mts' },
-    { application: 'src/application.mts' },
+    { application: 'src/api.mts' },
     { commonJsApi: 'src/commonJsApi.ts' },
 ];
 
 export default createConfig([
     {
-        entry: ['src/index.mts', 'src/app.mts', 'src/application.mts'],
+        entry: { index: 'src/index.mts', app: 'src/app.mts', application: 'src/api.mts' },
         outDir: 'dist/esm',
         format: ['esm'],
         fixedExtension: false,

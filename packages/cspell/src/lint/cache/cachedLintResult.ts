@@ -2,7 +2,7 @@ import type { Issue, ReportIssueOptions, TextOffset } from '@cspell/cspell-types
 import { toFileURL } from '@cspell/url';
 
 import type { LintFileResult } from '../../reporters/index.js';
-import { extractContext } from '../../util/extractContext.js';
+import { extractContext } from '../../text/index.js';
 import { clean } from '../../util/util.js';
 
 type Suggestion = NonNullable<Issue['suggestionsEx']>[number];

@@ -16,7 +16,7 @@ lines keep working (`docs/design-principles.md`).
 ### 1. Identify the change
 
 Ask what the user wants, if it isn't clear: a new flag, a rename, a deprecation, a behavior or help text change, or a
-removal. Find the command it belongs to in `packages/cspell/src/command*.ts`, and read the flags around it.
+removal. Find the command it belongs to in `packages/cspell/src/commands/command*.ts`, and read the flags around it.
 
 ### 2. Run the design checklist
 
@@ -32,8 +32,8 @@ first.
 - **Help text:** what `--help` says.
 
 **Suggest a design first** when an answer has more than one reasonable option with lasting effects, such as a new
-output format or a change to exit codes. Say so in one line, offer the `feature-design` skill, and let the user
-decide. Continue here once it's decided.
+output format or a change to exit codes. Stop here, say so, offer the `feature-design` skill, and wait for the user's
+answer. Don't continue building while you wait. Continue here once the design is agreed, or the user declines one.
 
 ### 3. Implement
 

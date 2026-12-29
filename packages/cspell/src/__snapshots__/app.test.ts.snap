@@ -6438,6 +6438,8 @@ exports[`Validate cli > app 'check help' Expect Error: 'outputHelp' 1`] = `
   "Options:",
   "  -c, --config <file>         Specify a configuration file to use. This option",
   "                              can be used multiple times.",
+  "  --trust-level <level>       Set how much to trust configuration files that are",
+  "                              code: "full", "low", or "zero".",
   "  --validate-directives       Validate in-document CSpell directives.",
   "  --no-validate-directives    Do not validate in-document CSpell directives.",
   "  --no-color                  Turn off color.",
@@ -7469,31 +7471,6 @@ error"
 
 exports[`Validate cli > app 'must find with error' Expect Error: [Function CheckFailed] 3`] = `""`;
 
-exports[`Validate cli > app 'named-config without --config' Expect Error: [Function CheckFailed] 1`] = `[]`;
-
-exports[`Validate cli > app 'named-config without --config' Expect Error: [Function CheckFailed] 2`] = `
-"error	1/3 packages/foo/src/b.md 0.00ms X
-error
-log	packages/foo/src/b.md:1:1 - Forbidden word (rootword)
-log
-log	packages/foo/src/b.md:1:17 - Forbidden word (packagesword)
-log
-error	2/3 packages/nested/c.md 0.00ms X
-error
-log	packages/nested/c.md:1:1 - Forbidden word (rootword)
-log
-log	packages/nested/c.md:1:41 - Forbidden word (nestedword)
-log
-error	3/3 src/a.md 0.00ms X
-error
-log	src/a.md:1:1 - Forbidden word (rootword)
-log
-error	CSpell: Files checked: 3, Issues found: 5 in 3 files.
-error"
-`;
-
-exports[`Validate cli > app 'named-config without --config' Expect Error: [Function CheckFailed] 3`] = `""`;
-
 exports[`Validate cli > app 'nested file uses the parent config' Expect Error: undefined 1`] = `[]`;
 
 exports[`Validate cli > app 'nested file uses the parent config' Expect Error: undefined 2`] = `
@@ -7530,7 +7507,8 @@ exports[`Validate cli > app 'no-args' Expect Error: 'outputHelp' 1`] = `
   "Check spelling",
   "",
   "File Options:",
-  "  -r, --root <root folder>       Root directory. (default: current directory)",
+  "  -r, --root <folder>            The folder that globs and files are relative",
+  "                                 to. (default: current directory)",
   "  -e, --exclude <glob>           Exclude files matching the glob pattern. This",
   "                                 option can be used multiple times to add",
   "                                 multiple globs.",
@@ -7566,6 +7544,10 @@ exports[`Validate cli > app 'no-args' Expect Error: 'outputHelp' 1`] = `
   "                                 <dir>. This option can be used multiple times.",
   "  --no-default-configuration     Do not load the default configuration and",
   "                                 dictionaries.",
+  "  --no-env-substitution          Do not replace environment variables in",
+  "                                 configuration files.",
+  "  --trust-level <level>          Set how much to trust configuration files that",
+  "                                 are code: "full", "low", or "zero".",
   "",
   "Spell Checking Options:",
   "  --locale <locale>              Set language locales, e.g. "en,fr" for English",
@@ -7589,8 +7571,7 @@ exports[`Validate cli > app 'no-args' Expect Error: 'outputHelp' 1`] = `
   "                                 dictionaries.",
   "  -u, --unique                   Only output the first instance of a word not",
   "                                 found in the dictionaries.",
-  "  --no-relative                  Issues are displayed with absolute paths",
-  "                                 instead of relative to the root.",
+  "  --no-relative                  Issues are displayed with absolute paths.",
   "  --show-context                 Show the surrounding text around an issue.",
   "  --show-suggestions             Show spelling suggestions.",
   "  --no-show-suggestions          Do not show spelling suggestions or fixes.",
@@ -8368,6 +8349,31 @@ error"
 
 exports[`Validate cli > app 'soft word breaks merged' Expect Error: [Function CheckFailed] 3`] = `""`;
 
+exports[`Validate cli > app 'specified-config without --config' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app 'specified-config without --config' Expect Error: [Function CheckFailed] 2`] = `
+"error	1/3 packages/foo/src/b.md 0.00ms X
+error
+log	packages/foo/src/b.md:1:1 - Forbidden word (rootword)
+log
+log	packages/foo/src/b.md:1:17 - Forbidden word (packagesword)
+log
+error	2/3 packages/nested/c.md 0.00ms X
+error
+log	packages/nested/c.md:1:1 - Forbidden word (rootword)
+log
+log	packages/nested/c.md:1:41 - Forbidden word (nestedword)
+log
+error	3/3 src/a.md 0.00ms X
+error
+log	src/a.md:1:1 - Forbidden word (rootword)
+log
+error	CSpell: Files checked: 3, Issues found: 5 in 3 files.
+error"
+`;
+
+exports[`Validate cli > app 'specified-config without --config' Expect Error: [Function CheckFailed] 3`] = `""`;
+
 exports[`Validate cli > app 'substitutions merged' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app 'substitutions merged' Expect Error: [Function CheckFailed] 2`] = `
@@ -8619,6 +8625,8 @@ exports[`Validate cli > app 'trace help' Expect Error: 'outputHelp' 1`] = `
   "Options:",
   "  -c, --config <file>         Specify a configuration file to use. This option",
   "                              can be used multiple times.",
+  "  --trust-level <level>       Set how much to trust configuration files that are",
+  "                              code: "full", "low", or "zero".",
   "  --locale <locale>           Set language locales. i.e. "en,fr" for English and",
   "                              French, or "en-GB" for British English.",
   "  --language-id <language>    Use programming language. i.e. "php" or "scala".",
@@ -10954,7 +10962,8 @@ exports[`Validate cli > app help [ '--help' ] 1`] = `
   "",
   "Options for "lint" (the default command):",
   "  File Options:",
-  "    -r, --root <root folder>       Root directory. (default: current directory)",
+  "    -r, --root <folder>            The folder that globs and files are relative",
+  "                                   to. (default: current directory)",
   "    -e, --exclude <glob>           Exclude files matching the glob pattern. This",
   "                                   option can be used multiple times to add",
   "                                   multiple globs.",
@@ -10989,6 +10998,10 @@ exports[`Validate cli > app help [ '--help' ] 1`] = `
   "                                   times.",
   "    --no-default-configuration     Do not load the default configuration and",
   "                                   dictionaries.",
+  "    --no-env-substitution          Do not replace environment variables in",
+  "                                   configuration files.",
+  "    --trust-level <level>          Set how much to trust configuration files",
+  "                                   that are code: "full", "low", or "zero".",
   "  Spell Checking Options:",
   "    --locale <locale>              Set language locales, e.g. "en,fr" for",
   "                                   English and French, or "en-GB" for British",
@@ -11011,8 +11024,7 @@ exports[`Validate cli > app help [ '--help' ] 1`] = `
   "                                   dictionaries.",
   "    -u, --unique                   Only output the first instance of a word not",
   "                                   found in the dictionaries.",
-  "    --no-relative                  Issues are displayed with absolute paths",
-  "                                   instead of relative to the root.",
+  "    --no-relative                  Issues are displayed with absolute paths.",
   "    --show-context                 Show the surrounding text around an issue.",
   "    --show-suggestions             Show spelling suggestions.",
   "    --no-show-suggestions          Do not show spelling suggestions or fixes.",
@@ -11104,7 +11116,8 @@ exports[`Validate cli > app help [ '--help', '--issue-template' ] 1`] = `
   "",
   "Options for "lint" (the default command):",
   "  File Options:",
-  "    -r, --root <root folder>       Root directory. (default: current directory)",
+  "    -r, --root <folder>            The folder that globs and files are relative",
+  "                                   to. (default: current directory)",
   "    -e, --exclude <glob>           Exclude files matching the glob pattern. This",
   "                                   option can be used multiple times to add",
   "                                   multiple globs.",
@@ -11139,6 +11152,10 @@ exports[`Validate cli > app help [ '--help', '--issue-template' ] 1`] = `
   "                                   times.",
   "    --no-default-configuration     Do not load the default configuration and",
   "                                   dictionaries.",
+  "    --no-env-substitution          Do not replace environment variables in",
+  "                                   configuration files.",
+  "    --trust-level <level>          Set how much to trust configuration files",
+  "                                   that are code: "full", "low", or "zero".",
   "  Spell Checking Options:",
   "    --locale <locale>              Set language locales, e.g. "en,fr" for",
   "                                   English and French, or "en-GB" for British",
@@ -11161,8 +11178,7 @@ exports[`Validate cli > app help [ '--help', '--issue-template' ] 1`] = `
   "                                   dictionaries.",
   "    -u, --unique                   Only output the first instance of a word not",
   "                                   found in the dictionaries.",
-  "    --no-relative                  Issues are displayed with absolute paths",
-  "                                   instead of relative to the root.",
+  "    --no-relative                  Issues are displayed with absolute paths.",
   "    --show-context                 Show the surrounding text around an issue.",
   "    --show-suggestions             Show spelling suggestions.",
   "    --no-show-suggestions          Do not show spelling suggestions or fixes.",
@@ -11281,7 +11297,8 @@ exports[`Validate cli > app help [ '--help', '--verbose' ] 1`] = `
   "",
   "Options for "lint" (the default command):",
   "  File Options:",
-  "    -r, --root <root folder>       Root directory. (default: current directory)",
+  "    -r, --root <folder>            The folder that globs and files are relative",
+  "                                   to. (default: current directory)",
   "    -e, --exclude <glob>           Exclude files matching the glob pattern. This",
   "                                   option can be used multiple times to add",
   "                                   multiple globs.",
@@ -11316,6 +11333,10 @@ exports[`Validate cli > app help [ '--help', '--verbose' ] 1`] = `
   "                                   times.",
   "    --no-default-configuration     Do not load the default configuration and",
   "                                   dictionaries.",
+  "    --no-env-substitution          Do not replace environment variables in",
+  "                                   configuration files.",
+  "    --trust-level <level>          Set how much to trust configuration files",
+  "                                   that are code: "full", "low", or "zero".",
   "  Spell Checking Options:",
   "    --locale <locale>              Set language locales, e.g. "en,fr" for",
   "                                   English and French, or "en-GB" for British",
@@ -11338,8 +11359,7 @@ exports[`Validate cli > app help [ '--help', '--verbose' ] 1`] = `
   "                                   dictionaries.",
   "    -u, --unique                   Only output the first instance of a word not",
   "                                   found in the dictionaries.",
-  "    --no-relative                  Issues are displayed with absolute paths",
-  "                                   instead of relative to the root.",
+  "    --no-relative                  Issues are displayed with absolute paths.",
   "    --show-context                 Show the surrounding text around an issue.",
   "    --show-suggestions             Show spelling suggestions.",
   "    --no-show-suggestions          Do not show spelling suggestions or fixes.",
@@ -11394,7 +11414,7 @@ exports[`Validate cli > app help [ '--help', '--verbose' ] 1`] = `
   "  Output Options:",
   "    --wordsOnly                    Only output the words not found in the",
   "                                   dictionaries.",
-  "    --relative                     Issues are displayed relative to the root.",
+  "    --relative                     Issues are displayed with relative paths.",
   "                                   (default: true)",
   "    --issues-summary-report        Output a summary of issues found.",
   "  Exit Options:",
@@ -11416,12 +11436,12 @@ exports[`Validate cli > app help [ '--help', '--verbose' ] 1`] = `
   "",
   "Relative Paths:",
   "  Option                    Relative to",
-  "  [globs...]                the root",
-  "  [file://<path>]           the root",
-  "  [stdin://<path>]          the root",
-  "  --file                    the root",
-  "  --exclude                 the root",
-  "  --cache-location          the root",
+  "  [globs...]                the --root folder",
+  "  [file://<path>]           the --root folder",
+  "  [stdin://<path>]          the --root folder",
+  "  --file                    the --root folder",
+  "  --exclude                 the --root folder",
+  "  --cache-location          the --root folder",
   "  --root                    the current directory",
   "  --config                  the current directory",
   "  --file-list               the current directory",
@@ -11472,6 +11492,8 @@ exports[`Validate cli > app help [ 'check', '--help' ] 1`] = `
   "Options:",
   "  -c, --config <file>         Specify a configuration file to use. This option",
   "                              can be used multiple times.",
+  "  --trust-level <level>       Set how much to trust configuration files that are",
+  "                              code: "full", "low", or "zero".",
   "  --validate-directives       Validate in-document CSpell directives.",
   "  --no-validate-directives    Do not validate in-document CSpell directives.",
   "  --no-color                  Turn off color.",
@@ -11496,6 +11518,8 @@ exports[`Validate cli > app help [ 'dictionaries', '--help' ] 1`] = `
   "Options:",
   "  -c, --config <file>         Specify a configuration file to use. This option",
   "                              can be used multiple times.",
+  "  --trust-level <level>       Set how much to trust configuration files that are",
+  "                              code: "full", "low", or "zero".",
   "  --path-format <format>      Configure how to display the dictionary path.",
   "                              (choices: "hide", "short", "long", "full",",
   "                              default: Display most of the path.)",
@@ -11600,7 +11624,8 @@ exports[`Validate cli > app help [ 'lint', '--help' ] 1`] = `
   "Check spelling",
   "",
   "File Options:",
-  "  -r, --root <root folder>       Root directory. (default: current directory)",
+  "  -r, --root <folder>            The folder that globs and files are relative",
+  "                                 to. (default: current directory)",
   "  -e, --exclude <glob>           Exclude files matching the glob pattern. This",
   "                                 option can be used multiple times to add",
   "                                 multiple globs.",
@@ -11636,6 +11661,10 @@ exports[`Validate cli > app help [ 'lint', '--help' ] 1`] = `
   "                                 <dir>. This option can be used multiple times.",
   "  --no-default-configuration     Do not load the default configuration and",
   "                                 dictionaries.",
+  "  --no-env-substitution          Do not replace environment variables in",
+  "                                 configuration files.",
+  "  --trust-level <level>          Set how much to trust configuration files that",
+  "                                 are code: "full", "low", or "zero".",
   "",
   "Spell Checking Options:",
   "  --locale <locale>              Set language locales, e.g. "en,fr" for English",
@@ -11659,8 +11688,7 @@ exports[`Validate cli > app help [ 'lint', '--help' ] 1`] = `
   "                                 dictionaries.",
   "  -u, --unique                   Only output the first instance of a word not",
   "                                 found in the dictionaries.",
-  "  --no-relative                  Issues are displayed with absolute paths",
-  "                                 instead of relative to the root.",
+  "  --no-relative                  Issues are displayed with absolute paths.",
   "  --show-context                 Show the surrounding text around an issue.",
   "  --show-suggestions             Show spelling suggestions.",
   "  --no-show-suggestions          Do not show spelling suggestions or fixes.",
@@ -11755,7 +11783,8 @@ exports[`Validate cli > app help [ 'lint', '--help', '--issue-template' ] 1`] = 
   "Check spelling",
   "",
   "File Options:",
-  "  -r, --root <root folder>       Root directory. (default: current directory)",
+  "  -r, --root <folder>            The folder that globs and files are relative",
+  "                                 to. (default: current directory)",
   "  -e, --exclude <glob>           Exclude files matching the glob pattern. This",
   "                                 option can be used multiple times to add",
   "                                 multiple globs.",
@@ -11791,6 +11820,10 @@ exports[`Validate cli > app help [ 'lint', '--help', '--issue-template' ] 1`] = 
   "                                 <dir>. This option can be used multiple times.",
   "  --no-default-configuration     Do not load the default configuration and",
   "                                 dictionaries.",
+  "  --no-env-substitution          Do not replace environment variables in",
+  "                                 configuration files.",
+  "  --trust-level <level>          Set how much to trust configuration files that",
+  "                                 are code: "full", "low", or "zero".",
   "",
   "Spell Checking Options:",
   "  --locale <locale>              Set language locales, e.g. "en,fr" for English",
@@ -11814,8 +11847,7 @@ exports[`Validate cli > app help [ 'lint', '--help', '--issue-template' ] 1`] = 
   "                                 dictionaries.",
   "  -u, --unique                   Only output the first instance of a word not",
   "                                 found in the dictionaries.",
-  "  --no-relative                  Issues are displayed with absolute paths",
-  "                                 instead of relative to the root.",
+  "  --no-relative                  Issues are displayed with absolute paths.",
   "  --show-context                 Show the surrounding text around an issue.",
   "  --show-suggestions             Show spelling suggestions.",
   "  --no-show-suggestions          Do not show spelling suggestions or fixes.",
@@ -11937,7 +11969,8 @@ exports[`Validate cli > app help [ 'lint', '--help', '--verbose' ] 1`] = `
   "Check spelling",
   "",
   "File Options:",
-  "  -r, --root <root folder>       Root directory. (default: current directory)",
+  "  -r, --root <folder>            The folder that globs and files are relative",
+  "                                 to. (default: current directory)",
   "  -e, --exclude <glob>           Exclude files matching the glob pattern. This",
   "                                 option can be used multiple times to add",
   "                                 multiple globs.",
@@ -11973,6 +12006,10 @@ exports[`Validate cli > app help [ 'lint', '--help', '--verbose' ] 1`] = `
   "                                 <dir>. This option can be used multiple times.",
   "  --no-default-configuration     Do not load the default configuration and",
   "                                 dictionaries.",
+  "  --no-env-substitution          Do not replace environment variables in",
+  "                                 configuration files.",
+  "  --trust-level <level>          Set how much to trust configuration files that",
+  "                                 are code: "full", "low", or "zero".",
   "",
   "Spell Checking Options:",
   "  --locale <locale>              Set language locales, e.g. "en,fr" for English",
@@ -11996,8 +12033,7 @@ exports[`Validate cli > app help [ 'lint', '--help', '--verbose' ] 1`] = `
   "                                 dictionaries.",
   "  -u, --unique                   Only output the first instance of a word not",
   "                                 found in the dictionaries.",
-  "  --no-relative                  Issues are displayed with absolute paths",
-  "                                 instead of relative to the root.",
+  "  --no-relative                  Issues are displayed with absolute paths.",
   "  --show-context                 Show the surrounding text around an issue.",
   "  --show-suggestions             Show spelling suggestions.",
   "  --no-show-suggestions          Do not show spelling suggestions or fixes.",
@@ -12055,7 +12091,7 @@ exports[`Validate cli > app help [ 'lint', '--help', '--verbose' ] 1`] = `
   "  Output Options:",
   "    --wordsOnly                  Only output the words not found in the",
   "                                 dictionaries.",
-  "    --relative                   Issues are displayed relative to the root.",
+  "    --relative                   Issues are displayed with relative paths.",
   "                                 (default: true)",
   "    --issues-summary-report      Output a summary of issues found.",
   "  Exit Options:",
@@ -12076,12 +12112,12 @@ exports[`Validate cli > app help [ 'lint', '--help', '--verbose' ] 1`] = `
   "",
   "Relative Paths:",
   "  Option                    Relative to",
-  "  [globs...]                the root",
-  "  [file://<path>]           the root",
-  "  [stdin://<path>]          the root",
-  "  --file                    the root",
-  "  --exclude                 the root",
-  "  --cache-location          the root",
+  "  [globs...]                the --root folder",
+  "  [file://<path>]           the --root folder",
+  "  [stdin://<path>]          the --root folder",
+  "  --file                    the --root folder",
+  "  --exclude                 the --root folder",
+  "  --cache-location          the --root folder",
   "  --root                    the current directory",
   "  --config                  the current directory",
   "  --file-list               the current directory",
@@ -12132,6 +12168,9 @@ exports[`Validate cli > app help [ 'suggest', '--help' ] 1`] = `
   "Options:",
   "  -c, --config <file>                   Specify a configuration file to use.",
   "                                        This option can be used multiple times.",
+  "  --trust-level <level>                 Set how much to trust configuration",
+  "                                        files that are code: "full", "low", or",
+  "                                        "zero".",
   "  --locale <locale>                     Set language locales. i.e. "en,fr" for",
   "                                        English and French, or "en-GB" for",
   "                                        British English.",
@@ -12172,6 +12211,8 @@ exports[`Validate cli > app help [ 'trace', '--help' ] 1`] = `
   "Options:",
   "  -c, --config <file>         Specify a configuration file to use. This option",
   "                              can be used multiple times.",
+  "  --trust-level <level>       Set how much to trust configuration files that are",
+  "                              code: "full", "low", or "zero".",
   "  --locale <locale>           Set language locales. i.e. "en,fr" for English and",
   "                              French, or "en-GB" for British English.",
   "  --language-id <language>    Use programming language. i.e. "php" or "scala".",
@@ -12266,6 +12307,9 @@ exports[`Validate cli > app suggest [ 'sug' ] 1`] = `
   "Options:",
   "  -c, --config <file>                   Specify a configuration file to use.",
   "                                        This option can be used multiple times.",
+  "  --trust-level <level>                 Set how much to trust configuration",
+  "                                        files that are code: "full", "low", or",
+  "                                        "zero".",
   "  --locale <locale>                     Set language locales. i.e. "en,fr" for",
   "                                        English and French, or "en-GB" for",
   "                                        British English.",

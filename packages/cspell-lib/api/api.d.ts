@@ -1,5 +1,5 @@
 import { AdvancedCSpellSettingsWithSourceTrace, CSpellError, CSpellSettings, CSpellSettingsWithSourceTrace, CSpellUserSettings, DictionaryDefinition, DictionaryDefinitionAugmented, DictionaryDefinitionCustom, DictionaryDefinitionInline, DictionaryDefinitionPreferred, DictionaryDefinitionSimple, DictionaryId, DictionaryReference, DocumentParser, Glob, GlobDef, ImportFileRef, Issue, LocaleId, MappedText, ParsedText, Parser, PnPSettings, Range, ReportingConfiguration, TextDocumentOffset, TextOffset } from "@cspell/cspell-types";
-import { FSCapabilityFlags, VFileSystem, VFileSystem as VFileSystem$1, VFileSystemProvider, VirtualFS, VirtualFS as VirtualFS$1, asyncIterableToArray, readFileText as readFile, readFileTextSync as readFileSync, writeToFile, writeToFileIterable, writeToFileIterableP } from "cspell-io";
+import { FSCapabilityFlags, VFileSystem, VFileSystem as VFileSystem$1, VFileSystemProvider, VirtualFS, VirtualFS as VirtualFS$1, asyncIterableToArray, readFileText as readFile, writeToFile, writeToFileIterable, writeToFileIterableP } from "cspell-io";
 import { CompoundWordsMethod, WeightMap } from "cspell-trie-lib";
 import { CSpellConfigFile, CSpellConfigFile as CSpellConfigFile$1, ICSpellConfigFile, ICSpellConfigFile as ICSpellConfigFile$1 } from "cspell-config-lib";
 import { FileTypeId, findMatchingFileTypes as getLanguageIdsForBaseFilename, getFileTypesForExt as getLanguagesForExt } from "@cspell/filetypes";
@@ -327,23 +327,33 @@ interface ResolveFileResult {
 export declare function resolveFile(filename: string | URL, relativeTo: string | URL, fs?: VFileSystem$1): Promise<ResolveFileResult>;
 type LoaderResult = URL | undefined;
 /**
- * What the run supplies to a config loader, such as the root given on the command line.
+ * What the run supplies to a config loader, such as the root specified on the command line.
  */
 interface ConfigLoaderContext {
   /**
-   * The root folder given for the run, such as with `--root`.
-   * Leave it `undefined` when no root is given.
+   * The root folder specified for the run, such as with `--root`.
+   * Leave it `undefined` when no root is specified.
    */
   readonly root?: URL | undefined;
   /**
-   * When enabled and a root is given, globs in a config file with no `version` and no `globRoot` are relative to the
-   * root instead of the config file.
+   * When enabled and a root is specified, globs in a config file with no `version` and no `globRoot` are relative to
+   * the root instead of the config file.
    *
    * The default changes to disabled in v11.
    *
    * @default true
    */
   readonly legacyGlobBehavior?: boolean | undefined;
+  /**
+   * Replaces `${env:NAME}` in a config file with the value of the environment variable.
+   *
+   * When disabled, a config file that needs a variable replaced is rejected.
+   *
+   * A loader that isn't trusted never replaces `${env:NAME}`, even when this is enabled.
+   *
+   * @default true
+   */
+  readonly envSubstitution?: boolean | undefined;
 }
 /**
  * A directory where the search for a configuration file stops.
@@ -365,10 +375,20 @@ interface StopAtLocation {
 type PnPSettingsOptional = OptionalOrUndefined<PnPSettings>;
 type CSpellSettingsWST = CSpellSettingsWithSourceTrace;
 type CSpellSettingsI = CSpellSettingsInternal;
-type StopSearchAt = URL | string | (URL | string)[] | undefined;
+type StopLocation = URL | string | StopAtLocation;
+type StopSearchAt = StopLocation | readonly StopLocation[] | undefined;
 export declare const sectionCSpell = "cSpell";
 export declare const defaultFileName = "cspell.json";
 interface SearchForConfigFileOptions {
+  /**
+   * Directories where the search stops.
+   *
+   * - A path, a `URL`, or a {@link StopAtLocation} without `exclusive`, is inclusive: a configuration file in that
+   *   directory is still found.
+   * - A {@link StopAtLocation} with `exclusive: true` stops without looking in that directory.
+   *
+   * A URL that doesn't end in `/` is taken as a file, and the search stops at its directory.
+   */
   stopSearchAt?: StopSearchAt;
 }
 interface SearchForConfigOptions extends SearchForConfigFileOptions, PnPSettingsOptional {}
@@ -392,6 +412,15 @@ interface IConfigLoader {
   resolveConfigFileLocation(filenameOrURL: string | URL, relativeTo?: string | URL): Promise<URL | undefined>;
   getGlobalSettingsAsync(): Promise<CSpellSettingsI>;
   /**
+   * Get the default settings that come with cspell.
+   *
+   * They are loaded once per process. Clearing the caches doesn't reload them.
+   *
+   * @param useDefaultDictionaries - `false` leaves out the bundled dictionaries, the settings for each language and
+   *   file type, and the default ignore patterns, such as those for URLs and email addresses. Default: `true`.
+   */
+  getDefaultSettings(useDefaultDictionaries?: boolean): Promise<CSpellSettingsI>;
+  /**
    * The loader caches configuration files for performance. This method clears the cache.
    */
   clearCachedSettingsFiles(): void;
@@ -407,13 +436,13 @@ interface IConfigLoader {
    * @param cfgFile - configuration file.
    * @param pnpSettings - optional settings related to Using Yarn PNP.
    */
-  mergeConfigFileWithImports(cfgFile: CSpellConfigFile$1, pnpSettings?: PnPSettingsOptional | undefined): Promise<CSpellSettingsI>;
+  mergeConfigFileWithImports(cfgFile: ICSpellConfigFile$1, pnpSettings?: PnPSettingsOptional | undefined): Promise<CSpellSettingsI>;
   /**
    * Resolve the imports of each configuration file and merge the results in the order given.
    * Later files override earlier ones.
    * @param cfgFiles - configuration files to merge.
    */
-  mergeConfigFilesWithImports(cfgFiles: readonly (CSpellConfigFile$1 | ICSpellConfigFile$1)[]): Promise<CSpellSettingsI>;
+  mergeConfigFilesWithImports(cfgFiles: readonly ICSpellConfigFile$1[]): Promise<CSpellSettingsI>;
   /**
    * Create an in memory CSpellConfigFile.
    * @param filename - URL to the file. Used to resolve imports.
@@ -463,24 +492,30 @@ export declare function searchForConfig(searchFrom: URL | string | undefined, op
  */
 export declare function loadConfig(file: string, pnpSettings?: PnPSettingsOptional): Promise<CSpellSettingsI>;
 export declare function readConfigFile(filename: string | URL, relativeTo?: string | URL): Promise<CSpellConfigFile$1>;
-export declare function resolveConfigFileImports(configFile: CSpellConfigFile$1 | ICSpellConfigFile$1): Promise<CSpellSettingsI>;
+export declare function resolveConfigFileImports(configFile: ICSpellConfigFile$1): Promise<CSpellSettingsI>;
 /**
  * Resolve the imports of each configuration file and merge the results in the order given.
  * Later files override earlier ones.
  * @param configFiles - configuration files to merge.
  * @returns the merged settings.
  */
-export declare function resolveConfigFiles(configFiles: readonly (CSpellConfigFile$1 | ICSpellConfigFile$1)[]): Promise<CSpellSettingsI>;
-/**
- * Might throw if the settings have not yet been loaded.
- * @deprecated use {@link getGlobalSettingsAsync} instead.
- */
-export declare function getGlobalSettings(): CSpellSettingsI;
+export declare function resolveConfigFiles(configFiles: readonly ICSpellConfigFile$1[]): Promise<CSpellSettingsI>;
 /**
  * Loads and caches the global settings.
  * @returns - global settings
  */
 export declare function getGlobalSettingsAsync(): Promise<CSpellSettingsI>;
+/**
+ * Get the default settings that come with cspell.
+ *
+ * @param useDefaultDictionaries - `false` leaves out the bundled dictionaries, the settings for each language and
+ *   file type, and the default ignore patterns, such as those for URLs and email addresses. Default: `true`.
+ */
+export declare function getDefaultSettings(useDefaultDictionaries?: boolean): Promise<CSpellSettingsI>;
+/**
+ * Get the default settings that come with cspell, with the bundled dictionaries.
+ */
+export declare function getDefaultBundledSettingsAsync(): Promise<CSpellSettingsI>;
 export declare function getCachedFileSize(): number;
 export declare function getDefaultConfigLoader(): IConfigLoader;
 export declare function readRawSettings(filename: string | URL, relativeTo?: string | URL): Promise<CSpellSettingsWST>;
@@ -525,8 +560,6 @@ export declare class ImportError extends Error {
   readonly cause: Error | undefined;
   constructor(msg: string, cause?: Error | unknown);
 }
-export declare function getDefaultSettings(useDefaultDictionaries?: boolean): Promise<CSpellSettingsInternal>;
-export declare function getDefaultBundledSettingsAsync(): Promise<CSpellSettingsInternal>;
 /**
  * Information about a dictionary defined in the settings.
  */
@@ -774,6 +807,17 @@ interface SuggestionOptions extends FromSuggestOptions {
    * @default true
    */
   includeDefaultConfig?: boolean;
+  /**
+   * The config loader to use.
+   *
+   * It loads:
+   * - the default settings that come with cspell;
+   * - the user's global configuration;
+   * - the imports of a configuration file.
+   *
+   * When not set, the default config loader is used.
+   */
+  configLoader?: IConfigLoader | undefined;
 }
 export declare function suggestionsForWords(words: Iterable<string> | AsyncIterable<string>, options?: SuggestionOptions, settings?: CSpellSettings): AsyncIterable<SuggestionsForWordResult>;
 export declare function suggestionsForWord(word: string, options?: SuggestionOptions, settings?: CSpellSettings | ICSpellConfigFile$1): Promise<SuggestionsForWordResult>;
@@ -892,13 +936,30 @@ interface ValidateTextOptions {
    */
   skipValidation?: boolean;
 }
+interface DocumentSettingsOptions extends RootFolderOptions {
+  /**
+   * The config loader to use for this document.
+   *
+   * It loads:
+   * - the default settings that come with cspell;
+   * - the document's configuration file;
+   * - the user's global configuration;
+   * - the imports of the settings passed in.
+   *
+   * Use one from `createConfigLoader` to keep its settings, such as whether it is trusted, separate from the default
+   * loader's.
+   *
+   * When not set, the default config loader is used.
+   */
+  configLoader?: IConfigLoader | undefined;
+}
 /**
- * Options for checking a document, shared by `spellCheckDocument` and `DocumentValidator`.
+ * The options that can be sent to a worker to check a document.
  */
-interface ValidateDocumentOptions extends ValidateTextOptions, RootFolderOptions {
+interface ValidateDocumentOptionsBase extends ValidateTextOptions {
   /**
    * Optional path to a configuration file.
-   * If given, it will be used instead of searching for a configuration file.
+   * If specified, it will be used instead of searching for a configuration file.
    */
   configFile?: string;
   /**
@@ -910,6 +971,15 @@ interface ValidateDocumentOptions extends ValidateTextOptions, RootFolderOptions
    * @defaultValue undefined
    */
   noConfigSearch?: boolean;
+  /**
+   * If true, the document will be checked even if it would normally be excluded.
+   */
+  forceCheck?: boolean;
+}
+/**
+ * Options for checking a document, shared by `spellCheckDocument` and `DocumentValidator`.
+ */
+interface ValidateDocumentOptions extends ValidateDocumentOptionsBase, DocumentSettingsOptions {
   /**
    * Directories where the search for the document's configuration file stops.
    *
@@ -924,10 +994,6 @@ interface ValidateDocumentOptions extends ValidateTextOptions, RootFolderOptions
    * It has no effect when `configFile` is set, or when `noConfigSearch` disables the search.
    */
   stopConfigSearchAt?: readonly (URL | StopAtLocation)[] | undefined;
-  /**
-   * If true, the document will be checked even if it would normally be excluded.
-   */
-  forceCheck?: boolean;
 }
 interface DocumentValidatorOptions extends ValidateDocumentOptions {
   /**
@@ -1108,14 +1174,19 @@ export declare function checkTextDocument(doc: TextDocument | Document, options:
  * @deprecationMessage Use spellCheckDocument
  */
 export declare function validateText(text: string, settings: CSpellUserSettings, options?: ValidateTextOptions): Promise<ValidationIssue[]>;
-interface SpellCheckFileOptions extends ValidateDocumentOptions, Pick<CSpellUserSettings, "unknownWords"> {
+/**
+ * The options that can be sent to a worker to check a file.
+ */
+interface SpellCheckFileOptionsBase extends ValidateDocumentOptionsBase, Pick<CSpellUserSettings, "unknownWords"> {
   /**
-   * File encoding
-   * @defaultValue 'utf-8'
+   * The encoding of the file.
+   *
+   * By default, UTF-8 is used, unless the file is detected as UTF-16.
    */
   encoding?: BufferEncoding;
 }
-interface SpellCheckFileOptionsRPC extends Omit<SpellCheckFileOptions, "stopConfigSearchAt" | "root"> {
+interface SpellCheckFileOptions extends ValidateDocumentOptions, SpellCheckFileOptionsBase {}
+interface SpellCheckFileOptionsRPC extends SpellCheckFileOptionsBase {
   measurePerf?: boolean;
 }
 interface SpellCheckFilePerf extends Record<string, number | undefined> {
@@ -1278,4 +1349,4 @@ declare function removeAccents(text: string): string;
 declare namespace textApi_d_exports {
   export { calculateTextDocumentOffsets, camelToSnake, cleanText, cleanTextOffset, extractLinesOfText, extractPossibleWordsFromTextOffset, extractText, extractWordsFromCode, extractWordsFromCodeTextOffset, extractWordsFromText, extractWordsFromTextOffset, isFirstCharacterLower, isFirstCharacterUpper, isLowerCase, isUpperCase, lcFirst, match, matchCase, matchStringToTextOffset, matchToTextOffset, removeAccents, snakeToCamel, splitCamelCaseWord, splitCamelCaseWordWithOffset, stringToRegExpOrUndefined as stringToRegExp, textOffset, ucFirst };
 }
-export { type CSpellConfigFile, type CheckTextInfo, CompoundWordsMethod, type ConfigLoaderContext, type ConfigurationDependencies, type CreateTextDocumentParams, type DetermineFinalDocumentSettingsResult, type DictionaryDefinitionInfo, type DictionaryReferenceCollection, type Document, type DocumentValidatorOptions, type ExcludeFilesGlobMap, type ExclusionFunction, exclusionHelper_d_exports as ExclusionHelper, FSCapabilityFlags, type FeatureFlag, type ICSpellConfigFile, type ImportFileRefWithError, type IncludeExcludeOptions, index_link_d_exports as Link, type Logger, type PerfTimer, type RootFolderOptions, type SpellCheckFileOptions, type SpellCheckFilePerf, type SpellCheckFileResult, type SpellingDictionary, type SpellingDictionaryCollection, type StopAtLocation, type SuggestOptions, type SuggestedWord, type SuggestionCollector, type SuggestionOptions, type SuggestionResult, type SuggestionsForWordResult, textApi_d_exports as Text, type TextDocument, type TextDocumentLine, type TextDocumentRef, type TextInfoItem, type TraceOptions, type TraceResult, type TraceWordResult, type VFileSystemProvider, type ValidationIssue, type VirtualFS, asyncIterableToArray, combineTextAndLanguageSettings as constructSettingsForText, createSpellingDictionary, createCollection as createSpellingDictionaryCollection, defaultFileName as defaultSettingsFilename, getLanguageIdsForBaseFilename, getLanguagesForExt, readFile, readFileSync, writeToFile, writeToFileIterable, writeToFileIterableP };
+export { type CSpellConfigFile, type CheckTextInfo, CompoundWordsMethod, type ConfigLoaderContext, type ConfigurationDependencies, type CreateTextDocumentParams, type DetermineFinalDocumentSettingsResult, type DictionaryDefinitionInfo, type DictionaryReferenceCollection, type Document, type DocumentValidatorOptions, type ExcludeFilesGlobMap, type ExclusionFunction, exclusionHelper_d_exports as ExclusionHelper, FSCapabilityFlags, type FeatureFlag, type ICSpellConfigFile, type IConfigLoader, type ImportFileRefWithError, type IncludeExcludeOptions, index_link_d_exports as Link, type Logger, type PerfTimer, type RootFolderOptions, type SpellCheckFileOptions, type SpellCheckFilePerf, type SpellCheckFileResult, type SpellingDictionary, type SpellingDictionaryCollection, type StopAtLocation, type SuggestOptions, type SuggestedWord, type SuggestionCollector, type SuggestionOptions, type SuggestionResult, type SuggestionsForWordResult, textApi_d_exports as Text, type TextDocument, type TextDocumentLine, type TextDocumentRef, type TextInfoItem, type TraceOptions, type TraceResult, type TraceWordResult, type VFileSystemProvider, type ValidationIssue, type VirtualFS, asyncIterableToArray, combineTextAndLanguageSettings as constructSettingsForText, createSpellingDictionary, createCollection as createSpellingDictionaryCollection, defaultFileName as defaultSettingsFilename, getLanguageIdsForBaseFilename, getLanguagesForExt, readFile, writeToFile, writeToFileIterable, writeToFileIterableP };
