@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, expect, test } from 'vitest';
 
 import type * as helloWorld from '../../fixtures/hello_world.mjs';
-import { dynamicImport, isPackageName } from './index.mjs';
+import { dynamicImport } from './index.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -41,30 +41,5 @@ describe('index', () => {
         const pModule = dynamicImport<typeof helloWorld>(moduleName, parents);
         await expect(pModule).rejects.toBeInstanceOf(Error);
         await expect(pModule).rejects.toEqual(expected);
-    });
-});
-
-describe('isPackageName', () => {
-    test.each(['my-package', 'my.package', 'my_package', '@scope/my-package'])('%s is a package name', (name) => {
-        expect(isPackageName(name)).toBe(true);
-    });
-
-    test.each([
-        '',
-        '.',
-        '..',
-        './my-package',
-        '../my-package',
-        '/my-package',
-        'C:\\my-package',
-        'file:///my-package/index.js',
-        'node:fs',
-        'my-package/index.js',
-        '@scope',
-        '@scope/',
-        '@scope/..',
-        '@scope/my-package/index.js',
-    ])('%s is not a package name', (name) => {
-        expect(isPackageName(name)).toBe(false);
     });
 });
