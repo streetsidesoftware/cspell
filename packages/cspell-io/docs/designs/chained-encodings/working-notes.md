@@ -7,8 +7,8 @@ source of truth.
 
 ## Where the work stands
 
-- The design is being discussed. Nothing is built.
-- The mechanics are in the design. What is left are the open questions below.
+- The design is finished. Nothing is built.
+- The open questions below are about cases that cspell doesn't have. They don't hold up the build.
 
 ## To do
 
