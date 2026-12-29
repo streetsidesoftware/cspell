@@ -203,6 +203,10 @@ After decoding, the content is a string or bytes. `getText()` and `getBytes()` g
 **The caller names the text encoding when one is needed.** Without it, UTF-8 is used. A byte order mark still counts, as
 described in [Implicit encodings](#implicit-encodings).
 
+**Null bytes show that text isn't UTF-8.** When `getText()` gets no text encoding and finds null bytes where UTF-16 has
+them, it reads the bytes as UTF-16. Word lists made on Windows can be UTF-16 without a byte order mark. `decode` doesn't
+do this, because the bytes could be data.
+
 ## Decompressing
 
 **Compression is a step like any other.** It has no option of its own.

@@ -28,6 +28,7 @@ source of truth.
 - An option for `decode` that says how many steps to undo. For example, one step undoes the base64 and keeps the gzip.
 - `isCompressed()`, to tell whether the content is compressed. It isn't needed now, because `decode` undoes compression
   like any other step. For gzip that isn't named inside base64, it would have to undo the base64 first.
+- Look for null bytes past the first two bytes. In a word list, every line break has one in UTF-16, in any language.
 
 ## Working choices
 
@@ -63,8 +64,8 @@ None yet.
 - A read keeps the text encoding that was named, and gives back bytes. `decodeFileResource` does the same. With the
   design, both give a string without an encoding. The bytes of the file then come from a read with `decode: false`.
   Nothing in cspell outside `cspell-io` uses the encoding of a read result.
-- When no text encoding is named and there is no byte order mark, `getText()` guesses UTF-16 if one of the first two
-  bytes is zero. That works for English text, but not for Greek, for example. The design drops the guess and uses UTF-8.
+- When no text encoding is named and there is no byte order mark, `getText()` looks for a null byte in the first two
+  bytes to recognize UTF-16. The design keeps that.
 - A read through the virtual file system with the default provider decodes twice: once in `CSpellIO`, and once in the
   virtual file system. With the design, it decodes once.
 - A write to a file whose name ends in `.gz` compresses the content, unless it already is compressed.
