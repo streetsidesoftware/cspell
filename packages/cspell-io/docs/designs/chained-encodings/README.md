@@ -66,7 +66,8 @@ For an encoding chain `x`:
 | [Write](#writing)         | Encodes, and gives the bytes to the host. Gives back a reference with the encoding.   |
 
 The rules for [encodings](#encodings) and [implicit encodings](#implicit-encodings) apply to all of them, except that
-`getText()` doesn't decode the chain, or gzip that isn't named. The four methods don't depend on the host.
+`getText()` doesn't decode the chain, or gzip that isn't named, and `encode` doesn't look for gzip. The four methods
+don't depend on the host.
 
 **Code gets what it asks for.** `cspell-io` covers the usual cases. It doesn't check whether a call makes sense, and
 doesn't guess what the caller meant. Code that has unusual content is responsible for decoding it further.
@@ -284,12 +285,13 @@ first one decides how it starts:
 **A text encoding replaces the text encoding at the end of the chain.** Text is only in one text encoding at a time. So
 `encode('utf8')` on UTF-16 text converts it to UTF-8. Containers in the chain aren't decoded.
 
-**When bytes have no text encoding at the end of their chain, they stay as they are.** The text encoding is added to the
-chain. The caller only says what the bytes are, and `encode` doesn't check it. For example, a file is labeled `base64`,
-and holds UTF-16 text. Decoding it gives bytes without an encoding. With `encode('utf16le')`, the caller says that they
-are UTF-16.
+**A text encoding doesn't change bytes that have none at the end of their chain.** It is only added to the chain. The
+caller only says what the bytes are, and `encode` doesn't check it. For example, a file is labeled `base64`, and holds
+UTF-16 text. Decoding it gives bytes without an encoding. With `encode('utf16le')`, the caller says that they are
+UTF-16.
 
-To convert such bytes, turn them into a string with [`decode`](#decode) first.
+To convert such bytes, name the text encoding they are in first. The next call then converts them: `encode('utf8')`, and
+then `encode('utf16le')`.
 
 **The result can be decoded again**, as long as the encodings that were named are right. When UTF-8 was used because no
 text encoding was named, the chain gets `utf8`, because it is known now.
