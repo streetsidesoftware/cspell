@@ -51,8 +51,8 @@ an encoding `x`:
 | [Read](#reading)          | Gets the content from the host, adds what the caller knows at the bottom, decodes.   |
 | [Write](#writing)         | Turns the content into bytes for the host. Gives back a reference with the encoding. |
 
-All of them follow the same rules for [encodings](#encodings) and [implicit encodings](#implicit-encodings). The four
-methods don't depend on the host.
+The rules for [encodings](#encodings) and [implicit encodings](#implicit-encodings) apply to all of them, except that
+`getText()` only uses a byte order mark. The four methods don't depend on the host.
 
 **Code gets what it asks for.** `cspell-io` covers the usual cases. It doesn't check whether a call makes sense, and
 doesn't guess what the caller meant. Code that has unusual content is responsible for decoding it further.
@@ -80,8 +80,8 @@ no encoding. It isn't a request to convert the content.
 example, the text encoding of a dictionary file is often unknown.
 
 **An encoding is taken as it is given, unless the content itself says otherwise.** Someone who names one gives us
-information that we might not have otherwise. The content can say otherwise with a byte order mark for another text
-encoding. Malformed data isn't supported.
+information that we might not have otherwise. The content can say otherwise, for example with a byte order mark for
+another text encoding. Malformed data isn't supported.
 
 ### The steps
 
@@ -147,7 +147,7 @@ the gzip, undoes it, and continues with `utf8`.
 - **`getText()` doesn't undo gzip.** It only uses the byte order mark.
 - **A read with `decode: false` applies none of them.** It gives back the content as it is stored.
 
-**Other compression is never implicit.** It can't be detected, so it has to be named.
+**Other compression is never implicit.** It has to be named.
 
 ## `decode`
 
@@ -267,7 +267,7 @@ data.
 | Data, as base64                  | `base64`  | The data            |
 | UTF-16 text                      | `utf16le` | The text as UTF-8   |
 | A string                         | None      | The string as UTF-8 |
-| Data                             | None      | The same data       |
+| Data that isn't compressed       | None      | The same data       |
 
 ## Reading
 
@@ -280,9 +280,9 @@ rules of its own.
 **That keeps `getText()` synchronous.** Decoding is asynchronous, so it has to be done before code gets the file
 resource.
 
-**The `decode` option can disable that.** With `decode: false`, the read gives back the original file resource, with
-nothing undone. Its encoding holds what the caller and the host know, so calling `decode()` on it gives the same result
-as a read that decodes.
+**The `decode` option can disable the decoding.** With `decode: false`, the read gives back the original file resource,
+with nothing undone. Its encoding holds what the caller and the host know, so calling `decode()` on it gives the same
+result as a read that decodes.
 
 **The caller and the host each know a part of the encoding.** The caller knows what the content is. The host can know
 what was done to it on the way. The host's steps go on top of the caller's. A host may know nothing, and give back only
