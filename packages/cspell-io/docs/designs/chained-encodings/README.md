@@ -175,9 +175,12 @@ mark.
 `getText()` on content that is still compressed gives a meaningless string, the same as reading a gzip file as UTF-8
 with any other file API. `cspell-io` doesn't check for that, and doesn't guess what the caller meant.
 
-**`getBytes()` always ends with bytes.** It undoes the containers, and stops there. Text stays in its text encoding. If
-what is left is a string, it is turned into bytes with the text encoding on its stack, or else the one that the caller
-names, or else UTF-8.
+**`getBytes()` gives the final bytes. It always decodes.** It is there for content that `getText()` can't handle, such
+as compressed data. It undoes the containers, so the caller gets the data itself, and not the form it was packed in. It
+can do that because it is asynchronous.
+
+**`getBytes()` leaves text in its text encoding.** If what is left is a string, it is turned into bytes with the text
+encoding on its stack, or else the one that the caller names, or else UTF-8.
 
 **Callers can encode as well as decode.** Otherwise each caller writes its own version.
 
