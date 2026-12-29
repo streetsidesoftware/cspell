@@ -316,6 +316,7 @@ describe('Validate cli', () => {
         ${'--continue-on-error - missing dict'}              | ${[...rcFix('import/import-errors', 'missing-dict.yaml'), '--continue-on-error', '*.md']}                                                                | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
         ${'--continue-on-error - import & spelling'}         | ${[...rcFix('import/import-errors', 'missing-import.yaml'), '--continue-on-error', '*.txt']}                                                             | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
         ${'--continue-on-error - missing config'}            | ${[...rcFix('import/import-errors', 'missing.yaml'), '--continue-on-error', '*.txt']}                                                                    | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'--continue-on-error - malformed config URL'}      | ${[rpFix('import/import-errors'), '--config=https://[', '--continue-on-error', '*.txt']}                                                                 | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
         ${'--continue-on-error - import & spelling, stop'}   | ${[...rcFix('import/import-errors', 'missing-import.yaml'), '--stop-config-search-at', pathFix('import/import-errors'), '--continue-on-error', '*.txt']} | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
         ${'nested file uses the parent config'}              | ${['-r', searchStopRoot, 'nested/notes.md']}                                                                                                             | ${undefined}                | ${true}  | ${false} | ${false}
         ${'--stop-config-search-at nested file'}             | ${['-r', searchStopRoot, '--stop-config-search-at', searchStopRoot, 'nested/notes.md']}                                                                  | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
@@ -389,6 +390,38 @@ describe('Validate cli', () => {
         await expect(result).rejects.toThrow(app.CheckFailed);
         expect(log).not.toHaveBeenCalled();
         expect(logger.normalizedHistory()).toMatchSnapshot();
+    });
+
+    describe.each`
+        command           | testArgs
+        ${'lint'}         | ${['lint', pathRoot('LICENSE')]}
+        ${'check'}        | ${['check', pathRoot('LICENSE')]}
+        ${'check --json'} | ${['check', '--json', pathRoot('LICENSE')]}
+        ${'dictionaries'} | ${['dictionaries']}
+        ${'trace'}        | ${['trace', 'hello']}
+        ${'suggest'}      | ${['suggest', 'hello']}
+    `('app $command reports a malformed config URL', ({ testArgs }: { testArgs: string[] }) => {
+        test('specified by --config', async () => {
+            await expectConfigError([...testArgs, '--config', 'https://[']);
+        });
+
+        test('specified by CSPELL_CONFIG_PATH', async () => {
+            vi.stubEnv('CSPELL_CONFIG_PATH', 'https://[');
+            await expectConfigError(testArgs);
+        });
+
+        async function expectConfigError(args: string[]) {
+            const result = app.run(getCommander(), argv(...args));
+            await expect(result).rejects.toThrow(app.CheckFailed);
+            await expect(result).rejects.toHaveProperty('exitCode', 1);
+            expect(log).not.toHaveBeenCalled();
+            const lines = logger.normalizedHistory().split('\n');
+            expect(lines.slice(0, 2)).toEqual([
+                'error\tConfiguration Error: Failed to read config file: "https://["',
+                'error\t  Invalid URL',
+            ]);
+            expect(lines).not.toContainEqual(expect.stringMatching(/^error\s+at /));
+        }
     });
 
     test.each`
