@@ -31,13 +31,13 @@ was compressed and then turned into base64. A file resource has room for one of 
 Reading mostly works, because a read detects gzip and undoes it. That covers content that is labeled `base64` and holds
 compressed text. What doesn't work, or takes extra code:
 
-- **Writing loses the encoding.** Through the virtual file system, text in `utf16le` is stored as UTF-8. After a write
-  of base64, the reference that comes back doesn't say `base64`, so reading it gives the base64 characters instead of
-  the text.
+- **Writing through the virtual file system loses the encoding.** Text in `utf16le` is stored as UTF-8. After a write of
+  base64, the reference that comes back doesn't say `base64`, so reading it gives the base64 characters instead of the
+  text.
 - **The result of a read doesn't say what was found.** Text with a UTF-16 byte order mark is read correctly, but its
   encoding is unknown to the code that receives it.
-- **Code that uses the package can't apply or undo several steps.** It writes its own. For example, the config loader in
-  `cspell-lib` undoes base64 by hand.
+- **Code that uses the package can't apply steps to a file resource.** It writes its own. To undo steps, it has to know
+  about a separate function. Some code does that by hand too: the config loader in `cspell-lib` undoes base64 itself.
 - **The rules are spread out.** There are special rules for combining, replacing, or dropping an encoding, and a read
   through the virtual file system can decode twice.
 
