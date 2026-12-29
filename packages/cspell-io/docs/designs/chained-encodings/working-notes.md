@@ -15,6 +15,8 @@ source of truth.
 - [ ] Fix UTF-16 text that is stored as UTF-8 when it's written through the virtual file system.
 - [ ] Make base64, hex, and compressing work in a browser. They use `node:buffer` and `node:zlib` today.
 - [ ] Build the design.
+- [ ] Update the description of [#9931] if the design is built before the next release. It is used in the release notes,
+  and says that `getText()` fails on compressed content.
 
 ## Open questions
 
@@ -64,7 +66,8 @@ None yet.
 - A read keeps the text encoding that was named, and gives back bytes. `decodeFileResource` does the same. With the
   design, both give a string without an encoding. The bytes of the file then come from a read with `decode: false`.
   Nothing in cspell outside `cspell-io` uses the encoding of a read result.
-- `getText()` fails on compressed content. That check came with [#9931], which isn't released. The design drops it.
+- `getText()` fails on compressed content. That check came with [#9931], which isn't released. In v10.7.0, `getText()`
+  decompressed the content itself. The design does neither: it gives a meaningless string.
 - When no text encoding is named and there is no byte order mark, `getText()` looks for a null byte in the first two
   bytes to recognize UTF-16. The design keeps that.
 - A read through the virtual file system with the default provider decodes twice: once in `CSpellIO`, and once in the
