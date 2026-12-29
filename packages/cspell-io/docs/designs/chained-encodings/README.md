@@ -386,8 +386,8 @@ expected to understand an encoding chain.
 Bytes are stored as they are. A string is stored as UTF-8, also when it holds base64 characters. To store a string in
 another encoding, call [`encode`](#encode) first, and write the result.
 
-**The name of a file can ask for compression.** When it ends in `.gz`, a write compresses the content, unless it already
-is compressed.
+**The name of a file can ask for compression.** When `cspell-io` stores the file itself, and not a host such as VS Code,
+a name that ends in `.gz` compresses the content, unless it already is compressed.
 
 **A write gives back a reference that holds what is needed to read the file.** Stored bytes don't say how they are
 encoded, so that information would be lost. `cspell-io` puts the caller's encoding in the reference, because the host
