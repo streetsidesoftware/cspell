@@ -133,15 +133,6 @@ How many layers of gzip decoding undoes is described in [Decompressing](#decompr
 content, and there is none when nothing is left to undo. The result can be passed on to other code. The same interface
 is used for decoded and for encoded content.
 
-**There are three ways to decode.** They undo the same stack, by the same rules. They differ in what they can do, and in
-what they give back:
-
-| Method       | Asynchronous | Can decompress | Gives back                            |
-| ------------ | ------------ | -------------- | ------------------------------------- |
-| `decode()`   | yes          | yes            | a file resource with a string or data |
-| `getText()`  | no           | no             | a string                              |
-| `getBytes()` | yes          | yes            | bytes                                 |
-
 **`decode` goes all the way.** It undoes every step in the encoding. The content of the result is then one of two
 things, and neither has an encoding:
 
@@ -168,12 +159,17 @@ resource came from.
 **`decode` doesn't guess that content is text.** It can be binary data, such as a compiled dictionary. It is text only
 when a named step or a byte order mark says so.
 
-**`getText()` always ends with a string.** Code that calls it says that the content is text. If the stack doesn't name
-the text encoding, the caller can. `getText('utf16le')` on content that is labeled `base64` undoes the base64, and reads
-the result as UTF-16. If nobody names it, and there is no byte order mark, it is UTF-8.
+**`getText()` gives the content as text. It doesn't undo any steps.** That is what `decode` is for.
 
-**Null bytes show that text isn't UTF-8.** When nobody names the text encoding, and `getText()` finds null bytes where
-UTF-16 has them, it reads the bytes as UTF-16. Word lists made on Windows can be UTF-16 without a byte order mark.
+- When the content is a string, it gives that string.
+- When the content is bytes, it reads them in the text encoding that the caller names, or else as UTF-8.
+
+**`getText()` doesn't use the encoding of the file resource.** A string that is labeled `base64` comes back as it is.
+
+**The content can still show its text encoding.** A byte order mark counts, as described in [Implicit
+encodings](#implicit-encodings). When the caller names no text encoding, and there are null bytes where UTF-16 has them,
+the text isn't UTF-8, and `getText()` reads it as UTF-16. Word lists made on Windows can be UTF-16 without a byte order
+mark.
 
 **Code gets what it asks for.** Reading bytes as text gives a string, also when the bytes aren't text. For example,
 `getText()` on content that is still compressed gives a meaningless string, the same as reading a gzip file as UTF-8
@@ -196,7 +192,7 @@ chain, because they are asynchronous.
 
 **Most code only wants the text or the data.** It doesn't care how the file was stored.
 
-**`getText()` has to stay synchronous.** Code that uses it can't wait. It can't decompress, so that has to be done
+**`getText()` has to stay synchronous.** Code that uses it can't wait. Decoding is asynchronous, so it has to be done
 before that code gets the file resource.
 
 **So a read decodes by default.** The host only gives the content. `cspell-io` decodes it, waits for the result, and

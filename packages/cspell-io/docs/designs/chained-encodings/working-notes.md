@@ -33,8 +33,8 @@ source of truth.
 
 ## Working choices
 
-- `decode`, `getText()`, and `getBytes()` share the code that undoes a stack. For text that was decoded into a string,
-  `getBytes()` gives UTF-8 by default, also when the file was UTF-16.
+- `decode` and `getBytes()` share the code that undoes containers. For text that was decoded into a string, `getBytes()`
+  gives UTF-8 by default, also when the file was UTF-16.
 - `getBytes()` gets an optional text encoding in `DecodableTextFileResource`. It has no parameter today.
 - The type of a stack checks the names of the first three steps, but not their order. TypeScript gives up on a type that
   lists every possible stack of seven steps.
@@ -66,8 +66,10 @@ None yet.
 - A read keeps the text encoding that was named, and gives back bytes. `decodeFileResource` does the same. With the
   design, both give a string without an encoding. The bytes of the file then come from a read with `decode: false`.
   Nothing in cspell outside `cspell-io` uses the encoding of a read result.
-- `getText()` fails on compressed content. That check came with [#9931], which isn't released. In v10.7.0, `getText()`
-  decompressed the content itself. The design does neither: it gives a meaningless string.
+- `getText()` undoes base64, and fails on compressed content. Both came with [#9931], which isn't released. In v10.7.0,
+  it gave a string as it was, and used the encoding of the file resource for bytes when the caller named none. It also
+  decompressed bytes. The design goes back to giving a string as it is, but doesn't use the encoding of the file
+  resource, and doesn't decompress.
 - When no text encoding is named and there is no byte order mark, `getText()` looks for a null byte in the first two
   bytes to recognize UTF-16. The design keeps that.
 - A read through the virtual file system with the default provider decodes twice: once in `CSpellIO`, and once in the
