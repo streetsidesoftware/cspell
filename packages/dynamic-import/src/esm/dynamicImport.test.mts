@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { isPackageName } from './dynamicImport.mjs';
 
 describe('isPackageName', () => {
-    test.each(['my-package', 'my.package', 'my_package', '@scope/my-package'])('%s is a package name', (name) => {
+    test.each(['my-package', 'my.package', 'my_package', '@scope/my-package'])('%s can be a package name', (name) => {
         expect(isPackageName(name)).toBe(true);
     });
 
@@ -22,7 +22,7 @@ describe('isPackageName', () => {
         '@scope/',
         '@scope/..',
         '@scope/my-package/index.js',
-    ])('%s is not a package name', (name) => {
+    ])('%s can not be a package name', (name) => {
         expect(isPackageName(name)).toBe(false);
     });
 });
