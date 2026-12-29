@@ -66,7 +66,7 @@ For an encoding chain `x`:
 | [Write](#writing)         | Turns the content into bytes for the host. Gives back a reference with the encoding. |
 
 The rules for [encodings](#encodings) and [implicit encodings](#implicit-encodings) apply to all of them, except that
-`getText()` doesn't decode the chain. The four methods don't depend on the host.
+`getText()` doesn't decode the chain, or gzip that isn't named. The four methods don't depend on the host.
 
 **Code gets what it asks for.** `cspell-io` covers the usual cases. It doesn't check whether a call makes sense, and
 doesn't guess what the caller meant. Code that has unusual content is responsible for decoding it further.
@@ -287,7 +287,7 @@ UTF-16 without a byte order mark.
 **It gives a string, also when the bytes aren't text.** On content that is still compressed, the string is meaningless,
 the same as when any other file API reads a gzip file as UTF-8.
 
-**It has to stay synchronous.** Code that uses it can't wait. That is also why it can't decode.
+**It has to stay synchronous.** Code that uses it can't wait. That is also why it can't decode the chain.
 
 | Content                          | Encoding | Call                 | Result                        |
 | -------------------------------- | -------- | -------------------- | ----------------------------- |
