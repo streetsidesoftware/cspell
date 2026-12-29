@@ -5,6 +5,7 @@ import { toFileDirURL, toFileURL } from '@cspell/url';
 import { resolve } from 'import-meta-resolve';
 
 const isWindowsPath = /^[a-z]:\\/i;
+const regExpPackageName = /^(?:@[\w~-][\w.~-]*\/)?[\w~-][\w.~-]*$/;
 
 /**
  * Dynamically import a module using `import`.
@@ -74,6 +75,17 @@ export function importResolveModuleName(moduleName: string | URL, paths: (string
         }
     }
     throw lastError;
+}
+
+/**
+ * Check if a module name is only the name of a package, such as `my-package` or `@scope/my-package`.
+ *
+ * It checks the form of the name, not if the package is installed.
+ * @param moduleName - name of module, relative path, absolute path, or URL.
+ * @returns true if it is the name of a package, false if it is a path, a URL, or a path into a package.
+ */
+export function isPackageName(moduleName: string): boolean {
+    return regExpPackageName.test(moduleName);
 }
 
 function normalizeModuleName(moduleName: string | URL) {
