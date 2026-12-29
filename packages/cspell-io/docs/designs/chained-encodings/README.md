@@ -2,14 +2,17 @@
 
 ## What
 
-Finish the encoding and decoding of file resources in `cspell-io`, which was left half done. The encoding of a file
-resource can then hold every known step that was applied to the content, in order. For example, it can say that content
-is UTF-8 text that was compressed and then stored as base64.
+Finish the encoding and decoding of file resources in `cspell-io`. Today only a part of it is there. With this change,
+code that uses the package can turn a file resource into the data it needs, in the format it needs.
 
-**Most of the work is in one class, `CFileResource`.** It becomes the decodable text file resource, and gets two
-methods: `decode` and `encode`. All the steps are applied and undone there. Other code in `cspell-io` uses those methods
-and has no decoding of its own. That includes the file reader: it creates the file resource, and calls `decode` to undo
-all the steps.
+**The encoding of a file resource can hold every known step** that was applied to the content, in order. For example, it
+can say that content is UTF-8 text that was compressed and then stored as base64.
+
+**The `DecodableTextFileResource` interface gets two methods: `decode` and `encode`.** The interface is the public API.
+`CFileResource` implements it, and isn't public itself.
+
+**Other code in `cspell-io` uses the same methods.** For example, the file reader creates the file resource, and calls
+`decode` to undo all the steps.
 
 The change stops at `cspell-io`. Code in other packages that packs or unpacks content by hand can move over later.
 
@@ -25,15 +28,23 @@ A file resource is what a read gives back, and what one part of the code hands t
 content well enough that whoever receives it can use it. Today it can't always do that. Content can be UTF-8 text that
 was compressed and then turned into base64. A file resource has room for one of those steps, and the others are lost.
 
-`cspell-io` makes up for that with assumptions and special cases. Because an encoding can't say that content is
-compressed, a read looks at the content and unzips it automatically. There are also special rules for combining,
-replacing, or dropping an encoding. And there is no common way to apply a step, or to undo several, so other code writes
-its own.
+Reading mostly works, because a read detects gzip and undoes it. That covers content that is labeled `base64` and holds
+compressed text. What doesn't work, or takes extra code:
+
+- **Writing loses the encoding.** Through the virtual file system, text in `utf16le` is stored as UTF-8. After a write
+  of base64, the reference that comes back doesn't say `base64`, so reading it gives the base64 characters instead of
+  the text.
+- **The result of a read doesn't say what was found.** Text with a UTF-16 byte order mark is read correctly, but its
+  encoding is unknown to the code that receives it.
+- **Code that uses the package can't apply or undo several steps.** It writes its own. For example, the config loader in
+  `cspell-lib` undoes base64 by hand.
+- **The rules are spread out.** There are special rules for combining, replacing, or dropping an encoding, and a read
+  through the virtual file system can decode twice.
 
 ## Terms
 
-- **Content:** a string or bytes. When it is a string, the text encoding on top of its stack is applied when it is
-  turned into bytes.
+- **Content:** a string or bytes. When it is a string, the text encoding on top of its stack says which bytes the
+  string stands for.
 - **Encoding:** the steps that were applied to the content. A step is a text encoding or a container.
 - **Text encoding:** how text was turned into bytes, such as `utf8` or `utf16le`.
 - **Container:** a format that holds binary data, such as `base64`, `hex`, or `gzip`. It doesn't say what the data is.
@@ -78,8 +89,9 @@ The parts:
 **An encoding holds only what is known.** A step that nobody knows is left out, not filled in with a default. For
 example, the text encoding of a dictionary file is often unknown.
 
-**An encoding is taken as it is given.** Someone who names one gives us information that we might not have otherwise. It
-isn't second-guessed, and malformed data isn't supported.
+**An encoding is taken as it is given, unless the content shows something else.** Someone who names one gives us
+information that we might not have otherwise. The content shows something else when it has a byte order mark for another
+text encoding. Malformed data isn't supported.
 
 **Every container counts.** Base64 applied twice isn't the same as base64 applied once.
 
@@ -105,9 +117,9 @@ How many layers of gzip decoding undoes is described in [Decompressing](#decompr
 
 ## Encoding and decoding
 
-**Neither changes the file resource it is given.** The result has an encoding that matches its content, so it can be
-passed on to other code. There is one kind of file resource, not one for decoded and one for encoded content. The
-encoding tells which steps are left.
+**Neither changes the file resource it is called on.** The result has an encoding that matches its content, so it can be
+passed on to other code. The same interface is used for decoded and for encoded content. The encoding tells which steps
+are left.
 
 **Without an encoding, `decode` goes as far as it can.** It uses the encoding of the file resource. It ends when no
 named container is left: with data, or with text in its text encoding. The text encoding stays in the encoding, because
@@ -119,8 +131,8 @@ result is text in `utf8`, and the caller knows that the text is base64. `decode(
 **`decode` can be called again on its result.** The caller can pass an encoding that it knows now. Without one, there is
 normally nothing left to do, and the call returns the file resource that is already decoded.
 
-**`cspell-io` helps up to a point.** It covers the usual cases, and doesn't try to anticipate every way that content can
-be packed. Code that has unusual content is responsible for decoding it further.
+**`cspell-io` covers the usual cases.** It doesn't try to anticipate every way that content can be packed. Code that has
+unusual content is responsible for decoding it further.
 
 **Decompressing is part of decoding.** Code that has a file resource with compressed content decodes it, wherever the
 resource came from.
@@ -180,4 +192,4 @@ base64 string are stored as those characters.
 
 **A write gives back a reference that holds what is needed to read the file.** Stored bytes don't say how they are
 encoded, so that information would be lost. `cspell-io` puts the caller's encoding in the reference, because the host
-isn't told it. A host that adds a step of its own names only that step.
+isn't told it.
