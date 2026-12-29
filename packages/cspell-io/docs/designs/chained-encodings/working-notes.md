@@ -26,6 +26,8 @@ source of truth.
 ## Ideas for later
 
 - An option for `decode` that says how many steps to undo. For example, one step undoes the base64 and keeps the gzip.
+- `isCompressed()`, to tell whether the content is compressed. It isn't needed now, because `decode` undoes compression
+  like any other step. For gzip that isn't named inside base64, it would have to undo the base64 first.
 
 ## Working choices
 
