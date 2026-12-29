@@ -81,6 +81,7 @@ The parts:
 - [Implicit encodings](#implicit-encodings)
 - [Encoding and decoding](#encoding-and-decoding)
 - [Reading](#reading)
+- [Getting the text or the data](#getting-the-text-or-the-data)
 - [Decompressing](#decompressing)
 - [Writing](#writing)
 
@@ -164,8 +165,7 @@ resource came from.
 chain, because they are asynchronous.
 
 **Decoding doesn't guess that content is text.** It can be binary data, such as a compiled dictionary. It is text only
-when a named step or a byte order mark says so. Asking for the text is different: the caller then says that it is text,
-so its text encoding can be detected.
+when a named step or a byte order mark says so. Asking for the text is different: the caller then says that it is text.
 
 **None of this depends on the host.** It works the same with any of them.
 
@@ -190,6 +190,18 @@ bytes.
 
 **The host isn't given the caller's part.** It can come from a third party. If it were given the encoding, nobody could
 tell whether it had been applied or ignored.
+
+## Getting the text or the data
+
+After decoding, the content is a string or bytes. `getText()` and `getBytes()` give either one as the other:
+
+| Content | `getText()`                               | `getBytes()`                             |
+| ------- | ----------------------------------------- | ---------------------------------------- |
+| string  | The string.                               | The string as bytes, in a text encoding. |
+| bytes   | The bytes as text, using a text encoding. | The bytes.                               |
+
+**The caller names the text encoding when one is needed.** Without it, UTF-8 is used. A byte order mark still counts, as
+described in [Implicit encodings](#implicit-encodings).
 
 ## Decompressing
 

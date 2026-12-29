@@ -18,6 +18,8 @@ source of truth.
 
 ## Open questions
 
+- Does `getText()` still guess UTF-16 when no text encoding is named and there is no byte order mark? Today it does,
+  when one of the first two bytes is zero. The design says UTF-8.
 - What happens when content can't be turned into a string with its text encoding? This needs its own discussion.
 - Where does a host name a step it added: in the reference that a write gives back, or when the file is read? If it did
   both, the step would count twice. No host in cspell needs it: gzip is detected.
