@@ -17,7 +17,8 @@ source of truth.
 - [ ] Build the design, in small pull requests, one at a time:
   - [ ] Writing: the content in the form its encoding describes, and the reference that comes back. This is first, so
         that a host has no encoding to give back. Otherwise `decode` would decode it twice when the caller names it too.
-  - [ ] The type of a chain, and `decode`. `decodeFileResource` calls it.
+  - [ ] The type of a chain, and `decode`. `decodeFileResource` calls it. Writing then looks at the encoding at the end
+        of the chain.
   - [ ] `getText()` and `getBytes()`.
   - [ ] Reading: the `decode` option, and decoding once.
   - [ ] `encode`.
