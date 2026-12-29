@@ -54,8 +54,8 @@ source of truth.
   resource has this type. TypeScript code that assigns such an encoding to a `BufferEncoding` no longer compiles.
 - The type checks the first two names, but not their order. With three names, TypeScript fails on common code, such as
   `encoding ?? file.encoding`, because the type is too complex.
-- When bytes already are in the text encoding that `encode` is asked for, they are preserved. So `encode('utf16le')` adds
-  no byte order mark to UTF-16 bytes that are labeled `utf16le`. Bytes that are labeled `utf8`, but are UTF-16, are
+- When bytes already are in the text encoding that `encode` is asked for, they are preserved. So `encode('utf16le')`
+  adds no byte order mark to UTF-16 bytes that are labeled `utf16le`. Bytes that are labeled `utf8`, but are UTF-16, are
   converted by `encode('utf8')`.
 - The code already calls containers binary encodings. Those names stay.
 - A read gives back a `DecodableTextFileResource`, so its result has `decode` and `encode`. `TextFileResource` gets no
