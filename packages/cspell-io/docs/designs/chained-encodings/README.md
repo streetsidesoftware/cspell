@@ -133,6 +133,8 @@ undoing it, decoding can't start.
 - **A byte order mark is used when the next step needs characters.** Undoing `base64` or `hex` does, and so does a text
   encoding. For example, base64 characters can be stored as UTF-16, with an encoding that only says `base64`. The byte
   order mark then says how to read the characters.
+- **Null bytes in `base64` or `hex` mean UTF-16.** Both only allow a small set of characters, and a null character isn't
+  one of them. So the characters are read as UTF-16, also without a byte order mark.
 
 **An encoding that is given to `decode` has its own leading edge.** It describes what comes out after the encoding of
 the file resource is undone. The file resource says what it knows, and the caller says what they know. A step that
@@ -226,6 +228,7 @@ The characters of base64 can be stored as UTF-16 too:
 | ------------------------------------ | ----------------- | ---------- | --------------------- |
 | UTF-16                               | `base64, utf16le` | `decode()` | What the base64 holds |
 | UTF-16 with a byte order mark        | `base64`          | `decode()` | What the base64 holds |
+| UTF-16 without a byte order mark     | `base64`          | `decode()` | What the base64 holds |
 
 ## `encode`
 
