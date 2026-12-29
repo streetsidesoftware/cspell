@@ -95,25 +95,23 @@ example, the text encoding of a dictionary file is often unknown.
 
 ### Text encodings and containers
 
-**A text encoding can only be used where the content is text:**
+**A container can hold anything:** text, data, or another container. Compression is a container like any other, and has
+no option of its own.
 
-- as the first encoding in the chain;
-- directly on top of `base64`, `base64url`, or `hex`, because they give characters. For example, `base64, utf16le` is
-  base64 that is stored as UTF-16;
-- directly on top of another text encoding.
+**A text encoding represents text.**
 
-It can't be directly on top of `gzip`, because gzip gives bytes, not text.
+Each decoding step works on what the step before it gave:
 
-When a string has a text encoding on top of its chain, that says which bytes the string stands for.
+| Decoding                        | Works on                       | Gives    |
+| ------------------------------- | ------------------------------ | -------- |
+| `base64`, `base64url`, `hex`    | Characters                     | Bytes    |
+| `gzip`                          | Bytes                          | Bytes    |
+| A text encoding, such as `utf8` | Bytes. A string stays as it is | A string |
 
-**A container can be anywhere in the chain.** It holds whatever is below it. Compression is a container like any other,
-and has no option of its own.
+For example, `base64, utf16le` is base64 that is stored as UTF-16. Decoding `utf16le` gives the base64 characters, and
+decoding `base64` gives the bytes they hold.
 
-**Every container counts.** Base64 applied twice isn't the same as base64 applied once.
-
-**Text encodings directly on top of each other count as one.** The text is the same, and the last one says which form it
-is in now. With a container between them, both count. In `utf16le, base64, utf8`, the `utf8` is for the base64
-characters.
+The order of the encodings in a chain isn't checked.
 
 ### The type
 
@@ -254,6 +252,9 @@ example to store it. Without it, each caller writes its own version.
 
 **It applies the encodings it is given, in order, and adds them on top of the chain.** The encoding of the result
 matches its content, so it can be decoded again.
+
+**A string can have a text encoding on top of its chain.** That says which bytes the string stands for. A container is
+applied to those bytes.
 
 **It takes a whole chain in one call**, such as `encode('utf8, gzip, base64')`. Otherwise each encoding would need its
 own call and its own `await`, because `encode` is asynchronous.
