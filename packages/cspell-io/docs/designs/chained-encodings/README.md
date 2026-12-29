@@ -283,9 +283,11 @@ first one decides how it starts:
 - A text encoding, such as `utf16le`, turns the string into bytes itself.
 
 **A text encoding replaces the text encoding at the end of the chain.** Text is only in one text encoding at a time. So
-`encode('utf8')` on UTF-16 text converts it to UTF-8. The same goes for several text encodings in one call: only the
-last one is in the result. After `encode('utf8, utf16be, utf16le')`, the encoding is `utf16le`. Containers in the chain
-aren't decoded.
+`encode('utf8')` on UTF-16 text converts it to UTF-8. Containers in the chain aren't decoded.
+
+The same goes for text encodings that directly follow each other in one call: only the last of them is in the result. A
+container between them keeps them apart. After `encode('utf16le, utf8, gzip, base64, utf8, utf16le')`, the encoding is
+`utf8, gzip, base64, utf16le`.
 
 **A text encoding doesn't change bytes that have none at the end of their chain.** It is only added to the chain. The
 caller only says what the bytes are, and `encode` doesn't check it. For example, a file is labeled `base64`, and holds
