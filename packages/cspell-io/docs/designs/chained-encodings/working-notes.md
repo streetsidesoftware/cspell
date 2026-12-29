@@ -23,6 +23,10 @@ source of truth.
   both, the step would count twice. No host in cspell needs it: gzip is detected.
 - How are encodings handled when a `data:` URL is written? Nothing in cspell writes one with an encoding.
 
+## Ideas for later
+
+- An option for `decode` that says how many steps to undo. For example, one step undoes the base64 and keeps the gzip.
+
 ## Working choices
 
 - The type of a stack checks the names of the first three steps, but not their order. TypeScript gives up on a type that
