@@ -21,16 +21,16 @@ source of truth.
 
 ## Open questions
 
-- Where does a host name a step it added: in the reference that a write gives back, or when the file is read? If it did
-  both, the step would count twice. No host in cspell needs it: gzip is detected.
+- Where does a host name an encoding it added: in the reference that a write gives back, or when the file is read? If it
+  did both, the encoding would count twice. No host in cspell needs it: gzip is detected.
 - How are encodings handled when a `data:` URL is written? Nothing in cspell writes one with an encoding.
 
 ## Ideas for later
 
-- An option for `decode` that says how many steps to undo. For example, one step undoes the base64 in `gzip, base64`,
-  and keeps the gzip.
+- An option for `decode` that says how many encodings to undo. For example, undoing one in `gzip, base64` undoes the
+  base64, and keeps the gzip.
 - `isCompressed()`, to tell whether the content is compressed. It isn't needed now, because `decode` undoes compression
-  like any other step.
+  like any other encoding.
 - Look for null bytes past the first two bytes. In a word list, every line break has one in UTF-16, in any language.
 
 ## Working choices
@@ -38,8 +38,8 @@ source of truth.
 - `getBytes()` uses `decode`. Its doc comment changes, because a string is always given as UTF-8. It gives the same
   bytes before and after a file resource is decoded, except when the result is gzip data. `getBytes()` on that undoes
   the gzip.
-- The type of a stack checks the names of the first three steps, but not their order. TypeScript gives up on a type that
-  lists every possible stack of seven steps.
+- The type of a chain checks the first three names, but not their order. TypeScript gives up on a type that lists every
+  possible chain of seven encodings.
 - The code already calls containers binary encodings. Those names stay.
 - A read gives back a `DecodableTextFileResource`, so its result has `decode` and `encode`. `TextFileResource` gets no
   new methods. The doc comment of its `getText()` changes, because the encoding of the file resource isn't used.
@@ -68,7 +68,7 @@ None yet.
   in cspell depends on it: the config loader undoes the base64 of a bundled dictionary before it stores it, and the
   base64 of a `data:` URL is undone before its content is decoded.
 - `CFileResource` already is a decodable text file resource, but it has no `decode` or `encode`. A separate function
-  decodes, and both read paths call it. `getText` and `getBytes` each undo some of the steps themselves.
+  decodes, and both read paths call it. `getText` and `getBytes` each undo some of the encodings themselves.
 - A read keeps the text encoding that was named, and gives back bytes. `decodeFileResource` does the same. With the
   design, both give a string without an encoding. The bytes exactly as they are stored then come from the `content` of a
   read with `decode: false`. Nothing in cspell outside `cspell-io` uses the encoding of a read result.
@@ -100,7 +100,7 @@ None yet.
 ### The `decode` option
 
 It replaces a `decompress` option. That one was part of the pull request that made reads decompress ([#9931]), first
-disabled by default, then enabled, and was removed before the merge. An option for one step made compression a special
-case. It also needed a rule for compressed content inside base64.
+disabled by default, then enabled, and was removed before the merge. An option for one encoding made compression a
+special case. It also needed a rule for compressed content inside base64.
 
 [#9931]: https://github.com/streetsidesoftware/cspell/pull/9931
