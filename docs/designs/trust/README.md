@@ -51,6 +51,9 @@ That difference wasn't worth the extra code and rules.
 A config counts as specified when it's given with `--config`, through the API, or by `CSPELL_CONFIG_PATH` or
 `CSPELL_DEFAULT_CONFIG_PATH`. Setting either variable is a choice of that exact file, just like `--config`.
 
+At `zero`, a file that is code gives an error when it's specified, except with `CSPELL_DEFAULT_CONFIG_PATH`. That
+variable's file is ignored whenever it can't be read.
+
 The user's global config, where `cspell link` adds imports, gets no special treatment. The JSON, YAML, and TOML configs
 it imports apply at every level. Its JavaScript and TypeScript imports run only at `full`.
 
