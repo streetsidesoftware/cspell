@@ -93,10 +93,6 @@ resource has no encoding. A chain isn't a request to convert the content.
 **A chain holds only what is known.** An encoding that nobody knows is left out, not filled in with a default. For
 example, the text encoding of a dictionary file is often unknown.
 
-**An encoding is taken as it is given, unless the content itself says otherwise.** Someone who names one gives us
-information that we might not have otherwise. The content can say otherwise, for example with a byte order mark for
-another text encoding. Malformed data isn't supported.
-
 ### Text encodings and containers
 
 **A text encoding can only be used where the content is text:**
@@ -196,6 +192,16 @@ wasn't named. The content of the result is then one of two things, and neither h
 - a string, when the last decoding step is a text encoding, or when it already was a string without an encoding;
 - data, in every other case. What the data is isn't known.
 
+**Each encoding in the chain is decoded as it is named.** `decode` doesn't check first whether it is the right one.
+There are two exceptions:
+
+- **A text encoding, when the text has a byte order mark.** The byte order mark decides which text encoding is used. For
+  example, `utf8` is named, but the byte order mark is for UTF-16. The text is then read as UTF-16.
+- **`gzip`, when the content isn't gzip.** This decoding step is skipped. For example, `fetch` may have decompressed the
+  content already.
+
+Other compression can't be skipped like that. When the content isn't in the format that was named, it is an error.
+
 **It gives a string only when it is asked for text.** A text encoding at the bottom of the chain asks for it. When the
 call gives a chain, that one counts. Otherwise it is the chain of the file resource. Without a text encoding there, text
 stays data in the form it was in, whether it is UTF-8 or UTF-16 with a byte order mark. `getText()` reads both
@@ -212,9 +218,6 @@ call returns the file resource that is already decoded. When the result is gzip 
 **A string doesn't keep the encoding it had.** That would say what the content used to be, not what it is. Code that
 stores the string again says how to store it. Code that needs to know how a file was stored looks at the original file
 resource.
-
-**Compression that was named has to be there.** If the content turns out not to be in that format, it is an error. Gzip
-can be detected, so this doesn't apply to it.
 
 **It doesn't change the file resource it is called on.** The result has the same interface, and can be passed on to
 other code.

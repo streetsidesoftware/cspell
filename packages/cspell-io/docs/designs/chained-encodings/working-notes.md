@@ -46,7 +46,6 @@ source of truth.
 - `decodeFileResource` is exported from the package, so it stays. It calls `decode`.
 - Applying a container to a string that has no text encoding first turns the string into UTF-8. The result's encoding
   then has `utf8`, because at that point it is known.
-- A named `gzip` is skipped when the content isn't gzip, because `fetch` may have decompressed the content already.
 - When a read gets an encoding in its options and one in the file reference, the one in the options replaces the other,
   as today. Nothing in cspell passes both.
 - The `charset` that a server sends isn't used, as today.
