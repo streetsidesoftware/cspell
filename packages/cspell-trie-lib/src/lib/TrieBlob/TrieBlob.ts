@@ -59,7 +59,6 @@ export class TrieBlob implements TrieData {
     constructor(nodes: U32Array, stringTable: StringTable, info: PartialTrieInfo) {
         this.nodes = nodes;
         this.#stringTable = stringTable;
-        trieBlobSort(nodes);
         this.info = mergeOptionalWithDefaults(info);
         // this.#prepLookup();
         this.#rootRef = this.toRef(0);
@@ -127,7 +126,7 @@ export class TrieBlob implements TrieData {
             findExact: this.has.bind(this),
             find: this.find.bind(this),
             nodeToITrieNodeId: trieBlobNodeRefToITrieNodeId,
-            fromITrieNodeId: iTrieNodeIdToTrieBlobNodeRefParts,
+            fromITrieNodeId: (id) => this.#cvtToRefPfx(iTrieNodeIdToTrieBlobNodeRefParts(id)),
             hasCompoundWords: this.hasCompoundWords,
             hasForbiddenWords: this.hasForbiddenWords,
             hasNonStrictWords: this.hasNonStrictWords,
@@ -155,10 +154,14 @@ export class TrieBlob implements TrieData {
     }
 
     /**
-     * Find the node index for the given Utf8 character sequence.
-     * @param nodeIdx - node index to start the search
-     * @param seq - the byte sequence of the character to look for
-     * @returns
+     * Follow the text from the given position in the trie.
+     *
+     * The text can end inside a node's prefix. In the result:
+     * - `prefix` is set when some of the node's prefix is still unmatched. It is the whole prefix, and `pfx` is the
+     *   number of its bytes already matched.
+     * - `prefix` is `undefined` when the node has no prefix, or all of it was matched.
+     *
+     * @returns the position where the text ends, or `undefined` if the text is not in the trie.
      */
     #findNode(nodeRef: Ref | undefined, text: string): RefPfx | undefined {
         if (!nodeRef) return undefined;
@@ -177,9 +180,13 @@ export class TrieBlob implements TrieData {
             const prefixIdx = node >>> pfxShift;
             prefix ||= prefixIdx ? this.#stringTable.getStringBytes(prefixIdx) : undefined;
             const pfxCursor = prefix && createUint8ArrayCursor(prefix, pfx);
-            if (pfxCursor && !matchEntirePrefix(t, pfxCursor)) {
-                // If the text is finished, then we are part way through matching the prefix.
-                return t.done ? { nodeIdx, pfx: pfxCursor.i, prefix } : undefined;
+            if (pfxCursor) {
+                if (!matchEntirePrefix(t, pfxCursor)) {
+                    // If the text is finished, then we are part way through matching the prefix.
+                    return t.done ? { nodeIdx, pfx: pfxCursor.i, prefix } : undefined;
+                }
+                // The text ends where the prefix ends. No `prefix` means it has been consumed.
+                if (t.done) return { nodeIdx, pfx: pfxCursor.i, prefix: undefined };
             }
             prefix = undefined;
             pfx = 0;
@@ -213,7 +220,8 @@ export class TrieBlob implements TrieData {
                 nodeIdx = nodes[i >> 2] >>> 8; // TrieBlob.NodeChildRefShift
             }
         }
-        return { nodeIdx, pfx, prefix };
+        // The node may have a prefix that the text did not reach.
+        return { nodeIdx, pfx, prefix: this.#getNodePrefix(nodeIdx, pfx) };
     }
 
     /**
@@ -575,36 +583,6 @@ function nodesToJson(nodes: U32Array) {
         offset = e.n;
     }
     return elements;
-}
-
-/**
- * Sorts the child nodes in the trie to ensure binary lookup works.
- * @param data
- */
-function trieBlobSort(data: U32Array) {
-    const MaskNumChildren = NodeHeaderNumChildrenMask;
-    const MaskChildCharIndex = NodeMaskCharByte;
-
-    const limit = data.length;
-    let idx = 0;
-    let node = data[0];
-    let nc = node & MaskNumChildren;
-    for (; idx < limit; idx += nc + 1, node = data[idx], nc = node & MaskNumChildren) {
-        if (!nc) continue;
-        const start = idx + 1;
-        const end = start + nc;
-        let last = 0;
-        let i = start;
-        for (; i < end; ++i) {
-            const cIdx = data[i] & MaskChildCharIndex;
-            if (last >= cIdx) break;
-            last = cIdx;
-        }
-        if (i === end) continue;
-
-        const sorted = data.slice(start, end).sort((a, b) => (a & MaskChildCharIndex) - (b & MaskChildCharIndex));
-        sorted.forEach((v, i) => (data[start + i] = v));
-    }
 }
 
 interface RefWithBChar extends TrieBlobNodeRefAndPrefix {

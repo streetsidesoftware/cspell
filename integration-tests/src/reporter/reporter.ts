@@ -185,7 +185,7 @@ function getPerfCsvFileUrl(root: vscodeUri.URI): URL {
 
 /**
  * Create the CSV file if necessary and ensure that the column headers are present.
- * It will reformat the file if the headers to not match.
+ * It will reformat the file if the headers do not match.
  */
 async function createCsvFile(csvUrl: URL): Promise<void> {
     if (!reformatCsv) return;

@@ -5,7 +5,7 @@ import { IssueType } from '@cspell/cspell-types';
 import { describe, expect, expectTypeOf, test } from 'vitest';
 
 import type { LintFileResult } from '../../reporters/index.js';
-import { extractContext } from '../../util/extractContext.js';
+import { extractContext } from '../../text/index.js';
 import type {
     CachedIssue,
     CachedLine,

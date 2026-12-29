@@ -11,7 +11,11 @@ import { dispatchClearCache } from '../events/index.js';
 import { toURL } from '../util/url.js';
 import { calcOverrideSettings } from './calcOverrideSettings.js';
 import { checkFilenameMatchesGlob } from './checkFilenameMatchesGlob.js';
-import { getDefaultConfigLoader, getGlobalSettingsAsync } from './Controller/configLoader/defaultConfigLoader.js';
+import {
+    getDefaultBundledSettingsAsync,
+    getDefaultConfigLoader,
+    getGlobalSettingsAsync,
+} from './Controller/configLoader/defaultConfigLoader.js';
 import {
     clearCachedSettingsFiles,
     extractImportErrors,
@@ -30,7 +34,7 @@ import {
     toCSpellSettingsWithSourceTrace,
     toInternalSettings,
 } from './CSpellSettingsServer.js';
-import { _defaultSettings, getDefaultBundledSettingsAsync } from './DefaultSettings.js';
+import { _defaultSettings } from './DefaultSettings.js';
 import { createCSpellSettingsInternal as csi } from './internal/index.js';
 
 const samplesDir = pathPackageSamples;

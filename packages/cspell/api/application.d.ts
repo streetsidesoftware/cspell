@@ -63,9 +63,6 @@ interface InitOptions extends BaseConfigOptions {
    */
   format?: "yaml" | "yml" | "json" | "jsonc";
 }
-interface TimedSuggestionsForWordResult extends SuggestionsForWordResult {
-  elapsedTimeMs?: number;
-}
 interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfiguration {
   /**
    * Display verbose information
@@ -92,15 +89,16 @@ interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfiguration
    */
   unique?: boolean;
   /**
-   * The root directory.
+   * The folder that globs and files are relative to.
    *
    * When not set, the `CSPELL_ROOT` environment variable is used, and then the current directory.
    */
   root?: string;
   /**
-   * Makes the globs in a config file with no `version` and no `globRoot` relative to the root, when a root is given.
+   * Makes the globs in a config file with no `version` and no `globRoot` relative to the `--root` folder,
+   * when `--root` or `CSPELL_ROOT` is specified.
    *
-   * Disable it to make those globs relative to the config file. To keep the root for one config file, set
+   * Disable it to make those globs relative to the config file. To keep the `--root` folder for one config file, set
    * `"globRoot": "${root}"` in it.
    *
    * The default changes to disabled in v11, and the option is removed in v12.
@@ -313,9 +311,23 @@ interface SuggestionOptions extends BaseOptions {
 interface DictionariesOptions {
   /**
    * The configuration file to use, or a list of them.
-   * A list merges in the order given: later files override earlier ones.
+   * A list merges in the order specified: later files override earlier ones.
    */
   config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
+  /**
+   * How much to trust configuration files that are code, such as `cspell.config.mjs`.
+   *
+   * - `full` - use all of them.
+   * - `low` - use the ones that are specified, such as by `config`, and what they import. Skip the others.
+   * - `zero` - skip the ones found by searching. Specifying one with `config` is an error.
+   *
+   * Below `full`, a configuration file that uses `${env:NAME}` is an error.
+   *
+   * The environment variable `CSPELL_TRUST_LEVEL` sets the highest level.
+   *
+   * @default "full"
+   */
+  trustLevel?: ConfigTrustLevel | undefined;
   /**
    * Load the default configuration
    * @default true
@@ -362,9 +374,31 @@ interface LegacyOptions {
 interface BaseOptions {
   /**
    * The configuration file to use, or a list of them.
-   * A list merges in the order given: later files override earlier ones.
+   * A list merges in the order specified: later files override earlier ones.
    */
   config?: string | CSpellConfigFile | (string | CSpellConfigFile)[];
+  /**
+   * How much to trust configuration files that are code, such as `cspell.config.mjs`.
+   *
+   * - `full` - use all of them.
+   * - `low` - use the ones that are specified, such as by `config`, and what they import. Skip the others.
+   * - `zero` - skip the ones found by searching. Specifying one with `config` is an error.
+   *
+   * For `lint`, it also applies to the reporters that configuration files list:
+   *
+   * - `full` - use all of them.
+   * - `low` - use the ones from a specified configuration file.
+   * - `zero` - skip all of them.
+   *
+   * Reporters specified with the `reporter` option are used at every level.
+   *
+   * Below `full`, a configuration file that uses `${env:NAME}` is an error.
+   *
+   * The environment variable `CSPELL_TRUST_LEVEL` sets the highest level.
+   *
+   * @default "full"
+   */
+  trustLevel?: ConfigTrustLevel | undefined;
   /**
    * Programming Language ID.
    */
@@ -490,6 +524,14 @@ interface LinterCliOptions extends LinterOptions {
    */
   report?: ReportChoices | undefined;
 }
+/**
+ * How much to trust configuration files that are code, and the reporters that configuration files list.
+ *
+ * - `full` - use all of them.
+ * - `low` - use the specified configuration files, and the reporters they list.
+ * - `zero` - use none of them.
+ */
+type ConfigTrustLevel = "full" | "low" | "zero";
 type ReportChoices = "all" | "simple" | "typos" | "flagged";
 interface CSpellConfigFile {
   url: URL;
@@ -536,10 +578,14 @@ interface ListDictionariesResult {
   fileTypes?: string[] | undefined;
 }
 export declare function listDictionaries(options: DictionariesOptions): Promise<ListDictionariesResult[]>;
+interface TimedSuggestionsForWordResult extends SuggestionsForWordResult {
+  elapsedTimeMs?: number;
+}
+export declare function suggestions(words: string[], options: SuggestionOptions): AsyncIterable<TimedSuggestionsForWordResult>;
 /**
  * The same shape as `NodeJS.ErrnoException`, declared here so the published types do not need `@types/node`.
  */
-export interface AppError extends Error {
+interface AppError extends Error {
   errno?: number | undefined;
   code?: string | undefined;
   path?: string | undefined;
@@ -547,9 +593,8 @@ export interface AppError extends Error {
 }
 export declare function lint(fileGlobs: string[], options: LinterCliOptions, reporter?: CSpellReporter): Promise<RunResult>;
 export declare function trace(words: string[], options: TraceOptions): AsyncIterableIterator<TraceWordResult>;
-export type CheckTextResult = CheckTextInfo;
+type CheckTextResult = CheckTextInfo;
 export declare function checkText(filename: string, options: BaseOptions & LegacyOptions): Promise<CheckTextResult>;
-export declare function suggestions(words: string[], options: SuggestionOptions): AsyncIterable<TimedSuggestionsForWordResult>;
 export declare function createInit(options: InitOptions): Promise<void>;
 export declare function parseApplicationFeatureFlags(flags: string[] | undefined): FeatureFlags;
-export { IncludeExcludeFlag, type TraceResult };
+export { type AppError, type CheckTextResult, IncludeExcludeFlag, type TraceResult };

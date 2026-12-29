@@ -4,7 +4,7 @@ import { formatWithOptions } from 'node:util';
 import { enablePerformanceMeasurements, measurePerf } from '@cspell/cspell-performance-monitor';
 import { isAsyncIterable, operators, opFilter, pipeAsync } from '@cspell/cspell-pipe';
 import { pipe } from '@cspell/cspell-pipe/sync';
-import type { Glob, RunResult } from '@cspell/cspell-types';
+import type { CSpellSettings, Glob, RunResult } from '@cspell/cspell-types';
 import { MessageTypes } from '@cspell/cspell-types';
 import { toFileDirURL, toFileURL } from '@cspell/url';
 import { unindent } from '@streetsidesoftware/unindent';
@@ -19,28 +19,33 @@ import { calcIgnorePathGlobs, isBinaryFile as cspellIsBinaryFile, mergeSettings,
 import { console } from '../console.js';
 import { getEnvironmentVariable, truthy } from '../environment.js';
 import { getFeatureFlags } from '../featureFlags/index.js';
+import type { GlobOptions, SymlinkChecker } from '../files/index.js';
+import {
+    buildGlobMatcher,
+    createSymlinkChecker,
+    extractGlobsFromMatcher,
+    extractPatterns,
+    findFiles,
+    isFile,
+    isNotDir,
+    normalizeFileOrGlobsToRoot,
+    normalizeGlobsToRoot,
+    readFileListFiles,
+    relativeToCwd,
+    resolveFilename,
+    writeFileOrStream,
+} from '../files/index.js';
 import type { CSpellReporterConfiguration } from '../models.js';
+import type { ConfigTrustLevel, LinterOptions } from '../options.js';
 import { npmPackage } from '../pkgInfo.js';
 import type { FinalizedReporter } from '../reporters/index.js';
 import { LintReporter } from '../reporters/index.js';
-import type { ConfigInfo, RequestContext } from '../request/index.js';
+import type { ConfigInfo } from '../request/index.js';
 import { createRequestConfigLoader } from '../request/index.js';
+import { wordWrapAnsiText } from '../text/index.js';
 import { applicationAssert, CheckFailed, toApplicationError } from '../util/errors.js';
-import { findFiles, isFile, isNotDir, readFileListFiles, relativeToCwd, resolveFilename } from '../util/fileHelper.js';
-import type { GlobOptions } from '../util/glob.js';
-import {
-    buildGlobMatcher,
-    extractGlobsFromMatcher,
-    extractPatterns,
-    normalizeFileOrGlobsToRoot,
-    normalizeGlobsToRoot,
-} from '../util/glob.js';
-import type { SymlinkChecker } from '../util/symlinks.js';
-import { createSymlinkChecker } from '../util/symlinks.js';
 import { getTimeMeasurer } from '../util/timer.js';
 import * as util from '../util/util.js';
-import { wordWrapAnsiText } from '../util/wrap.js';
-import { writeFileOrStream } from '../util/writeFile.js';
 import { calcCacheSettings } from './cache/index.js';
 import type { LintRequest } from './LintRequest.js';
 import type { LintRequestState } from './LintRequestState.js';
@@ -88,7 +93,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
 
     async function run(): Promise<RunResult> {
         using _ = measurePerf('runLint');
-        using configLoader = createRequestConfigLoader(calcRequestContext(cfg));
+        using configLoader = createRequestConfigLoader(cfg.context);
         return await runWithState({ configLoader });
     }
 
@@ -105,7 +110,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
             console,
         });
 
-        const reporters = cfg.options.reporter ?? configInfo.config.reporters;
+        const reporters = selectReporters(cfg.options.reporter, configInfo, cfg.context.trustLevel);
         reporter.config = reporterConfig;
         await reporter.loadReportersAndFinalize(reporters);
         setLogger(getLoggerFromReporter(reporter, useColor));
@@ -137,7 +142,12 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         try {
             const cacheSettings = await calcCacheSettings(
                 configInfo.config,
-                { ...cfg.options, configUrls: configInfo.urls, stopConfigSearchAt: cfg.stopConfigSearchAt },
+                {
+                    ...cfg.options,
+                    configUrls: configInfo.urls,
+                    stopConfigSearchAt: cfg.stopConfigSearchAt,
+                    trustLevel: cfg.context.trustLevel,
+                },
                 root,
                 version,
             );
@@ -205,13 +215,20 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
     }
 }
 
-function calcRequestContext(cfg: LintRequest): RequestContext {
-    return {
-        rootHref: cfg.rootUrl.href,
-        isRootGiven: !!cfg.options.root,
-        legacyGlobBehavior: cfg.options.legacyGlobBehavior,
-        envSubstitution: cfg.options.envSubstitution,
-    };
+/**
+ * Select the reporters to load. The specified ones replace the ones from a config file, which are used:
+ * - `full` - from any config file.
+ * - `low` - from a specified config file.
+ * - `zero` - never.
+ * @returns `undefined` for the default reporter.
+ */
+function selectReporters(
+    specified: LinterOptions['reporter'],
+    configInfo: ConfigInfo,
+    trustLevel: ConfigTrustLevel,
+): CSpellSettings['reporters'] {
+    const useConfig = trustLevel === 'full' || (trustLevel === 'low' && configInfo.isSpecified);
+    return specified ?? (useConfig ? configInfo.config.reporters : undefined);
 }
 
 interface AppGlobInfo {
@@ -527,8 +544,8 @@ function getLoggerFromReporter(reporter: Pick<FinalizedReporter, 'info' | 'error
 }
 
 async function generateGitIgnore(roots: string | string[] | undefined, root: string): Promise<GitIgnore> {
-    const given = (typeof roots === 'string' ? [roots] : roots || []).filter((r) => !!r);
-    const gitignoreRoots = given.length ? given : [(await findRepoRoot(root)) || root];
+    const specifiedRoots = (typeof roots === 'string' ? [roots] : roots || []).filter((r) => !!r);
+    const gitignoreRoots = specifiedRoots.length ? specifiedRoots : [(await findRepoRoot(root)) || root];
     return new GitIgnore(gitignoreRoots.map((p) => path.resolve(p)));
 }
 

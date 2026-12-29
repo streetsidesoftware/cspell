@@ -7,7 +7,7 @@ import type { ICSpellConfigFile } from 'cspell-config-lib';
 import { satisfiesCSpellConfigFile } from 'cspell-config-lib';
 
 import type { IConfigLoader } from './Settings/index.js';
-import { configLoaderOrDefault, finalizeSettings, getDefaultSettings, mergeSettings } from './Settings/index.js';
+import { configLoaderOrDefault, finalizeSettings, mergeSettings } from './Settings/index.js';
 import { calcSettingsForLanguageId, normalizeLocaleForIntl } from './Settings/LanguageSettings.js';
 import type { SpellingDictionaryCollection, SuggestionResult, SuggestOptions } from './SpellingDictionary/index.js';
 import { getDictionaryInternal, refreshDictionaryCache } from './SpellingDictionary/index.js';
@@ -89,7 +89,12 @@ export interface SuggestionOptions extends FromSuggestOptions {
     includeDefaultConfig?: boolean;
 
     /**
-     * The config loader that loads the user's global configuration and the imports of a configuration file.
+     * The config loader to use.
+     *
+     * It loads:
+     * - the default settings that come with cspell;
+     * - the user's global configuration;
+     * - the imports of a configuration file.
      *
      * When not set, the default config loader is used.
      */
@@ -170,10 +175,11 @@ async function _suggestionsForWord(
 
     await refreshDictionaryCache();
 
+    const configLoader = configLoaderOrDefault(options.configLoader);
     const config = includeDefaultConfig
         ? mergeSettings(
-              await getDefaultSettings(settings.loadDefaultConfiguration ?? true),
-              await configLoaderOrDefault(options.configLoader).getGlobalSettingsAsync(),
+              await configLoader.getDefaultSettings(settings.loadDefaultConfiguration ?? true),
+              await configLoader.getGlobalSettingsAsync(),
               settings,
           )
         : settings;
@@ -200,10 +206,11 @@ async function _suggestionsForWordAsync(
     } = options;
     const ignoreCase = !strict;
 
+    const configLoader = configLoaderOrDefault(options.configLoader);
     const config = includeDefaultConfig
         ? mergeSettings(
-              await getDefaultSettings(settings.loadDefaultConfiguration ?? true),
-              await configLoaderOrDefault(options.configLoader).getGlobalSettingsAsync(),
+              await configLoader.getDefaultSettings(settings.loadDefaultConfiguration ?? true),
+              await configLoader.getGlobalSettingsAsync(),
               settings,
           )
         : settings;

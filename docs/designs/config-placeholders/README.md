@@ -1,5 +1,11 @@
 # Placeholders in config paths
 
+## What
+
+Change where cspell replaces `${env:NAME}`, what happens when it can't, and how the output shows substituted paths and
+the locations of dictionaries, and add a way to disable the substitution. Anchors, such as `~` and `${cwd}`, don't
+change.
+
 ## Why
 
 A config file can contain paths with placeholders in them. CSpell replaces `${env:NAME}` with the value of an
@@ -50,8 +56,8 @@ dictionary's `path` and `btrie`. Substitution is part of reading a config file, 
 
 Names handed to cspell directly get no `${env:NAME}` substitution:
 
-- a config file named with `--config`, `CSPELL_CONFIG_PATH` or `CSPELL_DEFAULT_CONFIG_PATH`;
-- a config file named in an API call;
+- a config file specified with `--config`, `CSPELL_CONFIG_PATH` or `CSPELL_DEFAULT_CONFIG_PATH`;
+- a config file specified in an API call;
 - settings passed straight to the API, unless they're read as a config file, as settings with `import` are.
 
 The shell or the code that hands over a name can already do the substitution.

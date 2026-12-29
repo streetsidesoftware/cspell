@@ -3,7 +3,7 @@ import path from 'node:path';
 import type { CSpellSettingsWithSourceTrace, ImportFileRef } from 'cspell-lib';
 import { describe, expect, test } from 'vitest';
 
-import type { ProcessFileReporter } from '../reporters/LintFileResult.js';
+import type { ProcessFileReporter } from '../reporters/index.js';
 import type { ReportedConfigProblems } from './processFile.js';
 import { reportConfigProblems } from './processFile.js';
 

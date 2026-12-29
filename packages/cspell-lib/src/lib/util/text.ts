@@ -282,9 +282,7 @@ export function numCharacters(text: string): number {
 }
 
 export const __testing__: {
-    regExWords: RegExp;
     regExWordsAndDigits: RegExp;
 } = {
-    regExWords: regExWords,
     regExWordsAndDigits: regExWordsAndDigits,
 };

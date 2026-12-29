@@ -3,12 +3,12 @@ Repository: wireapp/wire-webapp
 Url: "https://github.com/wireapp/wire-webapp.git"
 Args: ["{apps,docs}/**/*.{js,ts,tsx,md,mjs,mts,cjs,cts}"]
 Lines:
- CSpell: Files checked: 3989, Issues found: 5903 in 1552 files.
+ CSpell: Files checked: 3994, Issues found: 5900 in 1555 files.
  exit code: 1
-apps/server/bin/copyServerAssets.mts:34:25     - Unknown word (ebextensions) -- const assetFolders = ['.ebextensions/', 'robots/', 'templates
-apps/server/bin/copyServerAssets.mts:44:53     - Unknown word (geolite)      -- import.meta.resolve('geolite2'))),
-apps/server/bin/copyServerAssets.mts:45:27     - Unknown word (mmdb)         -- dbs/GeoLite2-Country.mmdb',
-apps/server/bin/copyServerAssets.mts:47:91     - Unknown word (mmdb)         -- dbs/GeoLite2-Country.mmdb'));
+apps/server/bin/copyServerAssets.ts:33:25     - Unknown word (ebextensions) -- const assetFolders = ['.ebextensions/', 'robots/', 'templates
+apps/server/bin/copyServerAssets.ts:43:53     - Unknown word (geolite)      -- import.meta.resolve('geolite2'))),
+apps/server/bin/copyServerAssets.ts:44:27     - Unknown word (mmdb)         -- dbs/GeoLite2-Country.mmdb',
+apps/server/bin/copyServerAssets.ts:46:91     - Unknown word (mmdb)         -- dbs/GeoLite2-Country.mmdb'));
 apps/server/config.ts:102:16    - Unknown word (nginz)      -- ws: `wss://nginz-ssl.${federation}.wire
 apps/server/configuration/README.md:114:34    - Unknown word (UNMUTE)       -- ENABLE_PRESS_SPACE_TO_UNMUTE` | `false` | Press-space
 apps/server/configuration/README.md:114:69    - Unknown word (unmute)       -- false` | Press-space-to-unmute behavior | May apply
@@ -17,8 +17,8 @@ apps/server/configuration/README.md:144:10    - Unknown word (PYDIO)        -- |
 apps/server/configuration/README.md:144:65    - Unknown word (Pydio)        -- env.defaults` | Cells/Pydio segment config | N/A
 apps/server/configuration/README.md:145:10    - Unknown word (PYDIO)        -- | `CELLS_PYDIO_URL` | No default in
 apps/server/configuration/README.md:145:61    - Unknown word (Pydio)        -- env.defaults` | Cells/Pydio base URL | N/A |
-apps/server/configuration/README.md:32:102    - Unknown word (copyconfigrc) -- using `apps/webapp/.copyconfigrc.mjs`.
-apps/server/configuration/README.md:34:38     - Unknown word (copyconfigrc) -- selection order in `.copyconfigrc.mjs`:
+apps/server/configuration/README.md:32:102    - Unknown word (copyconfigrc) -- using `apps/webapp/.copyconfigrc.js`.
+apps/server/configuration/README.md:34:38     - Unknown word (copyconfigrc) -- selection order in `.copyconfigrc.js`:
 apps/server/configuration/README.md:90:28     - Unknown word (ZAUTH)        -- FEATURE_CELLS_INIT_WITH_ZAUTH_TOKEN` | `false` | Initialize
 apps/server/configuration/buildMetadata.ts:20:49     - Unknown word (sindresorhus) -- isPlainObject} from '@sindresorhus/is';
 apps/server/configuration/client.config.spec.ts:207:32    - Unknown word (APPLOCK)    -- should handle optional APPLOCK timeout configuration
@@ -136,35 +136,30 @@ apps/webapp/__mocks__/@wireapp/core-crypto.ts:67:23     - Unknown word (Chacha) 
 apps/webapp/__mocks__/@wireapp/core-crypto.ts:67:45     - Unknown word (Mldsa)      -- Chacha20poly1305Sha384Mldsa44 = 61449,
 apps/webapp/__mocks__/@wireapp/core-crypto.ts:68:32     - Unknown word (Mldsa)      -- Mlkem768Aes256gcmSha384Mldsa65 = 61450,
 apps/webapp/__mocks__/@wireapp/core-crypto.ts:69:33     - Unknown word (Mldsa)      -- Mlkem1024Aes256gcmSha384Mldsa87 = 61451,
-apps/webapp/babel.config.mjs:28:29     - Unknown word (corejs)     -- babel-plugin-polyfill-corejs3', {method: 'usage-global
-apps/webapp/bin/svgToJsx.mts:20:47     - Unknown word (sindresorhus) -- isUndefined} from '@sindresorhus/is';
-apps/webapp/bin/translationsExtractFormatter.mjs:31:53     - Unknown word (formatjs)   -- descriptor information from formatjs extraction.
-apps/webapp/rspack.config.dev.mts:21:31     - Unknown word (sindresorhus) -- isPlainObject} from '@sindresorhus/is';
-apps/webapp/rspack.config.mts:193:21    - Unknown word (glsl)       -- test: /\.(glsl|vert|frag)$/,
-apps/webapp/rspack.config.mts:231:11    - Unknown word (dexie)      -- dexie: {
-apps/webapp/rspack.config.mts:232:66    - Unknown word (Dexie)      -- applications lazily; keep the Dexie asset referenced by
-apps/webapp/rspack.config.mts:235:20    - Unknown word (dexie)      -- name: 'dexie',
-apps/webapp/rspack.config.mts:237:20    - Unknown word (dexie)      -- test: /dexie/,
-apps/webapp/rspack.config.mts:269:60    - Unknown word (mediapipe)  -- rootPath, 'node_modules/@mediapipe/tasks-vision/wasm')
-apps/webapp/rspack.config.mts:271:22    - Unknown word (mediapipe)  -- to: 'min/mediapipe/wasm',
-apps/webapp/rspack.config.mts:291:101   - Unknown word (tflite)     -- selfieMulticlass256x256.tflite'),
-apps/webapp/rspack.config.mts:291:61    - Unknown word (mediapipe)  -- configDirectoryPath, 'assets/mediapipeModels/selfieMulticlass
-apps/webapp/rspack.config.mts:291:83    - Unknown word (Multiclass) -- mediapipeModels/selfieMulticlass256x256.tflite'),
-apps/webapp/rspack.config.mts:292:25    - Unknown word (mediapipe)  -- to: 'assets/mediapipe-models/selfie_multiclass
-apps/webapp/rspack.config.mts:292:49    - Unknown word (multiclass) -- mediapipe-models/selfie_multiclass_256x256.tflite',
-apps/webapp/rspack.config.mts:292:68    - Unknown word (tflite)     -- selfie_multiclass_256x256.tflite',
-apps/webapp/rspack.config.mts:295:102   - Unknown word (tflite)     -- selfieSegmenterLandscape.tflite'),
-apps/webapp/rspack.config.mts:295:61    - Unknown word (mediapipe)  -- configDirectoryPath, 'assets/mediapipeModels/selfieSegmenterLandscap
-apps/webapp/rspack.config.mts:296:69    - Unknown word (tflite)     -- segmenter_landscape.tflite',
-apps/webapp/rspack.config.mts:308:43    - Unknown word (Multiclass) -- mediapipeModels/selfieMulticlass256x256.tflite',
-apps/webapp/rspack.config.mts:308:61    - Unknown word (tflite)     -- selfieMulticlass256x256.tflite',
-apps/webapp/rspack.config.mts:354:11    - Unknown word (enormora)   -- '@enormora/clock$': path.resolve
-apps/webapp/rspack.config.mts:354:67    - Unknown word (enormora)   -- rootPath, 'node_modules/@enormora/clock/index.js'),
-apps/webapp/rspack.config.mts:355:11    - Unknown word (enormora)   -- '@enormora/fire-and-forget$': path
-apps/webapp/rspack.config.mts:355:77    - Unknown word (enormora)   -- rootPath, 'node_modules/@enormora/fire-and-forget/index
-apps/webapp/rspack.config.mts:358:97    - Unknown word (corecrypto) -- wireapp/core-crypto/dist/corecrypto.js'),
-apps/webapp/rspack.config.mts:95:18     - Unknown word (nginz)      -- ws: `wss://nginz-ssl.${environment.FEDERATION
-apps/webapp/rspack.config.public.mts:21:31     - Unknown word (sindresorhus) -- isPlainObject} from '@sindresorhus/is';
+apps/webapp/babel.config.js:28:29     - Unknown word (corejs)     -- babel-plugin-polyfill-corejs3', {method: 'usage-global
+apps/webapp/bin/svgToJsx.ts:20:47     - Unknown word (sindresorhus) -- isUndefined} from '@sindresorhus/is';
+apps/webapp/bin/translationsExtractFormatter.js:31:53     - Unknown word (formatjs)   -- descriptor information from formatjs extraction.
+apps/webapp/rspack.config.dev.ts:21:31     - Unknown word (sindresorhus) -- isPlainObject} from '@sindresorhus/is';
+apps/webapp/rspack.config.public.ts:21:31     - Unknown word (sindresorhus) -- isPlainObject} from '@sindresorhus/is';
+apps/webapp/rspack.config.ts:193:21    - Unknown word (glsl)       -- test: /\.(glsl|vert|frag)$/,
+apps/webapp/rspack.config.ts:231:11    - Unknown word (dexie)      -- dexie: {
+apps/webapp/rspack.config.ts:232:66    - Unknown word (Dexie)      -- applications lazily; keep the Dexie asset referenced by
+apps/webapp/rspack.config.ts:235:20    - Unknown word (dexie)      -- name: 'dexie',
+apps/webapp/rspack.config.ts:237:20    - Unknown word (dexie)      -- test: /dexie/,
+apps/webapp/rspack.config.ts:269:60    - Unknown word (mediapipe)  -- rootPath, 'node_modules/@mediapipe/tasks-vision/wasm')
+apps/webapp/rspack.config.ts:271:22    - Unknown word (mediapipe)  -- to: 'min/mediapipe/wasm',
+apps/webapp/rspack.config.ts:291:101   - Unknown word (tflite)     -- selfieMulticlass256x256.tflite'),
+apps/webapp/rspack.config.ts:291:61    - Unknown word (mediapipe)  -- configDirectoryPath, 'assets/mediapipeModels/selfieMulticlass
+apps/webapp/rspack.config.ts:291:83    - Unknown word (Multiclass) -- mediapipeModels/selfieMulticlass256x256.tflite'),
+apps/webapp/rspack.config.ts:292:25    - Unknown word (mediapipe)  -- to: 'assets/mediapipe-models/selfie_multiclass
+apps/webapp/rspack.config.ts:292:49    - Unknown word (multiclass) -- mediapipe-models/selfie_multiclass_256x256.tflite',
+apps/webapp/rspack.config.ts:292:68    - Unknown word (tflite)     -- selfie_multiclass_256x256.tflite',
+apps/webapp/rspack.config.ts:295:102   - Unknown word (tflite)     -- selfieSegmenterLandscape.tflite'),
+apps/webapp/rspack.config.ts:295:61    - Unknown word (mediapipe)  -- configDirectoryPath, 'assets/mediapipeModels/selfieSegmenterLandscap
+apps/webapp/rspack.config.ts:296:69    - Unknown word (tflite)     -- segmenter_landscape.tflite',
+apps/webapp/rspack.config.ts:308:43    - Unknown word (Multiclass) -- mediapipeModels/selfieMulticlass256x256.tflite',
+apps/webapp/rspack.config.ts:308:61    - Unknown word (tflite)     -- selfieMulticlass256x256.tflite',
+apps/webapp/rspack.config.ts:95:18     - Unknown word (nginz)      -- ws: `wss://nginz-ssl.${environment.FEDERATION
 apps/webapp/src/page/loader.js:24:26     - Unknown word (dauert)     -- `<p>Laden von Wire dauert länger als erwartet
 apps/webapp/src/page/loader.js:24:33     - Unknown word (länger)     -- Laden von Wire dauert länger als erwartet.</p><p
 apps/webapp/src/page/loader.js:24:44     - Unknown word (erwartet)   -- Wire dauert länger als erwartet.</p><p>Bitte überprüfen
@@ -230,19 +225,19 @@ apps/webapp/src/script/apiClient/cells/cellsApi.test.ts:131:60    - Unknown word
 apps/webapp/src/script/apiClient/cells/cellsApi.test.ts:155:33    - Unknown word (pydio)      -- rest: cellsConfigMock.pydio.url + cellsConfigMock
 apps/webapp/src/script/apiClient/cells/cellsApi.test.ts:155:61    - Unknown word (pydio)      -- url + cellsConfigMock.pydio.segment,
 apps/webapp/src/script/apiClient/cells/cellsApi.test.ts:22:44     - Unknown word (enormora)   -- eFireAndForgetInvoker} from '@enormora/fire-and-forget';
-apps/webapp/src/script/apiClient/cells/cellsApi.test.ts:2703:35   - Unknown word (usermeta)   -- Metadata: [{Namespace: 'usermeta-tags', Term: 'tag1'
-apps/webapp/src/script/apiClient/cells/cellsApi.test.ts:2730:26   - Unknown word (usermeta)   -- {Namespace: 'usermeta-tags', Term: 'tag1'
-apps/webapp/src/script/apiClient/cells/cellsApi.test.ts:2731:26   - Unknown word (usermeta)   -- {Namespace: 'usermeta-tags', Term: 'tag2'
-apps/webapp/src/script/apiClient/cells/cellsApi.test.ts:2966:35   - Unknown word (usermeta)   -- Metadata: [{Namespace: 'usermeta-owner-uuid', Term: JSON
-apps/webapp/src/script/apiClient/cells/cellsApi.test.ts:2993:26   - Unknown word (usermeta)   -- {Namespace: 'usermeta-owner-uuid', Term: JSON
+apps/webapp/src/script/apiClient/cells/cellsApi.test.ts:2762:35   - Unknown word (usermeta)   -- Metadata: [{Namespace: 'usermeta-tags', Term: 'tag1'
+apps/webapp/src/script/apiClient/cells/cellsApi.test.ts:2789:26   - Unknown word (usermeta)   -- {Namespace: 'usermeta-tags', Term: 'tag1'
+apps/webapp/src/script/apiClient/cells/cellsApi.test.ts:2790:26   - Unknown word (usermeta)   -- {Namespace: 'usermeta-tags', Term: 'tag2'
+apps/webapp/src/script/apiClient/cells/cellsApi.test.ts:3025:35   - Unknown word (usermeta)   -- Metadata: [{Namespace: 'usermeta-owner-uuid', Term: JSON
+apps/webapp/src/script/apiClient/cells/cellsApi.test.ts:3052:26   - Unknown word (usermeta)   -- {Namespace: 'usermeta-owner-uuid', Term: JSON
 apps/webapp/src/script/apiClient/cells/cellsApi.ts:20:43     - Unknown word (enormora)   -- FireAndForgetInvoker} from '@enormora/fire-and-forget';
-apps/webapp/src/script/apiClient/cells/cellsApi.ts:233:34    - Unknown word (pydio)      -- remove the apiKey (from pydio and s3) once the Pydio
-apps/webapp/src/script/apiClient/cells/cellsApi.ts:233:57    - Unknown word (Pydio)      -- pydio and s3) once the Pydio backend has fully support
-apps/webapp/src/script/apiClient/cells/cellsApi.ts:236:3     - Unknown word (pydio)      -- pydio: {
-apps/webapp/src/script/apiClient/cells/cellsApi.ts:319:63    - Unknown word (pydio)      -- urls, rest: cellsConfig.pydio.url + cellsConfig.pydio
-apps/webapp/src/script/apiClient/cells/cellsApi.ts:319:87    - Unknown word (pydio)      -- pydio.url + cellsConfig.pydio.segment},
-apps/webapp/src/script/apiClient/cells/cellsApi.ts:323:21    - Unknown word (pydio)      -- if (cellsConfig.pydio.apiKey !== undefined
-apps/webapp/src/script/apiClient/cells/cellsApi.ts:340:8     - Unknown word (Althouht)   -- // Althouht the HttpClient handles
+apps/webapp/src/script/apiClient/cells/cellsApi.ts:273:34    - Unknown word (pydio)      -- remove the apiKey (from pydio and s3) once the Pydio
+apps/webapp/src/script/apiClient/cells/cellsApi.ts:273:57    - Unknown word (Pydio)      -- pydio and s3) once the Pydio backend has fully support
+apps/webapp/src/script/apiClient/cells/cellsApi.ts:276:3     - Unknown word (pydio)      -- pydio: {
+apps/webapp/src/script/apiClient/cells/cellsApi.ts:359:63    - Unknown word (pydio)      -- urls, rest: cellsConfig.pydio.url + cellsConfig.pydio
+apps/webapp/src/script/apiClient/cells/cellsApi.ts:359:87    - Unknown word (pydio)      -- pydio.url + cellsConfig.pydio.segment},
+apps/webapp/src/script/apiClient/cells/cellsApi.ts:363:21    - Unknown word (pydio)      -- if (cellsConfig.pydio.apiKey !== undefined
+apps/webapp/src/script/apiClient/cells/cellsApi.ts:380:8     - Unknown word (Althouht)   -- // Althouht the HttpClient handles
 apps/webapp/src/script/apiClient/cells/cellsApi.ts:60:35     - Unknown word (usermeta)   -- META_TAGS_NAMESPACE = 'usermeta-tags';
 apps/webapp/src/script/apiClient/cells/cellsApi.ts:61:41     - Unknown word (usermeta)   -- OWNER_UUID_NAMESPACE = 'usermeta-owner-uuid';
 apps/webapp/src/script/apiClient/cells/cellsStorage/s3Service.test.ts:237:27    - Unknown word (gatewaysecret) -- secretAccessKey: 'gatewaysecret',
@@ -668,15 +663,15 @@ apps/webapp/src/script/auth/component/exception.tsx:22:83     - Unknown word (si
 apps/webapp/src/script/auth/component/joinGuestLinkPasswordModal.tsx:22:34     - Unknown word (sindresorhus) -- isNonEmptyString} from '@sindresorhus/is';
 apps/webapp/src/script/auth/component/loginForm.tsx:22:42     - Unknown word (sindresorhus) -- onEmptyString, isNull} from '@sindresorhus/is';
 apps/webapp/src/script/auth/component/progressBar.tsx:44:30     - Unknown word (progess)    -- data-uie-name="element-progess-bar"
-apps/webapp/src/script/auth/configureStore.ts:52:12     - Unknown word (Logdown)    -- const reduxLogdown = require('redux-logdown
-apps/webapp/src/script/auth/configureStore.ts:52:37     - Unknown word (logdown)    -- reduxLogdown = require('redux-logdown');
-apps/webapp/src/script/auth/configureStore.ts:74:15     - Unknown word (Logdown)    -- return reduxLogdown(LOGGER_NAMESPACE, {diff
+apps/webapp/src/script/auth/configureStore.ts:29:13     - Unknown word (Logdown)    -- import reduxLogdown from 'redux-logdown
+apps/webapp/src/script/auth/configureStore.ts:29:33     - Unknown word (logdown)    -- reduxLogdown from 'redux-logdown';
+apps/webapp/src/script/auth/configureStore.ts:65:15     - Unknown word (Logdown)    -- return reduxLogdown(LOGGER_NAMESPACE, {diff
 apps/webapp/src/script/auth/hooks/useAutoFocus.ts:22:24     - Unknown word (sindresorhus) -- import {isNull} from '@sindresorhus/is';
 apps/webapp/src/script/auth/hooks/useRouteA11Y.ts:22:24     - Unknown word (sindresorhus) -- import {isNull} from '@sindresorhus/is';
 apps/webapp/src/script/auth/localeConfig.ts:20:51     - Unknown word (sindresorhus) -- isNonEmptyString} from '@sindresorhus/is';
 apps/webapp/src/script/auth/module/action/authAction.ts:20:45     - Unknown word (sindresorhus) -- OrUndefined, isString} from '@sindresorhus/is';
 apps/webapp/src/script/auth/module/action/authAction.ts:74:78     - Unknown word (cryption)     -- orCandidate.message.includes('cryption is not available');
-apps/webapp/src/script/auth/module/action/clientAction.test.ts:135:18    - Unknown word (finalise)   -- config: {finaliseRegardlessAfter: '20
+apps/webapp/src/script/auth/module/action/clientAction.test.ts:141:18    - Unknown word (finalise)   -- config: {finaliseRegardlessAfter: '20
 apps/webapp/src/script/auth/module/action/clientAction.test.ts:22:42     - Unknown word (enormora)   -- ateDeterministicClock} from '@enormora/clock/deterministic
 apps/webapp/src/script/auth/module/action/clientAction.ts:20:34     - Unknown word (sindresorhus) -- isNonEmptyString} from '@sindresorhus/is';
 apps/webapp/src/script/auth/module/action/conversationAction.ts:20:34     - Unknown word (sindresorhus) -- isNonEmptyString} from '@sindresorhus/is';
@@ -1688,10 +1683,10 @@ apps/webapp/src/script/components/messagesList/message/contentMessage/contentMes
 apps/webapp/src/script/components/messagesList/message/contentMessage/contentMessage.outbox.test.tsx:407:55    - Unknown word (reactwith)  -- uerySelector('[data-uie-name="reactwith-emoji-message"]')).toHaveAttr
 apps/webapp/src/script/components/messagesList/message/contentMessage/contentMessage.outbox.test.tsx:421:64    - Unknown word (reactwith)  -- uerySelector('[data-uie-name="reactwith-emoji-message"]') as
 apps/webapp/src/script/components/messagesList/message/contentMessage/contentMessage.tsx:22:53     - Unknown word (sindresorhus) -- isNullOrUndefined} from '@sindresorhus/is';
-apps/webapp/src/script/components/messagesList/message/contentMessage/dimmedContentContrast.test.ts:31:22     - Unknown word (Colour)     -- throw new Error(`Colour ${name} not found`)
-apps/webapp/src/script/components/messagesList/message/contentMessage/dimmedContentContrast.test.ts:36:37     - Unknown word (colour)     -- variable the timestamp colour of the given theme is
-apps/webapp/src/script/components/messagesList/message/contentMessage/dimmedContentContrast.test.ts:41:32     - Unknown word (colour)     -- new Error(`Timestamp colour of the ${theme} theme
-apps/webapp/src/script/components/messagesList/message/contentMessage/dimmedContentContrast.test.ts:61:11     - Unknown word (colour)     -- describe('colour of pending and failed
+apps/webapp/src/script/components/messagesList/message/contentMessage/dimmedContentContrast.test.ts:34:22     - Unknown word (Colour)     -- throw new Error(`Colour ${name} not found`)
+apps/webapp/src/script/components/messagesList/message/contentMessage/dimmedContentContrast.test.ts:39:37     - Unknown word (colour)     -- variable the timestamp colour of the given theme is
+apps/webapp/src/script/components/messagesList/message/contentMessage/dimmedContentContrast.test.ts:44:32     - Unknown word (colour)     -- new Error(`Timestamp colour of the ${theme} theme
+apps/webapp/src/script/components/messagesList/message/contentMessage/dimmedContentContrast.test.ts:64:11     - Unknown word (colour)     -- describe('colour of pending and failed
 apps/webapp/src/script/components/messagesList/message/contentMessage/messageActions/messageActions.styles.ts:43:44     - Unknown word (Reactable)  -- messageActionsMenuButton = (isReactable = true): CSSObject
 apps/webapp/src/script/components/messagesList/message/contentMessage/messageActions/messageActions.styles.ts:52:9      - Unknown word (Reactable)  -- if (isReactable) {
 apps/webapp/src/script/components/messagesList/message/contentMessage/messageActions/messageActions.test.tsx:112:41    - Unknown word (reactwith)  -- thumbsUpButton = getByTestId('reactwith-thumbsup-messag');
@@ -2096,12 +2091,12 @@ apps/webapp/src/script/core/account.test.ts:598:63    - Unknown word (uuidv)    
 apps/webapp/src/script/core/account.test.ts:699:43    - Unknown word (uuidv)        -- handleNotification({id: uuidv4(), payload: [streamEvent
 apps/webapp/src/script/core/account.test.ts:713:54    - Unknown word (uuidv)        -- JSON.stringify({id: uuidv4(), payload: [frameEvent
 apps/webapp/src/script/core/account.test.ts:92:7      - Unknown word (Prekeys)      -- nbPrekeys: 100,
-apps/webapp/src/script/core/account.ts:1150:47   - Unknown word (weboscket)        -- notifications (/events weboscket endpoint), which only
+apps/webapp/src/script/core/account.ts:1155:47   - Unknown word (weboscket)        -- notifications (/events weboscket endpoint), which only
 apps/webapp/src/script/core/account.ts:120:102   - Unknown word (Cryptobox)       -- CryptoClientType.CRYPTOBOX, CryptoboxWrapper];
 apps/webapp/src/script/core/account.ts:120:91    - Unknown word (CRYPTOBOX)       -- readonly [CryptoClientType.CRYPTOBOX, CryptoboxWrapper];
-apps/webapp/src/script/core/account.ts:1804:24   - Unknown word (Initialising)     -- this.logger.debug(`Initialising store with name "${dbName
-apps/webapp/src/script/core/account.ts:1827:25   - Unknown word (SUBCONVERSATION)  -- subconversationId?: SUBCONVERSATION_ID,
-apps/webapp/src/script/core/account.ts:1833:45   - Unknown word (Subconversation)  -- .subconversation.getSubconversationGroupId(conversationId
+apps/webapp/src/script/core/account.ts:1808:24   - Unknown word (Initialising)     -- this.logger.debug(`Initialising store with name "${dbName
+apps/webapp/src/script/core/account.ts:1831:25   - Unknown word (SUBCONVERSATION)  -- subconversationId?: SUBCONVERSATION_ID,
+apps/webapp/src/script/core/account.ts:1837:45   - Unknown word (Subconversation)  -- .subconversation.getSubconversationGroupId(conversationId
 apps/webapp/src/script/core/account.ts:197:17    - Unknown word (prekeys)         -- /** Number of prekeys to generate when creating
 apps/webapp/src/script/core/account.ts:198:18    - Unknown word (Diffie)          -- * Prekeys are Diffie-Hellmann public keys
 apps/webapp/src/script/core/account.ts:198:25    - Unknown word (Hellmann)        -- Prekeys are Diffie-Hellmann public keys which allow
@@ -2115,36 +2110,36 @@ apps/webapp/src/script/core/account.ts:20:29     - Unknown word (enormora)   -- 
 apps/webapp/src/script/core/account.ts:21:28     - Unknown word (enormora)   -- type {Clock} from '@enormora/clock/clock';
 apps/webapp/src/script/core/account.ts:22:43     - Unknown word (enormora)   -- FireAndForgetInvoker} from '@enormora/fire-and-forget';
 apps/webapp/src/script/core/account.ts:23:58     - Unknown word (sindresorhus) -- isUndefined} from '@sindresorhus/is';
-apps/webapp/src/script/core/account.ts:256:45    - Unknown word (initialise)      -- wrapped {@link MLSService.initialisePendingProposalsTasks
-apps/webapp/src/script/core/account.ts:260:11    - Unknown word (initialise)      -- private initialisePendingProposalsTasksOnce
-apps/webapp/src/script/core/account.ts:281:22    - Unknown word (Subconversation) -- subconversation: SubconversationService;
-apps/webapp/src/script/core/account.ts:281:5     - Unknown word (subconversation) -- subconversation: SubconversationService
-apps/webapp/src/script/core/account.ts:332:10    - Unknown word (initialise)      -- this.initialisePendingProposalsTasksOnce
-apps/webapp/src/script/core/account.ts:332:59    - Unknown word (Initialise)      -- oposalsTasksOnce = this.createInitialisePendingProposalsTasksOnce
-apps/webapp/src/script/core/account.ts:335:17    - Unknown word (Initialise)      -- private createInitialisePendingProposalsTasksOnce
-apps/webapp/src/script/core/account.ts:338:41    - Unknown word (initialise)      -- errorMessage = 'Failed to initialise pending proposals tasks
-apps/webapp/src/script/core/account.ts:342:30    - Unknown word (initialise)      -- await this.service.mls.initialisePendingProposalsTasks
-apps/webapp/src/script/core/account.ts:349:17    - Unknown word (mininum)         -- * @param min mininum version to use
-apps/webapp/src/script/core/account.ts:365:52    - Unknown word (zuid)            -- cookie.expiration, zuid: cookie.zuid};
-apps/webapp/src/script/core/account.ts:365:65    - Unknown word (zuid)            -- expiration, zuid: cookie.zuid};
-apps/webapp/src/script/core/account.ts:412:22    - Unknown word (Prekeys)         -- this.options.nbPrekeys,
+apps/webapp/src/script/core/account.ts:261:45    - Unknown word (initialise)      -- wrapped {@link MLSService.initialisePendingProposalsTasks
+apps/webapp/src/script/core/account.ts:265:11    - Unknown word (initialise)      -- private initialisePendingProposalsTasksOnce
+apps/webapp/src/script/core/account.ts:286:22    - Unknown word (Subconversation) -- subconversation: SubconversationService;
+apps/webapp/src/script/core/account.ts:286:5     - Unknown word (subconversation) -- subconversation: SubconversationService
+apps/webapp/src/script/core/account.ts:337:10    - Unknown word (initialise)      -- this.initialisePendingProposalsTasksOnce
+apps/webapp/src/script/core/account.ts:337:59    - Unknown word (Initialise)      -- oposalsTasksOnce = this.createInitialisePendingProposalsTasksOnce
+apps/webapp/src/script/core/account.ts:340:17    - Unknown word (Initialise)      -- private createInitialisePendingProposalsTasksOnce
+apps/webapp/src/script/core/account.ts:343:41    - Unknown word (initialise)      -- errorMessage = 'Failed to initialise pending proposals tasks
+apps/webapp/src/script/core/account.ts:347:30    - Unknown word (initialise)      -- await this.service.mls.initialisePendingProposalsTasks
+apps/webapp/src/script/core/account.ts:354:17    - Unknown word (mininum)         -- * @param min mininum version to use
+apps/webapp/src/script/core/account.ts:370:52    - Unknown word (zuid)            -- cookie.expiration, zuid: cookie.zuid};
+apps/webapp/src/script/core/account.ts:370:65    - Unknown word (zuid)            -- expiration, zuid: cookie.zuid};
+apps/webapp/src/script/core/account.ts:417:22    - Unknown word (Prekeys)         -- this.options.nbPrekeys,
 apps/webapp/src/script/core/account.ts:42:54     - Unknown word (subconversation) -- from './conversation/subconversationService/subconversationService
 apps/webapp/src/script/core/account.ts:42:77     - Unknown word (subconversation) -- subconversationService/subconversationService';
 apps/webapp/src/script/core/account.ts:42:9      - Unknown word (Subconversation) -- import {SubconversationService} from './conversation
-apps/webapp/src/script/core/account.ts:521:58    - Unknown word (initialisation)  -- client_id after client initialisation
-apps/webapp/src/script/core/account.ts:533:33    - Unknown word (subconversations) -- leave stale conference subconversations (e.g after a crash)
-apps/webapp/src/script/core/account.ts:534:26    - Unknown word (subconversation)  -- await this.service.subconversation.leaveStaleConferenceSubconver
-apps/webapp/src/script/core/account.ts:534:62    - Unknown word (Subconversations) -- leaveStaleConferenceSubconversations();
-apps/webapp/src/script/core/account.ts:548:33    - Unknown word (Prekeys)          -- nbPrekeys: this.options.nbPrekeys,
-apps/webapp/src/script/core/account.ts:548:9     - Unknown word (Prekeys)          -- nbPrekeys: this.options.nbPrekeys
-apps/webapp/src/script/core/account.ts:549:28    - Unknown word (prekeys)          -- onNewPrekeys: async (prekeys: PreKey[]) => {
-apps/webapp/src/script/core/account.ts:550:40    - Unknown word (prekeys)          -- logger.debug(`Received '${prekeys.length}' new PreKeys
-apps/webapp/src/script/core/account.ts:578:98    - Unknown word (cryptobox)        -- proteusService/cryptoClient/cryptoboxWrapper');
-apps/webapp/src/script/core/account.ts:580:30    - Unknown word (CRYPTOBOX)        -- return [CryptoClientType.CRYPTOBOX, client] as const;
-apps/webapp/src/script/core/account.ts:649:40    - Unknown word (Subconversation)  -- subconversationService = new SubconversationService(
+apps/webapp/src/script/core/account.ts:526:58    - Unknown word (initialisation)  -- client_id after client initialisation
+apps/webapp/src/script/core/account.ts:538:33    - Unknown word (subconversations) -- leave stale conference subconversations (e.g after a crash)
+apps/webapp/src/script/core/account.ts:539:26    - Unknown word (subconversation)  -- await this.service.subconversation.leaveStaleConferenceSubconver
+apps/webapp/src/script/core/account.ts:539:62    - Unknown word (Subconversations) -- leaveStaleConferenceSubconversations();
+apps/webapp/src/script/core/account.ts:553:33    - Unknown word (Prekeys)          -- nbPrekeys: this.options.nbPrekeys,
+apps/webapp/src/script/core/account.ts:553:9     - Unknown word (Prekeys)          -- nbPrekeys: this.options.nbPrekeys
+apps/webapp/src/script/core/account.ts:554:28    - Unknown word (prekeys)          -- onNewPrekeys: async (prekeys: PreKey[]) => {
+apps/webapp/src/script/core/account.ts:555:40    - Unknown word (prekeys)          -- logger.debug(`Received '${prekeys.length}' new PreKeys
+apps/webapp/src/script/core/account.ts:583:98    - Unknown word (cryptobox)        -- proteusService/cryptoClient/cryptoboxWrapper');
+apps/webapp/src/script/core/account.ts:585:30    - Unknown word (CRYPTOBOX)        -- return [CryptoClientType.CRYPTOBOX, client] as const;
+apps/webapp/src/script/core/account.ts:654:40    - Unknown word (Subconversation)  -- subconversationService = new SubconversationService(
 apps/webapp/src/script/core/account.ts:66:14     - Unknown word (Cryptobox)       -- import type {CryptoboxWrapper} from './messagingProt
 apps/webapp/src/script/core/account.ts:66:95     - Unknown word (cryptobox)       -- proteusService/cryptoClient/cryptoboxWrapper';
-apps/webapp/src/script/core/account.ts:704:59    - Unknown word (Initialise)       -- oposalsTasksOnce = this.createInitialisePendingProposalsTasksOnce
+apps/webapp/src/script/core/account.ts:709:59    - Unknown word (Initialise)       -- oposalsTasksOnce = this.createInitialisePendingProposalsTasksOnce
 apps/webapp/src/script/core/account.ts:98:61     - Unknown word (subconversation) -- apiClient/conversation/subconversation';
 apps/webapp/src/script/core/account.ts:98:9      - Unknown word (SUBCONVERSATION) -- import {SUBCONVERSATION_ID} from '../apiClient
 apps/webapp/src/script/core/auth/loginSanitizer.test.ts:44:103    - Unknown word (øùúûüýþÿƒ)                 -- ÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿƒΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζ
@@ -2864,7 +2859,7 @@ apps/webapp/src/script/core/storage/coreDb.ts:95:34     - Unknown word (IDBP)   
 apps/webapp/src/script/core/storage/coreDb.ts:96:51     - Unknown word (crls)             -- objectStoreNames.contains('crls')) {
 apps/webapp/src/script/core/storage/coreDb.ts:97:41     - Unknown word (crls)             -- legacyDb.deleteObjectStore('crls');
 apps/webapp/src/script/core/storage/engine/memoryEngine.ts:20:48     - Unknown word (sindresorhus) -- isUndefined} from '@sindresorhus/is';
-apps/webapp/src/script/core/test/accountHelper.ts:44:9      - Unknown word (Prekeys)    -- nbPrekeys: 100,
+apps/webapp/src/script/core/test/accountHelper.ts:38:7      - Unknown word (Prekeys)    -- nbPrekeys: 100,
 apps/webapp/src/script/core/test/payloadHelper.ts:21:15     - Unknown word (uuidv)      -- import {v4 as uuidv4} from 'uuid';
 apps/webapp/src/script/core/test/payloadHelper.ts:24:10     - Unknown word (uuidv)      -- return uuidv4();
 apps/webapp/src/script/core/util/fullyQualifiedClientIdUtils.test.ts:73:49     - Unknown word (clientid)   -- FullQualifiedClientId('userid:clientid:domain');
@@ -3053,35 +3048,35 @@ apps/webapp/src/script/logger/streamBrowserLogFiles.test.ts:33:11     - Unknown 
 apps/webapp/src/script/logger/streamBrowserLogFiles.test.ts:63:19     - Unknown word (OPFS)       -- // Native OPFS methods require their
 apps/webapp/src/script/logger/test/logDeletionTestFactories.ts:20:31     - Unknown word (enormora)   -- createFactory} from '@enormora/objectory';
 apps/webapp/src/script/logger/test/logDeletionTestFactories.ts:20:40     - Unknown word (objectory)  -- reateFactory} from '@enormora/objectory';
-apps/webapp/src/script/main/app.ts:1041:39   - Unknown word (conv)         -- allConversations.filter(conv => {
-apps/webapp/src/script/main/app.ts:1043:53   - Unknown word (conv)         -- matchQualifiedIds(pending, conv.qualifiedId);
-apps/webapp/src/script/main/app.ts:1349:26   - Unknown word (softlock)     -- / ToDo: Extract the softlock logic to a separate
-apps/webapp/src/script/main/app.ts:1350:60   - Unknown word (softlock)     -- until we have a proper softlock implementation
+apps/webapp/src/script/main/app.ts:1046:39   - Unknown word (conv)         -- allConversations.filter(conv => {
+apps/webapp/src/script/main/app.ts:1048:53   - Unknown word (conv)         -- matchQualifiedIds(pending, conv.qualifiedId);
+apps/webapp/src/script/main/app.ts:1354:26   - Unknown word (softlock)     -- / ToDo: Extract the softlock logic to a separate
+apps/webapp/src/script/main/app.ts:1355:60   - Unknown word (softlock)     -- until we have a proper softlock implementation
 apps/webapp/src/script/main/app.ts:20:18     - Unknown word (tsyringe)   -- // Polyfill for "tsyringe" dependency injection
 apps/webapp/src/script/main/app.ts:22:28     - Unknown word (enormora)   -- type {Clock} from '@enormora/clock/clock';
 apps/webapp/src/script/main/app.ts:23:43     - Unknown word (enormora)   -- FireAndForgetInvoker} from '@enormora/fire-and-forget';
 apps/webapp/src/script/main/app.ts:24:61     - Unknown word (sindresorhus) -- EmptyString, isTruthy} from '@sindresorhus/is';
 apps/webapp/src/script/main/app.ts:31:26     - Unknown word (tsyringe)     -- import {container} from 'tsyringe';
-apps/webapp/src/script/main/app.ts:492:40    - Unknown word (unstarted)    -- start leaves the outbox unstarted, so every enqueue is
-apps/webapp/src/script/main/app.ts:497:59    - Unknown word (unstarted)    -- failed to start and stays unstarted', {outcome: startResult
-apps/webapp/src/script/main/app.ts:532:15    - Unknown word (Pydio)        -- const cellPydioApiKey = Config.getConfig
-apps/webapp/src/script/main/app.ts:533:24    - Unknown word (Zauth)        -- const cellsInitWithZauthToken = Config.getConfig
-apps/webapp/src/script/main/app.ts:533:80    - Unknown word (ZAUTH)        -- FEATURE.CELLS_INIT_WITH_ZAUTH_TOKEN;
-apps/webapp/src/script/main/app.ts:535:38    - Unknown word (Zauth)        -- cellsApiKey = cellsInitWithZauthToken
-apps/webapp/src/script/main/app.ts:537:16    - Unknown word (Pydio)        -- : `${cellPydioApiKey}:${selfUser.qualifiedId
-apps/webapp/src/script/main/app.ts:540:7     - Unknown word (pydio)        -- pydio: {
-apps/webapp/src/script/main/app.ts:542:43    - Unknown word (PYDIO)        -- Config.getConfig().CELLS_PYDIO_SEGMENT,
-apps/webapp/src/script/main/app.ts:543:39    - Unknown word (PYDIO)        -- Config.getConfig().CELLS_PYDIO_URL,
-apps/webapp/src/script/main/app.ts:70:3      - Unknown word (initialise)   -- initialiseSelfAndTeamConversations
-apps/webapp/src/script/main/app.ts:74:130    - Unknown word (Finalisation) -- oinConversationsAfterMigrationFinalisation/joinConversationsAfterMigrati
-apps/webapp/src/script/main/app.ts:74:174    - Unknown word (Finalisation) -- oinConversationsAfterMigrationFinalisation';
-apps/webapp/src/script/main/app.ts:74:40     - Unknown word (Finalisation) -- oinConversationsAfterMigrationFinalisation} from '../mls/mlsMigration
-apps/webapp/src/script/main/app.ts:74:89     - Unknown word (Finaliser)    -- mlsMigration/migrationFinaliser/joinConversationsAfterMigrati
-apps/webapp/src/script/main/app.ts:866:15    - Unknown word (initialise)   -- await initialiseSelfAndTeamConversations
-apps/webapp/src/script/main/app.ts:877:46    - Unknown word (Finalisation) -- oinConversationsAfterMigrationFinalisation({
-apps/webapp/src/script/main/app.ts:881:71    - Unknown word (Finalisation) -- injectJoinedAfterMigrationFinalisationMessage,
-apps/webapp/src/script/main/app.ts:893:51    - Unknown word (initialising) -- logger.error(`Failed when initialising mls conversation with
-apps/webapp/src/script/main/app.ts:933:28    - Unknown word (initialise)   -- await selfRepository.initialisePeriodicSelfSupportedProtocols
+apps/webapp/src/script/main/app.ts:493:40    - Unknown word (unstarted)    -- start leaves the outbox unstarted, so every enqueue is
+apps/webapp/src/script/main/app.ts:498:59    - Unknown word (unstarted)    -- failed to start and stays unstarted', {outcome: startResult
+apps/webapp/src/script/main/app.ts:533:15    - Unknown word (Pydio)        -- const cellPydioApiKey = Config.getConfig
+apps/webapp/src/script/main/app.ts:534:24    - Unknown word (Zauth)        -- const cellsInitWithZauthToken = Config.getConfig
+apps/webapp/src/script/main/app.ts:534:80    - Unknown word (ZAUTH)        -- FEATURE.CELLS_INIT_WITH_ZAUTH_TOKEN;
+apps/webapp/src/script/main/app.ts:536:38    - Unknown word (Zauth)        -- cellsApiKey = cellsInitWithZauthToken
+apps/webapp/src/script/main/app.ts:538:16    - Unknown word (Pydio)        -- : `${cellPydioApiKey}:${selfUser.qualifiedId
+apps/webapp/src/script/main/app.ts:541:7     - Unknown word (pydio)        -- pydio: {
+apps/webapp/src/script/main/app.ts:543:43    - Unknown word (PYDIO)        -- Config.getConfig().CELLS_PYDIO_SEGMENT,
+apps/webapp/src/script/main/app.ts:544:39    - Unknown word (PYDIO)        -- Config.getConfig().CELLS_PYDIO_URL,
+apps/webapp/src/script/main/app.ts:71:3      - Unknown word (initialise)   -- initialiseSelfAndTeamConversations
+apps/webapp/src/script/main/app.ts:75:130    - Unknown word (Finalisation) -- oinConversationsAfterMigrationFinalisation/joinConversationsAfterMigrati
+apps/webapp/src/script/main/app.ts:75:174    - Unknown word (Finalisation) -- oinConversationsAfterMigrationFinalisation';
+apps/webapp/src/script/main/app.ts:75:40     - Unknown word (Finalisation) -- oinConversationsAfterMigrationFinalisation} from '../mls/mlsMigration
+apps/webapp/src/script/main/app.ts:75:89     - Unknown word (Finaliser)    -- mlsMigration/migrationFinaliser/joinConversationsAfterMigrati
+apps/webapp/src/script/main/app.ts:871:15    - Unknown word (initialise)   -- await initialiseSelfAndTeamConversations
+apps/webapp/src/script/main/app.ts:882:46    - Unknown word (Finalisation) -- oinConversationsAfterMigrationFinalisation({
+apps/webapp/src/script/main/app.ts:886:71    - Unknown word (Finalisation) -- injectJoinedAfterMigrationFinalisationMessage,
+apps/webapp/src/script/main/app.ts:898:51    - Unknown word (initialising) -- logger.error(`Failed when initialising mls conversation with
+apps/webapp/src/script/main/app.ts:938:28    - Unknown word (initialise)   -- await selfRepository.initialisePeriodicSelfSupportedProtocols
 apps/webapp/src/script/main/createApplicationServices.test.ts:21:42     - Unknown word (enormora)   -- ateDeterministicClock} from '@enormora/clock/deterministic
 apps/webapp/src/script/main/createApplicationServices.test.ts:22:71     - Unknown word (enormora)   -- FireAndForgetInvoker} from '@enormora/fire-and-forget';
 apps/webapp/src/script/main/createApplicationServices.ts:20:28     - Unknown word (enormora)   -- type {Clock} from '@enormora/clock/clock';
@@ -3537,9 +3532,8 @@ apps/webapp/src/script/repositories/assets/assetRemoteData.ts:20:29     - Unknow
 apps/webapp/src/script/repositories/assets/assetRepository.ts:193:59    - Unknown word (DECRPYT)      -- TransferState.DOWNLOAD_FAILED_DECRPYT);
 apps/webapp/src/script/repositories/assets/assetRepository.ts:201:43    - Unknown word (Exif)         -- rippedImage = await stripImageExifData(image);
 apps/webapp/src/script/repositories/assets/assetRepository.ts:20:66     - Unknown word (sindresorhus) -- isUndefined} from '@sindresorhus/is';
-apps/webapp/src/script/repositories/assets/assetRepository.ts:21:37     - Unknown word (sindresorhus) -- NonEmptyString} from '@sindresorhus/is/distribution/types
-apps/webapp/src/script/repositories/assets/assetRepository.ts:24:37     - Unknown word (tsyringe)     -- container, singleton} from 'tsyringe';
-apps/webapp/src/script/repositories/assets/assetRepository.ts:45:19     - Unknown word (Exif)         -- import {stripImageExifData} from '../../util
+apps/webapp/src/script/repositories/assets/assetRepository.ts:23:37     - Unknown word (tsyringe)     -- container, singleton} from 'tsyringe';
+apps/webapp/src/script/repositories/assets/assetRepository.ts:44:19     - Unknown word (Exif)         -- import {stripImageExifData} from '../../util
 apps/webapp/src/script/repositories/assets/assetTransferState.ts:27:19     - Unknown word (DECRPYT)    -- DOWNLOAD_FAILED_DECRPYT = 'download-failed-decrypt
 apps/webapp/src/script/repositories/assets/assetUrlCache.ts:20:29     - Unknown word (sindresorhus) -- isUndefined} from '@sindresorhus/is';
 apps/webapp/src/script/repositories/assets/imageWorker.ts:22:29     - Unknown word (sindresorhus) -- isUndefined} from '@sindresorhus/is';
@@ -4519,8 +4513,7 @@ apps/webapp/src/script/repositories/media/mediaConstraintsHandler.ts:157:12    -
 apps/webapp/src/script/repositories/media/mediaConstraintsHandler.ts:180:12    - Unknown word (Screensharing) -- case ScreensharingMethods.DISPLAY_MEDIA
 apps/webapp/src/script/repositories/media/mediaConstraintsHandler.ts:190:12    - Unknown word (Screensharing) -- case ScreensharingMethods.USER_MEDIA:
 apps/webapp/src/script/repositories/media/mediaConstraintsHandler.ts:20:53     - Unknown word (sindresorhus) -- isNullOrUndefined} from '@sindresorhus/is';
-apps/webapp/src/script/repositories/media/mediaConstraintsHandler.ts:21:37     - Unknown word (sindresorhus) -- NonEmptyString} from '@sindresorhus/is/distribution/types
-apps/webapp/src/script/repositories/media/mediaConstraintsHandler.ts:23:26     - Unknown word (tsyringe)     -- import {container} from 'tsyringe';
+apps/webapp/src/script/repositories/media/mediaConstraintsHandler.ts:22:26     - Unknown word (tsyringe)     -- import {container} from 'tsyringe';
 apps/webapp/src/script/repositories/media/mediaConstraintsHandler.ts:51:13     - Unknown word (Screensharing) -- export enum ScreensharingMethods {
 apps/webapp/src/script/repositories/media/mediaDeviceType.ts:23:19     - Unknown word (screeninput) -- SCREEN_INPUT = 'screeninput',
 apps/webapp/src/script/repositories/media/mediaDevicesHandler.test.ts:124:26    - Unknown word (Realtek)         -- label: 'Speaker (Realtek High Definition Audio
@@ -4921,8 +4914,8 @@ apps/webapp/src/script/repositories/user/userRepository.test.ts:29:43     - Unkn
 apps/webapp/src/script/repositories/user/userRepository.ts:20:43     - Unknown word (enormora)   -- FireAndForgetInvoker} from '@enormora/fire-and-forget';
 apps/webapp/src/script/repositories/user/userRepository.ts:21:66     - Unknown word (sindresorhus) -- isUndefined} from '@sindresorhus/is';
 apps/webapp/src/script/repositories/user/userRepository.ts:24:26     - Unknown word (tsyringe)     -- import {container} from 'tsyringe';
-apps/webapp/src/script/repositories/user/userRepository.ts:590:12    - Unknown word (prekey)       -- last_prekey,
-apps/webapp/src/script/repositories/user/userRepository.ts:597:12    - Unknown word (prekey)       -- last_prekey,
+apps/webapp/src/script/repositories/user/userRepository.ts:617:12    - Unknown word (prekey)       -- last_prekey,
+apps/webapp/src/script/repositories/user/userRepository.ts:624:12    - Unknown word (prekey)       -- last_prekey,
 apps/webapp/src/script/repositories/user/userService.ts:20:60     - Unknown word (sindresorhus) -- isNullOrUndefined} from '@sindresorhus/is';
 apps/webapp/src/script/repositories/user/userService.ts:21:26     - Unknown word (tsyringe)     -- import {container} from 'tsyringe';
 apps/webapp/src/script/repositories/user/userState.ts:21:26     - Unknown word (tsyringe)   -- import {singleton} from 'tsyringe';
@@ -5272,6 +5265,7 @@ apps/webapp/src/script/util/messageRenderer.ts:85:27     - Unknown word (markdow
 apps/webapp/src/script/util/messageRenderer.ts:90:1      - Unknown word (markdownit)   -- markdownit.renderer.rules.heading
 apps/webapp/src/script/util/messageRenderer.ts:94:1      - Unknown word (markdownit)   -- markdownit.renderer.rules.heading
 apps/webapp/src/script/util/modalFocusUtil.ts:20:68     - Unknown word (sindresorhus) -- isUndefined} from '@sindresorhus/is';
+apps/webapp/src/script/util/nonEmptyString.types.ts:20:39     - Unknown word (sindresorhus) -- isNonEmptyString} from '@sindresorhus/is';
 apps/webapp/src/script/util/peerConnectionUtil.ts:20:34     - Unknown word (sindresorhus) -- isNull, isTruthy} from '@sindresorhus/is';
 apps/webapp/src/script/util/qualifiedId.ts:20:63     - Unknown word (sindresorhus) -- isUndefined} from '@sindresorhus/is';
 apps/webapp/src/script/util/reactionUtil.ts:20:47     - Unknown word (sindresorhus) -- isUndefined} from '@sindresorhus/is';
@@ -5297,7 +5291,6 @@ apps/webapp/src/script/util/timeUtil.ts:191:26    - Unknown word (momentjs)     
 apps/webapp/src/script/util/timeUtil.ts:20:36     - Unknown word (sindresorhus) -- isUndefined} from '@sindresorhus/is';
 apps/webapp/src/script/util/toError.ts:20:45     - Unknown word (sindresorhus) -- isObject, isString} from '@sindresorhus/is';
 apps/webapp/src/script/util/urlUtil.ts:20:42     - Unknown word (sindresorhus) -- onEmptyString, isNull} from '@sindresorhus/is';
-apps/webapp/src/script/util/urlUtil.ts:21:37     - Unknown word (sindresorhus) -- NonEmptyString} from '@sindresorhus/is/distribution/types
 apps/webapp/src/script/util/useChannelsFeatureFlag.ts:20:39     - Unknown word (sindresorhus) -- isUndefined} from '@sindresorhus/is';
 apps/webapp/src/script/util/useChannelsFeatureFlag.ts:22:26     - Unknown word (tsyringe)     -- import {container} from 'tsyringe';
 apps/webapp/src/script/util/useMeetingsFeatureFlag.ts:20:26     - Unknown word (tsyringe)   -- import {container} from 'tsyringe';
@@ -5361,6 +5354,11 @@ apps/webapp/src/script/viewModel/warningsContainer/warningsState.ts:20:35     - 
 apps/webapp/src/style/fonts/README.md:4:58      - Unknown word (Neue)       -- to "/style/fonts/zetaNeue.css" and remove all
 apps/webapp/src/types/nodeModules.d.ts:20:18     - Unknown word (koush)      -- declare module '@koush/wrtc' {
 apps/webapp/src/types/nodeModules.d.ts:20:24     - Unknown word (wrtc)       -- declare module '@koush/wrtc' {
+apps/webapp/src/types/reduxLogdown.d.ts:20:23     - Unknown word (logdown)    -- declare module 'redux-logdown' {
+apps/webapp/src/types/reduxLogdown.d.ts:23:13     - Unknown word (Logdown)    -- type ReduxLogdownOptions = {
+apps/webapp/src/types/reduxLogdown.d.ts:27:17     - Unknown word (Logdown)    -- function reduxLogdown(namespace: string, options
+apps/webapp/src/types/reduxLogdown.d.ts:27:59     - Unknown word (Logdown)    -- string, options?: ReduxLogdownOptions): Middleware
+apps/webapp/src/types/reduxLogdown.d.ts:29:17     - Unknown word (Logdown)    -- export = reduxLogdown;
 apps/webapp/src/types/window.d.ts:42:22     - Unknown word (Popout)     -- supportsCallingPopoutWindow?: boolean;
 apps/webapp/src/types/window.d.ts:44:24     - Unknown word (applock)    -- managedConfig?: {applockOverride: boolean};
 apps/webapp/test/api/payloads.js:161:14    - Unknown word (jaro)          -- handle: 'jaro',
@@ -5740,7 +5738,7 @@ apps/webapp/test/unitTests/user/userHandleGeneratorSpec.js:48:44     - Unknown w
 apps/webapp/test/unitTests/user/userHandleGeneratorSpec.js:49:32     - Unknown word (תפוח)       -- expect(normalizeName('תפוח ')).toBe 'tpwh'
 apps/webapp/test/unitTests/user/userHandleGeneratorSpec.js:49:47     - Unknown word (tpwh)       -- normalizeName('תפוח ')).toBe 'tpwh'
 apps/webapp/test/unitTests/user/userHandleGeneratorSpec.js:50:32     - Unknown word (सेवफलम्)    -- expect(normalizeName('सेवफलम्')).toBe 'sevaphalam
-apps/webapp/test/unitTests/user/userHandleGeneratorSpec.js:50:49     - Unknown word (sevaphalam) -- rmalizeName('सेवफलम्')).toBe 'sevaphalam'
+apps/webapp/test/unitTests/user/userHandleGeneratorSpec.js:50:49     - Unknown word (sevaphalam) -- normalizeName('सेवफलम्')).toBe 'sevaphalam'
 apps/webapp/test/unitTests/user/userHandleGeneratorSpec.js:51:32     - Unknown word (μήλο)       -- expect(normalizeName('μήλο')).toBe 'melo'
 apps/webapp/test/unitTests/user/userHandleGeneratorSpec.js:51:46     - Unknown word (melo)       -- normalizeName('μήλο')).toBe 'melo'
 apps/webapp/test/unitTests/user/userHandleGeneratorSpec.js:52:32     - Unknown word (Яблоко)     -- expect(normalizeName('Яблоко')).toBe 'abloko'
@@ -5892,19 +5890,18 @@ docs/accessibility-practices.md:57:6      - Unknown word (WCAG)       -- Meet WC
 docs/accessibility-practices.md:67:81     - Unknown word (colour)     -- are announced and not colour-only.
 docs/decision-records/0002-trunk-based-automated-release-process.md:119:170   - Unknown word (Testiny)    -- deployment/runtime gate and Testiny reporting, Production
 docs/decision-records/0002-trunk-based-automated-release-process.md:124:216   - Unknown word (dogfooding) -- the immediate trunk dogfooding environment.
-docs/decision-records/0002-trunk-based-automated-release-process.md:140:57    - Unknown word (Testiny)    -- reports the result to Testiny.
-docs/decision-records/0002-trunk-based-automated-release-process.md:145:22    - Unknown word (Testiny)    -- Successful E2E and Testiny reporting are required
-docs/decision-records/0002-trunk-based-automated-release-process.md:147:3     - Unknown word (Deployoholics) -- - Deployoholics receives separate information
-docs/decision-records/0002-trunk-based-automated-release-process.md:152:7     - Unknown word (Deployoholics) -- - All Deployoholics notifications are information
+docs/decision-records/0002-trunk-based-automated-release-process.md:141:57    - Unknown word (Testiny)    -- reports the result to Testiny.
+docs/decision-records/0002-trunk-based-automated-release-process.md:146:22    - Unknown word (Testiny)    -- Successful E2E and Testiny reporting are required
+docs/decision-records/0002-trunk-based-automated-release-process.md:148:3     - Unknown word (Deployoholics) -- - Deployoholics receives separate information
+docs/decision-records/0002-trunk-based-automated-release-process.md:153:7     - Unknown word (Deployoholics) -- - All Deployoholics notifications are information
 docs/decision-records/0002-trunk-based-automated-release-process.md:16:141    - Unknown word (hotfixes)   -- from `dev` to `master`, hotfixes can need backports from
-docs/decision-records/0002-trunk-based-automated-release-process.md:174:102   - Unknown word (Deployoholics) -- release workflow fails, Deployoholics receives a failure notificati
+docs/decision-records/0002-trunk-based-automated-release-process.md:176:102   - Unknown word (Deployoholics) -- release workflow fails, Deployoholics receives a failure notificati
 docs/decision-records/0002-trunk-based-automated-release-process.md:19:34     - Unknown word (dogfooding) -- for immediate internal dogfooding from trunk.
-docs/decision-records/0002-trunk-based-automated-release-process.md:219:11    - Unknown word (Testiny)       -- reportToTestiny[Report result to Testiny
-docs/decision-records/0002-trunk-based-automated-release-process.md:250:3     - Unknown word (Hotfixes)      -- - Hotfixes are merged to `main
-docs/decision-records/0002-trunk-based-automated-release-process.md:260:137   - Unknown word (airgap)        -- maintenance/2026-05-05.1-airgap-a` for date-based tags
-docs/decision-records/0002-trunk-based-automated-release-process.md:260:190   - Unknown word (airgap)        -- `maintenance/v1.1.0-airgap-a` for SemVer tags.
-docs/decision-records/0002-trunk-based-automated-release-process.md:301:81    - Unknown word (dogfooding)    -- enabled on Edge for dogfooding, and later enabled for
+docs/decision-records/0002-trunk-based-automated-release-process.md:221:11    - Unknown word (Testiny)       -- reportToTestiny[Report result to Testiny
+docs/decision-records/0002-trunk-based-automated-release-process.md:252:3     - Unknown word (Hotfixes)      -- - Hotfixes are merged to `main
+docs/decision-records/0002-trunk-based-automated-release-process.md:305:81    - Unknown word (dogfooding)    -- enabled on Edge for dogfooding, and later enabled for
 docs/decision-records/0002-trunk-based-automated-release-process.md:57:30     - Unknown word (Testiny)    -- eEnvironment -->|E2E and Testiny succeed| productionApproval
 docs/decision-records/0002-trunk-based-automated-release-process.md:89:34     - Unknown word (dogfooding) -- Web team's immediate dogfooding environment. Every eligible
 docs/decision-records/0002-trunk-based-automated-release-process.md:91:338    - Unknown word (nginz)      -- and `wss://staging-nginz-ssl.zinfra.io/`, respectively
 docs/decision-records/0002-trunk-based-automated-release-process.md:91:348    - Unknown word (zinfra)     -- //staging-nginz-ssl.zinfra.io/`, respectively.
+docs/webapp-release-lines.md:23:145    - Unknown word (dispatchable) -- If an old ID remains dispatchable or a new ID needs an

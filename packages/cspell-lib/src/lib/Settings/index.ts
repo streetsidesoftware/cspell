@@ -18,7 +18,9 @@ export {
     extractImportErrors,
     extractImportRefs,
     getCachedFileSize,
+    getDefaultBundledSettingsAsync,
     getDefaultConfigLoader,
+    getDefaultSettings,
     getGlobalSettingsAsync,
     loadConfig,
     loadPnP,
@@ -42,7 +44,6 @@ export {
     mergeSettings,
     toCSpellSettingsWithOutSourceTrace,
 } from './CSpellSettingsServer.js';
-export { defaultSettingsLoader, getDefaultBundledSettingsAsync, getDefaultSettings } from './DefaultSettings.js';
 export type { DictionaryDefinitionInfo } from './DictionaryDefinitionInfo.js';
 export { getDictionaryDefinitionInfo } from './DictionaryDefinitionInfo.js';
 export type { DictionaryReferenceCollection } from './DictionaryReferenceCollection.js';

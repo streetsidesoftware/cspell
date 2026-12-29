@@ -35,6 +35,7 @@ import {
     defaultConfigFileModuleRef,
 } from '../../constants.js';
 import { getMergeStats, mergeSettings, toInternalSettings } from '../../CSpellSettingsServer.js';
+import { _defaultSettings, _defaultSettingsBasis } from '../../DefaultSettings.js';
 import { getGlobalConfig } from '../../GlobalSettings.js';
 import { createCSpellSettingsInternal as csi } from '../../internal/index.js';
 import { ConfigFileReadError, ImportError } from '../ImportError.js';
@@ -157,6 +158,16 @@ export interface IConfigLoader {
     getGlobalSettingsAsync(): Promise<CSpellSettingsI>;
 
     /**
+     * Get the default settings that come with cspell.
+     *
+     * They are loaded once per process. Clearing the caches doesn't reload them.
+     *
+     * @param useDefaultDictionaries - `false` leaves out the bundled dictionaries, the settings for each language and
+     *   file type, and the default ignore patterns, such as those for URLs and email addresses. Default: `true`.
+     */
+    getDefaultSettings(useDefaultDictionaries?: boolean): Promise<CSpellSettingsI>;
+
+    /**
      * The loader caches configuration files for performance. This method clears the cache.
      */
     clearCachedSettingsFiles(): void;
@@ -232,6 +243,16 @@ const trustedSearch: Map<string, readonly string[]> = new Map([
 const unTrustedSearch: Map<string, readonly string[]> = new Map([['*', defaultExtensions]]);
 
 export class ConfigLoader implements IConfigLoader {
+    /**
+     * The default settings with the bundled configuration, shared by all loaders.
+     *
+     * The bundled inline dictionaries are cached by their word lists. A separate copy for each loader would build them
+     * again.
+     */
+    static #sharedDefaultSettings: Promise<CSpellSettingsI> | undefined;
+
+    /** Kept, so the settings this loader gives don't change when the shared ones are cleared. */
+    #defaultSettings: Promise<CSpellSettingsI> | undefined;
     #onReady: Promise<void> | undefined;
     readonly fileResolver: FileResolver;
     #isTrusted = true;
@@ -364,8 +385,42 @@ export class ConfigLoader implements IConfigLoader {
         return normalized;
     }
 
+    public getDefaultSettings(useDefaultDictionaries = true): Promise<CSpellSettingsI> {
+        if (!useDefaultDictionaries) return Promise.resolve(_defaultSettingsBasis);
+        this.#defaultSettings ??= ConfigLoader.#sharedDefaultSettings ??= ConfigLoader.#loadDefaultSettings();
+        return this.#defaultSettings;
+    }
+
+    /**
+     * Uses a loader of its own, so the result doesn't depend on the file system, trust or context of the loader that is
+     * asked.
+     */
+    static async #loadDefaultSettings(): Promise<CSpellSettingsI> {
+        const loader = new ConfigLoader(getVirtualFS().fs);
+        try {
+            const bundled = await loader.readSettingsAsync(defaultConfigFileModuleRef, srcDirectory);
+            const settings = mergeSettings(_defaultSettings, bundled);
+            if (bundled.name !== undefined) {
+                settings.name = bundled.name;
+            } else {
+                delete settings.name;
+            }
+            return settings;
+        } finally {
+            loader.dispose();
+        }
+    }
+
+    /**
+     * Clear the shared default settings. A loader that already has them keeps them until its own cache is cleared.
+     */
+    static clearDefaultSettings(): void {
+        ConfigLoader.#sharedDefaultSettings = undefined;
+    }
+
     public clearCachedSettingsFiles(): void {
         this.globalSettings = undefined;
+        this.#defaultSettings = undefined;
         this.cachedConfig.clear();
         this.cachedConfigFiles.clear();
         this.configSearch.clearCache();
@@ -1045,13 +1100,9 @@ function listSection(heading: string, items: string[]): string {
 }
 
 export const __testing__: {
-    getDefaultConfigLoaderInternal: typeof getDefaultConfigLoaderInternal;
-    normalizeCacheSettings: typeof normalizeCacheSettings;
     validateRawConfigVersion: typeof validateRawConfigVersion;
     resolveGlobRoot: typeof resolveGlobRoot;
 } = {
-    getDefaultConfigLoaderInternal,
-    normalizeCacheSettings,
     validateRawConfigVersion,
     resolveGlobRoot,
 };
