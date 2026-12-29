@@ -16,7 +16,7 @@ source of truth.
 - [ ] Make base64, hex, and compressing work in a browser. They use `node:buffer` and `node:zlib` today.
 - [ ] Build the design.
 - [ ] Update the description of [#9931] if the design is built before the next release. It is used in the release notes,
-  and says that `getText()` fails on compressed content.
+      and says that `getText()` fails on compressed content.
 
 ## Open questions
 
