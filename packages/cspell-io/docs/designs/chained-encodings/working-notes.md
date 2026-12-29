@@ -56,6 +56,9 @@ None yet.
   The design changes it to one layer for each call, so there is one clear rule for when gzip is implied.
 - `CFileResource` already is a decodable text file resource, but it has no `decode` or `encode`. A separate function
   decodes, and both read paths call it. `getText` and `getBytes` each undo some of the steps themselves.
+- A read keeps the text encoding that was named, and gives back bytes. `decodeFileResource` does the same. With the
+  design, both give a string without an encoding. The bytes of the file then come from a read with `decode: false`.
+  Nothing in cspell outside `cspell-io` uses the encoding of a read result.
 - A read through the virtual file system with the default provider decodes twice: once in `CSpellIO`, and once in the
   virtual file system. With the design, it decodes once.
 - A write to a file whose name ends in `.gz` compresses the content, unless it already is compressed.

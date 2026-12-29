@@ -41,8 +41,8 @@ compressed text. What doesn't work, or takes extra code:
 
 ## Terms
 
-- **Content:** a string or bytes. When it is a string, the text encoding on top of its stack says which bytes the
-  string stands for.
+- **Content:** a string or bytes. When a string has a text encoding on top of its stack, that says which bytes the
+  string stands for. A decoded string has no encoding.
 - **Encoding:** the steps that were applied to the content. A step is a text encoding or a container.
 - **Text encoding:** how text was turned into bytes, such as `utf8` or `utf16le`.
 - **Container:** a format that holds binary data, such as `base64`, `hex`, or `gzip`. It doesn't say what the data is.
@@ -129,13 +129,15 @@ How many layers of gzip decoding undoes is described in [Decompressing](#decompr
 
 ## Encoding and decoding
 
-**Neither changes the file resource it is called on.** The result has an encoding that matches its content, so it can be
-passed on to other code. The same interface is used for decoded and for encoded content.
+**Neither changes the file resource it is called on.** The encoding of the result matches its content, and there is none
+when nothing is left to undo. The result can be passed on to other code. The same interface is used for decoded and for
+encoded content.
 
 **`decode` goes all the way.** It undoes every step in the encoding. The content of the result is then one of two
 things, and neither has an encoding:
 
-- a string, when the last step to undo is a text encoding, named or shown by a byte order mark;
+- a string, when the last step to undo is a text encoding, named or shown by a byte order mark, or when it already was a
+  string without an encoding;
 - data, in every other case. What the data is isn't known.
 
 **A string doesn't keep the encoding it had.** That would say what the content used to be, not what it is. Code that
@@ -213,7 +215,7 @@ Data that was compressed three times, with no encoding given, takes three calls.
 is responsible for encoding the content. A host isn't expected to understand a stack of encodings.
 
 **Content is stored in the form its encoding describes.** Text in `utf16le` is stored as UTF-16. The characters of a
-base64 string are stored as those characters.
+base64 string are stored as those characters. A string without an encoding is stored as UTF-8.
 
 **A write gives back a reference that holds what is needed to read the file.** Stored bytes don't say how they are
 encoded, so that information would be lost. `cspell-io` puts the caller's encoding in the reference, because the host
