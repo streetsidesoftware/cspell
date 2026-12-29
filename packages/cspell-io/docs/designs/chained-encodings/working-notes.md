@@ -15,11 +15,12 @@ source of truth.
 - [ ] Fix UTF-16 text that is stored as UTF-8 when it's written through the virtual file system.
 - [ ] Make base64, hex, and compressing work in a browser. They use `node:buffer` and `node:zlib` today.
 - [ ] Build the design, in small pull requests, one at a time:
+  - [ ] Writing: the content in the form its encoding describes, and the reference that comes back. This is first, so
+        that a host has no encoding to give back. Otherwise `decode` would decode it twice when the caller names it too.
   - [ ] The type of a chain, and `decode`. `decodeFileResource` calls it.
   - [ ] `getText()` and `getBytes()`.
   - [ ] Reading: the `decode` option, and decoding once.
   - [ ] `encode`.
-  - [ ] Writing: the content in the form its encoding describes, and the reference that comes back.
 - [ ] Update the description of [#9931] if the design is built before the next release. It is used in the release notes.
       What it says about `getText()`, the encoding after a read, the encoding that `getBytes()` uses, gzip inside
       base64, and UTF-16 without a byte order mark that is read as `utf8` is different in the design.
