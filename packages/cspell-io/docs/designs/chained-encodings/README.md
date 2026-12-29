@@ -47,7 +47,7 @@ an encoding `x`:
 | [`encode(x)`](#encode)    | Applies `x` to the content, and adds it on top.                                      |
 | [`getText()`](#gettext)   | Gives the content as a string. It doesn't undo any steps.                            |
 | [`getBytes()`](#getbytes) | Decodes, and gives the result as bytes.                                              |
-| [Read](#reading)          | Gets the content from the host, and decodes it with what the caller knows.           |
+| [Read](#reading)          | Gets the content from the host, adds what the caller knows at the bottom, decodes.   |
 | [Write](#writing)         | Turns the content into bytes for the host. Gives back a reference with the encoding. |
 
 The rules for [encodings](#encodings) and [implicit encodings](#implicit-encodings) apply to all of them, except that
@@ -319,12 +319,22 @@ rules of its own.
 resource.
 
 **The `decode` option can disable the decoding.** With `decode: false`, the read gives back the original file resource,
-with nothing undone. Its encoding holds what the caller and the host know, so calling `decode()` on it gives the same
-result as a read that decodes.
+with nothing undone. Its encoding holds what the caller and the host know.
+
+**A read that decodes is the same as a read with `decode: false`, and then `decode()`.** So it doesn't matter for later
+calls which of the two was used. Here, both give the same bytes:
+
+```ts
+const fileA = await read('file.bin', { encoding: 'base64', decode: true });
+const bytesA = await (await fileA.decode('utf8')).getBytes();
+
+const fileB = await read('file.bin', { encoding: 'base64', decode: false });
+const bytesB = await (await fileB.decode('utf8')).getBytes();
+```
 
 **The caller and the host each know a part of the encoding.** The caller knows what the content is. The host can know
-what was done to it on the way. A read undoes the host's part first, and then the caller's, the same as calling `decode`
-with the caller's part on what the host gives. A host may know nothing, and give back only bytes.
+what was done to it on the way. The host's steps go on top of the caller's, and together they are one encoding. A host
+may know nothing, and give back only bytes.
 
 **The host isn't given the caller's part.** It can come from a third party. If it were given the encoding, nobody could
 tell whether it had been applied or ignored.
