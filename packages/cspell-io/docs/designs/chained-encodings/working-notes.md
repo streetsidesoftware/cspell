@@ -16,8 +16,7 @@ source of truth.
 - [ ] Make base64, hex, and compressing work in a browser. They use `node:buffer` and `node:zlib` today.
 - [ ] Build the design.
 - [ ] Update the description of [#9931] if the design is built before the next release. It is used in the release notes.
-      What it says about `getText()`, the parameter of `getBytes()`, and the encoding after a read is different in the
-      design.
+      What it says about `getText()` and the encoding after a read is different in the design.
 
 ## Open questions
 
@@ -34,9 +33,7 @@ source of truth.
 
 ## Working choices
 
-- `decode` and `getBytes()` share the code that undoes containers. For text that was decoded into a string, `getBytes()`
-  gives UTF-8 by default, also when the file was UTF-16.
-- `getBytes()` gets an optional text encoding in `DecodableTextFileResource`. It has no parameter today.
+- `getBytes()` uses `decode`. It gives the same bytes before and after a file resource is decoded.
 - The type of a stack checks the names of the first three steps, but not their order. TypeScript gives up on a type that
   lists every possible stack of seven steps.
 - The code already calls containers binary encodings. Those names stay.
@@ -65,8 +62,10 @@ None yet.
 - `CFileResource` already is a decodable text file resource, but it has no `decode` or `encode`. A separate function
   decodes, and both read paths call it. `getText` and `getBytes` each undo some of the steps themselves.
 - A read keeps the text encoding that was named, and gives back bytes. `decodeFileResource` does the same. With the
-  design, both give a string without an encoding. The bytes of the file then come from a read with `decode: false`.
-  Nothing in cspell outside `cspell-io` uses the encoding of a read result.
+  design, both give a string without an encoding. The bytes exactly as they are stored then come from the `content` of a
+  read with `decode: false`. Nothing in cspell outside `cspell-io` uses the encoding of a read result.
+- `getBytes()` undoes containers, but leaves text in its text encoding. With the design, UTF-16 text that is named or
+  has a byte order mark comes back as UTF-8.
 - `getText()` undoes base64, and fails on compressed content. Both came with [#9931], which isn't released. In v10.7.0,
   it gave a string as it was, and used the encoding of the file resource for bytes when the caller named none. It also
   decompressed bytes. The design goes back to giving a string as it is, but doesn't use the encoding of the file
