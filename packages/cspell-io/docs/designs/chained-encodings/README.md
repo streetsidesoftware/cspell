@@ -8,8 +8,8 @@ code that uses the package can turn a file resource into the data it needs, in t
 **The encoding of a file resource can hold every known step** that was applied to the content, in order. For example, it
 can say that content is UTF-8 text that was compressed and then stored as base64.
 
-**The `DecodableTextFileResource` interface gets two methods: `decode` and `encode`.** The interface is the public API.
-`CFileResource` implements it, and isn't public itself.
+**The `DecodableTextFileResource` interface gets three methods: `decode`, `encode`, and `isCompressed`.** The interface
+is the public API. `CFileResource` implements it, and isn't public itself.
 
 **Other code in `cspell-io` uses the same methods.** For example, the file reader creates the file resource, and calls
 `decode` to undo all the steps.
@@ -154,19 +154,19 @@ resource came from.
 
 **Callers can encode as well as decode.** Otherwise each caller writes its own version.
 
-**Both take several steps in one call**, such as `encode('utf8, gzip, base64')`. They are asynchronous, so separate
-calls can't be written as one chain.
+**`encode` and `decode` are asynchronous.** A browser can only compress and decompress asynchronously.
+
+**Both take several steps in one call**, such as `encode('utf8, gzip, base64')`. Separate calls can't be written as one
+chain, because they are asynchronous.
 
 **`isCompressed()` tells whether the content is compressed**, also when the compressed content is inside base64. Callers
 then don't need to know which encodings compress.
-
-**Both are asynchronous.** A browser can only compress and decompress asynchronously.
 
 **Decoding doesn't guess that content is text.** It can be binary data, such as a compiled dictionary. It is text only
 when a named step or a byte order mark says so. Asking for the text is different: the caller then says that it is text,
 so its text encoding can be detected.
 
-**They don't depend on the host.** They work the same with any of them.
+**None of this depends on the host.** It works the same with any of them.
 
 ## Reading
 
