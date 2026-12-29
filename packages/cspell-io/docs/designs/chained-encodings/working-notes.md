@@ -18,9 +18,10 @@ source of truth.
         encoding. This is first, so that a host has no encoding to give back. Otherwise `decode` would decode it twice
         when the caller names it too.
   - [ ] The type of a chain, and `decode`. `decodeFileResource` calls it.
+  - [ ] `encode`. With it, `CSpellIO` stops converting a string when it writes one, and the reference that comes back
+        keeps the encoding, also for `base64`. That includes files whose name ends in `.gz`.
   - [ ] `getText()` and `getBytes()`.
   - [ ] Reading: the `decode` option, and decoding once.
-  - [ ] `encode`. Once it exists, `CSpellIO` can stop converting a string when it writes it.
 - [ ] Update the description of [#9931] if the design is built before the next release. It is used in the release notes.
       What it says about `getText()`, the encoding after a read, the encoding that `getBytes()` uses, gzip inside
       base64, and UTF-16 without a byte order mark that is read as `utf8` is different in the design.

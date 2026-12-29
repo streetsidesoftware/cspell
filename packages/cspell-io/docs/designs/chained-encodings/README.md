@@ -268,7 +268,8 @@ example to store it. Without it, each caller writes its own version.
 **It applies the encodings it is given, in order, and adds them at the end of the chain.** The encoding of the result
 matches its content, so it can be decoded again.
 
-**It is how code gets text in another encoding.** For example, `encode('utf16le')` on a string gives the UTF-16 bytes.
+**It is how code gets a string in another encoding.** For example, `encode('utf16le')` on a string gives the UTF-16
+bytes. Text that is still in bytes is decoded into a string first.
 
 **It takes a whole chain in one call**, such as `encode('utf8, gzip, base64')`. Otherwise each encoding would need its
 own call and its own `await`, because `encode` is asynchronous.
@@ -378,12 +379,15 @@ tell whether it had been applied or ignored.
 
 ## Writing
 
-**`cspell-io` turns the content into bytes, and the host stores them.** The host isn't told the encoding. Only one side
-is responsible for encoding the content. A host isn't expected to understand an encoding chain.
+**`cspell-io` turns the content into bytes, and the host stores them.** The host isn't told the encoding, and isn't
+expected to understand an encoding chain.
 
 **A write doesn't convert the content to its encoding.** The encoding says what the content is, not how to store it.
-Bytes are stored as they are. A string is stored as UTF-8, also when it holds base64 characters. To store text in
+Bytes are stored as they are. A string is stored as UTF-8, also when it holds base64 characters. To store a string in
 another encoding, call [`encode`](#encode) first, and write the result.
+
+**The name of a file can ask for compression.** When it ends in `.gz`, a write compresses the content, unless it already
+is compressed.
 
 **A write gives back a reference that holds what is needed to read the file.** Stored bytes don't say how they are
 encoded, so that information would be lost. `cspell-io` puts the caller's encoding in the reference, because the host
