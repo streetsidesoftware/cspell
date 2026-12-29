@@ -285,8 +285,11 @@ first one decides how it starts:
 `encode('utf8')` on UTF-16 text converts it to UTF-8. Containers in the chain aren't decoded.
 
 **When bytes have no text encoding at the end of their chain, they stay as they are.** The text encoding is added to the
-chain. The caller says what the bytes are, and `encode` doesn't check it. To convert the bytes, turn them into a string
-with [`decode`](#decode) first.
+chain. The caller only says what the bytes are, and `encode` doesn't check it. For example, a file is labeled `base64`,
+and holds UTF-16 text. Decoding it gives bytes without an encoding. With `encode('utf16le')`, the caller says that they
+are UTF-16.
+
+To convert such bytes, turn them into a string with [`decode`](#decode) first.
 
 **The result can be decoded again**, as long as the encodings that were named are right. When UTF-8 was used because no
 text encoding was named, the chain gets `utf8`, because it is known now.
