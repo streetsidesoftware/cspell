@@ -51,7 +51,7 @@ an encoding `x`:
 | [Write](#writing)         | Turns the content into bytes for the host. Gives back a reference with the encoding. |
 
 The rules for [encodings](#encodings) and [implicit encodings](#implicit-encodings) apply to all of them, except that
-`getText()` only uses a byte order mark. The four methods don't depend on the host.
+`getText()` doesn't undo any steps. The four methods don't depend on the host.
 
 **Code gets what it asks for.** `cspell-io` covers the usual cases. It doesn't check whether a call makes sense, and
 doesn't guess what the caller meant. Code that has unusual content is responsible for decoding it further.
@@ -115,10 +115,11 @@ that, any string is allowed. It isn't there to protect people from every wrong e
 
 ## Implicit encodings
 
-An implicit encoding can be recognized from the first bytes of the content. There are two:
+An implicit encoding can be recognized from the first bytes of the content. There are three:
 
 - **A byte order mark.** It is part of the content, and says which text encoding the text is in, such as `utf16le`.
 - **The bytes that every gzip file starts with.**
+- **Null bytes in the characters of `base64` or `hex`.** They say that the characters are stored as UTF-16.
 
 **The encoding normally names the implicit ones too.** Content that is stored correctly has `gzip` and `utf16le` in its
 encoding. The implicit encoding then confirms the named one. They are the same step, not two.
@@ -167,7 +168,7 @@ That corrects a named step, so it also applies when the text comes out of a cont
 - **Further layers of gzip stay.** Data that was compressed three times, with no encoding given, takes three calls to
   `decode()`.
 - **A byte order mark alone doesn't turn data into a string.** The data keeps it.
-- **`getText()` doesn't undo gzip.** It only uses the byte order mark.
+- **`getText()` doesn't undo gzip.** It doesn't undo any steps.
 - **A read with `decode: false` applies none of them.** It gives back the content as it is stored.
 
 **Other compression is never implicit.** It has to be named.
