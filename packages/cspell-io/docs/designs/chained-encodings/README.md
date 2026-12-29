@@ -181,10 +181,10 @@ named. The content of the result is then one of two things, and neither has an e
 - a string, when the last step to undo is a text encoding, or when it already was a string without an encoding;
 - data, in every other case. What the data is isn't known.
 
-**It gives a string only when it is asked for text.** A text encoding as the first step asks for it, in the encoding of
-the file resource or in the call. Without one, text stays data in the form it was in, whether it is UTF-8 or UTF-16 with
-a byte order mark. `getText()` reads both correctly. What the caller gets depends on what was named, not on a byte order
-mark.
+**It gives a string only when it is asked for text.** A text encoding as the first step asks for it. When the call gives
+an encoding, the first step of that one counts. Otherwise it is the first step in the encoding of the file resource.
+Without a text encoding there, text stays data in the form it was in, whether it is UTF-8 or UTF-16 with a byte order
+mark. `getText()` reads both correctly. What the caller gets depends on what was named, not on a byte order mark.
 
 **With an encoding, it can go further.** The caller can know more than the file resource does. `decode` first undoes the
 encoding of the file resource, and then the one that the caller gives. It is the same as calling `decode()`, and then
