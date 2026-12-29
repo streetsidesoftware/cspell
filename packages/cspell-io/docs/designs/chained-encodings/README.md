@@ -47,7 +47,7 @@ Reading mostly works, because a read detects gzip and undoes it. What doesn't wo
 - **Encoding chain:** the encodings that were applied to the content, in order. The encoding of a file resource is a
   chain. In `utf8, gzip, base64`, `utf8` was applied first and is at the bottom. `base64` was applied last and is on
   top.
-- **Implicit encoding:** an encoding that isn't named, but can be recognized from the content, such as gzip.
+- **Implicit encoding:** an encoding that can be recognized from the content, also when it isn't named, such as gzip.
 - **Leading edge:** the content that a chain describes, before anything is undone. This is where implicit encodings are
   looked for.
 
@@ -171,9 +171,9 @@ That corrects a named encoding, so it also applies when the text comes out of a 
 
 ### When they are not applied
 
-- **What comes out at the end of the chain is given back as it was put in.** In content that is labeled `base64`, the
-  base64 can hold compressed text. The result of `decode()` is then the compressed data. To undo the gzip too, name it,
-  or decode the result.
+- **What is left when the whole chain is undone is given back as it was put in.** In content that is labeled `base64`,
+  the base64 can hold compressed text. The result of `decode()` is then the compressed data. To undo the gzip too, name
+  it, or decode the result.
 - **Gzip isn't looked for between two encodings in the same chain.** In content that is labeled `utf8, base64`, what
   comes out of the base64 is read as text.
 - **Further layers of gzip stay.** Data that was compressed three times, with no encoding given, takes three calls to
@@ -250,8 +250,8 @@ example to store it. Without it, each caller writes its own version.
 **It applies the encodings it is given, in order, and adds them on top of the chain.** The encoding of the result
 matches its content, so `decode` can undo it.
 
-**It takes a whole chain in one call**, such as `encode('utf8, gzip, base64')`. Calls to `encode` can't simply be
-written after each other, because they are asynchronous.
+**It takes a whole chain in one call**, such as `encode('utf8, gzip, base64')`. Otherwise each encoding would need its
+own call and its own `await`, because `encode` is asynchronous.
 
 **It doesn't change the file resource it is called on.** It gives back a new one, with the same interface, that can be
 passed on to other code.
