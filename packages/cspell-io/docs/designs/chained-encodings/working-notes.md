@@ -15,8 +15,9 @@ source of truth.
 - [ ] Make base64, hex, and compressing work in a browser. They use `node:buffer` and `node:zlib` today.
 - [ ] Build the design, in small pull requests, one at a time:
   - [ ] Writing, through the virtual file system and with `CSpellIO`: the host gets only bytes, and the reference that
-        comes back has the encoding. This is first, so that a host has no encoding to give back. Otherwise `decode`
-        would decode it twice when the caller names it too.
+        comes back has the encoding. Both store a string labeled `utf16le` as UTF-16. Both store the characters of a
+        string labeled `base64` or `hex`, which `CSpellIO` decodes today. This is first, so that a host has no encoding
+        to give back. Otherwise `decode` would decode it twice when the caller names it too.
   - [ ] The type of a chain, `decode`, and `getBytes()`, which uses it. `decodeFileResource` calls `decode`. Writing
         then looks at the encoding at the end of the chain.
   - [ ] `encode`.
@@ -51,8 +52,8 @@ source of truth.
 - A read gives back a `DecodableTextFileResource`, so its result has `decode` and `encode`. `TextFileResource` gets no
   new methods. The doc comment of its `getText()` changes, because the encoding of the file resource isn't used.
 - `decodeFileResource` is exported from the package, so it stays. It calls `decode`.
-- Applying a container to a string first turns the string into bytes, the same way as a write does. When that is UTF-8
-  and the chain didn't name it, the result's encoding has `utf8`, because at that point it is known.
+- Applying a container to a string without a text encoding at the end of its chain first turns the string into UTF-8.
+  The result's encoding then has `utf8`, because at that point it is known.
 - `encode` gives what the last encoding gives: a string for `base64`, `base64url`, and `hex`, and bytes for `gzip` and
   text encodings.
 - A string that becomes UTF-16 gets a byte order mark, as today. That is so in `encode` and in a write.

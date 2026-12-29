@@ -269,6 +269,9 @@ example to store it. Without it, each caller writes its own version.
 **It applies the encodings it is given, in order, and adds them at the end of the chain.** The encoding of the result
 matches its content, so it can be decoded again.
 
+**A string can have a text encoding at the end of its chain.** That says which bytes the string stands for. A container
+is applied to those bytes.
+
 **It is how code gets a string in another encoding.** For example, `encode('utf16le')` on a string gives the UTF-16
 bytes. For text that is still in bytes, call [`decode`](#decode) first.
 
