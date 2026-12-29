@@ -143,7 +143,7 @@ That corrects a named step, so it also applies when the text comes out of a cont
 - **What comes out of a container is given back as it was put in.** In content that is labeled `base64`, the base64 can
   hold compressed text. The result is then the compressed data. To undo the gzip too, name it, or decode the result: the
   gzip is at the leading edge there.
-- **Nothing is looked for between two named steps.** In content that is labeled `utf8, base64`, what comes out of the
+- **Gzip isn't looked for between two named steps.** In content that is labeled `utf8, base64`, what comes out of the
   base64 is read as text.
 - **Further layers of gzip stay.** Data that was compressed three times, with no encoding given, takes three calls to
   `decode`.
