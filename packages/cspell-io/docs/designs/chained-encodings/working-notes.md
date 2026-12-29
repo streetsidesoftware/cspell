@@ -7,14 +7,18 @@ source of truth.
 
 ## Where the work stands
 
-- The design is ready to build from. Nothing is built.
+- The design is ready to build from. One builder session builds all of it, one pull request at a time.
+- The first step is in review: [#9956].
+- It's best not to release between the steps. Until the last one is in, a chain or `gzip` is reported as an unsupported
+  encoding by `getText()`, `getBytes()`, `decodeFileResource`, reading, and writing. So they can't use every result of
+  `encode`.
 - The open questions below are about cases that cspell doesn't have. They don't hold up the build.
 
 ## To do
 
 - [ ] Make base64, hex, and compressing work in a browser. They use `node:buffer` and `node:zlib` today.
 - [ ] Build the design, in small pull requests, one at a time:
-  - [ ] The type of a chain, `decode`, and `encode`. Nothing uses the two methods yet.
+  - [ ] The type of a chain, `decode`, and `encode`. Nothing uses the two methods yet. In review: [#9956].
   - [ ] `getBytes()`, which uses `decode`.
   - [ ] Reading and writing, through the virtual file system and with `CSpellIO`. A read uses `decode`, has the `decode`
         option, and decodes once. `decodeFileResource` calls `decode`. A write uses `encode`, and the host gets only
@@ -46,8 +50,13 @@ source of truth.
 - `getBytes()` uses `decode`. Its doc comment changes, because a string is always given as UTF-8. It gives the same
   bytes before and after a file resource is decoded, except when the result is gzip data. `getBytes()` on that decodes
   the gzip.
-- The type of a chain checks the first three names, but not their order. TypeScript gives up on a type that lists every
-  possible chain of seven encodings.
+- The type of a chain is `EncodingChain`, and the package exports it. The `encoding` of a file reference and of a file
+  resource has this type. TypeScript code that assigns such an encoding to a `BufferEncoding` no longer compiles.
+- The type checks the first two names, but not their order. With three names, TypeScript fails on common code, such as
+  `encoding ?? file.encoding`, because the type is too complex.
+- When bytes already are in the text encoding that `encode` is asked for, they are preserved. So `encode('utf16le')` adds
+  no byte order mark to UTF-16 bytes that are labeled `utf16le`. Bytes that are labeled `utf8`, but are UTF-16, are
+  converted by `encode('utf8')`.
 - The code already calls containers binary encodings. Those names stay.
 - A read gives back a `DecodableTextFileResource`, so its result has `decode` and `encode`. `TextFileResource` gets no
   new methods. The doc comment of its `getText()` changes, because the encoding of the file resource isn't used.
@@ -119,3 +128,4 @@ disabled by default, then enabled, and was removed before the merge. An option f
 special case. It also needed a rule for compressed content inside base64.
 
 [#9931]: https://github.com/streetsidesoftware/cspell/pull/9931
+[#9956]: https://github.com/streetsidesoftware/cspell/pull/9956
