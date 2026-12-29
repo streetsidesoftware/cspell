@@ -150,7 +150,8 @@ it, decoding can't start.
 
 **A chain that is given to `decode` has its own leading edge.** It describes what comes out after the chain of the file
 resource is undone. The file resource says what it knows, and the caller says what they know. An encoding that neither
-of them knows about is most likely between the two.
+of them knows about is most likely between the two. When the file resource has no encoding, there is only one leading
+edge.
 
 ```text
 file.encoding = 'base64'
@@ -176,8 +177,8 @@ That corrects a named encoding, so it also applies when the text comes out of a 
   it, or decode the result.
 - **Gzip isn't looked for between two encodings in the same chain.** In content that is labeled `utf8, base64`, what
   comes out of the base64 is read as text.
-- **Further layers of gzip stay.** Data that was compressed three times, with no encoding given, takes three calls to
-  `decode()`.
+- **Further layers of gzip stay.** Data that was compressed three times, with no encoding on the file resource, takes
+  three calls to `decode()`.
 - **A byte order mark alone doesn't turn data into a string.** The data keeps it.
 - **`getText()` doesn't undo gzip.** It doesn't undo anything.
 - **A read with `decode: false` applies none of them.** It gives back the content as it is stored.
@@ -201,8 +202,8 @@ stays data in the form it was in, whether it is UTF-8 or UTF-16 with a byte orde
 correctly. What the caller gets depends on what was named, not on a byte order mark.
 
 **With an encoding, it can go further.** The caller can know more than the file resource does. `decode` first undoes the
-chain of the file resource, and then the one that the caller gives. It is the same as calling `decode()`, and then
-`decode` with that chain on the result. The caller can give more than one encoding, such as `decode('utf8, gzip')`.
+chain of the file resource, and then the one that the caller gives. When the file resource has no encoding, there is
+only the chain that the caller gives. The caller can give more than one encoding, such as `decode('utf8, gzip')`.
 
 **It can be called again on its result.** The caller can pass an encoding that it knows now. For example, the result is
 a string, and the caller knows that it is base64. Without an encoding, there is normally nothing left to do, and the
