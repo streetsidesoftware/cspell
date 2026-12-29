@@ -90,8 +90,8 @@ The parts:
 example, the text encoding of a dictionary file is often unknown.
 
 **An encoding is taken as it is given, unless the content shows something else.** Someone who names one gives us
-information that we might not have otherwise. The content shows something else when it has a byte order mark for another
-text encoding. Malformed data isn't supported.
+information that we might not have otherwise. The content can show something else, for example with a byte order mark
+for another text encoding. Malformed data isn't supported.
 
 **Every container counts.** Base64 applied twice isn't the same as base64 applied once.
 
