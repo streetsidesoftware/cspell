@@ -24,6 +24,9 @@ source of truth.
 - Where does a host name a step it added: in the reference that a write gives back, or when the file is read? If it did
   both, the step would count twice. No host in cspell needs it: gzip is detected.
 - How are encodings handled when a `data:` URL is written? Nothing in cspell writes one with an encoding.
+- What does the encoding hold after a read with `decode: false`: only what the host said, or also what the caller gave?
+  Joined into one encoding, the leading edge between the two is lost. A later `decode()` then doesn't find gzip there,
+  so it can give a different result than a read that decodes.
 - Do null bytes also mean UTF-16 when base64 or hex characters are read, and there is no byte order mark? Today they do.
 
 ## Ideas for later

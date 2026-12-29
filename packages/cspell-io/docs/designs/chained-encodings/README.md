@@ -43,11 +43,11 @@ an encoding `x`:
 | Operation                 | What it does                                                                         |
 | ------------------------- | ------------------------------------------------------------------------------------ |
 | [`decode()`](#decode)     | Undoes all the steps. The result is a string or data, without an encoding.           |
-| [`decode(x)`](#decode)    | Adds `x` at the bottom, because the caller knows what is inside, and does the same.  |
+| [`decode(x)`](#decode)    | Does the same, and then undoes `x`, because the caller knows what is inside.         |
 | [`encode(x)`](#encode)    | Applies `x` to the content, and adds it on top.                                      |
 | [`getText()`](#gettext)   | Gives the content as a string. It doesn't undo any steps.                            |
 | [`getBytes()`](#getbytes) | Decodes, and gives the result as bytes.                                              |
-| [Read](#reading)          | Gets the content from the host, adds what the caller knows at the bottom, decodes.   |
+| [Read](#reading)          | Gets the content from the host, and decodes it with what the caller knows.           |
 | [Write](#writing)         | Turns the content into bytes for the host. Gives back a reference with the encoding. |
 
 The rules for [encodings](#encodings) and [implicit encodings](#implicit-encodings) apply to all of them, except that
@@ -125,14 +125,31 @@ encoding. The implicit encoding then confirms the named one. They are the same s
 
 ### When they are applied
 
-**Decoding looks for them in one place: the leading edge.** That is the content as it came in, before the first step is
-undone. An implicit encoding there was added last, often by someone the caller doesn't know about. Without undoing it,
-decoding can't start.
+**Decoding looks for them in one place: the leading edge.** That is the content that an encoding describes, before the
+first step is undone. An implicit encoding there was added last, often by someone the caller doesn't know about. Without
+undoing it, decoding can't start.
 
-- **Gzip is undone**, also when there is no encoding at all. This is one layer for each call.
+- **Gzip is undone**, also when there is no encoding at all. This is one layer at each leading edge.
 - **A byte order mark is used when the next step needs characters.** Undoing `base64` or `hex` does, and so does a text
   encoding. For example, base64 characters can be stored as UTF-16, with an encoding that only says `base64`. The byte
   order mark then says how to read the characters.
+
+**An encoding that is given to `decode` has its own leading edge.** It describes what comes out after the encoding of
+the file resource is undone. The file resource says what it knows, and the caller says what they know. A step that
+neither of them knows about is most likely between the two.
+
+```text
+file.encoding = 'base64'
+file.decode('utf16be')
+
+base64 characters
+  1. undo base64        the encoding of the file resource
+gzip data
+  2. undo gzip          implicit, at the leading edge of 'utf16be'
+UTF-16 data
+  3. undo utf16be       the encoding that is given to decode
+string
+```
 
 **A byte order mark says how to read text, not that it should be read.** It is used when code asks for text: with
 `getText()`, or with a text encoding that is named for `decode`. It then overrides the text encoding that was named.
@@ -140,13 +157,13 @@ That corrects a named step, so it also applies when the text comes out of a cont
 
 ### When they are not applied
 
-- **What comes out of a container is given back as it was put in.** In content that is labeled `base64`, the base64 can
-  hold compressed text. The result is then the compressed data. To undo the gzip too, name it, or decode the result: the
-  gzip is at the leading edge there.
-- **Gzip isn't looked for between two named steps.** In content that is labeled `utf8, base64`, what comes out of the
-  base64 is read as text.
+- **What comes out of the last step is given back as it was put in.** In content that is labeled `base64`, the base64
+  can hold compressed text. The result of `decode()` is then the compressed data. To undo the gzip too, name it, or
+  decode the result.
+- **Gzip isn't looked for between two steps of the same encoding.** In content that is labeled `utf8, base64`, what
+  comes out of the base64 is read as text.
 - **Further layers of gzip stay.** Data that was compressed three times, with no encoding given, takes three calls to
-  `decode`.
+  `decode()`.
 - **A byte order mark alone doesn't turn data into a string.** The data keeps it.
 - **`getText()` doesn't undo gzip.** It only uses the byte order mark.
 - **A read with `decode: false` applies none of them.** It gives back the content as it is stored.
@@ -158,9 +175,8 @@ That corrects a named step, so it also applies when the text comes out of a cont
 `decode` turns a file resource into its string or its data. It is for code that has a file resource with encoded
 content, wherever the resource came from.
 
-**It undoes every step that is named.** Before the first one, it also undoes gzip that wasn't named, as described in
-[Implicit encodings](#implicit-encodings). The content of the result is then one of two things, and neither has an
-encoding:
+**It undoes every step that is named.** At the [leading edge](#implicit-encodings), it also undoes gzip that wasn't
+named. The content of the result is then one of two things, and neither has an encoding:
 
 - a string, when the last step to undo is a text encoding, or when it already was a string without an encoding;
 - data, in every other case. What the data is isn't known.
@@ -170,8 +186,9 @@ the file resource or in the call. Without one, text stays data in the form it wa
 a byte order mark. `getText()` reads both correctly. What the caller gets depends on what was named, not on a byte order
 mark.
 
-**With an encoding, it can go further.** The caller can know more than the file resource does. What the caller names is
-added at the bottom of the stack, so it is undone last. It can be several steps, such as `decode('utf8, gzip')`.
+**With an encoding, it can go further.** The caller can know more than the file resource does. `decode` first undoes the
+encoding of the file resource, and then the one that the caller gives. It is the same as calling `decode()`, and then
+`decode` with that encoding on the result. The caller can give several steps, such as `decode('utf8, gzip')`.
 
 **It can be called again on its result.** The caller can pass an encoding that it knows now. For example, the result is
 a string, and the caller knows that it is base64. Without an encoding, there is normally nothing left to do, and the
@@ -195,6 +212,7 @@ other code.
 | Compressed text, as base64               | `gzip, base64`       | `decode('utf8')`   | The text, as a string   |
 | Compressed text, as base64               | `gzip, base64`       | `decode()`         | The text, as data       |
 | Compressed text, as base64               | `base64`             | `decode()`         | The compressed data     |
+| Compressed text, as base64               | `base64`             | `decode('utf8')`   | The text, as a string   |
 | UTF-16 with a byte order mark, as base64 | `base64`             | `decode()`         | The UTF-16 data         |
 | UTF-16 with a byte order mark, as base64 | `base64`             | `decode('utf8')`   | The text, as a string   |
 | A compressed compiled dictionary         | None                 | `decode()`         | The dictionary, as data |
@@ -305,8 +323,8 @@ with nothing undone. Its encoding holds what the caller and the host know, so ca
 result as a read that decodes.
 
 **The caller and the host each know a part of the encoding.** The caller knows what the content is. The host can know
-what was done to it on the way. The host's steps go on top of the caller's. A host may know nothing, and give back only
-bytes.
+what was done to it on the way. A read undoes the host's part first, and then the caller's, the same as calling `decode`
+with the caller's part on what the host gives. A host may know nothing, and give back only bytes.
 
 **The host isn't given the caller's part.** It can come from a third party. If it were given the encoding, nobody could
 tell whether it had been applied or ignored.
