@@ -14,7 +14,12 @@ source of truth.
 
 - [ ] Fix UTF-16 text that is stored as UTF-8 when it's written through the virtual file system.
 - [ ] Make base64, hex, and compressing work in a browser. They use `node:buffer` and `node:zlib` today.
-- [ ] Build the design.
+- [ ] Build the design, in small pull requests, one at a time:
+  - [ ] The type of a chain, and `decode`. `decodeFileResource` calls it.
+  - [ ] `getText()` and `getBytes()`.
+  - [ ] Reading: the `decode` option, and decoding once.
+  - [ ] `encode`.
+  - [ ] Writing: the content in the form its encoding describes, and the reference that comes back.
 - [ ] Update the description of [#9931] if the design is built before the next release. It is used in the release notes.
       What it says about `getText()`, the encoding after a read, the encoding that `getBytes()` uses, gzip inside
       base64, and UTF-16 without a byte order mark that is read as `utf8` is different in the design.
@@ -46,6 +51,13 @@ source of truth.
 - `decodeFileResource` is exported from the package, so it stays. It calls `decode`.
 - Applying a container to a string that has no text encoding first turns the string into UTF-8. The result's encoding
   then has `utf8`, because at that point it is known.
+- `encode` gives what the last encoding gives: a string for `base64`, `base64url`, and `hex`, and bytes for `gzip` and
+  text encodings.
+- UTF-16 is written with a byte order mark, as today.
+- The space after a comma in a chain is optional. A name that isn't known is an error, as today.
+- A string isn't gzip, so decoding `gzip` skips it.
+- Gzip is the only compression in `cspell-io`, and no other is planned. What the design says about other compression is
+  for when one is added.
 - When a read gets an encoding in its options and one in the file reference, the one in the options replaces the other,
   as today. Nothing in cspell passes both.
 - The `charset` that a server sends isn't used, as today.
