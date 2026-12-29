@@ -12,25 +12,18 @@ source of truth.
 
 ## To do
 
-- [ ] Settle how a stack is written.
+- [ ] Settle the type of a stack.
 - [ ] Fix UTF-16 text that is stored as UTF-8 when it's written through the virtual file system.
 - [ ] Make base64, hex, and compressing work in a browser. They use `node:buffer` and `node:zlib` today.
 - [ ] Build the design.
 
 ## Open questions
 
-- How is a stack written: as one string, or as a list? The `encoding` property is public. With one string, `utf8` stays
-  valid. A list changes the type, and code that uses the property has to change.
+- What is the type of a stack? It can check the names. The type from the first discussion allows a text encoding only as
+  the first step, and at most three steps. In `utf16le, base64, utf8, gzip`, the `utf8` is for the base64 characters.
 - Where does a host name a step it added: in the reference that a write gives back, or when the file is read? If it did
   both, the step would count twice. No host in cspell needs it: gzip is detected.
 - How are encodings handled when a `data:` URL is written? Nothing in cspell writes one with an encoding.
-
-## Ideas
-
-Not agreed.
-
-- A stack is written as one string, separated by commas.
-- `isCompressed()` tells whether the content is compressed, so callers don't need to know which encodings compress.
 
 ## Working choices
 

@@ -61,7 +61,8 @@ applied. Whoever receives the content undoes them in reverse order.
 utf8, gzip, base64
 ```
 
-This is UTF-8 text that was compressed, and then turned into base64. Decoding starts with `base64`.
+This is UTF-8 text that was compressed, and then turned into base64. Decoding starts with `base64`. A stack is written
+as one string, with commas between the steps. One step is written as it is today, such as `utf8`.
 
 An encoding describes the content as it is now. It isn't a request to convert it.
 
@@ -138,6 +139,12 @@ unusual content is responsible for decoding it further.
 resource came from.
 
 **Callers can encode as well as decode.** Otherwise each caller writes its own version.
+
+**Both take several steps in one call**, such as `encode('utf8, gzip, base64')`. They are asynchronous, so separate
+calls can't be written as one chain.
+
+**`isCompressed()` tells whether the content is compressed**, also when the compressed content is inside base64. Callers
+then don't need to know which encodings compress.
 
 **Both are asynchronous.** A browser can only compress and decompress asynchronously.
 
