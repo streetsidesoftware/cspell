@@ -269,7 +269,7 @@ example to store it. Without it, each caller writes its own version.
 matches its content, so it can be decoded again.
 
 **It is how code gets a string in another encoding.** For example, `encode('utf16le')` on a string gives the UTF-16
-bytes. Text that is still in bytes is decoded into a string first.
+bytes. For text that is still in bytes, call [`decode`](#decode) first.
 
 **It takes a whole chain in one call**, such as `encode('utf8, gzip, base64')`. Otherwise each encoding would need its
 own call and its own `await`, because `encode` is asynchronous.
