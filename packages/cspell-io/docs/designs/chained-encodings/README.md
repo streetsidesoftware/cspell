@@ -321,8 +321,8 @@ resource.
 **The `decode` option can disable the decoding.** With `decode: false`, the read gives back the original file resource,
 with nothing undone. Its encoding holds what the caller and the host know.
 
-**A read that decodes is the same as a read with `decode: false`, and then `decode()`.** So it doesn't matter for later
-calls which of the two was used. Here, both give the same bytes:
+**A read that decodes is the same as a read with `decode: false`, and then `decode()`.** So code that knows more about
+the content can call `decode` with an encoding on either one. Here, both give the same bytes:
 
 ```ts
 const fileA = await read('file.bin', { encoding: 'base64', decode: true });
