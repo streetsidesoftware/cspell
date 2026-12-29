@@ -30,9 +30,8 @@ Reading mostly works, because a read detects gzip and decodes it. What doesn't w
 - **Code that uses the package can't encode a file resource.** It writes its own code for that. To decode one, it has to
   know about a separate function. Some code does that by hand too: the config loader in `cspell-lib` decodes base64
   itself.
-- **Writing through the virtual file system loses the encoding.** Text in `utf16le` is stored as UTF-8. After a write of
-  base64, the reference that comes back doesn't say `base64`, so reading it gives the base64 characters instead of the
-  text.
+- **Writing through the virtual file system loses the encoding.** After a write of base64, the reference that comes back
+  doesn't say `base64`, so reading it gives the base64 characters instead of the text.
 - **The rules are spread out.** There are special rules for combining, replacing, or dropping an encoding, and a read
   through the virtual file system can decode twice.
 
@@ -230,8 +229,8 @@ a string, and the caller knows that it is base64. Without an encoding, there is 
 call returns the file resource that is already decoded. When the result is gzip data, the call decodes that.
 
 **A string doesn't keep the encoding it had.** That would say what the content used to be, not what it is. Code that
-stores the string again says how to store it. Code that needs to know how a file was stored looks at the original file
-resource.
+wants the string in another encoding calls `encode`. Code that needs to know how a file was stored looks at the original
+file resource.
 
 **It doesn't change the file resource it is called on.** The result has the same interface, and can be passed on to
 other code.
@@ -269,8 +268,7 @@ example to store it. Without it, each caller writes its own version.
 **It applies the encodings it is given, in order, and adds them at the end of the chain.** The encoding of the result
 matches its content, so it can be decoded again.
 
-**A string can have a text encoding at the end of its chain.** That says which bytes the string stands for. A container
-is applied to those bytes.
+**It is how code gets text in another encoding.** For example, `encode('utf16le')` on a string gives the UTF-16 bytes.
 
 **It takes a whole chain in one call**, such as `encode('utf8, gzip, base64')`. Otherwise each encoding would need its
 own call and its own `await`, because `encode` is asynchronous.
@@ -284,6 +282,7 @@ passed on to other code.
 | --------------- | ------------ | ------------------------------ | ---------------------- |
 | A string        | None         | `encode('utf8, gzip, base64')` | `utf8, gzip, base64`   |
 | Compressed text | `utf8, gzip` | `encode('base64')`             | `utf8, gzip, base64`   |
+| A string        | None         | `encode('utf16le')`            | `utf16le`              |
 | Data            | None         | `encode('gzip')`               | `gzip`                 |
 
 ## `getText`
@@ -382,8 +381,9 @@ tell whether it had been applied or ignored.
 **`cspell-io` turns the content into bytes, and the host stores them.** The host isn't told the encoding. Only one side
 is responsible for encoding the content. A host isn't expected to understand an encoding chain.
 
-**Content is stored in the form its encoding describes.** Text in `utf16le` is stored as UTF-16. The characters of a
-base64 string are stored as those characters. A string without an encoding is stored as UTF-8.
+**A write doesn't convert the content to its encoding.** The encoding says what the content is, not how to store it.
+Bytes are stored as they are. A string is stored as UTF-8, also when it holds base64 characters. To store text in
+another encoding, call [`encode`](#encode) first, and write the result.
 
 **A write gives back a reference that holds what is needed to read the file.** Stored bytes don't say how they are
 encoded, so that information would be lost. `cspell-io` puts the caller's encoding in the reference, because the host
