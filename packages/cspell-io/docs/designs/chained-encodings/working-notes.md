@@ -27,16 +27,16 @@ source of truth.
 
 ## Ideas for later
 
-- An option for `decode` that says how many encodings to undo. For example, undoing one in `gzip, base64` undoes the
+- An option for `decode` that says how many decoding steps to take. For example, one step in `gzip, base64` decodes the
   base64, and keeps the gzip.
-- `isCompressed()`, to tell whether the content is compressed. It isn't needed now, because `decode` undoes compression
+- `isCompressed()`, to tell whether the content is compressed. It isn't needed now, because `decode` handles compression
   like any other encoding.
 - Look for null bytes past the first two bytes. In a word list, every line break has one in UTF-16, in any language.
 
 ## Working choices
 
 - `getBytes()` uses `decode`. Its doc comment changes, because a string is always given as UTF-8. It gives the same
-  bytes before and after a file resource is decoded, except when the result is gzip data. `getBytes()` on that undoes
+  bytes before and after a file resource is decoded, except when the result is gzip data. `getBytes()` on that decodes
   the gzip.
 - The type of a chain checks the first three names, but not their order. TypeScript gives up on a type that lists every
   possible chain of seven encodings.
@@ -60,22 +60,23 @@ None yet.
 
 ### Today's behavior that the design has to account for
 
-- Decoding undoes up to two layers of gzip in a row. That came with [#9931], which isn't released. A comment in the code
-  says that some files are compressed twice, but no such file was found in the repo or in the installed dictionaries.
-  The design changes it to one layer at each leading edge, so there is one clear rule for when gzip is implied.
-- Decoding also undoes gzip inside base64 or hex when only `base64` or `hex` is named. That came with [#9931] too. In
+- Decoding handles up to two layers of gzip in a row. That came with [#9931], which isn't released. A comment in the
+  code says that some files are compressed twice, but no such file was found in the repo or in the installed
+  dictionaries. The design changes it to one layer at each leading edge, so there is one clear rule for when gzip is
+  implied.
+- Decoding also handles gzip inside base64 or hex when only `base64` or `hex` is named. That came with [#9931] too. In
   v10.7.0, `getBytes()` gave the compressed data for such a string. The design gives back the compressed data. Nothing
-  in cspell depends on it: the config loader undoes the base64 of a bundled dictionary before it stores it, and the
-  base64 of a `data:` URL is undone before its content is decoded.
+  in cspell depends on it: the config loader decodes the base64 of a bundled dictionary before it stores it, and the
+  base64 of a `data:` URL is decoded before its content gets to `decodeFileResource`.
 - `CFileResource` already is a decodable text file resource, but it has no `decode` or `encode`. A separate function
-  decodes, and both read paths call it. `getText` and `getBytes` each undo some of the encodings themselves.
+  decodes, and both read paths call it. `getText` and `getBytes` each decode some of the encodings themselves.
 - A read keeps the text encoding that was named, and gives back bytes. `decodeFileResource` does the same. With the
   design, both give a string without an encoding. The bytes exactly as they are stored then come from the `content` of a
   read with `decode: false`. Nothing in cspell outside `cspell-io` uses the encoding of a read result.
-- `getBytes()` undoes containers, but leaves text in its text encoding. With the design, that stays the same when no
+- `getBytes()` decodes containers, but leaves text in its text encoding. With the design, that stays the same when no
   text encoding is named. When one is named, the content becomes a string, so UTF-16 text comes back as UTF-8, and a
   byte order mark isn't part of the bytes anymore.
-- `getText()` undoes base64, and fails on compressed content. Both came with [#9931], which isn't released. In v10.7.0,
+- `getText()` decodes base64, and fails on compressed content. Both came with [#9931], which isn't released. In v10.7.0,
   it gave a string as it was, and used the encoding of the file resource for bytes when the caller named none. It also
   decompressed bytes. The design goes back to giving a string as it is, but doesn't use the encoding of the file
   resource, and doesn't decompress.
@@ -93,7 +94,7 @@ None yet.
 ### Where it comes up
 
 - The dictionary bundler plugin stores dictionaries as base64, sometimes compressed. The config loader in `cspell-lib`
-  undoes the base64 by hand.
+  decodes the base64 by hand.
 - UTF-16 files are more common on Windows. Most have a byte order mark. `cspell-lib` reads dictionaries without naming
   an encoding, because it doesn't know it.
 
