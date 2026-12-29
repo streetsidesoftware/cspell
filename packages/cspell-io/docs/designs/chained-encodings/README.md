@@ -96,6 +96,17 @@ for another text encoding. Malformed data isn't supported.
 
 **Every container counts.** Base64 applied twice isn't the same as base64 applied once.
 
+**A container can be any step.** It holds whatever is below it.
+
+**A text encoding can only be a step where the content is text:**
+
+- as the first step;
+- directly on top of `base64`, `base64url`, or `hex`, because they give characters. For example, `base64, utf16le` is
+  base64 that is stored as UTF-16;
+- directly on top of another text encoding.
+
+It can't be directly on top of `gzip`, because gzip gives bytes, not text.
+
 **Text encodings directly on top of each other count as one.** The text is the same, and the last one says which form it
 is in now. With a container between them, both count. In `utf16le, base64, utf8`, the last step is for the base64
 characters.

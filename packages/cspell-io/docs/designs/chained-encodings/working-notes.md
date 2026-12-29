@@ -19,14 +19,15 @@ source of truth.
 
 ## Open questions
 
-- What is the type of a stack? It can check the names. The type from the first discussion allows a text encoding only as
-  the first step, and at most three steps. In `utf16le, base64, utf8, gzip`, the `utf8` is for the base64 characters.
+- How far does the type of a stack check it? TypeScript can check the names and their order for a limited number of
+  steps. Four steps give about 3,000 strings, and six give about 140,000. Seven are too many for TypeScript.
 - Where does a host name a step it added: in the reference that a write gives back, or when the file is read? If it did
   both, the step would count twice. No host in cspell needs it: gzip is detected.
 - How are encodings handled when a `data:` URL is written? Nothing in cspell writes one with an encoding.
 
 ## Working choices
 
+- The code already calls containers binary encodings. Those names stay.
 - A read gives back a `DecodableTextFileResource`, so its result has `decode` and `encode`. `TextFileResource` stays as
   it is.
 - `decodeFileResource` is exported from the package, so it stays. It calls `decode`.
