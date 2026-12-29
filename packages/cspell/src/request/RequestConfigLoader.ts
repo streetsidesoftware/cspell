@@ -206,7 +206,9 @@ function determineSpecifiedConfigs(configFile: BaseOptions['config']): (string |
 }
 
 /**
- * Get the URL of a specified config file. A malformed URL is treated as a relative path.
+ * Get the URL of a specified config file, even one that can't be read.
+ *
+ * A malformed URL is treated as a relative path, because a config file must have a URL to be merged.
  */
 function specifiedConfigToUrl(filename: string): URL {
     try {
