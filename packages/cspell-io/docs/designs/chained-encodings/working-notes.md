@@ -12,15 +12,13 @@ source of truth.
 
 ## To do
 
-- [ ] Agree on what the work optimizes for, and write it in the design.
-- [ ] Settle the public names and types.
+- [ ] Settle how a stack is written.
 - [ ] Fix UTF-16 text that is stored as UTF-8 when it's written through the virtual file system.
 - [ ] Build the design.
 
 ## Open questions
 
-- What does the work optimize for?
-- What are the public names and types, and how is a stack written: as one string, or as a list?
+- How is a stack written: as one string, or as a list?
 - How are encodings handled when a `data:` URL is written? Nothing in cspell writes one with an encoding.
 
 ## Ideas
@@ -32,6 +30,7 @@ Not agreed.
 
 ## Working choices
 
+- `decodeFileResource` is exported from the package, so it stays. It calls `decode`.
 - A read and `decode` take the same `decompress` option. The read passes it on.
 - Applying a container to a string that has no text encoding first turns the string into UTF-8. The result's encoding
   then has `utf8`, because at that point it is known.
@@ -54,6 +53,8 @@ None yet.
 
 - Decoding undoes up to two layers of gzip in a row. The limit wasn't a design choice. No file compressed twice was
   found in the repo or in the installed dictionaries. The design changes it to one layer for each call.
+- `CFileResource` already is a decodable text file resource, but it has no `decode` or `encode`. A separate function
+  decodes, and both read paths call it. `getText` and `getBytes` each undo some of the steps themselves.
 - A read through the virtual file system with the default provider decodes twice: once in `CSpellIO`, and once in the
   virtual file system. With the design, it decodes once.
 - A write to a file whose name ends in `.gz` compresses the content, unless it already is compressed.

@@ -2,9 +2,14 @@
 
 ## What
 
-Change file resources in `cspell-io` so that their encoding holds every known step that was applied to the content, in
-order. Add a way to encode and decode a file resource that gives back a new one, and make reading and writing use the
-whole encoding.
+Finish the encoding and decoding of file resources in `cspell-io`, which was left half done. The encoding of a file
+resource can then hold every known step that was applied to the content, in order. For example, it can say that content
+is UTF-8 text that was compressed and then stored as base64.
+
+**Most of the work is in one class, `CFileResource`.** It becomes the decodable text file resource, and gets two
+methods: `decode` and `encode`. All the steps are applied and undone there. Other code in `cspell-io` uses those methods
+and has no decoding of its own. That includes the file reader: it creates the file resource, and calls `decode` to undo
+all the steps.
 
 The change stops at `cspell-io`. Code in other packages that packs or unpacks content by hand can move over later.
 
