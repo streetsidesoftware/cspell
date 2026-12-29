@@ -24,8 +24,6 @@ source of truth.
 
 ## Open questions
 
-- At `zero`, the API's `reporter` option takes any reporter, and its `config` option gives an error for a JavaScript
-  file. Should `config` work like `reporter`?
 - Were the default dictionaries ever looked up from where cspell runs?
 - If config files get a trust setting later: when config settings merge, which file's setting takes precedence? People
   will want trust settings in their own config, the one they use. Other people's files are the hard part.
