@@ -114,11 +114,11 @@ no option of its own.
 
 Each decoding step works on what the step before it gave:
 
-| Decoding                        | Works on                       | Gives    |
-| ------------------------------- | ------------------------------ | -------- |
-| `base64`, `base64url`, `hex`    | Characters                     | Bytes    |
-| `gzip`                          | Bytes                          | Bytes    |
-| A text encoding, such as `utf8` | Bytes. A string stays as it is | A string |
+| Decoding                        | Works on                     | Gives    |
+| ------------------------------- | ---------------------------- | -------- |
+| `base64`, `base64url`, `hex`    | Characters                   | Bytes    |
+| `gzip`                          | Bytes                        | Bytes    |
+| A text encoding, such as `utf8` | Bytes. A string is preserved | A string |
 
 **`utf8` means UTF-8, unless the bytes turn out to be UTF-16.** Someone who names it asks for a string. A byte order
 mark or null bytes tell that it is UTF-16, as described under [Implicit encodings](#implicit-encodings). The result is a
@@ -189,7 +189,7 @@ someone who names `utf16le` or `utf16be` already said which one it is.
   comes out of the base64 is read as text.
 - **Further layers of gzip stay.** Data that was compressed three times, with no encoding on the file resource, takes
   three calls to `decode()`.
-- **A byte order mark or null bytes alone don't turn data into a string.** The data stays as it is.
+- **A byte order mark or null bytes alone don't turn data into a string.** The data is preserved.
 - **`getText()` doesn't decode gzip.** It doesn't decode the chain.
 - **`encode` doesn't look for gzip.** Content that is compressed needs `gzip` in its chain.
 - **A read with `decode: false` applies none of them.** It gives back the content as it is stored.
@@ -344,7 +344,7 @@ as the result of a read.
 - When the content is a string, it gives that string.
 - When the content is bytes, it reads them in the text encoding that the caller names, or else as UTF-8.
 
-**It doesn't use the encoding of the file resource.** A string that is labeled `base64` comes back as it is.
+**It doesn't use the encoding of the file resource.** For a string that is labeled `base64`, it gives the same string.
 
 **The content can include its text encoding.** A byte order mark at the start says which one it is, and overrides the
 one that the caller names.
