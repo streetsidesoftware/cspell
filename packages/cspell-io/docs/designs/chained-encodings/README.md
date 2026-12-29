@@ -175,6 +175,10 @@ the result as UTF-16. If nobody names it, and there is no byte order mark, it is
 **Null bytes show that text isn't UTF-8.** When nobody names the text encoding, and `getText()` finds null bytes where
 UTF-16 has them, it reads the bytes as UTF-16. Word lists made on Windows can be UTF-16 without a byte order mark.
 
+**Code gets what it asks for.** Reading bytes as text gives a string, also when the bytes aren't text. For example,
+`getText()` on content that is still compressed gives a meaningless string, the same as reading a gzip file as UTF-8
+with any other file API. `cspell-io` doesn't check for that, and doesn't guess what the caller meant.
+
 **`getBytes()` always ends with bytes.** It undoes the containers, and stops there. Text stays in its text encoding. If
 what is left is a string, it is turned into bytes with the text encoding on its stack, or else the one that the caller
 names, or else UTF-8.

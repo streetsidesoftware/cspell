@@ -18,8 +18,6 @@ source of truth.
 
 ## Open questions
 
-- What happens when content can't be turned into a string? This needs its own discussion. It includes `getText()` on
-  compressed content, which fails today.
 - Where does a host name a step it added: in the reference that a write gives back, or when the file is read? If it did
   both, the step would count twice. No host in cspell needs it: gzip is detected.
 - How are encodings handled when a `data:` URL is written? Nothing in cspell writes one with an encoding.
@@ -66,6 +64,7 @@ None yet.
 - A read keeps the text encoding that was named, and gives back bytes. `decodeFileResource` does the same. With the
   design, both give a string without an encoding. The bytes of the file then come from a read with `decode: false`.
   Nothing in cspell outside `cspell-io` uses the encoding of a read result.
+- `getText()` fails on compressed content. That check came with [#9931], which isn't released. The design drops it.
 - When no text encoding is named and there is no byte order mark, `getText()` looks for a null byte in the first two
   bytes to recognize UTF-16. The design keeps that.
 - A read through the virtual file system with the default provider decodes twice: once in `CSpellIO`, and once in the
