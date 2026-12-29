@@ -15,8 +15,9 @@ source of truth.
 - [ ] Fix UTF-16 text that is stored as UTF-8 when it's written through the virtual file system.
 - [ ] Make base64, hex, and compressing work in a browser. They use `node:buffer` and `node:zlib` today.
 - [ ] Build the design.
-- [ ] Update the description of [#9931] if the design is built before the next release. It is used in the release notes,
-      and says that `getText()` fails on compressed content.
+- [ ] Update the description of [#9931] if the design is built before the next release. It is used in the release notes.
+      What it says about `getText()`, the parameter of `getBytes()`, and the encoding after a read is different in the
+      design.
 
 ## Open questions
 
@@ -39,8 +40,8 @@ source of truth.
 - The type of a stack checks the names of the first three steps, but not their order. TypeScript gives up on a type that
   lists every possible stack of seven steps.
 - The code already calls containers binary encodings. Those names stay.
-- A read gives back a `DecodableTextFileResource`, so its result has `decode` and `encode`. `TextFileResource` stays as
-  it is.
+- A read gives back a `DecodableTextFileResource`, so its result has `decode` and `encode`. `TextFileResource` gets no
+  new methods. The doc comment of its `getText()` changes, because the encoding of the file resource isn't used.
 - `decodeFileResource` is exported from the package, so it stays. It calls `decode`.
 - Applying a container to a string that has no text encoding first turns the string into UTF-8. The result's encoding
   then has `utf8`, because at that point it is known.
