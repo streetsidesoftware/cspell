@@ -290,8 +290,8 @@ caller only says what the bytes are, and `encode` doesn't check it. For example,
 UTF-16 text. Decoding it gives bytes without an encoding. With `encode('utf16le')`, the caller says that they are
 UTF-16.
 
-To convert such bytes, name the text encoding they are in first. The next call then converts them: `encode('utf8')`, and
-then `encode('utf16le')`.
+To convert such bytes, name the text encoding they are in first. The next call then converts them. For UTF-8 bytes, call
+`encode('utf8')`, and then `encode('utf16le')`.
 
 **The result can be decoded again**, as long as the encodings that were named are right. When UTF-8 was used because no
 text encoding was named, the chain gets `utf8`, because it is known now.
