@@ -18,6 +18,7 @@ source of truth.
 
 ## Open questions
 
+- What happens when content can't be turned into a string with its text encoding? This needs its own discussion.
 - Where does a host name a step it added: in the reference that a write gives back, or when the file is read? If it did
   both, the step would count twice. No host in cspell needs it: gzip is detected.
 - How are encodings handled when a `data:` URL is written? Nothing in cspell writes one with an encoding.
@@ -30,11 +31,8 @@ source of truth.
 - A read gives back a `DecodableTextFileResource`, so its result has `decode` and `encode`. `TextFileResource` stays as
   it is.
 - `decodeFileResource` is exported from the package, so it stays. It calls `decode`.
-- A read and `decode` take the same `decompress` option. The read passes it on.
 - Applying a container to a string that has no text encoding first turns the string into UTF-8. The result's encoding
   then has `utf8`, because at that point it is known.
-- With `decompress: false`, decoding stops when it reaches compressed content, named or not. It still undoes the steps
-  before that, such as `base64`.
 - A named `gzip` is skipped when the content isn't gzip, because `fetch` may have decompressed the content already.
 - When a read gets an encoding in its options and one in the file reference, the one in the options replaces the other,
   as today. Nothing in cspell passes both.
@@ -57,7 +55,6 @@ None yet.
 - A read through the virtual file system with the default provider decodes twice: once in `CSpellIO`, and once in the
   virtual file system. With the design, it decodes once.
 - A write to a file whose name ends in `.gz` compresses the content, unless it already is compressed.
-- A read doesn't tell the encoding that a byte order mark shows, when none was named. The design changes that.
 - A string labeled `base64` is written in two ways. `CSpellIO` writes the bytes it stands for. The virtual file system
   writes the characters. Both drop the label. The design changes that.
 - The virtual file system passes the content and its encoding to a registered provider as they are. The default provider
@@ -71,10 +68,10 @@ None yet.
 - UTF-16 files are more common on Windows. Most have a byte order mark. `cspell-lib` reads dictionaries without naming
   an encoding, because it doesn't know it.
 
-### The `decompress` option
+### The `decode` option
 
-It was part of the pull request that made reads decompress ([#9931]), first disabled by default, then enabled. It was
-removed before the merge, and is part of this design again. In that version, a read of compressed content in base64
-failed with `decompress: false`.
+It replaces a `decompress` option. That one was part of the pull request that made reads decompress ([#9931]), first
+disabled by default, then enabled, and was removed before the merge. An option for one step made compression a special
+case. It also needed a rule for compressed content inside base64.
 
 [#9931]: https://github.com/streetsidesoftware/cspell/pull/9931
