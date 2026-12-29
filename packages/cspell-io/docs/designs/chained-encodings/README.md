@@ -274,12 +274,15 @@ Bytes stay as they are. This is the counterpart of `decode()`.
 makes a file resource from a string and names `utf16le` means that the text is stored as UTF-16.
 
 **With an encoding, it can go further.** It applies the encodings it is given, in order, and adds them at the end of the
-chain. The first one decides what happens to a string:
+chain. The first one decides how it starts:
 
 - A container, such as `gzip`, works on bytes. So the string is first turned into bytes, the same as without an
   encoding.
-- A text encoding, such as `utf16le`, turns the string into bytes itself. For text that is still in bytes, call
-  [`decode`](#decode) first.
+- A text encoding, such as `utf16le`, turns the string into bytes itself.
+
+**A text encoding replaces the text encoding at the end of the chain.** Text is only in one text encoding at a time. So
+`encode('utf8')` on UTF-16 text converts it to UTF-8. Containers in the chain aren't decoded. When the content is bytes,
+and their chain doesn't end in a text encoding, turn them into a string with [`decode`](#decode) first.
 
 **The encoding of the result matches its content**, so it can be decoded again. When UTF-8 was used because no text
 encoding was named, the chain gets `utf8`, because it is known now.
@@ -292,17 +295,33 @@ passed on to other code.
 
 **It is asynchronous.** A browser can only compress asynchronously.
 
-| Content         | Encoding       | Call                           | Result                   | Encoding of the result |
-| --------------- | -------------- | ------------------------------ | ------------------------ | ---------------------- |
-| A string        | None           | `encode()`                     | UTF-8 bytes              | `utf8`                 |
-| A string        | `utf16le`      | `encode()`                     | UTF-16 bytes             | `utf16le`              |
-| A base64 string | `gzip, base64` | `encode()`                     | Its characters, as bytes | `gzip, base64, utf8`   |
-| Bytes           | Any            | `encode()`                     | The same bytes           | The same               |
-| A string        | None           | `encode('utf16le')`            | UTF-16 bytes             | `utf16le`              |
-| A string        | None           | `encode('gzip')`               | Compressed text          | `utf8, gzip`           |
-| A string        | None           | `encode('utf8, gzip, base64')` | A base64 string          | `utf8, gzip, base64`   |
-| Compressed text | `utf8, gzip`   | `encode('base64')`             | A base64 string          | `utf8, gzip, base64`   |
-| Data            | None           | `encode('gzip')`               | Compressed data          | `gzip`                 |
+Without an encoding:
+
+| Content         | Encoding       | Call       | Result                   | Its encoding         |
+| --------------- | -------------- | ---------- | ------------------------ | -------------------- |
+| A string        | None           | `encode()` | UTF-8 bytes              | `utf8`               |
+| A string        | `utf16le`      | `encode()` | UTF-16 bytes             | `utf16le`            |
+| A base64 string | `gzip, base64` | `encode()` | Its characters, as bytes | `gzip, base64, utf8` |
+| Bytes           | Any            | `encode()` | The same bytes           | The same             |
+
+With an encoding:
+
+| Content         | Encoding     | Call                           | Result          | Its encoding         |
+| --------------- | ------------ | ------------------------------ | --------------- | -------------------- |
+| A string        | None         | `encode('utf16le')`            | UTF-16 bytes    | `utf16le`            |
+| A string        | None         | `encode('gzip')`               | Compressed text | `utf8, gzip`         |
+| A string        | None         | `encode('utf8, gzip, base64')` | A base64 string | `utf8, gzip, base64` |
+| Compressed text | `utf8, gzip` | `encode('base64')`             | A base64 string | `utf8, gzip, base64` |
+| Data            | None         | `encode('gzip')`               | Compressed data | `gzip`               |
+
+When the chain already ends in a text encoding:
+
+| Content          | Encoding                | Call                   | Result                | Its encoding         |
+| ---------------- | ----------------------- | ---------------------- | --------------------- | -------------------- |
+| A string         | `utf16le`               | `encode('utf8')`       | UTF-8 bytes           | `utf8`               |
+| UTF-16 bytes     | `utf16le`               | `encode('utf8')`       | UTF-8 bytes           | `utf8`               |
+| UTF-16 bytes     | `utf16le`               | `encode('utf8, gzip')` | Compressed UTF-8 text | `utf8, gzip`         |
+| Base64 in UTF-16 | `gzip, base64, utf16le` | `encode('utf8')`       | Base64 in UTF-8       | `gzip, base64, utf8` |
 
 ## `getText`
 
