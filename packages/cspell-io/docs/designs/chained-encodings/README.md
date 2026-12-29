@@ -270,7 +270,7 @@ The characters of base64 can be stored as UTF-16 too:
 example to store it. Without it, each caller writes its own version.
 
 **Without an encoding, it turns a string into bytes.** It uses the text encoding at the end of the chain, or else UTF-8.
-Bytes stay as they are. This is the counterpart of `decode()`.
+Bytes are preserved. This is the counterpart of `decode()`.
 
 **A string can have a text encoding at the end of its chain.** That says which bytes the string stands for. Someone who
 makes a file resource from a string and names `utf16le` means that the text is stored as UTF-16.
@@ -427,8 +427,8 @@ tell whether it had been applied or ignored.
 
 ## Writing
 
-**A write calls [`encode()`](#encode), and the host stores the bytes.** A string becomes bytes, and bytes are stored as
-they are. The write has no encoding rules of its own.
+**A write calls [`encode()`](#encode), and the host stores the bytes.** A string becomes bytes, and bytes are preserved.
+The write has no encoding rules of its own.
 
 **The host isn't told the encoding**, and isn't expected to understand an encoding chain.
 
