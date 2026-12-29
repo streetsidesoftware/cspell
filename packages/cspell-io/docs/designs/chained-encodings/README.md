@@ -146,8 +146,9 @@ chain. The implicit encoding then confirms the named one. They are the same enco
 
 ### When they are applied
 
-**Decoding looks for them in one place: at the end of the chain**, before the first decoding step. An implicit encoding
-there was added last, often by someone the caller doesn't know about. The first step can't start until it is decoded.
+**Decoding looks for them at the end of the chain**, before the first decoding step. An implicit encoding there was
+added last, often by someone the caller doesn't know about. The first step can't start until it is decoded. Gzip is
+looked for only there. A byte order mark and null bytes count each time that bytes are read as text.
 
 - **Gzip is decoded**, also when there is no encoding at all. This is one layer at the end of each chain.
 - **A byte order mark and null bytes are used when characters are needed.** Decoding `base64` or `hex` needs them, and
