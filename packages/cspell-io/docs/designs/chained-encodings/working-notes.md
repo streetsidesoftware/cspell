@@ -32,8 +32,10 @@ source of truth.
 
 ## Working choices
 
-- `getText()` and `getBytes()` keep what they can do today, such as undoing base64. `getBytes()` is asynchronous, so it
-  can use `decode`. For text that was decoded into a string, it gives UTF-8, also when the file was UTF-16.
+- `getText()` and `getBytes()` keep what they can do today, such as undoing base64. `getBytes()` also undoes gzip, but
+  not a text encoding. So it can't use `decode` as it is, but both undo containers with the same code. For text that was
+  decoded into a string, it gives UTF-8 by default, also when the file was UTF-16.
+- `getBytes()` gets an optional text encoding in `DecodableTextFileResource`. It has no parameter today.
 - The type of a stack checks the names of the first three steps, but not their order. TypeScript gives up on a type that
   lists every possible stack of seven steps.
 - The code already calls containers binary encodings. Those names stay.
