@@ -128,9 +128,10 @@ encoding. The implicit encoding then confirms the named one. They are the same s
 
 **An implicit encoding that was left out still counts.** For example, text is written in UTF-16 with a byte order mark,
 compressed, and turned into base64. Its encoding should be `utf16le, gzip, base64`, but most likely it only says
-`base64`. Decoding gives the same string for both.
+`base64`. Decoding still undoes the gzip, and `getText()` on the result still gives the right text.
 
-**A byte order mark overrides the text encoding that was named.** This applies to `decode`, and to `getText()`.
+**A byte order mark says how to read the text, not that it should be read.** It is used when code asks for text: with
+`getText()`, or with a text encoding that is named for `decode`. It then overrides the text encoding that was named.
 
 **Decoding undoes one layer of implicit gzip in each of two places:**
 
@@ -144,6 +145,7 @@ the gzip, undoes it, and continues with `utf8`.
 
 - **Further layers of gzip stay.** Data that was compressed three times, with no encoding given, takes three calls to
   `decode`.
+- **A byte order mark alone doesn't turn data into a string.** The data keeps it.
 - **`getText()` doesn't undo gzip.** It only uses the byte order mark.
 - **A read with `decode: false` applies none of them.** It gives back the content as it is stored.
 
@@ -154,15 +156,16 @@ the gzip, undoes it, and continues with `utf8`.
 `decode` turns a file resource into its string or its data. It is for code that has a file resource with encoded
 content, wherever the resource came from.
 
-**It goes all the way.** It undoes every step in the encoding, and the [implicit encodings](#implicit-encodings). The
-content of the result is then one of two things, and neither has an encoding:
+**It goes all the way.** It undoes every step in the encoding, and [implicit gzip](#implicit-encodings). The content of
+the result is then one of two things, and neither has an encoding:
 
-- a string, when the last step to undo is a text encoding, named or given by a byte order mark, or when it already was a
-  string without an encoding;
+- a string, when the last step to undo is a text encoding, or when it already was a string without an encoding;
 - data, in every other case. What the data is isn't known.
 
-**It doesn't guess that content is text.** Content can be binary data, such as a compiled dictionary. It is text only
-when a named step or a byte order mark says so.
+**It gives a string only when it is asked for text.** Naming a text encoding asks for it, in the encoding of the file
+resource or in the call. Without one, text stays data in the form it was in, whether it is UTF-8 or UTF-16 with a byte
+order mark. `getText()` reads both correctly. What the caller gets depends on what was named, not on a
+byte order mark.
 
 **With an encoding, it can go further.** The caller can know more than the file resource does. What the caller names is
 added at the bottom of the stack, so it is undone last. It can be several steps, such as `decode('utf8, gzip')`.
@@ -188,11 +191,12 @@ other code.
 | Compressed text, as base64       | `utf8, gzip, base64` | `decode()`         | The text, as a string   |
 | Compressed text, as base64       | `gzip, base64`       | `decode('utf8')`   | The text, as a string   |
 | Compressed text, as base64       | `gzip, base64`       | `decode()`         | The text, as data       |
-| UTF-16 with a byte order mark    | None                 | `decode()`         | The text, as a string   |
+| UTF-16 with a byte order mark    | `base64`             | `decode()`         | The UTF-16 data         |
+| UTF-16 with a byte order mark    | `base64`             | `decode('utf8')`   | The text, as a string   |
 | A compressed compiled dictionary | None                 | `decode()`         | The dictionary, as data |
 | A string of base64 characters    | None                 | `decode('base64')` | What the base64 holds   |
 
-In the third row, the text is in UTF-8 without a byte order mark. Nothing says that it is text, so the result is data.
+When `decode('utf8')` finds a byte order mark for UTF-16, it reads the text as UTF-16.
 
 ## `encode`
 
@@ -259,15 +263,19 @@ data.
 - Most of the time, the result is data, and `getBytes()` gives that data.
 - Only when the content was decoded into a string does it give the string as UTF-8.
 
+**It gives text in the form it was in, unless a text encoding was named.** UTF-16 data comes back as UTF-16. It isn't
+turned into a string and then into UTF-8.
+
 **It doesn't take an encoding.** What code does with the bytes after that is up to that code.
 
-| Content                          | Encoding  | Result              |
-| -------------------------------- | --------- | ------------------- |
-| A compressed compiled dictionary | `gzip`    | The dictionary      |
-| Data, as base64                  | `base64`  | The data            |
-| UTF-16 text                      | `utf16le` | The text as UTF-8   |
-| A string                         | None      | The string as UTF-8 |
-| Data that isn't compressed       | None      | The same data       |
+| Content                          | Encoding  | Result               |
+| -------------------------------- | --------- | -------------------- |
+| A compressed compiled dictionary | `gzip`    | The dictionary       |
+| Data, as base64                  | `base64`  | The data             |
+| UTF-16 with a byte order mark    | None      | The same UTF-16 data |
+| UTF-16 text                      | `utf16le` | The text as UTF-8    |
+| A string                         | None      | The string as UTF-8  |
+| Data that isn't compressed       | None      | The same data        |
 
 ## Reading
 
