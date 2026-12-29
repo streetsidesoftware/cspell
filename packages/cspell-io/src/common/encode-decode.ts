@@ -44,8 +44,13 @@ export function decodeUtf16BE(data: TypedArrayView): string {
  */
 export function decodeToString(data: TypedArrayView, encoding?: TextEncodingExt): string {
     assert(!isGZipped(data), 'Compressed content must be decompressed before its text is read.');
+    return decodeText(data, encoding);
+}
+
+/** The same as `decodeToString`, but it doesn't check that the bytes are text. */
+export function decodeText(data: TypedArrayView, encoding?: TextEncodingExt): string {
     const buf = toUint8Array(data);
-    const textEncoding = calcEncodingFromBom(buf) ?? encoding ?? guessEncoding(buf);
+    const textEncoding = detectTextEncoding(buf, encoding);
 
     switch (textEncoding) {
         case 'utf-16be':
@@ -63,6 +68,15 @@ export function decodeToString(data: TypedArrayView, encoding?: TextEncodingExt)
     }
 
     throw new UnsupportedEncodingError(textEncoding);
+}
+
+/**
+ * Get the encoding that text is really in.
+ *
+ * @param encoding - the encoding, if it is known. A byte order mark overrides it. Null bytes don't.
+ */
+export function detectTextEncoding(buf: Uint8Array<ArrayBuffer>, encoding?: TextEncodingExt): TextEncodingExt {
+    return calcEncodingFromBom(buf) ?? encoding ?? guessEncoding(buf);
 }
 
 /** Most UTF-16 text starts with a character that has a zero byte, such as `68 00` for `h`. */
@@ -83,7 +97,7 @@ export function decode(data: TArrayBufferView, encoding?: BufferEncodingExt): st
 /**
  * Check if an encoding is for bytes, not for text.
  */
-export function isBinaryEncoding(encoding: BufferEncodingExt | undefined): encoding is 'base64' | 'base64url' | 'hex' {
+export function isBinaryEncoding(encoding: string | undefined): encoding is 'base64' | 'base64url' | 'hex' {
     return encoding === 'base64' || encoding === 'base64url' || encoding === 'hex';
 }
 

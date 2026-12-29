@@ -1,4 +1,4 @@
-import type { BufferEncoding } from '../models/BufferEncoding.js';
+import type { EncodingChain } from '../models/BufferEncoding.js';
 import type { FileReference, FileResourceRequest, UrlOrReference } from '../models/FileResource.js';
 import { toFileURL } from '../node/file/url.js';
 import { filenameFromUrl } from './filenameFromUrl.js';
@@ -18,7 +18,7 @@ export class CFileReference implements FileReference {
 
     constructor(
         readonly url: URL,
-        readonly encoding: BufferEncoding | undefined,
+        readonly encoding: EncodingChain | undefined,
         readonly baseFilename: string | undefined,
     ) {}
 
@@ -65,7 +65,7 @@ export function renameFileReference(ref: FileReference, newUrl: URL, baseFilenam
 
 export function toFileResourceRequest(
     file: UrlOrReference,
-    encoding?: BufferEncoding,
+    encoding?: EncodingChain,
     signal?: AbortSignal,
 ): FileResourceRequest {
     const fileReference = typeof file === 'string' ? toFileURL(file) : file;

@@ -9,11 +9,12 @@ import type { Dispatcher, ServiceBus } from '@cspell/cspell-service-bus';
 import { createResponse, createResponseFail, isServiceResponseSuccess } from '@cspell/cspell-service-bus';
 
 import { encodeString, isBinaryEncoding, isGZipped } from '../../common/encode-decode.js';
+import { toBufferEncoding } from '../../common/encodingChain.js';
 import { CFileResource } from '../../common/index.js';
 import { arrayBufferViewToBuffer } from '../../common/nodeBuffer.js';
 import { assert } from '../../errors/assert.js';
 import { toError } from '../../errors/index.js';
-import type { BufferEncoding, DirEntry, FileReference, Stats } from '../../models/index.js';
+import type { DirEntry, EncodingChain, FileReference, Stats } from '../../models/index.js';
 import { FileType } from '../../models/index.js';
 import { decodeDataUrl, guessMimeType, toDataUrl } from '../../node/dataUrl.js';
 import { fetchURL } from '../../node/file/fetch.js';
@@ -245,15 +246,16 @@ export function registerHandlers(serviceBus: ServiceBus): void {
 /**
  * Get the encoding needed to read the content after it was written with `encodeContent`.
  */
-function encodingToRead(ref: FileReference, content: string | TArrayBufferView): BufferEncoding | undefined {
+function encodingToRead(ref: FileReference, content: string | TArrayBufferView): EncodingChain | undefined {
     // A string in `base64`, `base64url`, or `hex` is written as the bytes it stands for.
     return typeof content === 'string' && isBinaryEncoding(ref.encoding) ? undefined : ref.encoding;
 }
 
 function encodeContent(ref: FileReference, content: string | TArrayBufferView): string | Buffer {
     if (typeof content === 'string') {
-        if ([undefined, 'utf8', 'utf-8'].includes(ref.encoding)) return content;
-        return arrayBufferViewToBuffer(encodeString(content, ref.encoding));
+        const encoding = toBufferEncoding(ref.encoding);
+        if ([undefined, 'utf8', 'utf-8'].includes(encoding)) return content;
+        return arrayBufferViewToBuffer(encodeString(content, encoding));
     }
     return arrayBufferViewToBuffer(content);
 }
