@@ -14,15 +14,15 @@ source of truth.
 
 - [ ] Make base64, hex, and compressing work in a browser. They use `node:buffer` and `node:zlib` today.
 - [ ] Build the design, in small pull requests, one at a time:
-  - [ ] Writing, through the virtual file system and with `CSpellIO`: the host gets only bytes, and the reference that
-        comes back has the encoding. Both store a string labeled `utf16le` as UTF-16. Both store the characters of a
-        string labeled `base64` or `hex`, which `CSpellIO` decodes today. This is first, so that a host has no encoding
-        to give back. Otherwise `decode` would decode it twice when the caller names it too.
-  - [ ] The type of a chain, `decode`, and `getBytes()`, which uses it. `decodeFileResource` calls `decode`. Writing
-        then looks at the encoding at the end of the chain.
-  - [ ] `encode`.
-  - [ ] `getText()`.
-  - [ ] Reading: the `decode` option, and decoding once.
+  - [ ] The type of a chain, `decode`, and `encode`. Nothing uses the two methods yet.
+  - [ ] `getBytes()`, which uses `decode`.
+  - [ ] Reading and writing, through the virtual file system and with `CSpellIO`. A read uses `decode`, has the `decode`
+        option, and decodes once. `decodeFileResource` calls `decode`. A write uses `encode`, and the host gets only
+        bytes. `CSpellIO` stops decoding a string labeled `base64` or `hex` when it writes one. These belong together: a
+        read has to understand the reference that a write gives back. A host that still has the encoding would give it
+        back, and `decode` would decode it twice.
+  - [ ] `getText()`. It comes after reading, because today it needs the text encoding that a read leaves on the file
+        resource.
 - [ ] Update the description of [#9931] if the design is built before the next release. It is used in the release notes.
       What it says about `getText()`, the encoding after a read, the encoding that `getBytes()` uses, gzip inside
       base64, and UTF-16 without a byte order mark that is read as `utf8` is different in the design.
@@ -52,10 +52,8 @@ source of truth.
 - A read gives back a `DecodableTextFileResource`, so its result has `decode` and `encode`. `TextFileResource` gets no
   new methods. The doc comment of its `getText()` changes, because the encoding of the file resource isn't used.
 - `decodeFileResource` is exported from the package, so it stays. It calls `decode`.
-- Applying a container to a string without a text encoding at the end of its chain first turns the string into UTF-8.
-  The result's encoding then has `utf8`, because at that point it is known.
-- `encode` gives what the last encoding gives: a string for `base64`, `base64url`, and `hex`, and bytes for `gzip` and
-  text encodings.
+- With an encoding, `encode` gives what the last encoding gives: a string for `base64`, `base64url`, and `hex`, and
+  bytes for `gzip` and text encodings.
 - A string that becomes UTF-16 gets a byte order mark, as today. That is so in `encode` and in a write.
 - The space after a comma in a chain is optional. A name that isn't known is an error, as today.
 - A string isn't gzip, so decoding `gzip` skips it.

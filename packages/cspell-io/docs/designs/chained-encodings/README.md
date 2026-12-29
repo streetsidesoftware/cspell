@@ -58,11 +58,12 @@ For an encoding chain `x`:
 | ------------------------- | ------------------------------------------------------------------------------------- |
 | [`decode()`](#decode)     | Decodes the whole chain. The result is a string or data, without an encoding.         |
 | [`decode(x)`](#decode)    | Does the same, and then decodes `x`, because the caller knows what is inside.         |
+| [`encode()`](#encode)     | Turns a string into bytes.                                                            |
 | [`encode(x)`](#encode)    | Applies `x` to the content, and adds it at the end of the chain.                      |
 | [`getText()`](#gettext)   | Gives the content as a string. It doesn't decode the chain.                           |
 | [`getBytes()`](#getbytes) | Decodes, and gives the result as bytes.                                               |
 | [Read](#reading)          | Gets the content from the host, adds what the caller knows at the beginning, decodes. |
-| [Write](#writing)         | Turns the content into bytes for the host. Gives back a reference with the encoding.  |
+| [Write](#writing)         | Encodes, and gives the bytes to the host. Gives back a reference with the encoding.   |
 
 The rules for [encodings](#encodings) and [implicit encodings](#implicit-encodings) apply to all of them, except that
 `getText()` doesn't decode the chain, or gzip that isn't named. The four methods don't depend on the host.
@@ -266,14 +267,22 @@ The characters of base64 can be stored as UTF-16 too:
 `encode` applies encodings to the content of a file resource. It is for code that needs content in a certain form, for
 example to store it. Without it, each caller writes its own version.
 
-**It applies the encodings it is given, in order, and adds them at the end of the chain.** The encoding of the result
-matches its content, so it can be decoded again.
+**Without an encoding, it turns a string into bytes.** It uses the text encoding at the end of the chain, or else UTF-8.
+Bytes stay as they are. This is the counterpart of `decode()`.
 
-**A string can have a text encoding at the end of its chain.** That says which bytes the string stands for. A container
-is applied to those bytes.
+**A string can have a text encoding at the end of its chain.** That says which bytes the string stands for. Someone who
+makes a file resource from a string and names `utf16le` means that the text is stored as UTF-16.
 
-**It is how code gets a string in another encoding.** For example, `encode('utf16le')` on a string gives the UTF-16
-bytes. For text that is still in bytes, call [`decode`](#decode) first.
+**With an encoding, it can go further.** It applies the encodings it is given, in order, and adds them at the end of the
+chain. The first one decides what happens to a string:
+
+- A container, such as `gzip`, works on bytes. So the string is first turned into bytes, the same as without an
+  encoding.
+- A text encoding, such as `utf16le`, turns the string into bytes itself. For text that is still in bytes, call
+  [`decode`](#decode) first.
+
+**The encoding of the result matches its content**, so it can be decoded again. When UTF-8 was used because no text
+encoding was named, the chain gets `utf8`, because it is known now.
 
 **It takes a whole chain in one call**, such as `encode('utf8, gzip, base64')`. Otherwise each encoding would need its
 own call and its own `await`, because `encode` is asynchronous.
@@ -283,12 +292,17 @@ passed on to other code.
 
 **It is asynchronous.** A browser can only compress asynchronously.
 
-| Content         | Encoding     | Call                           | Encoding of the result |
-| --------------- | ------------ | ------------------------------ | ---------------------- |
-| A string        | None         | `encode('utf8, gzip, base64')` | `utf8, gzip, base64`   |
-| Compressed text | `utf8, gzip` | `encode('base64')`             | `utf8, gzip, base64`   |
-| A string        | None         | `encode('utf16le')`            | `utf16le`              |
-| Data            | None         | `encode('gzip')`               | `gzip`                 |
+| Content         | Encoding       | Call                           | Result                   | Encoding of the result |
+| --------------- | -------------- | ------------------------------ | ------------------------ | ---------------------- |
+| A string        | None           | `encode()`                     | UTF-8 bytes              | `utf8`                 |
+| A string        | `utf16le`      | `encode()`                     | UTF-16 bytes             | `utf16le`              |
+| A base64 string | `gzip, base64` | `encode()`                     | Its characters, as bytes | `gzip, base64, utf8`   |
+| Bytes           | Any            | `encode()`                     | The same bytes           | The same               |
+| A string        | None           | `encode('utf16le')`            | UTF-16 bytes             | `utf16le`              |
+| A string        | None           | `encode('gzip')`               | Compressed text          | `utf8, gzip`           |
+| A string        | None           | `encode('utf8, gzip, base64')` | A base64 string          | `utf8, gzip, base64`   |
+| Compressed text | `utf8, gzip`   | `encode('base64')`             | A base64 string          | `utf8, gzip, base64`   |
+| Data            | None           | `encode('gzip')`               | Compressed data          | `gzip`                 |
 
 ## `getText`
 
@@ -383,26 +397,14 @@ tell whether it had been applied or ignored.
 
 ## Writing
 
-**`cspell-io` turns the content into bytes, and the host stores them.** The host isn't told the encoding, and isn't
-expected to understand an encoding chain.
+**A write calls `encode()`, and the host stores the bytes.** A string becomes bytes, and bytes are stored as they are.
+The write has no encoding rules of its own.
 
-**Bytes are stored as they are.** Their encoding says what they already are.
-
-**A string is stored in the text encoding at the end of its chain, or else as UTF-8.** A string has to become bytes, and
-that takes a text encoding. Someone who makes a file resource from a string and names `utf16le` means that the text is
-stored as UTF-16. Code that has a file resource can also call [`encode`](#encode), and write the result.
-
-| Content                       | Encoding             | Stored as                   |
-| ----------------------------- | -------------------- | --------------------------- |
-| A string                      | None                 | UTF-8                       |
-| A string                      | `utf16le`            | UTF-16                      |
-| A string of base64 characters | `utf8, gzip, base64` | Those characters, as UTF-8  |
-| A string of base64 characters | `base64, utf16le`    | Those characters, as UTF-16 |
-| Bytes                         | Any                  | The same bytes              |
+**The host isn't told the encoding**, and isn't expected to understand an encoding chain.
 
 **The name of a file can ask for compression.** When `cspell-io` stores the file itself, and not a host such as VS Code,
 a name that ends in `.gz` compresses the content, unless it already is compressed.
 
 **A write gives back a reference that holds what is needed to read the file.** Stored bytes don't say how they are
-encoded, so that information would be lost. `cspell-io` puts the caller's encoding in the reference, because the host
-isn't told it.
+encoded, so that information would be lost. `cspell-io` puts the encoding of the bytes in the reference, because the
+host isn't told it.
