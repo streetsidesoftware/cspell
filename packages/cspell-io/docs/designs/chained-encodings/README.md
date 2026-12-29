@@ -200,7 +200,8 @@ There are two exceptions:
 - **`gzip`, when the content isn't gzip.** This decoding step is skipped. For example, `fetch` may have decompressed the
   content already.
 
-Other compression can't be skipped like that. When the content isn't in the format that was named, it is an error.
+Other compression can't be skipped like that. When the content isn't compressed in the format that was named, it is an
+error.
 
 **It gives a string only when it is asked for text.** A text encoding at the bottom of the chain asks for it. When the
 call gives a chain, that one counts. Otherwise it is the chain of the file resource. Without a text encoding there, text
