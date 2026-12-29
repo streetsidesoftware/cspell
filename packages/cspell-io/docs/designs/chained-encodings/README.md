@@ -190,6 +190,7 @@ someone who names `utf16le` or `utf16be` already said which one it is.
   three calls to `decode()`.
 - **A byte order mark or null bytes alone don't turn data into a string.** The data stays as it is.
 - **`getText()` doesn't decode gzip.** It doesn't decode the chain.
+- **`encode` doesn't look for gzip.** Content that is compressed needs `gzip` in its chain.
 - **A read with `decode: false` applies none of them.** It gives back the content as it is stored.
 
 **Other compression is never implicit.** It has to be named.
@@ -281,11 +282,14 @@ first one decides how it starts:
 - A text encoding, such as `utf16le`, turns the string into bytes itself.
 
 **A text encoding replaces the text encoding at the end of the chain.** Text is only in one text encoding at a time. So
-`encode('utf8')` on UTF-16 text converts it to UTF-8. Containers in the chain aren't decoded. When the content is bytes,
-and their chain doesn't end in a text encoding, turn them into a string with [`decode`](#decode) first.
+`encode('utf8')` on UTF-16 text converts it to UTF-8. Containers in the chain aren't decoded.
 
-**The encoding of the result matches its content**, so it can be decoded again. When UTF-8 was used because no text
-encoding was named, the chain gets `utf8`, because it is known now.
+**When bytes have no text encoding at the end of their chain, they stay as they are.** The text encoding is added to the
+chain. The caller says what the bytes are, and `encode` doesn't check it. To convert the bytes, turn them into a string
+with [`decode`](#decode) first.
+
+**The result can be decoded again**, as long as the encodings that were named are right. When UTF-8 was used because no
+text encoding was named, the chain gets `utf8`, because it is known now.
 
 **It takes a whole chain in one call**, such as `encode('utf8, gzip, base64')`. Otherwise each encoding would need its
 own call and its own `await`, because `encode` is asynchronous.
@@ -306,13 +310,15 @@ Without an encoding:
 
 With an encoding:
 
-| Content         | Encoding     | Call                           | Result          | Its encoding         |
-| --------------- | ------------ | ------------------------------ | --------------- | -------------------- |
-| A string        | None         | `encode('utf16le')`            | UTF-16 bytes    | `utf16le`            |
-| A string        | None         | `encode('gzip')`               | Compressed text | `utf8, gzip`         |
-| A string        | None         | `encode('utf8, gzip, base64')` | A base64 string | `utf8, gzip, base64` |
-| Compressed text | `utf8, gzip` | `encode('base64')`             | A base64 string | `utf8, gzip, base64` |
-| Data            | None         | `encode('gzip')`               | Compressed data | `gzip`               |
+| Content         | Encoding     | Call                           | Result                | Its encoding         |
+| --------------- | ------------ | ------------------------------ | --------------------- | -------------------- |
+| A string        | None         | `encode('utf16le')`            | UTF-16 bytes          | `utf16le`            |
+| A string        | None         | `encode('gzip')`               | Compressed text       | `utf8, gzip`         |
+| A string        | None         | `encode('utf8, gzip, base64')` | A base64 string       | `utf8, gzip, base64` |
+| Compressed text | `utf8, gzip` | `encode('base64')`             | A base64 string       | `utf8, gzip, base64` |
+| Bytes           | None         | `encode('utf16le')`            | The same bytes        | `utf16le`            |
+| Bytes           | None         | `encode('utf8, gzip')`         | The bytes, compressed | `utf8, gzip`         |
+| Data            | None         | `encode('gzip')`               | Compressed data       | `gzip`               |
 
 When the chain already ends in a text encoding:
 
