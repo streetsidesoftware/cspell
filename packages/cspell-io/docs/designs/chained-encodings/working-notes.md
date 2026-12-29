@@ -31,6 +31,8 @@ source of truth.
 
 ## Working choices
 
+- `getText()` and `getBytes()` keep what they can do today, such as undoing base64. `getBytes()` is asynchronous, so it
+  can use `decode`. For text that was decoded into a string, it gives UTF-8, also when the file was UTF-16.
 - The type of a stack checks the names of the first three steps, but not their order. TypeScript gives up on a type that
   lists every possible stack of seven steps.
 - The code already calls containers binary encodings. Those names stay.

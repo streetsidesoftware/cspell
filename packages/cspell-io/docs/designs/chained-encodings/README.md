@@ -171,16 +171,18 @@ so its text encoding can be detected.
 
 ## Reading
 
-**A read gives back the content in its final form.** Code that uses a file resource needs either the text or the data.
-None of it needs the content compressed or in base64 today. Much of it also needs the text synchronously, and decoding
-is asynchronous.
+**Most code only wants the text or the data.** It doesn't care how the file was stored.
 
-**So a read decodes before it gives back the file resource.** The host only gives the content. `cspell-io` decodes it,
-waits for the result, and gives back that new file resource. The read has no decoding rules of its own.
+**`getText()` has to stay synchronous.** Code that uses it can't wait. Decoding is asynchronous, so it has to be done
+before that code gets the file resource.
 
-**The `decode` option says whether a read decodes. It is enabled by default.** With `decode: false`, the read gives back
-the original file resource, with nothing undone. Its encoding holds what the caller and the host know, so calling
-`decode()` on it gives the same result as a read that decodes.
+**So a read decodes by default.** The host only gives the content. `cspell-io` decodes it, waits for the result, and
+gives back that new file resource. `getText()` then gives the text, and `getBytes()` the data. The read has no decoding
+rules of its own.
+
+**The `decode` option can disable that.** With `decode: false`, the read gives back the original file resource, with
+nothing undone. Its encoding holds what the caller and the host know, so calling `decode()` on it gives the same result
+as a read that decodes.
 
 **The caller and the host each know a part of the encoding.** The caller knows what the content is. The host can know
 what was done to it on the way. The host's steps go on top of the caller's. A host may know nothing, and give back only
