@@ -162,10 +162,10 @@ the result is then one of two things, and neither has an encoding:
 - a string, when the last step to undo is a text encoding, or when it already was a string without an encoding;
 - data, in every other case. What the data is isn't known.
 
-**It gives a string only when it is asked for text.** Naming a text encoding asks for it, in the encoding of the file
-resource or in the call. Without one, text stays data in the form it was in, whether it is UTF-8 or UTF-16 with a byte
-order mark. `getText()` reads both correctly. What the caller gets depends on what was named, not on a
-byte order mark.
+**It gives a string only when it is asked for text.** A text encoding as the first step asks for it, in the encoding of
+the file resource or in the call. Without one, text stays data in the form it was in, whether it is UTF-8 or UTF-16 with
+a byte order mark. `getText()` reads both correctly. What the caller gets depends on what was named, not on a byte order
+mark.
 
 **With an encoding, it can go further.** The caller can know more than the file resource does. What the caller names is
 added at the bottom of the stack, so it is undone last. It can be several steps, such as `decode('utf8, gzip')`.
@@ -186,15 +186,15 @@ other code.
 
 **It is asynchronous.** A browser can only decompress asynchronously.
 
-| Content                          | Encoding             | Call               | Result                  |
-| -------------------------------- | -------------------- | ------------------ | ----------------------- |
-| Compressed text, as base64       | `utf8, gzip, base64` | `decode()`         | The text, as a string   |
-| Compressed text, as base64       | `gzip, base64`       | `decode('utf8')`   | The text, as a string   |
-| Compressed text, as base64       | `gzip, base64`       | `decode()`         | The text, as data       |
-| UTF-16 with a byte order mark    | `base64`             | `decode()`         | The UTF-16 data         |
-| UTF-16 with a byte order mark    | `base64`             | `decode('utf8')`   | The text, as a string   |
-| A compressed compiled dictionary | None                 | `decode()`         | The dictionary, as data |
-| A string of base64 characters    | None                 | `decode('base64')` | What the base64 holds   |
+| Content                                  | Encoding             | Call               | Result                  |
+| ---------------------------------------- | -------------------- | ------------------ | ----------------------- |
+| Compressed text, as base64               | `utf8, gzip, base64` | `decode()`         | The text, as a string   |
+| Compressed text, as base64               | `gzip, base64`       | `decode('utf8')`   | The text, as a string   |
+| Compressed text, as base64               | `gzip, base64`       | `decode()`         | The text, as data       |
+| UTF-16 with a byte order mark, as base64 | `base64`             | `decode()`         | The UTF-16 data         |
+| UTF-16 with a byte order mark, as base64 | `base64`             | `decode('utf8')`   | The text, as a string   |
+| A compressed compiled dictionary         | None                 | `decode()`         | The dictionary, as data |
+| A string of base64 characters            | None                 | `decode('base64')` | What the base64 holds   |
 
 When `decode('utf8')` finds a byte order mark for UTF-16, it reads the text as UTF-16.
 

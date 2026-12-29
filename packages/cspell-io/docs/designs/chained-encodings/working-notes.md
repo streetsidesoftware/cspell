@@ -67,8 +67,8 @@ None yet.
 - A read keeps the text encoding that was named, and gives back bytes. `decodeFileResource` does the same. With the
   design, both give a string without an encoding. The bytes exactly as they are stored then come from the `content` of a
   read with `decode: false`. Nothing in cspell outside `cspell-io` uses the encoding of a read result.
-- `getBytes()` undoes containers, but leaves text in its text encoding. With the design, that stays the same when
-  no text encoding is named. When one is named, the content becomes a string, so UTF-16 text comes back as UTF-8, and a
+- `getBytes()` undoes containers, but leaves text in its text encoding. With the design, that stays the same when no
+  text encoding is named. When one is named, the content becomes a string, so UTF-16 text comes back as UTF-8, and a
   byte order mark isn't part of the bytes anymore.
 - `getText()` undoes base64, and fails on compressed content. Both came with [#9931], which isn't released. In v10.7.0,
   it gave a string as it was, and used the encoding of the file resource for bytes when the caller named none. It also
