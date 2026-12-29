@@ -16,7 +16,8 @@ source of truth.
 - [ ] Make base64, hex, and compressing work in a browser. They use `node:buffer` and `node:zlib` today.
 - [ ] Build the design.
 - [ ] Update the description of [#9931] if the design is built before the next release. It is used in the release notes.
-      What it says about `getText()` and the encoding after a read is different in the design.
+      What it says about `getText()`, the encoding after a read, and the encoding that `getBytes()` uses is different in
+      the design.
 
 ## Open questions
 
@@ -33,7 +34,8 @@ source of truth.
 
 ## Working choices
 
-- `getBytes()` uses `decode`. It gives the same bytes before and after a file resource is decoded.
+- `getBytes()` uses `decode`. It gives the same bytes before and after a file resource is decoded. Its doc comment
+  changes, because a string is always given as UTF-8.
 - The type of a stack checks the names of the first three steps, but not their order. TypeScript gives up on a type that
   lists every possible stack of seven steps.
 - The code already calls containers binary encodings. Those names stay.
@@ -65,7 +67,7 @@ None yet.
   design, both give a string without an encoding. The bytes exactly as they are stored then come from the `content` of a
   read with `decode: false`. Nothing in cspell outside `cspell-io` uses the encoding of a read result.
 - `getBytes()` undoes containers, but leaves text in its text encoding. With the design, UTF-16 text that is named or
-  has a byte order mark comes back as UTF-8.
+  has a byte order mark comes back as UTF-8. A byte order mark isn't part of the bytes anymore, also for UTF-8.
 - `getText()` undoes base64, and fails on compressed content. Both came with [#9931], which isn't released. In v10.7.0,
   it gave a string as it was, and used the encoding of the file resource for bytes when the caller named none. It also
   decompressed bytes. The design goes back to giving a string as it is, but doesn't use the encoding of the file
