@@ -1,18 +1,15 @@
-# Chained encodings
+# Encode and decode file resources
 
 ## What
 
-Finish the encoding and decoding of file resources in `cspell-io`. Today only a part of it is there. With this change,
-code that uses the package can turn a file resource into the data it needs, in the format it needs.
+Add `decode` and `encode` to the file resources in `cspell-io`, and define what a read decodes. With this change, code
+that uses the package can turn a file resource into the data it needs, in the format it needs.
 
-**The encoding of a file resource can hold every known step** that was applied to the content, in order. For example, it
-can say that content is UTF-8 text that was compressed and then stored as base64.
-
-**The `DecodableTextFileResource` interface gets two methods: `decode` and `encode`.** The interface is the public API.
-`CFileResource` implements it, and isn't public itself.
-
-**Other code in `cspell-io` uses the same methods.** For example, the file reader creates the file resource, and calls
-`decode` to undo all the steps.
+- **The `DecodableTextFileResource` interface gets the two methods.** The interface is the public API. `CFileResource`
+  implements it, and isn't public itself.
+- **A read decodes by default**, with the same `decode` method.
+- **The encoding of a file resource can hold every known step** that was applied to the content, in order. The two
+  methods need that to be clear about what they do.
 
 The change stops at `cspell-io`. Code in other packages that packs or unpacks content by hand can move over later.
 
@@ -21,8 +18,8 @@ Encoding and decoding work the same in Node.js, in runtimes compatible with it, 
 ## Why
 
 The virtual file system is there to read and write any file: a config file, a document to check, a dictionary, or
-anything else. In some environments, such as inside VS Code, it is the only way. The host reads and writes the files,
-and `cspell-io` doesn't know where they are or how they are stored.
+anything else. In some environments, such as inside VS Code, it is the only way. The host reads and stores the files.
+It can be VS Code, Node.js, or a server, and `cspell-io` doesn't know where the files are or how they are stored.
 
 A file resource is what a read gives back, and what one part of the code hands to another. It has to describe its
 content well enough that whoever receives it can use it. Today it can't always do that. Content can be UTF-8 text that
@@ -31,73 +28,67 @@ was compressed and then turned into base64. A file resource has room for one of 
 Reading mostly works, because a read detects gzip and undoes it. That covers content that is labeled `base64` and holds
 compressed text. What doesn't work, or takes extra code:
 
+- **Code that uses the package can't apply steps to a file resource.** It writes its own. To undo steps, it has to know
+  about a separate function. Some code does that by hand too: the config loader in `cspell-lib` undoes base64 itself.
 - **Writing through the virtual file system loses the encoding.** Text in `utf16le` is stored as UTF-8. After a write of
   base64, the reference that comes back doesn't say `base64`, so reading it gives the base64 characters instead of the
   text.
-- **Code that uses the package can't apply steps to a file resource.** It writes its own. To undo steps, it has to know
-  about a separate function. Some code does that by hand too: the config loader in `cspell-lib` undoes base64 itself.
 - **The rules are spread out.** There are special rules for combining, replacing, or dropping an encoding, and a read
   through the virtual file system can decode twice.
 
-## Terms
-
-- **Content:** a string or bytes. When a string has a text encoding on top of its stack, that says which bytes the
-  string stands for. A decoded string has no encoding.
-- **Encoding:** the steps that were applied to the content. A step is a text encoding or a container.
-- **Text encoding:** how text was turned into bytes, such as `utf8` or `utf16le`.
-- **Container:** a format that holds binary data, such as `base64`, `hex`, or `gzip`. It doesn't say what the data is.
-- **Implicit encoding:** an encoding that the content itself shows by its first bytes. There are two: a byte order mark,
-  which shows a text encoding such as `utf16le`, and the bytes that every gzip file starts with.
-- **Host:** what reads and stores the files for `cspell-io`, such as VS Code, Node.js, or a server.
-
 ## Overview
 
-An encoding is a stack of steps, like the list of encodings in an HTTP response. Each step is added in the order it was
-applied. Whoever receives the content undoes them in reverse order.
+A file resource has content, which is a string or bytes, and an encoding, which says what was done to that content. For
+an encoding `x`:
+
+| Operation                 | What it does                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------------ |
+| [`decode()`](#decode)     | Undoes all the steps. The result is a string or data, without an encoding.           |
+| [`decode(x)`](#decode)    | Adds `x` at the bottom, because the caller knows what is inside, and does the same.  |
+| [`encode(x)`](#encode)    | Applies `x` to the content, and adds it on top.                                      |
+| [`getText()`](#gettext)   | Gives the content as a string. It doesn't undo any steps.                            |
+| [`getBytes()`](#getbytes) | Decodes, and gives the result as bytes.                                              |
+| [Read](#reading)          | Gets the content from the host, adds what the caller knows at the bottom, decodes.   |
+| [Write](#writing)         | Turns the content into bytes for the host. Gives back a reference with the encoding. |
+
+All of them follow the same rules for [encodings](#encodings) and [implicit encodings](#implicit-encodings). The four
+methods don't depend on the host.
+
+**Code gets what it asks for.** `cspell-io` covers the usual cases. It doesn't check whether a call makes sense, and
+doesn't guess what the caller meant. Code that has unusual content is responsible for decoding it further.
+
+## Encodings
+
+### The format
+
+An encoding is a stack of steps, like the list of encodings in an HTTP response. It is written as one string, with
+commas between the steps. The steps are in the order they were applied, and are undone in reverse order.
 
 ```text
 utf8, gzip, base64
 ```
 
-This is UTF-8 text that was compressed, and then turned into base64. Decoding starts with `base64`. A stack is written
-as one string, with commas between the steps. One step is written as it is today, such as `utf8`.
+This is UTF-8 text that was compressed, and then turned into base64. Decoding starts with `base64`. One step is written
+as it is today, such as `utf8`.
 
-An encoding says what still has to be undone to get the string or the data. When nothing is left to undo, there is no
-encoding. It isn't a request to convert the content.
+### What it means
 
-Everything works on the content and its stack. For an encoding `x`:
-
-| Operation   | What it does                                                                                  |
-| ----------- | --------------------------------------------------------------------------------------------- |
-| `encode(x)` | Applies `x` to the content, and adds it on top.                                               |
-| `decode()`  | Undoes all the steps, from the top down. The result is a string or data, without an encoding. |
-| `decode(x)` | Adds `x` at the bottom, because the caller knows what is inside, and then does the same.      |
-| Read        | Gets the content from the host, adds what the caller knows at the bottom, and decodes it.     |
-| Write       | Turns the content into bytes for the host. The reference that it gives back has the stack.    |
-
-The parts:
-
-- [The stack](#the-stack)
-- [Implicit encodings](#implicit-encodings)
-- [Encoding and decoding](#encoding-and-decoding)
-- [Reading](#reading)
-- [Decompressing](#decompressing)
-- [Writing](#writing)
-
-## The stack
+**An encoding says what still has to be undone** to get the string or the data. When nothing is left to undo, there is
+no encoding. It isn't a request to convert the content.
 
 **An encoding holds only what is known.** A step that nobody knows is left out, not filled in with a default. For
 example, the text encoding of a dictionary file is often unknown.
 
-**An encoding is taken as it is given, unless the content shows something else.** Someone who names one gives us
-information that we might not have otherwise. The content can show something else, for example with a byte order mark
-for another text encoding. Malformed data isn't supported.
+**An encoding is taken as it is given, unless the content itself says otherwise.** Someone who names one gives us
+information that we might not have otherwise. The content can say otherwise with a byte order mark for another text
+encoding. Malformed data isn't supported.
 
-**Every container counts.** Base64 applied twice isn't the same as base64 applied once.
+### The steps
 
-**A container can be any step.** It holds whatever is below it.
+A step is a text encoding or a container.
 
-**A text encoding can only be a step where the content is text:**
+**A text encoding is how text was turned into bytes**, such as `utf8` or `utf16le`. It can only be a step where the
+content is text:
 
 - as the first step;
 - directly on top of `base64`, `base64url`, or `hex`, because they give characters. For example, `base64, utf16le` is
@@ -106,101 +97,188 @@ for another text encoding. Malformed data isn't supported.
 
 It can't be directly on top of `gzip`, because gzip gives bytes, not text.
 
-**The type of a stack checks the common cases, not everything.** It checks the names to a reasonable depth. After that,
-any string is allowed. It isn't there to protect people from every wrong encoding.
+When a string has a text encoding on top of its stack, that says which bytes the string stands for.
+
+**A container is a format that holds binary data**, such as `base64`, `hex`, or `gzip`. It doesn't say what the data is.
+It can be any step, and holds whatever is below it. Compression is a container like any other, and has no option of its
+own.
+
+**Every container counts.** Base64 applied twice isn't the same as base64 applied once.
 
 **Text encodings directly on top of each other count as one.** The text is the same, and the last one says which form it
 is in now. With a container between them, both count. In `utf16le, base64, utf8`, the last step is for the base64
 characters.
 
+### The type
+
+**The type of an encoding checks the common cases, not everything.** It checks the names to a reasonable depth. After
+that, any string is allowed. It isn't there to protect people from every wrong encoding.
+
 ## Implicit encodings
+
+An implicit encoding can be recognized from the first bytes of the content. There are two:
+
+- **A byte order mark.** It is part of the content, and says which text encoding the text is in, such as `utf16le`.
+- **The bytes that every gzip file starts with.**
 
 **The encoding normally names the implicit ones too.** Content that is stored correctly has `gzip` and `utf16le` in its
 encoding. The implicit encoding then confirms the named one. They are the same step, not two.
 
-**An implicit encoding that was left out still counts.** It is stored in the content, and decoding uses it.
+### When they are applied
 
-**A byte order mark overrides the text encoding that was named.** The content shows which one it is.
+**An implicit encoding that was left out still counts.** For example, text is written in UTF-16 with a byte order mark,
+compressed, and turned into base64. Its encoding should be `utf16le, gzip, base64`, but most likely it only says
+`base64`. Decoding gives the same string for both.
 
-For example, text is written in UTF-16 with a byte order mark, compressed, and turned into base64. Its encoding should
-be `utf16le, gzip, base64`, but most likely it only says `base64`. Decoding gives the same string for both.
+**A byte order mark overrides the text encoding that was named.** This applies to `decode`, and to `getText()`.
 
-How many layers of gzip decoding undoes is described in [Decompressing](#decompressing).
+**Decoding undoes one layer of implicit gzip in each of two places:**
 
-## Encoding and decoding
+- around the whole content, also when there is no encoding at all;
+- after a container such as `base64` or `hex`, before the next step that is named.
 
-**Encoding and decoding never change the file resource they are called on.** The encoding of the result matches its
-content, and there is none when nothing is left to undo. The result can be passed on to other code. The same interface
-is used for decoded and for encoded content.
+For example, content that is labeled `utf8, base64` can hold gzip inside the base64. Decoding undoes the base64, finds
+the gzip, undoes it, and continues with `utf8`.
 
-**`decode` goes all the way.** It undoes every step in the encoding. The content of the result is then one of two
-things, and neither has an encoding:
+### When they are not applied
 
-- a string, when the last step to undo is a text encoding, named or shown by a byte order mark, or when it already was a
+- **Further layers of gzip stay.** Data that was compressed three times, with no encoding given, takes three calls to
+  `decode`.
+- **`getText()` doesn't undo gzip.** It only uses the byte order mark.
+- **A read with `decode: false` applies none of them.** It gives back the content as it is stored.
+
+**Other compression is never implicit.** It can't be detected, so it has to be named.
+
+## `decode`
+
+`decode` turns a file resource into its string or its data. It is for code that has a file resource with encoded
+content, wherever the resource came from.
+
+**It goes all the way.** It undoes every step in the encoding, and the [implicit encodings](#implicit-encodings). The
+content of the result is then one of two things, and neither has an encoding:
+
+- a string, when the last step to undo is a text encoding, named or given by a byte order mark, or when it already was a
   string without an encoding;
 - data, in every other case. What the data is isn't known.
+
+**It doesn't guess that content is text.** Content can be binary data, such as a compiled dictionary. It is text only
+when a named step or a byte order mark says so.
+
+**With an encoding, it can go further.** The caller can know more than the file resource does. What the caller names is
+added at the bottom of the stack, so it is undone last. It can be several steps, such as `decode('utf8, gzip')`.
+
+**It can be called again on its result.** The caller can pass an encoding that it knows now. For example, the result is
+a string, and the caller knows that it is base64. Without an encoding, there is normally nothing left to do, and the
+call returns the file resource that is already decoded.
 
 **A string doesn't keep the encoding it had.** That would say what the content used to be, not what it is. Code that
 stores the string again says how to store it. Code that needs to know how a file was stored looks at the original file
 resource.
 
-**With an encoding, `decode` can go further.** The caller can know more than the file resource does. For example, the
-result is a string, and the caller knows that it is base64. `decode('base64')` then decodes it.
+**Compression that was named has to be there.** If the content turns out not to be in that format, it is an error. Gzip
+can be detected, so this doesn't apply to it.
 
-**`decode` can be called again on its result.** The caller can pass an encoding that it knows now. Without one, there is
-normally nothing left to do, and the call returns the file resource that is already decoded.
+**It doesn't change the file resource it is called on.** The result has the same interface, and can be passed on to
+other code.
 
-**`cspell-io` covers the usual cases.** It doesn't try to anticipate every way that content can be packed. Code that has
-unusual content is responsible for decoding it further.
+**It is asynchronous.** A browser can only decompress asynchronously.
 
-**Decompressing is part of decoding.** Code that has a file resource with compressed content decodes it, wherever the
-resource came from.
+| Content                          | Encoding             | Call               | Result                  |
+| -------------------------------- | -------------------- | ------------------ | ----------------------- |
+| Compressed text, as base64       | `utf8, gzip, base64` | `decode()`         | The text, as a string   |
+| Compressed text, as base64       | `gzip, base64`       | `decode('utf8')`   | The text, as a string   |
+| Compressed text, as base64       | `gzip, base64`       | `decode()`         | The text, as data       |
+| UTF-16 with a byte order mark    | None                 | `decode()`         | The text, as a string   |
+| A compressed compiled dictionary | None                 | `decode()`         | The dictionary, as data |
+| A string of base64 characters    | None                 | `decode('base64')` | What the base64 holds   |
 
-**`decode` doesn't guess that content is text.** It can be binary data, such as a compiled dictionary. It is text only
-when a named step or a byte order mark says so.
+In the third row, the text is in UTF-8 without a byte order mark. Nothing says that it is text, so the result is data.
 
-**`getText()` gives the content as text. It doesn't undo any steps.** That is what `decode` is for.
+## `encode`
+
+`encode` applies steps to the content of a file resource. It is for code that needs content in a certain form, for
+example to store it. Without it, each caller writes its own version.
+
+**It applies the steps it is given, in order, and adds them on top of the stack.** The encoding of the result matches
+its content, so `decode` can undo it.
+
+**It takes several steps in one call**, such as `encode('utf8, gzip, base64')`. Separate calls can't be written as one
+chain, because they are asynchronous.
+
+**It doesn't change the file resource it is called on.** It gives back a new one, with the same interface, that can be
+passed on to other code.
+
+**It is asynchronous.** A browser can only compress asynchronously.
+
+| Content         | Encoding     | Call                           | Encoding of the result |
+| --------------- | ------------ | ------------------------------ | ---------------------- |
+| A string        | None         | `encode('utf8, gzip, base64')` | `utf8, gzip, base64`   |
+| Compressed text | `utf8, gzip` | `encode('base64')`             | `utf8, gzip, base64`   |
+| Data            | None         | `encode('gzip')`               | `gzip`                 |
+
+## `getText`
+
+`getText()` gives the content as a string. It is for code that wants the text of content that is already decoded, such
+as the result of a read.
+
+**It doesn't undo any steps.** That is what `decode` is for.
 
 - When the content is a string, it gives that string.
 - When the content is bytes, it reads them in the text encoding that the caller names, or else as UTF-8.
 
-**`getText()` doesn't use the encoding of the file resource.** A string that is labeled `base64` comes back as it is.
+**It doesn't use the encoding of the file resource.** A string that is labeled `base64` comes back as it is.
 
-**The content can still show its text encoding.** A byte order mark counts, as described in [Implicit
-encodings](#implicit-encodings). When the caller names no text encoding, and there are null bytes where UTF-16 has them,
-the text isn't UTF-8, and `getText()` reads it as UTF-16. Word lists made on Windows can be UTF-16 without a byte order
-mark.
+**The content can include its text encoding.** A byte order mark at the start says which one it is, and overrides the
+one that the caller names.
 
-**Code gets what it asks for.** Reading bytes as text gives a string, also when the bytes aren't text. For example,
-`getText()` on content that is still compressed gives a meaningless string, the same as reading a gzip file as UTF-8
-with any other file API. `cspell-io` doesn't check for that, and doesn't guess what the caller meant.
+**Without a byte order mark, null bytes can mean UTF-16.** When the caller names no text encoding, and there are null
+bytes where UTF-16 has them, the text isn't UTF-8, and `getText()` reads it as UTF-16. Word lists made on Windows can be
+UTF-16 without a byte order mark.
 
-**`getBytes()` gives the bytes in their decoded form.** It is there for content that `getText()` can't handle, such as
-compressed data. It always decodes, the same as `decode`. It can do that because it is asynchronous. Most of the time,
-the result is data, and `getBytes()` gives that data. Only when the content was decoded into a string does it give the
-string as UTF-8.
+**It gives a string, also when the bytes aren't text.** On content that is still compressed, the string is meaningless,
+the same as when any other file API reads a gzip file as UTF-8.
 
-**`getBytes()` doesn't take an encoding.** What code does with the bytes after that is up to that code.
+**It has to stay synchronous.** Code that uses it can't wait. That is also why it can't decode.
 
-**Callers can encode as well as decode.** Otherwise each caller writes its own version.
+| Content                          | Encoding | Call                 | Result                        |
+| -------------------------------- | -------- | -------------------- | ----------------------------- |
+| A string                         | None     | `getText()`          | The same string               |
+| A string of base64 characters    | `base64` | `getText()`          | The same string, still base64 |
+| UTF-8 bytes                      | None     | `getText()`          | The text                      |
+| UTF-16 with a byte order mark    | None     | `getText()`          | The text                      |
+| UTF-16 without a byte order mark | None     | `getText('utf16le')` | The text                      |
+| Compressed text                  | `gzip`   | `getText()`          | A meaningless string          |
 
-**`encode` and `decode` are asynchronous.** A browser can only compress and decompress asynchronously.
+## `getBytes`
 
-**Both take several steps in one call**, such as `encode('utf8, gzip, base64')`. Separate calls can't be written as one
-chain, because they are asynchronous.
+`getBytes()` gives the bytes in their decoded form. It is for content that `getText()` can't handle, such as compressed
+data.
 
-**None of this depends on the host.** It works the same with any of them.
+**It always decodes, the same as `decode`.** It can do that because it is asynchronous.
+
+- Most of the time, the result is data, and `getBytes()` gives that data.
+- Only when the content was decoded into a string does it give the string as UTF-8.
+
+**It doesn't take an encoding.** What code does with the bytes after that is up to that code.
+
+| Content                          | Encoding  | Result              |
+| -------------------------------- | --------- | ------------------- |
+| A compressed compiled dictionary | `gzip`    | The dictionary      |
+| Data, as base64                  | `base64`  | The data            |
+| UTF-16 text                      | `utf16le` | The text as UTF-8   |
+| A string                         | None      | The string as UTF-8 |
+| Data                             | None      | The same data       |
 
 ## Reading
 
 **Most code only wants the text or the data.** It doesn't care how the file was stored.
 
-**`getText()` has to stay synchronous.** Code that uses it can't wait. Decoding is asynchronous, so it has to be done
-before that code gets the file resource.
-
 **So a read decodes by default.** The host only gives the content. `cspell-io` decodes it, waits for the result, and
 gives back that new file resource. `getText()` then gives the text, and `getBytes()` the data. The read has no decoding
 rules of its own.
+
+**That keeps `getText()` synchronous.** Decoding is asynchronous, so it has to be done before code gets the file
+resource.
 
 **The `decode` option can disable that.** With `decode: false`, the read gives back the original file resource, with
 nothing undone. Its encoding holds what the caller and the host know, so calling `decode()` on it gives the same result
@@ -212,23 +290,6 @@ bytes.
 
 **The host isn't given the caller's part.** It can come from a third party. If it were given the encoding, nobody could
 tell whether it had been applied or ignored.
-
-## Decompressing
-
-**Compression is a step like any other.** It has no option of its own.
-
-**Compression that can't be detected has to be named.** If the content turns out not to be in that format, it is an
-error. Gzip can be detected, so this doesn't apply to it.
-
-**Decoding undoes one layer of implicit gzip in each of two places:**
-
-- around the whole content, also when there is no encoding at all;
-- after a container such as `base64` or `hex`, before the next step that is named.
-
-For example, content that is labeled `utf8, base64` can hold gzip inside the base64. Decoding undoes the base64, finds
-the gzip, undoes it, and continues with `utf8`.
-
-Data that was compressed three times, with no encoding given, takes three calls.
 
 ## Writing
 

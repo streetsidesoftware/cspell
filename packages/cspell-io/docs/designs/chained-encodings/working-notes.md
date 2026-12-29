@@ -1,4 +1,4 @@
-# Chained encodings: working notes
+# Encode and decode file resources: working notes
 
 Status: in progress
 
