@@ -123,7 +123,7 @@ export interface DecodableTextFileResource extends TextFileResource {
      * Encode the content, for example to store it.
      *
      * Without `encoding`, a string becomes bytes, in the text encoding at the end of the file resource's encoding, or
-     * else in `utf8`. Bytes stay as they are.
+     * else in `utf8`. Bytes are preserved.
      *
      * With `encoding`, each of its encodings is applied to the content, in order:
      *
@@ -132,7 +132,7 @@ export interface DecodableTextFileResource extends TextFileResource {
      * - A text encoding, such as `utf16le`, turns a string into bytes. If the content already is text in another encoding,
      *   it is converted. For bytes whose text encoding isn't known, it only says what they are.
      *
-     * The encoding of the result says everything that was applied, so `decode` can undo it.
+     * The encoding of the result says everything that was applied, so `decode` can decode it again.
      *
      * The file resource isn't changed.
      *
