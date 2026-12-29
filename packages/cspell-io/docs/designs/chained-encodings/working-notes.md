@@ -18,8 +18,6 @@ source of truth.
 
 ## Open questions
 
-- Does `getText()` still guess UTF-16 when no text encoding is named and there is no byte order mark? Today it does,
-  when one of the first two bytes is zero. The design says UTF-8.
 - What happens when content can't be turned into a string with its text encoding? This needs its own discussion.
 - Where does a host name a step it added: in the reference that a write gives back, or when the file is read? If it did
   both, the step would count twice. No host in cspell needs it: gzip is detected.
@@ -65,6 +63,8 @@ None yet.
 - A read keeps the text encoding that was named, and gives back bytes. `decodeFileResource` does the same. With the
   design, both give a string without an encoding. The bytes of the file then come from a read with `decode: false`.
   Nothing in cspell outside `cspell-io` uses the encoding of a read result.
+- When no text encoding is named and there is no byte order mark, `getText()` guesses UTF-16 if one of the first two
+  bytes is zero. That works for English text, but not for Greek, for example. The design drops the guess and uses UTF-8.
 - A read through the virtual file system with the default provider decodes twice: once in `CSpellIO`, and once in the
   virtual file system. With the design, it decodes once.
 - A write to a file whose name ends in `.gz` compresses the content, unless it already is compressed.
