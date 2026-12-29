@@ -45,25 +45,24 @@ Reading mostly works, because a read detects gzip and decodes it. What doesn't w
 - **Text encoding:** how text was turned into bytes, such as `utf8` or `utf16le`.
 - **Container:** a format that holds binary data, such as `base64`, `hex`, or `gzip`. It doesn't say what the data is.
 - **Encoding chain:** the encodings that were applied to the content, in order. The encoding of a file resource is a
-  chain. In `utf8, gzip, base64`, `utf8` was applied first and is at the bottom. `base64` was applied last and is on
-  top.
+  chain.
 - **Implicit encoding:** an encoding that can be recognized from the content, also when it isn't named, such as gzip.
-- **Leading edge:** the content that a chain describes, before the first decoding step. This is where implicit encodings
-  are looked for.
+- **Beginning of the chain:** the content before any encodings were applied.
+- **End of the chain:** the content after all encodings were applied. Decoding goes from the end back to the beginning.
 
 ## Overview
 
 For an encoding chain `x`:
 
-| Operation                 | What it does                                                                         |
-| ------------------------- | ------------------------------------------------------------------------------------ |
-| [`decode()`](#decode)     | Decodes the whole chain. The result is a string or data, without an encoding.        |
-| [`decode(x)`](#decode)    | Does the same, and then decodes `x`, because the caller knows what is inside.        |
-| [`encode(x)`](#encode)    | Applies `x` to the content, and adds it on top.                                      |
-| [`getText()`](#gettext)   | Gives the content as a string. It doesn't decode the chain.                          |
-| [`getBytes()`](#getbytes) | Decodes, and gives the result as bytes.                                              |
-| [Read](#reading)          | Gets the content from the host, adds what the caller knows at the bottom, decodes.   |
-| [Write](#writing)         | Turns the content into bytes for the host. Gives back a reference with the encoding. |
+| Operation                 | What it does                                                                          |
+| ------------------------- | ------------------------------------------------------------------------------------- |
+| [`decode()`](#decode)     | Decodes the whole chain. The result is a string or data, without an encoding.         |
+| [`decode(x)`](#decode)    | Does the same, and then decodes `x`, because the caller knows what is inside.         |
+| [`encode(x)`](#encode)    | Applies `x` to the content, and adds it at the end of the chain.                      |
+| [`getText()`](#gettext)   | Gives the content as a string. It doesn't decode the chain.                           |
+| [`getBytes()`](#getbytes) | Decodes, and gives the result as bytes.                                               |
+| [Read](#reading)          | Gets the content from the host, adds what the caller knows at the beginning, decodes. |
+| [Write](#writing)         | Turns the content into bytes for the host. Gives back a reference with the encoding.  |
 
 The rules for [encodings](#encodings) and [implicit encodings](#implicit-encodings) apply to all of them, except that
 `getText()` doesn't decode the chain, or gzip that isn't named. The four methods don't depend on the host.
@@ -76,14 +75,25 @@ doesn't guess what the caller meant. Code that has unusual content is responsibl
 ### The format
 
 An encoding chain is like the list of encodings in an HTTP response. It is written as one string, with commas between
-the encodings. They are in the order they were applied, and are decoded in reverse order. Each one is a decoding step.
+the encodings. They are in the order they were applied.
 
 ```text
 utf8, gzip, base64
 ```
 
-This is UTF-8 text that was compressed, and then turned into base64. Decoding starts with `base64`. A chain of one is
-written as it is today, such as `utf8`.
+This is UTF-8 text that was compressed, and then turned into base64. The text is the beginning of the chain, and the
+base64 is the end:
+
+```text
+beginning                                                       end
+text  -- utf8 -->  bytes  -- gzip -->  bytes  -- base64 -->  characters
+
+encoding  ------------------------------------------------------------>
+<------------------------------------------------------------  decoding
+```
+
+Decoding goes back one encoding at a time. Each one is a decoding step. A chain of one is written as it is today, such
+as `utf8`.
 
 ### What it means
 
@@ -134,21 +144,20 @@ chain. The implicit encoding then confirms the named one. They are the same enco
 
 ### When they are applied
 
-**Decoding looks for them in one place: the leading edge.** That is the content that a chain describes, before the first
-decoding step. An implicit encoding there was added last, often by someone the caller doesn't know about. The first step
-can't start until it is decoded.
+**Decoding looks for them in one place: at the end of the chain**, before the first decoding step. An implicit encoding
+there was added last, often by someone the caller doesn't know about. The first step can't start until it is decoded.
 
-- **Gzip is decoded**, also when there is no encoding at all. This is one layer at each leading edge.
+- **Gzip is decoded**, also when there is no encoding at all. This is one layer at the end of each chain.
 - **A byte order mark is used when characters are needed.** Decoding `base64` or `hex` needs them, and so does a text
   encoding. For example, base64 characters can be stored as UTF-16, with an encoding that only says `base64`. The byte
   order mark then says how to read the characters.
 - **Null bytes in `base64` or `hex` mean UTF-16.** Both only allow a small set of characters, and a null character isn't
   one of them. So the characters are read as UTF-16, also without a byte order mark.
 
-**A chain that is given to `decode` has its own leading edge.** It describes what comes out after the chain of the file
-resource is decoded. The file resource says what it knows, and the caller says what they know. An encoding that neither
-of them knows about is most likely between the two. When the file resource has no encoding, there is only one leading
-edge.
+**A chain that is given to `decode` has its own end.** Implicit encodings are looked for there too. The chain describes
+what comes out after the chain of the file resource is decoded. The file resource says what it knows, and the caller
+says what they know. An encoding that neither of them knows about is most likely between the two. When the file resource
+has no encoding, they are looked for only once.
 
 ```text
 file.encoding = 'base64'
@@ -157,7 +166,7 @@ file.decode('utf16be')
 base64 characters
   1. decode base64        the encoding of the file resource
 gzip data
-  2. decode gzip          implicit, at the leading edge of 'utf16be'
+  2. decode gzip          implicit, at the end of the chain 'utf16be'
 UTF-16 data
   3. decode utf16be       the encoding that is given to decode
 string
@@ -187,7 +196,7 @@ That corrects a named encoding, so it also applies when the text comes out of a 
 `decode` turns a file resource into its string or its data. It is for code that has a file resource with encoded
 content, wherever the resource came from.
 
-**It decodes every encoding that is named.** At the [leading edge](#implicit-encodings), it also decodes gzip that
+**It decodes every encoding that is named.** At the [end of the chain](#implicit-encodings), it also decodes gzip that
 wasn't named. The content of the result is then one of two things, and neither has an encoding:
 
 - a string, when the last decoding step is a text encoding, or when it already was a string without an encoding;
@@ -204,9 +213,9 @@ There are two exceptions:
 Other compression can't be skipped like that. When the content isn't compressed in the format that was named, it is an
 error.
 
-**It gives a string only when it is asked for text.** A text encoding at the bottom of the chain asks for it. When the
-call gives a chain, that one counts. Otherwise it is the chain of the file resource. Without a text encoding there, text
-stays data in the form it was in, whether it is UTF-8 or UTF-16 with a byte order mark. `getText()` reads both
+**It gives a string only when it is asked for text.** A text encoding at the beginning of the chain asks for it. When
+the call gives a chain, that one counts. Otherwise it is the chain of the file resource. Without a text encoding there,
+text stays data in the form it was in, whether it is UTF-8 or UTF-16 with a byte order mark. `getText()` reads both
 correctly. What the caller gets depends on what was named, not on a byte order mark.
 
 **With an encoding, it can go further.** The caller can know more than the file resource does. `decode` first decodes
@@ -253,11 +262,11 @@ The characters of base64 can be stored as UTF-16 too:
 `encode` applies encodings to the content of a file resource. It is for code that needs content in a certain form, for
 example to store it. Without it, each caller writes its own version.
 
-**It applies the encodings it is given, in order, and adds them on top of the chain.** The encoding of the result
+**It applies the encodings it is given, in order, and adds them at the end of the chain.** The encoding of the result
 matches its content, so it can be decoded again.
 
-**A string can have a text encoding on top of its chain.** That says which bytes the string stands for. A container is
-applied to those bytes.
+**A string can have a text encoding at the end of its chain.** That says which bytes the string stands for. A container
+is applied to those bytes.
 
 **It takes a whole chain in one call**, such as `encode('utf8, gzip, base64')`. Otherwise each encoding would need its
 own call and its own `await`, because `encode` is asynchronous.
@@ -357,8 +366,8 @@ const bytesB = await (await fileB.decode('utf8')).getBytes();
 ```
 
 **The caller and the host each know a part of the chain.** The caller knows what the content is. The host can know what
-was done to it on the way. The host's part goes on top of the caller's, and together they are one chain. A host may know
-nothing, and give back only bytes.
+was done to it on the way. The caller's part is at the beginning, and the host's part is at the end. Together they are
+one chain. A host may know nothing, and give back only bytes.
 
 **The host isn't given the caller's part.** It can come from a third party. If it were given the encoding, nobody could
 tell whether it had been applied or ignored.

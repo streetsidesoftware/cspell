@@ -61,7 +61,7 @@ None yet.
 
 - Decoding handles up to two layers of gzip in a row. That came with [#9931], which isn't released. A comment in the
   code says that some files are compressed twice, but no such file was found in the repo or in the installed
-  dictionaries. The design changes it to one layer at each leading edge, so there is one clear rule for when gzip is
+  dictionaries. The design changes it to one layer at the end of each chain, so there is one clear rule for when gzip is
   implied.
 - Decoding also handles gzip inside base64 or hex when only `base64` or `hex` is named. That came with [#9931] too. In
   v10.7.0, `getBytes()` gave the compressed data for such a string. The design gives back the compressed data. Nothing
