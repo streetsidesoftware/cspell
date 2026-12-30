@@ -38,6 +38,8 @@ describe('CFileResource', () => {
             ${'UTF-8 with a BOM'}   | ${Buffer.from('\uFEFFhello')}         | ${undefined} | ${{ data: '\uFEFFhello', encoding: 'utf8' }}
             ${'base64 bytes'}       | ${Buffer.from('aGVsbG8=')}            | ${'base64'}  | ${{ data: 'aGVsbG8=', encoding: 'utf8' }}
             ${'UTF-16 with a BOM'}  | ${Buffer.from('\uFEFFhi', 'utf16le')} | ${'utf16le'} | ${{ data: '//5oAGkA' }}
+            ${'UTF-16, no BOM'}     | ${Buffer.from('hi', 'utf16le')}       | ${'utf16le'} | ${{ data: 'aABpAA==' }}
+            ${'a zero byte'}        | ${new Uint8Array([0])}                | ${undefined} | ${{ data: 'AA==' }}
             ${'invalid UTF-8'}      | ${Buffer.from([0x68, 0xff])}          | ${'utf8'}    | ${{ data: 'aP8=' }}
             ${'gzip'}               | ${gzipped}                            | ${undefined} | ${{ data: gzipped.toString('base64') }}
         `('is recovered from JSON: $name', ({ content, encoding, expected }) => {

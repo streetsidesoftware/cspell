@@ -212,12 +212,25 @@ function contentToString(content: FileResourceContent): string {
 /** With `ignoreBOM`, a byte order mark is kept in the text. */
 const strictDecoderUTF8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
-/** Store bytes as text if they are valid UTF-8, to make the JSON readable. Otherwise, store them as `base64`. */
+/** Store bytes as text if they are readable, otherwise as `base64`. */
 function bytesToJson(bytes: Uint8Array<ArrayBuffer>): BytesJson {
+    const text = readableText(bytes);
+    return text === undefined ? { data: decode(bytes, 'base64') } : { data: text, encoding: 'utf8' };
+}
+
+/**
+ * Decode bytes that are valid UTF-8 and don't contain a zero byte.
+ *
+ * ASCII text in UTF-16 is also valid UTF-8, but it isn't readable that way. Every other byte is zero.
+ *
+ * @returns the text, or `undefined` for any other bytes.
+ */
+function readableText(bytes: Uint8Array<ArrayBuffer>): string | undefined {
+    if (bytes.includes(0)) return undefined;
     try {
-        return { data: strictDecoderUTF8.decode(bytes), encoding: 'utf8' };
+        return strictDecoderUTF8.decode(bytes);
     } catch {
-        return { data: decode(bytes, 'base64') };
+        return undefined;
     }
 }
 
