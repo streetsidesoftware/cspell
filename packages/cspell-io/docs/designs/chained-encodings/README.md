@@ -428,6 +428,9 @@ const fileB = await read('file.bin', { encoding: 'base64', decode: false });
 const bytesB = await (await fileB.decode('utf8')).getBytes();
 ```
 
+**The encoding describes what is left to decode.** A read that decodes also decodes gzip at the end of the chain. Naming
+that `gzip` in a call to `decode` on the result is an error, because the content isn't gzip anymore.
+
 **The caller and the host each know a part of the chain.** The caller knows what the content is. The host can know what
 was done to it on the way. The caller's part is at the beginning, and the host's part is at the end. Together they are
 one chain. A host may know nothing, and give back only bytes.

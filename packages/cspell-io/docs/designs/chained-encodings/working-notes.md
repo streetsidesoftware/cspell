@@ -9,7 +9,8 @@ source of truth.
 
 - One builder session builds the design in two pull requests. Each one is correct on its own, without temporary code.
   The first has only new code that nothing uses yet. The second makes everything use it.
-- The first one is in review: [#9956]. The second starts once it is merged.
+- The first one is in review: [#9956]. It still has to change: it skips a named `gzip` when the content isn't gzip, and
+  that has to be an error. The second starts once the first is merged.
 - The open question below is about a case that cspell doesn't have. It doesn't hold up the build.
 
 ## To do
