@@ -1,7 +1,7 @@
 /* eslint-disable unicorn/text-encoding-identifier-case */
 import { Buffer as NodeBuffer } from 'node:buffer';
 
-import { assert } from '../errors/assert.js';
+import { assert, assertWithError } from '../errors/assert.js';
 import type { TArrayBufferView } from '../types.js';
 import { toUint8Array } from './arrayBuffers.js';
 import type { BufferEncodingExt, TextEncodingExt } from './BufferEncoding.js';
@@ -63,13 +63,11 @@ export function decodeText(buf: Uint8Array<ArrayBuffer>, encoding: TextEncodingE
         case 'utf16le': {
             return decodeUtf16LE(buf);
         }
-        case 'utf-8':
-        case 'utf8': {
-            return decoderUTF8.decode(buf);
-        }
     }
 
-    throw new UnsupportedEncodingError(encoding);
+    assertWithError(isSameEncoding(encoding, 'utf8'), UnsupportedEncodingError, encoding);
+
+    return decoderUTF8.decode(buf);
 }
 
 /**
@@ -101,6 +99,11 @@ export function decode(data: TArrayBufferView, encoding?: BufferEncodingExt): st
  */
 export function isBinaryEncoding(encoding: string | undefined): encoding is 'base64' | 'base64url' | 'hex' {
     return encoding === 'base64' || encoding === 'base64url' || encoding === 'hex';
+}
+
+/** Check if two names are for the same encoding, such as `utf8` and `utf-8`. */
+export function isSameEncoding(a: TextEncodingExt, b: TextEncodingExt): boolean {
+    return a.replace('-', '') === b.replace('-', '');
 }
 
 export function encodeString(str: string, encoding?: BufferEncodingExt, bom?: boolean): Uint8Array<ArrayBuffer> {

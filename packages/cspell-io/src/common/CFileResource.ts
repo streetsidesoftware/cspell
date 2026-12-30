@@ -13,6 +13,7 @@ import {
     encodeString,
     isBinaryEncoding,
     isGZipped,
+    isSameEncoding,
 } from './encode-decode.js';
 import { filenameFromUrl } from './filenameFromUrl.js';
 import { gunzip } from './gunzip/index.js';
@@ -190,10 +191,6 @@ async function decodeContent(
 ): Promise<FileResourceContent> {
     const data = await decompress(content);
     return isBinaryEncoding(encoding) ? decompress(decodeBinaryEncoding(data, encoding)) : data;
-}
-
-function isSameEncoding(a: TextEncoding, b: TextEncoding): boolean {
-    return a.replace('-', '') === b.replace('-', '');
 }
 
 /** Decode the characters of `base64`, `base64url`, or `hex` into bytes. Any other bytes are returned as they are. */
