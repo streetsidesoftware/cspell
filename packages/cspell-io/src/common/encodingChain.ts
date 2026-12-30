@@ -7,8 +7,8 @@ import {
     detectTextEncoding,
     encodeString,
     isBinaryEncoding,
+    isEncodingEqual,
     isGZipped,
-    isSameEncoding,
     UnsupportedEncodingError,
 } from './encode-decode.js';
 import { gunzip, gzip } from './gunzip/index.js';
@@ -128,7 +128,7 @@ function textToBytes(state: EncodeState): EncodedBytes {
 /** Bytes are only converted when it is known which text encoding they are in, and it is a different one. */
 function convertText(content: FileResourceContent, from: TextEncoding | undefined, to: TextEncoding): Bytes {
     if (typeof content === 'string') return encodeString(content, to);
-    return !from || isSameEncoding(from, to) ? content : encodeString(decodeText(content, from), to);
+    return !from || isEncodingEqual(from, to) ? content : encodeString(decodeText(content, from), to);
 }
 
 function textEncodingAtEnd(chain: readonly ChainEncoding[]): TextEncoding | undefined {

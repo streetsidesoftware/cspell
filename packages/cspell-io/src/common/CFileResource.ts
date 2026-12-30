@@ -12,8 +12,8 @@ import {
     decodeToString,
     encodeString,
     isBinaryEncoding,
+    isEncodingEqual,
     isGZipped,
-    isSameEncoding,
 } from './encode-decode.js';
 import { filenameFromUrl } from './filenameFromUrl.js';
 import { gunzip } from './gunzip/index.js';
@@ -177,7 +177,7 @@ export async function decodeFileResource(
     const textEncoding = isBinaryEncoding(encoding) ? undefined : (encoding ?? storedTextEncoding);
     if (typeof content !== 'string' && textEncoding) {
         const actualEncoding = calcEncodingFromBom(content) ?? storedTextEncoding ?? textEncoding;
-        if (!isSameEncoding(actualEncoding, textEncoding)) {
+        if (!isEncodingEqual(actualEncoding, textEncoding)) {
             content = decodeToString(content, actualEncoding);
         }
     }

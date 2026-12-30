@@ -65,7 +65,7 @@ export function decodeText(buf: Uint8Array<ArrayBuffer>, encoding: TextEncoding)
         }
     }
 
-    assertWithError(isSameEncoding(encoding, 'utf8'), UnsupportedEncodingError, encoding);
+    assertWithError(isEncodingEqual(encoding, 'utf8'), UnsupportedEncodingError, encoding);
 
     return decoderUTF8.decode(buf);
 }
@@ -102,7 +102,7 @@ export function isBinaryEncoding(encoding: string | undefined): encoding is Bina
 }
 
 /** Check if two names are for the same encoding, such as `utf8` and `utf-8`. */
-export function isSameEncoding(a: TextEncoding, b: TextEncoding): boolean {
+export function isEncodingEqual(a: TextEncoding, b: TextEncoding): boolean {
     return a.replace('-', '') === b.replace('-', '');
 }
 
