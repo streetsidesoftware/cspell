@@ -120,7 +120,8 @@ jobs:
           expect_cached: true
 
   # Run the CLI in Deno and Bun.
-  # The versions aren't pinned, so this also fails when a new release of either one breaks cspell.
+  # - minimum: the oldest version cspell supports. Keep it the same as `engines` in packages/cspell/package.json.
+  # - latest: not pinned, so this also fails when a new release of either one breaks cspell.
   #
   # Deno gets only the permissions these commands need:
   # - read: configuration files, dictionaries, and the files to check.
@@ -128,7 +129,7 @@ jobs:
   # - sys: the home folder and user id, to find the global configuration and global npm and yarn packages.
   # - write: only the folder where the lint step saves its cache.
   smoke-test-runtimes:
-    name: smoke-test-runtimes (${{ matrix.runtime }})
+    name: smoke-test-runtimes (${{ matrix.runtime }}, ${{ matrix.version }})
     runs-on: ubuntu-latest
     needs:
       - build-and-smoke-test
@@ -136,6 +137,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        runtime: [deno, bun]
+        version: [minimum, latest]
         include:
           - runtime: deno
             command: deno run --allow-read --allow-env --allow-sys=homedir,uid --allow-write=temp/smoke-cache
@@ -155,13 +158,13 @@ jobs:
         if: ${{ matrix.runtime == 'deno' }}
         uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
-          deno-version: latest
+          deno-version: ${{ matrix.version == 'minimum' && '2.3.7' || 'latest' }}
 
       - name: Setup Bun
         if: ${{ matrix.runtime == 'bun' }}
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: latest
+          bun-version: ${{ matrix.version == 'minimum' && '1.3.3' || 'latest' }}
 
       - name: Restore build
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

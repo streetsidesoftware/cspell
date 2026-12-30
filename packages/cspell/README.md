@@ -380,7 +380,11 @@ Use: [`cspell-cli`](https://github.com/streetsidesoftware/cspell-cli#setup-pre-c
 
 ## Requirements
 
-CSpell needs Node 22 and above.
+CSpell runs in any of these:
+
+- Node.js 22.18 and above
+- Deno 2.3.7 and above
+- Bun 1.3.3 and above
 
 ## How it works
 
