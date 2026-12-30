@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { assert } from './assert.js';
+import { assert, assertWithError } from './assert.js';
 import { AssertionError } from './errors.js';
 
 describe('assert', () => {
@@ -22,5 +22,23 @@ describe('assert', () => {
         ${Number.NaN} | ${'NaN'}     | ${new AssertionError('NaN')}
     `('failed assert $value', ({ value, message, expected }) => {
         expect(() => assert(value, message)).toThrow(expected);
+    });
+});
+
+describe('assertWithError', () => {
+    class NotFoundError extends Error {
+        constructor(name: string, id: number) {
+            super(`Not found: ${name} ${id}`);
+        }
+    }
+
+    test('does not throw when the value is truthy', () => {
+        expect(() => assertWithError('hello', NotFoundError, 'item', 42)).not.toThrow();
+    });
+
+    test('throws the error, created with the arguments', () => {
+        const fn = () => assertWithError(undefined, NotFoundError, 'item', 42);
+        expect(fn).toThrow(NotFoundError);
+        expect(fn).toThrow('Not found: item 42');
     });
 });

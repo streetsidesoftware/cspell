@@ -197,6 +197,24 @@ describe('loadConfig', () => {
         );
     });
 
+    test.each`
+        configFile
+        ${'https://['}
+        ${'http://'}
+        ${'http:'}
+        ${'file://['}
+        ${'stdin://['}
+    `('a malformed URL $configFile is a config error', async ({ configFile }) => {
+        const result = await loadConfig(configFile, environmentSamples);
+
+        expect(result.urls).toEqual([expect.any(URL)]);
+        expect(result.isSpecified).toBe(true);
+        expect(result.config).toHaveProperty(
+            ['__importRef', 'error', 'message'],
+            `Failed to read config file: "${configFile}"\n  Invalid URL`,
+        );
+    });
+
     test('handles malformed config file gracefully', async () => {
         const malformedPath = j(samples, 'cspell-bad.json');
         process.env[environmentKeys.CSPELL_CONFIG_PATH] = malformedPath;

@@ -1,10 +1,10 @@
 import type { CSpellSettingsWithSourceTrace, CSpellUserSettings, IConfigLoader, StopAtLocation } from 'cspell-lib';
-import { createConfigLoader, extractImportErrors, mergeSettings } from 'cspell-lib';
+import { createConfigLoader, extractImportErrors, ImportError, mergeSettings } from 'cspell-lib';
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
 import { filenameToUrl } from '../files/index.js';
 import type { BaseOptions, ConfigTrustLevel, CSpellConfigFile } from '../options.js';
-import { ConfigReadError, toError } from '../util/errors.js';
+import { ConfigReadError } from '../util/errors.js';
 import { calcFileConfigSearchStops } from './configSearchStops.js';
 import type { RequestContext } from './RequestContext.js';
 
@@ -164,12 +164,14 @@ export class RequestConfigLoader implements Disposable {
         const result = await this.#readConfigFile(filename);
         if (!(result instanceof Error)) return result;
         const settings: CSpellSettingsWithSourceTrace = { __importRef: { filename, error: result } };
-        return { url: filenameToUrl(filename), settings };
+        return { url: urlForFailedConfig(filename), settings };
     }
 
     async #readConfigFile(filename: string): Promise<CSpellConfigFile | Error> {
         // The loader returns most errors, but throws for a malformed URL.
-        return this.#loader.readConfigFile(filename).catch(toError);
+        return this.#loader
+            .readConfigFile(filename)
+            .catch((e) => new ImportError(`Failed to read config file: "${filename}"`, e));
     }
 }
 
@@ -201,6 +203,19 @@ function determineSpecifiedConfigs(configFile: BaseOptions['config']): (string |
     const envConfigFile = getEnvironmentVariable(environmentKeys.CSPELL_CONFIG_PATH);
     // An empty environment variable counts as unset.
     return envConfigFile ? [envConfigFile] : [];
+}
+
+/**
+ * Get a URL for the empty config that carries the error of a config file that couldn't be read.
+ *
+ * A malformed URL is treated as a relative path, because the config must have a URL.
+ */
+function urlForFailedConfig(filename: string): URL {
+    try {
+        return filenameToUrl(filename);
+    } catch {
+        return filenameToUrl(`./${filename}`);
+    }
 }
 
 function toConfigList(configFile: BaseOptions['config']): (string | CSpellConfigFile)[] {
