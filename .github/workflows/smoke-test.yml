@@ -120,7 +120,7 @@ jobs:
           expect_cached: true
 
   # Run the CLI in Deno and Bun.
-  # - minimum: the oldest version cspell supports, from `engines` in packages/cspell/package.json.
+  # - minimum: the oldest version cspell supports, from `runtimes` in packages/cspell/package.json.
   # - latest: not pinned, so this also fails when a new release of either one breaks cspell.
   #
   # Deno gets only the permissions these commands need:
@@ -161,7 +161,7 @@ jobs:
           VERSION: ${{ matrix.version }}
         run: |
           if [ "$VERSION" = "minimum" ]; then
-            VERSION=$(jq -r '.engines[env.RUNTIME] | sub("^>="; "")' packages/cspell/package.json)
+            VERSION=$(jq -r '.runtimes[env.RUNTIME] | sub("^>="; "")' packages/cspell/package.json)
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
