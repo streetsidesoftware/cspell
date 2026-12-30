@@ -7,11 +7,12 @@ import type {
     FileResourceContent,
 } from '../models/FileResource.js';
 import {
-    calcEncodingFromBom,
     decode,
     decodeToString,
+    detectTextEncoding,
     encodeString,
     isBinaryEncoding,
+    isEncodingEqual,
     isGZipped,
 } from './encode-decode.js';
 import { filenameFromUrl } from './filenameFromUrl.js';
@@ -175,8 +176,8 @@ export async function decodeFileResource(
     const storedTextEncoding = isBinaryEncoding(stored) ? undefined : stored;
     const textEncoding = isBinaryEncoding(encoding) ? undefined : (encoding ?? storedTextEncoding);
     if (typeof content !== 'string' && textEncoding) {
-        const actualEncoding = calcEncodingFromBom(content) ?? storedTextEncoding ?? textEncoding;
-        if (!isSameEncoding(actualEncoding, textEncoding)) {
+        const actualEncoding = detectTextEncoding(content) ?? storedTextEncoding ?? textEncoding;
+        if (!isEncodingEqual(actualEncoding, textEncoding)) {
             content = decodeToString(content, actualEncoding);
         }
     }
@@ -190,10 +191,6 @@ async function decodeContent(
 ): Promise<FileResourceContent> {
     const data = await decompress(content);
     return isBinaryEncoding(encoding) ? decompress(decodeBinaryEncoding(data, encoding)) : data;
-}
-
-function isSameEncoding(a: TextEncoding, b: TextEncoding): boolean {
-    return a.replace('-', '') === b.replace('-', '');
 }
 
 /** Decode the characters of `base64`, `base64url`, or `hex` into bytes. Any other bytes are returned as they are. */
