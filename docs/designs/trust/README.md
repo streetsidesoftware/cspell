@@ -63,7 +63,7 @@ it imports apply at every level. Its JavaScript and TypeScript imports run only 
 ## Where a search for a package starts
 
 This part isn't settled yet. The order below is how CSpell works today. Which of these places a search may start from at
-`low` and `zero` is still to be decided.
+`low` and `zero` is being decided one category at a time.
 
 A config can import a package, such as a dictionary. CSpell looks for it from the most specific place to the most
 general, and uses the first one it finds:
@@ -90,6 +90,11 @@ The places fall into categories. Each can be several folders, worked out for eac
 | Configs that CSpell finds               | One for each.                                                        |
 | The global npm and Yarn folders         | One for each package manager.                                        |
 | The current folder                      | One. A reporter specified with `--reporter` is looked up here first. |
+
+Decided so far:
+
+- **The global npm and Yarn folders:** a search may use them at every level, as it does today. The user chose what to
+  install there, and it isn't part of the project being checked.
 
 ## Yarn Plug'n'Play
 

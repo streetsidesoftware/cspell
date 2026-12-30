@@ -26,7 +26,7 @@ source of truth.
 
 ## Open questions
 
-- From which categories may a search start at `low` and `zero`? See
+- From which categories may a search start at `low` and `zero`? The global npm and Yarn folders are settled. See
   [Where a search for a package starts](./README.md#where-a-search-for-a-package-starts).
 - What is each step of the package lookup for? Some projects may depend on one, such as pnpm projects or packages in a
   parent folder.
