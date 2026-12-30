@@ -27,8 +27,9 @@ source of truth.
 
 ## Open questions
 
-- In v11, `yarn cspell` stops in every project that uses Plug'n'Play until the user adds `--trust-level full`. Is that
-  what we want there? Settle it with the v11 change.
+- In v11, `yarn cspell` stops in every project that uses Plug'n'Play until the user adds `--trust-level full`. So
+  does `yarn dlx cspell`, even in a project that doesn't use Yarn. Is that what we want there? Settle it with the v11
+  change.
 - Were the default dictionaries ever looked up from where cspell runs?
 - If config files get a trust setting later: when config settings merge, which file's setting takes precedence? People
   will want trust settings in their own config, the one they use. Other people's files are the hard part.

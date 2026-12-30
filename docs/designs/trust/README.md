@@ -70,7 +70,8 @@ CSpell works with Plug'n'Play only at `full`. At `low` and `zero`:
 - CSpell doesn't run a Plug'n'Play file, not even for a specified config. An import that needs one is an error, the same
   as any import that can't be found.
 - When Plug'n'Play is already active, CSpell stops with an error before it checks any file. It's active when CSpell is
-  started through Yarn in a project that uses it. A specified JavaScript config can also activate it.
+  started through Yarn in a project that uses it, and usually with `yarn dlx`. A specified JavaScript config can also
+  activate it.
 
 The same applies to the API. Plug'n'Play stays active until the process ends, so after a call at `full` that used it, a
 call at a lower level in the same process is an error.
@@ -157,7 +158,7 @@ There, `--trust-level full` is how to opt in to running all config code and to r
 The files being checked are often written by someone else, as the Why describes, so running their code should be a
 choice.
 
-A project that uses Yarn Plug'n'Play then needs `--trust-level full`.
+A project that uses Yarn Plug'n'Play then needs `--trust-level full`, and so does `yarn dlx cspell` in most projects.
 
 ## Other hosts keep their own default
 
