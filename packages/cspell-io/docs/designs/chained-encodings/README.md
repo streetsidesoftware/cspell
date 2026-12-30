@@ -121,8 +121,8 @@ Each decoding step works on what the step before it gave:
 | A text encoding, such as `utf8` | Bytes. A string is preserved | A string |
 
 **A text encoding that is named is used.** The content isn't checked first. When the wrong one is named, the text is
-garbled. Code that doesn't know the text encoding leaves it out. It is then recognized from the content, as described
-under [Implicit encodings](#implicit-encodings).
+garbled. Code that doesn't know the text encoding leaves it out. It can then be recognized from the content, in the
+places described under [Implicit encodings](#implicit-encodings).
 
 For example, `base64, utf16le` is base64 that is stored as UTF-16. Decoding `utf16le` gives the base64 characters, and
 decoding `base64` gives the bytes they hold.
@@ -155,6 +155,8 @@ looked for anywhere else in a chain.
 - **A byte order mark and null bytes are used when the chain ends in `base64`, `base64url`, or `hex`.** Decoding those
   needs characters. For example, base64 characters can be stored as UTF-16, with an encoding that only says `base64`.
   Without a byte order mark or null bytes, they are read as UTF-8.
+
+Both can be found at the same end: first gzip, and then UTF-16.
 
 **A chain that is given to `decode` has its own end.** Implicit encodings are looked for there too. The chain describes
 what comes out after the chain of the file resource is decoded. The file resource says what it knows, and the caller
