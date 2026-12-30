@@ -13,7 +13,7 @@ export function assertSupportedRuntime(versions: NodeJS.ProcessVersions): void {
     if (versions.deno || versions.bun) return;
 
     applicationAssert(
-        semverSatisfies(versions.node, npmPackage.engines.node),
+        semverSatisfies(versions.node, npmPackage.engines.node, { includePrerelease: true }),
         `Unsupported NodeJS version (${versions.node}); ${npmPackage.engines.node} is required`,
     );
 }
