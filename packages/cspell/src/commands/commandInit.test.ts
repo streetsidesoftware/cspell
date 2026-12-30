@@ -145,13 +145,32 @@ describe('cspell init', () => {
         expect(JSON.parse(await initConfig('package.json'))).toEqual(packageJson);
     });
 
+    test.each`
+        option        | url
+        ${'--config'} | ${'https://['}
+        ${'--config'} | ${'http://'}
+        ${'--output'} | ${'https://['}
+        ${'--output'} | ${'http://'}
+    `('malformed URL $url with $option prints only the message', async ({ option, url }) => {
+        const result = runBin('--stdout', option, url);
+        await expect(result).rejects.toMatchObject({
+            code: 1,
+            stdout: `Invalid config file URL: "${url}"\n`,
+            stderr: '',
+        });
+    });
+
+    function runBin(...args: string[]) {
+        return execFileAsync(process.execPath, [path.join(pathPackageRoot, 'bin.mjs'), 'init', ...args], {
+            cwd: tempDir,
+        });
+    }
+
     describe('without a path', () => {
         const codeConfig = 'export default { words: ["one"] };\n';
 
         async function initHere(...args: string[]): Promise<void> {
-            await execFileAsync(process.execPath, [path.join(pathPackageRoot, 'bin.mjs'), 'init', ...args], {
-                cwd: tempDir,
-            });
+            await runBin(...args);
         }
 
         function readHere(fileName: string): Promise<string> {
