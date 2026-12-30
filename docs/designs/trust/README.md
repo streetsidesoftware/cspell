@@ -65,6 +65,16 @@ it imports apply at every level. Its JavaScript and TypeScript imports run only 
 This part isn't settled yet. The order below is how CSpell works today. Which of these places a search may start from at
 `low` and `zero` is being decided one category at a time.
 
+The config loader keeps two lists of folders, because they answer different questions:
+
+- **Where JavaScript may run:** a JavaScript or TypeScript config runs only when it is in one of these folders, or below
+  one.
+- **Where a search may start:** a search for a package starts only from one of these folders.
+
+The first list exists today. The second is new. The lists can share folders, but neither follows from the other.
+
+Only an import by package name starts a search. An import by path or URL names the file itself.
+
 A config can import a package, such as a dictionary. CSpell looks for it from the most specific place to the most
 general, and uses the first one it finds:
 
@@ -81,15 +91,15 @@ in the tree.
 
 The places fall into categories. Each can be several folders, worked out for each run:
 
-| Category                                | Folders                                                              |
-| --------------------------------------- | -------------------------------------------------------------------- |
-| CSpell's own packages                   | One for each package that looks something up.                        |
-| Specified configs                       | One for each.                                                        |
-| Configs that a specified config imports | One for each.                                                        |
-| The user's global config                | One. `cspell link` saves full paths, so these need no search.        |
-| Configs that CSpell finds               | One for each.                                                        |
-| The global npm and Yarn folders         | One for each package manager.                                        |
-| The current folder                      | One. A reporter specified with `--reporter` is looked up here first. |
+| Category                                | Folders                                                                                   |
+| --------------------------------------- | ----------------------------------------------------------------------------------------- |
+| CSpell's own packages                   | One for each package that looks something up.                                             |
+| Specified configs                       | One for each.                                                                             |
+| Configs that a specified config imports | One for each.                                                                             |
+| The user's global config                | One. `cspell link` saves full paths, so these need no search.                             |
+| Configs that CSpell finds               | One for each.                                                                             |
+| The global npm and Yarn folders         | One for each package manager.                                                             |
+| The current folder                      | One. Used for a reporter specified with `--reporter`, and for a config loaded from a URL. |
 
 Decided so far:
 

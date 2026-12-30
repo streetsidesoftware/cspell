@@ -28,6 +28,8 @@ source of truth.
 
 - From which categories may a search start at `low` and `zero`? The global folders and found configs are settled. See
   [Where a search for a package starts](./README.md#where-a-search-for-a-package-starts).
+- Where does a search start for a config loaded from a URL? It has no folder of its own, so today the search starts from
+  the current folder. Tested on 2026-12-30.
 - What is each step of the package lookup for? Some projects may depend on one, such as pnpm projects or packages in a
   parent folder.
 - What do the VS Code extension and the ESLint plugin do with Plug'n'Play? The extension's code was read, not run. The
