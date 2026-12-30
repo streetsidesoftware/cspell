@@ -66,8 +66,8 @@ For an encoding chain `x`:
 | [Write](#writing)         | Encodes, and gives the bytes to the host. Gives back a reference with the encoding.   |
 
 The rules for [encodings](#encodings) and [implicit encodings](#implicit-encodings) apply to all of them, except that
-`getText()` doesn't decode the chain, or gzip that isn't named, and `encode` doesn't look for gzip. The four methods
-don't depend on the host.
+`getText()` never decodes the chain or gzip, and `encode` doesn't look for gzip. The four methods don't depend on the
+host.
 
 **Code gets what it asks for.** `cspell-io` covers the usual cases. It doesn't check whether a call makes sense, and
 doesn't guess what the caller meant. Code that has unusual content is responsible for decoding it further.
@@ -190,7 +190,7 @@ someone who names `utf16le` or `utf16be` already said which one it is.
 - **Further layers of gzip stay.** Data that was compressed three times, with no encoding on the file resource, takes
   three calls to `decode()`.
 - **A byte order mark or null bytes alone don't turn data into a string.** The data is preserved.
-- **`getText()` doesn't decode gzip.** It doesn't decode the chain.
+- **`getText()` doesn't decode gzip.** It gives the compressed data as base64.
 - **`encode` doesn't look for gzip.** Content that is compressed needs `gzip` in its chain.
 - **A read with `decode: false` applies none of them.** It gives back the content as it is stored.
 
@@ -346,7 +346,8 @@ as the result of a read.
 **It doesn't decode the chain.** That is what `decode` is for.
 
 - When the content is a string, it gives that string.
-- When the content is bytes, it reads them in the text encoding that the caller names, or else as UTF-8.
+- When the content is gzip data, it gives that data as base64.
+- When the content is any other bytes, it reads them in the text encoding that the caller names, or else as UTF-8.
 
 **It doesn't use the encoding of the file resource.** For a string that is labeled `base64`, it gives the same string.
 
@@ -357,8 +358,12 @@ one that the caller names.
 null bytes where UTF-16 has them, `getText()` reads the text as UTF-16. Word lists made on Windows can be UTF-16 without
 a byte order mark.
 
-**It gives a string, also when the bytes aren't text.** On content that is still compressed, the string is meaningless,
-the same as when any other file API reads a gzip file as UTF-8.
+**Gzip data is recognized by its first bytes**, whatever the encoding of the file resource says, or the one that the
+caller names. Read as text, the data would be lost. As base64, all of it is still there. Text that is labeled `gzip`,
+but was already decompressed, is read as text.
+
+**It gives a string, also when the bytes aren't text.** Other data, such as a compiled dictionary, gives garbled text,
+the same as with any other file API. That isn't an error.
 
 **It has to stay synchronous.** Code that uses it can't wait. That is also why it can't decode the chain.
 
@@ -370,7 +375,10 @@ the same as when any other file API reads a gzip file as UTF-8.
 | UTF-16 with a byte order mark    | None     | `getText()`                      | The text                      |
 | UTF-16 without a byte order mark | None     | `getText()` or `getText('utf8')` | The text                      |
 | UTF-16 without a byte order mark | None     | `getText('utf16le')`             | The text                      |
-| Compressed text                  | `gzip`   | `getText()`                      | A meaningless string          |
+| Compressed text                  | `gzip`   | `getText()`                      | The compressed data as base64 |
+| Compressed text                  | None     | `getText()`                      | The compressed data as base64 |
+| Text, already decompressed       | `gzip`   | `getText()`                      | The text                      |
+| A compiled dictionary            | None     | `getText()`                      | Garbled text                  |
 
 ## `getBytes`
 

@@ -104,7 +104,7 @@ source of truth.
 - `getText()` decodes base64, and fails on compressed content. Both came with [#9931], which isn't released. In v10.7.0,
   it gave a string as it was, and used the encoding of the file resource for bytes when the caller named none. It also
   decompressed bytes. The design goes back to giving a string as it is, but doesn't use the encoding of the file
-  resource, and doesn't decompress.
+  resource, and gives compressed bytes as base64.
 - When no text encoding is named and there is no byte order mark, `getText()` looks for a null byte in the first two
   bytes to recognize UTF-16. The design also does that when `utf8` is named, as v10.7.0 did.
 - A read through the virtual file system with the default provider decodes twice: once in `CSpellIO`, and once in the
