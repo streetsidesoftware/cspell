@@ -3,8 +3,8 @@ import * as Stream from 'node:stream';
 import { promisify } from 'node:util';
 import * as zlib from 'node:zlib';
 
-import type { BufferEncoding, BufferEncodingExt } from '../../common/BufferEncoding.js';
 import { encoderTransformer } from '../../common/transformers.js';
+import type { BufferEncoding } from '../../models/BufferEncoding.js';
 
 const pipeline = promisify(Stream.pipeline);
 
@@ -19,7 +19,7 @@ export function writeToFile(
 export function writeToFileIterable(
     filename: string,
     data: Iterable<string> | AsyncIterable<string>,
-    encoding?: BufferEncodingExt,
+    encoding?: BufferEncoding,
 ): Promise<void> {
     const stream = Stream.Readable.from(encoderTransformer(data, encoding));
     const zip = /\.gz$/.test(filename) ? zlib.createGzip() : new Stream.PassThrough();
