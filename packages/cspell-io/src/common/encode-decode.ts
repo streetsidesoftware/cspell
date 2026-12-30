@@ -94,6 +94,19 @@ export function decode(data: TArrayBufferView, encoding?: BufferEncoding): strin
     return result;
 }
 
+const textEncodings: Record<TextEncoding, true> = {
+    'utf-16be': true,
+    'utf-16le': true,
+    'utf-8': true,
+    utf16be: true,
+    utf16le: true,
+    utf8: true,
+};
+
+export function isTextEncoding(encoding: string | undefined): encoding is TextEncoding {
+    return encoding !== undefined && Object.hasOwn(textEncodings, encoding);
+}
+
 /**
  * Check if an encoding is for bytes, not for text.
  */

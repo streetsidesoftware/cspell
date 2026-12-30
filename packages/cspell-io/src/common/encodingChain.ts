@@ -15,26 +15,14 @@ import {
     isBinaryEncoding,
     isEncodingEqual,
     isGZipped,
+    isTextEncoding,
     UnsupportedEncodingError,
 } from './encode-decode.js';
 import { gunzip, gzip } from './gunzip/index.js';
 import { arrayBufferViewToBuffer } from './nodeBuffer.js';
 
 type Bytes = Uint8Array<ArrayBuffer>;
-type Container = BinaryEncoding | CompressionEncoding;
-
-const knownEncodings: Record<AnyEncoding, true> = {
-    base64: true,
-    base64url: true,
-    gzip: true,
-    hex: true,
-    'utf-16be': true,
-    'utf-16le': true,
-    'utf-8': true,
-    utf16be: true,
-    utf16le: true,
-    utf8: true,
-};
+type ContainerEncoding = BinaryEncoding | CompressionEncoding;
 
 /**
  * Decode a whole chain, from its end to its beginning.
@@ -101,7 +89,7 @@ export async function encodeChain(
     const encodings = parseEncodingChain(encoding);
     if (!encodings.length) state = textToBytes(state);
     for (const next of encodings) {
-        state = isTextEncoding(next) ? applyTextEncoding(state, next) : await applyContainer(state, next);
+        state = isTextEncoding(next) ? applyTextEncoding(state, next) : await applyContainerEncoding(state, next);
     }
     return { content: state.content, encoding: formatEncodingChain(state.chain) };
 }
@@ -122,7 +110,7 @@ function applyTextEncoding(state: EncodeState, encoding: TextEncoding): EncodedB
     return { content: convertText(state.content, current, encoding), chain: [...rest, encoding] };
 }
 
-async function applyContainer(state: EncodeState, encoding: Container): Promise<EncodeState> {
+async function applyContainerEncoding(state: EncodeState, encoding: ContainerEncoding): Promise<EncodeState> {
     const { content, chain } = textToBytes(state);
     const encoded = encoding === 'gzip' ? await gzip(content) : arrayBufferViewToBuffer(content).toString(encoding);
     return { content: encoded, chain: [...chain, encoding] };
@@ -142,11 +130,7 @@ function convertText(content: FileResourceContent, from: TextEncoding | undefine
 
 function textEncodingAtEnd(chain: readonly AnyEncoding[]): TextEncoding | undefined {
     const last = chain.at(-1);
-    return last && isTextEncoding(last) ? last : undefined;
-}
-
-function isTextEncoding(encoding: AnyEncoding): encoding is TextEncoding {
-    return encoding !== 'gzip' && !isBinaryEncoding(encoding);
+    return isTextEncoding(last) ? last : undefined;
 }
 
 function parseEncodingChain(chain: EncodingChain | undefined): AnyEncoding[] {
@@ -159,7 +143,8 @@ function parseEncodingChain(chain: EncodingChain | undefined): AnyEncoding[] {
 }
 
 function assertEncoding(name: string): asserts name is AnyEncoding {
-    assertWithError(Object.hasOwn(knownEncodings, name), UnsupportedEncodingError, name);
+    const isKnown = isTextEncoding(name) || isBinaryEncoding(name) || name === 'gzip';
+    assertWithError(isKnown, UnsupportedEncodingError, name);
 }
 
 function formatEncodingChain(chain: readonly AnyEncoding[]): EncodingChain | undefined {

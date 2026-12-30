@@ -3,7 +3,14 @@ import { Buffer } from 'node:buffer';
 
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-import { decode, decodeToString, encodeString, isEncodingEqual } from './encode-decode.js';
+import {
+    decode,
+    decodeToString,
+    encodeString,
+    isBinaryEncoding,
+    isEncodingEqual,
+    isTextEncoding,
+} from './encode-decode.js';
 
 const samples = ['This is a bit of text'];
 
@@ -140,6 +147,22 @@ describe('encode-decode', () => {
         ${'base64'}   | ${'base64url'} | ${false}
     `('isEncodingEqual $a $b', ({ a, b, expected }) => {
         expect(isEncodingEqual(a, b)).toBe(expected);
+    });
+
+    test.each`
+        encoding      | isText   | isBinary
+        ${'utf8'}     | ${true}  | ${false}
+        ${'utf-16be'} | ${true}  | ${false}
+        ${'base64'}   | ${false} | ${true}
+        ${'hex'}      | ${false} | ${true}
+        ${'gzip'}     | ${false} | ${false}
+        ${'zip'}      | ${false} | ${false}
+        ${'toString'} | ${false} | ${false}
+        ${''}         | ${false} | ${false}
+        ${undefined}  | ${false} | ${false}
+    `('isTextEncoding and isBinaryEncoding $encoding', ({ encoding, isText, isBinary }) => {
+        expect(isTextEncoding(encoding)).toBe(isText);
+        expect(isBinaryEncoding(encoding)).toBe(isBinary);
     });
 });
 
