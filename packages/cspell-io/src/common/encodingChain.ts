@@ -1,4 +1,5 @@
 /* eslint-disable unicorn/text-encoding-identifier-case */
+import { assertWithError } from '../errors/assert.js';
 import type { ChainEncoding, EncodingChain, TextEncoding } from '../models/BufferEncoding.js';
 import type { FileResourceContent } from '../models/FileResource.js';
 import {
@@ -149,7 +150,7 @@ function parseEncodingChain(chain: EncodingChain | undefined): ChainEncoding[] {
 }
 
 function assertChainEncoding(name: string): asserts name is ChainEncoding {
-    if (!Object.hasOwn(knownEncodings, name)) throw new UnsupportedEncodingError(name);
+    assertWithError(Object.hasOwn(knownEncodings, name), UnsupportedEncodingError, name);
 }
 
 function formatEncodingChain(chain: readonly ChainEncoding[]): EncodingChain | undefined {
