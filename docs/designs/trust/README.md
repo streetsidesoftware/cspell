@@ -65,25 +65,17 @@ it imports apply at every level. Its JavaScript and TypeScript imports run only 
 With Plug'n'Play, Yarn doesn't create `node_modules`. It writes a file, `.pnp.cjs`, that tells Node.js where each
 package is. When a config sets `usePnP`, CSpell runs the nearest one, so that the config can import from those packages.
 
-That file is code, so it follows the same rule as a config file that is code:
+CSpell works with Plug'n'Play only at `full`. At `low` and `zero`:
 
-| Level  | A config that sets `usePnP`                                        |
-| ------ | ------------------------------------------------------------------ |
-| `full` | The Plug'n'Play file runs.                                         |
-| `low`  | It runs for a specified config, and not for one that CSpell finds. |
-| `zero` | It doesn't run.                                                    |
+- CSpell doesn't run a Plug'n'Play file, not even for a specified config. An import that needs one is an error, the same
+  as any import that can't be found.
+- When Plug'n'Play is already active, CSpell stops with an error before it checks any file. It's active when CSpell is
+  started through Yarn in a project that uses it. A specified JavaScript config can also activate it.
 
-At `low`, the file is part of what a specified config brings in. That config can already import any JavaScript file, so
-a separate rule for this one would only break imports.
+The same applies to the API. Plug'n'Play stays active until the process ends, so after a call at `full` that used it, a
+call at a lower level in the same process is an error.
 
-When the file doesn't run, `usePnP` is ignored without an error. An import that only Plug'n'Play can find is then an
-error, the same as any import that can't be found.
-
-When CSpell is started through Yarn, such as with `yarn cspell`, Yarn has already loaded the file. The imports then work
-at every level. The trust level covers what CSpell runs, not what was loaded before it started.
-
-Once CSpell runs the file, it applies until the process ends. For a program that calls the API more than once, it also
-applies to later calls, whatever their level.
+A Yarn project that uses `node_modules` isn't affected.
 
 ## Reporters
 
@@ -165,8 +157,7 @@ There, `--trust-level full` is how to opt in to running all config code and to r
 The files being checked are often written by someone else, as the Why describes, so running their code should be a
 choice.
 
-A Yarn project whose config needs Plug'n'Play for an import then gets an error when CSpell isn't started through Yarn,
-such as from a global install. Starting it through Yarn works, and so does specifying the config.
+A project that uses Yarn Plug'n'Play then needs `--trust-level full`.
 
 ## Other hosts keep their own default
 
