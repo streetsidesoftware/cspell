@@ -84,7 +84,7 @@ Checked 2026-12-23:
 
 ### One shared resolver
 
-Agreed 2026-12-30. Everything in cspell that searches for a module uses one shared `FileResolver`, and the resolver holds
+Agreed 2026-12-30. Everything in cspell that searches for a module uses one shared `FileResolver`. The resolver holds
 the "load modules from" list. With no list, it works as it does today.
 
 - The config loader already has its own `FileResolver`, for imports and the default dictionaries.
