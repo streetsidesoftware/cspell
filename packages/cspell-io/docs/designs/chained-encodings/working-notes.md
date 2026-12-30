@@ -9,17 +9,15 @@ source of truth.
 
 - One builder session builds the design in two pull requests. Each one is correct on its own, without temporary code.
   The first has only new code that nothing uses yet. The second makes everything use it.
-- The first one is in review: [#9956]. The second starts once it is merged.
-- The open question below is about a case that cspell doesn't have. It doesn't hold up the build.
+- The first one is merged: [#9956]. The second one is in review: [#9971].
 
 ## To do
 
 - [ ] Make base64 and hex work in a browser. They use `node:buffer` today.
 - [ ] Test compressing in a browser. It is written to work there, but `encode` can't be loaded in a browser until base64
       and hex work there.
-- [ ] Add encoding chains: the type of a chain, and functions that decode and encode one, with gzip. Nothing uses them
-      yet, and the package doesn't export the type. In review: [#9956].
-- [ ] Use them everywhere, in one pull request:
+- [x] Add encoding chains: the type of a chain, and functions that decode and encode one, with gzip ([#9956]).
+- [ ] Use them everywhere, in one pull request. In review: [#9971].
   - [ ] File resources and references accept a chain. File resources get `decode` and `encode`. The package exports the
         type.
   - [ ] `getBytes()` uses `decode`.
@@ -34,11 +32,6 @@ source of truth.
 - [ ] Update the description of [#9931] if the design is built before the next release. It is used in the release notes.
       What it says about `getText()`, the encoding after a read, the encoding that `getBytes()` uses, gzip inside
       base64, and a byte order mark that is used instead of a named encoding is different in the design.
-
-## Open question
-
-- Where does a host name an encoding it added: in the reference that a write gives back, or when the file is read? If it
-  did both, the encoding would count twice. No host in cspell needs it: gzip is detected.
 
 ## Ideas for later
 
@@ -60,9 +53,8 @@ source of truth.
 - When bytes already are in the text encoding that `encode` is asked for, they are preserved. So `encode('utf16le')`
   adds no byte order mark to UTF-16 bytes that are labeled `utf16le`. Only the names are compared, not the content.
 - The code already calls containers binary encodings. Those names stay.
-- A read gives back a `DecodableTextFileResource`, so its result has `decode` and `encode`. `TextFileResource` gets no
-  new methods. The doc comments of `getText()` change in both, because the encoding of the file resource isn't used, and
-  compressed content is given as base64.
+- The doc comments of `getText()` change, because the encoding of the file resource isn't used, and compressed content
+  is given as base64.
 - `decodeFileResource` is exported from the package, so it stays. It calls `decode`.
 - With an encoding, `encode` gives what the last encoding gives: a string for `base64`, `base64url`, and `hex`, and
   bytes for `gzip` and text encodings.
@@ -74,6 +66,10 @@ source of truth.
 - When a read gets an encoding in its options and one in the file reference, the one in the options replaces the other,
   as today. Nothing in cspell passes both.
 - The `charset` that a server sends isn't used, as today.
+- A host names an encoding that it added when the file is read. The encoding in the reference that a host gives back
+  from a write isn't used. If a host repeats the encoding that the caller gives, it is decoded twice.
+- The reference that a write gives back says `utf8` for a string without an encoding. After a write to a `.gz` file, it
+  doesn't say `gzip`, because a read recognizes it.
 - A write to a file whose name ends in `.gz` still compresses the content, unless it already is compressed, as today. It
   keeps using `node:zlib` for that. Only the Node.js version of `CSpellIO` does it, and it keeps working in versions of
   Bun that don't have `CompressionStream`.
@@ -91,6 +87,9 @@ source of truth.
   git's own worktree files, which is right. Code outside this repo that names `utf8` for UTF-16 text gets garbled text.
 - A `gzip` that is named is always decoded, the same as any other encoding. Content that isn't gzip is an error. Before,
   the design skipped that step. That isn't needed, because gzip that isn't named is recognized, and it hid mistakes.
+- `readFile` in the `CSpellIO` and `VFileSystem` interfaces still returns a `TextFileResource`, which gets no new
+  methods. So code with its own implementation needs no change. What `cspell-io` itself reads is a `CFileResource`, with
+  `decode` and `encode`. For any other file resource, `createTextFileResource` gives one.
 
 ## Notes
 
@@ -152,3 +151,4 @@ special case. It also needed a rule for compressed content inside base64.
 
 [#9931]: https://github.com/streetsidesoftware/cspell/pull/9931
 [#9956]: https://github.com/streetsidesoftware/cspell/pull/9956
+[#9971]: https://github.com/streetsidesoftware/cspell/pull/9971

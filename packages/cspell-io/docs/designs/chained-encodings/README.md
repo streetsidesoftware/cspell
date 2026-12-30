@@ -414,6 +414,10 @@ rules of its own.
 **That keeps `getText()` synchronous.** Decoding is asynchronous, so it has to be done before code gets the file
 resource.
 
+**A read by `cspell-io` gives back a file resource with `decode` and `encode`.** Code that provides its own way to
+read files doesn't have to do that. The methods ask nothing new of it. Code that gets a file resource without them can
+create one that has them.
+
 **The `decode` option can disable the decoding.** With `decode: false`, the read gives back the original file resource,
 with nothing decoded. Its encoding holds what the caller and the host know.
 
