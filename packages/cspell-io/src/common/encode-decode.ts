@@ -22,13 +22,13 @@ const encoderUTF8 = new TextEncoder();
 
 export type TypedArrayView = TArrayBufferView<ArrayBuffer>;
 
-export function decodeUtf16LE(data: TypedArrayView): string {
+function decodeUtf16LE(data: TypedArrayView): string {
     const buf = toUint8Array(data);
     const bom = (buf[0] << 8) | buf[1];
     return decoderUTF16LE.decode(bom === BOM_LE ? buf.subarray(2) : buf);
 }
 
-export function decodeUtf16BE(data: TypedArrayView): string {
+function decodeUtf16BE(data: TypedArrayView): string {
     const buf = toUint8Array(data);
     const bom = (buf[0] << 8) | buf[1];
     return decoderUTF16BE.decode(bom === BOM_BE ? buf.subarray(2) : buf);
@@ -126,11 +126,11 @@ export function encodeString(str: string, encoding?: BufferEncoding, bom?: boole
     return NodeBuffer.from(str, encoding);
 }
 
-export function encodeUtf16LE(str: string, bom = true): Uint8Array<ArrayBuffer> {
+function encodeUtf16LE(str: string, bom = true): Uint8Array<ArrayBuffer> {
     return encodeUtf16(str, bom, true);
 }
 
-export function encodeUtf16BE(str: string, bom = true): Uint8Array<ArrayBuffer> {
+function encodeUtf16BE(str: string, bom = true): Uint8Array<ArrayBuffer> {
     return encodeUtf16(str, bom, false);
 }
 
