@@ -75,6 +75,9 @@ source of truth.
 - A write to a file whose name ends in `.gz` still compresses the content, unless it already is compressed, as today. It
   keeps using `node:zlib` for that. Only the Node.js version of `CSpellIO` does it, and it keeps working in versions of
   Bun that don't have `CompressionStream`.
+- A string that is written to a `data:` URL as UTF-8 gives the same URL as today. It says `charset=utf-8`, and short
+  text is readable in it. Bytes are written as base64, without a `charset`. So writing the bytes that `encode` gives
+  would change the URL of plain text, and nothing needs that.
 
 ## Decisions
 
@@ -121,9 +124,10 @@ source of truth.
   system writes it as UTF-8. With the design, both write it as UTF-16. Nothing in cspell writes such a string.
 - The virtual file system passes the content and its encoding to a registered provider as they are. The default provider
   drops the encoding. The design changes both.
-- Writing a string to a `data:` URL ignores its encoding. The characters are written as UTF-8, and the reference always
-  says `utf-8`. So a string labeled `base64` is read back as its characters, and one labeled `utf16le` isn't stored as
-  UTF-16. With `encode` before the write, the encoding is used and kept. Nothing in cspell writes such a string.
+- Writing a string to a `data:` URL ignores its encoding, unless the name ends in `.gz`. The characters are written as
+  UTF-8, and the reference says `utf-8`. So a string labeled `base64` is read back as its characters, and one labeled
+  `utf16le` isn't stored as UTF-16. With the design, the encoding is used and kept. Nothing in cspell writes such a
+  string.
 
 ### Edge cases
 
