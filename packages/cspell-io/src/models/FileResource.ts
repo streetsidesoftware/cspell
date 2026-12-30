@@ -106,7 +106,7 @@ export interface DecodableTextFileResource extends TextFileResource {
      *   the file resource's encoding, if it has one, and once at the end of `encoding`, if you give it. Without either,
      *   it is done once. To decompress further, call `decode` on the result.
      * - A byte order mark (BOM) overrides the text encoding.
-     * - If the text encoding is `utf8`, but the text is in UTF-16, it is read as UTF-16.
+     * - UTF-16 text is usually recognized, even if the text encoding is `utf8`.
      *
      * The file resource isn't changed.
      *
