@@ -8,7 +8,7 @@ source of truth.
 ## Where the work stands
 
 - The design is ready to build from. One builder session builds all of it, one pull request at a time.
-- The first step is in review: [#9956].
+- The first step is built and reviewed: [#9956]. The second builds on its code, and starts once it is merged.
 - It's best not to release between the steps. Until the last one is in, a chain or `gzip` is reported as an unsupported
   encoding by `getText()`, `getBytes()`, `decodeFileResource`, reading, and writing. So they can't use every result of
   `encode`.
@@ -17,9 +17,10 @@ source of truth.
 ## To do
 
 - [ ] Make base64 and hex work in a browser. They use `node:buffer` today.
-- [ ] Test compressing in a browser. It is written to work there.
+- [ ] Test compressing in a browser. It is written to work there, but `encode` can't be loaded in a browser until base64
+      and hex work there.
 - [ ] Build the design, in small pull requests, one at a time:
-  - [ ] The type of a chain, `decode`, and `encode`. Nothing uses the two methods yet. In review: [#9956].
+  - [ ] The type of a chain, `decode`, and `encode`. Nothing uses the two methods yet. Built in [#9956].
   - [ ] `getBytes()`, which uses `decode`.
   - [ ] Reading and writing, through the virtual file system and with `CSpellIO`. A read uses `decode`, has the `decode`
         option, and decodes once. `decodeFileResource` calls `decode`. A write uses `encode`, and the host gets only
@@ -76,7 +77,8 @@ source of truth.
 
 ## Decisions
 
-- Compressing has one version for Node.js and browsers. It uses `CompressionStream`.
+- Compressing has one version for Node.js and browsers. It uses `CompressionStream`. Where that is missing, `encode`
+  with `gzip` fails, and nothing is built for it.
 
 ## Notes
 
@@ -120,8 +122,8 @@ source of truth.
 - Text with a null byte as its first or second character is read as UTF-16 after `encode('utf8')` and `decode()`. That
   follows from the rule for null bytes. Normal text has none, so nothing is built for it.
 - Bun has `CompressionStream` since 1.3.3. In older versions, compressing with `encode` fails. A write to a file whose
-  name ends in `.gz` will fail there too, once writing uses `encode`. cspell itself doesn't start with Bun 1.2.17 or
-  older.
+  name ends in `.gz` works there today, and will fail once writing uses `encode`. To decide before reading and
+  writing are built: whether that is fine for writes too.
 
 ### Where it comes up
 
