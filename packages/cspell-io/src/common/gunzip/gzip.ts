@@ -1,17 +1,12 @@
-import { promisify } from 'node:util';
-import { gzip as zlibGzip } from 'node:zlib';
-
+/* eslint-disable n/no-unsupported-features/node-builtins */
 import type { TArrayBufferView } from '../../types.js';
-import { arrayBufferViewToBuffer } from '../nodeBuffer.js';
-
-const gzipToBuffer = promisify(zlibGzip);
 
 /**
- * Compress data anywhere `node:zlib` exists: everywhere but a browser.
+ * Compress data with only what a browser has.
  *
- * The result can share its `ArrayBuffer` with other data. Use its `byteOffset` and `byteLength` with its `buffer`.
+ * It also works in Node.js, Deno, and Bun 1.3.3 or newer. Older versions of Bun don't have `CompressionStream`.
  */
 export async function gzip(data: TArrayBufferView): Promise<Uint8Array<ArrayBuffer>> {
-    const buf = await gzipToBuffer(arrayBufferViewToBuffer(data));
-    return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
+    const stream = new Blob([data]).stream().pipeThrough(new CompressionStream('gzip'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
 }
