@@ -132,6 +132,17 @@ function convertText(content: FileResourceContent, from: TextEncoding | undefine
     return !from || isEncodingEqual(from, to) ? content : encodeString(decodeText(content, from), to);
 }
 
+/** Join chains into one. The encodings in the first chain were applied first. */
+export function joinEncodingChains(...chains: (EncodingChain | undefined)[]): EncodingChain | undefined {
+    return formatEncodingChain(chains.flatMap(parseEncodingChain));
+}
+
+/** Check if the content is stored as UTF-8 text, whatever that text holds. */
+export function endsWithUtf8(chain: EncodingChain | undefined): boolean {
+    const encoding = textEncodingAtEnd(parseEncodingChain(chain));
+    return !!encoding && isEncodingEqual(encoding, 'utf8');
+}
+
 function textEncodingAtEnd(chain: readonly AnyEncoding[]): TextEncoding | undefined {
     const last = chain.at(-1);
     return isTextEncoding(last) ? last : undefined;

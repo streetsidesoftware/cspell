@@ -70,7 +70,7 @@ export class GitIgnoreFile {
 
     static async loadGitignore(gitignore: string | URL, vfs: VFileSystem): Promise<GitIgnoreFile> {
         gitignore = toFileURL(gitignore);
-        const file = await vfs.readFile(gitignore, 'utf8');
+        const file = await vfs.readFile(gitignore);
         return this.parseGitignore(file.getText(), gitignore);
     }
 }

@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest';
 
 import type { FileResource } from '../models/FileResource.js';
 import { CFileResource, decodeFileResource, fromFileResource, renameFileResource } from './CFileResource.js';
-import { encodeString, isGZipped } from './encode-decode.js';
+import { encodeString } from './encode-decode.js';
 
 const gzip = promisify(zlib.gzip);
 
@@ -173,7 +173,7 @@ describe('CFileResource', () => {
 
             const cFileResource = CFileResource.from(new URL('https://example.com/file.txt.gz'), content);
             expect(cFileResource.content).toBe(content);
-            expect(() => cFileResource.getText()).toThrowError('Compressed content must be decompressed');
+            expect(cFileResource.getText()).toBe(content.toString('base64'));
 
             const fileData = await cFileResource.getBytes();
             expect([...fileData]).toEqual([...data]);
@@ -191,37 +191,30 @@ describe('CFileResource', () => {
         const utf8Bom = encodeString('\uFEFFhello');
         // The first character is `00 4E`, which looks like UTF-16BE.
         const leCjk = encodeString('一月', 'utf16le', false);
-        const toBase64 = (data: Uint8Array) => Buffer.from(data).toString('base64');
-        const toBase64Bytes = (data: Uint8Array) => encodeString(toBase64(data));
+        const gz = zlib.gzipSync('hello');
+        const gzBase64 = gz.toString('base64');
 
         test.each`
-            comment                                | content                 | stored         | encoding     | expected
-            ${'text'}                              | ${'hello'}              | ${undefined}   | ${undefined} | ${'hello'}
-            ${'text'}                              | ${'hello'}              | ${undefined}   | ${'utf16be'} | ${'hello'}
-            ${'text'}                              | ${'hello'}              | ${'utf16le'}   | ${'utf16be'} | ${'hello'}
-            ${'unknown, not UTF-16'}               | ${utf8}                 | ${undefined}   | ${undefined} | ${'hello'}
-            ${'unknown, UTF-16LE'}                 | ${le}                   | ${undefined}   | ${undefined} | ${'hello'}
-            ${'unknown, UTF-16BE'}                 | ${be}                   | ${undefined}   | ${undefined} | ${'hello'}
-            ${'unknown, passed'}                   | ${leCjk}                | ${undefined}   | ${'utf16le'} | ${'一月'}
-            ${'stored'}                            | ${leCjk}                | ${'utf16le'}   | ${undefined} | ${'一月'}
-            ${'stored, not the one passed'}        | ${leCjk}                | ${'utf16le'}   | ${'utf8'}    | ${'一月'}
-            ${'stored, not the one passed'}        | ${utf8}                 | ${'utf8'}      | ${'utf16be'} | ${'hello'}
-            ${'stored utf8 is not guessed'}        | ${le}                   | ${'utf8'}      | ${undefined} | ${'h\0e\0l\0l\0o\0'}
-            ${'passed utf8 is not guessed'}        | ${le}                   | ${undefined}   | ${'utf8'}    | ${'h\0e\0l\0l\0o\0'}
-            ${'BOM'}                               | ${leBom}                | ${undefined}   | ${undefined} | ${'hello'}
-            ${'BOM, not the one stored'}           | ${leBom}                | ${'utf8'}      | ${undefined} | ${'hello'}
-            ${'BOM, not the one stored'}           | ${beBom}                | ${'utf16le'}   | ${undefined} | ${'hello'}
-            ${'BOM, not the one passed'}           | ${beBom}                | ${undefined}   | ${'utf16le'} | ${'hello'}
-            ${'UTF-8 BOM, not the one stored'}     | ${utf8Bom}              | ${'utf16le'}   | ${undefined} | ${'hello'}
-            ${'base64 string'}                     | ${'aGVsbG8='}           | ${'base64'}    | ${undefined} | ${'hello'}
-            ${'base64url string'}                  | ${'aGVsbG8'}            | ${'base64url'} | ${undefined} | ${'hello'}
-            ${'hex string'}                        | ${'68656c6c6f'}         | ${'hex'}       | ${undefined} | ${'hello'}
-            ${'base64 bytes'}                      | ${toBase64Bytes(utf8)}  | ${'base64'}    | ${undefined} | ${'hello'}
-            ${'hex bytes'}                         | ${encodeString('6869')} | ${'hex'}       | ${undefined} | ${'hi'}
-            ${'UTF-16 behind base64'}              | ${toBase64(le)}         | ${'base64'}    | ${undefined} | ${'hello'}
-            ${'UTF-16 behind base64, passed'}      | ${toBase64(leCjk)}      | ${'base64'}    | ${'utf16le'} | ${'一月'}
-            ${'UTF-16 behind base64, passed'}      | ${toBase64Bytes(leCjk)} | ${'base64'}    | ${'utf16le'} | ${'一月'}
-            ${'BOM behind base64, not the passed'} | ${toBase64(beBom)}      | ${'base64'}    | ${'utf16le'} | ${'hello'}
+            comment                         | content                       | stored       | encoding     | expected
+            ${'string'}                     | ${'hello'}                    | ${undefined} | ${undefined} | ${'hello'}
+            ${'string'}                     | ${'hello'}                    | ${'utf16le'} | ${'utf16be'} | ${'hello'}
+            ${'base64 string'}              | ${'aGVsbG8='}                 | ${'base64'}  | ${undefined} | ${'aGVsbG8='}
+            ${'text'}                       | ${utf8}                       | ${undefined} | ${undefined} | ${'hello'}
+            ${'UTF-16LE'}                   | ${le}                         | ${undefined} | ${undefined} | ${'hello'}
+            ${'UTF-16BE'}                   | ${be}                         | ${undefined} | ${undefined} | ${'hello'}
+            ${'UTF-16LE with a BOM'}        | ${leBom}                      | ${undefined} | ${undefined} | ${'hello'}
+            ${'UTF-16BE with a BOM'}        | ${beBom}                      | ${undefined} | ${undefined} | ${'hello'}
+            ${'UTF-8 with a BOM'}           | ${utf8Bom}                    | ${undefined} | ${undefined} | ${'hello'}
+            ${'stored is not used'}         | ${le}                         | ${'utf8'}    | ${undefined} | ${'hello'}
+            ${'stored is not used'}         | ${utf8}                       | ${'base64'}  | ${undefined} | ${'hello'}
+            ${'passed'}                     | ${leCjk}                      | ${undefined} | ${'utf16le'} | ${'一月'}
+            ${'passed, not the stored'}     | ${leCjk}                      | ${'utf8'}    | ${'utf16le'} | ${'一月'}
+            ${'passed, without a BOM'}      | ${le}                         | ${undefined} | ${'utf8'}    | ${'h\0e\0l\0l\0o\0'}
+            ${'passed, not the BOM'}        | ${leBom}                      | ${undefined} | ${'utf8'}    | ${'\uFFFD\uFFFDh\0e\0l\0l\0o\0'}
+            ${'gzip'}                       | ${gz}                         | ${undefined} | ${undefined} | ${gzBase64}
+            ${'gzip'}                       | ${gz}                         | ${'gzip'}    | ${'utf8'}    | ${gzBase64}
+            ${'gzip, already decompressed'} | ${utf8}                       | ${'gzip'}    | ${undefined} | ${'hello'}
+            ${'not text'}                   | ${Buffer.from([0, 255, 254])} | ${undefined} | ${undefined} | ${'\u00FF\uFFFD'}
         `('$comment, stored: $stored, passed: $encoding', ({ content, stored, encoding, expected }) => {
             const file = CFileResource.from({ url, content, encoding: stored });
             expect(file.getText(encoding)).toBe(expected);
@@ -236,11 +229,6 @@ describe('CFileResource', () => {
             expect(file.getText('utf16le')).toBe('一月');
             expect(file.getText()).toBe(text);
         });
-
-        test('compressed content behind base64 is not decompressed', () => {
-            const file = CFileResource.from({ url, content: toBase64(zlib.gzipSync('hello')), encoding: 'base64' });
-            expect(() => file.getText()).toThrow('Compressed content must be decompressed');
-        });
     });
 
     describe('getBytes', () => {
@@ -250,19 +238,21 @@ describe('CFileResource', () => {
         const base64 = Buffer.from('hello').toString('base64');
 
         test.each`
-            comment                      | content                                | encoding     | expected
-            ${'text'}                    | ${'hello'}                             | ${undefined} | ${hello}
-            ${'text'}                    | ${'hello'}                             | ${'utf16le'} | ${encodeString('hello', 'utf16le')}
-            ${'bytes'}                   | ${hello}                               | ${undefined} | ${hello}
-            ${'bytes'}                   | ${encodeString('hello', 'utf16le')}    | ${'utf16le'} | ${encodeString('hello', 'utf16le')}
-            ${'base64 string'}           | ${base64}                              | ${'base64'}  | ${hello}
-            ${'base64 bytes'}            | ${encodeString(base64)}                | ${'base64'}  | ${hello}
-            ${'hex bytes'}               | ${encodeString('68656c6c6f')}          | ${'hex'}     | ${hello}
-            ${'gzip'}                    | ${gz}                                  | ${undefined} | ${hello}
-            ${'gzip, utf8'}              | ${gz}                                  | ${'utf8'}    | ${hello}
-            ${'gzip in a base64 string'} | ${gz.toString('base64')}               | ${'base64'}  | ${hello}
-            ${'gzip in base64 bytes'}    | ${encodeString(gz.toString('base64'))} | ${'base64'}  | ${hello}
-            ${'compressed base64 bytes'} | ${zlib.gzipSync(base64)}               | ${'base64'}  | ${hello}
+            comment                      | content                                | encoding          | expected
+            ${'text'}                    | ${'hello'}                             | ${undefined}      | ${hello}
+            ${'text'}                    | ${'hello'}                             | ${'utf16le'}      | ${hello}
+            ${'bytes'}                   | ${hello}                               | ${undefined}      | ${hello}
+            ${'UTF-16, named'}           | ${encodeString('hello', 'utf16le')}    | ${'utf16le'}      | ${hello}
+            ${'UTF-16, not named'}       | ${encodeString('hello', 'utf16le')}    | ${undefined}      | ${encodeString('hello', 'utf16le')}
+            ${'base64 string'}           | ${base64}                              | ${'base64'}       | ${hello}
+            ${'base64 bytes'}            | ${encodeString(base64)}                | ${'base64'}       | ${hello}
+            ${'hex bytes'}               | ${encodeString('68656c6c6f')}          | ${'hex'}          | ${hello}
+            ${'gzip'}                    | ${gz}                                  | ${undefined}      | ${hello}
+            ${'gzip, utf8'}              | ${gz}                                  | ${'utf8'}         | ${hello}
+            ${'gzip in a base64 string'} | ${gz.toString('base64')}               | ${'base64'}       | ${gz}
+            ${'gzip in base64 bytes'}    | ${encodeString(gz.toString('base64'))} | ${'base64'}       | ${gz}
+            ${'gzip, named'}             | ${gz.toString('base64')}               | ${'gzip, base64'} | ${hello}
+            ${'compressed base64 bytes'} | ${zlib.gzipSync(base64)}               | ${'base64'}       | ${hello}
         `('$comment, encoding: $encoding', async ({ content, encoding, expected }) => {
             const file = CFileResource.from({ url, content, encoding });
             const bytes = await file.getBytes();
@@ -343,77 +333,104 @@ describe('CFileResource', () => {
         });
     });
 
-    test.each`
-        content                                      | fileEncoding | encoding     | expected   | textEncoding
-        ${'hello'}                                   | ${undefined} | ${undefined} | ${'hello'} | ${undefined}
-        ${Buffer.from('hello')}                      | ${'utf8'}    | ${undefined} | ${'hello'} | ${'utf8'}
-        ${'aGVsbG8='}                                | ${'base64'}  | ${undefined} | ${'hello'} | ${undefined}
-        ${'aGVsbG8='}                                | ${'base64'}  | ${'utf8'}    | ${'hello'} | ${'utf8'}
-        ${'aGVsbG8='}                                | ${undefined} | ${'base64'}  | ${'hello'} | ${undefined}
-        ${Buffer.from('aGVsbG8=')}                   | ${'base64'}  | ${'base64'}  | ${'hello'} | ${undefined}
-        ${Buffer.from('aGVsbG8=')}                   | ${'base64'}  | ${undefined} | ${'hello'} | ${undefined}
-        ${zlib.gzipSync('hello')}                    | ${undefined} | ${undefined} | ${'hello'} | ${undefined}
-        ${zlib.gzipSync('hello').toString('base64')} | ${'base64'}  | ${undefined} | ${'hello'} | ${undefined}
-    `(
-        'decodeFileResource $content, file: $fileEncoding, requested: $encoding',
-        async ({ content, fileEncoding, encoding, expected, textEncoding }) => {
-            const url = new URL('https://example.com/file.txt');
-            const file = await decodeFileResource({ url, content, encoding: fileEncoding }, encoding);
-            expect(file.getText()).toBe(expected);
-            expect(file.encoding).toBe(textEncoding);
-        },
-    );
-
-    describe('decodeFileResource, the encoding of the text', () => {
+    describe('decode', () => {
         const url = new URL('https://example.com/file.txt');
         const utf8 = encodeString('hello');
         const le = encodeString('hello', 'utf16le', false);
         const leBom = encodeString('hello', 'utf16le', true);
-        const beBom = encodeString('hello', 'utf16be', true);
-        const base64InUtf16 = encodeString('aGVsbG8=', 'utf16le', false);
-        const base64 = (data: Uint8Array) => Buffer.from(data).toString('base64');
+        const gz = zlib.gzipSync('hello');
+        const base64 = (data: string | Uint8Array) => Buffer.from(data).toString('base64');
 
         test.each`
-            comment                      | content          | stored       | encoding      | expected   | textEncoding
-            ${'different'}               | ${le}            | ${'utf16le'} | ${'utf8'}     | ${'hello'} | ${'utf8'}
-            ${'different'}               | ${utf8}          | ${'utf8'}    | ${'utf16be'}  | ${'hello'} | ${'utf16be'}
-            ${'different, already text'} | ${'hello'}       | ${'utf16le'} | ${'utf8'}     | ${'hello'} | ${'utf8'}
-            ${'same'}                    | ${le}            | ${'utf16le'} | ${'utf16le'}  | ${le}      | ${'utf16le'}
-            ${'same, other name'}        | ${le}            | ${'utf16le'} | ${'utf-16le'} | ${le}      | ${'utf-16le'}
-            ${'only stored'}             | ${le}            | ${'utf16le'} | ${undefined}  | ${le}      | ${'utf16le'}
-            ${'only passed'}             | ${le}            | ${undefined} | ${'utf16le'}  | ${le}      | ${'utf16le'}
-            ${'BOM, not the passed'}     | ${leBom}         | ${undefined} | ${'utf8'}     | ${'hello'} | ${'utf8'}
-            ${'BOM, not the stored'}     | ${beBom}         | ${'utf8'}    | ${undefined}  | ${'hello'} | ${'utf8'}
-            ${'BOM, the passed'}         | ${leBom}         | ${undefined} | ${'utf16le'}  | ${leBom}   | ${'utf16le'}
-            ${'BOM, unknown'}            | ${leBom}         | ${undefined} | ${undefined}  | ${leBom}   | ${undefined}
-            ${'BOM behind base64'}       | ${base64(leBom)} | ${'base64'}  | ${'utf8'}     | ${'hello'} | ${'utf8'}
-            ${'base64 in UTF-16'}        | ${base64InUtf16} | ${'utf16le'} | ${'base64'}   | ${utf8}    | ${undefined}
-        `(
-            '$comment, stored: $stored, passed: $encoding',
-            async ({ content, stored, encoding, expected, textEncoding }) => {
-                const file = await decodeFileResource({ url, content, encoding: stored }, encoding);
-                expect(typeof file.content).toBe(typeof expected);
-                expect([...file.content]).toEqual([...expected]);
-                expect(file.encoding).toBe(textEncoding);
-            },
-        );
+            comment                              | content                                    | stored                  | encoding          | expected
+            ${'string'}                          | ${'hello'}                                 | ${undefined}            | ${undefined}      | ${'hello'}
+            ${'string'}                          | ${'hello'}                                 | ${'utf16le'}            | ${'utf8'}         | ${'hello'}
+            ${'bytes'}                           | ${utf8}                                    | ${undefined}            | ${undefined}      | ${utf8}
+            ${'text'}                            | ${utf8}                                    | ${'utf8'}               | ${undefined}      | ${'hello'}
+            ${'text'}                            | ${utf8}                                    | ${undefined}            | ${'utf8'}         | ${'hello'}
+            ${'UTF-16 with a BOM'}               | ${leBom}                                   | ${undefined}            | ${undefined}      | ${leBom}
+            ${'gzip'}                            | ${gz}                                      | ${undefined}            | ${undefined}      | ${utf8}
+            ${'gzip'}                            | ${gz}                                      | ${undefined}            | ${'utf8'}         | ${'hello'}
+            ${'gzip, named by the caller'}       | ${gz}                                      | ${undefined}            | ${'utf8, gzip'}   | ${'hello'}
+            ${'base64'}                          | ${base64('hello')}                         | ${'base64'}             | ${undefined}      | ${utf8}
+            ${'base64, named by the caller'}     | ${base64('hello')}                         | ${undefined}            | ${'base64'}       | ${utf8}
+            ${'base64 twice'}                    | ${base64(base64('hello'))}                 | ${'base64'}             | ${'utf8, base64'} | ${'hello'}
+            ${'base64 as UTF-16'}                | ${Buffer.from(base64('hello'), 'utf16le')} | ${'utf16le'}            | ${'base64'}       | ${utf8}
+            ${'whole chain'}                     | ${base64(gz)}                              | ${'utf8, gzip, base64'} | ${undefined}      | ${'hello'}
+            ${'gzip that is not named'}          | ${base64(gz)}                              | ${'base64'}             | ${undefined}      | ${gz}
+            ${'gzip between the chains'}         | ${base64(gz)}                              | ${'base64'}             | ${'utf8'}         | ${'hello'}
+            ${'UTF-16 as named, not as its BOM'} | ${base64(leBom)}                           | ${'base64'}             | ${'utf8'}         | ${'\uFFFD\uFFFDh\0e\0l\0l\0o\0'}
+            ${'UTF-16'}                          | ${base64(le)}                              | ${'base64'}             | ${'utf16le'}      | ${'hello'}
+        `('$comment, stored: $stored, passed: $encoding', async ({ content, stored, encoding, expected }) => {
+            const original = CFileResource.from(url, content, stored, 'original.txt');
+            const file = await original.decode(encoding);
+            expect(typeof file.content).toBe(typeof expected);
+            expect([...file.content]).toEqual([...expected]);
+            expect(file.encoding).toBeUndefined();
+            expect(file.baseFilename).toBe('original.txt');
+            expect(original.content).toBe(content);
+            expect(original.encoding).toBe(stored);
 
-        test('getBytes gives the text in the new encoding', async () => {
-            const file = await decodeFileResource({ url, content: le, encoding: 'utf16le' }, 'utf8');
-            expect(await file.getBytes()).toEqual(utf8);
-            expect(file.getText()).toBe('hello');
+            const { content: decoded } = await decodeFileResource({ url, content, encoding: stored }, encoding);
+            expect(decoded).toEqual(file.content);
+        });
+
+        test('one layer of gzip in each call', async () => {
+            const file = CFileResource.from(url, zlib.gzipSync(gz));
+            const once = await file.decode();
+            expect(Buffer.from(once.content)).toEqual(gz);
+            expect((await once.decode()).getText()).toBe('hello');
+        });
+
+        test('gives the same file resource when nothing is left to decode', async () => {
+            const file = await CFileResource.from(url, gz).decode();
+            expect(await file.decode()).toBe(file);
+        });
+
+        test.each`
+            content    | stored       | encoding     | expected
+            ${'hello'} | ${undefined} | ${'gzip'}    | ${'The content is not gzip.'}
+            ${utf8}    | ${'gzip'}    | ${undefined} | ${'The content is not gzip.'}
+            ${'hello'} | ${undefined} | ${'latin1'}  | ${'Unsupported encoding: latin1'}
+        `('error $content, stored: $stored, passed: $encoding', async ({ content, stored, encoding, expected }) => {
+            await expect(CFileResource.from(url, content, stored).decode(encoding)).rejects.toThrow(expected);
         });
     });
 
-    test.each`
-        times | expected
-        ${1}  | ${false}
-        ${2}  | ${false}
-        ${3}  | ${true}
-    `('decodeFileResource content compressed $times times', async ({ times, expected }) => {
-        let content = Buffer.from('hello');
-        for (let i = 0; i < times; ++i) content = zlib.gzipSync(content);
-        const file = await decodeFileResource({ url: new URL('https://example.com/file.txt'), content });
-        expect(isGZipped(file.content)).toBe(expected);
+    describe('encode', () => {
+        const url = new URL('https://example.com/file.txt');
+        const utf8 = encodeString('hello');
+        const leBom = encodeString('hello', 'utf16le', true);
+
+        test.each`
+            content       | stored       | encoding     | expected                    | resultEncoding
+            ${'hello'}    | ${undefined} | ${undefined} | ${utf8}                     | ${'utf8'}
+            ${'hello'}    | ${'utf16le'} | ${undefined} | ${leBom}                    | ${'utf16le'}
+            ${'hello'}    | ${undefined} | ${'utf16le'} | ${leBom}                    | ${'utf16le'}
+            ${'hello'}    | ${undefined} | ${'base64'}  | ${'aGVsbG8='}               | ${'utf8, base64'}
+            ${'aGVsbG8='} | ${'base64'}  | ${undefined} | ${encodeString('aGVsbG8=')} | ${'base64, utf8'}
+            ${leBom}      | ${'utf16le'} | ${'utf8'}    | ${utf8}                     | ${'utf8'}
+        `('$content, stored: $stored, passed: $encoding', async (params) => {
+            const { content, stored, encoding, expected, resultEncoding } = params;
+            const original = CFileResource.from(url, content, stored, 'original.txt');
+            const file = await original.encode(encoding);
+            expect(typeof file.content).toBe(typeof expected);
+            expect([...file.content]).toEqual([...expected]);
+            expect(file.encoding).toBe(resultEncoding);
+            expect(file.baseFilename).toBe('original.txt');
+            expect(original.content).toBe(content);
+            expect(original.encoding).toBe(stored);
+        });
+
+        test('can be decoded again', async () => {
+            const file = await CFileResource.from(url, 'hello').encode('utf16le, gzip, base64');
+            expect(file.encoding).toBe('utf16le, gzip, base64');
+            expect((await file.decode()).content).toBe('hello');
+        });
+
+        test('gives the same file resource when there is nothing to encode', async () => {
+            const file = CFileResource.from(url, utf8);
+            expect(await file.encode()).toBe(file);
+        });
     });
 });

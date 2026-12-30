@@ -1,18 +1,18 @@
 import { getDefaultCSpellIO } from '../CSpellIONode.js';
 import { toError } from '../errors/index.js';
-import type { BufferEncoding } from '../models/BufferEncoding.js';
+import type { EncodingChain } from '../models/BufferEncoding.js';
 import type { Stats } from '../models/index.js';
 
 /**
  * Read the text of a file.
  *
- * - A gzip compressed file is decompressed.
- * - If the encoding is `base64`, `base64url`, or `hex`, the file is decoded.
+ * Gzip compressed content is decompressed, even if `encoding` doesn't say that it is compressed.
  *
  * @param filename - the file to read.
- * @param encoding - the encoding of the file. By default, UTF-16 is detected if possible, otherwise it uses `utf8`.
+ * @param encoding - the encoding of the file, if you know it, such as `utf8` or `utf8, base64`. It is always used, even
+ *   if the content looks different. By default, UTF-16 is detected if possible, otherwise it uses `utf8`.
  */
-export async function readFileText(filename: string | URL, encoding?: BufferEncoding): Promise<string> {
+export async function readFileText(filename: string | URL, encoding?: EncodingChain): Promise<string> {
     const fr = await getDefaultCSpellIO().readFile(filename, encoding);
     return fr.getText();
 }

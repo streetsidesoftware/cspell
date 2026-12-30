@@ -1,19 +1,24 @@
-import type { FileReference, TextFileResource, UrlOrFilename, UrlOrReference } from './models/FileResource.js';
+import type { DecodableTextFileResource, FileReference, UrlOrFilename, UrlOrReference } from './models/FileResource.js';
 import type { DirEntry, ReadFileOptionsOrEncoding, Stats } from './models/index.js';
 
 export interface CSpellIO {
     /**
-     * Read a file.
+     * Read a file, and decode its content.
      *
      * @param urlOrFilename - uri of the file to read
-     * @param options - optional options for reading the file.
+     * @param options - optional options for reading the file, or its encoding.
      */
-    readFile(urlOrFilename: UrlOrReference, options?: ReadFileOptionsOrEncoding): Promise<TextFileResource>;
+    readFile(urlOrFilename: UrlOrReference, options?: ReadFileOptionsOrEncoding): Promise<DecodableTextFileResource>;
     /**
-     * Write content to a file using utf-8 encoding.
+     * Write content to a file.
+     *
+     * A string is written in the text encoding at the end of the encoding in `urlOrFilename`, or else in `utf8`. Bytes are
+     * written as they are.
+     *
      * It will fail to write to non-file uris.
-     * @param urlOrFilename - uri
-     * @param content - string to write.
+     * @param urlOrFilename - uri, or a reference that also has the encoding of `content`.
+     * @param content - string or bytes to write.
+     * @returns a reference to read the file with. It has the encoding of the file.
      */
     writeFile(urlOrFilename: UrlOrReference, content: string | ArrayBufferView): Promise<FileReference>;
     /**

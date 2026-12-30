@@ -1,18 +1,18 @@
 import { isServiceResponseSuccess, ServiceBus } from '@cspell/cspell-service-bus';
 
 import { isFileReference, toFileReference, toFileResourceRequest } from './common/CFileReference.js';
-import { CFileResource, decodeFileResource } from './common/CFileResource.js';
+import { CFileResource } from './common/CFileResource.js';
 import { toReadFileOptions } from './common/readFileOptions.js';
 import { compareStats } from './common/stat.js';
 import type { CSpellIO } from './CSpellIO.js';
 import { ErrorNotImplemented } from './errors/errors.js';
 import { registerHandlers } from './handlers/node/file.js';
 import type {
+    DecodableTextFileResource,
     DirEntry,
     FileReference,
     ReadFileOptionsOrEncoding,
     Stats,
-    TextFileResource,
     UrlOrReference,
 } from './models/index.js';
 import { toFileURL, toURL, urlBasename, urlDirname } from './node/file/url.js';
@@ -26,24 +26,15 @@ export class CSpellIONode implements CSpellIO {
         registerHandlers(serviceBus);
     }
 
-    /**
-     * Read a file.
-     *
-     * - Gzip compressed content is decompressed.
-     * - If the encoding is `base64`, `base64url`, or `hex`, the content is decoded into bytes.
-     *
-     * @param urlOrFilename - the file to read
-     * @param options - optional options, or the encoding of the file
-     * @returns the file. Its `encoding` is the encoding of the text, or `undefined` if it is unknown.
-     */
-    readFile(urlOrFilename: UrlOrReference, options?: ReadFileOptionsOrEncoding): Promise<TextFileResource> {
+    readFile(urlOrFilename: UrlOrReference, options?: ReadFileOptionsOrEncoding): Promise<DecodableTextFileResource> {
         const readOptions = toReadFileOptions(options);
         const ref = toFileResourceRequest(urlOrFilename, readOptions?.encoding, readOptions?.signal);
         const res = this.serviceBus.dispatch(RequestFsReadFile.create(ref));
         if (!isServiceResponseSuccess(res)) {
             throw genError(res.error, 'readFile');
         }
-        return res.value.then((file) => decodeFileResource(file));
+        const file = res.value.then((file) => CFileResource.from(file));
+        return readOptions?.decode === false ? file : file.then((file) => file.decode());
     }
     readDirectory(urlOrFilename: string | URL): Promise<DirEntry[]> {
         const ref = toFileReference(urlOrFilename);

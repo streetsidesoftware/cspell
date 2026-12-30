@@ -2,6 +2,7 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { GlobMatcher } from 'cspell-glob';
+import { createVirtualFS } from 'cspell-io';
 import { describe, expect, test } from 'vitest';
 
 import { __testing__, GitIgnoreFile, GitIgnoreHierarchy, loadGitIgnore } from './GitIgnoreFile.js';
@@ -50,6 +51,14 @@ describe('GitIgnoreFile', () => {
     `('loadGitIgnoreFile', async ({ dir, expected }) => {
         const gif = await loadGitIgnore(dir);
         expect(gif?.gitignore?.toString()).toEqual(expected);
+    });
+
+    test('loadGitignore from UTF-16 with a byte order mark', async () => {
+        const vfs = createVirtualFS().fs;
+        const url = new URL('cspell-vfs:///repo/.gitignore');
+        await vfs.writeFile({ url, content: Buffer.from('\uFEFF*.log\n', 'utf16le') });
+        const file = await GitIgnoreFile.loadGitignore(url, vfs);
+        expect(file.matcher.patterns.map((p) => p.glob)).toContain('**/*.log');
     });
 
     test('loadGitIgnoreFile .gitignore', async () => {

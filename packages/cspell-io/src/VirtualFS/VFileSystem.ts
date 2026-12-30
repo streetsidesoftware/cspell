@@ -1,11 +1,11 @@
 import type {
-    BufferEncoding,
+    DecodableTextFileResource,
     DirEntry,
+    EncodingChain,
     FileReference,
     FileResource,
     ReadFileOptions,
     Stats,
-    TextFileResource,
 } from '../models/index.js';
 
 export type UrlOrReference = URL | FileReference;
@@ -27,22 +27,27 @@ export interface FileSystemProviderInfo {
 
 export interface VFileSystemCore {
     /**
-     * Read a file.
+     * Read a file, and decode its content.
      *
      * @param url - URL to read
      * @param encoding - optional encoding
      */
-    readFile(url: UrlOrReference, encoding: BufferEncoding): Promise<TextFileResource>;
+    readFile(url: UrlOrReference, encoding: EncodingChain): Promise<DecodableTextFileResource>;
     /**
-     * Read a file.
+     * Read a file, and decode its content.
      *
      * @param url - URL to read
      * @param options - options for reading the file.
      */
-    readFile(url: UrlOrReference, options?: ReadFileOptions | BufferEncoding): Promise<TextFileResource>;
+    readFile(url: UrlOrReference, options?: ReadFileOptions | EncodingChain): Promise<DecodableTextFileResource>;
     /**
-     * Write a file
+     * Write a file.
+     *
+     * A string is written in the text encoding at the end of the file's encoding, or else in `utf8`. Bytes are written as
+     * they are.
+     *
      * @param file - the file to write
+     * @returns a reference to read the file with. It has the encoding of the file.
      */
     writeFile(file: FileResource): Promise<FileReference>;
     /**

@@ -1,4 +1,3 @@
-/* eslint-disable unicorn/text-encoding-identifier-case */
 import type { Dirent, Stats as FsStats } from 'node:fs';
 import { promises as fs, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -8,12 +7,12 @@ import { gzip } from 'node:zlib';
 import type { Dispatcher, ServiceBus } from '@cspell/cspell-service-bus';
 import { createResponse, createResponseFail, isServiceResponseSuccess } from '@cspell/cspell-service-bus';
 
-import { encodeString, isBinaryEncoding, isGZipped } from '../../common/encode-decode.js';
+import { isGZipped } from '../../common/encode-decode.js';
+import { endsWithUtf8 } from '../../common/encodingChain.js';
 import { CFileResource } from '../../common/index.js';
-import { arrayBufferViewToBuffer } from '../../common/nodeBuffer.js';
 import { assert } from '../../errors/assert.js';
 import { toError } from '../../errors/index.js';
-import type { BufferEncoding, DirEntry, FileReference, Stats } from '../../models/index.js';
+import type { DirEntry, FileReference, FileResource, Stats } from '../../models/index.js';
 import { FileType } from '../../models/index.js';
 import { decodeDataUrl, guessMimeType, toDataUrl } from '../../node/dataUrl.js';
 import { fetchURL } from '../../node/file/fetch.js';
@@ -21,7 +20,6 @@ import { getStatHttp } from '../../node/file/stat.js';
 import { urlBasename } from '../../node/file/url.js';
 import { RequestFsReadFile, RequestFsStat, RequestFsStatSync, RequestFsWriteFile } from '../../requests/index.js';
 import { RequestFsReadDirectory } from '../../requests/RequestFsReadDirectory.js';
-import type { TArrayBufferView } from '../../types.js';
 
 const isGzFileRegExp = /\.gz($|[?#])/;
 
@@ -156,16 +154,16 @@ const handleRequestFsStatHttp = RequestFsStat.createRequestHandler(
  * Handle fs:writeFile
  */
 const handleRequestFsWriteFile = RequestFsWriteFile.createRequestHandler(
-    ({ params }) => createResponse(writeFile(params, params.content)),
+    ({ params }) => createResponse(writeFile(params)),
     undefined,
     'Node: fs.writeFile',
 );
 
-async function writeFile(fileRef: FileReference, content: string | TArrayBufferView): Promise<FileReference> {
-    const { url, baseFilename } = fileRef;
-    const resultRef: FileReference = { url, encoding: encodingToRead(fileRef, content), baseFilename };
-    await fs.writeFile(fileURLToPath(url), encodeContent(fileRef, content));
-    return resultRef;
+async function writeFile(file: FileResource): Promise<FileReference> {
+    const { url, baseFilename } = file;
+    const { content, encoding } = await CFileResource.from(file).encode();
+    await fs.writeFile(fileURLToPath(url), content);
+    return { url, encoding, baseFilename };
 }
 
 /**
@@ -173,20 +171,23 @@ async function writeFile(fileRef: FileReference, content: string | TArrayBufferV
  */
 const handleRequestFsWriteFileDataUrl = RequestFsWriteFile.createRequestHandler(
     (req, next) => {
-        const fileResource = req.params;
-        const { url, content } = fileResource;
-        if (url.protocol !== 'data:') return next(req);
-        const gz = isGZipped(content);
-        const baseFilename = fileResource.baseFilename || 'file.txt' + (gz ? '.gz' : '');
-        const mediaType = guessMimeType(baseFilename)?.mimeType || 'text/plain';
-        const dataUrl = toDataUrl(content, mediaType, [['filename', baseFilename]]);
-        // `toDataUrl` always writes a string as UTF-8.
-        const encoding = typeof content === 'string' ? 'utf-8' : fileResource.encoding;
-        return createResponse(Promise.resolve({ url: dataUrl, baseFilename, encoding }));
+        if (req.params.url.protocol !== 'data:') return next(req);
+        return createResponse(writeDataUrl(req.params));
     },
     undefined,
     'Node: fs.writeFile DataUrl',
 );
+
+async function writeDataUrl(file: FileResource): Promise<FileReference> {
+    const { content, encoding } = await CFileResource.from(file).encode();
+    const gz = isGZipped(content);
+    const baseFilename = file.baseFilename || 'file.txt' + (gz ? '.gz' : '');
+    const mediaType = guessMimeType(baseFilename)?.mimeType || 'text/plain';
+    // With a string, `toDataUrl` adds a `charset`, and keeps short text readable. It always writes it as UTF-8.
+    const data = typeof file.content === 'string' && endsWithUtf8(encoding) ? file.content : content;
+    const url = toDataUrl(data, mediaType, [['filename', baseFilename]]);
+    return { url, baseFilename, encoding };
+}
 
 /**
  * Handle fs:writeFile compressed
@@ -202,20 +203,18 @@ const handleRequestFsWriteFileGz = RequestFsWriteFile.createRequestHandler(
             return next(req);
         }
 
-        return createResponse(compressAndChainWriteRequest(dispatcher, fileResource, fileResource.content));
+        return createResponse(compressAndChainWriteRequest(dispatcher, fileResource));
     },
     undefined,
     'Node: fs.writeFile compressed',
 );
 
-async function compressAndChainWriteRequest(
-    dispatcher: Dispatcher,
-    fileRef: FileReference,
-    content: string | TArrayBufferView,
-): Promise<FileReference> {
-    const buf = await pGzip(encodeContent(fileRef, content));
+async function compressAndChainWriteRequest(dispatcher: Dispatcher, file: FileResource): Promise<FileReference> {
+    const { url, baseFilename } = file;
+    const { content, encoding } = await CFileResource.from(file).encode();
+    // The encoding doesn't say `gzip`, because a read detects it.
     const res = dispatcher.dispatch(
-        RequestFsWriteFile.create({ ...fileRef, encoding: encodingToRead(fileRef, content), content: buf }),
+        RequestFsWriteFile.create({ url, baseFilename, encoding, content: await pGzip(content) }),
     );
     assert(isServiceResponseSuccess(res));
     return res.value;
@@ -240,22 +239,6 @@ export function registerHandlers(serviceBus: ServiceBus): void {
     ];
 
     handlers.forEach((handler) => serviceBus.addHandler(handler));
-}
-
-/**
- * Get the encoding needed to read the content after it was written with `encodeContent`.
- */
-function encodingToRead(ref: FileReference, content: string | TArrayBufferView): BufferEncoding | undefined {
-    // A string in `base64`, `base64url`, or `hex` is written as the bytes it stands for.
-    return typeof content === 'string' && isBinaryEncoding(ref.encoding) ? undefined : ref.encoding;
-}
-
-function encodeContent(ref: FileReference, content: string | TArrayBufferView): string | Buffer {
-    if (typeof content === 'string') {
-        if ([undefined, 'utf8', 'utf-8'].includes(ref.encoding)) return content;
-        return arrayBufferViewToBuffer(encodeString(content, ref.encoding));
-    }
-    return arrayBufferViewToBuffer(content);
 }
 
 function mapperDirentToDirEntry(dir: URL): (dirent: Dirent) => DirEntry {

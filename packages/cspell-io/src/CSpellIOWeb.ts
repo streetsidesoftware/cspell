@@ -1,11 +1,11 @@
 import { compareStats } from './common/stat.js';
 import type { CSpellIO } from './CSpellIO.js';
 import { ErrorNotImplemented } from './errors/errors.js';
-import type { FileReference, TextFileResource, UrlOrFilename, UrlOrReference } from './models/FileResource.js';
+import type { DecodableTextFileResource, FileReference, UrlOrFilename, UrlOrReference } from './models/FileResource.js';
 import type { DirEntry, Stats } from './models/index.js';
 
 export class CSpellIOWeb implements CSpellIO {
-    readFile(_uriOrFilename: string | URL): Promise<TextFileResource> {
+    readFile(_uriOrFilename: string | URL): Promise<DecodableTextFileResource> {
         throw new ErrorNotImplemented('readFile');
     }
     readDirectory(_urlOrFilename: string | URL): Promise<DirEntry[]> {

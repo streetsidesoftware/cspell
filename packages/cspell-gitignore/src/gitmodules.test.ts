@@ -1,3 +1,4 @@
+import { createVirtualFS } from 'cspell-io';
 import { describe, expect, test } from 'vitest';
 
 import { parseSubmodulePaths, readSubmoduleFolders } from './gitmodules.js';
@@ -17,6 +18,14 @@ describe('gitmodules', () => {
         ${'# path = a\n[submodule "b"]\n\turl = b\n'}                     | ${[]}
     `('parseSubmodulePaths $content', ({ content, expected }) => {
         expect(parseSubmodulePaths(content)).toEqual(expected);
+    });
+
+    test('readSubmoduleFolders from UTF-16 with a byte order mark', async () => {
+        const vfs = createVirtualFS().fs;
+        const root = new URL('cspell-vfs:///repo/');
+        const content = Buffer.from('\uFEFF[submodule "a"]\n\tpath = vendor/a\n', 'utf16le');
+        await vfs.writeFile({ url: new URL('.gitmodules', root), content });
+        expect([...(await readSubmoduleFolders(root, vfs))]).toEqual(['cspell-vfs:///repo/vendor/a/']);
     });
 
     test('readSubmoduleFolders without .gitmodules', async () => {
