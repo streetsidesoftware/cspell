@@ -2,9 +2,9 @@
 import { Buffer as NodeBuffer } from 'node:buffer';
 
 import { assert, assertWithError } from '../errors/assert.js';
+import type { BinaryEncoding, BufferEncoding, TextEncoding } from '../models/BufferEncoding.js';
 import type { TArrayBufferView } from '../types.js';
 import { toUint8Array } from './arrayBuffers.js';
-import type { BinaryEncoding, BufferEncodingExt, TextEncoding, TextEncodingExt } from './BufferEncoding.js';
 import { arrayBufferViewToBuffer } from './nodeBuffer.js';
 
 const BOM = 0xfeff;
@@ -42,7 +42,7 @@ export function decodeUtf16BE(data: TypedArrayView): string {
  * @param data - the bytes to decode, not compressed.
  * @param encoding - the encoding, if it is known. Without it, UTF-16 is detected, otherwise UTF-8 is used.
  */
-export function decodeToString(data: TypedArrayView, encoding?: TextEncodingExt): string {
+export function decodeToString(data: TypedArrayView, encoding?: TextEncoding): string {
     assert(!isGZipped(data), 'Compressed content must be decompressed before its text is read.');
     const buf = toUint8Array(data);
     return decodeText(buf, calcEncodingFromBom(buf) ?? encoding ?? guessEncoding(buf));
@@ -53,7 +53,7 @@ export function decodeToString(data: TypedArrayView, encoding?: TextEncodingExt)
  *
  * A byte order mark of that encoding isn't part of the text.
  */
-export function decodeText(buf: Uint8Array<ArrayBuffer>, encoding: TextEncodingExt): string {
+export function decodeText(buf: Uint8Array<ArrayBuffer>, encoding: TextEncoding): string {
     switch (encoding) {
         case 'utf-16be':
         case 'utf16be': {
@@ -86,7 +86,7 @@ function guessEncoding(buf: Uint8Array): TextEncoding {
     return 'utf8';
 }
 
-export function decode(data: TArrayBufferView, encoding?: BufferEncodingExt): string {
+export function decode(data: TArrayBufferView, encoding?: BufferEncoding): string {
     if (isBinaryEncoding(encoding)) return arrayBufferViewToBuffer(data).toString(encoding);
 
     const result = decodeToString(data, encoding);
@@ -102,11 +102,11 @@ export function isBinaryEncoding(encoding: string | undefined): encoding is Bina
 }
 
 /** Check if two names are for the same encoding, such as `utf8` and `utf-8`. */
-export function isSameEncoding(a: TextEncodingExt, b: TextEncodingExt): boolean {
+export function isSameEncoding(a: TextEncoding, b: TextEncoding): boolean {
     return a.replace('-', '') === b.replace('-', '');
 }
 
-export function encodeString(str: string, encoding?: BufferEncodingExt, bom?: boolean): Uint8Array<ArrayBuffer> {
+export function encodeString(str: string, encoding?: BufferEncoding, bom?: boolean): Uint8Array<ArrayBuffer> {
     switch (encoding) {
         case undefined:
         case 'utf-8':
