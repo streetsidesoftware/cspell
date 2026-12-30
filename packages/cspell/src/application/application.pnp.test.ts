@@ -9,11 +9,20 @@ import { createTempFolder } from '../test/test.helper.js';
 import { asyncIterableToArray } from '../util/async.js';
 import * as App from './application.js';
 
-type Options = Pick<LinterCliOptions, 'trustLevel'>;
+type Options = Pick<LinterCliOptions, 'config' | 'trustLevel'>;
 
 /** Like the file Yarn writes, `setup` sets `process.versions.pnp`. It doesn't change how packages are found. */
 const pnpFile = `exports.setup = () => { process.versions.pnp = '3'; };\n`;
 const activatePnP = `import pnp from './.pnp.cjs'; pnp.setup();\n`;
+
+const commands = {
+    lint: (options: Options, reporter?: InMemoryReporter) => App.lint(['sample.txt'], options, reporter),
+    checkText: (options: Options) => App.checkText(path.join(project, 'sample.txt'), options),
+    trace: (options: Options) => asyncIterableToArray(App.trace(['foundword'], options)),
+    suggestions: (options: Options) => asyncIterableToArray(App.suggestions(['foundword'], options)),
+    listDictionaries: (options: Options) => App.listDictionaries(options),
+};
+const names = Object.keys(commands) as (keyof typeof commands)[];
 
 let project: string;
 let projectCount = 0;
@@ -99,6 +108,11 @@ describe('code that activates PnP', () => {
         expect(isPnPActive()).toBe(true);
     });
 
+    test.each(names)('%s stops at low when the specified config activates it', async (name) => {
+        const config = path.join(project, 'specified/activate.config.mjs');
+        await expectStops('low', (reporter) => commands[name]({ config, trustLevel: 'low' }, reporter));
+    });
+
     test('a specified reporter: works at full, stops at low', async () => {
         const reporter = [path.join(project, 'specified/reporter.mjs')];
         expect((await lint({ reporter, trustLevel: 'full' })).errors).toEqual([]);
@@ -113,15 +127,6 @@ describe('code that activates PnP', () => {
 });
 
 describe('PnP is active when a request starts', () => {
-    const commands = {
-        lint: (options: Options, reporter?: InMemoryReporter) => App.lint(['sample.txt'], options, reporter),
-        checkText: (options: Options) => App.checkText(path.join(project, 'sample.txt'), options),
-        trace: (options: Options) => asyncIterableToArray(App.trace(['foundword'], options)),
-        suggestions: (options: Options) => asyncIterableToArray(App.suggestions(['foundword'], options)),
-        listDictionaries: (options: Options) => App.listDictionaries(options),
-    };
-    const names = Object.keys(commands) as (keyof typeof commands)[];
-
     test.each(names)('%s works at full, and stops at low and zero', async (name) => {
         process.versions.pnp = '3';
         await expect(commands[name]({ trustLevel: 'full' }, new InMemoryReporter())).resolves.toBeDefined();

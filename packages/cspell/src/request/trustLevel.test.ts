@@ -1,6 +1,11 @@
+import { execFile } from 'node:child_process';
+import * as path from 'node:path';
+import { promisify } from 'node:util';
+
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import type { ConfigTrustLevel } from '../options.js';
+import { pathPackageRoot } from '../test/test.helper.js';
 import { ApplicationError } from '../util/errors.js';
 import { determineTrustLevel, parseTrustLevel } from './trustLevel.js';
 
@@ -57,6 +62,23 @@ describe('parseTrustLevel', () => {
 
     test.each(['', 'high', 'LOW'])('"%s" is not a level', (value) => {
         expect(parseTrustLevel(value)).toBeUndefined();
+    });
+});
+
+// Needs the Yarn test projects to be installed first: `pnpm run setup-yarn`.
+describe.runIf(process.env['CSPELL_TEST_YARN'])('Validate Yarn assumptions', () => {
+    const pnpFile = path.join(pathPackageRoot, '../../test-packages/yarn/yarn2/test-yarn-med/.pnp.cjs');
+    const print = 'console.log(process.versions.pnp)';
+
+    // Plug'n'Play can't be deactivated, so each case runs in a process of its own.
+    test.each`
+        when                                 | args                                                               | expected
+        ${'the file is not loaded'}          | ${['-e', print]}                                                   | ${/^undefined$/}
+        ${'the file is loaded before start'} | ${['-r', pnpFile, '-e', print]}                                    | ${/^\d+$/}
+        ${'`setup` is called'}               | ${['-e', `require(${JSON.stringify(pnpFile)}).setup(); ${print}`]} | ${/^\d+$/}
+    `('process.versions.pnp when $when', async ({ args, expected }) => {
+        const { stdout } = await promisify(execFile)(process.execPath, args);
+        expect(stdout.trim()).toMatch(expected);
     });
 });
 

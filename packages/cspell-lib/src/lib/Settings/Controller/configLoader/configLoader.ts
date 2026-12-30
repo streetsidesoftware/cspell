@@ -42,7 +42,7 @@ import { ConfigFileReadError, ImportError } from '../ImportError.js';
 import type { LoaderResult } from '../pnpLoader.js';
 import { pnpLoader } from '../pnpLoader.js';
 import type { ConfigLoaderContext } from './ConfigLoaderContext.js';
-import { isEnvSubstitutionEnabled, isEqualConfigLoaderContext, isLoadPnPFilesEnabled } from './ConfigLoaderContext.js';
+import { isEnvSubstitutionEnabled, isEqualConfigLoaderContext, isPnPLoadingEnabled } from './ConfigLoaderContext.js';
 import { searchPlaces } from './configLocations.js';
 import type { StopAtLocation } from './configSearch.js';
 import { ConfigSearch } from './configSearch.js';
@@ -550,7 +550,7 @@ export class ConfigLoader implements IConfigLoader {
     }
 
     private async setupPnp(cfgFile: CSpellConfigFile, pnpSettings: PnPSettingsOptional | undefined): Promise<void> {
-        if (!this.#isTrusted || !isLoadPnPFilesEnabled(this.#context)) return;
+        if (!this.#isTrusted || !isPnPLoadingEnabled(this.#context)) return;
         if (!pnpSettings?.usePnP || pnpSettings === defaultPnPSettings) return;
         if (cfgFile.url.protocol !== 'file:') return;
 
