@@ -148,13 +148,13 @@ chain. The implicit encoding then confirms the named one. They are the same enco
 ### When they are applied
 
 **Decoding looks for them at the end of the chain**, before the first decoding step. An implicit encoding there was
-added last, often by someone the caller doesn't know about. The first step can't start until it is decoded. Gzip is
-looked for only there.
+added last, often by someone the caller doesn't know about. The first step can't start until it is decoded. They aren't
+looked for anywhere else in a chain.
 
 - **Gzip is decoded**, also when there is no encoding at all. This is one layer at the end of each chain.
-- **A byte order mark and null bytes are used when characters are needed, and no text encoding is named for them.**
-  Decoding `base64` or `hex` needs characters. For example, base64 characters can be stored as UTF-16, with an encoding
-  that only says `base64`. Without a byte order mark or null bytes, they are read as UTF-8.
+- **A byte order mark and null bytes are used when the chain ends in `base64`, `base64url`, or `hex`.** Decoding those
+  needs characters. For example, base64 characters can be stored as UTF-16, with an encoding that only says `base64`.
+  Without a byte order mark or null bytes, they are read as UTF-8.
 
 **A chain that is given to `decode` has its own end.** Implicit encodings are looked for there too. The chain describes
 what comes out after the chain of the file resource is decoded. The file resource says what it knows, and the caller
@@ -174,16 +174,17 @@ UTF-16 data
 string
 ```
 
-**A byte order mark and null bytes say how to read text, not that it should be read.** They are used when code asks for
-text without naming a text encoding, such as with `getText()`.
+**A byte order mark and null bytes say how to read text, not that it should be read.** Besides at the end of a chain,
+only `getText()` uses them, when the caller names no text encoding.
 
 ### When they are not applied
 
 - **What is left when the whole chain is decoded is given back as it was put in.** In content that is labeled `base64`,
   the base64 can hold compressed text. The result of `decode()` is then the compressed data. To decode the gzip too,
   name it, or call `decode()` on the result.
-- **Gzip isn't looked for between two encodings in the same chain.** In content that is labeled `utf8, base64`, what
-  comes out of the base64 is read as text.
+- **Nothing is looked for between two encodings in the same chain.** In content that is labeled `utf8, base64`, what
+  comes out of the base64 is read as UTF-8. In content that is labeled `base64, gzip`, the base64 characters are read as
+  UTF-8.
 - **Further layers of gzip stay.** Data that was compressed three times, with no encoding on the file resource, takes
   three calls to `decode()`.
 - **A byte order mark or null bytes alone don't turn data into a string.** The data is preserved.
