@@ -199,7 +199,7 @@ export class UnsupportedEncodingError extends Error {
     }
 }
 
-export function isGZipped(data: TypedArrayView | string): boolean {
+export function isGZipped(data: TypedArrayView | string): data is TypedArrayView {
     if (typeof data === 'string') return false;
     const buf = toUint8Array(data);
     return buf[0] === 0x1f && buf[1] === 0x8b;

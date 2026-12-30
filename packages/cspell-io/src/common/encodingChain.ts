@@ -73,7 +73,7 @@ async function decodeImplicit(
 
 async function decodeOne(content: FileResourceContent, encoding: AnyEncoding): Promise<FileResourceContent> {
     if (encoding === 'gzip') {
-        assert(typeof content !== 'string' && isGZipped(content), 'The content is not gzip.');
+        assert(isGZipped(content), 'The content is not gzip.');
         return gunzip(content);
     }
     if (isBinaryEncoding(encoding)) {
