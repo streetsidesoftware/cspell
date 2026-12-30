@@ -1,7 +1,7 @@
 /* eslint-disable unicorn/text-encoding-identifier-case */
 import { Buffer as NodeBuffer } from 'node:buffer';
 
-import { assert, assertWithError } from '../errors/assert.js';
+import { assertWithError } from '../errors/assert.js';
 import type { AnyEncoding, BinaryEncoding, BufferEncoding, TextEncoding } from '../models/BufferEncoding.js';
 import type { TArrayBufferView } from '../types.js';
 import { toUint8Array } from './arrayBuffers.js';
@@ -32,20 +32,6 @@ export function decodeUtf16BE(data: TypedArrayView): string {
     const buf = toUint8Array(data);
     const bom = (buf[0] << 8) | buf[1];
     return decoderUTF16BE.decode(bom === BOM_BE ? buf.subarray(2) : buf);
-}
-
-/**
- * Decode bytes into text.
- *
- * A byte order mark is part of the data and tells its encoding, so it is used instead of `encoding`.
- *
- * @param data - the bytes to decode, not compressed.
- * @param encoding - the encoding, if it is known. Without it, UTF-16 is detected, otherwise UTF-8 is used.
- */
-export function decodeToString(data: TypedArrayView, encoding?: TextEncoding): string {
-    assert(!isGZipped(data), 'Compressed content must be decompressed before its text is read.');
-    const buf = toUint8Array(data);
-    return decodeText(buf, detectTextEncoding(buf) ?? encoding ?? guessEncoding(buf));
 }
 
 /**
@@ -86,12 +72,9 @@ function guessEncoding(buf: Uint8Array): TextEncoding {
     return 'utf8';
 }
 
-export function decode(data: TArrayBufferView, encoding?: BufferEncoding): string {
-    if (isBinaryEncoding(encoding)) return arrayBufferViewToBuffer(data).toString(encoding);
-
-    const result = decodeToString(data, encoding);
-    // console.log('decode %o', { data, encoding, result });
-    return result;
+/** Turn bytes into the characters of `base64`, `base64url`, or `hex`. */
+export function encodeBytes(data: TArrayBufferView, encoding: BinaryEncoding): string {
+    return arrayBufferViewToBuffer(data).toString(encoding);
 }
 
 const textEncodings: Record<TextEncoding, true> = {

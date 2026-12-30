@@ -10,6 +10,7 @@ import type { FileResourceContent } from '../models/FileResource.js';
 import {
     decodeText,
     determineTextEncoding,
+    encodeBytes,
     encodeString,
     isBinaryEncoding,
     isEncodingEqual,
@@ -18,7 +19,6 @@ import {
     UnsupportedEncodingError,
 } from './encode-decode.js';
 import { gunzip, gzip } from './gunzip/index.js';
-import { arrayBufferViewToBuffer } from './nodeBuffer.js';
 
 type Bytes = Uint8Array<ArrayBuffer>;
 type ContainerEncoding = BinaryEncoding | CompressionEncoding;
@@ -116,7 +116,7 @@ function applyTextEncoding(state: EncodeState, encoding: TextEncoding): EncodedB
 
 async function applyContainerEncoding(state: EncodeState, encoding: ContainerEncoding): Promise<EncodeState> {
     const { content, chain } = textToBytes(state);
-    const encoded = encoding === 'gzip' ? await gzip(content) : arrayBufferViewToBuffer(content).toString(encoding);
+    const encoded = encoding === 'gzip' ? await gzip(content) : encodeBytes(content, encoding);
     return { content: encoded, chain: [...chain, encoding] };
 }
 

@@ -3,11 +3,12 @@ import { Buffer } from 'node:buffer';
 
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
+import type { TextEncoding } from '../models/BufferEncoding.js';
 import {
-    decode,
-    decodeToString,
+    decodeText,
     detectTextEncoding,
     determineTextEncoding,
+    encodeBytes,
     encodeString,
     isBinaryEncoding,
     isEncodingEqual,
@@ -65,9 +66,9 @@ describe('encode-decode', () => {
         encoding      | bytes
         ${'utf16le'}  | ${[0x61, 0, 0x87, 0x65]}
         ${'utf-16be'} | ${[0, 0x61, 0x65, 0x87]}
-    `('decode a view into a larger buffer $encoding', ({ encoding, bytes }) => {
+    `('decodeText a view into a larger buffer $encoding', ({ encoding, bytes }) => {
         const data = new Uint8Array([1, ...bytes, 2]);
-        expect(decode(new DataView(data.buffer, 1, bytes.length), encoding)).toBe('a文');
+        expect(decodeText(new Uint8Array(data.buffer, 1, bytes.length), encoding)).toBe('a文');
     });
 
     test.each`
@@ -88,19 +89,19 @@ describe('encode-decode', () => {
         ${sampleText} | ${undefined}  | ${undefined}
     `('encode/decode $encoding $bom $text', ({ text, encoding }) => {
         const encoded = encodeString(text, encoding);
-        expect(decode(encoded, encoding)).toBe(text);
-        expect(decode(encoded)).toBe(text);
+        expect(decodeText(encoded, encoding ?? 'utf8')).toBe(text);
+        expect(decodeText(encoded, determineTextEncoding(encoded))).toBe(text);
     });
 
     test.each`
         data          | encoding       | expected
-        ${sampleText} | ${undefined}   | ${sampleText}
         ${sampleText} | ${'hex'}       | ${'6120c48020f090808020e6968720f09fa684'}
         ${sampleText} | ${'base64'}    | ${'YSDEgCDwkICAIOaWhyDwn6aE' /* cspell:cspell:disable-line */}
         ${sampleText} | ${'base64url'} | ${'YSDEgCDwkICAIOaWhyDwn6aE' /* cspell:cspell:disable-line */}
-    `('decode $data $encoding', ({ data, encoding, expected }) => {
-        const result = decode(aBytes(data), encoding);
-        expect(result).toEqual(expected);
+    `('encodeBytes $data $encoding', ({ data, encoding, expected }) => {
+        const bytes = aBytes(data);
+        expect(encodeBytes(bytes, encoding)).toBe(expected);
+        expect(encodeBytes(new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), encoding)).toBe(expected);
     });
 
     test.each`
@@ -112,31 +113,19 @@ describe('encode-decode', () => {
         ${sampleText}  | ${'utf16le'}  | ${undefined}  | ${true}
         ${'hello'}     | ${'utf-16le'} | ${undefined}  | ${false}
         ${'hello'}     | ${'utf-16be'} | ${undefined}  | ${false}
-        ${'hello'}     | ${'utf-16le'} | ${'utf8'}     | ${true}
-        ${sampleText2} | ${'utf-16le'} | ${'utf8'}     | ${true}
         ${sampleText2} | ${'utf-16le'} | ${'utf-16le'} | ${false}
         ${sampleText2} | ${'utf-16be'} | ${'utf-16be'} | ${false}
         ${'一月'}      | ${'utf-16le'} | ${'utf-16le'} | ${false}
         ${'一月'}      | ${'utf-16be'} | ${'utf-16be'} | ${false}
-    `(
-        'decodeToString mismatch $text $encoding -> $textEncoding with BOM $bom',
-        ({ text, encoding, textEncoding, bom }) => {
-            const buf = encodeString(text, encoding, bom);
-            const result = decodeToString(buf, textEncoding);
-            expect(result).toEqual(text);
-        },
-    );
+    `('decodeText $text $encoding -> $textEncoding with BOM $bom', ({ text, encoding, textEncoding, bom }) => {
+        const buf = encodeString(text, encoding, bom);
+        expect(decodeText(buf, textEncoding ?? determineTextEncoding(buf))).toBe(text);
+    });
 
-    test.each`
-        text       | encoding  | textEncoding  | bom
-        ${'hello'} | ${'utf8'} | ${'utf-32le'} | ${true}
-    `(
-        'decodeToString error $text $encoding -> $textEncoding with BOM $bom',
-        ({ text, encoding, textEncoding, bom }) => {
-            const buf = encodeString(text, encoding, bom);
-            expect(() => decodeToString(buf, textEncoding)).toThrowError('Unsupported encoding: utf-32le');
-        },
-    );
+    test('decodeText in an unsupported encoding', () => {
+        const encoding = 'utf-32le' as TextEncoding;
+        expect(() => decodeText(encodeString('hello'), encoding)).toThrowError('Unsupported encoding: utf-32le');
+    });
 
     test.each`
         a             | b              | expected

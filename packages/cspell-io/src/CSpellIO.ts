@@ -12,10 +12,12 @@ export interface CSpellIO {
     /**
      * Write content to a file.
      *
-     * A string is written in the text encoding at the end of the encoding in `urlOrFilename`, or else in `utf8`. Bytes are
-     * written as they are.
+     * - A string is written in the text encoding at the end of the encoding in `urlOrFilename`, or else in `utf8`.
+     * - Bytes are written as they are.
+     * - If the filename ends in `.gz`, the content is compressed, unless it already is.
      *
-     * It will fail to write to non-file uris.
+     * Only `file:` and `data:` URLs can be written. Writing to a `data:` URL creates a new URL with the content.
+     *
      * @param urlOrFilename - uri, or a reference that also has the encoding of `content`.
      * @param content - string or bytes to write.
      * @returns a reference to read the file with. It has the encoding of the file.

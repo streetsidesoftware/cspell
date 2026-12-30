@@ -6,7 +6,7 @@ import type {
     FileResource,
     FileResourceContent,
 } from '../models/FileResource.js';
-import { decode, decodeText, determineTextEncoding, encodeString, isGZipped } from './encode-decode.js';
+import { decodeText, determineTextEncoding, encodeBytes, encodeString, isGZipped } from './encode-decode.js';
 import { appendEncodingToContent, decodeChain } from './encodingChain.js';
 import { filenameFromUrl } from './filenameFromUrl.js';
 
@@ -171,7 +171,7 @@ export async function decodeFileResource(
 
 /** Read bytes as text. Gzip data isn't text, so it becomes base64 and nothing is lost. */
 function bytesToText(bytes: Uint8Array<ArrayBuffer>, encoding: TextEncoding | undefined): string {
-    if (isGZipped(bytes)) return decode(bytes, 'base64');
+    if (isGZipped(bytes)) return encodeBytes(bytes, 'base64');
     return decodeText(bytes, encoding ?? determineTextEncoding(bytes));
 }
 
@@ -181,7 +181,7 @@ const strictDecoderUTF8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: tru
 /** Store bytes as text if they are readable, otherwise as `base64`. */
 function bytesToJson(bytes: Uint8Array<ArrayBuffer>): BytesJson {
     const text = readableText(bytes);
-    return text === undefined ? { data: decode(bytes, 'base64') } : { data: text, encoding: 'utf8' };
+    return text === undefined ? { data: encodeBytes(bytes, 'base64') } : { data: text, encoding: 'utf8' };
 }
 
 /**

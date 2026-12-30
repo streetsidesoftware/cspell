@@ -8,8 +8,7 @@ import type { Dispatcher, ServiceBus } from '@cspell/cspell-service-bus';
 import { createResponse, createResponseFail, isServiceResponseSuccess } from '@cspell/cspell-service-bus';
 
 import { isGZipped } from '../../common/encode-decode.js';
-import { endsWithUtf8 } from '../../common/encodingChain.js';
-import { CFileResource } from '../../common/index.js';
+import { CFileResource, endsWithUtf8 } from '../../common/index.js';
 import { assert } from '../../errors/assert.js';
 import { toError } from '../../errors/index.js';
 import type { DirEntry, FileReference, FileResource, Stats } from '../../models/index.js';

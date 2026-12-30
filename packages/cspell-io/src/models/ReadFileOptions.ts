@@ -9,10 +9,11 @@ export interface ReadFileOptions {
      */
     encoding?: EncodingChain | undefined;
     /**
-     * Decode the content.
+     * Whether to decode the content.
      *
-     * If it is `false`, the content is exactly as it is stored. The `encoding` of the file then says what is known about
-     * how to decode it.
+     * - `true`: the content is decoded, and the file has no `encoding`.
+     * - `false`: the content is exactly as it is stored. The `encoding` of the file says what is known about how to
+     *   decode it.
      *
      * @default true
      */

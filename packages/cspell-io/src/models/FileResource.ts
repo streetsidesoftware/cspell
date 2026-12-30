@@ -72,9 +72,6 @@ export interface TextFileResource extends FileResource {
     getBytes(): Promise<Uint8Array<ArrayBuffer>>;
 }
 
-/**
- * A text file resource that can decode and encode its content.
- */
 export interface DecodableTextFileResource extends TextFileResource {
     /**
      * Decode the content into text or data.
@@ -98,6 +95,8 @@ export interface DecodableTextFileResource extends TextFileResource {
      *
      * A text encoding is always used, even if the content looks different. For text in an unknown encoding, use
      * `decode()`, and then {@link getText}.
+     *
+     * If you name `gzip`, and the content isn't compressed, it is an error. Leave it out if you don't know.
      *
      * The file resource isn't changed.
      *

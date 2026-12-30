@@ -30,7 +30,7 @@ export interface VFileSystemCore {
      * Read a file, and decode its content.
      *
      * @param url - URL to read
-     * @param encoding - optional encoding
+     * @param encoding - what you know about how the content is encoded, such as `utf8` or `utf8, gzip`.
      */
     readFile(url: UrlOrReference, encoding: EncodingChain): Promise<DecodableTextFileResource>;
     /**
@@ -43,8 +43,10 @@ export interface VFileSystemCore {
     /**
      * Write a file.
      *
-     * A string is written in the text encoding at the end of the file's encoding, or else in `utf8`. Bytes are written as
-     * they are.
+     * - A string is written in the text encoding at the end of the file's encoding, or else in `utf8`.
+     * - Bytes are written as they are.
+     * - If the filename ends in `.gz`, the content is compressed, unless it already is. A registered file system provider
+     *   decides that itself.
      *
      * @param file - the file to write
      * @returns a reference to read the file with. It has the encoding of the file.

@@ -1,5 +1,4 @@
-import { joinEncodingChains } from '../common/encodingChain.js';
-import { CFileResource, toReadFileOptions, urlOrReferenceToUrl } from '../common/index.js';
+import { CFileResource, joinEncodingChains, toReadFileOptions, urlOrReferenceToUrl } from '../common/index.js';
 import type { CSpellIO } from '../CSpellIO.js';
 import type {
     DecodableTextFileResource,
