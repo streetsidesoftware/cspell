@@ -33,6 +33,12 @@ source of truth.
       What it says about `getText()`, the encoding after a read, the encoding that `getBytes()` uses, gzip inside
       base64, and a byte order mark that is used instead of a named encoding is different in the design.
 
+## Open question
+
+- What to do about a `CSpellIO` that was written before this change, and is given to the virtual file system? It
+  doesn't know the option `decode: false`, and decompresses the content itself. So a read that names `gzip` fails, and
+  a read with `decode: false` gives the decompressed content. Reads that work today still work.
+
 ## Ideas for later
 
 - An option for `decode` that says how many decoding steps to take. For example, one step in `gzip, base64` decodes the

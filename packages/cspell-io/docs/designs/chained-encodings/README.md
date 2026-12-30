@@ -74,7 +74,7 @@ doesn't guess what the caller meant. Code that has unusual content is responsibl
 
 **The virtual file system is the layer that decodes and encodes.** Code that reads and writes files uses it. It
 decodes on a read, and prepares the content on a write. What is below it can come from a third party. That only has to
-give the content, or store the bytes, and nothing new is asked of it.
+give the content, or store the bytes. It doesn't have to add `decode` or `encode`.
 
 ## Encodings
 
