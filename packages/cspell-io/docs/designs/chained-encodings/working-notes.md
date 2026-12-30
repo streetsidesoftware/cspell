@@ -26,7 +26,8 @@ source of truth.
         option, and decodes once. `decodeFileResource` calls `decode`. A write uses `encode`, and the host gets only
         bytes. `CSpellIO` stops decoding a string labeled `base64` or `hex` when it writes one. These belong together: a
         read has to understand the reference that a write gives back. A host that still has the encoding would give it
-        back, and `decode` would decode it twice.
+        back, and `decode` would decode it twice. First decide whether a write to a file whose name ends in `.gz` may
+        fail where `CompressionStream` is missing. It works there today.
   - [ ] `getText()`. It comes after reading, because today it needs the text encoding that a read leaves on the file
         resource.
 - [ ] Update the description of [#9931] if the design is built before the next release. It is used in the release notes.
@@ -122,8 +123,7 @@ source of truth.
 - Text with a null byte as its first or second character is read as UTF-16 after `encode('utf8')` and `decode()`. That
   follows from the rule for null bytes. Normal text has none, so nothing is built for it.
 - Bun has `CompressionStream` since 1.3.3. In older versions, compressing with `encode` fails. A write to a file whose
-  name ends in `.gz` works there today, and will fail once writing uses `encode`. To decide before reading and
-  writing are built: whether that is fine for writes too.
+  name ends in `.gz` works there today, and will fail once writing uses `encode`.
 
 ### Where it comes up
 
