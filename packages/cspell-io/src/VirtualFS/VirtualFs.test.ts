@@ -16,7 +16,7 @@ import { toFileURL, urlBasename } from '../node/file/url.js';
 import { pathToSample as ps, pathToTemp } from '../test/test.helper.js';
 import { createVirtualFS, getDefaultVFileSystem } from './CVirtualFS.js';
 import { VFSErrorUnsupportedRequest } from './errors.js';
-import type { UrlOrReference, VFileSystem } from './VFileSystem.js';
+import type { UrlOrReference } from './VFileSystem.js';
 import { FSCapabilityFlags } from './VFileSystem.js';
 import type { VFileSystemProvider, VirtualFS, VProviderFileSystem } from './VirtualFS.js';
 
@@ -247,7 +247,7 @@ describe('VirtualFs', () => {
         const file = await io.readFile(url, { encoding: 'utf8', decode: false });
         expect([...file.content]).toEqual([...stored]);
         expect(file.encoding).toBe('utf8');
-        const decoded = await createTextFileResource(file).decode();
+        const decoded = await file.decode();
         expect(decoded.content).toBe('café');
         expect(decoded.content).toBe((await io.readFile(url, 'utf8')).content);
     });
@@ -302,7 +302,7 @@ describe('VirtualFs', () => {
         await fsp.writeFile(url, gzipSync(gzipSync('hello')));
         const file = await getDefaultVFileSystem().readFile(url);
         expect([...file.content]).toEqual([...gzipSync('hello')]);
-        expect((await createTextFileResource(file).decode()).getText()).toBe('hello');
+        expect((await file.decode()).getText()).toBe('hello');
     });
 
     test.each`
@@ -318,7 +318,7 @@ describe('VirtualFs', () => {
         }
     });
 
-    test('an implementation of `readFile` does not need `decode` and `encode`', async () => {
+    test('a `CSpellIO` does not need to return `decode` and `encode`', async () => {
         const url = new URL('file:///words.txt');
         const plainFile: TextFileResource = {
             url,
@@ -328,14 +328,12 @@ describe('VirtualFs', () => {
         };
         const readFile = async (_url: string | UrlOrReference, _options?: BufferEncoding | ReadFileOptions) =>
             plainFile;
-        // Only the types matter here.
-        const _vfs: Pick<VFileSystem, 'readFile'> = { readFile };
         const io: Pick<CSpellIO, 'readFile'> = { readFile };
 
         const { fs } = createVirtualFS(Object.assign(new CSpellIONode(), io));
         const file = await fs.readFile(url);
-        expect(file).toBeInstanceOf(CFileResource);
         expect(file.getText()).toBe('hello');
+        expect((await file.encode('base64')).content).toBe('aGVsbG8=');
     });
 
     describe('readFile from a registered provider', () => {
