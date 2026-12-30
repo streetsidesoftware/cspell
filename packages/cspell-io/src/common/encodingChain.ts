@@ -1,5 +1,5 @@
 /* eslint-disable unicorn/text-encoding-identifier-case */
-import { assertWithError } from '../errors/assert.js';
+import { assert, assertWithError } from '../errors/assert.js';
 import type {
     AnyEncoding,
     BinaryEncoding,
@@ -63,15 +63,16 @@ async function decodeImplicit(
     content: FileResourceContent,
     lastEncoding: AnyEncoding | undefined,
 ): Promise<FileResourceContent> {
-    if (lastEncoding === 'gzip') return content;
-    const data = await decodeOne(content, 'gzip');
-    if (typeof data === 'string' || !isBinaryEncoding(lastEncoding)) return data;
+    if (lastEncoding === 'gzip' || typeof content === 'string') return content;
+    const data = isGZipped(content) ? await gunzip(content) : content;
+    if (!isBinaryEncoding(lastEncoding)) return data;
     return decodeText(data, detectTextEncoding(data));
 }
 
 async function decodeOne(content: FileResourceContent, encoding: AnyEncoding): Promise<FileResourceContent> {
     if (encoding === 'gzip') {
-        return typeof content === 'string' || !isGZipped(content) ? content : gunzip(content);
+        assert(typeof content !== 'string' && isGZipped(content), 'The content is not gzip.');
+        return gunzip(content);
     }
     if (isBinaryEncoding(encoding)) {
         return encodeString(typeof content === 'string' ? content : decodeText(content, 'utf8'), encoding);

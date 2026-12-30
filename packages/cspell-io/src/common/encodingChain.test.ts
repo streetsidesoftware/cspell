@@ -61,13 +61,15 @@ describe('decodeChain', () => {
     });
 
     test.each`
-        content | chain           | expected
-        ${utf8} | ${'utf8, gzip'} | ${text}
-        ${text} | ${'utf8, gzip'} | ${text}
-        ${data} | ${'gzip'}       | ${data}
-        ${data} | ${'gzip, gzip'} | ${data}
-    `('skip gzip when the content is not compressed: $chain', async ({ content, chain, expected }) => {
-        expectContent(await decodeChain(content, chain), expected);
+        comment                     | content         | chain
+        ${'text, as bytes'}         | ${utf8}         | ${'utf8, gzip'}
+        ${'a string'}               | ${text}         | ${'utf8, gzip'}
+        ${'data'}                   | ${data}         | ${'gzip'}
+        ${'no data'}                | ${ascii('')}    | ${'gzip'}
+        ${'only one layer of gzip'} | ${gz(data)}     | ${'gzip, gzip'}
+        ${'text in base64'}         | ${base64(utf8)} | ${'gzip, base64'}
+    `('gzip in the chain is an error when the content is not gzip: $comment', async ({ content, chain }) => {
+        await expect(decodeChain(content, chain)).rejects.toThrow('The content is not gzip.');
     });
 
     test('one layer of gzip is implicit at the end', async () => {
