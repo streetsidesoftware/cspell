@@ -5,7 +5,7 @@ import { filenameFromUrl } from './filenameFromUrl.js';
 
 export interface CFileReferenceJson {
     url: string;
-    encoding?: string | undefined;
+    encoding?: BufferEncoding | undefined;
     baseFilename?: string | undefined;
 }
 
@@ -32,7 +32,7 @@ export class CFileReference implements FileReference {
         return new CFileReference(fileReference.url, fileReference.encoding, fileReference.baseFilename);
     }
 
-    public toJson(): CFileReferenceJson {
+    toJSON(): CFileReferenceJson {
         return {
             url: this.url.href,
             encoding: this.encoding,
