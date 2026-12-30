@@ -121,6 +121,12 @@ jobs:
 
   # Run the CLI in Deno and Bun.
   # The versions aren't pinned, so this also fails when a new release of either one breaks cspell.
+  #
+  # Deno gets only the permissions cspell needs:
+  # - read: configuration files, dictionaries, and the files to check.
+  # - env: cspell's own variables, such as `CSPELL_CONFIG_PATH`. Some dependencies also read variables when they load.
+  # - sys: the home folder and user id, to find the global configuration and global npm and yarn packages.
+  # Only the cache needs write permission, so the smoke test runs without the cache.
   smoke-test-runtimes:
     runs-on: ubuntu-latest
     needs:
@@ -131,7 +137,7 @@ jobs:
       matrix:
         include:
           - runtime: deno
-            command: deno run -A
+            command: deno run --allow-read --allow-env --allow-sys=homedir,uid
           - runtime: bun
             command: bun
 
@@ -171,7 +177,7 @@ jobs:
         run: ${{ matrix.command }} ./bin.mjs trace test
 
       - name: verify the spell checker runs
-        run: ${{ matrix.command }} ./bin.mjs -c cspell.test.json --no-progress
+        run: ${{ matrix.command }} ./bin.mjs -c cspell.test.json --no-progress --no-cache
 
       - name: verify the check command
         run: ${{ matrix.command }} ./bin.mjs check README.md
