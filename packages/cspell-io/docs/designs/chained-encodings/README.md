@@ -362,7 +362,7 @@ a byte order mark.
 caller names. Read as text, the data would be lost. As base64, all of it is still there. Text that is labeled `gzip`,
 but was already decompressed, is read as text.
 
-**It gives a string, also when the bytes aren't text.** Other data, such as a compiled dictionary, gives garbled text,
+**It gives a string, also when the bytes aren't text.** Other data, such as a binary dictionary, gives garbled text,
 the same as with any other file API. That isn't an error.
 
 **It has to stay synchronous.** Code that uses it can't wait. That is also why it can't decode the chain.
@@ -378,7 +378,7 @@ the same as with any other file API. That isn't an error.
 | Compressed text                  | `gzip`   | `getText()`                      | The compressed data as base64 |
 | Compressed text                  | None     | `getText()`                      | The compressed data as base64 |
 | Text, already decompressed       | `gzip`   | `getText()`                      | The text                      |
-| A compiled dictionary            | None     | `getText()`                      | Garbled text                  |
+| A binary dictionary (`.btrie`)   | None     | `getText()`                      | Garbled text                  |
 
 ## `getBytes`
 

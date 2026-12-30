@@ -62,7 +62,8 @@ source of truth.
   converted by `encode('utf8')`.
 - The code already calls containers binary encodings. Those names stay.
 - A read gives back a `DecodableTextFileResource`, so its result has `decode` and `encode`. `TextFileResource` gets no
-  new methods. The doc comment of its `getText()` changes, because the encoding of the file resource isn't used.
+  new methods. The doc comments of `getText()` change in both, because the encoding of the file resource isn't used, and
+  compressed content is given as base64.
 - `decodeFileResource` is exported from the package, so it stays. It calls `decode`.
 - With an encoding, `encode` gives what the last encoding gives: a string for `base64`, `base64url`, and `hex`, and
   bytes for `gzip` and text encodings.
