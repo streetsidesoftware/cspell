@@ -1,11 +1,12 @@
 import type {
-    DecodableTextFileResource,
+    BufferEncoding,
     DirEntry,
     EncodingChain,
     FileReference,
     FileResource,
     ReadFileOptions,
     Stats,
+    TextFileResource,
 } from '../models/index.js';
 
 export type UrlOrReference = URL | FileReference;
@@ -30,16 +31,16 @@ export interface VFileSystemCore {
      * Read a file, and decode its content.
      *
      * @param url - URL to read
-     * @param encoding - the known encodings of the content, such as `utf8` or `utf8, gzip`.
+     * @param encoding - the known encoding of the content, such as `utf8`.
      */
-    readFile(url: UrlOrReference, encoding: EncodingChain): Promise<DecodableTextFileResource>;
+    readFile(url: UrlOrReference, encoding: BufferEncoding): Promise<TextFileResource>;
     /**
      * Read a file, and decode its content.
      *
      * @param url - URL to read
      * @param options - options for reading the file.
      */
-    readFile(url: UrlOrReference, options?: ReadFileOptions | EncodingChain): Promise<DecodableTextFileResource>;
+    readFile(url: UrlOrReference, options?: ReadFileOptions | EncodingChain): Promise<TextFileResource>;
     /**
      * Write a file.
      *

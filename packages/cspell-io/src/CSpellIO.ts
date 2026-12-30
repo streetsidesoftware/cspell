@@ -1,4 +1,4 @@
-import type { DecodableTextFileResource, FileReference, UrlOrFilename, UrlOrReference } from './models/FileResource.js';
+import type { FileReference, TextFileResource, UrlOrFilename, UrlOrReference } from './models/FileResource.js';
 import type { DirEntry, ReadFileOptionsOrEncoding, Stats } from './models/index.js';
 
 export interface CSpellIO {
@@ -8,7 +8,7 @@ export interface CSpellIO {
      * @param urlOrFilename - uri of the file to read
      * @param options - optional options for reading the file, or its encoding.
      */
-    readFile(urlOrFilename: UrlOrReference, options?: ReadFileOptionsOrEncoding): Promise<DecodableTextFileResource>;
+    readFile(urlOrFilename: UrlOrReference, options?: ReadFileOptionsOrEncoding): Promise<TextFileResource>;
     /**
      * Write content to a file.
      *

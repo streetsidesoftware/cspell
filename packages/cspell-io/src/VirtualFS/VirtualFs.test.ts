@@ -7,13 +7,16 @@ import { unreachableUrl } from '@internal/test-http-server';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { isGZipped } from '../common/encode-decode.js';
-import { CFileResource } from '../common/index.js';
-import { getDefaultCSpellIO } from '../CSpellIONode.js';
+import { CFileResource, createTextFileResource } from '../common/index.js';
+import type { CSpellIO } from '../CSpellIO.js';
+import { CSpellIONode, getDefaultCSpellIO } from '../CSpellIONode.js';
+import type { BufferEncoding, ReadFileOptions, TextFileResource } from '../models/index.js';
 import { FileType } from '../models/Stats.js';
 import { toFileURL, urlBasename } from '../node/file/url.js';
 import { pathToSample as ps, pathToTemp } from '../test/test.helper.js';
 import { createVirtualFS, getDefaultVFileSystem } from './CVirtualFS.js';
 import { VFSErrorUnsupportedRequest } from './errors.js';
+import type { UrlOrReference, VFileSystem } from './VFileSystem.js';
 import { FSCapabilityFlags } from './VFileSystem.js';
 import type { VFileSystemProvider, VirtualFS, VProviderFileSystem } from './VirtualFS.js';
 
@@ -244,7 +247,7 @@ describe('VirtualFs', () => {
         const file = await io.readFile(url, { encoding: 'utf8', decode: false });
         expect([...file.content]).toEqual([...stored]);
         expect(file.encoding).toBe('utf8');
-        const decoded = await file.decode();
+        const decoded = await createTextFileResource(file).decode();
         expect(decoded.content).toBe('café');
         expect(decoded.content).toBe((await io.readFile(url, 'utf8')).content);
     });
@@ -299,7 +302,40 @@ describe('VirtualFs', () => {
         await fsp.writeFile(url, gzipSync(gzipSync('hello')));
         const file = await getDefaultVFileSystem().readFile(url);
         expect([...file.content]).toEqual([...gzipSync('hello')]);
-        expect((await file.decode()).getText()).toBe('hello');
+        expect((await createTextFileResource(file).decode()).getText()).toBe('hello');
+    });
+
+    test.each`
+        decode
+        ${undefined}
+        ${false}
+    `('readFile gives a file resource that can decode and encode, decode: $decode', async ({ decode }) => {
+        const url = toFileURL(ps('cities.txt'));
+        for (const io of [getDefaultCSpellIO(), getDefaultVFileSystem()]) {
+            const file = await io.readFile(url, { decode });
+            expect(file).toBeInstanceOf(CFileResource);
+            expect(createTextFileResource(file)).toBe(file);
+        }
+    });
+
+    test('an implementation of `readFile` does not need `decode` and `encode`', async () => {
+        const url = new URL('file:///words.txt');
+        const plainFile: TextFileResource = {
+            url,
+            content: 'hello',
+            getText: () => 'hello',
+            getBytes: async () => new TextEncoder().encode('hello'),
+        };
+        const readFile = async (_url: string | UrlOrReference, _options?: BufferEncoding | ReadFileOptions) =>
+            plainFile;
+        // Only the types matter here.
+        const _vfs: Pick<VFileSystem, 'readFile'> = { readFile };
+        const io: Pick<CSpellIO, 'readFile'> = { readFile };
+
+        const { fs } = createVirtualFS(Object.assign(new CSpellIONode(), io));
+        const file = await fs.readFile(url);
+        expect(file).toBeInstanceOf(CFileResource);
+        expect(file.getText()).toBe('hello');
     });
 
     describe('readFile from a registered provider', () => {
