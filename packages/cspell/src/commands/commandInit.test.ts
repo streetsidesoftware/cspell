@@ -175,6 +175,15 @@ describe('cspell init', () => {
         });
     });
 
+    test('readonly URL is shown without its user name, password, query and fragment', async () => {
+        const url = 'https://user:password@example.com/cspell.json?token=abc#fragment';
+        await expect(runBin('--config', url)).rejects.toMatchObject({
+            code: 1,
+            stdout: 'Config file is readonly: https://example.com/cspell.json\n',
+            stderr: '',
+        });
+    });
+
     function runBin(...args: string[]) {
         return execFileAsync(process.execPath, [path.join(pathPackageRoot, 'bin.mjs'), 'init', ...args], {
             cwd: tempDir,
