@@ -62,21 +62,36 @@ it imports apply at every level. Its JavaScript and TypeScript imports run only 
 
 ## Yarn Plug'n'Play
 
+This part isn't settled yet. It describes how CSpell and Plug'n'Play work together, and the approaches being explored.
+
 With Plug'n'Play, Yarn doesn't create `node_modules`. It writes a file, `.pnp.cjs`, that tells Node.js where each
-package is. When a config sets `usePnP`, CSpell runs the nearest one, so that the config can import from those packages.
+package is. The file is code. It can be loaded in several ways:
 
-CSpell works with Plug'n'Play only at `full`. At `low` and `zero`:
+| How it's loaded                                                 | What loads it                     |
+| --------------------------------------------------------------- | --------------------------------- |
+| CSpell is started through Yarn, such as with `yarn cspell`.     | Yarn, before CSpell starts.       |
+| A specified config, or the one found at startup, sets `usePnP`. | CSpell, when it reads the config. |
+| A config found near a file sets `usePnP`.                       | CSpell, when it reads the config. |
+| A JavaScript config or a reporter activates Plug'n'Play itself. | That code.                        |
 
-- CSpell doesn't run a Plug'n'Play file, not even for a specified config. An import that needs one is an error, the same
-  as any import that can't be found.
-- When Plug'n'Play is already active, CSpell stops with an error before it checks any file. It's active when CSpell is
-  started through Yarn in a project that uses it, and usually with `yarn dlx`. A specified JavaScript config can also
-  activate it.
+Once loaded, Plug'n'Play stays active until the process ends.
 
-The same applies to the API. Plug'n'Play stays active until the process ends, so after a call at `full` that used it, a
-call at a lower level in the same process is an error.
+The hosts differ in what they need:
 
-A Yarn project that uses `node_modules` isn't affected.
+- **The command line** makes one request in each process. It's often started through Yarn.
+- **The API** can make many requests in one process, at different trust levels.
+- **The VS Code extension** isn't started through Yarn. One process handles every folder in a window, so it can meet
+  several Yarn projects. It has to keep checking when one config can't be used. It follows workspace trust, which can
+  change while it runs.
+- **The ESLint plugin** runs in a process that ESLint started.
+
+The approaches being explored for `low` and `zero`:
+
+- **Use Plug'n'Play only at `full`.** CSpell doesn't load the file, and stops with an error when Plug'n'Play is active.
+  Then `yarn cspell` needs `--trust-level full`, also in v11, where `low` is the default.
+- **Look up packages only from trusted folders.** CSpell chooses the folder that a package is looked up from. Then
+  `yarn cspell` works at every level, and the same rule can apply to every host. Which folders are trusted has to be
+  decided.
 
 ## Reporters
 
@@ -157,9 +172,6 @@ There, `--trust-level full` is how to opt in to running all config code and to r
 
 The files being checked are often written by someone else, as the Why describes, so running their code should be a
 choice.
-
-A project that uses Yarn Plug'n'Play then needs `--trust-level full`. So does `yarn dlx cspell`, unless the project's
-`.yarnrc.yml` sets another `nodeLinker`.
 
 ## Other hosts keep their own default
 

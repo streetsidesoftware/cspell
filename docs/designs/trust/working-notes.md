@@ -7,8 +7,8 @@ source of truth.
 
 ## Where the work stands
 
-- The design is agreed.
-- The trust level is built and merged, except for the Plug'n'Play rule. It ships with v10.8.0:
+- The design is agreed, except for Yarn Plug'n'Play.
+- The trust level is built and merged, and ships with v10.8.0:
   - `--no-env-substitution`: [#9883](https://github.com/streetsidesoftware/cspell/pull/9883).
   - `--trust-level`, `CSPELL_TRUST_LEVEL`, and `trustLevel`:
     [#9899](https://github.com/streetsidesoftware/cspell/pull/9899).
@@ -17,9 +17,8 @@ source of truth.
 
 ## To do
 
-- [ ] Below `full`, stop when Yarn Plug'n'Play is active, and never load its file. It ships with v10.8.0. The merged
-      code doesn't stop yet, and loads the file for a specified config at `low`. See
-      [Yarn Plug'n'Play](#yarn-plugnplay).
+- [ ] Settle how Yarn Plug'n'Play works below `full`. See [Yarn Plug'n'Play](#yarn-plugnplay).
+      [#9963](https://github.com/streetsidesoftware/cspell/pull/9963) builds one of the approaches, and waits for this.
 - [ ] Report skipped config files, before v11. How cspell-lib tells cspell what it skipped needs its own discussion.
 - [ ] v11: the default becomes `low`. It's a breaking change, in its own PR.
 - [ ] Keep track of how dictionaries are found, because it affects the trust levels. See
@@ -27,9 +26,14 @@ source of truth.
 
 ## Open questions
 
-- In v11, `yarn cspell` stops in every project that uses Plug'n'Play until the user adds `--trust-level full`. So
-  does `yarn dlx cspell`, even in a project that doesn't use Yarn. Is that what we want there? Settle it with the v11
-  change.
+- Which places look up a package, besides config imports? Reporters, dictionary files, and parser plugins are still to
+  be traced.
+- What is each step of the package lookup for? Some projects may depend on one, such as pnpm projects or packages in a
+  parent folder.
+- Can cspell tell which Yarn project it was started from?
+- What do the VS Code extension and the ESLint plugin do with Plug'n'Play? The extension's code was read, not run. The
+  ESLint plugin is still to be looked at.
+- How do real Yarn setups behave: workspaces with several packages, a project inside another one, and `yarn dlx`?
 - Were the default dictionaries ever looked up from where cspell runs?
 - If config files get a trust setting later: when config settings merge, which file's setting takes precedence? People
   will want trust settings in their own config, the one they use. Other people's files are the hard part.
@@ -58,8 +62,7 @@ source of truth.
 
 - `process.versions.pnp` is set while Plug'n'Play is active, and undefined otherwise. Tested with a `.pnp.cjs` that Yarn
   wrote, loaded before the program started and while it ran.
-- Look at it when the request starts, and again once the specified configs are loaded. The `test-yarn-med` project has a
-  JavaScript config that activates Plug'n'Play itself.
+- The `test-yarn-med` project has a JavaScript config that activates Plug'n'Play itself.
 - `test-packages/yarn/yarn2` has real projects to test with, after `pnpm run setup-yarn`.
 
 ### How dictionaries are found
@@ -85,8 +88,7 @@ With no level set, on the command line and for API callers such as cspell-action
 - A JavaScript or TypeScript file that the user's global config imports gives an import error. Files are still checked,
   and the exit code is 1.
 - A reporter listed in a config that cspell finds doesn't load.
-- A project that uses Yarn Plug'n'Play gets an error, before any file is checked, when cspell is started through Yarn.
-  Started another way, an import that needs Plug'n'Play is an error.
+- What happens in a Yarn Plug'n'Play project isn't settled yet.
 - A config that uses `${env:NAME}` in a path is rejected.
 
 cspell-lib users, the VS Code extension, and the ESLint plugin don't change.
