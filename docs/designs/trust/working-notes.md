@@ -33,8 +33,6 @@ source of truth.
 - The switch between trusted and untrusted is the one cspell-lib already had. Each request has its own config loader. At
   `low`, the loader is trusted only while the specified configs load. Below `full`, it's untrusted for everything else.
 - The user's global config gets no special code.
-- A Yarn Plug'n'Play file (`.pnp.cjs`) is project code. It loads for a specified config at `low`, and otherwise only at
-  `full`.
 - The trust level is part of the lint cache's key, because it can change a file's result.
 - The type of the API option is `ConfigTrustLevel`. cspell-types already exports a `TrustLevel` with the values
   `trusted` and `untrusted`, which nothing reads. It stays as it is.
@@ -49,6 +47,8 @@ source of truth.
 - Configs found near each file never add reporters, and neither does the user's global config. Only the config loaded at
   startup does.
 - `cspell link add <file>.js` still works below `full`, and `lint` then reports the import as an error.
+- Plug'n'Play was tested at each level on 2026-12-30, with a stand-in for Yarn's `.pnp.cjs`, not with Yarn itself. That
+  the file applies to later API calls comes from reading the code.
 
 ### How dictionaries are found
 
@@ -74,7 +74,7 @@ With no level set, on the command line and for API callers such as cspell-action
   and the exit code is 1.
 - A reporter listed in a config that cspell finds doesn't load.
 - A found config that sets `usePnP` doesn't load Yarn Plug'n'Play files, so an import that needs them gives an import
-  error.
+  error, unless cspell is started through Yarn. See [Yarn Plug'n'Play](./README.md#yarn-plugnplay).
 - A config that uses `${env:NAME}` in a path is rejected.
 
 cspell-lib users, the VS Code extension, and the ESLint plugin don't change.
