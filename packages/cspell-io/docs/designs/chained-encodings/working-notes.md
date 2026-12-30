@@ -8,7 +8,8 @@ source of truth.
 ## Where the work stands
 
 - The design is ready to build from. One builder session builds all of it, one pull request at a time.
-- The first step is built and reviewed: [#9956]. The second builds on its code, and starts once it is merged.
+- The first step is in review: [#9956]. It still has to change: a text encoding that is named is always used, and UTF-16
+  is recognized only where gzip is. The second step builds on its code, and starts once it is merged.
 - It's best not to release between the steps. Until the last one is in, a chain or `gzip` is reported as an unsupported
   encoding by `getText()`, `getBytes()`, `decodeFileResource`, reading, and writing. So they can't use every result of
   `encode`.
@@ -20,7 +21,7 @@ source of truth.
 - [ ] Test compressing in a browser. It is written to work there, but `encode` can't be loaded in a browser until base64
       and hex work there.
 - [ ] Build the design, in small pull requests, one at a time:
-  - [ ] The type of a chain, `decode`, and `encode`. Nothing uses the two methods yet. Built in [#9956].
+  - [ ] The type of a chain, `decode`, and `encode`. Nothing uses the two methods yet. In review: [#9956].
   - [ ] `getBytes()`, which uses `decode`.
   - [ ] Reading and writing, through the virtual file system and with `CSpellIO`. A read uses `decode`, has the `decode`
         option, and decodes once. `decodeFileResource` calls `decode`. A write uses `encode`, and the host gets only
@@ -28,6 +29,8 @@ source of truth.
         read has to understand the reference that a write gives back. A host that still has the encoding would give it
         back, and `decode` would decode it twice. First decide whether a write to a file whose name ends in `.gz` may
         fail where `CompressionStream` is missing. It works there today.
+  - [ ] Together with reading: `cspell-gitignore` stops naming `utf8` when it reads `.gitignore` and `.gitmodules`. It
+        doesn't know their encoding. A UTF-16 `.gitignore` with a byte order mark works today, and keeps working.
   - [ ] `getText()`. It comes after reading, because today it needs the text encoding that a read leaves on the file
         resource.
 - [ ] Update the description of [#9931] if the design is built before the next release. It is used in the release notes.
@@ -81,8 +84,9 @@ source of truth.
 - Compressing has one version for Node.js and browsers. It uses `CompressionStream`. Where that is missing, `encode`
   with `gzip` fails, and nothing is built for it.
 - A text encoding that is named is used, and never checked against the content. Released versions check it, because
-  `cspell-lib` named `utf8` by default, also when nobody knew the encoding. It no longer does, so an encoding that isn't
-  known is now left out. Code outside this repo that names `utf8` for UTF-16 text gets garbled text.
+  `cspell-lib` named `utf8` by default, also when nobody knew the encoding. That default was removed in [#9931]. Two
+  reads in `cspell-gitignore` still name it without knowing, see the to-do list. `cspell-lib` also names it to read
+  git's own worktree files, which is right. Code outside this repo that names `utf8` for UTF-16 text gets garbled text.
 
 ## Notes
 

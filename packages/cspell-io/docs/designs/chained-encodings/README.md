@@ -351,7 +351,7 @@ as the result of a read.
 text encoding it is. Without one, null bytes where UTF-16 has them mean UTF-16. Word lists made on Windows can be UTF-16
 without a byte order mark.
 
-**When the caller names one, it is used**, whatever the content looks like.
+**When the caller names one, it is used.** The only exception is gzip data.
 
 **Gzip data is recognized by its first bytes**, whatever the encoding of the file resource says, or the one that the
 caller names. Read as text, the data would be lost. As base64, all of it is still there. Text that is labeled `gzip`,
