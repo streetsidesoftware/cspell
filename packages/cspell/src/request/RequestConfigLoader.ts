@@ -7,6 +7,7 @@ import type { BaseOptions, ConfigTrustLevel, CSpellConfigFile } from '../options
 import { ConfigReadError, toError } from '../util/errors.js';
 import { calcFileConfigSearchStops } from './configSearchStops.js';
 import type { RequestContext } from './RequestContext.js';
+import { assertPnPIsAllowed } from './trustLevel.js';
 
 export interface ConfigInfo {
     config: CSpellUserSettings;
@@ -57,9 +58,19 @@ export class RequestConfigLoader implements Disposable {
      * - When the search finds nothing, use the file specified by `CSPELL_DEFAULT_CONFIG_PATH`. It's ignored when it
      *   can't be read.
      *
+     * Below `full`, it's an error when Yarn Plug'n'Play is active before or after the config is loaded.
+     *
      * @param stopFolders - the resolved `--stop-config-search-at` folders.
      */
     async loadConfig(configFile: BaseOptions['config'], stopFolders?: URL[] | undefined): Promise<ConfigInfo> {
+        assertPnPIsAllowed(this.#trustLevel);
+        const configInfo = await this.#loadConfig(configFile, stopFolders);
+        // A JavaScript config can activate Plug'n'Play.
+        assertPnPIsAllowed(this.#trustLevel);
+        return configInfo;
+    }
+
+    async #loadConfig(configFile: BaseOptions['config'], stopFolders: URL[] | undefined): Promise<ConfigInfo> {
         const specifiedConfigs = determineSpecifiedConfigs(configFile);
         if (specifiedConfigs.length) {
             return this.#loadSpecified(async () => {
@@ -183,8 +194,9 @@ export function createRequestConfigLoader(context: RequestContext): RequestConfi
     const loader = createConfigLoader(undefined, {
         root: context.isRootSpecified ? rootUrl : undefined,
         legacyGlobBehavior: context.legacyGlobBehavior,
-        // Specified configs are read by a trusted loader at `low`, so its trust doesn't disable this.
+        // Specified configs are read by a trusted loader at `low`, so its trust doesn't disable these.
         envSubstitution: context.trustLevel === 'full' ? context.envSubstitution : false,
+        loadPnPFiles: context.trustLevel === 'full',
     });
     // The new loader has nothing to clear. This makes it import JavaScript configs under a new URL. Without that, Node.js
     // returns the module it loaded for an earlier request, even when the file has changed.

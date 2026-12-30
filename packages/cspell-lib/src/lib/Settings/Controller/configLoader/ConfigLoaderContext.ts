@@ -28,6 +28,17 @@ export interface ConfigLoaderContext {
      * @default true
      */
     readonly envSubstitution?: boolean | undefined;
+
+    /**
+     * Loads the nearest Yarn Plug'n'Play file when a config file sets `usePnP`.
+     *
+     * When disabled, `usePnP` and `pnpFiles` have no effect.
+     *
+     * A loader that isn't trusted never loads a Plug'n'Play file, even when this is enabled.
+     *
+     * @default true
+     */
+    readonly loadPnPFiles?: boolean | undefined;
 }
 
 /**
@@ -37,7 +48,8 @@ export function isEqualConfigLoaderContext(a: ConfigLoaderContext, b: ConfigLoad
     return (
         a.root?.href === b.root?.href &&
         isLegacyGlobBehaviorEnabled(a) === isLegacyGlobBehaviorEnabled(b) &&
-        isEnvSubstitutionEnabled(a) === isEnvSubstitutionEnabled(b)
+        isEnvSubstitutionEnabled(a) === isEnvSubstitutionEnabled(b) &&
+        isLoadPnPFilesEnabled(a) === isLoadPnPFilesEnabled(b)
     );
 }
 
@@ -47,4 +59,8 @@ export function isLegacyGlobBehaviorEnabled(context: ConfigLoaderContext): boole
 
 export function isEnvSubstitutionEnabled(context: ConfigLoaderContext): boolean {
     return context.envSubstitution ?? true;
+}
+
+export function isLoadPnPFilesEnabled(context: ConfigLoaderContext): boolean {
+    return context.loadPnPFiles ?? true;
 }
