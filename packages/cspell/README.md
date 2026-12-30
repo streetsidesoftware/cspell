@@ -382,9 +382,13 @@ Use: [`cspell-cli`](https://github.com/streetsidesoftware/cspell-cli#setup-pre-c
 
 CSpell runs in any of these:
 
-- Node.js 22.18 and above
-- Deno 2.3.7 and above
-- Bun 1.3.3 and above
+<!--- @@inject: static/requirements.md#values-file=pkg:package.json --->
+
+- Node.js `>=22.18.0`
+- Deno `>=2.3.7`
+- Bun `>=1.3.3`
+
+<!--- @@inject-end: static/requirements.md#values-file=pkg:package.json --->
 
 ## How it works
 
