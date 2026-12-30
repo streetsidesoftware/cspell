@@ -7,7 +7,7 @@ import { createReaderWriter, cspellConfigFileSchema } from 'cspell-config-lib';
 import { defaultConfigFilenames } from 'cspell-lib';
 
 import { console } from '../console.js';
-import { ApplicationError, toError } from '../util/errors.js';
+import { toApplicationError } from '../util/errors.js';
 import { addDictionariesToConfigFile, addImportsToConfigFile } from './adjustConfig.js';
 import { applyValuesToConfigFile } from './config.js';
 import type { CommentConfig } from './constants.js';
@@ -160,7 +160,7 @@ function configToUrl(filename: string): URL {
     try {
         return toFileURL(filename);
     } catch (e) {
-        throw new ApplicationError(`Invalid config file URL: "${filename}"`, undefined, toError(e));
+        throw toApplicationError(e, `Invalid config file URL: "${filename}"`);
     }
 }
 

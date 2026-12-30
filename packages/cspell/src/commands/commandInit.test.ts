@@ -149,9 +149,8 @@ describe('cspell init', () => {
         url
         ${'https://['}
         ${'http://'}
-    `('malformed URL $url with --config', async ({ url }) => {
+    `('malformed URL $url with --config prints only the message', async ({ url }) => {
         const result = runBin('--stdout', '--config', url);
-        // The whole output is checked, so a stack trace would fail the test.
         await expect(result).rejects.toMatchObject({
             code: 1,
             stdout: `Invalid config file URL: "${url}"\n`,
