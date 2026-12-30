@@ -126,7 +126,7 @@ jobs:
   # - read: configuration files, dictionaries, and the files to check.
   # - env: cspell's own variables, such as `CSPELL_CONFIG_PATH`. Some dependencies also read variables when they load.
   # - sys: the home folder and user id, to find the global configuration and global npm and yarn packages.
-  # With the cache enabled, the lint step would also need write permission, so it runs with `--no-cache`.
+  # - write: only the folder where the lint step saves its cache.
   smoke-test-runtimes:
     name: smoke-test-runtimes (${{ matrix.runtime }})
     runs-on: ubuntu-latest
@@ -138,7 +138,7 @@ jobs:
       matrix:
         include:
           - runtime: deno
-            command: deno run --allow-read --allow-env --allow-sys=homedir,uid
+            command: deno run --allow-read --allow-env --allow-sys=homedir,uid --allow-write=temp/smoke-cache
           - runtime: bun
             command: bun
 
@@ -178,7 +178,7 @@ jobs:
         run: ${{ matrix.command }} ./bin.mjs trace test
 
       - name: verify the spell checker runs
-        run: ${{ matrix.command }} ./bin.mjs -c cspell.test.json --no-progress --no-cache
+        run: ${{ matrix.command }} ./bin.mjs -c cspell.test.json --no-progress --cache-location temp/smoke-cache/.cspellcache
 
       - name: verify the check command
         run: ${{ matrix.command }} ./bin.mjs check README.md
