@@ -60,7 +60,7 @@ skips the code that CSpell finds.
 The user's global config, where `cspell link` adds imports, gets no special treatment. The JSON, YAML, and TOML configs
 it imports apply at every level. Its JavaScript and TypeScript imports run only at `full`.
 
-## Where a search for a package starts
+## Where modules are loaded from
 
 This part isn't settled yet. The order below is how CSpell works today. Which of these places a search may start from at
 `low` and `zero` is being decided one category at a time.
@@ -69,7 +69,7 @@ The config loader keeps two lists of folders, because they answer different ques
 
 - **Where JavaScript may run:** a JavaScript or TypeScript config runs only when it is in one of these folders, or below
   one.
-- **Where a search may start:** a search for a package starts only from one of these folders.
+- **Load modules from:** a search for a package starts only from one of these folders, and goes up from there.
 
 The first list exists today. The second is new. The lists can share folders, but neither follows from the other.
 
@@ -150,7 +150,7 @@ The approaches being explored for `low` and `zero`:
   Then `yarn cspell` needs `--trust-level full`, also in v11, where `low` is the default.
 - **Limit where a search for a package may start.** The config loader has a list of allowed folders, and a search starts
   only from those. Then `yarn cspell` can work at every level, and the same rule can apply to every host. See
-  [Where a search for a package starts](#where-a-search-for-a-package-starts).
+  [Where modules are loaded from](#where-modules-are-loaded-from).
 
 ## Reporters
 

@@ -27,7 +27,7 @@ source of truth.
 ## Open questions
 
 - From which categories may a search start at `low` and `zero`? The global folders and found configs are settled. See
-  [Where a search for a package starts](./README.md#where-a-search-for-a-package-starts).
+  [Where modules are loaded from](./README.md#where-modules-are-loaded-from).
 - Where does a search start for a config loaded from a URL? It has no folder of its own, so today the search starts from
   the current folder. Tested on 2026-12-30.
 - What is each step of the package lookup for? Some projects may depend on one, such as pnpm projects or packages in a
