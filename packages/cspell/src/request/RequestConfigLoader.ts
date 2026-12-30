@@ -164,7 +164,7 @@ export class RequestConfigLoader implements Disposable {
         const result = await this.#readConfigFile(filename);
         if (!(result instanceof Error)) return result;
         const settings: CSpellSettingsWithSourceTrace = { __importRef: { filename, error: result } };
-        return { url: specifiedConfigToUrl(filename), settings };
+        return { url: urlForFailedConfig(filename), settings };
     }
 
     async #readConfigFile(filename: string): Promise<CSpellConfigFile | Error> {
@@ -206,11 +206,11 @@ function determineSpecifiedConfigs(configFile: BaseOptions['config']): (string |
 }
 
 /**
- * Get the URL of a specified config file, even one that can't be read.
+ * Get a URL for the empty config that carries the error of a config file that couldn't be read.
  *
- * A malformed URL is treated as a relative path, because a config file must have a URL to be merged.
+ * A malformed URL is treated as a relative path, because the config must have a URL.
  */
-function specifiedConfigToUrl(filename: string): URL {
+function urlForFailedConfig(filename: string): URL {
     try {
         return filenameToUrl(filename);
     } catch {
