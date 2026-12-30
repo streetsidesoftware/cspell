@@ -32,7 +32,7 @@ source of truth.
         resource.
 - [ ] Update the description of [#9931] if the design is built before the next release. It is used in the release notes.
       What it says about `getText()`, the encoding after a read, the encoding that `getBytes()` uses, gzip inside
-      base64, and UTF-16 without a byte order mark that is read as `utf8` is different in the design.
+      base64, and a byte order mark that is used instead of a named encoding is different in the design.
 
 ## Open questions
 
@@ -58,8 +58,7 @@ source of truth.
 - The type checks the first two names, but not their order. With three names, TypeScript fails on common code, such as
   `encoding ?? file.encoding`, because the type is too complex.
 - When bytes already are in the text encoding that `encode` is asked for, they are preserved. So `encode('utf16le')`
-  adds no byte order mark to UTF-16 bytes that are labeled `utf16le`. Bytes that are labeled `utf8`, but are UTF-16, are
-  converted by `encode('utf8')`.
+  adds no byte order mark to UTF-16 bytes that are labeled `utf16le`. Only the names are compared, not the content.
 - The code already calls containers binary encodings. Those names stay.
 - A read gives back a `DecodableTextFileResource`, so its result has `decode` and `encode`. `TextFileResource` gets no
   new methods. The doc comments of `getText()` change in both, because the encoding of the file resource isn't used, and
@@ -81,6 +80,9 @@ source of truth.
 
 - Compressing has one version for Node.js and browsers. It uses `CompressionStream`. Where that is missing, `encode`
   with `gzip` fails, and nothing is built for it.
+- A text encoding that is named is used, and never checked against the content. Released versions check it, because
+  `cspell-lib` named `utf8` by default, also when nobody knew the encoding. It no longer does, so an encoding that isn't
+  known is now left out. Code outside this repo that names `utf8` for UTF-16 text gets garbled text.
 
 ## Notes
 
@@ -107,7 +109,8 @@ source of truth.
   decompressed bytes. The design goes back to giving a string as it is, but doesn't use the encoding of the file
   resource, and gives compressed bytes as base64.
 - When no text encoding is named and there is no byte order mark, `getText()` looks for a null byte in the first two
-  bytes to recognize UTF-16. The design also does that when `utf8` is named, as v10.7.0 did.
+  bytes to recognize UTF-16. The design keeps that. v10.7.0 also did it when an encoding was named.
+- A byte order mark overrides the text encoding that is named. With the design, it doesn't.
 - A read through the virtual file system with the default provider decodes twice: once in `CSpellIO`, and once in the
   virtual file system. With the design, it decodes once.
 - A write to a file whose name ends in `.gz` compresses the content, unless it already is compressed.
@@ -121,8 +124,6 @@ source of truth.
 
 ### Edge cases
 
-- Text with a null byte as its first or second character is read as UTF-16 after `encode('utf8')` and `decode()`. That
-  follows from the rule for null bytes. Normal text has none, so nothing is built for it.
 - Bun has `CompressionStream` since 1.3.3. In older versions, compressing with `encode` fails. A write to a file whose
   name ends in `.gz` works there today, and will fail once writing uses `encode`.
 
