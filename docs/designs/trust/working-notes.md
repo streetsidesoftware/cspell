@@ -82,6 +82,15 @@ Checked 2026-12-23:
 - With pnpm, cspell-lib doesn't find every dictionary that ships with cspell, because the bundled dictionaries package
   depends on them, not cspell-lib. Tested on 2026-12-30 in this repo, with `@cspell/dict-software-terms`.
 
+### One shared resolver
+
+Agreed 2026-12-30. Everything in cspell that searches for a module uses one shared `FileResolver`, and the resolver holds
+the "load modules from" list. With no list, it works as it does today.
+
+- The config loader already has its own `FileResolver`, for imports and the default dictionaries.
+- Reporters listed in a config don't use it yet. They call the shared `resolveFile` function.
+- A reporter specified with `--reporter` doesn't use it yet. The CLI looks it up with `@cspell/dynamic-import`.
+
 ### What changes in v11
 
 With no level set, on the command line and for API callers such as cspell-action:
