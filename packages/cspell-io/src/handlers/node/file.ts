@@ -182,6 +182,7 @@ const handleRequestFsWriteFileDataUrl = RequestFsWriteFile.createRequestHandler(
 );
 
 async function writeDataUrl(fileRef: FileReference, content: string | TArrayBufferView): Promise<FileReference> {
+    // The result says `utf-8` for a string, whatever its encoding was, so a chain would be lost.
     if (typeof content === 'string') assertBufferEncoding(fileRef.encoding);
     const gz = isGZipped(content);
     const baseFilename = fileRef.baseFilename || 'file.txt' + (gz ? '.gz' : '');
