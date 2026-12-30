@@ -1,10 +1,4 @@
-import {
-    assertBufferEncoding,
-    decodeFileResource,
-    toBufferEncoding,
-    toReadFileOptions,
-    urlOrReferenceToUrl,
-} from '../common/index.js';
+import { assertBufferEncoding, decodeFileResource, toReadFileOptions, urlOrReferenceToUrl } from '../common/index.js';
 import type { CSpellIO } from '../CSpellIO.js';
 import type {
     BufferEncoding,
@@ -119,8 +113,8 @@ export class WrappedProviderFs implements VFileSystemCore {
         try {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Read, 'readFile', url);
             const readOptions = toReadFileOptions(optionsOrEncoding);
-            const encoding =
-                readOptions?.encoding ?? toBufferEncoding(urlRef instanceof URL ? undefined : urlRef.encoding);
+            const encoding = readOptions?.encoding ?? (urlRef instanceof URL ? undefined : urlRef.encoding);
+            assertBufferEncoding(encoding);
             const signal = readOptions?.signal;
             const file = await this.fs.readFile(withoutEncoding(urlRef), signal && { signal });
             return await decodeFileResource(file, encoding);

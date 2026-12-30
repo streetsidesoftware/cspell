@@ -9,7 +9,7 @@ import type { Dispatcher, ServiceBus } from '@cspell/cspell-service-bus';
 import { createResponse, createResponseFail, isServiceResponseSuccess } from '@cspell/cspell-service-bus';
 
 import { encodeString, isBinaryEncoding, isGZipped } from '../../common/encode-decode.js';
-import { assertBufferEncoding, CFileResource, toBufferEncoding } from '../../common/index.js';
+import { assertBufferEncoding, CFileResource } from '../../common/index.js';
 import { arrayBufferViewToBuffer } from '../../common/nodeBuffer.js';
 import { assert } from '../../errors/assert.js';
 import { toError } from '../../errors/index.js';
@@ -256,9 +256,9 @@ function encodingToRead(ref: FileReference, content: string | TArrayBufferView):
 
 function encodeContent(ref: FileReference, content: string | TArrayBufferView): string | Buffer {
     if (typeof content === 'string') {
-        const encoding = toBufferEncoding(ref.encoding);
-        if ([undefined, 'utf8', 'utf-8'].includes(encoding)) return content;
-        return arrayBufferViewToBuffer(encodeString(content, encoding));
+        assertBufferEncoding(ref.encoding);
+        if ([undefined, 'utf8', 'utf-8'].includes(ref.encoding)) return content;
+        return arrayBufferViewToBuffer(encodeString(content, ref.encoding));
     }
     return arrayBufferViewToBuffer(content);
 }

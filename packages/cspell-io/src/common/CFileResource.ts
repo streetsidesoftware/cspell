@@ -7,7 +7,7 @@ import type {
     FileResourceContent,
 } from '../models/FileResource.js';
 import { calcEncodingFromBom, decodeToString, encodeString, isBinaryEncoding, isGZipped } from './encode-decode.js';
-import { decodeChain, encodeChain, isSameEncoding, toBufferEncoding } from './encodingChain.js';
+import { assertBufferEncoding, decodeChain, encodeChain, isSameEncoding } from './encodingChain.js';
 import { filenameFromUrl } from './filenameFromUrl.js';
 import { gunzip } from './gunzip/index.js';
 
@@ -41,13 +41,13 @@ export class CFileResource implements DecodableTextFileResource {
     }
 
     getText(encoding?: TextEncoding): string {
-        const stored = toBufferEncoding(this.encoding);
-        const isBinary = isBinaryEncoding(stored);
+        assertBufferEncoding(this.encoding);
+        const isBinary = isBinaryEncoding(this.encoding);
         if (typeof this.content === 'string' && !isBinary) return this.content;
 
-        const textEncoding = isBinary ? encoding : (stored ?? encoding);
+        const textEncoding = isBinary ? encoding : (this.encoding ?? encoding);
         if (this.#text === undefined || this.#textEncoding !== textEncoding) {
-            this.#text = decodeToString(decodeBinaryEncoding(this.content, stored), textEncoding);
+            this.#text = decodeToString(decodeBinaryEncoding(this.content, this.encoding), textEncoding);
             this.#textEncoding = textEncoding;
         }
         return this.#text;
@@ -55,9 +55,9 @@ export class CFileResource implements DecodableTextFileResource {
 
     async getBytes(): Promise<Uint8Array<ArrayBuffer>> {
         if (this.#data) return this.#data;
-        const encoding = toBufferEncoding(this.encoding);
-        const content = await decodeContent(this.content, encoding);
-        this.#data = typeof content === 'string' ? encodeString(content, encoding) : content;
+        assertBufferEncoding(this.encoding);
+        const content = await decodeContent(this.content, this.encoding);
+        this.#data = typeof content === 'string' ? encodeString(content, this.encoding) : content;
         return this.#data;
     }
 
@@ -165,7 +165,8 @@ export async function decodeFileResource(
     file: FileResource,
     encoding?: BufferEncoding,
 ): Promise<DecodableTextFileResource> {
-    const stored = toBufferEncoding(file.encoding);
+    const stored = file.encoding;
+    assertBufferEncoding(stored);
     let content = await decodeContent(file.content, stored);
     if (isBinaryEncoding(encoding) && !isBinaryEncoding(stored)) {
         const text = typeof content === 'string' ? content : decodeToString(content, stored);

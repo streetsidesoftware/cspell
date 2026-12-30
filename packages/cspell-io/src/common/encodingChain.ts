@@ -155,16 +155,10 @@ function formatEncodingChain(chain: readonly ChainEncoding[]): EncodingChain | u
 }
 
 /**
- * Get the encoding for code that only supports one encoding, and not `gzip`.
+ * Check that there is at most one encoding, and that it isn't `gzip`.
  *
- * It throws for any other chain, so that content isn't read or written in the wrong encoding.
+ * It is for code that doesn't support a chain yet, so that content isn't read or written in the wrong encoding.
  */
-export function toBufferEncoding(chain: EncodingChain | undefined): BufferEncoding | undefined {
-    assertBufferEncoding(chain);
-    return chain;
-}
-
-/** Check that there is at most one encoding, and that it isn't `gzip`. */
 export function assertBufferEncoding(chain: EncodingChain | undefined): asserts chain is BufferEncoding | undefined {
     if (chain === 'gzip' || chain?.includes(',')) throw new UnsupportedEncodingError(chain);
 }
