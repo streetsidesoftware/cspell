@@ -120,9 +120,10 @@ function convertText(content: FileResourceContent, from: TextEncoding | undefine
 }
 
 /**
- * Get the encoding that text is really in. A byte order mark overrides the encoding that is named.
+ * Get the encoding that text is really in, when an encoding is named for it.
  *
- * Text that is said to be UTF-8 can turn out to be UTF-16, also without a byte order mark.
+ * - A byte order mark overrides the named encoding.
+ * - Text that is named UTF-8 can turn out to be UTF-16, also without a byte order mark.
  */
 function actualTextEncoding(text: Bytes, named: TextEncoding): TextEncoding {
     return detectTextEncoding(text, isSameEncoding(named, 'utf8') ? undefined : named);
