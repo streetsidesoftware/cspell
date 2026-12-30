@@ -7,7 +7,7 @@ export type BufferEncoding = BinaryEncoding | TextEncoding;
 
 export type CompressionEncoding = 'gzip';
 
-/** One encoding of any kind. An {@link EncodingChain} can have several. */
+/** One encoding of any kind, such as one in an {@link EncodingChain}. */
 export type AnyEncoding = TextEncoding | BinaryEncoding | CompressionEncoding;
 
 type Separator = ', ' | ',';
