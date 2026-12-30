@@ -4,7 +4,7 @@ import { Buffer as NodeBuffer } from 'node:buffer';
 import { assert, assertWithError } from '../errors/assert.js';
 import type { TArrayBufferView } from '../types.js';
 import { toUint8Array } from './arrayBuffers.js';
-import type { BufferEncodingExt, TextEncodingExt } from './BufferEncoding.js';
+import type { BinaryEncoding, BufferEncodingExt, TextEncoding, TextEncodingExt } from './BufferEncoding.js';
 import { arrayBufferViewToBuffer } from './nodeBuffer.js';
 
 const BOM = 0xfeff;
@@ -75,12 +75,12 @@ export function decodeText(buf: Uint8Array<ArrayBuffer>, encoding: TextEncodingE
  *
  * @returns UTF-8 when neither says that it is UTF-16.
  */
-export function detectTextEncoding(buf: Uint8Array<ArrayBuffer>): TextEncodingExt {
+export function detectTextEncoding(buf: Uint8Array<ArrayBuffer>): TextEncoding {
     return calcEncodingFromBom(buf) ?? guessEncoding(buf);
 }
 
 /** Most UTF-16 text starts with a character that has a zero byte, such as `68 00` for `h`. */
-function guessEncoding(buf: Uint8Array): 'utf8' | 'utf16be' | 'utf16le' {
+function guessEncoding(buf: Uint8Array): TextEncoding {
     if (buf[0] === 0 && buf[1]) return 'utf16be';
     if (buf[0] && buf[1] === 0) return 'utf16le';
     return 'utf8';
@@ -97,7 +97,7 @@ export function decode(data: TArrayBufferView, encoding?: BufferEncodingExt): st
 /**
  * Check if an encoding is for bytes, not for text.
  */
-export function isBinaryEncoding(encoding: string | undefined): encoding is 'base64' | 'base64url' | 'hex' {
+export function isBinaryEncoding(encoding: string | undefined): encoding is BinaryEncoding {
     return encoding === 'base64' || encoding === 'base64url' || encoding === 'hex';
 }
 
@@ -179,7 +179,7 @@ function encodeUtf16WithTypedArray(str: string, bom: boolean, littleEndian: bool
     return new Uint8Array(buffer);
 }
 
-export function calcEncodingFromBom(data: TArrayBufferView): 'utf8' | 'utf16be' | 'utf16le' | undefined {
+export function calcEncodingFromBom(data: TArrayBufferView): TextEncoding | undefined {
     const buf = toUint8Array(data);
     if (buf.length < 2) return undefined;
     switch ((buf[0] << 8) | buf[1]) {
