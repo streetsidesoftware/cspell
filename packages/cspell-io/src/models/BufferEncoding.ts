@@ -5,8 +5,10 @@ export type BinaryEncoding = 'base64' | 'base64url' | 'hex';
 
 export type BufferEncoding = BinaryEncoding | TextEncoding;
 
-/** One encoding in an {@link EncodingChain}. */
-export type ChainEncoding = BufferEncoding | 'gzip';
+export type CompressionEncoding = 'gzip';
+
+/** One encoding of any kind. An {@link EncodingChain} can have several. */
+export type AnyEncoding = TextEncoding | BinaryEncoding | CompressionEncoding;
 
 type Separator = ', ' | ',';
 
@@ -24,6 +26,4 @@ type Separator = ', ' | ',';
  * The type only checks the first two names. An unknown name is reported when the encoding is used.
  */
 export type EncodingChain =
-    | ChainEncoding
-    | `${ChainEncoding}${Separator}${ChainEncoding}`
-    | `${ChainEncoding}${Separator}${ChainEncoding},${string}`;
+    AnyEncoding | `${AnyEncoding}${Separator}${AnyEncoding}` | `${AnyEncoding}${Separator}${AnyEncoding},${string}`;

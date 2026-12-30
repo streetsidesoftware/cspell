@@ -1,6 +1,12 @@
 /* eslint-disable unicorn/text-encoding-identifier-case */
 import { assertWithError } from '../errors/assert.js';
-import type { ChainEncoding, EncodingChain, TextEncoding } from '../models/BufferEncoding.js';
+import type {
+    AnyEncoding,
+    BinaryEncoding,
+    CompressionEncoding,
+    EncodingChain,
+    TextEncoding,
+} from '../models/BufferEncoding.js';
 import type { FileResourceContent } from '../models/FileResource.js';
 import {
     decodeText,
@@ -15,9 +21,9 @@ import { gunzip, gzip } from './gunzip/index.js';
 import { arrayBufferViewToBuffer } from './nodeBuffer.js';
 
 type Bytes = Uint8Array<ArrayBuffer>;
-type Container = Exclude<ChainEncoding, TextEncoding>;
+type Container = BinaryEncoding | CompressionEncoding;
 
-const knownEncodings: Record<ChainEncoding, true> = {
+const knownEncodings: Record<AnyEncoding, true> = {
     base64: true,
     base64url: true,
     gzip: true,
@@ -55,7 +61,7 @@ export async function decodeChain(
  */
 async function decodeImplicit(
     content: FileResourceContent,
-    lastEncoding: ChainEncoding | undefined,
+    lastEncoding: AnyEncoding | undefined,
 ): Promise<FileResourceContent> {
     if (lastEncoding === 'gzip') return content;
     const data = await decodeOne(content, 'gzip');
@@ -63,7 +69,7 @@ async function decodeImplicit(
     return decodeText(data, detectTextEncoding(data));
 }
 
-async function decodeOne(content: FileResourceContent, encoding: ChainEncoding): Promise<FileResourceContent> {
+async function decodeOne(content: FileResourceContent, encoding: AnyEncoding): Promise<FileResourceContent> {
     if (encoding === 'gzip') {
         return typeof content === 'string' || !isGZipped(content) ? content : gunzip(content);
     }
@@ -99,7 +105,7 @@ export async function encodeChain(
 
 interface EncodeState {
     readonly content: FileResourceContent;
-    readonly chain: readonly ChainEncoding[];
+    readonly chain: readonly AnyEncoding[];
 }
 
 interface EncodedBytes extends EncodeState {
@@ -131,28 +137,28 @@ function convertText(content: FileResourceContent, from: TextEncoding | undefine
     return !from || isEncodingEqual(from, to) ? content : encodeString(decodeText(content, from), to);
 }
 
-function textEncodingAtEnd(chain: readonly ChainEncoding[]): TextEncoding | undefined {
+function textEncodingAtEnd(chain: readonly AnyEncoding[]): TextEncoding | undefined {
     const last = chain.at(-1);
     return last && isTextEncoding(last) ? last : undefined;
 }
 
-function isTextEncoding(encoding: ChainEncoding): encoding is TextEncoding {
+function isTextEncoding(encoding: AnyEncoding): encoding is TextEncoding {
     return encoding !== 'gzip' && !isBinaryEncoding(encoding);
 }
 
-function parseEncodingChain(chain: EncodingChain | undefined): ChainEncoding[] {
+function parseEncodingChain(chain: EncodingChain | undefined): AnyEncoding[] {
     if (!chain) return [];
     const names = chain.split(',').map((name) => name.trim());
     return names.map((name) => {
-        assertChainEncoding(name);
+        assertEncoding(name);
         return name;
     });
 }
 
-function assertChainEncoding(name: string): asserts name is ChainEncoding {
+function assertEncoding(name: string): asserts name is AnyEncoding {
     assertWithError(Object.hasOwn(knownEncodings, name), UnsupportedEncodingError, name);
 }
 
-function formatEncodingChain(chain: readonly ChainEncoding[]): EncodingChain | undefined {
+function formatEncodingChain(chain: readonly AnyEncoding[]): EncodingChain | undefined {
     return chain.length ? (chain.join(', ') as EncodingChain) : undefined;
 }

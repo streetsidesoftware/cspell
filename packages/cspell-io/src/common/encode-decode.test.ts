@@ -3,7 +3,7 @@ import { Buffer } from 'node:buffer';
 
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-import { decode, decodeToString, encodeString } from './encode-decode.js';
+import { decode, decodeToString, encodeString, isEncodingEqual } from './encode-decode.js';
 
 const samples = ['This is a bit of text'];
 
@@ -128,6 +128,19 @@ describe('encode-decode', () => {
             expect(() => decodeToString(buf, textEncoding)).toThrowError('Unsupported encoding: utf-32le');
         },
     );
+
+    test.each`
+        a             | b              | expected
+        ${'utf8'}     | ${'utf8'}      | ${true}
+        ${'utf8'}     | ${'utf-8'}     | ${true}
+        ${'utf-16le'} | ${'utf16le'}   | ${true}
+        ${'utf16le'}  | ${'utf16be'}   | ${false}
+        ${'gzip'}     | ${'gzip'}      | ${true}
+        ${'gzip'}     | ${'utf8'}      | ${false}
+        ${'base64'}   | ${'base64url'} | ${false}
+    `('isEncodingEqual $a $b', ({ a, b, expected }) => {
+        expect(isEncodingEqual(a, b)).toBe(expected);
+    });
 });
 
 function aBytes(data: string | ArrayBufferView<ArrayBuffer>, encoding?: BufferEncoding): Uint8Array<ArrayBuffer>;

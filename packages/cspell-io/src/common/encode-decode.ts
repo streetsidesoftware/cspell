@@ -2,7 +2,7 @@
 import { Buffer as NodeBuffer } from 'node:buffer';
 
 import { assert, assertWithError } from '../errors/assert.js';
-import type { BinaryEncoding, BufferEncoding, TextEncoding } from '../models/BufferEncoding.js';
+import type { AnyEncoding, BinaryEncoding, BufferEncoding, TextEncoding } from '../models/BufferEncoding.js';
 import type { TArrayBufferView } from '../types.js';
 import { toUint8Array } from './arrayBuffers.js';
 import { arrayBufferViewToBuffer } from './nodeBuffer.js';
@@ -102,7 +102,7 @@ export function isBinaryEncoding(encoding: string | undefined): encoding is Bina
 }
 
 /** Check if two names are for the same encoding, such as `utf8` and `utf-8`. */
-export function isEncodingEqual(a: TextEncoding, b: TextEncoding): boolean {
+export function isEncodingEqual(a: AnyEncoding, b: AnyEncoding): boolean {
     return a.replace('-', '') === b.replace('-', '');
 }
 
