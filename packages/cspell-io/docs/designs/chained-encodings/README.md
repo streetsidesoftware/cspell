@@ -58,14 +58,16 @@ For an encoding chain `x`:
 | ------------------------- | ------------------------------------------------------------------------------------- |
 | [`decode()`](#decode)     | Decodes the whole chain. The result is a string or data, without an encoding.         |
 | [`decode(x)`](#decode)    | Does the same, and then decodes `x`, because the caller knows what is inside.         |
-| [`encode(x)`](#encode)    | Applies `x` to the content, and adds it at the end of the chain.                      |
+| [`encode()`](#encode)     | Turns a string into bytes.                                                            |
+| [`encode(x)`](#encode)    | Applies `x` to the content, and adds it to the chain.                                 |
 | [`getText()`](#gettext)   | Gives the content as a string. It doesn't decode the chain.                           |
 | [`getBytes()`](#getbytes) | Decodes, and gives the result as bytes.                                               |
 | [Read](#reading)          | Gets the content from the host, adds what the caller knows at the beginning, decodes. |
-| [Write](#writing)         | Turns the content into bytes for the host. Gives back a reference with the encoding.  |
+| [Write](#writing)         | Encodes, and gives the bytes to the host. Gives back a reference with the encoding.   |
 
 The rules for [encodings](#encodings) and [implicit encodings](#implicit-encodings) apply to all of them, except that
-`getText()` doesn't decode the chain, or gzip that isn't named. The four methods don't depend on the host.
+`getText()` never decodes the chain or gzip, and `encode` doesn't look for gzip. The four methods don't depend on the
+host.
 
 **Code gets what it asks for.** `cspell-io` covers the usual cases. It doesn't check whether a call makes sense, and
 doesn't guess what the caller meant. Code that has unusual content is responsible for decoding it further.
@@ -112,16 +114,15 @@ no option of its own.
 
 Each decoding step works on what the step before it gave:
 
-| Decoding                        | Works on                       | Gives    |
-| ------------------------------- | ------------------------------ | -------- |
-| `base64`, `base64url`, `hex`    | Characters                     | Bytes    |
-| `gzip`                          | Bytes                          | Bytes    |
-| A text encoding, such as `utf8` | Bytes. A string stays as it is | A string |
+| Decoding                        | Works on                     | Gives    |
+| ------------------------------- | ---------------------------- | -------- |
+| `base64`, `base64url`, `hex`    | Characters                   | Bytes    |
+| `gzip`                          | Bytes                        | Bytes    |
+| A text encoding, such as `utf8` | Bytes. A string is preserved | A string |
 
-**`utf8` means UTF-8, unless the bytes turn out to be UTF-16.** Someone who names it asks for a string. A byte order
-mark or null bytes tell that it is UTF-16, as described under [Implicit encodings](#implicit-encodings). The result is a
-string in both cases, and the next decoding step doesn't have to know how it was stored. When `base64` or `hex` gets
-bytes, it reads them the same way.
+**A text encoding that is named is used.** The content isn't checked first. When the wrong one is named, the text is
+garbled. Code that doesn't know the text encoding leaves it out. It can then be recognized from the content, in the
+places described under [Implicit encodings](#implicit-encodings).
 
 For example, `base64, utf16le` is base64 that is stored as UTF-16. Decoding `utf16le` gives the base64 characters, and
 decoding `base64` gives the bytes they hold.
@@ -147,13 +148,15 @@ chain. The implicit encoding then confirms the named one. They are the same enco
 ### When they are applied
 
 **Decoding looks for them at the end of the chain**, before the first decoding step. An implicit encoding there was
-added last, often by someone the caller doesn't know about. The first step can't start until it is decoded. Gzip is
-looked for only there. A byte order mark and null bytes count each time that bytes are read as text.
+added last, often by someone the caller doesn't know about. The first step can't start until it is decoded. They aren't
+looked for anywhere else in a chain.
 
 - **Gzip is decoded**, also when there is no encoding at all. This is one layer at the end of each chain.
-- **A byte order mark and null bytes are used when characters are needed.** Decoding `base64` or `hex` needs them, and
-  so does a text encoding. For example, base64 characters can be stored as UTF-16, with an encoding that only says
-  `base64`.
+- **A byte order mark and null bytes are used when the chain ends in `base64`, `base64url`, or `hex`.** Decoding those
+  needs characters. For example, base64 characters can be stored as UTF-16, with an encoding that only says `base64`.
+  Without a byte order mark or null bytes, they are read as UTF-8.
+
+Both can be found at the same end: first gzip, and then UTF-16.
 
 **A chain that is given to `decode` has its own end.** Implicit encodings are looked for there too. The chain describes
 what comes out after the chain of the file resource is decoded. The file resource says what it knows, and the caller
@@ -173,22 +176,24 @@ UTF-16 data
 string
 ```
 
-**A byte order mark and null bytes say how to read text, not that it should be read.** They are used when code asks for
-text: with `getText()`, or with a text encoding that is named for `decode`. That is also the case when the text comes
-out of a container. A byte order mark overrides any text encoding that was named. Null bytes only override `utf8`:
-someone who names `utf16le` or `utf16be` already said which one it is.
+**A byte order mark and null bytes say how to read text, not that it should be read.** Besides at the end of a chain,
+only `getText()` uses them, when the caller names no text encoding.
 
 ### When they are not applied
 
 - **What is left when the whole chain is decoded is given back as it was put in.** In content that is labeled `base64`,
   the base64 can hold compressed text. The result of `decode()` is then the compressed data. To decode the gzip too,
   name it, or call `decode()` on the result.
-- **Gzip isn't looked for between two encodings in the same chain.** In content that is labeled `utf8, base64`, what
-  comes out of the base64 is read as text.
+- **Nothing is looked for between two encodings in the same chain.** In content that is labeled `utf8, base64`, what
+  comes out of the base64 is read as UTF-8. In content that is labeled `base64, gzip`, the base64 characters are read as
+  UTF-8.
 - **Further layers of gzip stay.** Data that was compressed three times, with no encoding on the file resource, takes
   three calls to `decode()`.
-- **A byte order mark or null bytes alone don't turn data into a string.** The data stays as it is.
-- **`getText()` doesn't decode gzip.** It doesn't decode the chain.
+- **A byte order mark or null bytes alone don't turn data into a string.** The data is preserved.
+- **A byte order mark or null bytes don't override a text encoding that is named.** Whoever named it knows what the
+  content is.
+- **`getText()` doesn't decode gzip.** It gives the compressed data as base64.
+- **`encode` doesn't look for gzip.** Content that is compressed needs `gzip` in its chain.
 - **A read with `decode: false` applies none of them.** It gives back the content as it is stored.
 
 **Other compression is never implicit.** It has to be named.
@@ -205,13 +210,8 @@ wasn't named. The content of the result is then one of two things, and neither h
 - data, in every other case. What the data is isn't known.
 
 **Each encoding in the chain is decoded as it is named.** `decode` doesn't check first whether it is the right one.
-There are two exceptions:
-
-- **A text encoding, when the bytes tell which one it is.** A byte order mark decides which text encoding is used. Null
-  bytes do that for `utf8`. For example, `utf8` is named, but the text has a byte order mark for UTF-16. It is then read
-  as UTF-16.
-- **`gzip`, when the content isn't gzip.** This decoding step is skipped. For example, `fetch` may have decompressed the
-  content already.
+The one exception is `gzip`, when the content isn't gzip. This decoding step is skipped. For example, `fetch` may have
+decompressed the content already.
 
 Other compression can't be skipped like that. When the content isn't compressed in the format that was named, it is an
 error.
@@ -220,6 +220,9 @@ error.
 the call gives a chain, that one counts. Otherwise it is the chain of the file resource. Without a text encoding there,
 text stays data in the form it was in, whether it is UTF-8 or UTF-16 with a byte order mark. `getText()` reads both
 correctly. What the caller gets depends on what was named, not on a byte order mark.
+
+**To get text in an unknown text encoding, call `decode()`, and then `getText()`.** `decode('utf8')` is for text that is
+known to be UTF-8.
 
 **With an encoding, it can go further.** The caller can know more than the file resource does. `decode` first decodes
 the chain of the file resource, and then the one that the caller gives. When the file resource has no encoding, there is
@@ -230,8 +233,8 @@ a string, and the caller knows that it is base64. Without an encoding, there is 
 call returns the file resource that is already decoded. When the result is gzip data, the call decodes that.
 
 **A string doesn't keep the encoding it had.** That would say what the content used to be, not what it is. Code that
-stores the string again says how to store it. Code that needs to know how a file was stored looks at the original file
-resource.
+wants the string in another encoding calls `encode`. Code that needs to know how a file was stored looks at the original
+file resource.
 
 **It doesn't change the file resource it is called on.** The result has the same interface, and can be passed on to
 other code.
@@ -241,36 +244,58 @@ other code.
 | Content                                  | Encoding             | Call               | Result                  |
 | ---------------------------------------- | -------------------- | ------------------ | ----------------------- |
 | Compressed text, as base64               | `utf8, gzip, base64` | `decode()`         | The text, as a string   |
-| Compressed text, as base64               | `gzip, base64`       | `decode('utf8')`   | The text, as a string   |
+| Compressed UTF-8 text, as base64         | `gzip, base64`       | `decode('utf8')`   | The text, as a string   |
 | Compressed text, as base64               | `gzip, base64`       | `decode()`         | The text, as data       |
 | Compressed text, as base64               | `base64`             | `decode()`         | The compressed data     |
-| Compressed text, as base64               | `base64`             | `decode('utf8')`   | The text, as a string   |
+| Compressed UTF-8 text, as base64         | `base64`             | `decode('utf8')`   | The text, as a string   |
 | UTF-16 with a byte order mark, as base64 | `base64`             | `decode()`         | The UTF-16 data         |
-| UTF-16 with a byte order mark, as base64 | `base64`             | `decode('utf8')`   | The text, as a string   |
+| UTF-16 with a byte order mark, as base64 | `base64`             | `decode('utf8')`   | Garbled text            |
 | A compressed compiled dictionary         | None                 | `decode()`         | The dictionary, as data |
 | A string of base64 characters            | None                 | `decode('base64')` | What the base64 holds   |
 
-When `decode('utf8')` finds a byte order mark or null bytes for UTF-16, it reads the text as UTF-16.
-
 The characters of base64 can be stored as UTF-16 too:
 
-| How the base64 characters are stored      | Encoding          | Call       | Result                |
-| ----------------------------------------- | ----------------- | ---------- | --------------------- |
-| UTF-16                                    | `base64, utf16le` | `decode()` | What the base64 holds |
-| UTF-16 with a byte order mark             | `base64`          | `decode()` | What the base64 holds |
-| UTF-16 without a byte order mark          | `base64`          | `decode()` | What the base64 holds |
-| UTF-16, with or without a byte order mark | `base64, utf8`    | `decode()` | What the base64 holds |
+| How the base64 characters are stored | Encoding          | Call       | Result                |
+| ------------------------------------ | ----------------- | ---------- | --------------------- |
+| UTF-16                               | `base64, utf16le` | `decode()` | What the base64 holds |
+| UTF-16 with a byte order mark        | `base64`          | `decode()` | What the base64 holds |
+| UTF-16 without a byte order mark     | `base64`          | `decode()` | What the base64 holds |
 
 ## `encode`
 
 `encode` applies encodings to the content of a file resource. It is for code that needs content in a certain form, for
 example to store it. Without it, each caller writes its own version.
 
-**It applies the encodings it is given, in order, and adds them at the end of the chain.** The encoding of the result
-matches its content, so it can be decoded again.
+**Without an encoding, it turns a string into bytes.** It uses the text encoding at the end of the chain, or else UTF-8.
+Bytes are preserved. This is the counterpart of `decode()`.
 
-**A string can have a text encoding at the end of its chain.** That says which bytes the string stands for. A container
-is applied to those bytes.
+**A string can have a text encoding at the end of its chain.** That says which bytes the string stands for. Someone who
+makes a file resource from a string and names `utf16le` means that the text is stored as UTF-16.
+
+**With an encoding, it can go further.** It applies the encodings it is given, in order, and adds them to the chain. The
+first one decides how it starts:
+
+- A container, such as `gzip`, works on bytes. So the string is first turned into bytes, the same as without an
+  encoding.
+- A text encoding, such as `utf16le`, turns the string into bytes itself.
+
+**A text encoding replaces the text encoding at the end of the chain.** Text is only in one text encoding at a time. So
+`encode('utf8')` on UTF-16 text converts it to UTF-8. Containers in the chain aren't decoded.
+
+The same goes for text encodings that directly follow each other in one call: only the last of them is in the result. A
+container between them keeps them apart. After `encode('utf16le, utf8, gzip, base64, utf8, utf16le')`, the encoding is
+`utf8, gzip, base64, utf16le`.
+
+**A text encoding doesn't change bytes that have none at the end of their chain.** It is only added to the chain. The
+caller only says what the bytes are, and `encode` doesn't check it. For example, a file is labeled `base64`, and holds
+UTF-16 text. Decoding it gives bytes without an encoding. With `encode('utf16le')`, the caller says that they are
+UTF-16.
+
+To convert such bytes, name the text encoding they are in first, and then the one they should get. For UTF-8 bytes that
+become UTF-16, that is `encode('utf8, utf16le')`.
+
+**The result can be decoded again**, as long as the encodings that were named are right. When UTF-8 was used because no
+text encoding was named, the chain gets `utf8`, because it is known now.
 
 **It takes a whole chain in one call**, such as `encode('utf8, gzip, base64')`. Otherwise each encoding would need its
 own call and its own `await`, because `encode` is asynchronous.
@@ -280,11 +305,35 @@ passed on to other code.
 
 **It is asynchronous.** A browser can only compress asynchronously.
 
-| Content         | Encoding     | Call                           | Encoding of the result |
-| --------------- | ------------ | ------------------------------ | ---------------------- |
-| A string        | None         | `encode('utf8, gzip, base64')` | `utf8, gzip, base64`   |
-| Compressed text | `utf8, gzip` | `encode('base64')`             | `utf8, gzip, base64`   |
-| Data            | None         | `encode('gzip')`               | `gzip`                 |
+Without an encoding:
+
+| Content         | Encoding       | Call       | Result                   | Its encoding         |
+| --------------- | -------------- | ---------- | ------------------------ | -------------------- |
+| A string        | None           | `encode()` | UTF-8 bytes              | `utf8`               |
+| A string        | `utf16le`      | `encode()` | UTF-16 bytes             | `utf16le`            |
+| A base64 string | `gzip, base64` | `encode()` | Its characters, as bytes | `gzip, base64, utf8` |
+| Bytes           | Any            | `encode()` | The same bytes           | The same             |
+
+With an encoding:
+
+| Content         | Encoding     | Call                           | Result                | Its encoding         |
+| --------------- | ------------ | ------------------------------ | --------------------- | -------------------- |
+| A string        | None         | `encode('utf16le')`            | UTF-16 bytes          | `utf16le`            |
+| A string        | None         | `encode('gzip')`               | Compressed text       | `utf8, gzip`         |
+| A string        | None         | `encode('utf8, gzip, base64')` | A base64 string       | `utf8, gzip, base64` |
+| Compressed text | `utf8, gzip` | `encode('base64')`             | A base64 string       | `utf8, gzip, base64` |
+| Bytes           | None         | `encode('utf16le')`            | The same bytes        | `utf16le`            |
+| Bytes           | None         | `encode('utf8, gzip')`         | The bytes, compressed | `utf8, gzip`         |
+| Data            | None         | `encode('gzip')`               | Compressed data       | `gzip`               |
+
+When the chain already ends in a text encoding:
+
+| Content          | Encoding                | Call                   | Result                | Its encoding         |
+| ---------------- | ----------------------- | ---------------------- | --------------------- | -------------------- |
+| A string         | `utf16le`               | `encode('utf8')`       | UTF-8 bytes           | `utf8`               |
+| UTF-16 bytes     | `utf16le`               | `encode('utf8')`       | UTF-8 bytes           | `utf8`               |
+| UTF-16 bytes     | `utf16le`               | `encode('utf8, gzip')` | Compressed UTF-8 text | `utf8, gzip`         |
+| Base64 in UTF-16 | `gzip, base64, utf16le` | `encode('utf8')`       | Base64 in UTF-8       | `gzip, base64, utf8` |
 
 ## `getText`
 
@@ -294,31 +343,40 @@ as the result of a read.
 **It doesn't decode the chain.** That is what `decode` is for.
 
 - When the content is a string, it gives that string.
-- When the content is bytes, it reads them in the text encoding that the caller names, or else as UTF-8.
+- When the content is gzip data, it gives that data as base64.
+- When the content is any other bytes, it reads them in the text encoding that the caller names. Without one, it reads
+  them as UTF-8, or as UTF-16 when it recognizes that.
 
-**It doesn't use the encoding of the file resource.** A string that is labeled `base64` comes back as it is.
+**It doesn't use the encoding of the file resource.** For a string that is labeled `base64`, it gives the same string.
 
-**The content can include its text encoding.** A byte order mark at the start says which one it is, and overrides the
-one that the caller names.
+**When the caller names no text encoding, `getText()` recognizes UTF-16.** A byte order mark at the start says which
+text encoding it is. Without one, null bytes where UTF-16 has them mean UTF-16. Word lists made on Windows can be UTF-16
+without a byte order mark.
 
-**Without a byte order mark, null bytes mean UTF-16.** When the caller names no text encoding or `utf8`, and there are
-null bytes where UTF-16 has them, `getText()` reads the text as UTF-16. Word lists made on Windows can be UTF-16 without
-a byte order mark.
+**When the caller names one, it is used.** The only exception is gzip data.
 
-**It gives a string, also when the bytes aren't text.** On content that is still compressed, the string is meaningless,
-the same as when any other file API reads a gzip file as UTF-8.
+**Gzip data is recognized by its first bytes**, whatever the encoding of the file resource says, or the one that the
+caller names. Read as text, the data would be lost. As base64, all of it is still there. Text that is labeled `gzip`,
+but was already decompressed, is read as text.
+
+**It gives a string, also when the bytes aren't text.** Other data, such as a binary dictionary, gives garbled text,
+the same as with any other file API. That isn't an error.
 
 **It has to stay synchronous.** Code that uses it can't wait. That is also why it can't decode the chain.
 
-| Content                          | Encoding | Call                             | Result                        |
-| -------------------------------- | -------- | -------------------------------- | ----------------------------- |
-| A string                         | None     | `getText()`                      | The same string               |
-| A string of base64 characters    | `base64` | `getText()`                      | The same string, still base64 |
-| UTF-8 bytes                      | None     | `getText()`                      | The text                      |
-| UTF-16 with a byte order mark    | None     | `getText()`                      | The text                      |
-| UTF-16 without a byte order mark | None     | `getText()` or `getText('utf8')` | The text                      |
-| UTF-16 without a byte order mark | None     | `getText('utf16le')`             | The text                      |
-| Compressed text                  | `gzip`   | `getText()`                      | A meaningless string          |
+| Content                          | Encoding | Call                 | Result                        |
+| -------------------------------- | -------- | -------------------- | ----------------------------- |
+| A string                         | None     | `getText()`          | The same string               |
+| A string of base64 characters    | `base64` | `getText()`          | The same string, still base64 |
+| UTF-8 bytes                      | None     | `getText()`          | The text                      |
+| UTF-16 with a byte order mark    | None     | `getText()`          | The text                      |
+| UTF-16 without a byte order mark | None     | `getText()`          | The text                      |
+| UTF-16 without a byte order mark | None     | `getText('utf16le')` | The text                      |
+| UTF-16, with or without the mark | None     | `getText('utf8')`    | Garbled text                  |
+| Compressed text                  | `gzip`   | `getText()`          | The compressed data as base64 |
+| Compressed text                  | None     | `getText()`          | The compressed data as base64 |
+| Text, already decompressed       | `gzip`   | `getText()`          | The text                      |
+| A binary dictionary (`.btrie`)   | None     | `getText()`          | Garbled text                  |
 
 ## `getBytes`
 
@@ -379,12 +437,14 @@ tell whether it had been applied or ignored.
 
 ## Writing
 
-**`cspell-io` turns the content into bytes, and the host stores them.** The host isn't told the encoding. Only one side
-is responsible for encoding the content. A host isn't expected to understand an encoding chain.
+**A write calls [`encode()`](#encode), and the host stores the bytes.** A string becomes bytes, and bytes are preserved.
+The write has no encoding rules of its own.
 
-**Content is stored in the form its encoding describes.** Text in `utf16le` is stored as UTF-16. The characters of a
-base64 string are stored as those characters. A string without an encoding is stored as UTF-8.
+**The host isn't told the encoding**, and isn't expected to understand an encoding chain.
+
+**The name of a file can ask for compression.** When `cspell-io` stores the file itself, and not a host such as VS Code,
+a name that ends in `.gz` compresses the content, unless it already is compressed.
 
 **A write gives back a reference that holds what is needed to read the file.** Stored bytes don't say how they are
-encoded, so that information would be lost. `cspell-io` puts the caller's encoding in the reference, because the host
-isn't told it.
+encoded, so that information would be lost. `cspell-io` puts the encoding of the bytes in the reference, because the
+host isn't told it.
