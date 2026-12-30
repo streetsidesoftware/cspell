@@ -365,7 +365,13 @@ export interface BaseOptions {
      * - `low` - use the ones that are specified, such as by `config`, and what they import. Skip the others.
      * - `zero` - skip the ones found by searching. Specifying one with `config` is an error.
      *
-     * For `lint`, it also applies to reporters. At `zero`, only the default reporter is used.
+     * For `lint`, it also applies to the reporters that configuration files list:
+     *
+     * - `full` - use all of them.
+     * - `low` - use the ones from a specified configuration file.
+     * - `zero` - skip all of them.
+     *
+     * Reporters specified with the `reporter` option are used at every level.
      *
      * Below `full`, a configuration file that uses `${env:NAME}` is an error.
      *
@@ -525,7 +531,11 @@ export interface LinterCliCommandOptions extends Omit<LinterCliOptions, 'config'
 }
 
 /**
- * How much to trust configuration files that are code.
+ * How much to trust configuration files that are code, and the reporters that configuration files list.
+ *
+ * - `full` - use all of them.
+ * - `low` - use the specified configuration files, and the reporters they list.
+ * - `zero` - use none of them.
  */
 export type ConfigTrustLevel = 'full' | 'low' | 'zero';
 
