@@ -7,9 +7,9 @@ import type {
     FileResourceContent,
 } from '../models/FileResource.js';
 import {
-    calcEncodingFromBom,
     decode,
     decodeToString,
+    detectTextEncoding,
     encodeString,
     isBinaryEncoding,
     isEncodingEqual,
@@ -176,7 +176,7 @@ export async function decodeFileResource(
     const storedTextEncoding = isBinaryEncoding(stored) ? undefined : stored;
     const textEncoding = isBinaryEncoding(encoding) ? undefined : (encoding ?? storedTextEncoding);
     if (typeof content !== 'string' && textEncoding) {
-        const actualEncoding = calcEncodingFromBom(content) ?? storedTextEncoding ?? textEncoding;
+        const actualEncoding = detectTextEncoding(content) ?? storedTextEncoding ?? textEncoding;
         if (!isEncodingEqual(actualEncoding, textEncoding)) {
             content = decodeToString(content, actualEncoding);
         }

@@ -6,6 +6,8 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import {
     decode,
     decodeToString,
+    detectTextEncoding,
+    determineTextEncoding,
     encodeString,
     isBinaryEncoding,
     isEncodingEqual,
@@ -147,6 +149,21 @@ describe('encode-decode', () => {
         ${'base64'}   | ${'base64url'} | ${false}
     `('isEncodingEqual $a $b', ({ a, b, expected }) => {
         expect(isEncodingEqual(a, b)).toBe(expected);
+    });
+
+    test.each`
+        comment                | bytes                 | detected     | determined
+        ${'UTF-8 with a BOM'}  | ${[0xef, 0xbb, 0xbf]} | ${'utf8'}    | ${'utf8'}
+        ${'UTF-16 with a BOM'} | ${[0xff, 0xfe, 0x61]} | ${'utf16le'} | ${'utf16le'}
+        ${'UTF-16 with a BOM'} | ${[0xfe, 0xff, 0x00]} | ${'utf16be'} | ${'utf16be'}
+        ${'null bytes'}        | ${[0x61, 0x00]}       | ${undefined} | ${'utf16le'}
+        ${'null bytes'}        | ${[0x00, 0x61]}       | ${undefined} | ${'utf16be'}
+        ${'plain text'}        | ${[0x61, 0x62]}       | ${undefined} | ${'utf8'}
+        ${'no data'}           | ${[]}                 | ${undefined} | ${'utf8'}
+    `('detectTextEncoding and determineTextEncoding, $comment', ({ bytes, detected, determined }) => {
+        const buf = new Uint8Array(bytes);
+        expect(detectTextEncoding(buf)).toBe(detected);
+        expect(determineTextEncoding(buf)).toBe(determined);
     });
 
     test.each`

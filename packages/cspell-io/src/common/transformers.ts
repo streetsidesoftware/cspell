@@ -1,6 +1,6 @@
 import type { BufferEncoding } from '../models/BufferEncoding.js';
 import type { TArrayBufferView } from '../types.js';
-import { calcEncodingFromBom, decode, decodeUtf16BE, decodeUtf16LE, encodeString } from './encode-decode.js';
+import { decode, decodeUtf16BE, decodeUtf16LE, detectTextEncoding, encodeString } from './encode-decode.js';
 
 export function createDecoderTransformer(
     encoding?: BufferEncoding,
@@ -39,7 +39,7 @@ export function createDecoderTransformer(
                 continue;
             }
             decoder = standardDecoder;
-            const _encoding = calcEncodingFromBom(sb);
+            const _encoding = detectTextEncoding(sb);
             if (_encoding === 'utf16le' || encoding === 'utf16le' || encoding === 'utf-16le') {
                 decoder = decodeUtf16LE;
                 yield decoder(sb);

@@ -45,7 +45,7 @@ export function decodeUtf16BE(data: TypedArrayView): string {
 export function decodeToString(data: TypedArrayView, encoding?: TextEncoding): string {
     assert(!isGZipped(data), 'Compressed content must be decompressed before its text is read.');
     const buf = toUint8Array(data);
-    return decodeText(buf, calcEncodingFromBom(buf) ?? encoding ?? guessEncoding(buf));
+    return decodeText(buf, detectTextEncoding(buf) ?? encoding ?? guessEncoding(buf));
 }
 
 /**
@@ -71,12 +71,12 @@ export function decodeText(buf: Uint8Array<ArrayBuffer>, encoding: TextEncoding)
 }
 
 /**
- * Detect the encoding of text by its byte order mark or by null bytes.
+ * Get the encoding of text from its byte order mark, or else guess it from null bytes.
  *
  * @returns UTF-8 when neither says that it is UTF-16.
  */
-export function detectTextEncoding(buf: Uint8Array<ArrayBuffer>): TextEncoding {
-    return calcEncodingFromBom(buf) ?? guessEncoding(buf);
+export function determineTextEncoding(buf: Uint8Array<ArrayBuffer>): TextEncoding {
+    return detectTextEncoding(buf) ?? guessEncoding(buf);
 }
 
 /** Most UTF-16 text starts with a character that has a zero byte, such as `68 00` for `h`. */
@@ -192,7 +192,8 @@ function encodeUtf16WithTypedArray(str: string, bom: boolean, littleEndian: bool
     return new Uint8Array(buffer);
 }
 
-export function calcEncodingFromBom(data: TArrayBufferView): TextEncoding | undefined {
+/** Detect the encoding of text by its byte order mark. */
+export function detectTextEncoding(data: TArrayBufferView): TextEncoding | undefined {
     const buf = toUint8Array(data);
     if (buf.length < 2) return undefined;
     switch ((buf[0] << 8) | buf[1]) {

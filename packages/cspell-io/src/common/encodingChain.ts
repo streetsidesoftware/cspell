@@ -9,7 +9,7 @@ import type {
 import type { FileResourceContent } from '../models/FileResource.js';
 import {
     decodeText,
-    detectTextEncoding,
+    determineTextEncoding,
     encodeString,
     isBinaryEncoding,
     isEncodingEqual,
@@ -54,7 +54,7 @@ async function decodeImplicit(
     const data = isGZipped(content) ? await gunzip(content) : content;
     if (!isBinaryEncoding(lastEncoding)) return data;
     // Only UTF-16 is converted here, because `decodeOne` reads the characters of `base64` or `hex` as UTF-8.
-    const textEncoding = detectTextEncoding(data);
+    const textEncoding = determineTextEncoding(data);
     return isEncodingEqual(textEncoding, 'utf8') ? data : decodeText(data, textEncoding);
 }
 
