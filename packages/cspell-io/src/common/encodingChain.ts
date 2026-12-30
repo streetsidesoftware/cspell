@@ -120,9 +120,11 @@ function convertText(content: FileResourceContent, from: TextEncoding | undefine
 }
 
 /**
- * Get the encoding if the label can be trusted.
+ * Get the encoding if it can be trusted. Every encoding except UTF-8 can.
  *
- * @returns `undefined` for UTF-8, so that the encoding is detected. Content with that label can turn out to be UTF-16.
+ * Content that is said to be UTF-8 can turn out to be UTF-16.
+ *
+ * @returns `undefined` for UTF-8, so that the encoding is detected.
  */
 function trustedTextEncoding(encoding: TextEncoding): TextEncoding | undefined {
     return isSameEncoding(encoding, 'utf8') ? undefined : encoding;
