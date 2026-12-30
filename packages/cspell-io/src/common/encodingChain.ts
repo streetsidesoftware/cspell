@@ -56,7 +56,7 @@ async function decodeOne(content: FileResourceContent, encoding: ChainEncoding):
     if (isBinaryEncoding(encoding)) {
         return encodeString(typeof content === 'string' ? content : decodeText(content), encoding);
     }
-    return typeof content === 'string' ? content : decodeText(content, trustedTextEncoding(encoding));
+    return typeof content === 'string' ? content : decodeText(content, actualTextEncoding(content, encoding));
 }
 
 export interface EncodedContent {
@@ -115,19 +115,17 @@ function textToBytes(state: EncodeState): EncodedBytes {
 function convertText(content: FileResourceContent, from: TextEncoding | undefined, to: TextEncoding): Bytes {
     if (typeof content === 'string') return encodeString(content, to);
     if (!from) return content;
-    const actual = detectTextEncoding(content, trustedTextEncoding(from));
+    const actual = actualTextEncoding(content, from);
     return isSameEncoding(actual, to) ? content : encodeString(decodeText(content, actual), to);
 }
 
 /**
- * Get the encoding if it can be trusted. Every encoding except UTF-8 can.
+ * Get the encoding that text is really in. A byte order mark overrides the encoding that is named.
  *
- * Content that is said to be UTF-8 can turn out to be UTF-16.
- *
- * @returns `undefined` for UTF-8, so that the encoding is detected.
+ * Text that is said to be UTF-8 can turn out to be UTF-16, also without a byte order mark.
  */
-function trustedTextEncoding(encoding: TextEncoding): TextEncoding | undefined {
-    return isSameEncoding(encoding, 'utf8') ? undefined : encoding;
+function actualTextEncoding(text: Bytes, named: TextEncoding): TextEncoding {
+    return detectTextEncoding(text, isSameEncoding(named, 'utf8') ? undefined : named);
 }
 
 export function isSameEncoding(a: TextEncoding, b: TextEncoding): boolean {
