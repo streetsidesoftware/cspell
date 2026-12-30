@@ -119,7 +119,8 @@ jobs:
         with:
           expect_cached: true
 
-  # Run the CLI in the latest Deno and Bun, so a change that stops it from working there is noticed.
+  # Run the CLI in Deno and Bun.
+  # The versions aren't pinned, so this also fails when a new release of either one breaks cspell.
   smoke-test-runtimes:
     runs-on: ubuntu-latest
     needs:
