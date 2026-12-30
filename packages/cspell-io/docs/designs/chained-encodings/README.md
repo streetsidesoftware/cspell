@@ -72,6 +72,10 @@ host.
 **Code gets what it asks for.** `cspell-io` covers the usual cases. It doesn't check whether a call makes sense, and
 doesn't guess what the caller meant. Code that has unusual content is responsible for decoding it further.
 
+**The virtual file system is the layer that decodes and encodes.** Code that reads and writes files uses it. It
+decodes on a read, and prepares the content on a write. What is below it can come from a third party. That only has to
+give the content, or store the bytes, and nothing new is asked of it.
+
 ## Encodings
 
 ### The format
@@ -414,9 +418,8 @@ rules of its own.
 **That keeps `getText()` synchronous.** Decoding is asynchronous, so it has to be done before code gets the file
 resource.
 
-**A read by `cspell-io` gives back a file resource with `decode` and `encode`.** Code that provides its own way to
-read files doesn't have to do that. The methods ask nothing new of it. Code that gets a file resource without them can
-create one that has them.
+**A read through the virtual file system gives back a file resource with `decode` and `encode`.** What is below the
+virtual file system doesn't have to do that.
 
 **The `decode` option can disable the decoding.** With `decode: false`, the read gives back the original file resource,
 with nothing decoded. Its encoding holds what the caller and the host know.

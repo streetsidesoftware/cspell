@@ -87,11 +87,12 @@ source of truth.
   git's own worktree files, which is right. Code outside this repo that names `utf8` for UTF-16 text gets garbled text.
 - A `gzip` that is named is always decoded, the same as any other encoding. Content that isn't gzip is an error. Before,
   the design skipped that step. That isn't needed, because gzip that isn't named is recognized, and it hid mistakes.
-- `readFile` in the `CSpellIO` and `VFileSystem` interfaces still returns a `TextFileResource`, which gets no new
-  methods. So code with its own implementation doesn't have to add `decode` and `encode`. What `cspell-io` itself
-  reads is a `CFileResource`, which has them. TypeScript code that reads through one of the interfaces doesn't see
-  them in the type. It uses `createTextFileResource`, which gives back the same object when it already is a
-  `CFileResource`.
+- The virtual file system is where content is decoded and encoded, and where callers can be given more. So
+  `VFileSystem.readFile` returns a `DecodableTextFileResource`.
+- `CSpellIO` and the providers are below that, and other people write them. `CSpellIO.readFile` still returns a
+  `TextFileResource`, which gets no new methods, so nobody has to add `decode` and `encode`. That `CSpellIONode`
+  returns more is only a convenience. For any other file resource, `createTextFileResource` gives one with the
+  methods.
 
 ## Notes
 
