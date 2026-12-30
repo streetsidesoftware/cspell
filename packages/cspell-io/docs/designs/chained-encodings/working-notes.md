@@ -16,7 +16,8 @@ source of truth.
 
 ## To do
 
-- [ ] Make base64, hex, and compressing work in a browser. They use `node:buffer` and `node:zlib` today.
+- [ ] Make base64 and hex work in a browser. They use `node:buffer` today.
+- [ ] Test compressing in a browser. It is written to work there.
 - [ ] Build the design, in small pull requests, one at a time:
   - [ ] The type of a chain, `decode`, and `encode`. Nothing uses the two methods yet. In review: [#9956].
   - [ ] `getBytes()`, which uses `decode`.
@@ -75,7 +76,7 @@ source of truth.
 
 ## Decisions
 
-None yet.
+- Compressing has one version for Node.js and browsers. It uses `CompressionStream`.
 
 ## Notes
 
@@ -112,7 +113,15 @@ None yet.
   system writes it as UTF-8. With the design, both write it as UTF-16. Nothing in cspell writes such a string.
 - The virtual file system passes the content and its encoding to a registered provider as they are. The default provider
   drops the encoding. The design changes both.
-- Compressing uses `node:zlib`. There is no browser version of it yet.
+- Compressing for a write to a file whose name ends in `.gz` uses `node:zlib`. With the design, it uses `encode`.
+
+### Edge cases
+
+- Text with a null byte as its first or second character is read as UTF-16 after `encode('utf8')` and `decode()`. That
+  follows from the rule for null bytes. Normal text has none, so nothing is built for it.
+- Bun has `CompressionStream` since 1.3.3. In older versions, compressing with `encode` fails. A write to a file whose
+  name ends in `.gz` will fail there too, once writing uses `encode`. cspell itself doesn't start with Bun 1.2.17 or
+  older.
 
 ### Where it comes up
 
