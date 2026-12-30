@@ -66,7 +66,9 @@ async function decodeImplicit(
     if (lastEncoding === 'gzip' || typeof content === 'string') return content;
     const data = isGZipped(content) ? await gunzip(content) : content;
     if (!isBinaryEncoding(lastEncoding)) return data;
-    return decodeText(data, detectTextEncoding(data));
+    // `decodeOne` reads the characters of `base64` or `hex` as UTF-8, so only UTF-16 is converted here.
+    const textEncoding = detectTextEncoding(data);
+    return isEncodingEqual(textEncoding, 'utf8') ? data : decodeText(data, textEncoding);
 }
 
 async function decodeOne(content: FileResourceContent, encoding: AnyEncoding): Promise<FileResourceContent> {
