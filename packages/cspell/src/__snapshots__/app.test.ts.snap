@@ -530,6 +530,25 @@ error"
 
 exports[`Validate cli > app '--continue-on-error - import & spelling, stop' Expect Error: [Function CheckFailed] 3`] = `""`;
 
+exports[`Validate cli > app '--continue-on-error - malformed config URL' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--continue-on-error - malformed config URL' Expect Error: [Function CheckFailed] 2`] = `
+"error	Configuration Error: Failed to read config file: "https://["
+error	  Invalid URL
+error
+error	Failed to process "./fixtures/import/import-errors/file.txt" Error: Failed to read config file: "https://["
+error	  Invalid URL
+error
+error	1/1 file.txt 0.00ms skipped X
+error
+error	-------------------------------------------
+error
+error	CSpell: Files checked: 0, skipped: 1, Issues found: 0 in 1 file with 1 error.
+error"
+`;
+
+exports[`Validate cli > app '--continue-on-error - malformed config URL' Expect Error: [Function CheckFailed] 3`] = `""`;
+
 exports[`Validate cli > app '--continue-on-error - missing config' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app '--continue-on-error - missing config' Expect Error: [Function CheckFailed] 2`] = `
