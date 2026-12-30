@@ -7,6 +7,7 @@ import { createReaderWriter, cspellConfigFileSchema } from 'cspell-config-lib';
 import { defaultConfigFilenames } from 'cspell-lib';
 
 import { console } from '../console.js';
+import { toApplicationError } from '../util/errors.js';
 import { addDictionariesToConfigFile, addImportsToConfigFile } from './adjustConfig.js';
 import { applyValuesToConfigFile } from './config.js';
 import type { CommentConfig } from './constants.js';
@@ -141,10 +142,10 @@ function withoutDefaultValues(config: CommentConfig): CommentConfig {
 
 function determineFileNameURL(options: InitOptions): URL {
     if (options.config) {
-        return toFileURL(options.config);
+        return configToUrl(options.config);
     }
     const defaultFileName = determineDefaultFileName(options);
-    const outputUrl = toFileURL(options.output || defaultFileName);
+    const outputUrl = configToUrl(options.output || defaultFileName);
     const path = outputUrl.pathname;
     if (path.endsWith('.json') || path.endsWith('.jsonc') || path.endsWith('.yaml') || path.endsWith('.yml')) {
         return outputUrl;
@@ -153,6 +154,14 @@ function determineFileNameURL(options: InitOptions): URL {
         throw new Error(`Unsupported file extension: ${path}`);
     }
     return new URL(defaultFileName, toFileDirURL(outputUrl));
+}
+
+function configToUrl(filename: string): URL {
+    try {
+        return toFileURL(filename);
+    } catch (e) {
+        throw toApplicationError(e, `Invalid config file URL: "${filename}"`);
+    }
 }
 
 function determineDefaultFileName(options: InitOptions): string {
