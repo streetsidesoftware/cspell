@@ -1,4 +1,3 @@
-/* eslint-disable unicorn/text-encoding-identifier-case */
 import { assert, assertWithError } from '../errors/assert.js';
 import type {
     AnyEncoding,
