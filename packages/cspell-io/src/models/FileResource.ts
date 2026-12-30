@@ -105,8 +105,8 @@ export interface DecodableTextFileResource extends TextFileResource {
      * - Gzip compressed content is decompressed, even if `gzip` isn't in the encoding. This is done once at the end of
      *   the file resource's encoding, if it has one, and once at the end of `encoding`, if you give it. Without either,
      *   it is done once. To decompress further, call `decode` on the result.
-     * - The characters of `base64`, `base64url`, or `hex` can be stored in UTF-16, if that is the last encoding. This
-     *   is usually recognized.
+     * - If the last encoding is `base64`, `base64url`, or `hex`, its characters can be stored in UTF-16. This is usually
+     *   recognized.
      *
      * A text encoding is always used, even if the content looks different. For text in an unknown encoding, use
      * `decode()`, and then {@link getText}.

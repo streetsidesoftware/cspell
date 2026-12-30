@@ -72,7 +72,11 @@ export function decodeText(buf: Uint8Array<ArrayBuffer>, encoding: TextEncodingE
     throw new UnsupportedEncodingError(encoding);
 }
 
-/** Detect the encoding of text by its byte order mark or by null bytes. Otherwise, it is UTF-8. */
+/**
+ * Detect the encoding of text by its byte order mark or by null bytes.
+ *
+ * @returns UTF-8 when neither says that it is UTF-16.
+ */
 export function detectTextEncoding(buf: Uint8Array<ArrayBuffer>): TextEncodingExt {
     return calcEncodingFromBom(buf) ?? guessEncoding(buf);
 }
