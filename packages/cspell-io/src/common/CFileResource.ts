@@ -72,7 +72,7 @@ export class CFileResource implements DecodableTextFileResource {
         return this.#data;
     }
 
-    /** Used by `JSON.stringify`. Use {@link CFileResource.fromJSON} to get the same file resource back. */
+    /** Convert to JSON without losing anything. {@link CFileResource.fromJSON} reads it back. */
     toJSON(): CFileResourceJson {
         return {
             url: this.url.href,
@@ -209,12 +209,13 @@ function contentToString(content: FileResourceContent): string {
     return typeof content === 'string' ? content : decodeToString(content);
 }
 
-/** Bytes that are valid UTF-8 are stored as text, to make the JSON readable. */
+/** With `ignoreBOM`, a byte order mark is kept in the text. */
+const strictDecoderUTF8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
+/** Store bytes as text if they are valid UTF-8, to make the JSON readable. Otherwise, store them as `base64`. */
 function bytesToJson(bytes: Uint8Array<ArrayBuffer>): BytesJson {
     try {
-        // With `ignoreBOM`, a byte order mark is kept in the text.
-        const data = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
-        return { data, encoding: 'utf8' };
+        return { data: strictDecoderUTF8.decode(bytes), encoding: 'utf8' };
     } catch {
         return { data: decode(bytes, 'base64') };
     }
