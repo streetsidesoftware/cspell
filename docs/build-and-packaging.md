@@ -148,6 +148,7 @@ Directives stay out of the pages because MDX parses them only through Docusaurus
 | How `cspell-lib` checks text                  | Expect snapshot changes across packages. Update them with `pnpm run test:update-snapshots`, and review the diff.                               |
 | A package's public API                        | `pnpm run build`, then review and commit its [`api/` file](#the-api-files), if any. Add [doc comments](./writing-comments.md#public-comments). |
 | Bundled dictionaries                          | See [Bundled dictionaries](#bundled-dictionaries).                                                                                             |
+| The minimum Node.js, Deno, or Bun version     | Keep these the same: `engines` and the README's Requirements in `packages/cspell`, and for Deno and Bun, `.github/workflows/smoke-test.yml`.   |
 | `.github/release-drafter.yml`                 | `node ./scripts/check-release-drafter.mts`. See [Releasing](./releasing.md#changing-the-rules).                                                |
 | `.github/FUNDING.yml`                         | `node ./scripts/fix-package-json.mts`, which copies the links into each published package's `funding` field.                                   |
 
