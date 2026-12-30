@@ -42,7 +42,6 @@ describe('CFileResource', () => {
             ${'a zero byte'}        | ${new Uint8Array([0])}                | ${undefined} | ${{ data: 'AA==' }}
             ${'invalid UTF-8'}      | ${Buffer.from([0x68, 0xff])}          | ${'utf8'}    | ${{ data: 'aP8=' }}
             ${'gzip'}               | ${gzipped}                            | ${undefined} | ${{ data: gzipped.toString('base64') }}
-            ${'gzip, with a label'} | ${gzipped}                            | ${'gzip'}    | ${{ data: gzipped.toString('base64') }}
         `('is recovered from JSON: $name', ({ content, encoding, expected }) => {
             const file = CFileResource.from(url, content, encoding, 'original.txt');
             const json = JSON.parse(JSON.stringify(file));

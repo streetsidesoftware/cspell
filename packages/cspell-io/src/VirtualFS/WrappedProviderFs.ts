@@ -1,4 +1,4 @@
-import { assertBufferEncoding, decodeFileResource, toReadFileOptions, urlOrReferenceToUrl } from '../common/index.js';
+import { decodeFileResource, toReadFileOptions, urlOrReferenceToUrl } from '../common/index.js';
 import type { CSpellIO } from '../CSpellIO.js';
 import type {
     BufferEncoding,
@@ -114,7 +114,6 @@ export class WrappedProviderFs implements VFileSystemCore {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Read, 'readFile', url);
             const readOptions = toReadFileOptions(optionsOrEncoding);
             const encoding = readOptions?.encoding ?? (urlRef instanceof URL ? undefined : urlRef.encoding);
-            assertBufferEncoding(encoding);
             const signal = readOptions?.signal;
             const file = await this.fs.readFile(withoutEncoding(urlRef), signal && { signal });
             return await decodeFileResource(file, encoding);
@@ -146,8 +145,6 @@ export class WrappedProviderFs implements VFileSystemCore {
         this.logEvent('writeFile', 'start', traceID, url);
         try {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Write, 'writeFile', file.url);
-            // The default provider doesn't pass the encoding on, so a chain would be lost.
-            if (typeof file.content === 'string') assertBufferEncoding(file.encoding);
             return await this.fs.writeFile(file);
         } catch (e) {
             this.logEvent('writeFile', 'error', traceID, url, e instanceof Error ? e.message : '');

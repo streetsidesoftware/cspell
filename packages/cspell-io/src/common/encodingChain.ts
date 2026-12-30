@@ -1,5 +1,5 @@
 /* eslint-disable unicorn/text-encoding-identifier-case */
-import type { BufferEncoding, ChainEncoding, EncodingChain, TextEncoding } from '../models/BufferEncoding.js';
+import type { ChainEncoding, EncodingChain, TextEncoding } from '../models/BufferEncoding.js';
 import type { FileResourceContent } from '../models/FileResource.js';
 import {
     decodeText,
@@ -129,7 +129,7 @@ function convertText(content: FileResourceContent, from: TextEncoding | undefine
     return !from || isSameEncoding(from, to) ? content : encodeString(decodeText(content, from), to);
 }
 
-export function isSameEncoding(a: TextEncoding, b: TextEncoding): boolean {
+function isSameEncoding(a: TextEncoding, b: TextEncoding): boolean {
     return a.replace('-', '') === b.replace('-', '');
 }
 
@@ -157,13 +157,4 @@ function assertChainEncoding(name: string): asserts name is ChainEncoding {
 
 function formatEncodingChain(chain: readonly ChainEncoding[]): EncodingChain | undefined {
     return chain.length ? (chain.join(', ') as EncodingChain) : undefined;
-}
-
-/**
- * Check that there is at most one encoding, and that it isn't `gzip`.
- *
- * It is for code that doesn't support a chain yet, so that content isn't read or written in the wrong encoding.
- */
-export function assertBufferEncoding(chain: EncodingChain | undefined): asserts chain is BufferEncoding | undefined {
-    if (chain === 'gzip' || chain?.includes(',')) throw new UnsupportedEncodingError(chain);
 }

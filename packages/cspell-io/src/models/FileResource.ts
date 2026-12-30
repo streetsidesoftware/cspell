@@ -1,4 +1,4 @@
-import type { EncodingChain, TextEncoding } from './BufferEncoding.js';
+import type { BufferEncoding, TextEncoding } from './BufferEncoding.js';
 export interface FileReference {
     /**
      * The URL of the File
@@ -13,7 +13,7 @@ export interface FileReference {
     /**
      * The encoding to use when reading the file.
      */
-    readonly encoding?: EncodingChain | undefined;
+    readonly encoding?: BufferEncoding | undefined;
 }
 
 export interface FileResourceRequest {
@@ -25,7 +25,7 @@ export interface FileResourceRequest {
     /**
      * The encoding to use when reading the file.
      */
-    readonly encoding?: EncodingChain | undefined;
+    readonly encoding?: BufferEncoding | undefined;
 
     /**
      * The signal to use to abort the request.
@@ -42,9 +42,9 @@ export interface FileResource extends FileReference {
     readonly content: FileResourceContent;
 
     /**
-     * The encodings that were applied to `content`, or `undefined` if none are known.
+     * The encoding of `content`, or `undefined` if it is unknown.
      */
-    readonly encoding?: EncodingChain | undefined;
+    readonly encoding?: BufferEncoding | undefined;
 }
 
 export interface TextFileResource extends FileResource {
@@ -87,66 +87,6 @@ export interface DecodableTextFileResource extends TextFileResource {
      * resource, or with `utf8` if it doesn't have one.
      */
     getBytes(): Promise<Uint8Array<ArrayBuffer>>;
-
-    /**
-     * Decode the content into text or data.
-     *
-     * Every encoding of the file resource is decoded, starting with the last one. Then the ones in `encoding` are
-     * decoded. Use `encoding` for what you know about the content that the file resource doesn't say.
-     *
-     * The result has no encoding. Its content is:
-     *
-     * - A string, when the first encoding is a text encoding, such as `utf8`. If you give `encoding`, its first one
-     *   counts.
-     * - Bytes in any other case. A string that needs no decoding stays a string.
-     *
-     * Some encodings are recognized from the content:
-     *
-     * - Gzip compressed content is decompressed, even if `gzip` isn't in the encoding. This is done once at the end of
-     *   the file resource's encoding, if it has one, and once at the end of `encoding`, if you give it. Without either,
-     *   it is done once. To decompress further, call `decode` on the result.
-     * - If the last encoding is `base64`, `base64url`, or `hex`, its characters can be stored in UTF-16. This is usually
-     *   recognized.
-     *
-     * A text encoding is always used, even if the content looks different. For text in an unknown encoding, use
-     * `decode()`, and then {@link getText}.
-     *
-     * The file resource isn't changed.
-     *
-     * @example
-     * const file = createTextFileResource({ url, content: 'aGVsbG8=', encoding: 'base64' });
-     * const text = (await file.decode('utf8')).content;
-     * // 'hello'
-     *
-     * @param encoding - optional encodings of the decoded content, such as `utf8` or `utf8, gzip`.
-     */
-    decode(encoding?: EncodingChain): Promise<DecodableTextFileResource>;
-
-    /**
-     * Encode the content, for example to store it.
-     *
-     * Without `encoding`, a string becomes bytes, in the text encoding at the end of the file resource's encoding, or
-     * else in `utf8`. Bytes are preserved.
-     *
-     * With `encoding`, each of its encodings is applied to the content, in order:
-     *
-     * - `gzip` compresses it.
-     * - `base64`, `base64url`, and `hex` turn it into a string.
-     * - A text encoding, such as `utf16le`, turns a string into bytes. If the content already is text in another
-     *   encoding, it is converted. For bytes whose text encoding isn't known, it only says what they are.
-     *
-     * The encoding of the result says everything that was applied, so `decode` can decode it again.
-     *
-     * The file resource isn't changed.
-     *
-     * @example
-     * const file = createTextFileResource({ url, content: 'hello' });
-     * const encoded = await file.encode('base64');
-     * // encoded.content is 'aGVsbG8=', and encoded.encoding is 'utf8, base64'.
-     *
-     * @param encoding - optional encodings to apply, such as `utf8, gzip, base64`.
-     */
-    encode(encoding?: EncodingChain): Promise<DecodableTextFileResource>;
 }
 
 export type UrlOrFilename = string | URL;
