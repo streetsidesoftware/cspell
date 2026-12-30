@@ -9,6 +9,7 @@ export type ChainEncoding = BufferEncoding | 'gzip';
 type Separator = ', ' | ',';
 
 // The type checks two names. With three, the union is so large that TypeScript fails on `encoding ?? file.encoding`.
+// The last comma has no `Separator`, because `${string}` also matches the space after it.
 
 /**
  * The encodings that were applied to some content, in the order they were applied, separated by commas.
