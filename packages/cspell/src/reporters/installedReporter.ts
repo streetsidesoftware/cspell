@@ -1,9 +1,6 @@
-import { importResolveModuleName } from '@cspell/dynamic-import';
+import { importResolveModuleName, isPackageName } from '@cspell/dynamic-import';
 
 import { pkgDir } from '../pkgInfo.js';
-
-/** The name of a package, without a path into it. */
-const regExpPackageName = /^(?:@[\w~-][\w.~-]*\/)?[\w~-][\w.~-]*$/;
 
 /**
  * Find a reporter that is installed with cspell. It's looked up from cspell's own folder, never from the current folder.
@@ -13,7 +10,7 @@ const regExpPackageName = /^(?:@[\w~-][\w.~-]*\/)?[\w~-][\w.~-]*$/;
  */
 export function findInstalledReporter(reporter: string): string | undefined {
     if (reporter === 'default') return reporter;
-    if (!regExpPackageName.test(reporter)) return undefined;
+    if (!isPackageName(reporter)) return undefined;
     try {
         return importResolveModuleName(reporter, [pkgDir]).href;
     } catch {
