@@ -120,7 +120,7 @@ jobs:
           expect_cached: true
 
   # Run the CLI in Deno and Bun.
-  # - minimum: the oldest version cspell supports. Keep it the same as `engines` in packages/cspell/package.json.
+  # - minimum: the oldest version cspell supports, from `engines` in packages/cspell/package.json.
   # - latest: not pinned, so this also fails when a new release of either one breaks cspell.
   #
   # Deno gets only the permissions these commands need:
@@ -154,17 +154,28 @@ jobs:
         with:
           node-version: 24.x
 
+      - name: Get the version to install
+        id: runtime
+        env:
+          RUNTIME: ${{ matrix.runtime }}
+          VERSION: ${{ matrix.version }}
+        run: |
+          if [ "$VERSION" = "minimum" ]; then
+            VERSION=$(jq -r '.engines[env.RUNTIME] | sub("^>="; "")' packages/cspell/package.json)
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
       - name: Setup Deno
         if: ${{ matrix.runtime == 'deno' }}
         uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
-          deno-version: ${{ matrix.version == 'minimum' && '2.3.7' || 'latest' }}
+          deno-version: ${{ steps.runtime.outputs.version }}
 
       - name: Setup Bun
         if: ${{ matrix.runtime == 'bun' }}
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: ${{ matrix.version == 'minimum' && '1.3.3' || 'latest' }}
+          bun-version: ${{ steps.runtime.outputs.version }}
 
       - name: Restore build
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
