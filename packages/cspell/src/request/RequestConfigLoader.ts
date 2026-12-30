@@ -3,7 +3,7 @@ import { createConfigLoader, extractImportErrors, mergeSettings } from 'cspell-l
 
 import { environmentKeys, getEnvironmentVariable } from '../environment.js';
 import { filenameToUrl } from '../files/index.js';
-import type { BaseOptions, CSpellConfigFile } from '../options.js';
+import type { BaseOptions, ConfigTrustLevel, CSpellConfigFile } from '../options.js';
 import { ConfigReadError, toError } from '../util/errors.js';
 import { calcFileConfigSearchStops } from './configSearchStops.js';
 import type { RequestContext } from './RequestContext.js';
@@ -14,6 +14,10 @@ export interface ConfigInfo {
      * The config files that were loaded, in merge order. Empty when there are none.
      */
     urls: URL[];
+    /**
+     * The config files were specified, not found by searching.
+     */
+    isSpecified: boolean;
     /**
      * Where the search for each file's config stops.
      */
@@ -35,10 +39,13 @@ export interface ConfigLoadingOptions {
 export class RequestConfigLoader implements Disposable {
     readonly #loader: IConfigLoader;
     readonly #rootUrl: URL;
+    readonly #trustLevel: ConfigTrustLevel;
 
-    constructor(loader: IConfigLoader, rootUrl: URL) {
+    constructor(loader: IConfigLoader, rootUrl: URL, trustLevel: ConfigTrustLevel) {
         this.#loader = loader;
         this.#rootUrl = rootUrl;
+        this.#trustLevel = trustLevel;
+        if (trustLevel !== 'full') loader.setIsTrusted(false);
     }
 
     /**
@@ -55,25 +62,29 @@ export class RequestConfigLoader implements Disposable {
     async loadConfig(configFile: BaseOptions['config'], stopFolders?: URL[] | undefined): Promise<ConfigInfo> {
         const specifiedConfigs = determineSpecifiedConfigs(configFile);
         if (specifiedConfigs.length) {
-            const cfgFiles = await Promise.all(
-                specifiedConfigs.map((cfg) => (typeof cfg === 'string' ? this.#readConfigHandleError(cfg) : cfg)),
-            );
-            return this.#mergeConfigFiles(cfgFiles, stopFolders);
+            return this.#loadSpecified(async () => {
+                const cfgFiles = await Promise.all(
+                    specifiedConfigs.map((cfg) => (typeof cfg === 'string' ? this.#readConfigHandleError(cfg) : cfg)),
+                );
+                return this.#mergeConfigFiles(cfgFiles, stopFolders);
+            });
         }
         const config = await this.#loader.searchForConfig(this.#rootUrl, { stopSearchAt: stopFolders });
 
         const defaultConfigFile = getEnvironmentVariable(environmentKeys.CSPELL_DEFAULT_CONFIG_PATH);
         if (!config && defaultConfigFile) {
-            const cfgFile = await this.#readConfigFile(defaultConfigFile);
-            if (!(cfgFile instanceof Error)) {
-                return this.#mergeConfigFiles([cfgFile], stopFolders);
-            }
+            const configInfo = await this.#loadSpecified(async () => {
+                const cfgFile = await this.#readConfigFile(defaultConfigFile);
+                return cfgFile instanceof Error ? undefined : this.#mergeConfigFiles([cfgFile], stopFolders);
+            });
+            if (configInfo) return configInfo;
         }
 
         const filename = config?.__importRef?.filename;
         return {
             config: config || {},
             urls: filename ? [filenameToUrl(filename)] : [],
+            isSpecified: false,
             stopConfigSearchAt: calcFileConfigSearchStops(stopFolders, this.#rootUrl, !!config),
         };
     }
@@ -126,11 +137,25 @@ export class RequestConfigLoader implements Disposable {
         this.dispose();
     }
 
+    /**
+     * Call `load` to read and merge specified config files. At `low`, the loader is trusted until they are loaded.
+     */
+    async #loadSpecified<T>(load: () => Promise<T>): Promise<T> {
+        if (this.#trustLevel !== 'low') return load();
+        this.#loader.setIsTrusted(true);
+        try {
+            return await load();
+        } finally {
+            this.#loader.setIsTrusted(false);
+        }
+    }
+
     async #mergeConfigFiles(cfgFiles: CSpellConfigFile[], stopFolders: URL[] | undefined): Promise<ConfigInfo> {
         const config = await this.#loader.mergeConfigFilesWithImports(cfgFiles);
         return {
             config,
             urls: cfgFiles.map((cfgFile) => cfgFile.url),
+            isSpecified: true,
             stopConfigSearchAt: calcFileConfigSearchStops(stopFolders, this.#rootUrl, false),
         };
     }
@@ -158,12 +183,13 @@ export function createRequestConfigLoader(context: RequestContext): RequestConfi
     const loader = createConfigLoader(undefined, {
         root: context.isRootSpecified ? rootUrl : undefined,
         legacyGlobBehavior: context.legacyGlobBehavior,
-        envSubstitution: context.envSubstitution,
+        // Specified configs are read by a trusted loader at `low`, so its trust doesn't disable this.
+        envSubstitution: context.trustLevel === 'full' ? context.envSubstitution : false,
     });
     // The new loader has nothing to clear. This makes it import JavaScript configs under a new URL. Without that, Node.js
     // returns the module it loaded for an earlier request, even when the file has changed.
     loader.clearCachedSettingsFiles();
-    return new RequestConfigLoader(loader, rootUrl);
+    return new RequestConfigLoader(loader, rootUrl, context.trustLevel);
 }
 
 /**

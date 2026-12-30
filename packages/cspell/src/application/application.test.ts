@@ -6,6 +6,8 @@ import streamConsumers from 'node:stream/consumers';
 import { pathToFileURL } from 'node:url';
 
 import type { Issue, RunResult } from '@cspell/cspell-types';
+import type { TestRoute } from '@internal/test-http-server';
+import { startTestHttpServer } from '@internal/test-http-server';
 import type { CheckTextInfo } from 'cspell-lib';
 import { getDefaultConfigLoader } from 'cspell-lib';
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
@@ -177,7 +179,7 @@ describe('Validate the Application', () => {
     test('a root that is not an existing folder is an error', testOptions, async () => {
         const options: LinterCliOptions = { root: j(searchRoot, 'missing-folder') };
         await expect(App.lint(['*.md'], options, new InMemoryReporter())).rejects.toThrow(
-            'The root, given with --root or CSPELL_ROOT, must be an existing folder.',
+            'The root, specified with --root or CSPELL_ROOT, must be an existing folder.',
         );
     });
 
@@ -194,7 +196,7 @@ describe('Validate the Application', () => {
             return reporter.issues.map((issue) => issue.text).sort();
         }
 
-        test('is the root when no root is given', testOptions, async () => {
+        test('is the root when no root is specified', testOptions, async () => {
             vi.stubEnv('CSPELL_ROOT', j(globRoot, 'project'));
             const reporter = new InMemoryReporter();
             await App.lint(['**'], { config }, reporter);
@@ -211,7 +213,7 @@ describe('Validate the Application', () => {
         test('must be an existing folder', testOptions, async () => {
             vi.stubEnv('CSPELL_ROOT', j(searchRoot, 'missing-folder'));
             await expect(App.lint(['*.md'], {}, new InMemoryReporter())).rejects.toThrow(
-                'The root, given with --root or CSPELL_ROOT, must be an existing folder.',
+                'The root, specified with --root or CSPELL_ROOT, must be an existing folder.',
             );
         });
 
@@ -472,12 +474,12 @@ describe('Validate the Application', () => {
     });
 
     test('the root and a stop match in another letter case', testOptions, async ({ skip }) => {
-        const root = j(searchRoot, 'NAMED-config');
+        const root = j(searchRoot, 'SPECIFIED-config');
         skip(!existsSync(root), 'the file system matches letter case');
         const options: LinterCliOptions = {
             root,
-            config: j(searchRoot, 'named-config', 'cspell.ci.json'),
-            stopConfigSearchAt: [j(searchRoot, 'Named-Config')],
+            config: j(searchRoot, 'specified-config', 'cspell.ci.json'),
+            stopConfigSearchAt: [j(searchRoot, 'Specified-Config')],
             report: 'flagged',
         };
         const reporter = new InMemoryReporter();
@@ -641,12 +643,12 @@ describe('checkText finds its config the way lint does', () => {
     });
 
     test.each`
-        when                                     | config                 | envConfig            | expected
-        ${'no config is specified'}              | ${undefined}           | ${undefined}         | ${['envword', 'namedword']}
-        ${'a config is specified'}               | ${'cspell.named.json'} | ${undefined}         | ${['envword', 'rootword']}
-        ${'CSPELL_CONFIG_PATH is set'}           | ${undefined}           | ${'cspell.env.json'} | ${['namedword', 'rootword']}
-        ${'both are set'}                        | ${'cspell.named.json'} | ${'cspell.env.json'} | ${['envword', 'rootword']}
-        ${'CSPELL_CONFIG_PATH is set but empty'} | ${undefined}           | ${''}                | ${['envword', 'namedword']}
+        when                                     | config                     | envConfig            | expected
+        ${'no config is specified'}              | ${undefined}               | ${undefined}         | ${['envword', 'specifiedword']}
+        ${'a config is specified'}               | ${'cspell.specified.json'} | ${undefined}         | ${['envword', 'rootword']}
+        ${'CSPELL_CONFIG_PATH is set'}           | ${undefined}               | ${'cspell.env.json'} | ${['rootword', 'specifiedword']}
+        ${'both are set'}                        | ${'cspell.specified.json'} | ${'cspell.env.json'} | ${['envword', 'rootword']}
+        ${'CSPELL_CONFIG_PATH is set but empty'} | ${undefined}               | ${''}                | ${['envword', 'specifiedword']}
     `('when $when', testOptions, async ({ config, envConfig, expected }) => {
         vi.spyOn(process, 'cwd').mockReturnValue(root);
         if (envConfig !== undefined) {
@@ -888,6 +890,9 @@ describe('Linter File Caching', () => {
             [{}, { cachedFiles: 0, issues: 1 }],
             [{ showSuggestions: true }, { cachedFiles: 0, issues: 1 }],
             [{ validateDirectives: true }, { cachedFiles: 0, issues: 1 }],
+            [{ trustLevel: 'low' }, { cachedFiles: 0, issues: 1 }],
+            [{ trustLevel: 'low' }, { cachedFiles: 1, issues: 1 }],
+            [{ trustLevel: 'zero' }, { cachedFiles: 0, issues: 1 }],
         ];
 
         let r = 0;
@@ -900,9 +905,9 @@ describe('Linter File Caching', () => {
     });
 
     test('cached results follow the specified config', async () => {
-        const cacheLocation = tempLocation('.cspellcache-named');
+        const cacheLocation = tempLocation('.cspellcache-specified');
         await fs.rm(cacheLocation, { recursive: true }).catch(() => undefined);
-        const root = path.join(searchRoot, 'named-config');
+        const root = path.join(searchRoot, 'specified-config');
         const ci: LinterCliOptions = { config: path.join(root, 'cspell.ci.json') };
         const options: LinterCliOptions = { ...WithCache, cacheLocation, root, report: 'flagged' };
 
@@ -928,7 +933,7 @@ describe('Linter File Caching', () => {
     test('cached results follow whether the run searches for config files', async () => {
         const cacheLocation = tempLocation('.cspellcache-no-search');
         await fs.rm(cacheLocation, { recursive: true }).catch(() => undefined);
-        const root = path.join(searchRoot, 'named-config');
+        const root = path.join(searchRoot, 'specified-config');
         const noSearch: LinterCliOptions = { configSearch: false };
         const search: LinterCliOptions = { configSearch: true };
         const options: LinterCliOptions = { ...WithCache, cacheLocation, root, report: 'flagged' };
@@ -1057,24 +1062,37 @@ describe('Linter File Caching', () => {
         expect(reporterB.issues.map((issue) => issue.uri)).toEqual([pathToFileURL(r(dirB, 'notes.txt')).href]);
     });
 
-    test.each`
-        runs                                                                                                                      | root                   | comment
-        ${[run(['*.ts'], WithCache, fc(1, 0)), run(['*.{md,ts}'], WithCache, fc(2, 1)), run(['*.{md,ts}'], WithCache, fc(2, 2))]} | ${fr('cached-remote')} | ${'cached changing glob three runs U WWW'}
-    `('lint caching remote with $root $comment', { timeout: 60_000 }, async ({ runs, root }: TestCase) => {
+    test('cached results follow the remote config', async () => {
+        const routes: Record<string, TestRoute> = {
+            '/cspell-ext.json': {
+                headers: { etag: '"config"' },
+                body: JSON.stringify({
+                    dictionaryDefinitions: [{ name: 'remote-words', path: './words.txt' }],
+                    dictionaries: ['remote-words'],
+                }),
+            },
+            '/words.txt': { headers: { etag: '"words"' }, body: 'flurble\n' },
+        };
+        await using server = await startTestHttpServer(routes);
+        const root = await createTempFolder(import.meta.url, 'remote-config');
+        await fs.writeFile(r(root, 'cspell.json'), JSON.stringify({ import: [server.url('/cspell-ext.json').href] }));
+        await fs.writeFile(r(root, 'code.ts'), '// flurble\n');
+        await fs.writeFile(r(root, 'README.md'), 'flurble\n');
+
+        const options = { ...WithCache, root, cacheLocation: r(root, '.cspellcache') };
         const reporter = new InMemoryReporter();
-        const cacheLocation = tempLocation('.cspellcache');
-        await fs.rm(cacheLocation, { recursive: true }).catch(() => undefined);
 
-        let r = 0;
+        expect(await lint('*.ts')).toEqual(oc({ files: 1, cachedFiles: 0, issues: 0 }));
+        expect(await lint('*.{md,ts}')).toEqual(oc({ files: 2, cachedFiles: 1, issues: 0 }));
+        expect(await lint('*.{md,ts}')).toEqual(oc({ files: 2, cachedFiles: 2, issues: 0 }));
 
-        for (const run of runs) {
-            ++r;
-            const { fileGlobs, options, expected } = run;
-            const useOptions = { ...options, cacheLocation };
-            useOptions.root = root;
-            const result = await App.lint(fileGlobs, useOptions, reporter);
+        routes['/cspell-ext.json'].headers = { etag: '"changed"' };
+        expect(await lint('*.{md,ts}')).toEqual(oc({ files: 2, cachedFiles: 0, issues: 0 }));
+
+        async function lint(glob: string): Promise<RunResult> {
+            const result = await App.lint([glob], options, reporter);
             expect(reporter.errors).toEqual([]);
-            expect(result, `run #${r}`).toEqual(oc(expected));
+            return result;
         }
     });
 });
@@ -1137,4 +1155,4 @@ function sampleTests(): SampleTest[] {
     // cspell:enable
 }
 
-// cspell:ignore rootword ciword nestedword baseword closeword fooword colour zzextraword zzteamword envword namedword folderword zqxgenerated zqxnested zqxroot zqxwor zqxword
+// cspell:ignore flurble rootword ciword nestedword baseword closeword fooword colour zzextraword zzteamword envword specifiedword folderword zqxgenerated zqxnested zqxroot zqxwor zqxword

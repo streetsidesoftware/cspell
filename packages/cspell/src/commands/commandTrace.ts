@@ -8,7 +8,7 @@ import { emitTraceResults } from '../emitters/traceEmitter.js';
 import type { TraceOptions } from '../options.js';
 import { canUseColor } from '../output/index.js';
 import { CheckFailed } from '../util/errors.js';
-import { collect, prefixCollect } from './commandHelpers.js';
+import { collect, prefixCollect, trustLevelOption } from './commandHelpers.js';
 
 type TraceCommandOptions = TraceOptions;
 
@@ -21,6 +21,7 @@ export function commandTrace(prog: Command): Command {
             'Specify a configuration file to use. This option can be used multiple times.',
             collect,
         )
+        .addOption(trustLevelOption())
         .option(
             '--locale <locale>',
             'Set language locales. i.e. "en,fr" for English and French, or "en-GB" for British English.',

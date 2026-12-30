@@ -46,7 +46,7 @@ export async function configInit(options: InitOptions): Promise<void> {
 
 /**
  * Find the config file cspell would load for the current directory, without looking in parent directories.
- * Naming the file or its format with an option means the existing config isn't wanted.
+ * Specifying the file or its format with an option means the existing config isn't wanted.
  */
 async function findExistingConfig(options: InitOptions): Promise<URL | undefined> {
     if (options.config || options.output || options.format) return undefined;

@@ -5,7 +5,7 @@ import * as App from '../application/index.js';
 import { emitSuggestionResult } from '../emitters/suggestionsEmitter.js';
 import type { SuggestionOptions } from '../options.js';
 import { CheckFailed } from '../util/errors.js';
-import { collect as collectValues } from './commandHelpers.js';
+import { collect as collectValues, trustLevelOption } from './commandHelpers.js';
 
 interface SuggestionCommandOptions extends SuggestionOptions {
     dictionary?: string[];
@@ -41,6 +41,7 @@ export function commandSuggestion(prog: Command): Command {
             'Specify a configuration file to use. This option can be used multiple times.',
             collectValues,
         )
+        .addOption(trustLevelOption())
         .option(
             '--locale <locale>',
             'Set language locales. i.e. "en,fr" for English and French, or "en-GB" for British English.',

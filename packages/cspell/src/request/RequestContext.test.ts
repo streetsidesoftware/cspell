@@ -25,7 +25,14 @@ describe('createRequestContext', () => {
             isRootSpecified,
             legacyGlobBehavior: undefined,
             envSubstitution: undefined,
+            trustLevel: 'full',
         });
+    });
+
+    test('the trust level comes from the option and CSPELL_TRUST_LEVEL', async () => {
+        vi.stubEnv('CSPELL_TRUST_LEVEL', 'low');
+        expect(await createRequestContext()).toHaveProperty('trustLevel', 'low');
+        expect(await createRequestContext({ trustLevel: 'zero' })).toHaveProperty('trustLevel', 'zero');
     });
 
     test.each`
@@ -36,7 +43,7 @@ describe('createRequestContext', () => {
     `('CSPELL_ROOT is a $comment', async ({ envRoot }) => {
         vi.stubEnv('CSPELL_ROOT', envRoot);
         await expect(createRequestContext()).rejects.toThrow(
-            'The root, given with --root or CSPELL_ROOT, must be an existing folder.',
+            'The root, specified with --root or CSPELL_ROOT, must be an existing folder.',
         );
     });
 });

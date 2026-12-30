@@ -204,6 +204,18 @@ describe('Validate CSpellSettingsServer', () => {
         loader.dispose();
     });
 
+    test('an untrusted loader applies the JSON configs that the global config imports', async () => {
+        const url = pathToFileURL(path.join(pathPackageSamples, 'linked/global-config.json'));
+        const file = createConfigLoader().createCSpellConfigFile(url, { import: ['./cspell-import.json'] });
+        vi.mocked(getGlobalConfig).mockResolvedValueOnce(file);
+        const loader = createConfigLoader();
+        loader.setIsTrusted(false);
+        const settings = await loader.getGlobalSettingsAsync();
+        expect(extractImportErrors(settings)).toEqual([]);
+        expect(settings.words).toContain('import');
+        loader.dispose();
+    });
+
     test('a loader gives the bundled default settings', async () => {
         const loader = createConfigLoader();
         const settings = await loader.getDefaultSettings();
@@ -396,7 +408,7 @@ describe('Validate Glob resolution', () => {
         );
     });
 
-    test('a root given in the context', async () => {
+    test('a root specified in the context', async () => {
         const loader = createConfigLoader(undefined, { root: pathToFileURL(rp('samples/')) });
         const settingsV = await loader.mergeConfigFileWithImports(cf(srcSampleSettingsFilename, rawSampleSettings), {});
         const settingsV1 = await loader.mergeConfigFileWithImports(
@@ -418,7 +430,7 @@ describe('Validate Glob resolution', () => {
         expect(settingsV1).toEqual(settingsV);
     });
 
-    test('a root given in the context with legacyGlobBehavior disabled', async () => {
+    test('a root specified in the context with legacyGlobBehavior disabled', async () => {
         const root = pathToFileURL(rp('samples/'));
         const loader = createConfigLoader(undefined, { root, legacyGlobBehavior: false });
         const settingsV = await loader.mergeConfigFileWithImports(cf(srcSampleSettingsFilename, rawSampleSettings), {});
@@ -2012,7 +2024,7 @@ describe('placeholders in config paths', () => {
         method
         ${'readConfigFile'}
         ${'readSettingsAsync'}
-    `('a config file named directly gets no substitution $method', async ({ method }) => {
+    `('a config file specified directly gets no substitution $method', async ({ method }) => {
         vi.stubEnv('CSPELL_TEST_SET', path.dirname(fileURLToPath(configURL)));
         const loader = createConfigLoader();
         const file = '${env:CSPELL_TEST_SET}/cspell.json';

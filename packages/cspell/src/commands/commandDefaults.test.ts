@@ -69,7 +69,7 @@ describe('defaults shown in the help', () => {
 
         expect(defaultOf(command, '--cache-strategy')).toBe(settings.cacheStrategy);
         expect(path.resolve(root, String(defaultOf(command, '--cache-location')))).toBe(settings.cacheLocation);
-        // The lint request uses the current directory when no root is given.
+        // The lint request uses the current directory when no root is specified.
         expect(path.resolve(String(defaultOf(command, '--root')))).toBe(process.cwd());
         // cspell-lib reports all unknown words when `unknownWords` isn't set.
         expect(

@@ -30,6 +30,9 @@ describe('calcCacheFingerprint', () => {
         ${{ legacyGlobBehavior: false }}                        | ${'{"legacyGlobBehavior":false}'}
         ${{ envSubstitution: true }}                            | ${undefined}
         ${{ envSubstitution: false }}                           | ${'{"envSubstitution":false}'}
+        ${{ trustLevel: 'full' }}                               | ${undefined}
+        ${{ trustLevel: 'low' }}                                | ${'{"trustLevel":"low"}'}
+        ${{ trustLevel: 'zero' }}                               | ${'{"trustLevel":"zero"}'}
         ${{ dictionary: [] }}                                   | ${undefined}
         ${{ dictionary: ['a', '!b'] }}                          | ${'{"dictionary":["a","!b"]}'}
         ${{ disableDictionary: [] }}                            | ${undefined}

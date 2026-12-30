@@ -14,15 +14,15 @@ Spell checking is a two step process:
 ## Step 1: Determine Which Files to Check
 
 This is based on the command line together with the configuration file loaded at start up (the file nearest
-the current directory, or the one given with `--config` or `CSPELL_CONFIG_PATH`).
+the current directory, or the one specified with `--config` or `CSPELL_CONFIG_PATH`).
 
-- If globs are given on the command line, they are used to search for matching files. (If none are given, the
+- If globs are specified on the command line, they are used to search for matching files. (If none are specified, the
   configuration's `files` setting is used as the globs instead.) The results are filtered against the
   configuration's `ignorePaths` (plus any `--exclude` globs) and against `.gitignore` (unless `--no-gitignore`
   is used).
 - If `--file`, `--files`, or `--file-list` is used, those are treated as exact file names instead of globs. They
   are still filtered against `ignorePaths`/`--exclude` and `.gitignore` by default -- unless `--force-check` is
-  given, which checks them anyway. (When globs are also given on the command line, `--file`/`--file-list`
+  specified, which checks them anyway. (When globs are also specified on the command line, `--file`/`--file-list`
   entries must additionally match one of those globs.)
 
 See [Understanding CSpell Globs](../globs.md) for glob syntax.
@@ -30,11 +30,12 @@ See [Understanding CSpell Globs](../globs.md) for glob syntax.
 A file is also skipped -- regardless of `overrides` or other settings -- if CSpell determines it to be binary,
 or of a known binary / generated file type.
 
-Files that are symbolic links, or are in a linked directory under the root, are skipped too. Glob searches don't go
-through symbolic links unless `--glob-symlinks` is used or the environment variable `CSPELL_GLOB_SYMLINKS=true` is set.
-To check `--file`, `--files`, or `--file-list` documents referenced by symbolic links, use `--follow-symlinks` or set
-the environment variable `CSPELL_FOLLOW_SYMLINKS=true`. `--no-follow-symlinks` overrides the environment variable. A
-`--file-list` file that is referenced by a symbolic link is an error unless links are followed.
+Files that are symbolic links, or are in a linked directory under the current directory, are skipped too. Glob
+searches don't go through symbolic links unless `--glob-symlinks` is used or the environment variable
+`CSPELL_GLOB_SYMLINKS=true` is set. To check `--file`, `--files`, or `--file-list` documents referenced by symbolic
+links, use `--follow-symlinks` or set the environment variable `CSPELL_FOLLOW_SYMLINKS=true`. `--no-follow-symlinks`
+overrides the environment variable. A `--file-list` file that is referenced by a symbolic link is an error unless links
+are followed.
 
 ## Step 2: Determine the Settings and Check the Document
 
@@ -47,7 +48,7 @@ settings (see [Merge Rules](#merge-rules) below for how array-like settings are 
 
 1. **Default Configuration** -- the settings built into `cspell` (disable with `--no-default-configuration`).
 1. **The configuration loaded at start up** -- the same configuration file used in Step 1, found by searching
-   upward from the current directory (or `--root` or `CSPELL_ROOT`), or given explicitly with `--config <file>` or
+   upward from the current directory (or `--root` or `CSPELL_ROOT`), or specified explicitly with `--config <file>` or
    the `CSPELL_CONFIG_PATH` environment variable. Any files it `import`s are merged in first, with the file's own
    settings merged in last, so they override the settings it imports. A few CLI flags adjust these settings
    directly: `--dictionary <name>` / `--disable-dictionary <name>` (enable/disable dictionaries) and
@@ -59,12 +60,12 @@ settings (see [Merge Rules](#merge-rules) below for how array-like settings are 
 
 Where the search for the nearest configuration stops:
 
-- With `--config <file>` or `CSPELL_CONFIG_PATH`, the search stops at the root (the current directory, `--root`, or
-  `CSPELL_ROOT`) without looking in it. The configuration files in the root and the folders above it aren't loaded.
-  Configuration files deeper in the project still apply.
+- With `--config <file>` or `CSPELL_CONFIG_PATH`, the search stops at the current directory without looking in it. The
+  configuration files in the current directory and the folders above it aren't loaded. Configuration files deeper in
+  the project still apply.
 - With `--stop-config-search-at <dir>`, the search stops at `<dir>`, after looking in it. With `--config`, a `<dir>`
-  at or above the root takes the place of the root, so the search looks in the root and the folders above it, up to
-  `<dir>`.
+  at or above the current directory takes its place, so the search looks in the current directory and the folders
+  above it, up to `<dir>`.
 
 So the settings in a `cspell.json` next to a file, or in a folder above it, override the configuration loaded at
 start up, as long as the search reaches it.
@@ -78,8 +79,8 @@ i18n/de/cspell.json
 ```
 
 `cspell lint --config cspell.custom.json "**/*.md"` doesn't load `cspell.json`, and `i18n/de/cspell.json` still
-applies to the files in `i18n/de/`. To use `cspell.json` as well, import it from `cspell.custom.json`. The named file
-is merged after its imports, so its own settings override theirs.
+applies to the files in `i18n/de/`. To use `cspell.json` as well, import it from `cspell.custom.json`. The specified
+file is merged after its imports, so its own settings override theirs.
 
 **`cspell.custom.json`**
 
