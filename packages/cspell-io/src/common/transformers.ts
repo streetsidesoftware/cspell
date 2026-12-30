@@ -1,9 +1,9 @@
+import type { BufferEncoding } from '../models/BufferEncoding.js';
 import type { TArrayBufferView } from '../types.js';
-import type { BufferEncodingExt } from './BufferEncoding.js';
-import { calcEncodingFromBom, decode, decodeUtf16BE, decodeUtf16LE, encodeString } from './encode-decode.js';
+import { decode, decodeUtf16BE, decodeUtf16LE, detectTextEncoding, encodeString } from './encode-decode.js';
 
 export function createDecoderTransformer(
-    encoding?: BufferEncodingExt,
+    encoding?: BufferEncoding,
 ): (iterable: AsyncIterable<string | TArrayBufferView> | Iterable<string | TArrayBufferView>) => AsyncIterable<string> {
     function standardDecoder(buf: TArrayBufferView): string {
         return decode(buf, encoding);
@@ -39,7 +39,7 @@ export function createDecoderTransformer(
                 continue;
             }
             decoder = standardDecoder;
-            const _encoding = calcEncodingFromBom(sb);
+            const _encoding = detectTextEncoding(sb);
             if (_encoding === 'utf16le' || encoding === 'utf16le' || encoding === 'utf-16le') {
                 decoder = decodeUtf16LE;
                 yield decoder(sb);
@@ -55,26 +55,23 @@ export function createDecoderTransformer(
     }
 }
 
-export function encoderTransformer(
-    iterable: Iterable<string>,
-    encoding?: BufferEncodingExt,
-): Iterable<TArrayBufferView>;
+export function encoderTransformer(iterable: Iterable<string>, encoding?: BufferEncoding): Iterable<TArrayBufferView>;
 export function encoderTransformer(
     iterable: AsyncIterable<string>,
-    encoding?: BufferEncodingExt,
+    encoding?: BufferEncoding,
 ): AsyncIterable<TArrayBufferView>;
 export function encoderTransformer(
     iterable: Iterable<string> | AsyncIterable<string>,
-    encoding?: BufferEncodingExt,
+    encoding?: BufferEncoding,
 ): Iterable<TArrayBufferView> | AsyncIterable<TArrayBufferView>;
 export function encoderTransformer(
     iterable: Iterable<string> | AsyncIterable<string>,
-    encoding?: BufferEncodingExt,
+    encoding?: BufferEncoding,
 ): Iterable<TArrayBufferView> | AsyncIterable<TArrayBufferView> {
     return isAsyncIterable(iterable) ? encoderAsyncIterable(iterable, encoding) : encoderIterable(iterable, encoding);
 }
 
-function* encoderIterable(iterable: Iterable<string>, encoding?: BufferEncodingExt): Iterable<TArrayBufferView> {
+function* encoderIterable(iterable: Iterable<string>, encoding?: BufferEncoding): Iterable<TArrayBufferView> {
     let useBom = true;
 
     for (const chunk of iterable) {
@@ -85,7 +82,7 @@ function* encoderIterable(iterable: Iterable<string>, encoding?: BufferEncodingE
 
 async function* encoderAsyncIterable(
     iterable: Iterable<string> | AsyncIterable<string>,
-    encoding?: BufferEncodingExt,
+    encoding?: BufferEncoding,
 ): AsyncIterable<TArrayBufferView> {
     let useBom = true;
 
