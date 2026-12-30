@@ -30,7 +30,7 @@ export interface VFileSystemCore {
      * Read a file, and decode its content.
      *
      * @param url - URL to read
-     * @param encoding - what you know about how the content is encoded, such as `utf8` or `utf8, gzip`.
+     * @param encoding - the known encodings of the content, such as `utf8` or `utf8, gzip`.
      */
     readFile(url: UrlOrReference, encoding: EncodingChain): Promise<DecodableTextFileResource>;
     /**

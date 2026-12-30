@@ -9,7 +9,7 @@ import type { Stats } from '../models/index.js';
  * Gzip compressed content is decompressed, even if `encoding` doesn't say that it is compressed.
  *
  * @param filename - the file to read.
- * @param encoding - the encoding of the file, if you know it, such as `utf8` or `utf8, base64`. It is always used, even
+ * @param encoding - the encoding of the file, if it is known, such as `utf8` or `utf8, base64`. It is always used, even
  *   if the content looks different. By default, UTF-16 is detected if possible, otherwise it uses `utf8`.
  */
 export async function readFileText(filename: string | URL, encoding?: EncodingChain): Promise<string> {

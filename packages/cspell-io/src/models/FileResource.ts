@@ -57,7 +57,7 @@ export interface TextFileResource extends FileResource {
      * - Bytes are read as text.
      * - Gzip compressed bytes are returned as base64.
      *
-     * @param encoding - optional encoding of the text, if you know it. It is always used, even if the bytes look
+     * @param encoding - optional encoding of the text, if it is known. It is always used, even if the bytes look
      *   different. By default, UTF-16 is detected if possible, otherwise it uses `utf8`.
      */
     getText(encoding?: TextEncoding): string;
@@ -77,18 +77,17 @@ export interface DecodableTextFileResource extends TextFileResource {
      * Decode the content into text or data.
      *
      * Every encoding of the file resource is decoded, starting with the last one. Then the ones in `encoding` are
-     * decoded. Use `encoding` for what you know about the content that the file resource doesn't say.
+     * decoded. Use `encoding` for encodings of the content that the file resource doesn't name.
      *
      * The result has no encoding. Its content is:
      *
-     * - A string, when the first encoding is a text encoding, such as `utf8`. If you give `encoding`, its first one
-     *   counts.
+     * - A string, when the first encoding is a text encoding, such as `utf8`. With `encoding`, its first one counts.
      * - Bytes in any other case. A string that needs no decoding stays a string.
      *
      * Some encodings are recognized from the content:
      *
      * - Gzip compressed content is decompressed, even if `gzip` isn't in the encoding. This is done once at the end of
-     *   the file resource's encoding, if it has one, and once at the end of `encoding`, if you give it. Without either,
+     *   the file resource's encoding, if it has one, and once at the end of `encoding`, if it is given. Without either,
      *   it is done once. To decompress further, call `decode` on the result.
      * - If the last encoding is `base64`, `base64url`, or `hex`, its characters can be stored in UTF-16. This is usually
      *   recognized.
@@ -96,7 +95,7 @@ export interface DecodableTextFileResource extends TextFileResource {
      * A text encoding is always used, even if the content looks different. For text in an unknown encoding, use
      * `decode()`, and then {@link getText}.
      *
-     * If you name `gzip`, and the content isn't compressed, it is an error. Leave it out if you don't know.
+     * Naming `gzip` for content that isn't compressed is an error. Leave it out if that isn't known.
      *
      * The file resource isn't changed.
      *
