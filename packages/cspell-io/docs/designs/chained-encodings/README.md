@@ -210,11 +210,11 @@ wasn't named. The content of the result is then one of two things, and neither h
 - data, in every other case. What the data is isn't known.
 
 **Each encoding in the chain is decoded as it is named.** `decode` doesn't check first whether it is the right one.
-The one exception is `gzip`, when the content isn't gzip. This decoding step is skipped. For example, `fetch` may have
-decompressed the content already.
+When compression is named, such as `gzip`, and the content isn't compressed in that format, it is an error.
 
-Other compression can't be skipped like that. When the content isn't compressed in the format that was named, it is an
-error.
+**Code that doesn't know whether the content is compressed doesn't name `gzip`.** For example, `fetch` may have
+decompressed the content already. `decode('utf8')` gives the text in both cases, because gzip at the end of the chain is
+recognized.
 
 **It gives a string only when it is asked for text.** A text encoding at the beginning of the chain asks for it. When
 the call gives a chain, that one counts. Otherwise it is the chain of the file resource. Without a text encoding there,

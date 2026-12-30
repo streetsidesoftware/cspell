@@ -68,7 +68,7 @@ source of truth.
   bytes for `gzip` and text encodings.
 - A string that becomes UTF-16 gets a byte order mark, as today. That is so in `encode` and in a write.
 - The space after a comma in a chain is optional. A name that isn't known is an error, as today.
-- A string isn't gzip, so decoding `gzip` skips it.
+- A string isn't gzip, so decoding a `gzip` that is named is an error for a string too.
 - Gzip is the only compression in `cspell-io`, and no other is planned. What the design says about other compression is
   for when one is added.
 - When a read gets an encoding in its options and one in the file reference, the one in the options replaces the other,
@@ -89,6 +89,8 @@ source of truth.
   `cspell-lib` named `utf8` by default, also when nobody knew the encoding. That default was removed in [#9931]. Two
   reads in `cspell-gitignore` still name it without knowing, see the to-do list. `cspell-lib` also names it to read
   git's own worktree files, which is right. Code outside this repo that names `utf8` for UTF-16 text gets garbled text.
+- A `gzip` that is named is always decoded, the same as any other encoding. Content that isn't gzip is an error. Before,
+  the design skipped that step. That isn't needed, because gzip that isn't named is recognized, and it hid mistakes.
 
 ## Notes
 
