@@ -24,8 +24,10 @@ source of truth.
         type.
   - [ ] `getBytes()` uses `decode`.
   - [ ] A read uses `decode`, has the `decode` option, and decodes once. `decodeFileResource` calls `decode`.
-  - [ ] A write uses `encode`, also to a `data:` URL. The host gets only bytes. `CSpellIO` stops decoding a string
-        labeled `base64` or `hex` when it writes one.
+  - [ ] A write uses `encode`. The host gets only bytes. `CSpellIO` stops decoding a string labeled `base64` or `hex`
+        when it writes one.
+  - [ ] A write to a `data:` URL uses and keeps the encoding too. The URL of a string that is written as UTF-8 stays the
+        same as today.
   - [ ] `getText()` doesn't decode, and doesn't use the encoding of the file resource.
   - [ ] `cspell-gitignore` stops naming `utf8` when it reads `.gitignore` and `.gitmodules`. It doesn't know their
         encoding. A UTF-16 `.gitignore` with a byte order mark works today, and keeps working.
