@@ -146,11 +146,13 @@ describe('cspell init', () => {
     });
 
     test.each`
-        url
-        ${'https://['}
-        ${'http://'}
-    `('malformed URL $url with --config prints only the message', async ({ url }) => {
-        const result = runBin('--stdout', '--config', url);
+        option        | url
+        ${'--config'} | ${'https://['}
+        ${'--config'} | ${'http://'}
+        ${'--output'} | ${'https://['}
+        ${'--output'} | ${'http://'}
+    `('malformed URL $url with $option prints only the message', async ({ option, url }) => {
+        const result = runBin('--stdout', option, url);
         await expect(result).rejects.toMatchObject({
             code: 1,
             stdout: `Invalid config file URL: "${url}"\n`,

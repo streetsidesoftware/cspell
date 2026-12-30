@@ -145,7 +145,7 @@ function determineFileNameURL(options: InitOptions): URL {
         return configToUrl(options.config);
     }
     const defaultFileName = determineDefaultFileName(options);
-    const outputUrl = toFileURL(options.output || defaultFileName);
+    const outputUrl = configToUrl(options.output || defaultFileName);
     const path = outputUrl.pathname;
     if (path.endsWith('.json') || path.endsWith('.jsonc') || path.endsWith('.yaml') || path.endsWith('.yml')) {
         return outputUrl;
