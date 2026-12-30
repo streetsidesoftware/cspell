@@ -26,7 +26,7 @@ source of truth.
 
 ## Open questions
 
-- From which categories may a search start at `low` and `zero`? The global npm and Yarn folders are settled. See
+- From which categories may a search start at `low` and `zero`? The global folders and found configs are settled. See
   [Where a search for a package starts](./README.md#where-a-search-for-a-package-starts).
 - What is each step of the package lookup for? Some projects may depend on one, such as pnpm projects or packages in a
   parent folder.
@@ -86,6 +86,7 @@ With no level set, on the command line and for API callers such as cspell-action
 
 - A JavaScript or TypeScript config that cspell finds doesn't run. The search goes on past it, so another config in the
   same folder, or in a parent folder, can apply in its place.
+- A found config can't import a dictionary that is only in the checked project, unless cspell is installed there too.
 - A found config that imports a JavaScript or TypeScript file gives an import error. In the startup config, `lint`
   stops on it before checking any file, with exit code 1, as for an import that can't be found.
 - A JavaScript or TypeScript file that the user's global config imports gives an import error. Files are still checked,

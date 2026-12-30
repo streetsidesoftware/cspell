@@ -95,6 +95,19 @@ Decided so far:
 
 - **The global npm and Yarn folders:** a search may use them at every level, as it does today. The user chose what to
   install there, and it isn't part of the project being checked.
+- **Configs that CSpell finds:** at `low` and `zero`, a search never starts from the folder of a found config. A
+  dictionary that a found config imports has to be installed where CSpell is installed, or globally. `full` works as it
+  does today.
+
+This changes what works today at `low` and `zero`:
+
+- With CSpell installed outside the project, a found config can't import a dictionary from the project's `node_modules`.
+  The import is an error.
+- With CSpell installed in the project, the project's own dictionaries are still found. A dictionary installed only in
+  one package of a monorepo isn't.
+- When a dictionary is installed in both places, the one installed with CSpell is used, not the project's.
+
+An import by path, such as `./words/cspell-ext.json`, isn't a search, so it works as it does today.
 
 ## Yarn Plug'n'Play
 
