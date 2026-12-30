@@ -6,15 +6,29 @@ import type {
     FileResource,
     FileResourceContent,
 } from '../models/FileResource.js';
-import { calcEncodingFromBom, decodeToString, encodeString, isBinaryEncoding, isGZipped } from './encode-decode.js';
+import {
+    calcEncodingFromBom,
+    decode,
+    decodeToString,
+    encodeString,
+    isBinaryEncoding,
+    isGZipped,
+} from './encode-decode.js';
 import { filenameFromUrl } from './filenameFromUrl.js';
 import { gunzip } from './gunzip/index.js';
 
 export interface CFileResourceJson {
     url: string;
-    content: string;
-    encoding?: string | undefined;
+    /** A string is the content itself. An object is content that was bytes. */
+    content: string | BytesJson;
+    encoding?: BufferEncoding | undefined;
     baseFilename?: string | undefined;
+}
+
+interface BytesJson {
+    data: string;
+    /** How `data` stores the bytes. By default, it is `base64`. It isn't related to the encoding of the file. */
+    encoding?: 'base64' | 'utf8' | undefined;
 }
 
 /** A file and its content, exactly as given. */
@@ -58,13 +72,19 @@ export class CFileResource implements DecodableTextFileResource {
         return this.#data;
     }
 
-    public toJson(): CFileResourceJson {
+    /** Used by `JSON.stringify`. Use {@link CFileResource.fromJSON} to get the same file resource back. */
+    toJSON(): CFileResourceJson {
         return {
             url: this.url.href,
-            content: isBinaryEncoding(this.encoding) ? contentToString(this.content) : this.getText(),
+            content: typeof this.content === 'string' ? this.content : bytesToJson(this.content),
             encoding: this.encoding,
             baseFilename: this.baseFilename,
         };
+    }
+
+    static fromJSON(json: CFileResourceJson): CFileResource {
+        const content = typeof json.content === 'string' ? json.content : bytesFromJson(json.content);
+        return new CFileResource(new URL(json.url), content, json.encoding, json.baseFilename);
     }
 
     static isCFileResource(obj: unknown): obj is CFileResource {
@@ -187,6 +207,21 @@ function decodeBinaryEncoding(
 
 function contentToString(content: FileResourceContent): string {
     return typeof content === 'string' ? content : decodeToString(content);
+}
+
+/** Bytes that are valid UTF-8 are stored as text, to make the JSON readable. */
+function bytesToJson(bytes: Uint8Array<ArrayBuffer>): BytesJson {
+    try {
+        // With `ignoreBOM`, a byte order mark is kept in the text.
+        const data = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+        return { data, encoding: 'utf8' };
+    } catch {
+        return { data: decode(bytes, 'base64') };
+    }
+}
+
+function bytesFromJson(json: BytesJson): Uint8Array<ArrayBuffer> {
+    return encodeString(json.data, json.encoding ?? 'base64');
 }
 
 /** Some files are compressed twice. */

@@ -1,8 +1,17 @@
 import { describe, expect, test } from 'vitest';
 
-import { renameFileReference } from './CFileReference.js';
+import { CFileReference, renameFileReference } from './CFileReference.js';
 
 describe('CFileReference', () => {
+    test('JSON.stringify', () => {
+        const ref = new CFileReference(new URL('https://example.com/file.txt'), 'utf16le', 'original.txt');
+        expect(JSON.parse(JSON.stringify(ref))).toEqual({
+            url: 'https://example.com/file.txt',
+            encoding: 'utf16le',
+            baseFilename: 'original.txt',
+        });
+    });
+
     test.each`
         newUrl                                      | baseFilename      | expected
         ${'https://example.com/new.txt'}            | ${'original.txt'} | ${'new.txt'}
