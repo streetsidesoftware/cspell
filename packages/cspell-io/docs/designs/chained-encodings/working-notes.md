@@ -7,41 +7,36 @@ source of truth.
 
 ## Where the work stands
 
-- The design is ready to build from. One builder session builds all of it, one pull request at a time.
-- The first step is in review: [#9956]. It still has to change: a text encoding that is named is always used, and UTF-16
-  is recognized only where gzip is. The second step builds on its code, and starts once it is merged.
-- It's best not to release between the steps. Until the last one is in, a chain or `gzip` is reported as an unsupported
-  encoding by `getText()`, `getBytes()`, `decodeFileResource`, reading, and writing. So they can't use every result of
-  `encode`.
-- The open questions below are about cases that cspell doesn't have. They don't hold up the build.
+- One builder session builds the design in two pull requests. Each one is correct on its own, without temporary code.
+  The first has only new code that nothing uses yet. The second makes everything use it.
+- The first one is in review: [#9956]. The second starts once it is merged.
+- The open question below is about a case that cspell doesn't have. It doesn't hold up the build.
 
 ## To do
 
 - [ ] Make base64 and hex work in a browser. They use `node:buffer` today.
 - [ ] Test compressing in a browser. It is written to work there, but `encode` can't be loaded in a browser until base64
       and hex work there.
-- [ ] Build the design, in small pull requests, one at a time:
-  - [ ] The type of a chain, `decode`, and `encode`. Nothing uses the two methods yet. In review: [#9956].
-  - [ ] `getBytes()`, which uses `decode`.
-  - [ ] Reading and writing, through the virtual file system and with `CSpellIO`. A read uses `decode`, has the `decode`
-        option, and decodes once. `decodeFileResource` calls `decode`. A write uses `encode`, and the host gets only
-        bytes. `CSpellIO` stops decoding a string labeled `base64` or `hex` when it writes one. These belong together: a
-        read has to understand the reference that a write gives back. A host that still has the encoding would give it
-        back, and `decode` would decode it twice. First decide whether a write to a file whose name ends in `.gz` may
-        fail where `CompressionStream` is missing. It works there today.
-  - [ ] Together with reading: `cspell-gitignore` stops naming `utf8` when it reads `.gitignore` and `.gitmodules`. It
-        doesn't know their encoding. A UTF-16 `.gitignore` with a byte order mark works today, and keeps working.
-  - [ ] `getText()`. It comes after reading, because today it needs the text encoding that a read leaves on the file
-        resource.
+- [ ] Add encoding chains: the type of a chain, and functions that decode and encode one, with gzip. Nothing uses them
+      yet, and the package doesn't export the type. In review: [#9956].
+- [ ] Use them everywhere, in one pull request:
+  - [ ] File resources and references accept a chain. File resources get `decode` and `encode`. The package exports the
+        type.
+  - [ ] `getBytes()` uses `decode`.
+  - [ ] A read uses `decode`, has the `decode` option, and decodes once. `decodeFileResource` calls `decode`.
+  - [ ] A write uses `encode`, also to a `data:` URL. The host gets only bytes. `CSpellIO` stops decoding a string
+        labeled `base64` or `hex` when it writes one.
+  - [ ] `getText()` doesn't decode, and doesn't use the encoding of the file resource.
+  - [ ] `cspell-gitignore` stops naming `utf8` when it reads `.gitignore` and `.gitmodules`. It doesn't know their
+        encoding. A UTF-16 `.gitignore` with a byte order mark works today, and keeps working.
 - [ ] Update the description of [#9931] if the design is built before the next release. It is used in the release notes.
       What it says about `getText()`, the encoding after a read, the encoding that `getBytes()` uses, gzip inside
       base64, and a byte order mark that is used instead of a named encoding is different in the design.
 
-## Open questions
+## Open question
 
 - Where does a host name an encoding it added: in the reference that a write gives back, or when the file is read? If it
   did both, the encoding would count twice. No host in cspell needs it: gzip is detected.
-- How are encodings handled when a `data:` URL is written? Nothing in cspell writes one with an encoding.
 
 ## Ideas for later
 
@@ -77,11 +72,13 @@ source of truth.
 - When a read gets an encoding in its options and one in the file reference, the one in the options replaces the other,
   as today. Nothing in cspell passes both.
 - The `charset` that a server sends isn't used, as today.
-- A write to a file whose name ends in `.gz` still compresses the content, unless it already is compressed, as today.
+- A write to a file whose name ends in `.gz` still compresses the content, unless it already is compressed, as today. It
+  keeps using `node:zlib` for that. Only the Node.js version of `CSpellIO` does it, and it keeps working in versions of
+  Bun that don't have `CompressionStream`.
 
 ## Decisions
 
-- Compressing has one version for Node.js and browsers. It uses `CompressionStream`. Where that is missing, `encode`
+- `encode` compresses the same way in Node.js and browsers, with `CompressionStream`. Where that is missing, `encode`
   with `gzip` fails, and nothing is built for it.
 - A text encoding that is named is used, and never checked against the content. Released versions check it, because
   `cspell-lib` named `utf8` by default, also when nobody knew the encoding. That default was removed in [#9931]. Two
@@ -124,12 +121,13 @@ source of truth.
   system writes it as UTF-8. With the design, both write it as UTF-16. Nothing in cspell writes such a string.
 - The virtual file system passes the content and its encoding to a registered provider as they are. The default provider
   drops the encoding. The design changes both.
-- Compressing for a write to a file whose name ends in `.gz` uses `node:zlib`. With the design, it uses `encode`.
+- Writing a string to a `data:` URL ignores its encoding. The characters are written as UTF-8, and the reference always
+  says `utf-8`. So a string labeled `base64` is read back as its characters, and one labeled `utf16le` isn't stored as
+  UTF-16. With `encode` before the write, the encoding is used and kept. Nothing in cspell writes such a string.
 
 ### Edge cases
 
-- Bun has `CompressionStream` since 1.3.3. In older versions, compressing with `encode` fails. A write to a file whose
-  name ends in `.gz` works there today, and will fail once writing uses `encode`.
+- Bun has `CompressionStream` since 1.3.3. In older versions, compressing with `encode` fails.
 
 ### Where it comes up
 
