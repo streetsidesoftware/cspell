@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest';
 import type { EncodingChain } from '../models/BufferEncoding.js';
 import type { FileResourceContent } from '../models/FileResource.js';
 import { encodeString } from './encode-decode.js';
-import { decodeChain, encodeChain } from './encodingChain.js';
+import { appendEncodingToContent, decodeChain } from './encodingChain.js';
 
 const text = 'Hello, 文 🦄';
 
@@ -94,9 +94,9 @@ describe('decodeChain', () => {
     });
 });
 
-describe('encodeChain', () => {
+describe('appendEncodingToContent', () => {
     test.each`
-        comment                             | content                        | chain                      | encoding                               | expected                              | expectedEncoding
+        comment                             | content                        | encoding                   | append                                 | expected                              | expectedEncoding
         ${'a string'}                       | ${text}                        | ${undefined}               | ${undefined}                           | ${utf8}                               | ${'utf8'}
         ${'a string'}                       | ${text}                        | ${'utf16le'}               | ${undefined}                           | ${leBom}                              | ${'utf16le'}
         ${'a base64 string'}                | ${base64(gz(utf8))}            | ${'gzip, base64'}          | ${undefined}                           | ${ascii(base64(gz(utf8)))}            | ${'gzip, base64, utf8'}
@@ -119,16 +119,16 @@ describe('encodeChain', () => {
         ${'replace, base64 in UTF-16'}      | ${asUtf16(base64(data), true)} | ${'gzip, base64, utf16le'} | ${'utf8'}                              | ${ascii(base64(data))}                | ${'gzip, base64, utf8'}
         ${'only the last text encoding'}    | ${text}                        | ${undefined}               | ${'utf16le, utf8, hex, utf8, utf16be'} | ${encodeString(hex(utf8), 'utf16be')} | ${'utf8, hex, utf16be'}
     `(
-        '$comment, chain: $chain, encoding: $encoding',
-        async ({ content, chain, encoding, expected, expectedEncoding }) => {
-            const encoded = await encodeChain(content, chain, encoding);
+        '$comment, encoding: $encoding, append: $append',
+        async ({ content, encoding, append, expected, expectedEncoding }) => {
+            const encoded = await appendEncodingToContent(content, encoding, append);
             expectContent(encoded.content, expected);
             expect(encoded.encoding).toBe(expectedEncoding);
         },
     );
 
     test.each`
-        content     | chain        | encoding        | expected    | expectedEncoding
+        content     | encoding     | append          | expected    | expectedEncoding
         ${text}     | ${undefined} | ${'gzip'}       | ${utf8}     | ${'utf8, gzip'}
         ${text}     | ${'utf16le'} | ${'gzip'}       | ${leBom}    | ${'utf16le, gzip'}
         ${leBom}    | ${'utf16le'} | ${'utf8, gzip'} | ${utf8}     | ${'utf8, gzip'}
@@ -136,24 +136,24 @@ describe('encodeChain', () => {
         ${data}     | ${undefined} | ${'gzip'}       | ${data}     | ${'gzip'}
         ${gz(data)} | ${undefined} | ${'gzip'}       | ${gz(data)} | ${'gzip'}
     `(
-        'compress, chain: $chain, encoding: $encoding',
-        async ({ content, chain, encoding, expected, expectedEncoding }) => {
-            const encoded = await encodeChain(content, chain, encoding);
+        'compress, encoding: $encoding, append: $append',
+        async ({ content, encoding, append, expected, expectedEncoding }) => {
+            const encoded = await appendEncodingToContent(content, encoding, append);
             expect([...gunzipSync(encoded.content)]).toEqual([...expected]);
             expect(encoded.encoding).toBe(expectedEncoding);
         },
     );
 
-    test('without an encoding, bytes are returned as they are', async () => {
-        for (const chain of [undefined, 'utf16le', 'utf8, gzip'] as const) {
-            const encoded = await encodeChain(data, chain, undefined);
+    test('without `append`, bytes are returned as they are', async () => {
+        for (const encoding of [undefined, 'utf16le', 'utf8, gzip'] as const) {
+            const encoded = await appendEncodingToContent(data, encoding, undefined);
             expect(encoded.content).toBe(data);
-            expect(encoded.encoding).toBe(chain);
+            expect(encoded.encoding).toBe(encoding);
         }
     });
 
     test.each`
-        encoding
+        append
         ${undefined}
         ${'utf16le'}
         ${'gzip'}
@@ -161,19 +161,19 @@ describe('encodeChain', () => {
         ${'utf16be, base64url, gzip, hex'}
         ${'base64, base64, utf16le'}
         ${'utf16le, utf8, gzip, base64, utf8, utf16le'}
-    `('decode gives back the text that was encoded: $encoding', async ({ encoding }) => {
-        const encoded = await encodeChain(text, undefined, encoding);
+    `('decode gives back the text that was encoded: $append', async ({ append }) => {
+        const encoded = await appendEncodingToContent(text, undefined, append);
         expect(await decodeChain(encoded.content, encoded.encoding)).toBe(text);
     });
 
     test.each`
-        encoding
+        append
         ${'gzip'}
         ${'gzip, gzip'}
         ${'hex, gzip, base64'}
-    `('decode gives back the data that was encoded: $encoding', async ({ encoding }) => {
+    `('decode gives back the data that was encoded: $append', async ({ append }) => {
         for (const content of [data, gz(data)]) {
-            const encoded = await encodeChain(content, undefined, encoding);
+            const encoded = await appendEncodingToContent(content, undefined, append);
             expectContent(await decodeChain(encoded.content, encoded.encoding), content);
         }
     });
@@ -189,8 +189,8 @@ describe('encodings', () => {
     `('an encoding that is not known is an error: $encoding', async ({ encoding, name }) => {
         const error = `Unsupported encoding: ${name}`;
         await expect(decodeChain(text, encoding)).rejects.toThrow(error);
-        await expect(encodeChain(text, undefined, encoding)).rejects.toThrow(error);
-        await expect(encodeChain(text, encoding, undefined)).rejects.toThrow(error);
+        await expect(appendEncodingToContent(text, undefined, encoding)).rejects.toThrow(error);
+        await expect(appendEncodingToContent(text, encoding, undefined)).rejects.toThrow(error);
     });
 
     test('the type of a chain checks the first two names', () => {

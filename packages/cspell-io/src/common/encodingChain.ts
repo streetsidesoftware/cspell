@@ -75,17 +75,20 @@ export interface EncodedContent {
 }
 
 /**
- * Apply the encodings in `encoding` to the content, and add them to the chain it already has.
+ * Apply the encodings in `append` to the content, and add them to the end of its chain.
  *
- * Without `encoding`, only a string is encoded, into bytes.
+ * Without `append`, only a string is encoded, into bytes.
+ *
+ * @param encoding - the chain that the content already has.
+ * @param append - the encodings to apply.
  */
-export async function encodeChain(
+export async function appendEncodingToContent(
     content: FileResourceContent,
-    chain: EncodingChain | undefined,
     encoding: EncodingChain | undefined,
+    append: EncodingChain | undefined,
 ): Promise<EncodedContent> {
-    let state: EncodeState = { content, chain: parseEncodingChain(chain) };
-    const encodings = parseEncodingChain(encoding);
+    let state: EncodeState = { content, chain: parseEncodingChain(encoding) };
+    const encodings = parseEncodingChain(append);
     if (!encodings.length) state = textToBytes(state);
     for (const next of encodings) {
         state = isTextEncoding(next) ? applyTextEncoding(state, next) : await applyContainerEncoding(state, next);
