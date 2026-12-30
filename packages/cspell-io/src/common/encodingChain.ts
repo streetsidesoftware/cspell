@@ -77,6 +77,8 @@ export interface EncodedContent {
 /**
  * Apply the encodings in `append` to the content, and add them to the end of its chain.
  *
+ * Text is in one text encoding at a time, so a text encoding replaces the one at the end of the chain.
+ *
  * Without `append`, only a string is encoded, into bytes.
  *
  * @param encoding - the chain that the content already has.
