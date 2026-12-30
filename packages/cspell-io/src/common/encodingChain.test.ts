@@ -42,8 +42,6 @@ describe('decode', () => {
         ${'base64 in UTF-16'}                        | ${asUtf16(base64(utf8), false)} | ${'base64, utf16le'}          | ${undefined}    | ${utf8}
         ${'base64 in UTF-16, BOM'}                   | ${asUtf16(base64(utf8), true)}  | ${'base64'}                   | ${undefined}    | ${utf8}
         ${'base64 in UTF-16, no BOM'}                | ${asUtf16(base64(utf8), false)} | ${'base64'}                   | ${undefined}    | ${utf8}
-        ${'base64 in UTF-16, BOM'}                   | ${asUtf16(base64(utf8), true)}  | ${'base64, utf8'}             | ${undefined}    | ${utf8}
-        ${'base64 in UTF-16, no BOM'}                | ${asUtf16(base64(utf8), false)} | ${'base64, utf8'}             | ${undefined}    | ${utf8}
         ${'more than three encodings'}               | ${ascii(base64(gz(utf8)))}      | ${'utf8, gzip, base64, utf8'} | ${undefined}    | ${text}
     `('$comment, stored: $stored, passed: $encoding', async ({ content, stored, encoding, expected }) => {
         const file = resource(content, stored);
@@ -58,19 +56,18 @@ describe('decode', () => {
     });
 
     test.each`
-        comment                                | content          | stored       | encoding      | expected
-        ${'no text encoding'}                  | ${leBom}         | ${undefined} | ${undefined}  | ${leBom}
-        ${'no text encoding'}                  | ${base64(leBom)} | ${'base64'}  | ${undefined}  | ${leBom}
-        ${'BOM overrides utf8'}                | ${base64(leBom)} | ${'base64'}  | ${'utf8'}     | ${text}
-        ${'BOM overrides utf8'}                | ${beBom}         | ${'utf-8'}   | ${undefined}  | ${text}
-        ${'BOM overrides utf16le'}             | ${beBom}         | ${'utf16le'} | ${undefined}  | ${text}
-        ${'UTF-8 BOM overrides utf16le'}       | ${utf8Bom}       | ${undefined} | ${'utf16le'}  | ${text}
-        ${'null bytes override utf8'}          | ${le}            | ${'utf8'}    | ${undefined}  | ${text}
-        ${'null bytes override utf-8'}         | ${be}            | ${undefined} | ${'utf-8'}    | ${text}
-        ${'null bytes do not override UTF-16'} | ${leCjk}         | ${'utf16le'} | ${undefined}  | ${'一月'}
-        ${'null bytes do not override UTF-16'} | ${leCjk}         | ${undefined} | ${'utf-16le'} | ${'一月'}
-        ${'a string is preserved'}             | ${text}          | ${'utf16le'} | ${undefined}  | ${text}
-        ${'a string is preserved'}             | ${text}          | ${undefined} | ${'utf8'}     | ${text}
+        comment                     | content          | stored        | encoding     | expected
+        ${'no text encoding'}       | ${leBom}         | ${undefined}  | ${undefined} | ${leBom}
+        ${'no text encoding'}       | ${base64(leBom)} | ${'base64'}   | ${undefined} | ${leBom}
+        ${'the BOM is not text'}    | ${utf8Bom}       | ${'utf8'}     | ${undefined} | ${text}
+        ${'the BOM is not text'}    | ${leBom}         | ${undefined}  | ${'utf16le'} | ${text}
+        ${'the BOM is not text'}    | ${beBom}         | ${'utf-16be'} | ${undefined} | ${text}
+        ${'null bytes'}             | ${leCjk}         | ${'utf16le'}  | ${undefined} | ${'一月'}
+        ${'UTF-16 is not detected'} | ${leBom}         | ${'utf8'}     | ${undefined} | ${asUtf8(leBom)}
+        ${'UTF-16 is not detected'} | ${le}            | ${undefined}  | ${'utf-8'}   | ${asUtf8(le)}
+        ${'UTF-16 is not detected'} | ${base64(leBom)} | ${'base64'}   | ${'utf8'}    | ${asUtf8(leBom)}
+        ${'a string is preserved'}  | ${text}          | ${'utf16le'}  | ${undefined} | ${text}
+        ${'a string is preserved'}  | ${text}          | ${undefined}  | ${'utf8'}    | ${text}
     `('text, $comment, stored: $stored, passed: $encoding', async ({ content, stored, encoding, expected }) => {
         const decoded = await resource(content, stored).decode(encoding);
         expectContent(decoded, expected);
@@ -101,9 +98,14 @@ describe('decode', () => {
         expectContent(await resource(three, 'gzip').decode('gzip'), gz(data));
     });
 
-    test('gzip is not detected between two encodings of a chain', async () => {
-        const decoded = await resource(base64(gz(utf8)), 'utf8, base64').decode();
-        expect(decoded.content).toBe(new TextDecoder().decode(gz(utf8)));
+    test('gzip and UTF-16 are not detected between two encodings of a chain', async () => {
+        const text = await resource(base64(gz(utf8)), 'utf8, base64').decode();
+        expect(text.content).toBe(asUtf8(gz(utf8)));
+
+        const hexInUtf16 = asUtf16(hex(utf8), true);
+        expectContent(await resource(hexInUtf16, 'hex').decode(), utf8);
+        expectContent(await resource(gz(hexInUtf16), 'hex').decode(), utf8);
+        expectContent(await resource(gz(hexInUtf16), 'hex, gzip').decode(), encodeString(asUtf8(hexInUtf16), 'hex'));
     });
 
     test('a file resource that is already decoded is returned as it is', async () => {
@@ -120,28 +122,28 @@ describe('decode', () => {
 
 describe('encode', () => {
     test.each`
-        comment                               | content                        | stored                     | encoding                               | expected                              | expectedEncoding
-        ${'a string'}                         | ${text}                        | ${undefined}               | ${undefined}                           | ${utf8}                               | ${'utf8'}
-        ${'a string'}                         | ${text}                        | ${'utf16le'}               | ${undefined}                           | ${leBom}                              | ${'utf16le'}
-        ${'a base64 string'}                  | ${base64(gz(utf8))}            | ${'gzip, base64'}          | ${undefined}                           | ${ascii(base64(gz(utf8)))}            | ${'gzip, base64, utf8'}
-        ${'a string'}                         | ${text}                        | ${undefined}               | ${'utf16le'}                           | ${leBom}                              | ${'utf16le'}
-        ${'a string'}                         | ${text}                        | ${undefined}               | ${'utf16be'}                           | ${beBom}                              | ${'utf16be'}
-        ${'a string'}                         | ${text}                        | ${undefined}               | ${'base64'}                            | ${base64(utf8)}                       | ${'utf8, base64'}
-        ${'a string'}                         | ${text}                        | ${'utf16le'}               | ${'hex'}                               | ${hex(leBom)}                         | ${'utf16le, hex'}
-        ${'a string'}                         | ${text}                        | ${undefined}               | ${'base64, hex'}                       | ${hex(ascii(base64(utf8)))}           | ${'utf8, base64, utf8, hex'}
-        ${'bytes, only labeled'}              | ${le}                          | ${undefined}               | ${'utf16le'}                           | ${le}                                 | ${'utf16le'}
-        ${'bytes, only labeled'}              | ${data}                        | ${'gzip'}                  | ${'utf8'}                              | ${data}                               | ${'gzip, utf8'}
-        ${'bytes, labeled, then converted'}   | ${utf8}                        | ${undefined}               | ${'utf8, utf16le'}                     | ${leBom}                              | ${'utf16le'}
-        ${'data'}                             | ${data}                        | ${undefined}               | ${'base64url'}                         | ${'AAH_gB-L'}                         | ${'base64url'}
-        ${'data'}                             | ${data}                        | ${undefined}               | ${'hex'}                               | ${hex(data)}                          | ${'hex'}
-        ${'compressed text'}                  | ${gz(utf8)}                    | ${'utf8, gzip'}            | ${'base64'}                            | ${base64(gz(utf8))}                   | ${'utf8, gzip, base64'}
-        ${'replace, a string'}                | ${text}                        | ${'utf16le'}               | ${'utf8'}                              | ${utf8}                               | ${'utf8'}
-        ${'replace, UTF-16 bytes'}            | ${leBom}                       | ${'utf16le'}               | ${'utf8'}                              | ${utf8}                               | ${'utf8'}
-        ${'replace, UTF-16 bytes'}            | ${leCjk}                       | ${'utf16le'}               | ${'utf8'}                              | ${ascii('一月')}                      | ${'utf8'}
-        ${'replace, UTF-16 said to be UTF-8'} | ${le}                          | ${'utf8'}                  | ${'utf-8'}                             | ${utf8}                               | ${'utf-8'}
-        ${'replace, the same encoding'}       | ${le}                          | ${'utf16le'}               | ${'utf-16le'}                          | ${le}                                 | ${'utf-16le'}
-        ${'replace, base64 in UTF-16'}        | ${asUtf16(base64(data), true)} | ${'gzip, base64, utf16le'} | ${'utf8'}                              | ${ascii(base64(data))}                | ${'gzip, base64, utf8'}
-        ${'only the last text encoding'}      | ${text}                        | ${undefined}               | ${'utf16le, utf8, hex, utf8, utf16be'} | ${encodeString(hex(utf8), 'utf16be')} | ${'utf8, hex, utf16be'}
+        comment                             | content                        | stored                     | encoding                               | expected                              | expectedEncoding
+        ${'a string'}                       | ${text}                        | ${undefined}               | ${undefined}                           | ${utf8}                               | ${'utf8'}
+        ${'a string'}                       | ${text}                        | ${'utf16le'}               | ${undefined}                           | ${leBom}                              | ${'utf16le'}
+        ${'a base64 string'}                | ${base64(gz(utf8))}            | ${'gzip, base64'}          | ${undefined}                           | ${ascii(base64(gz(utf8)))}            | ${'gzip, base64, utf8'}
+        ${'a string'}                       | ${text}                        | ${undefined}               | ${'utf16le'}                           | ${leBom}                              | ${'utf16le'}
+        ${'a string'}                       | ${text}                        | ${undefined}               | ${'utf16be'}                           | ${beBom}                              | ${'utf16be'}
+        ${'a string'}                       | ${text}                        | ${undefined}               | ${'base64'}                            | ${base64(utf8)}                       | ${'utf8, base64'}
+        ${'a string'}                       | ${text}                        | ${'utf16le'}               | ${'hex'}                               | ${hex(leBom)}                         | ${'utf16le, hex'}
+        ${'a string'}                       | ${text}                        | ${undefined}               | ${'base64, hex'}                       | ${hex(ascii(base64(utf8)))}           | ${'utf8, base64, utf8, hex'}
+        ${'bytes, only labeled'}            | ${le}                          | ${undefined}               | ${'utf16le'}                           | ${le}                                 | ${'utf16le'}
+        ${'bytes, only labeled'}            | ${data}                        | ${'gzip'}                  | ${'utf8'}                              | ${data}                               | ${'gzip, utf8'}
+        ${'bytes, labeled, then converted'} | ${utf8}                        | ${undefined}               | ${'utf8, utf16le'}                     | ${leBom}                              | ${'utf16le'}
+        ${'data'}                           | ${data}                        | ${undefined}               | ${'base64url'}                         | ${'AAH_gB-L'}                         | ${'base64url'}
+        ${'data'}                           | ${data}                        | ${undefined}               | ${'hex'}                               | ${hex(data)}                          | ${'hex'}
+        ${'compressed text'}                | ${gz(utf8)}                    | ${'utf8, gzip'}            | ${'base64'}                            | ${base64(gz(utf8))}                   | ${'utf8, gzip, base64'}
+        ${'replace, a string'}              | ${text}                        | ${'utf16le'}               | ${'utf8'}                              | ${utf8}                               | ${'utf8'}
+        ${'replace, UTF-16 bytes'}          | ${leBom}                       | ${'utf16le'}               | ${'utf8'}                              | ${utf8}                               | ${'utf8'}
+        ${'replace, UTF-16 bytes'}          | ${leCjk}                       | ${'utf16le'}               | ${'utf8'}                              | ${ascii('一月')}                      | ${'utf8'}
+        ${'replace, not checked'}           | ${le}                          | ${'utf8'}                  | ${'utf-8'}                             | ${le}                                 | ${'utf-8'}
+        ${'replace, the same encoding'}     | ${le}                          | ${'utf16le'}               | ${'utf-16le'}                          | ${le}                                 | ${'utf-16le'}
+        ${'replace, base64 in UTF-16'}      | ${asUtf16(base64(data), true)} | ${'gzip, base64, utf16le'} | ${'utf8'}                              | ${ascii(base64(data))}                | ${'gzip, base64, utf8'}
+        ${'only the last text encoding'}    | ${text}                        | ${undefined}               | ${'utf16le, utf8, hex, utf8, utf16be'} | ${encodeString(hex(utf8), 'utf16be')} | ${'utf8, hex, utf16be'}
     `(
         '$comment, stored: $stored, passed: $encoding',
         async ({ content, stored, encoding, expected, expectedEncoding }) => {
@@ -256,6 +258,10 @@ function hex(content: Uint8Array) {
 
 function ascii(content: string) {
     return encodeString(content);
+}
+
+function asUtf8(content: Uint8Array) {
+    return new TextDecoder().decode(content);
 }
 
 function asUtf16(content: string, bom: boolean) {

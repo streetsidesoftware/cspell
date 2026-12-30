@@ -31,22 +31,34 @@ const knownEncodings: Record<ChainEncoding, true> = {
 /**
  * Decode a whole chain, from its end to its beginning.
  *
- * Gzip at the end is decoded even when it isn't in the chain.
- *
  * @returns a string when the chain starts with a text encoding, or when the content is a string that needs no decoding.
  */
 export async function decodeChain(
     content: FileResourceContent,
     chain: EncodingChain | undefined,
 ): Promise<FileResourceContent> {
-    const encodings = parseEncodingChain(chain);
-    if (encodings.at(-1) !== 'gzip') encodings.push('gzip');
-
-    let result = content;
-    for (const encoding of encodings.reverse()) {
+    const encodings = parseEncodingChain(chain).reverse();
+    let result = await decodeImplicit(content, encodings[0]);
+    for (const encoding of encodings) {
         result = await decodeOne(result, encoding);
     }
     return result;
+}
+
+/**
+ * Decode what can be at the end of a chain without being in it.
+ *
+ * - Gzip.
+ * - UTF-16, when the last encoding is `base64`, `base64url`, or `hex`.
+ */
+async function decodeImplicit(
+    content: FileResourceContent,
+    lastEncoding: ChainEncoding | undefined,
+): Promise<FileResourceContent> {
+    if (lastEncoding === 'gzip') return content;
+    const data = await decodeOne(content, 'gzip');
+    if (typeof data === 'string' || !isBinaryEncoding(lastEncoding)) return data;
+    return decodeText(data, detectTextEncoding(data));
 }
 
 async function decodeOne(content: FileResourceContent, encoding: ChainEncoding): Promise<FileResourceContent> {
@@ -54,9 +66,9 @@ async function decodeOne(content: FileResourceContent, encoding: ChainEncoding):
         return typeof content === 'string' || !isGZipped(content) ? content : gunzip(content);
     }
     if (isBinaryEncoding(encoding)) {
-        return encodeString(typeof content === 'string' ? content : decodeText(content), encoding);
+        return encodeString(typeof content === 'string' ? content : decodeText(content, 'utf8'), encoding);
     }
-    return typeof content === 'string' ? content : decodeText(content, actualTextEncoding(content, encoding));
+    return typeof content === 'string' ? content : decodeText(content, encoding);
 }
 
 export interface EncodedContent {
@@ -114,19 +126,7 @@ function textToBytes(state: EncodeState): EncodedBytes {
 /** Bytes are only converted when it is known which text encoding they are in, and it is a different one. */
 function convertText(content: FileResourceContent, from: TextEncoding | undefined, to: TextEncoding): Bytes {
     if (typeof content === 'string') return encodeString(content, to);
-    if (!from) return content;
-    const actual = actualTextEncoding(content, from);
-    return isSameEncoding(actual, to) ? content : encodeString(decodeText(content, actual), to);
-}
-
-/**
- * Get the encoding that text is really in, which can differ from `encoding`.
- *
- * - A byte order mark overrides `encoding`.
- * - If `encoding` is UTF-8, the text can turn out to be UTF-16, also without a byte order mark.
- */
-function actualTextEncoding(text: Bytes, encoding: TextEncoding): TextEncoding {
-    return detectTextEncoding(text, isSameEncoding(encoding, 'utf8') ? undefined : encoding);
+    return !from || isSameEncoding(from, to) ? content : encodeString(decodeText(content, from), to);
 }
 
 export function isSameEncoding(a: TextEncoding, b: TextEncoding): boolean {
