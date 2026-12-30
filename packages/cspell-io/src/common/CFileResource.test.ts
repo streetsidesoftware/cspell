@@ -23,6 +23,47 @@ class FileWithGetters implements FileResource {
 }
 
 describe('CFileResource', () => {
+    describe('JSON', () => {
+        const url = new URL('https://example.com/file.txt');
+        const gzipped = zlib.gzipSync('hello');
+
+        test.each`
+            name                    | content                               | encoding     | expected
+            ${'text'}               | ${'hello'}                            | ${'utf16le'} | ${'hello'}
+            ${'base64 text'}        | ${'aGVsbG8='}                         | ${'base64'}  | ${'aGVsbG8='}
+            ${'binary in a string'} | ${'a\0\u001F\u00FF\uD800'}            | ${undefined} | ${'a\0\u001F\u00FF\uD800'}
+            ${'empty string'}       | ${''}                                 | ${undefined} | ${''}
+            ${'no bytes'}           | ${new Uint8Array()}                   | ${undefined} | ${{ data: '', encoding: 'utf8' }}
+            ${'utf8 text'}          | ${Buffer.from('caf\u00E9')}           | ${'utf8'}    | ${{ data: 'caf\u00E9', encoding: 'utf8' }}
+            ${'UTF-8 with a BOM'}   | ${Buffer.from('\uFEFFhello')}         | ${undefined} | ${{ data: '\uFEFFhello', encoding: 'utf8' }}
+            ${'base64 bytes'}       | ${Buffer.from('aGVsbG8=')}            | ${'base64'}  | ${{ data: 'aGVsbG8=', encoding: 'utf8' }}
+            ${'UTF-16 with a BOM'}  | ${Buffer.from('\uFEFFhi', 'utf16le')} | ${'utf16le'} | ${{ data: '//5oAGkA' }}
+            ${'UTF-16, no BOM'}     | ${Buffer.from('hi', 'utf16le')}       | ${'utf16le'} | ${{ data: 'aABpAA==' }}
+            ${'a zero byte'}        | ${new Uint8Array([0])}                | ${undefined} | ${{ data: 'AA==' }}
+            ${'invalid UTF-8'}      | ${Buffer.from([0x68, 0xff])}          | ${'utf8'}    | ${{ data: 'aP8=' }}
+            ${'gzip'}               | ${gzipped}                            | ${undefined} | ${{ data: gzipped.toString('base64') }}
+            ${'gzip, with a label'} | ${gzipped}                            | ${'gzip'}    | ${{ data: gzipped.toString('base64') }}
+        `('is recovered from JSON: $name', ({ content, encoding, expected }) => {
+            const file = CFileResource.from(url, content, encoding, 'original.txt');
+            const json = JSON.parse(JSON.stringify(file));
+            expect(json).toEqual({ url: url.href, content: expected, encoding, baseFilename: 'original.txt' });
+
+            const recovered = CFileResource.fromJSON(json);
+            expect(recovered.url).toEqual(url);
+            expect(recovered.encoding).toBe(encoding);
+            expect(recovered.baseFilename).toBe('original.txt');
+            expect(typeof recovered.content).toBe(typeof content);
+            expect(Buffer.from(recovered.content)).toEqual(Buffer.from(content));
+            if (typeof content === 'string') expect(recovered.content).toBe(content);
+        });
+
+        test('compressed content can be decoded after it is recovered', async () => {
+            const json = JSON.parse(JSON.stringify(CFileResource.from(url, gzipped)));
+            const decoded = await decodeFileResource(CFileResource.fromJSON(json));
+            expect(decoded.getText()).toBe('hello');
+        });
+    });
+
     describe('from', () => {
         test('should create a CFileResource from a FileResource', () => {
             // Arrange
@@ -110,15 +151,6 @@ describe('CFileResource', () => {
             expect(file.content).toBe(content);
             expect(file.encoding).toBe(encoding);
             expect(await file.getBytes()).toEqual(Buffer.from('hello'));
-        });
-
-        test.each`
-            content                    | encoding
-            ${'aGVsbG8='}              | ${'base64'}
-            ${Buffer.from('aGVsbG8=')} | ${'base64'}
-        `('toJson keeps the content in its encoding: $content', ({ content, encoding }) => {
-            const file = CFileResource.from({ url: new URL('https://example.com/file.txt'), content, encoding });
-            expect(file.toJson()).toEqual(expect.objectContaining({ content: 'aGVsbG8=', encoding }));
         });
 
         test('binary data', async () => {
