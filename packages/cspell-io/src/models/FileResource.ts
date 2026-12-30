@@ -92,7 +92,7 @@ export interface DecodableTextFileResource extends TextFileResource {
      * Decode the content into text or data.
      *
      * Every encoding of the file resource is decoded, starting with the last one. Then the ones in `encoding` are
-     * decoded. Use `encoding` for what you know about the content, but the file resource doesn't say.
+     * decoded. Use `encoding` for what you know about the content that the file resource doesn't say.
      *
      * The result has no encoding. Its content is:
      *
@@ -102,8 +102,8 @@ export interface DecodableTextFileResource extends TextFileResource {
      *
      * Some encodings are recognized from the content:
      *
-     * - Gzip compressed content is decompressed, even if `gzip` isn't named. This is done once for each
-     *   encoding that is known: the file resource's, and `encoding`. To decompress further, call `decode` on the
+     * - Gzip compressed content is decompressed, even if `gzip` isn't named. This is done once at the end of
+     *   the file resource's encoding, and once at the end of `encoding`. To decompress further, call `decode` on the
      *   result.
      * - A byte order mark (BOM) overrides the text encoding that is named.
      * - Text that is named `utf8`, but is in UTF-16, is read as UTF-16.

@@ -47,7 +47,7 @@ export function decodeToString(data: TypedArrayView, encoding?: TextEncodingExt)
     return decodeText(data, encoding);
 }
 
-/** The same as `decodeToString`, but it doesn't check that the bytes are text. */
+/** The same as `decodeToString`, but it also accepts bytes that look like gzip. */
 export function decodeText(data: TypedArrayView, encoding?: TextEncodingExt): string {
     const buf = toUint8Array(data);
     const textEncoding = detectTextEncoding(buf, encoding);

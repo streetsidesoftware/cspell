@@ -160,6 +160,11 @@ function formatEncodingChain(chain: readonly ChainEncoding[]): EncodingChain | u
  * It throws for any other chain, so that content isn't read or written in the wrong encoding.
  */
 export function toBufferEncoding(chain: EncodingChain | undefined): BufferEncoding | undefined {
+    assertBufferEncoding(chain);
+    return chain;
+}
+
+/** Use it instead of `toBufferEncoding` when only the check is needed. */
+export function assertBufferEncoding(chain: EncodingChain | undefined): asserts chain is BufferEncoding | undefined {
     if (chain === 'gzip' || chain?.includes(',')) throw new UnsupportedEncodingError(chain);
-    return chain as BufferEncoding | undefined;
 }

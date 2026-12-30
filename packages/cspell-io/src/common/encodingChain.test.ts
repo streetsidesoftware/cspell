@@ -22,21 +22,6 @@ const leCjk = encodeString('一月', 'utf16le', false);
 /** Bytes that aren't text. */
 const data = new Uint8Array([0, 1, 0xff, 0x80, 0x1f, 0x8b]);
 
-const gz = (content: string | Uint8Array) => new Uint8Array(gzipSync(content));
-const base64 = (content: Uint8Array) => Buffer.from(content).toString('base64');
-const hex = (content: Uint8Array) => Buffer.from(content).toString('hex');
-const ascii = (content: string) => encodeString(content);
-const asUtf16 = (content: string, bom: boolean) => encodeString(content, 'utf16le', bom);
-
-function resource(content: FileResourceContent, encoding?: EncodingChain): DecodableTextFileResource {
-    return fromFileResource({ url, content, encoding, baseFilename: 'original.txt' });
-}
-
-function expectContent(file: DecodableTextFileResource, expected: FileResourceContent) {
-    expect(typeof file.content).toBe(typeof expected);
-    expect([...file.content]).toEqual([...expected]);
-}
-
 describe('decode', () => {
     test.each`
         comment                                      | content                         | stored                        | encoding        | expected
@@ -247,3 +232,32 @@ describe('encodings', () => {
         expect(chains).toHaveLength(6);
     });
 });
+
+function resource(content: FileResourceContent, encoding?: EncodingChain): DecodableTextFileResource {
+    return fromFileResource({ url, content, encoding, baseFilename: 'original.txt' });
+}
+
+function expectContent(file: DecodableTextFileResource, expected: FileResourceContent) {
+    expect(typeof file.content).toBe(typeof expected);
+    expect([...file.content]).toEqual([...expected]);
+}
+
+function gz(content: string | Uint8Array) {
+    return new Uint8Array(gzipSync(content));
+}
+
+function base64(content: Uint8Array) {
+    return Buffer.from(content).toString('base64');
+}
+
+function hex(content: Uint8Array) {
+    return Buffer.from(content).toString('hex');
+}
+
+function ascii(content: string) {
+    return encodeString(content);
+}
+
+function asUtf16(content: string, bom: boolean) {
+    return encodeString(content, 'utf16le', bom);
+}

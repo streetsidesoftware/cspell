@@ -1,5 +1,10 @@
-import { toBufferEncoding } from '../common/encodingChain.js';
-import { decodeFileResource, toReadFileOptions, urlOrReferenceToUrl } from '../common/index.js';
+import {
+    assertBufferEncoding,
+    decodeFileResource,
+    toBufferEncoding,
+    toReadFileOptions,
+    urlOrReferenceToUrl,
+} from '../common/index.js';
 import type { CSpellIO } from '../CSpellIO.js';
 import type {
     BufferEncoding,
@@ -147,6 +152,8 @@ export class WrappedProviderFs implements VFileSystemCore {
         this.logEvent('writeFile', 'start', traceID, url);
         try {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Write, 'writeFile', file.url);
+            // A provider writes a string without its encodings, so they would be lost.
+            if (typeof file.content === 'string') assertBufferEncoding(file.encoding);
             return await this.fs.writeFile(file);
         } catch (e) {
             this.logEvent('writeFile', 'error', traceID, url, e instanceof Error ? e.message : '');

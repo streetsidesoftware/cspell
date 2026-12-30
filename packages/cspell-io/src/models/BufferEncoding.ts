@@ -15,7 +15,10 @@ type Separator = ', ' | ',';
  *
  * For example, `utf8, gzip, base64` is UTF-8 text that was compressed, and then turned into base64.
  *
- * The type only checks the first two names. Any other name must be one of the same encodings.
+ * The encodings are `gzip`, `base64`, `base64url`, `hex`, and the text encodings: `utf8`, `utf16le`, and `utf16be`. The
+ * text encodings can also be written with a hyphen, such as `utf-8`.
+ *
+ * The type only checks the first two names. An unknown name is reported when the encoding is used.
  */
 export type EncodingChain =
     | ChainEncoding

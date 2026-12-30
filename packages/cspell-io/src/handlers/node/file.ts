@@ -9,8 +9,7 @@ import type { Dispatcher, ServiceBus } from '@cspell/cspell-service-bus';
 import { createResponse, createResponseFail, isServiceResponseSuccess } from '@cspell/cspell-service-bus';
 
 import { encodeString, isBinaryEncoding, isGZipped } from '../../common/encode-decode.js';
-import { toBufferEncoding } from '../../common/encodingChain.js';
-import { CFileResource } from '../../common/index.js';
+import { assertBufferEncoding, CFileResource, toBufferEncoding } from '../../common/index.js';
 import { arrayBufferViewToBuffer } from '../../common/nodeBuffer.js';
 import { assert } from '../../errors/assert.js';
 import { toError } from '../../errors/index.js';
@@ -175,19 +174,23 @@ async function writeFile(fileRef: FileReference, content: string | TArrayBufferV
 const handleRequestFsWriteFileDataUrl = RequestFsWriteFile.createRequestHandler(
     (req, next) => {
         const fileResource = req.params;
-        const { url, content } = fileResource;
-        if (url.protocol !== 'data:') return next(req);
-        const gz = isGZipped(content);
-        const baseFilename = fileResource.baseFilename || 'file.txt' + (gz ? '.gz' : '');
-        const mediaType = guessMimeType(baseFilename)?.mimeType || 'text/plain';
-        const dataUrl = toDataUrl(content, mediaType, [['filename', baseFilename]]);
-        // `toDataUrl` always writes a string as UTF-8.
-        const encoding = typeof content === 'string' ? 'utf-8' : fileResource.encoding;
-        return createResponse(Promise.resolve({ url: dataUrl, baseFilename, encoding }));
+        if (fileResource.url.protocol !== 'data:') return next(req);
+        return createResponse(writeDataUrl(fileResource, fileResource.content));
     },
     undefined,
     'Node: fs.writeFile DataUrl',
 );
+
+async function writeDataUrl(fileRef: FileReference, content: string | TArrayBufferView): Promise<FileReference> {
+    if (typeof content === 'string') assertBufferEncoding(fileRef.encoding);
+    const gz = isGZipped(content);
+    const baseFilename = fileRef.baseFilename || 'file.txt' + (gz ? '.gz' : '');
+    const mediaType = guessMimeType(baseFilename)?.mimeType || 'text/plain';
+    const dataUrl = toDataUrl(content, mediaType, [['filename', baseFilename]]);
+    // `toDataUrl` always writes a string as UTF-8.
+    const encoding = typeof content === 'string' ? 'utf-8' : fileRef.encoding;
+    return { url: dataUrl, baseFilename, encoding };
+}
 
 /**
  * Handle fs:writeFile compressed
