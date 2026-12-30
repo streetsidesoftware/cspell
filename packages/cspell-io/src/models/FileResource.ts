@@ -103,8 +103,8 @@ export interface DecodableTextFileResource extends TextFileResource {
      * Some encodings are recognized from the content:
      *
      * - Gzip compressed content is decompressed, even if `gzip` isn't named. This is done once at the end of
-     *   the file resource's encoding, and once at the end of `encoding`. To decompress further, call `decode` on the
-     *   result.
+     *   the file resource's encoding, if it has one, and once at the end of `encoding`, if you give it. Without either,
+     *   it is done once. To decompress further, call `decode` on the result.
      * - A byte order mark (BOM) overrides the text encoding that is named.
      * - Text that is named `utf8`, but is in UTF-16, is read as UTF-16.
      *

@@ -164,7 +164,7 @@ export function toBufferEncoding(chain: EncodingChain | undefined): BufferEncodi
     return chain;
 }
 
-/** Use it instead of `toBufferEncoding` when only the check is needed. */
+/** Check that there is at most one encoding, and that it isn't `gzip`. */
 export function assertBufferEncoding(chain: EncodingChain | undefined): asserts chain is BufferEncoding | undefined {
     if (chain === 'gzip' || chain?.includes(',')) throw new UnsupportedEncodingError(chain);
 }

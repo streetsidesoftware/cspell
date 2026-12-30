@@ -152,7 +152,7 @@ export class WrappedProviderFs implements VFileSystemCore {
         this.logEvent('writeFile', 'start', traceID, url);
         try {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Write, 'writeFile', file.url);
-            // A provider writes a string without its encodings, so they would be lost.
+            // The default provider doesn't pass the encoding on, so a chain would be lost.
             if (typeof file.content === 'string') assertBufferEncoding(file.encoding);
             return await this.fs.writeFile(file);
         } catch (e) {
