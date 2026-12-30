@@ -56,7 +56,7 @@ async function decodeOne(content: FileResourceContent, encoding: ChainEncoding):
     if (isBinaryEncoding(encoding)) {
         return encodeString(typeof content === 'string' ? content : decodeText(content), encoding);
     }
-    return typeof content === 'string' ? content : decodeText(content, unlessUtf8(encoding));
+    return typeof content === 'string' ? content : decodeText(content, trustedTextEncoding(encoding));
 }
 
 export interface EncodedContent {
@@ -115,12 +115,16 @@ function textToBytes(state: EncodeState): EncodedBytes {
 function convertText(content: FileResourceContent, from: TextEncoding | undefined, to: TextEncoding): Bytes {
     if (typeof content === 'string') return encodeString(content, to);
     if (!from) return content;
-    const actual = detectTextEncoding(content, unlessUtf8(from));
+    const actual = detectTextEncoding(content, trustedTextEncoding(from));
     return isSameEncoding(actual, to) ? content : encodeString(decodeText(content, actual), to);
 }
 
-/** Content that is said to be UTF-8 can turn out to be UTF-16. It is only detected when no encoding is given. */
-function unlessUtf8(encoding: TextEncoding): TextEncoding | undefined {
+/**
+ * Get the encoding if the label can be trusted.
+ *
+ * @returns `undefined` for UTF-8, so that the encoding is detected. Content with that label can turn out to be UTF-16.
+ */
+function trustedTextEncoding(encoding: TextEncoding): TextEncoding | undefined {
     return isSameEncoding(encoding, 'utf8') ? undefined : encoding;
 }
 
