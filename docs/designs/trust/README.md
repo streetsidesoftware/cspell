@@ -158,7 +158,8 @@ There, `--trust-level full` is how to opt in to running all config code and to r
 The files being checked are often written by someone else, as the Why describes, so running their code should be a
 choice.
 
-A project that uses Yarn Plug'n'Play then needs `--trust-level full`, and so does `yarn dlx cspell` in most projects.
+A project that uses Yarn Plug'n'Play then needs `--trust-level full`. So does `yarn dlx cspell`, unless the project's
+`.yarnrc.yml` sets another `nodeLinker`.
 
 ## Other hosts keep their own default
 
