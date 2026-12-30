@@ -31,7 +31,7 @@ const knownEncodings: Record<ChainEncoding, true> = {
 /**
  * Decode a whole chain, from its end to its beginning.
  *
- * Gzip at the end is decoded even when the chain doesn't name it.
+ * Gzip at the end is decoded even when it isn't in the chain.
  *
  * @returns a string when the chain starts with a text encoding, or when the content is a string that needs no decoding.
  */
@@ -120,13 +120,13 @@ function convertText(content: FileResourceContent, from: TextEncoding | undefine
 }
 
 /**
- * Get the encoding that text is really in, when an encoding is named for it.
+ * Get the encoding that text is really in, which can differ from `encoding`.
  *
- * - A byte order mark overrides the named encoding.
- * - Text that is named UTF-8 can turn out to be UTF-16, also without a byte order mark.
+ * - A byte order mark overrides `encoding`.
+ * - If `encoding` is UTF-8, the text can turn out to be UTF-16, also without a byte order mark.
  */
-function actualTextEncoding(text: Bytes, named: TextEncoding): TextEncoding {
-    return detectTextEncoding(text, isSameEncoding(named, 'utf8') ? undefined : named);
+function actualTextEncoding(text: Bytes, encoding: TextEncoding): TextEncoding {
+    return detectTextEncoding(text, isSameEncoding(encoding, 'utf8') ? undefined : encoding);
 }
 
 export function isSameEncoding(a: TextEncoding, b: TextEncoding): boolean {

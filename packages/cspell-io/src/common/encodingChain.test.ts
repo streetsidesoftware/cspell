@@ -59,8 +59,8 @@ describe('decode', () => {
 
     test.each`
         comment                                | content          | stored       | encoding      | expected
-        ${'no text encoding is named'}         | ${leBom}         | ${undefined} | ${undefined}  | ${leBom}
-        ${'no text encoding is named'}         | ${base64(leBom)} | ${'base64'}  | ${undefined}  | ${leBom}
+        ${'no text encoding'}                  | ${leBom}         | ${undefined} | ${undefined}  | ${leBom}
+        ${'no text encoding'}                  | ${base64(leBom)} | ${'base64'}  | ${undefined}  | ${leBom}
         ${'BOM overrides utf8'}                | ${base64(leBom)} | ${'base64'}  | ${'utf8'}     | ${text}
         ${'BOM overrides utf8'}                | ${beBom}         | ${'utf-8'}   | ${undefined}  | ${text}
         ${'BOM overrides utf16le'}             | ${beBom}         | ${'utf16le'} | ${undefined}  | ${text}
@@ -95,7 +95,7 @@ describe('decode', () => {
         expectContent(two, gz(data));
         expectContent(await two.decode(), data);
 
-        // A named `gzip` is the same layer as the implicit one.
+        // A `gzip` in the chain is the same layer as the implicit one.
         expectContent(await resource(three, 'gzip').decode(), gz(gz(data)));
         expectContent(await resource(three, 'gzip, gzip').decode(), gz(data));
         expectContent(await resource(three, 'gzip').decode('gzip'), gz(data));
