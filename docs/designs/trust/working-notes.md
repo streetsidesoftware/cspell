@@ -26,11 +26,10 @@ source of truth.
 
 ## Open questions
 
-- Which places look up a package, besides config imports? Reporters, dictionary files, and parser plugins are still to
-  be traced.
+- From which categories may a search start at `low` and `zero`? See
+  [Where a search for a package starts](./README.md#where-a-search-for-a-package-starts).
 - What is each step of the package lookup for? Some projects may depend on one, such as pnpm projects or packages in a
   parent folder.
-- Can cspell tell which Yarn project it was started from?
 - What do the VS Code extension and the ESLint plugin do with Plug'n'Play? The extension's code was read, not run. The
   ESLint plugin is still to be looked at.
 - How do real Yarn setups behave: workspaces with several packages, a project inside another one, and `yarn dlx`?
@@ -63,6 +62,8 @@ source of truth.
 - `process.versions.pnp` is set while Plug'n'Play is active, and undefined otherwise. Tested with a `.pnp.cjs` that Yarn
   wrote, loaded before the program started and while it ran.
 - The `test-yarn-med` project has a JavaScript config that activates Plug'n'Play itself.
+- With Plug'n'Play, a search from an installed package's own folder also finds the packages in the project's
+  `package.json`. Tested with `@cspell/eslint-plugin` in `test-eslint-plugin`.
 - `test-packages/yarn/yarn2` has real projects to test with, after `pnpm run setup-yarn`.
 
 ### How dictionaries are found
@@ -76,6 +77,8 @@ Checked 2026-12-23:
   version range that the package asks for.
 - When a project's config imports a dictionary, the project's copy is found first, then the one installed with cspell.
   The imported copy replaces the default dictionary with the same name.
+- With pnpm, cspell-lib doesn't find every dictionary that ships with cspell, because the bundled dictionaries package
+  depends on them, not cspell-lib. Tested on 2026-12-30 in this repo, with `@cspell/dict-software-terms`.
 
 ### What changes in v11
 

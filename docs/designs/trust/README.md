@@ -60,6 +60,37 @@ skips the code that CSpell finds.
 The user's global config, where `cspell link` adds imports, gets no special treatment. The JSON, YAML, and TOML configs
 it imports apply at every level. Its JavaScript and TypeScript imports run only at `full`.
 
+## Where a search for a package starts
+
+This part isn't settled yet. The order below is how CSpell works today. Which of these places a search may start from at
+`low` and `zero` is still to be decided.
+
+A config can import a package, such as a dictionary. CSpell looks for it from the most specific place to the most
+general, and uses the first one it finds:
+
+1. The folder of the config that asks for it, and the folders above it.
+2. CSpell's own folder.
+3. The global npm and Yarn folders.
+
+The config's own folder comes first so that a project can install a newer dictionary than the one that ships with
+CSpell. The default dictionaries are an exception. CSpell looks for those from its own packages, so a newer copy is used
+only when a config imports it.
+
+A search only goes up the folder tree, never down. Folders higher up are usually under more control than the ones deep
+in the tree.
+
+The places fall into categories. Each can be several folders, worked out for each run:
+
+| Category                                | Folders                                                              |
+| --------------------------------------- | -------------------------------------------------------------------- |
+| CSpell's own packages                   | One for each package that looks something up.                        |
+| Specified configs                       | One for each.                                                        |
+| Configs that a specified config imports | One for each.                                                        |
+| The user's global config                | One. `cspell link` saves full paths, so these need no search.        |
+| Configs that CSpell finds               | One for each.                                                        |
+| The global npm and Yarn folders         | One for each package manager.                                        |
+| The current folder                      | One. A reporter specified with `--reporter` is looked up here first. |
+
 ## Yarn Plug'n'Play
 
 This part isn't settled yet. It describes how CSpell and Plug'n'Play work together, and the approaches being explored.
@@ -89,9 +120,9 @@ The approaches being explored for `low` and `zero`:
 
 - **Use Plug'n'Play only at `full`.** CSpell doesn't load the file, and stops with an error when Plug'n'Play is active.
   Then `yarn cspell` needs `--trust-level full`, also in v11, where `low` is the default.
-- **Look up packages only from trusted folders.** CSpell chooses the folder that a package is looked up from. Then
-  `yarn cspell` works at every level, and the same rule can apply to every host. Which folders are trusted has to be
-  decided.
+- **Limit where a search for a package may start.** The config loader has a list of allowed folders, and a search starts
+  only from those. Then `yarn cspell` can work at every level, and the same rule can apply to every host. See
+  [Where a search for a package starts](#where-a-search-for-a-package-starts).
 
 ## Reporters
 
