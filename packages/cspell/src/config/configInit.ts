@@ -1,13 +1,13 @@
 import fs from 'node:fs/promises';
 
 import type { CSpellSettings } from '@cspell/cspell-types';
-import { toFileDirURL, toFileURL, urlRelative } from '@cspell/url';
+import { cleanUrl, toFileDirURL, toFileURL, urlRelative } from '@cspell/url';
 import type { CSpellConfigFile, CSpellConfigFileReaderWriter } from 'cspell-config-lib';
 import { createReaderWriter, cspellConfigFileSchema } from 'cspell-config-lib';
 import { defaultConfigFilenames } from 'cspell-lib';
 
 import { console } from '../console.js';
-import { toApplicationError } from '../util/errors.js';
+import { applicationAssert, toApplicationError } from '../util/errors.js';
 import { addDictionariesToConfigFile, addImportsToConfigFile } from './adjustConfig.js';
 import { applyValuesToConfigFile } from './config.js';
 import type { CommentConfig } from './constants.js';
@@ -142,10 +142,10 @@ function withoutDefaultValues(config: CommentConfig): CommentConfig {
 
 function determineFileNameURL(options: InitOptions): URL {
     if (options.config) {
-        return configToUrl(options.config);
+        return configToWritableUrl(options.config);
     }
     const defaultFileName = determineDefaultFileName(options);
-    const outputUrl = configToUrl(options.output || defaultFileName);
+    const outputUrl = configToWritableUrl(options.output || defaultFileName);
     const path = outputUrl.pathname;
     if (path.endsWith('.json') || path.endsWith('.jsonc') || path.endsWith('.yaml') || path.endsWith('.yml')) {
         return outputUrl;
@@ -156,7 +156,16 @@ function determineFileNameURL(options: InitOptions): URL {
     return new URL(defaultFileName, toFileDirURL(outputUrl));
 }
 
-function configToUrl(filename: string): URL {
+/**
+ * Get the URL of the config file to write. Only a local file can be written.
+ */
+function configToWritableUrl(filename: string): URL {
+    const url = parseConfigUrl(filename);
+    applicationAssert(url.protocol === 'file:', `Config file is readonly: ${cleanUrl(url).href}`);
+    return url;
+}
+
+function parseConfigUrl(filename: string): URL {
     try {
         return toFileURL(filename);
     } catch (e) {

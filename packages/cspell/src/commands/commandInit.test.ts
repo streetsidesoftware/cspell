@@ -160,6 +160,21 @@ describe('cspell init', () => {
         });
     });
 
+    test.each`
+        option        | url
+        ${'--config'} | ${'https://example.com/cspell.json'}
+        ${'--config'} | ${'https://example.com/cspell.config.yaml'}
+        ${'--config'} | ${'https://example.com/package.json'}
+        ${'--output'} | ${'https://example.com/cspell.json'}
+        ${'--output'} | ${'https://example.com/cspell.config.yaml'}
+    `('readonly URL $url with $option prints only the message', async ({ option, url }) => {
+        await expect(runBin(option, url)).rejects.toMatchObject({
+            code: 1,
+            stdout: `Config file is readonly: ${url}\n`,
+            stderr: '',
+        });
+    });
+
     function runBin(...args: string[]) {
         return execFileAsync(process.execPath, [path.join(pathPackageRoot, 'bin.mjs'), 'init', ...args], {
             cwd: tempDir,
