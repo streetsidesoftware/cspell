@@ -6,7 +6,6 @@ export function assert(value: unknown, message?: string): asserts value {
     }
 }
 
-/** Throw an `ErrorClass`, created with `args`, when `value` is falsy. */
 export function assertWithError<Args extends unknown[]>(
     value: unknown,
     ErrorClass: new (...args: Args) => Error,
