@@ -35,9 +35,8 @@ source of truth.
 
 ## Open question
 
-- What to do about a `CSpellIO` that was written before this change, and is given to the virtual file system? It
-  doesn't know the option `decode: false`, and decompresses the content itself. So a read that names `gzip` fails, and
-  a read with `decode: false` gives the decompressed content. Reads that work today still work.
+- Should `CSpellIO` know about encoding chains? In [#9971], the encoding that it accepts for a read can be a chain. It
+  only passes the encoding on, and doesn't decode.
 
 ## Ideas for later
 
@@ -99,6 +98,9 @@ source of truth.
   `TextFileResource`, which gets no new methods, so nobody has to add `decode` and `encode`. That `CSpellIONode`
   returns more is only a convenience. For any other file resource, `createTextFileResource` gives one with the
   methods.
+- `CSpellIO.readFile` gives back the content as it is stored, as in v10.7.0. Only the virtual file system decodes, and
+  only its `readFile` has the `decode` option. The decoding in `CSpellIO` came with [#9931], which isn't released. It
+  was a stopgap, so it doesn't have to be preserved. `readFileText` decodes for itself.
 
 ## Notes
 
