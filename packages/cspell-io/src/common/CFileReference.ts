@@ -51,6 +51,7 @@ export class CFileReference implements FileReference {
     }
 }
 
+/** `encodingChain` is added before the encodings in `urlOrReference`. */
 export function createFileReference(
     urlOrReference: URL | FileReference,
     encodingChain?: EncodingChain,
@@ -67,6 +68,7 @@ export function isFileReference(ref: UrlOrReference): ref is FileReference {
     return CFileReference.isCFileReference(ref) || (!(ref instanceof URL) && typeof ref !== 'string');
 }
 
+/** Without `baseFilename`, use the filename in `newUrl`. If there is none, keep the one in `ref`. */
 export function renameFileReference(ref: FileReference, newUrl: URL, baseFilename?: string): CFileReference {
     const newBaseFilename = baseFilename ?? filenameFromUrl(newUrl) ?? ref.baseFilename;
     return CFileReference.from(ref).with({ url: newUrl, baseFilename: newBaseFilename });

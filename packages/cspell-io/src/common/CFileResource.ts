@@ -135,6 +135,7 @@ export class CFileResource implements DecodableTextFileResource {
     }
 }
 
+/** `encodingChain` is added before the encodings in `file`. */
 export function createTextFileResource(file: FileResource, encodingChain?: EncodingChain): CFileResource {
     if (!encodingChain) return CFileResource.from(file);
     const chain = joinEncodingChains(encodingChain, file.encodingChain);
@@ -180,6 +181,7 @@ function bytesFromJson(json: BytesJson): Uint8Array<ArrayBuffer> {
     return encodeString(json.data, json.encoding ?? 'base64');
 }
 
+/** Without `baseFilename`, use the filename in `url`. If there is none, keep the one in `file`. */
 export function renameFileResource(file: FileResource, url: URL, baseFilename?: string): CFileResource {
     const newBaseFilename = baseFilename ?? filenameFromUrl(url) ?? file.baseFilename;
     return CFileResource.from(file).with({ url, baseFilename: newBaseFilename });
