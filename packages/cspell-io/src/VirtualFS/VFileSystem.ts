@@ -29,7 +29,7 @@ export interface VFileSystemReadFileOptions extends ContentEncodings {
     /**
      * The signal to use to abort the request.
      */
-    signal?: AbortSignal | undefined;
+    readonly signal?: AbortSignal | undefined;
     /**
      * Decodes the content.
      *
@@ -37,7 +37,7 @@ export interface VFileSystemReadFileOptions extends ContentEncodings {
      *
      * @default true
      */
-    decode?: boolean | undefined;
+    readonly decode?: boolean | undefined;
 }
 
 export interface VFileSystemCore {

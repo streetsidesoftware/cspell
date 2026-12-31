@@ -1,7 +1,7 @@
 import type { BufferEncoding, EncodingChain, TextEncoding } from './BufferEncoding.js';
 export interface ContentEncodings {
     /**
-     * The encoding to use when reading the file.
+     * The last encoding that was applied to the content.
      */
     readonly encoding?: BufferEncoding | undefined;
 
