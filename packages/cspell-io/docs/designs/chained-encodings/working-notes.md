@@ -30,6 +30,7 @@ source of truth.
   - [x] `decodeFileResource` decompresses only one layer that isn't named ([#9977]).
   - [ ] A read through the virtual file system uses `decode`, has the `decode` option, and accepts a chain.
         `decodeFileResource` calls `decode`.
+  - [ ] Add `createFileReference`. The virtual file system uses it to read and write.
   - [ ] A write through the virtual file system uses `encode`. The host gets only bytes. The reference gets the chain,
         and a read uses it. A write with `CSpellIO` stays as it is.
   - [ ] `getText()` doesn't decode, and doesn't use the encoding of the file resource.
@@ -122,6 +123,9 @@ source of truth.
   reference, for the same reason. The host's part comes last. Before, the encoding in the options replaced the one in
   the reference, because there was no way to express both. `CSpellIO.readFile` still replaces it, because it doesn't
   know about chains. Nothing in cspell passes both.
+- The package gets a public `createFileReference`, which creates a file reference from a URL or another reference. A
+  chain that is given to it is added before what the reference says, the same as in `createTextFileResource`. The class
+  isn't exported, so code outside the package has no other way to do that.
 - What a host says in the reference that it gives back from a write is kept, after what the virtual file system adds.
   The host gets bytes, and can put its own encoding on top. It is the only one that knows, so it has to say so.
 - `encoding` is never calculated from the chain. It is what was given, and it is the end of the chain. `decode` and
