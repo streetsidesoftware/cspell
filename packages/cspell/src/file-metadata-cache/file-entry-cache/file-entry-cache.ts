@@ -181,8 +181,10 @@ export interface FileEntryCache {
     /**
      * Store the data for a file, with the file's state when first asked for.
      *
-     * Only this updates a file's entry. The entry of a file that was only looked up stays as it is.
-     * A file that is not found is ignored.
+     * Only this updates a file's entry. Looking up a file leaves its entry as it is, or removes it when the file is not
+     * found.
+     *
+     * Data for a file that is not found is ignored.
      */
     setData(file: string, data: unknown): Promise<void>;
 
