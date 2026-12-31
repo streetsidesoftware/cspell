@@ -3,7 +3,9 @@ import type { DirEntry, ReadFileOptionsOrEncoding, Stats } from './models/index.
 
 export interface CSpellIO {
     /**
-     * Read a file, without decoding its content.
+     * Read a file.
+     *
+     * The content isn't decoded. For a file that can be compressed, use `decodeFileResource` before getting its text.
      *
      * @param urlOrFilename - uri of the file to read
      * @param options - optional options for reading the file.

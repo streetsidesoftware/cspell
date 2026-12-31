@@ -60,7 +60,7 @@ describe('CSpellIONode', () => {
         encoding
         ${'base64'}
         ${'hex'}
-    `('readFile decodes a file in $encoding with line breaks', async ({ encoding }) => {
+    `('getText decodes a file in $encoding with line breaks', async ({ encoding }) => {
         const io = new CSpellIONode();
         const url = toFileURL(pathToTemp('wrapped.txt'));
         const text = 'A text that is longer than one line. '.repeat(5);

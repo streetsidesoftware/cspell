@@ -1,8 +1,9 @@
 import { promises as fs } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 
 import { describe, expect, test } from 'vitest';
 
-import { pathToSample } from '../test/test.helper.js';
+import { makePathToFile, pathToSample, pathToTemp } from '../test/test.helper.js';
 import { getStat, getStatSync, readFileText } from './file.js';
 
 describe('file', () => {
@@ -15,6 +16,18 @@ describe('file', () => {
     test('readFileText compressed', async () => {
         const file = pathToSample('cities.txt.gz');
         expect(await readFileText(file)).toContain('San Francisco\n');
+    });
+
+    test.each`
+        content
+        ${'aGVsbG8='}
+        ${gzipSync('aGVsbG8=')}
+        ${gzipSync('hello').toString('base64')}
+    `('readFileText in base64: $content', async ({ content }) => {
+        const file = pathToTemp('base64.txt');
+        await makePathToFile(file);
+        await fs.writeFile(file, content);
+        expect(await readFileText(file, 'base64')).toBe('hello');
     });
 
     test('getStat', async () => {
