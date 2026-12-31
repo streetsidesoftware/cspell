@@ -32,6 +32,12 @@ describe('CFileReference', () => {
         expect(ref.baseFilename).toBe(expected);
     });
 
+    test('from keeps the encodings', () => {
+        const url = new URL('https://example.com/file.txt');
+        const ref = CFileReference.from({ url, encodingChain: 'utf8, gzip', encoding: 'base64' });
+        expect(ref).toEqual(oc({ encodingChain: 'utf8, gzip', encoding: 'base64' }));
+    });
+
     test('renameFileReference keeps the encodings', () => {
         const url = new URL('https://example.com/file.txt');
         const ref = renameFileReference({ url, encodingChain: 'utf8, gzip', encoding: 'base64' }, url);

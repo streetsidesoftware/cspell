@@ -134,7 +134,7 @@ function convertText(content: FileResourceContent, from: TextEncoding | undefine
 
 /** Join chains into one, in the order they were applied. */
 export function joinEncodingChains(...chains: (EncodingChain | undefined)[]): EncodingChain | undefined {
-    return formatEncodingChain(chains.flatMap(parseEncodingChain));
+    return (chains.filter(Boolean).join(', ') || undefined) as EncodingChain | undefined;
 }
 
 function textEncodingAtEnd(chain: readonly AnyEncoding[]): TextEncoding | undefined {

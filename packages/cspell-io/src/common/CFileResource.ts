@@ -124,30 +124,17 @@ export class CFileResource implements DecodableTextFileResource {
         encoding?: BufferEncoding,
         baseFilename?: string | undefined,
     ): CFileResource {
-        if (CFileResource.isCFileResource(urlOrFileResource)) {
-            if (content) {
-                const { url, encoding, baseFilename, encodingChain } = urlOrFileResource;
-                return new CFileResource(url, content, encoding, baseFilename, encodingChain);
-            }
-            return urlOrFileResource;
-        }
         if (urlOrFileResource instanceof URL) {
             assert(content !== undefined);
             return new CFileResource(urlOrFileResource, content, encoding, baseFilename);
         }
-        if (content !== undefined) {
-            const { url, encoding, baseFilename, encodingChain } = urlOrFileResource;
-            return new CFileResource(url, content, encoding, baseFilename, encodingChain);
+        const file = urlOrFileResource;
+        if (content === undefined) {
+            if (CFileResource.isCFileResource(file)) return file;
+            assert('content' in file && file.content !== undefined);
+            content = file.content;
         }
-        assert('content' in urlOrFileResource && urlOrFileResource.content !== undefined);
-        const fileResource = urlOrFileResource;
-        return new CFileResource(
-            fileResource.url,
-            fileResource.content,
-            fileResource.encoding,
-            fileResource.baseFilename,
-            fileResource.encodingChain,
-        );
+        return new CFileResource(file.url, content, file.encoding, file.baseFilename, file.encodingChain);
     }
 }
 
@@ -171,7 +158,7 @@ export function fromFileResource(file: FileResource, encoding?: BufferEncoding):
  *
  * @param file - the file resource to decode. It isn't changed.
  * @param encodingChain - optional encodings that the file resource doesn't name, such as `utf8` or `utf8, gzip`.
- * @returns a new file resource without encodings.
+ * @returns a file resource without encodings.
  */
 export async function decodeFileResource(
     file: FileResource,

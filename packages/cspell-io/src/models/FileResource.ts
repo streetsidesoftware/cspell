@@ -49,7 +49,9 @@ export interface FileResource extends FileReference {
     readonly content: FileResourceContent;
 
     /**
-     * The encoding of `content`, or `undefined` if it is unknown.
+     * The last encoding that was applied to `content`.
+     *
+     * It can also be at the end of `encodingChain`. If it is in neither of them, it is unknown.
      */
     readonly encoding?: BufferEncoding | undefined;
 }
@@ -112,8 +114,8 @@ export interface DecodableTextFileResource extends TextFileResource {
      *
      * - `gzip` compresses the content.
      * - `base64`, `base64url`, and `hex` turn it into a string.
-     * - A text encoding, such as `utf16le`, turns a string into bytes, and converts text that is in another encoding. For
-     *   bytes in an unknown encoding, it only says what they are.
+     * - A text encoding, such as `utf16le`, turns a string into bytes, and converts text that is in another encoding.
+     *   Bytes without a known text encoding stay the same. The encoding is only added to `encodingChain`.
      *
      * @example
      * const file = createTextFileResource({ url, content: 'hello' });
