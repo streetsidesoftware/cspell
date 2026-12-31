@@ -11,7 +11,7 @@ import { getDefaultVirtualFs } from 'cspell-io';
 export async function readSubmoduleFolders(repoRoot: URL, vfs?: VFileSystem): Promise<Set<string>> {
     const fs = vfs || getDefaultVirtualFs().getFS(repoRoot);
     try {
-        const file = await fs.readFile(new URL('.gitmodules', repoRoot), 'utf8');
+        const file = await fs.readFile(new URL('.gitmodules', repoRoot));
         return new Set(parseSubmodulePaths(file.getText()).map((p) => toFileDirURL(toFileURL(p, repoRoot)).href));
     } catch {
         return new Set();
