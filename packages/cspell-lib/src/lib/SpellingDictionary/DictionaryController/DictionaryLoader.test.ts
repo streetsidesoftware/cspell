@@ -329,6 +329,12 @@ describe('Validate DictionaryLoader', () => {
             expect(d.has('trie')).toBe(false);
         });
 
+        test('load words after a comma that is not encoded', async () => {
+            const path = words + '# one, two%0A' + 'zzqwerd';
+            const d = await dictionaryLoader.loadDictionary(dDef({ name: 'embedded', path }));
+            expect(d.has('zzqwerd')).toBe(true);
+        });
+
         test('is not loaded again', async () => {
             const def = dDef({ name: 'embedded', path: words + 'apple' });
             const d = await dictionaryLoader.loadDictionary(def);

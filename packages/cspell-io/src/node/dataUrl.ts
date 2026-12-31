@@ -69,8 +69,11 @@ const dataUrlRegExHead = /^data:(?<mediaType>[^;,]*)(?<attributes>(?:;[^=]+=[^;,
 
 export function decodeDataUrl(url: string | URL): DecodedDataUrl {
     url = url.toString();
-    const [head, encodedData] = url.split(',', 2);
-    if (!head || encodedData === undefined) throw new Error('Not a data url');
+    // The data can have commas too.
+    const endOfHead = url.indexOf(',');
+    if (endOfHead < 0) throw new Error('Not a data url');
+    const head = url.slice(0, endOfHead);
+    const encodedData = url.slice(endOfHead + 1);
     const match = head.match(dataUrlRegExHead);
     if (!match || !match.groups) throw new Error('Not a data url');
     const mediaType = match.groups['mediaType'] || '';

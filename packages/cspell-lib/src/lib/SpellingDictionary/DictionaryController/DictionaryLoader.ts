@@ -285,13 +285,11 @@ function isError(e: StatsOrError): e is Error {
 }
 
 function determineType(uri: URL, opts: Pick<LoadOptions, 'type'>): LoaderType {
-    const t: DictionaryFileTypes = (opts.type && opts.type in loaders && opts.type) || 'S';
-    const defLoaderType: LoaderType = t;
+    const defaultType: DictionaryFileTypes = (opts.type && opts.type in loaders && opts.type) || 'S';
     // The pathname of a `data:` URL includes its content.
     const pathname = isDataURL(uri) ? urlBasename(uri) : uri.pathname;
-    const defType = pathname.endsWith('.trie.gz') ? 'T' : defLoaderType;
     const regTrieTest = /\.b?trie\b/i;
-    return regTrieTest.test(pathname) ? 'T' : defType;
+    return regTrieTest.test(pathname) ? 'T' : defaultType;
 }
 
 /**

@@ -570,11 +570,13 @@ describe('VirtualFs', () => {
 
     describe('data: URLs', () => {
         test.each`
-            url                                                 | content           | baseFilename
-            ${'data:,hello'}                                    | ${'hello'}        | ${undefined}
-            ${'data:text/plain;filename=a.txt,one%0A2'}         | ${'one\n2'}       | ${'a.txt'}
-            ${'data:text/plain;charset=utf8;base64,Y2Fmw6k='}   | ${'café'}         | ${undefined}
-            ${gzipDataUrl('words.txt.gz', 'compressed\n').href} | ${'compressed\n'} | ${'words.txt.gz'}
+            url                                                        | content                  | baseFilename
+            ${'data:,hello'}                                           | ${'hello'}               | ${undefined}
+            ${'data:,apple,banana,cherry'}                             | ${'apple,banana,cherry'} | ${undefined}
+            ${'data:text/plain;filename=a.txt,1%0A2%20#%20a,%20b%0A3'} | ${'1\n2 # a, b\n3'}      | ${'a.txt'}
+            ${'data:text/plain;filename=a.txt,one%0A2'}                | ${'one\n2'}              | ${'a.txt'}
+            ${'data:text/plain;charset=utf8;base64,Y2Fmw6k='}          | ${'café'}                | ${undefined}
+            ${gzipDataUrl('words.txt.gz', 'compressed\n').href}        | ${'compressed\n'}        | ${'words.txt.gz'}
         `('readFile $url', async ({ url, content, baseFilename }) => {
             const file = await virtualFs.fs.readFile(new URL(url));
             expect(file.url.href).toBe(url);
