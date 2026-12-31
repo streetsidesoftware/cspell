@@ -1,6 +1,5 @@
 export { toArray as asyncIterableToArray } from './async/asyncIterable.js';
-export { renameFileReference, renameFileResource, urlOrReferenceToUrl } from './common/index.js';
-export { compareStats, createFileReference, createTextFileResource, decodeFileResource } from './common/index.js';
+export { compareStats, urlOrReferenceToUrl } from './common/index.js';
 export type { CSpellIO } from './CSpellIO.js';
 export { CSpellIONode, getDefaultCSpellIO } from './CSpellIONode.js';
 export {
@@ -22,6 +21,13 @@ export type { Stats } from './models/Stats.js';
 export { FileType as VFileType } from './models/Stats.js';
 export { encodeDataUrl, toDataUrl } from './node/dataUrl.js';
 export { isFileURL, isUrlLike, toFileURL, toURL, urlBasename, urlDirname } from './node/file/url.js';
+export {
+    createFileReference,
+    createTextFileResource,
+    decodeFileResource,
+    renameFileReference,
+    renameFileResource,
+} from './publicApi.js';
 export type {
     VFileSystem,
     VFileSystemCore,

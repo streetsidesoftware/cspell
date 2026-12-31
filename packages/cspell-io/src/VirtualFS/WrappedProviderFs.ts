@@ -1,4 +1,9 @@
-import { CFileReference, createTextFileResource, resolveEncodingChain, urlOrReferenceToUrl } from '../common/index.js';
+import {
+    createFileReference,
+    createTextFileResource,
+    resolveEncodingChain,
+    urlOrReferenceToUrl,
+} from '../common/index.js';
 import type { CSpellIO } from '../CSpellIO.js';
 import type {
     DecodableTextFileResource,
@@ -114,7 +119,7 @@ export class WrappedProviderFs implements VFileSystemCore {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Read, 'readFile', url);
             const options = normalizeReadOptions(optionsOrEncodingChain);
             const signal = options.signal;
-            const ref = CFileReference.from(urlRef, resolveEncodingChain(options));
+            const ref = createFileReference(urlRef, resolveEncodingChain(options));
             // The provider isn't given the encodings, because they are applied to the content that it returns.
             const providerRef = ref.with({ encoding: undefined, encodingChain: undefined });
             const stored = await this.fs.readFile(providerRef, signal && { signal });
@@ -150,7 +155,7 @@ export class WrappedProviderFs implements VFileSystemCore {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Write, 'writeFile', file.url);
             const encoded = await createTextFileResource(file).encode();
             const ref = await this.fs.writeFile(encoded.with({ encodingChain: undefined }));
-            return CFileReference.from(ref, encoded.encodingChain);
+            return createFileReference(ref, encoded.encodingChain);
         } catch (e) {
             this.logEvent('writeFile', 'error', traceID, url, e instanceof Error ? e.message : '');
             throw wrapError(e);

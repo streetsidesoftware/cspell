@@ -29,10 +29,11 @@ export class CFileReference implements FileReference {
         return obj instanceof CFileReference;
     }
 
-    /** Create a file reference. `encodingChain` is added before the encodings in `fileReference`. */
-    static from(fileReference: FileReference | URL, encodingChain?: EncodingChain): CFileReference {
-        const ref = toCFileReference(fileReference);
-        return encodingChain ? ref.with({ encodingChain: joinEncodingChains(encodingChain, ref.encodingChain) }) : ref;
+    static from(fileReference: FileReference | URL): CFileReference {
+        if (CFileReference.isCFileReference(fileReference)) return fileReference;
+        if (fileReference instanceof URL) return new CFileReference(fileReference, undefined, undefined);
+        const { url, encoding, baseFilename, encodingChain } = fileReference;
+        return new CFileReference(url, encoding, baseFilename, encodingChain);
     }
 
     /** Create a copy with other values. A value that is given as `undefined` is removed. */
@@ -50,30 +51,15 @@ export class CFileReference implements FileReference {
     }
 }
 
-function toCFileReference(fileReference: FileReference | URL): CFileReference {
-    if (CFileReference.isCFileReference(fileReference)) return fileReference;
-    if (fileReference instanceof URL) return new CFileReference(fileReference, undefined, undefined);
-    const { url, encoding, baseFilename, encodingChain } = fileReference;
-    return new CFileReference(url, encoding, baseFilename, encodingChain);
+export function createFileReference(
+    urlOrReference: URL | FileReference,
+    encodingChain?: EncodingChain,
+): CFileReference {
+    const ref = CFileReference.from(urlOrReference);
+    return encodingChain ? ref.with({ encodingChain: joinEncodingChains(encodingChain, ref.encodingChain) }) : ref;
 }
 
-/**
- * Create a file reference from a URL or another file reference.
- *
- * @example
- * const reference = createFileReference(new URL('file:///words.txt'), 'utf8, gzip');
- * // reference.encodingChain is 'utf8, gzip'
- *
- * @param urlOrReference - the URL or the file reference to use. It isn't changed.
- * @param encodingChain - optional encodings that `urlOrReference` doesn't name, such as `utf8` or `utf8, gzip`. They
- *   are added before the ones in `urlOrReference`. For example, `utf8, gzip` and a file reference in `base64` become
- *   `utf8, gzip, base64`.
- */
-export function createFileReference(urlOrReference: URL | FileReference, encodingChain?: EncodingChain): FileReference {
-    return CFileReference.from(urlOrReference, encodingChain);
-}
-
-export function toFileReference(file: UrlOrReference): FileReference {
+export function toFileReference(file: UrlOrReference): CFileReference {
     return CFileReference.from(typeof file === 'string' ? toFileURL(file) : file);
 }
 
@@ -81,16 +67,7 @@ export function isFileReference(ref: UrlOrReference): ref is FileReference {
     return CFileReference.isCFileReference(ref) || (!(ref instanceof URL) && typeof ref !== 'string');
 }
 
-/**
- * Create a copy of a file reference with a different URL.
- *
- * @param ref - the file reference to copy. It isn't changed.
- * @param newUrl - the new URL
- * @param baseFilename - optional new base filename. By default, it is the filename in `newUrl`. If `newUrl` doesn't have
- *   one, the base filename of the file reference is kept.
- * @returns a new file reference with the same encodings.
- */
-export function renameFileReference(ref: FileReference, newUrl: URL, baseFilename?: string): FileReference {
+export function renameFileReference(ref: FileReference, newUrl: URL, baseFilename?: string): CFileReference {
     const newBaseFilename = baseFilename ?? filenameFromUrl(newUrl) ?? ref.baseFilename;
     return CFileReference.from(ref).with({ url: newUrl, baseFilename: newBaseFilename });
 }

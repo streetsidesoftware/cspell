@@ -135,34 +135,13 @@ export class CFileResource implements DecodableTextFileResource {
     }
 }
 
-/**
- * Create a text file resource from a file resource.
- *
- * The content is kept as it is. To decode it, use `decode` on the result.
- *
- * @param file - the file resource to use
- * @param encodingChain - optional encodings that `file` doesn't name, such as `utf8` or `utf8, gzip`. They are added
- *   before the ones in `file`. For example, `utf8, gzip` and a file in `base64` become `utf8, gzip, base64`.
- */
-export function createTextFileResource(file: FileResource, encodingChain?: EncodingChain): DecodableTextFileResource {
+export function createTextFileResource(file: FileResource, encodingChain?: EncodingChain): CFileResource {
     if (!encodingChain) return CFileResource.from(file);
     const chain = joinEncodingChains(encodingChain, file.encodingChain);
     return CFileResource.from(file.url, file.content, file.encoding, file.baseFilename, chain);
 }
 
-/**
- * Decode the content of a file resource into text or data.
- *
- * It does the same as {@link DecodableTextFileResource.decode}, for any file resource.
- *
- * @param file - the file resource to decode. It isn't changed.
- * @param encodingChain - optional encodings that the file resource doesn't name, such as `utf8` or `utf8, gzip`.
- * @returns a file resource without encodings.
- */
-export async function decodeFileResource(
-    file: FileResource,
-    encodingChain?: EncodingChain,
-): Promise<DecodableTextFileResource> {
+export async function decodeFileResource(file: FileResource, encodingChain?: EncodingChain): Promise<CFileResource> {
     return CFileResource.from(file).decode(encodingChain);
 }
 
@@ -201,16 +180,7 @@ function bytesFromJson(json: BytesJson): Uint8Array<ArrayBuffer> {
     return encodeString(json.data, json.encoding ?? 'base64');
 }
 
-/**
- * Create a copy of a file resource with a different URL.
- *
- * @param file - the file resource to copy. It isn't changed.
- * @param url - the new URL
- * @param baseFilename - optional new base filename. By default, it is the filename in `url`. If `url` doesn't have one,
- *   the base filename of the file resource is kept.
- * @returns a new file resource with the same content and encodings.
- */
-export function renameFileResource(file: FileResource, url: URL, baseFilename?: string): FileResource {
+export function renameFileResource(file: FileResource, url: URL, baseFilename?: string): CFileResource {
     const newBaseFilename = baseFilename ?? filenameFromUrl(url) ?? file.baseFilename;
     return CFileResource.from(file).with({ url, baseFilename: newBaseFilename });
 }
