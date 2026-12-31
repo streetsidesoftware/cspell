@@ -80,7 +80,7 @@ export class CFileResource implements DecodableTextFileResource {
         return this.with({ ...encoded, encoding: undefined });
     }
 
-    /** Create a copy with other values. A value that is given as `undefined` is removed. */
+    /** Create a copy with other values. An encoding that is given as `undefined` is removed. */
     with(change: Partial<FileResource>): CFileResource {
         return CFileResource.from({ ...this, ...change });
     }
