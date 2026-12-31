@@ -106,6 +106,14 @@ describe('CFileResource', () => {
             expect(cFileResource2.baseFilename).toBe('file.txt');
         });
 
+        test('should replace the content of a CFileResource with an empty string', () => {
+            const url = new URL('https://example.com/file.txt');
+            const file = CFileResource.from(url, 'Hello, world!', 'utf8', 'original.txt');
+            const empty = CFileResource.from(file, '');
+            expect(empty.content).toBe('');
+            expect(empty).toEqual(CFileResource.from(url, '', 'utf8', 'original.txt'));
+        });
+
         test('should create a CFileResource from a FileReference and content', () => {
             // Arrange
             const fileReference = {

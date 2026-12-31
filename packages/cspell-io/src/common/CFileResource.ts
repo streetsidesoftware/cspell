@@ -108,7 +108,7 @@ export class CFileResource implements DecodableTextFileResource {
         baseFilename?: string | undefined,
     ): CFileResource {
         if (CFileResource.isCFileResource(urlOrFileResource)) {
-            if (content) {
+            if (content !== undefined) {
                 const { url, encoding, baseFilename } = urlOrFileResource;
                 return new CFileResource(url, content, encoding, baseFilename);
             }
