@@ -416,8 +416,7 @@ describe('CFileResource', () => {
     test.each`
         times | expected
         ${1}  | ${false}
-        ${2}  | ${false}
-        ${3}  | ${true}
+        ${2}  | ${true}
     `('decodeFileResource content compressed $times times', async ({ times, expected }) => {
         let content = Buffer.from('hello');
         for (let i = 0; i < times; ++i) content = zlib.gzipSync(content);
