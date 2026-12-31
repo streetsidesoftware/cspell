@@ -7,7 +7,7 @@ import type {
     FileResourceContent,
 } from '../models/FileResource.js';
 import { decode, decodeText, determineTextEncoding, encodeString, isGZipped } from './encode-decode.js';
-import { appendEncodingToContent, decodeChain, fullEncodingChain, joinEncodingChains } from './encodingChain.js';
+import { appendEncodingToContent, decodeChain, joinEncodingChains, resolveEncodingChain } from './encodingChain.js';
 import { filenameFromUrl } from './filenameFromUrl.js';
 
 export interface CFileResourceJson {
@@ -67,7 +67,7 @@ export class CFileResource implements DecodableTextFileResource {
     }
 
     async decode(encodingChain?: EncodingChain): Promise<CFileResource> {
-        const ownChain = fullEncodingChain(this);
+        const ownChain = resolveEncodingChain(this);
         let content = this.content;
         // Decoding also decompresses, even without a chain. So without its own chain, only decode the given one.
         content = ownChain || !encodingChain ? await decodeChain(content, ownChain) : content;
@@ -76,7 +76,7 @@ export class CFileResource implements DecodableTextFileResource {
     }
 
     async encode(encodingChain?: EncodingChain): Promise<CFileResource> {
-        const encoded = await appendEncodingToContent(this.content, fullEncodingChain(this), encodingChain);
+        const encoded = await appendEncodingToContent(this.content, resolveEncodingChain(this), encodingChain);
         return this.with({ ...encoded, encoding: undefined });
     }
 

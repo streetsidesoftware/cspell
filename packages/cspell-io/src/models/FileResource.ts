@@ -1,15 +1,5 @@
 import type { BufferEncoding, EncodingChain, TextEncoding } from './BufferEncoding.js';
-export interface FileReference {
-    /**
-     * The URL of the File
-     */
-    readonly url: URL;
-    /**
-     * The filename of the file if known.
-     * Useful for `data:` urls.
-     */
-    readonly baseFilename?: string | undefined;
-
+export interface ContentEncodings {
     /**
      * The encoding to use when reading the file.
      */
@@ -21,6 +11,18 @@ export interface FileReference {
      * Together, the two fields say how to decode the content.
      */
     readonly encodingChain?: EncodingChain | undefined;
+}
+
+export interface FileReference extends ContentEncodings {
+    /**
+     * The URL of the File
+     */
+    readonly url: URL;
+    /**
+     * The filename of the file if known.
+     * Useful for `data:` urls.
+     */
+    readonly baseFilename?: string | undefined;
 }
 
 export interface FileResourceRequest {

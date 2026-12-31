@@ -2,7 +2,7 @@ import {
     CFileResource,
     createFileReference,
     createTextFileResource,
-    fullEncodingChain,
+    resolveEncodingChain,
     urlOrReferenceToUrl,
 } from '../common/index.js';
 import type { CSpellIO } from '../CSpellIO.js';
@@ -120,9 +120,9 @@ export class WrappedProviderFs implements VFileSystemCore {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Read, 'readFile', url);
             const options = normalizeReadOptions(optionsOrEncodingChain);
             const signal = options.signal;
-            const ref = createFileReference(urlRef, fullEncodingChain(options));
+            const ref = createFileReference(urlRef, resolveEncodingChain(options));
             const stored = await this.fs.readFile(withoutEncoding(urlRef), signal && { signal });
-            const file = createTextFileResource(stored, fullEncodingChain(ref));
+            const file = createTextFileResource(stored, resolveEncodingChain(ref));
             return options.decode === false ? file : await file.decode();
         } catch (e) {
             this.logEvent('readFile', 'error', traceID, url, e instanceof Error ? e.message : '');

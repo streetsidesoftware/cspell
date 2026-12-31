@@ -6,7 +6,7 @@ import type {
     EncodingChain,
     TextEncoding,
 } from '../models/BufferEncoding.js';
-import type { FileReference, FileResourceContent } from '../models/FileResource.js';
+import type { ContentEncodings, FileResourceContent } from '../models/FileResource.js';
 import {
     decodeText,
     determineTextEncoding,
@@ -137,10 +137,8 @@ export function joinEncodingChains(...chains: (EncodingChain | undefined)[]): En
     return (chains.filter(Boolean).join(', ') || undefined) as EncodingChain | undefined;
 }
 
-/** Get all the encodings in one chain. `encoding` is the last one. */
-export function fullEncodingChain(
-    encodings: Pick<FileReference, 'encoding' | 'encodingChain'>,
-): EncodingChain | undefined {
+/** Combine `encodingChain` and `encoding` into one chain. `encoding` is at the end. */
+export function resolveEncodingChain(encodings: ContentEncodings): EncodingChain | undefined {
     return joinEncodingChains(encodings.encodingChain, encodings.encoding);
 }
 

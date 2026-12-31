@@ -1,10 +1,10 @@
 import type {
+    ContentEncodings,
     DecodableTextFileResource,
     DirEntry,
     EncodingChain,
     FileReference,
     FileResource,
-    ReadFileOptions,
     Stats,
 } from '../models/index.js';
 
@@ -25,11 +25,11 @@ export interface FileSystemProviderInfo {
     name: string;
 }
 
-export interface VFileSystemReadFileOptions extends ReadFileOptions {
+export interface VFileSystemReadFileOptions extends ContentEncodings {
     /**
-     * The encodings that were applied before `encoding`, in order, such as `utf8, gzip`.
+     * The signal to use to abort the request.
      */
-    encodingChain?: EncodingChain | undefined;
+    signal?: AbortSignal | undefined;
     /**
      * Decodes the content.
      *
