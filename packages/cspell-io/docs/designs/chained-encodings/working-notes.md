@@ -114,10 +114,11 @@ source of truth.
   because it can leave the field out. Changing the type of `encoding` would break that code. The lower layers don't
   have to use the field: a write sends them only bytes, and the virtual file system adds the chain to what comes back.
   When code gives `CSpellIO` a chain, it is ignored.
-- An encoding or a chain that is given to `createTextFileResource` is added before the ones in the file resource, the
-  same as in `decode`. The caller knows more about the content, not something different. For example, `utf8, gzip` and a
-  file resource in `base64` become `utf8, gzip, base64`. To change an encoding, create a file resource from an object.
-  In v10.7.0, the encoding replaced the one in the file resource, because there was only one field.
+- An encoding or a chain that is given to `createTextFileResource` is added before the ones in the file resource, in the
+  same order as in `decode`. The caller knows more about the content, not something different. For example, `utf8, gzip`
+  and a file resource in `base64` become `utf8, gzip, base64`. Unlike in `decode`, gzip between the two has to be named,
+  because they become one chain. To change an encoding, create a file resource from an object. In v10.7.0, the encoding
+  replaced the one in the file resource, because there was only one field.
 - `encoding` is never calculated from the chain. It is what was given, and it is the end of the chain. `decode` and
   `encode` merge it into `encodingChain`, and leave it empty.
 - The virtual file system is where content is decoded and encoded, and where callers can be given more. So
@@ -142,9 +143,10 @@ source of truth.
 
 ### Today's behavior that the design has to account for
 
-- Before [#9977], gzip in gzip was decompressed too: every layer in v10.7.0, and two after [#9931]. Now it is one layer,
-  so a word list that was compressed twice is an error. No such file was found in the repo or in the installed
-  dictionaries. One layer at the end of each chain is a clear rule for when gzip is implied.
+- Before [#9977], gzip in gzip was decompressed too. In v10.7.0, `getText()` decompressed every layer, and `getBytes()`
+  one. After [#9931], a read decompressed two. Now it is one layer, so a word list that was compressed twice is an
+  error. No such file was found in the repo or in the installed dictionaries. One layer at the end of each chain is a
+  clear rule for when gzip is implied.
 - Decoding also handles gzip inside base64 or hex when only `base64` or `hex` is named. That came with [#9931] too. In
   v10.7.0, `getBytes()` gave the compressed data for such a string. The design gives back the compressed data. Nothing
   in cspell depends on it: the config loader decodes the base64 of a bundled dictionary before it stores it, and the
