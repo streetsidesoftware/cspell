@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { CFileReference, renameFileReference } from './CFileReference.js';
+import { CFileReference, createFileReference, renameFileReference } from './CFileReference.js';
 
 const oc = (...params: Parameters<typeof expect.objectContaining>) => expect.objectContaining(...params);
 
@@ -52,6 +52,25 @@ describe('CFileReference', () => {
         expect(changed).not.toBe(ref);
         expect({ ...changed }).toEqual({ ...original, ...change });
         expect({ ...ref }).toEqual(original);
+    });
+
+    test.each`
+        given           | chain           | encoding     | expectedChain
+        ${undefined}    | ${undefined}    | ${undefined} | ${undefined}
+        ${undefined}    | ${'utf8, gzip'} | ${'base64'}  | ${'utf8, gzip'}
+        ${'utf8, gzip'} | ${undefined}    | ${undefined} | ${'utf8, gzip'}
+        ${'utf8, gzip'} | ${undefined}    | ${'base64'}  | ${'utf8, gzip'}
+        ${'utf8'}       | ${'gzip'}       | ${'base64'}  | ${'utf8, gzip'}
+    `('createFileReference adds $given to $chain + $encoding', ({ given, chain, encoding, expectedChain }) => {
+        const original = { url: new URL('https://example.com/file.txt'), baseFilename: 'a.txt', encoding };
+        const ref = createFileReference({ ...original, encodingChain: chain }, given);
+        expect(ref).toEqual({ ...original, encodingChain: expectedChain });
+    });
+
+    test('createFileReference from a URL', () => {
+        const url = new URL('https://example.com/file.txt');
+        expect(createFileReference(url)).toEqual({ url });
+        expect(createFileReference(url, 'utf8, gzip')).toEqual({ url, encodingChain: 'utf8, gzip' });
     });
 
     test('renameFileReference keeps the encodings', () => {

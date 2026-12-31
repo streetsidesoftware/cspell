@@ -6,7 +6,7 @@ import type {
     EncodingChain,
     TextEncoding,
 } from '../models/BufferEncoding.js';
-import type { FileResourceContent } from '../models/FileResource.js';
+import type { ContentEncodings, FileResourceContent } from '../models/FileResource.js';
 import {
     decodeText,
     determineTextEncoding,
@@ -135,6 +135,11 @@ function convertText(content: FileResourceContent, from: TextEncoding | undefine
 /** Join chains into one, in the order they were applied. */
 export function joinEncodingChains(...chains: (EncodingChain | undefined)[]): EncodingChain | undefined {
     return (chains.filter(Boolean).join(', ') || undefined) as EncodingChain | undefined;
+}
+
+/** Combine `encodingChain` and `encoding` into one chain. `encoding` is at the end. */
+export function resolveEncodingChain(encodings: ContentEncodings): EncodingChain | undefined {
+    return joinEncodingChains(encodings.encodingChain, encodings.encoding);
 }
 
 function textEncodingAtEnd(chain: readonly AnyEncoding[]): TextEncoding | undefined {

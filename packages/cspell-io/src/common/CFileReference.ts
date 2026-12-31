@@ -1,6 +1,7 @@
 import type { BufferEncoding, EncodingChain } from '../models/BufferEncoding.js';
 import type { FileReference, FileResourceRequest, UrlOrReference } from '../models/FileResource.js';
 import { toFileURL } from '../node/file/url.js';
+import { joinEncodingChains } from './encodingChain.js';
 import { filenameFromUrl } from './filenameFromUrl.js';
 
 export interface CFileReferenceJson {
@@ -50,7 +51,16 @@ export class CFileReference implements FileReference {
     }
 }
 
-export function toFileReference(file: UrlOrReference): FileReference {
+/** Add `encodingChain` before the encodings in `urlOrReference`. */
+export function createFileReference(
+    urlOrReference: URL | FileReference,
+    encodingChain?: EncodingChain,
+): CFileReference {
+    const ref = CFileReference.from(urlOrReference);
+    return encodingChain ? ref.with({ encodingChain: joinEncodingChains(encodingChain, ref.encodingChain) }) : ref;
+}
+
+export function toFileReference(file: UrlOrReference): CFileReference {
     return CFileReference.from(typeof file === 'string' ? toFileURL(file) : file);
 }
 
@@ -58,16 +68,8 @@ export function isFileReference(ref: UrlOrReference): ref is FileReference {
     return CFileReference.isCFileReference(ref) || (!(ref instanceof URL) && typeof ref !== 'string');
 }
 
-/**
- * Create a copy of a file reference with a different URL.
- *
- * @param ref - the file reference to copy. It isn't changed.
- * @param newUrl - the new URL
- * @param baseFilename - optional new base filename. By default, it is the filename in `newUrl`. If `newUrl` doesn't have
- *   one, the base filename of the file reference is kept.
- * @returns a new file reference with the same encodings.
- */
-export function renameFileReference(ref: FileReference, newUrl: URL, baseFilename?: string): FileReference {
+/** Without `baseFilename`, use the filename in `newUrl`. If there is none, keep the one in `ref`. */
+export function renameFileReference(ref: FileReference, newUrl: URL, baseFilename?: string): CFileReference {
     const newBaseFilename = baseFilename ?? filenameFromUrl(newUrl) ?? ref.baseFilename;
     return CFileReference.from(ref).with({ url: newUrl, baseFilename: newBaseFilename });
 }
