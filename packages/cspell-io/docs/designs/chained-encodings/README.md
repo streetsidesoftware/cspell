@@ -453,8 +453,8 @@ part of a file resource, and keep the rest.
 
 **It always gives back a new file resource**, even when nothing changes. The original isn't changed.
 
-**It only changes the values that are given.** A new URL doesn't change the base filename, and a new encoding doesn't
-convert the content. To convert it, use `encode`.
+**It only changes the values that are given.** A new URL doesn't change a base filename that is set, and a new encoding
+doesn't convert the content. To convert it, use `encode`.
 
 ## `createFileReference`
 
