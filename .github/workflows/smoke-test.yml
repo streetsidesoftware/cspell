@@ -161,7 +161,7 @@ jobs:
           VERSION: ${{ matrix.version }}
         run: |
           if [ "$VERSION" = "minimum" ]; then
-            VERSION=$(jq -r '.runtimes[env.RUNTIME] | sub("^>="; "")' packages/cspell/package.json)
+            VERSION=$(jq -er '.[env.RUNTIME].minimum' packages/cspell/compatibility.json)
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 

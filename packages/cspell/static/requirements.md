@@ -1,3 +1,0 @@
-- Node.js `{@ pkg.engines.node @}`
-- Deno `{@ pkg.runtimes.deno @}`
-- Bun `{@ pkg.runtimes.bun @}`
