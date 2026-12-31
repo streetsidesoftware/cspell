@@ -121,7 +121,8 @@ the chain       'utf8, gzip, base64'
 ```
 
 **`decode` and `encode` merge the two.** They add `encoding` to the end of the chain. In the result, `encoding` is
-empty. What is left to decode, if anything, is in `encodingChain`.
+empty. What is left to decode, if anything, is in `encodingChain`. Other functions that copy a file resource or a
+reference keep both fields.
 
 **So only one layer has to know about chains.** What is below the virtual file system gives back an ordinary file
 resource, with one encoding if it knows one. Nothing changes for it. The virtual file system merges that into the chain.
@@ -190,10 +191,10 @@ looked for anywhere else in a chain.
 
 Both can be found at the same end: first gzip, and then UTF-16.
 
-**A chain that is given to `decode` has its own end.** Implicit encodings are looked for there too. The chain describes
-what comes out after the chain of the file resource is decoded. The file resource says what it knows, and the caller
-says what they know. An encoding that neither of them knows about is most likely between the two. When the file resource
-has no encoding, they are looked for only once.
+**A chain that is given to `decode` has its own end.** Implicit encodings are looked for there too. The chain
+describes what comes out after the chain of the file resource is decoded. The file resource says what it knows, and
+the caller says what they know. An encoding that neither of them knows about is most likely between the two. When the
+file resource has no chain, they are looked for only once.
 
 ```text
 file.encoding = 'base64'
@@ -219,7 +220,7 @@ only `getText()` uses them, when the caller names no text encoding.
 - **Nothing is looked for between two encodings in the same chain.** In content that is labeled `utf8, base64`, what
   comes out of the base64 is read as UTF-8. In content that is labeled `base64, gzip`, the base64 characters are read as
   UTF-8.
-- **Further layers of gzip stay.** Data that was compressed three times, with no encoding on the file resource, takes
+- **Further layers of gzip stay.** Data that was compressed three times, with no chain on the file resource, takes
   three calls to `decode()`.
 - **A byte order mark or null bytes alone don't turn data into a string.** The data is preserved.
 - **A byte order mark or null bytes don't override a text encoding that is named.** Whoever named it knows what the
@@ -238,7 +239,7 @@ content, wherever the resource came from.
 **It decodes every encoding that is named.** At the [end of the chain](#implicit-encodings), it also decodes gzip that
 wasn't named. The content of the result is then one of two things, and neither has a chain:
 
-- a string, when the last decoding step is a text encoding, or when it already was a string without an encoding;
+- a string, when the last decoding step is a text encoding, or when it already was a string without a chain;
 - data, in every other case. What the data is isn't known.
 
 **Each encoding in the chain is decoded as it is named.** `decode` doesn't check first whether it is the right one.
@@ -257,7 +258,7 @@ correctly. What the caller gets depends on what was named, not on a byte order m
 known to be UTF-8.
 
 **With an encoding, it can go further.** The caller can know more than the file resource does. `decode` first decodes
-the chain of the file resource, and then the one that the caller gives. When the file resource has no encoding, there is
+the chain of the file resource, and then the one that the caller gives. When the file resource has no chain, there is
 only the chain that the caller gives. The caller can give more than one encoding, such as `decode('utf8, gzip')`.
 
 **It can be called again on its result.** The caller can pass an encoding that it knows now. For example, the result is
@@ -389,7 +390,7 @@ without a byte order mark.
 
 **When the caller names one, it is used.** The only exception is gzip data.
 
-**Gzip data is recognized by its first bytes**, whatever the encoding of the file resource says, or the one that the
+**Gzip data is recognized by its first bytes**, whatever the chain of the file resource says, or the one that the
 caller names. Read as text, the data would be lost. As base64, all of it is still there. Text that is labeled `gzip`,
 but was already decompressed, is read as text.
 
@@ -398,7 +399,7 @@ the same as with any other file API. That isn't an error.
 
 **It has to stay synchronous.** Code that uses it can't wait. That is also why it can't decode the chain.
 
-| Content                          | Encoding | Call                 | Result                        |
+| Content                          | Chain    | Call                 | Result                        |
 | -------------------------------- | -------- | -------------------- | ----------------------------- |
 | A string                         | None     | `getText()`          | The same string               |
 | A string of base64 characters    | `base64` | `getText()`          | The same string, still base64 |
@@ -427,7 +428,7 @@ turned into a string and then into UTF-8.
 
 **It doesn't take an encoding.** What code does with the bytes after that is up to that code.
 
-| Content                          | Encoding  | Result               |
+| Content                          | Chain     | Result               |
 | -------------------------------- | --------- | -------------------- |
 | A compressed compiled dictionary | `gzip`    | The dictionary       |
 | Data, as base64                  | `base64`  | The data             |
@@ -472,9 +473,10 @@ fields are empty.
 **The chain describes what is left to decode.** A read that decodes also decodes gzip at the end of the chain. Naming
 that `gzip` in a call to `decode` on the result is an error, because the content isn't gzip anymore.
 
-**The caller and the host each know a part of the chain.** The caller knows what the content is, and can give a chain.
-The host can know what was done to it on the way, and can name one encoding. The caller's part is at the beginning,
-and the host's part is at the end. A host may know nothing, and give back only bytes.
+**The caller and the host each know a part of the chain.** The caller knows what the content is, and can give a chain,
+in an option of its own next to `encoding`. The host can know what was done to it on the way, and can name one
+encoding. The caller's part is at the beginning, and the host's part is at the end. A host may know nothing, and give
+back only bytes.
 
 **The host isn't given the caller's part.** It can come from a third party. If it were given the encoding, nobody could
 tell whether it had been applied or ignored.

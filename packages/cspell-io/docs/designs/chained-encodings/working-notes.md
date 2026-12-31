@@ -47,11 +47,19 @@ source of truth.
   bytes before and after a file resource is decoded, except when the result is gzip data. `getBytes()` on that decodes
   the gzip.
 - The type of a chain is `EncodingChain`, and the package exports it.
-- The reference that a write through the virtual file system gives back needs a type at that level. It is a
-  `FileReference` with an optional `encodingChain`. A read through the virtual file system accepts it.
+- The virtual file system needs its own types for a reference and for what a write accepts. They are a `FileReference`
+  and a `FileResource` with an optional `encodingChain`. A write accepts and gives back a chain, and a read accepts a
+  reference with one.
+- A read through the virtual file system has its own options. They add `decode` and `encodingChain` to the ones that
+  it shares with `CSpellIO`. `encoding` stays one encoding there too, and is the end of the chain. As a short form, a
+  read also accepts a chain in place of the options, such as `readFile(url, 'utf8, gzip')`.
+- `renameFileResource` and `renameFileReference` keep the chain. Code outside this repo that copies the known fields
+  one by one loses it.
 - `encodingChain` is optional. In a read with `decode: false`, what the caller gives is in `encodingChain`, and what
   the host gives stays in `encoding`.
-- `createTextFileResource` keeps the `encoding` as it was given. It isn't merged until `decode` or `encode` is called.
+- `createTextFileResource` keeps `encoding` and `encodingChain` as they are in the file resource that it is given.
+  They aren't merged until `decode` or `encode` is called. When the caller also gives an encoding, it replaces both,
+  because it says what the content is.
 - The type checks the first two names, but not their order. With three names, TypeScript fails on common code, such as
   `encoding ?? file.encoding`, because the type is too complex.
 - When bytes already are in the text encoding that `encode` is asked for, they are preserved. So `encode('utf16le')`
@@ -67,8 +75,8 @@ source of truth.
 - A string isn't gzip, so decoding a `gzip` that is named is an error for a string too.
 - Gzip is the only compression in `cspell-io`, and no other is planned. What the design says about other compression is
   for when one is added.
-- When a read gets an encoding in its options and one in the file reference, the one in the options replaces the
-  other, as today. That includes the chain in a reference. Nothing in cspell passes both.
+- When a read gets an encoding or a chain in its options, it replaces the whole chain of the file reference, as today
+  with an encoding. Nothing in cspell passes both.
 - The `charset` that a server sends isn't used, as today.
 - A host names an encoding that it added when the file is read. The encoding in the reference that a host gives back
   from a write isn't used. If a host repeats the encoding that the caller gives, it is decoded twice.
@@ -91,7 +99,7 @@ source of truth.
   the design skipped that step. That isn't needed, because gzip that isn't named is recognized, and it hid mistakes.
 - The chain has its own field, `encodingChain`, next to `encoding`. Before, the design put the chain in `encoding`.
   That gave one field two meanings, and every type that has it would change, also for people who write their own
-  `CSpellIO` or provider. HTTP also keeps the character set and the content encodings apart.
+  `CSpellIO` or provider.
 - The released types of a file reference and a file resource stay as they are, and so do the types of `CSpellIO` and
   the providers. `encodingChain` is only in types of the virtual file system and in `DecodableTextFileResource`, which
   isn't released yet.
