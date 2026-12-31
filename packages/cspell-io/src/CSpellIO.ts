@@ -3,7 +3,7 @@ import type { DirEntry, ReadFileOptionsOrEncoding, Stats } from './models/index.
 
 export interface CSpellIO {
     /**
-     * Read a file.
+     * Read a file, without decoding its content.
      *
      * @param urlOrFilename - uri of the file to read
      * @param options - optional options for reading the file.

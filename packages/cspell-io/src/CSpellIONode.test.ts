@@ -38,38 +38,22 @@ describe('CSpellIONode', () => {
         const expected = { url, content, baseFilename };
         const result = await cspellIo.readFile(filename);
         expect(result.url).toEqual(expected.url);
-        expect(result.getText()).toEqual(expected.content);
+        expect((await decodeFileResource(result)).getText()).toEqual(expected.content);
         expect(result.baseFilename).toEqual(expected.baseFilename);
     });
 
     test.each`
-        options
-        ${undefined}
-        ${'utf8'}
-        ${{ encoding: 'utf8' }}
-    `('readFile compressed $options', async ({ options }) => {
-        const result = await new CSpellIONode().readFile(ps('cities.txt.gz'), options);
-        expect(isGZipped(result.content)).toBe(false);
-    });
-
-    test.each`
-        encoding       | inOptions | content
-        ${'base64'}    | ${true}   | ${Buffer.from('café')}
-        ${'base64'}    | ${false}  | ${Buffer.from('café')}
-        ${'base64url'} | ${true}   | ${Buffer.from('café')}
-        ${'hex'}       | ${false}  | ${Buffer.from('café')}
-        ${'base64'}    | ${true}   | ${gzipSync('café')}
-        ${'hex'}       | ${false}  | ${gzipSync('café')}
-        ${'base64'}    | ${true}   | ${Buffer.from('\uFEFFcafé', 'utf16le')}
-    `('readFile decodes a file in $encoding, in options: $inOptions', async ({ encoding, inOptions, content }) => {
-        const io = new CSpellIONode();
-        const url = toFileURL(pathToTemp(`encoded.${encoding}.txt`));
-        await fs.mkdir(new URL('.', url), { recursive: true });
-        await fs.writeFile(url, content.toString(encoding));
-        const result = await (inOptions ? io.readFile(url, encoding) : io.readFile({ url, encoding }));
-        expect(result.content).toBeInstanceOf(Uint8Array);
-        expect(result.encoding).toBeUndefined();
-        expect(result.getText()).toBe('café');
+        encoding     | content
+        ${undefined} | ${gzipSync('café')}
+        ${'utf8'}    | ${gzipSync('café')}
+        ${'base64'}  | ${Buffer.from('aGVsbG8=')}
+    `('readFile returns the content as it is stored, encoding: $encoding', async ({ encoding, content }) => {
+        const file = pathToTemp('stored.txt');
+        await makePathToFile(file);
+        await fs.writeFile(file, content);
+        const result = await new CSpellIONode().readFile(file, encoding);
+        expect(Buffer.from(result.content)).toEqual(content);
+        expect(result.encoding).toBe(encoding);
     });
 
     test.each`
@@ -108,15 +92,6 @@ describe('CSpellIONode', () => {
         expect((await io.readFile({ url, encoding: 'base64' })).getText()).toBe('hello');
     });
 
-    test('readFile a compressed file in base64', async () => {
-        const io = new CSpellIONode();
-        const url = toFileURL(pathToTemp('compressed.txt'));
-        await fs.mkdir(new URL('.', url), { recursive: true });
-        await fs.writeFile(url, gzipSync('aGVsbG8='));
-        const result = await io.readFile(url, 'base64');
-        expect(result.getText()).toBe('hello');
-    });
-
     test.each`
         baseFilename
         ${'cities.txt'}
@@ -127,7 +102,7 @@ describe('CSpellIONode', () => {
         const url = server.url(baseFilename);
         const result = await cspellIo.readFile(url.href);
         expect(result.url).toEqual(url);
-        expect(result.getText()).toEqual(sc('San Francisco\n'));
+        expect((await decodeFileResource(result)).getText()).toEqual(sc('San Francisco\n'));
         expect(result.baseFilename).toEqual(baseFilename);
     });
 
@@ -142,7 +117,7 @@ describe('CSpellIONode', () => {
         const ref = await cspellIo.writeFile({ url, baseFilename }, content);
         const result = await cspellIo.readFile(ref);
         // console.error('dataURL %o', { ref, result });
-        expect(result.getText()).toEqual(content);
+        expect((await decodeFileResource(result)).getText()).toEqual(content);
         expect(result.baseFilename).toEqual(baseFilename);
     });
 
@@ -159,7 +134,7 @@ describe('CSpellIONode', () => {
         const result = await cspellIo.readFile(ref);
         expect(ref.baseFilename).toBe(expected);
         expect(result.baseFilename).toBe(expected);
-        expect(result.getText()).toBe('hello');
+        expect((await decodeFileResource(result)).getText()).toBe('hello');
     });
 
     test.each`
@@ -178,7 +153,7 @@ describe('CSpellIONode', () => {
             const ref = await cspellIo.writeFile({ url, baseFilename, encoding }, content);
             expect(ref.encoding).toBe(expectedEncoding);
             const result = await cspellIo.readFile(ref);
-            expect(result.getText()).toBe(expected);
+            expect((await decodeFileResource(result)).getText()).toBe(expected);
         },
     );
 
@@ -205,13 +180,6 @@ describe('CSpellIONode', () => {
         await using server = await startServer();
         const cspellIo = new CSpellIONode();
         await expect(cspellIo.readFile(server.url(path).href)).rejects.toEqual(oc({ code: 'ENOENT' }));
-    });
-
-    test('readFile a file that was compressed twice', async () => {
-        const url = toFileURL(pathToTemp('twice.txt.gz'));
-        await fs.mkdir(new URL('.', url), { recursive: true });
-        await fs.writeFile(url, gzipSync(gzipSync('hello')));
-        expect((await new CSpellIONode().readFile(url)).getText()).toBe('hello');
     });
 
     const stats = {
@@ -286,12 +254,12 @@ describe('CSpellIONode', () => {
         await makePathToFile(filename);
         await cspellIo.writeFile(filename, content);
         const result = await cspellIo.readFile(filename);
-        expect(result.getText()).toEqual(content);
+        expect((await decodeFileResource(result)).getText()).toEqual(content);
     });
 
     test('writeFile a compressed file under a new name', async () => {
         const cspellIo = new CSpellIONode();
-        const file = await cspellIo.readFile(ps('cities.txt.gz'));
+        const file = await decodeFileResource(await cspellIo.readFile(ps('cities.txt.gz')));
         const filename = pathToTemp('renamed-cities.txt');
         await makePathToFile(filename);
         const ref = renameFileResource(file, toFileURL(filename));
@@ -312,7 +280,7 @@ describe('CSpellIONode', () => {
         const file = pathToTemp(filename);
         await makePathToFile(file);
         const ref = await cspellIo.writeFile({ url: toFileURL(file), encoding }, content);
-        expect((await cspellIo.readFile(ref)).getText()).toBe('hello');
+        expect((await decodeFileResource(await cspellIo.readFile(ref))).getText()).toBe('hello');
     });
 
     test.each`
