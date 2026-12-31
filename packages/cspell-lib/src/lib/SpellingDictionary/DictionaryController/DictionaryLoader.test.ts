@@ -293,6 +293,50 @@ describe('Validate DictionaryLoader', () => {
         },
     );
 
+    describe('data: URLs', () => {
+        const words = 'data:text/plain;filename=words.txt,';
+
+        // cspell:ignore zzqwerd
+        test.each`
+            header      | content                 | word           | hasWord
+            ${'data:,'} | ${'zzqwerd\napple'}     | ${'zzqwerd'}   | ${true}
+            ${'data:,'} | ${'zzqwerd\napple'}     | ${'pear'}      | ${false}
+            ${words}    | ${'zzqwerd\napple'}     | ${'apple'}     | ${true}
+            ${words}    | ${'zzqwerd\nfile.trie'} | ${'zzqwerd'}   | ${true}
+            ${words}    | ${'zzqwerd\nfile.trie'} | ${'file.trie'} | ${true}
+            ${words}    | ${'zzqwerd\na.trie.gz'} | ${'zzqwerd'}   | ${true}
+        `('load words from $header $content, has $word', async ({ header, content, word, hasWord }) => {
+            const path = header + encodeURIComponent(content);
+            const d = await dictionaryLoader.loadDictionary(dDef({ name: 'embedded', path }));
+            expect(d.getErrors?.() ?? []).toEqual([]);
+            expect(d.has(word)).toBe(hasWord);
+        });
+
+        test.each`
+            header                                         | file
+            ${'application/gzip;filename=cities.trie.gz'}  | ${'cities.trie.gz'}
+            ${'application/vnd.cspell.dictionary+trie.gz'} | ${'cities.trie.gz'}
+            ${'text/plain;filename=cities.trie'}           | ${'cities.trie'}
+            ${'application/vnd.cspell.dictionary+trie'}    | ${'cities.trie'}
+        `('load a trie from data:$header', async ({ header, file }) => {
+            const content = await fs.readFile(dict(file), 'base64');
+            const path = `data:${header};base64,${content}`;
+            const d = await dictionaryLoader.loadDictionary(dDef({ name: 'embedded', path }));
+            const expected = await dictionaryLoader.loadDictionary(dDef({ name: 'cities', path: dict(file) }));
+            expect(d.getErrors?.() ?? []).toEqual([]);
+            expect(d.size).toBe(expected.size);
+            expect(d.has('amsterdam')).toBe(true);
+            expect(d.has('trie')).toBe(false);
+        });
+
+        test('is not loaded again', async () => {
+            const def = dDef({ name: 'embedded', path: words + 'apple' });
+            const d = await dictionaryLoader.loadDictionary(def);
+            await dictionaryLoader.refreshCacheEntries(0);
+            expect(await dictionaryLoader.loadDictionary(def)).toBe(d);
+        });
+    });
+
     test.each`
         def                                                | word      | hasWord
         ${dDef({ name: 'words', words: ['New', 'York'] })} | ${'York'} | ${true}

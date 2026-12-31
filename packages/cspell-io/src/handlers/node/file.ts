@@ -95,12 +95,18 @@ const handleRequestFsReadFileData = RequestFsReadFile.createRequestHandler(
     (req: RequestFsReadFile, next) => {
         const { url, encoding } = req.params;
         if (url.protocol !== 'data:') return next(req);
-        const { data } = decodeDataUrl(url);
-        return createResponse(Promise.resolve(CFileResource.from({ url, content: data, encoding })));
+        return createResponse(readDataUrl(url).then((content) => CFileResource.from({ url, content, encoding })));
     },
     undefined,
     'Node: Read data: urls.',
 );
+
+/**
+ * A URL that isn't a valid `data:` URL rejects instead of throwing.
+ */
+async function readDataUrl(url: URL) {
+    return decodeDataUrl(url).data;
+}
 
 /**
  * Handle fs:stat
@@ -151,6 +157,24 @@ const handleRequestFsStatHttp = RequestFsStat.createRequestHandler(
     undefined,
     'Node: http get stat',
 );
+
+/**
+ * Handle stat of a data url
+ */
+const handleRequestFsStatData = RequestFsStat.createRequestHandler(
+    (req, next) => {
+        const { url } = req.params;
+        if (url.protocol !== 'data:') return next(req);
+        return createResponse(getStatDataUrl(url));
+    },
+    undefined,
+    'Node: stat data: urls.',
+);
+
+async function getStatDataUrl(url: URL): Promise<Stats> {
+    const data = await readDataUrl(url);
+    return { size: data.byteLength, mtimeMs: 0, fileType: FileType.File };
+}
 
 /**
  * Handle fs:writeFile
@@ -237,6 +261,7 @@ export function registerHandlers(serviceBus: ServiceBus): void {
         handleRequestFsStatSync,
         handleRequestFsStat,
         handleRequestFsStatHttp,
+        handleRequestFsStatData,
     ];
 
     handlers.forEach((handler) => serviceBus.addHandler(handler));

@@ -39,6 +39,7 @@ export function cspellIOToFsProvider(cspellIO: CSpellIO): VFileSystemProvider {
     };
     const name = 'CSpellIO';
     const supportedProtocols = new Set(['file:', 'http:', 'https:']);
+    const capabilitiesData = capabilities & ~FSCapabilityFlags.ReadDir;
     const dispose = () => undefined;
     const fs: VProviderFileSystem = {
         providerInfo: { name },
@@ -53,10 +54,18 @@ export function cspellIOToFsProvider(cspellIO: CSpellIO): VFileSystemProvider {
         },
         [Symbol.dispose]: dispose,
     };
+    const dataUrlFs: VProviderFileSystem = {
+        ...fs,
+        // The new URL has the filename in it.
+        writeFile: (file) => cspellIO.writeFile({ url: file.url, baseFilename: file.baseFilename }, file.content),
+        capabilities: capabilitiesData,
+        getCapabilities: () => fsCapabilities(capabilitiesData),
+    };
 
     return {
         name,
         getFileSystem: (url, _next) => {
+            if (url.protocol === 'data:') return dataUrlFs;
             return supportedProtocols.has(url.protocol) ? fs : undefined;
         },
     };
