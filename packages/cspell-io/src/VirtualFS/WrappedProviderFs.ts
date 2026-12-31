@@ -1,10 +1,4 @@
-import {
-    CFileReference,
-    createFileReference,
-    createTextFileResource,
-    resolveEncodingChain,
-    urlOrReferenceToUrl,
-} from '../common/index.js';
+import { CFileReference, createTextFileResource, resolveEncodingChain, urlOrReferenceToUrl } from '../common/index.js';
 import type { CSpellIO } from '../CSpellIO.js';
 import type {
     DecodableTextFileResource,
@@ -156,7 +150,7 @@ export class WrappedProviderFs implements VFileSystemCore {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Write, 'writeFile', file.url);
             const encoded = await createTextFileResource(file).encode();
             const ref = await this.fs.writeFile(encoded.with({ encodingChain: undefined }));
-            return createFileReference(ref, encoded.encodingChain);
+            return CFileReference.from(ref, encoded.encodingChain);
         } catch (e) {
             this.logEvent('writeFile', 'error', traceID, url, e instanceof Error ? e.message : '');
             throw wrapError(e);
