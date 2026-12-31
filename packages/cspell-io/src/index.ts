@@ -10,6 +10,7 @@ export type {
 } from './models/FileResource.js';
 export type { Stats } from './models/Stats.js';
 export { FileType as VFileType } from './models/Stats.js';
+export { encodeDataUrl, toDataUrl } from './node/dataUrl.js';
 export { isUrlLike, toFileURL, toURL, urlBasename } from './node/file/url.js';
 export {
     asyncIterableToArray,
@@ -17,13 +18,11 @@ export {
     createTextFileResource,
     CSpellIONode,
     decodeFileResource,
-    encodeDataUrl,
     getDefaultCSpellIO,
     getStatSync,
     isFileURL,
     renameFileReference,
     renameFileResource,
-    toDataUrl,
     urlDirname,
     writeToFile,
     writeToFileIterable,

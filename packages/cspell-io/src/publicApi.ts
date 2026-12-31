@@ -6,9 +6,7 @@ import * as files from './file/index.js';
 import type { BufferEncoding, EncodingChain } from './models/BufferEncoding.js';
 import type { DecodableTextFileResource, FileReference, FileResource } from './models/FileResource.js';
 import type { Stats } from './models/Stats.js';
-import * as dataUrl from './node/dataUrl.js';
 import * as urls from './node/file/url.js';
-import type { TArrayBufferView } from './types.js';
 
 // These functions return the public types. The ones in `common` return the classes, which aren't public.
 
@@ -191,36 +189,4 @@ export function isFileURL(url: URL | string): boolean {
  */
 export function urlDirname(url: string | URL): URL {
     return urls.urlDirname(url);
-}
-
-/**
- * Create a `data:` URL, as a string.
- *
- * @param data - the content. A string is stored as UTF-8.
- * @param mediaType - the MIME type, such as `text/plain`.
- * @param attributes - optional attributes to add, such as `[['filename', 'words.txt']]`.
- * @deprecated There is no replacement.
- */
-export function encodeDataUrl(
-    data: string | TArrayBufferView | Uint8Array<ArrayBuffer>,
-    mediaType: string,
-    attributes?: Iterable<readonly [string, string]> | undefined,
-): string {
-    return dataUrl.encodeDataUrl(data, mediaType, attributes);
-}
-
-/**
- * Create a `data:` URL.
- *
- * @param data - the content. A string is stored as UTF-8.
- * @param mediaType - the MIME type, such as `text/plain`.
- * @param attributes - optional attributes to add, such as `[['filename', 'words.txt']]`.
- * @deprecated There is no replacement.
- */
-export function toDataUrl(
-    data: string | TArrayBufferView,
-    mediaType: string,
-    attributes?: Iterable<[string, string]> | undefined,
-): URL {
-    return dataUrl.toDataUrl(data, mediaType, attributes);
 }

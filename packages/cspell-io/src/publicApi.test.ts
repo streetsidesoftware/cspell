@@ -9,13 +9,11 @@ import {
     createTextFileResource,
     CSpellIONode,
     decodeFileResource,
-    encodeDataUrl,
     getDefaultCSpellIO,
     getStatSync,
     isFileURL,
     renameFileReference,
     renameFileResource,
-    toDataUrl,
     urlDirname,
     writeToFile,
     writeToFileIterable,
@@ -85,11 +83,5 @@ describe('deprecated functions', () => {
         expect(isFileURL('file:///words.txt')).toBe(true);
         expect(isFileURL('https://example.com/words.txt')).toBe(false);
         expect(urlDirname('file:///en/words.txt').href).toBe('file:///en/');
-    });
-
-    test('data: URLs', () => {
-        const expected = 'data:text/plain;charset=utf-8;filename=a.txt,hi';
-        expect(encodeDataUrl('hi', 'text/plain', [['filename', 'a.txt']])).toBe(expected);
-        expect(toDataUrl('hi', 'text/plain', [['filename', 'a.txt']]).href).toBe(expected);
     });
 });
