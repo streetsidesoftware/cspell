@@ -34,6 +34,7 @@ export interface VFileSystemReadFileOptions extends ContentEncodings {
      * Decodes the content.
      *
      * With `false`, the content is returned as it is stored. The encodings of the result say how to decode it.
+     *
      * @default true
      */
     decode?: boolean | undefined;
@@ -68,12 +69,16 @@ export interface VFileSystemCore {
     /**
      * Write a file.
      *
-     * A string is stored as bytes, in the text encoding at the end of the encodings of `file`, or else in `utf8`. Bytes
-     * are stored as they are. A local file with a name that ends in `.gz` is compressed, unless the content already is.
+     * - A string is stored as bytes. If the last encoding of `file` is a text encoding, that one is used, otherwise
+     *   `utf8`.
+     * - Bytes are stored as they are.
+     * - A local file with a name that ends in `.gz` is compressed, unless the content already is.
      *
      * @example
-     * const reference = await fs.writeFile(await file.encode('utf8, gzip, base64'));
+     * const file = createTextFileResource({ url, content: 'hello' });
+     * const reference = await fs.writeFile(await file.encode('utf8, gzip'));
      * const text = (await fs.readFile(reference)).getText();
+     * // text is 'hello'
      *
      * @param file - the file to write
      * @returns a file reference with the encodings that are needed to read the file.

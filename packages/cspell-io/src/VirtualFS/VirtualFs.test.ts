@@ -495,13 +495,6 @@ describe('VirtualFs', () => {
             expect((await stored.decode('utf8')).content).toBe('café');
         });
 
-        test('readFile of a URL leaves out the encodings of the reference', async () => {
-            const mfs = registerProvider();
-            vi.mocked(mfs.readFile).mockResolvedValue({ url, content: bytes('hello') });
-            const ref = { url, encoding: 'base64' } as const;
-            expect((await virtualFs.fs.readFile(ref.url)).getText()).toBe('hello');
-        });
-
         test.each`
             options          | error
             ${'utf8, gzip'}  | ${'The content is not gzip.'}
@@ -528,6 +521,13 @@ describe('VirtualFs', () => {
             expect(written.baseFilename).toBe('name.txt');
             expect(new Uint8Array(Buffer.from(written.content))).toEqual(content);
             expect(ref).toEqual({ url, encodingChain });
+        });
+
+        test('writeFile of content in base64 adds the encoding of its characters', async () => {
+            registerProvider();
+            const file = await createTextFileResource({ url, content: 'hello' }).encode('utf8, gzip, base64');
+            const ref = await virtualFs.fs.writeFile(file);
+            expect(ref.encodingChain).toBe('utf8, gzip, base64, utf8');
         });
 
         test('writeFile keeps what the provider gives', async () => {

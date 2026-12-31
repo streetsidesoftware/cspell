@@ -1,5 +1,4 @@
 import {
-    CFileResource,
     createFileReference,
     createTextFileResource,
     resolveEncodingChain,
@@ -152,7 +151,7 @@ export class WrappedProviderFs implements VFileSystemCore {
         this.logEvent('writeFile', 'start', traceID, url);
         try {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Write, 'writeFile', file.url);
-            const { content, encodingChain } = await CFileResource.from(file).encode();
+            const { content, encodingChain } = await createTextFileResource(file).encode();
             const ref = await this.fs.writeFile({ url, content, baseFilename: file.baseFilename });
             return createFileReference(ref, encodingChain);
         } catch (e) {
