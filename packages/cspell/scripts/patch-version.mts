@@ -14,6 +14,11 @@ interface PackageJson {
 const urlPackageJson = new URL('../package.json', import.meta.url);
 const urlVersionFile = new URL('../src/pkgInfo.ts', import.meta.url);
 
+async function run(): Promise<void> {
+    const pkgJson = await readPackageJson();
+    await writeVersionFile(pkgJson);
+}
+
 async function readPackageJson(): Promise<PackageJson> {
     const pkgJson = await fs.readFile(urlPackageJson, 'utf8');
     return JSON.parse(pkgJson);
@@ -38,11 +43,6 @@ export const engines: PackageJson['engines'] = { node: '${pkgJson.engines.node}'
 export const npmPackage: PackageJson = { name, version, engines };
 `;
     await fs.writeFile(urlVersionFile, fileContent);
-}
-
-async function run(): Promise<void> {
-    const pkgJson = await readPackageJson();
-    await writeVersionFile(pkgJson);
 }
 
 await run();
