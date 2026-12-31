@@ -262,11 +262,13 @@ describe('VirtualFs', () => {
         expect(result.getText()).toBe('hello');
     });
 
-    test('readFile a file that was compressed twice', async () => {
+    test('readFile decompresses a file once', async () => {
         const url = toFileURL(pathToTemp('twice.txt.gz'));
         await fsp.mkdir(new URL('.', url), { recursive: true });
-        await fsp.writeFile(url, gzipSync(gzipSync('hello')));
-        expect((await getDefaultVFileSystem().readFile(url)).getText()).toBe('hello');
+        const compressed = gzipSync('hello');
+        await fsp.writeFile(url, gzipSync(compressed));
+        const file = await getDefaultVFileSystem().readFile(url);
+        expect(Buffer.from(file.content)).toEqual(compressed);
     });
 
     test.each`

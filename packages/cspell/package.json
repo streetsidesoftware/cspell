@@ -103,7 +103,7 @@
     "test:update-snapshot": "vitest run --update",
     "test:watch": "vitest",
     "test-watch": "vitest",
-    "version": "node ./tools/patch-version.mjs && git add .",
+    "version": "node ./scripts/patch-version.mts && git add .",
     "watch": "tsdown -w",
     "watch:tsc": "tsc -p . -w"
   },
@@ -134,7 +134,7 @@
     "@types/micromatch": "^4.0.10",
     "@types/semver": "^7.8.0",
     "micromatch": "^4.0.8",
-    "minimatch": "^11.0.23"
+    "minimatch": "^11.0.28"
   },
   "engines": {
     "node": ">=22.18.0"

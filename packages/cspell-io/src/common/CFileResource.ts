@@ -235,16 +235,8 @@ function bytesFromJson(json: BytesJson): Uint8Array<ArrayBuffer> {
     return encodeString(json.data, json.encoding ?? 'base64');
 }
 
-/** Some files are compressed twice. */
-const maxDecompressPasses = 2;
-
 async function decompress(content: FileResourceContent): Promise<FileResourceContent> {
-    if (typeof content === 'string') return content;
-    let data = content;
-    for (let i = 0; i < maxDecompressPasses && isGZipped(data); ++i) {
-        data = await gunzip(data);
-    }
-    return data;
+    return typeof content !== 'string' && isGZipped(content) ? gunzip(content) : content;
 }
 
 /**
