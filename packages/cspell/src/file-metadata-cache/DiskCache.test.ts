@@ -207,6 +207,14 @@ describe('DiskCache', () => {
         });
     });
 
+    test('clears stale meta.data when a cached entry is invalid', async () => {
+        const fileEntryCache = await getFileEntryCache();
+        const descriptor = { key: __filename, ...entry(DATA), changed: true };
+        fileEntryCache.getFileDescriptor.mockResolvedValue(descriptor);
+        expect(await diskCache.get(__filename)).toBeUndefined();
+        expect(descriptor.meta?.data).toBeUndefined();
+    });
+
     afterEach(() => {
         vi.clearAllMocks();
     });

@@ -122,6 +122,9 @@ export class DiskCache<T extends object> implements FileDataCache<T> {
             !contextMatches ||
             !(await this.checkDependencies(data.d))
         ) {
+            if (meta) {
+                delete meta.data;
+            }
             return undefined;
         }
 
