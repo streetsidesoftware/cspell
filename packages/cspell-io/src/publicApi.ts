@@ -167,7 +167,7 @@ export type CSpellIONode = cspellIO.CSpellIONode;
 /**
  * Collect the values of an iterable into an array.
  *
- * @deprecated Use `toArray` from `@cspell/cspell-pipe/async` instead.
+ * @deprecated Use `toArray` from `@cspell/cspell-pipe` instead.
  */
 export function asyncIterableToArray<T>(iterable: AsyncIterable<T> | Iterable<T> | Iterable<Promise<T>>): Promise<T[]> {
     return asyncIterable.toArray(iterable);
