@@ -1,3 +1,4 @@
+import { decodeFileResource } from '../common/index.js';
 import { getDefaultCSpellIO } from '../CSpellIONode.js';
 import { toError } from '../errors/index.js';
 import type { BufferEncoding } from '../models/BufferEncoding.js';
@@ -13,8 +14,8 @@ import type { Stats } from '../models/index.js';
  * @param encoding - the encoding of the file. By default, UTF-16 is detected if possible, otherwise it uses `utf8`.
  */
 export async function readFileText(filename: string | URL, encoding?: BufferEncoding): Promise<string> {
-    const fr = await getDefaultCSpellIO().readFile(filename, encoding);
-    return fr.getText();
+    const file = await getDefaultCSpellIO().readFile(filename, encoding);
+    return (await decodeFileResource(file)).getText();
 }
 
 export async function getStat(filenameOrUri: string): Promise<Stats | Error> {

@@ -378,9 +378,17 @@ exec git diff --cached --name-only | npx cspell --no-summary --no-progress --no-
 
 Use: [`cspell-cli`](https://github.com/streetsidesoftware/cspell-cli#setup-pre-commit-hook)
 
-## Requirements
+## Compatibility
 
-CSpell needs Node 22 and above.
+CSpell runs in any of these:
+
+<!--- @@inject: static/compatibility.md#values-file=versions:compatibility.json --->
+
+- Node.js `>=22.18.0`
+- Deno `>=2.3.7`
+- Bun `>=1.3.3`
+
+<!--- @@inject-end: static/compatibility.md#values-file=versions:compatibility.json --->
 
 ## How it works
 
