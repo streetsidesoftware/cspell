@@ -61,9 +61,9 @@ source of truth.
 - `encodingChain` is an optional field of `FileReference`. `FileResource`, `TextFileResource`, and
   `DecodableTextFileResource` extend it. So a write accepts a chain and gives one back, and a read accepts a reference
   with one, without new types.
-- A read through the virtual file system has its own options. They add `decode` and `encodingChain` to the ones that
-  it shares with `CSpellIO`. `encoding` stays one encoding there too, and is the end of the chain. As a short form, a
-  read also accepts a chain in place of the options, such as `readFile(url, 'utf8, gzip')`.
+- A read through the virtual file system has its own options. They add `decode` and `encodingChain` to the ones that it
+  shares with `CSpellIO`. `encoding` stays one encoding there too, and is the end of the chain in the options. As a
+  short form, a read also accepts a chain in place of the options, such as `readFile(url, 'utf8, gzip')`.
 - `renameFileResource` and `renameFileReference` keep the chain. Code outside this repo that copies the known fields
   one by one loses it.
 - In a read with `decode: false`, what the caller gives is in `encodingChain`, and an `encoding` that the host gives
@@ -86,8 +86,9 @@ source of truth.
 - Gzip is the only compression in `cspell-io`, and no other is planned. What the design says about other compression is
   for when one is added.
 - The `charset` that a server sends isn't used, as today.
-- A host names an encoding that it added when the file is read. The encoding and the chain in the reference that a
-  host gives back from a write aren't used. If a host repeats what the caller gives, it is decoded twice.
+- A host names an encoding that it added when the file is read. The encoding and the chain in the reference that a host
+  gives back from a write aren't used. If a host repeats what the caller gives, it is decoded twice. The same goes for a
+  caller who repeats what the reference says.
 - The reference that a write through the virtual file system gives back has the chain `utf8` for a string without an
   encoding. Its `encoding` is empty, because a write uses `encode`. After a write to a `.gz` file, the chain doesn't
   say `gzip`, because a read recognizes it.
@@ -117,9 +118,10 @@ source of truth.
   and a file resource in `base64` become `utf8, gzip, base64`. Unlike in `decode`, gzip between the two has to be named,
   because they become one chain. To change an encoding, create a file resource from an object. In v10.7.0, the encoding
   replaced the one in the file resource, because there was only one field.
-- An encoding or a chain in the options of a read is added before the ones in the file reference, for the same reason.
-  The host's part comes last. Before, the encoding in the options replaced the one in the reference, because there was
-  no way to express both. Nothing in cspell passes both.
+- An encoding or a chain in the options of a read through the virtual file system is added before the ones in the file
+  reference, for the same reason. The host's part comes last. Before, the encoding in the options replaced the one in
+  the reference, because there was no way to express both. `CSpellIO.readFile` still replaces it, because it doesn't
+  know about chains. Nothing in cspell passes both.
 - `encoding` is never calculated from the chain. It is what was given, and it is the end of the chain. `decode` and
   `encode` merge it into `encodingChain`, and leave it empty.
 - The virtual file system is where content is decoded and encoded, and where callers can be given more. So
