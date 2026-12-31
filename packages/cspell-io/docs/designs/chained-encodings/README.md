@@ -8,8 +8,9 @@ that uses the package can turn a file resource into the data it needs, in the fo
 - **The `DecodableTextFileResource` interface gets the two methods.** The interface is the public API. `CFileResource`
   implements it, and isn't public itself.
 - **A read decodes by default**, with the same `decode` method.
-- **A file resource gets a field for a chain, next to its encoding.** The chain holds every known encoding that was
-  applied to the content, in order. The two methods need that to be clear about what they do.
+- **A file resource and a file reference get an optional field for a chain, next to the encoding.** The chain holds
+  every known encoding that was applied to the content, in order. The two methods need that to be clear about what
+  they do.
 
 The change stops at `cspell-io`. Code in other packages that packs or unpacks content by hand can move over later.
 
@@ -107,8 +108,7 @@ as `utf8`.
 **There are two fields:**
 
 - **`encoding`** holds one encoding, as it was given. This is the field that exists today, and it doesn't change.
-- **`encodingChain`** is new, and holds a chain. The file resources that have `decode` and `encode` have it, and so
-  does the reference that a [write](#writing) gives back.
+- **`encodingChain`** is new and optional, and holds a chain. A file reference has the same two fields.
 
 **Together they are one chain, and `encoding` is the end of it.** In this design, the chain of a file resource means
 both fields.
@@ -124,8 +124,10 @@ the chain       'utf8, gzip, base64'
 empty. What is left to decode, if anything, is in `encodingChain`. Other functions that copy a file resource or a
 reference keep both fields.
 
-**So only one layer has to know about chains.** What is below the virtual file system gives back an ordinary file
-resource, with one encoding if it knows one. Nothing changes for it. The virtual file system merges that into the chain.
+**So only one layer has to know about chains: the virtual file system.** What is below it gives back a file resource
+with what it knows, often nothing or one encoding, and gets only bytes to store. The virtual file system merges what
+comes back into the chain, and adds what it knows. The field is optional, so code that reads or stores files for
+`cspell-io` works without it.
 
 **Code that only knows `encoding` isn't told anything wrong.** When the content has a chain that was merged, `encoding`
 is empty, which means that the encoding is unknown.
@@ -474,9 +476,9 @@ fields are empty.
 that `gzip` in a call to `decode` on the result is an error, because the content isn't gzip anymore.
 
 **The caller and the host each know a part of the chain.** The caller knows what the content is, and can give a chain,
-in an option of its own next to `encoding`. The host can know what was done to it on the way, and can name one
-encoding. The caller's part is at the beginning, and the host's part is at the end. A host may know nothing, and give
-back only bytes.
+in an option of its own next to `encoding`. The host can know what was done to it on the way, and can name that, as
+one encoding or as a chain. The caller's part is at the beginning, and the host's part is at the end. A host may know
+nothing, and give back only bytes.
 
 **The host isn't given the caller's part.** It can come from a third party. If it were given the encoding, nobody could
 tell whether it had been applied or ignored.
@@ -492,8 +494,8 @@ The write has no encoding rules of its own.
 a name that ends in `.gz` compresses the content, unless it already is compressed.
 
 **A write gives back a reference that holds what is needed to read the file.** Stored bytes don't say how they are
-encoded, so that information would be lost. The host isn't told it, so `cspell-io` adds it. The reference gets a field
-for the chain, next to its encoding, the same as a file resource.
+encoded, so that information would be lost. The host isn't told it, so `cspell-io` adds it. It goes in the chain of
+the reference.
 
 **So a read undoes a write.** A read of that reference uses its chain, and gives the text or the data back:
 

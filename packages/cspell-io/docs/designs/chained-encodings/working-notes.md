@@ -19,8 +19,8 @@ source of truth.
       and hex work there.
 - [x] Add encoding chains: the type of a chain, and functions that decode and encode one, with gzip ([#9956]).
 - [ ] Use them everywhere, in one pull request: [#9971].
-  - [ ] `DecodableTextFileResource` gets `encodingChain`, `decode`, and `encode`. The package exports the type of a
-        chain. The types of what is below the virtual file system stay as they are.
+  - [ ] `FileReference` gets an optional `encodingChain`. `DecodableTextFileResource` gets `decode` and `encode`. The
+        package exports the type of a chain. No other type of what is below the virtual file system changes.
   - [ ] `getBytes()` uses `decode`.
   - [ ] A read through the virtual file system uses `decode`, has the `decode` option, and accepts a chain. `CSpellIO`
         stops decoding. `decodeFileResource` calls `decode`.
@@ -35,6 +35,8 @@ source of truth.
 
 ## Ideas for later
 
+- A capability flag, for `CSpellIO` or a provider that supports chains itself. The virtual file system then doesn't
+  have to decode and encode for it.
 - An option for `decode` that says how many decoding steps to take. For example, one step in `gzip, base64` decodes the
   base64, and keeps the gzip.
 - `isCompressed()`, to tell whether the content is compressed. It isn't needed now, because `decode` handles compression
@@ -47,16 +49,16 @@ source of truth.
   bytes before and after a file resource is decoded, except when the result is gzip data. `getBytes()` on that decodes
   the gzip.
 - The type of a chain is `EncodingChain`, and the package exports it.
-- The virtual file system needs its own types for a reference and for what a write accepts. They are a `FileReference`
-  and a `FileResource` with an optional `encodingChain`. A write accepts and gives back a chain, and a read accepts a
-  reference with one.
+- `encodingChain` is an optional field of `FileReference`. `FileResource`, `TextFileResource`, and
+  `DecodableTextFileResource` extend it. So a write accepts a chain and gives one back, and a read accepts a reference
+  with one, without new types.
 - A read through the virtual file system has its own options. They add `decode` and `encodingChain` to the ones that
   it shares with `CSpellIO`. `encoding` stays one encoding there too, and is the end of the chain. As a short form, a
   read also accepts a chain in place of the options, such as `readFile(url, 'utf8, gzip')`.
 - `renameFileResource` and `renameFileReference` keep the chain. Code outside this repo that copies the known fields
   one by one loses it.
-- `encodingChain` is optional. In a read with `decode: false`, what the caller gives is in `encodingChain`, and what
-  the host gives stays in `encoding`.
+- In a read with `decode: false`, what the caller gives is in `encodingChain`, and an `encoding` that the host gives
+  stays in `encoding`. When the host gives a chain, it is added to the end of `encodingChain`.
 - `createTextFileResource` keeps `encoding` and `encodingChain` as they are in the file resource that it is given.
   They aren't merged until `decode` or `encode` is called. When the caller also gives an encoding, it replaces both,
   because it says what the content is.
@@ -100,9 +102,10 @@ source of truth.
 - The chain has its own field, `encodingChain`, next to `encoding`. Before, the design put the chain in `encoding`.
   That gave one field two meanings, and every type that has it would change, also for people who write their own
   `CSpellIO` or provider.
-- The released types of a file reference and a file resource stay as they are, and so do the types of `CSpellIO` and
-  the providers. `encodingChain` is only in types of the virtual file system and in `DecodableTextFileResource`, which
-  isn't released yet.
+- `encodingChain` is optional in the types that all layers share. Code that was written before it still compiles,
+  because it can leave the field out. Changing the type of `encoding` would break that code. The lower layers don't
+  have to use the field: a write sends them only bytes, and the virtual file system adds the chain to what comes back.
+  When code gives `CSpellIO` a chain, it is ignored.
 - `encoding` is never calculated from the chain. It is what was given, and it is the end of the chain. `decode` and
   `encode` merge it into `encodingChain`, and leave it empty.
 - The virtual file system is where content is decoded and encoded, and where callers can be given more. So
@@ -119,7 +122,7 @@ source of truth.
 - What `getText()` gives after a read with `CSpellIO` is different from v10.7.0. Compressed content is given as
   base64, and the encoding that was named isn't used. There is no error. Code that reads this way calls
   `decodeFileResource` first. In cspell, nothing outside `cspell-io` reads this way.
-- `CSpellIO` is a low-level interface, and doesn't know about encoding chains. Its types and its writes stay as they
+- `CSpellIO` is a low-level interface, and doesn't know about encoding chains. Its methods and its writes stay as they
   are. Code that uses `CSpellIO` directly encodes the content first and passes on the bytes. After a read, it uses
   `createTextFileResource` or `decodeFileResource`.
 
