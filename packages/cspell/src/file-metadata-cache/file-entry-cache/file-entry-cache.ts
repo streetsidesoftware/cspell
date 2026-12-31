@@ -22,7 +22,7 @@ export async function createFromFile(
 class ImplFileEntryCache implements FileEntryCache {
     readonly cache: FlatCache<Meta>;
     readonly useChecksum: boolean;
-    readonly #normalizedEntries: Map<string, CacheEntry> = new Map();
+    readonly #normalizedEntries: Map<string, SeenEntry> = new Map();
 
     /**
      * To enable relative paths as the key with current working directory
@@ -59,6 +59,9 @@ class ImplFileEntryCache implements FileEntryCache {
     }
 
     async getFileDescriptor(file: string): Promise<FileDescriptor> {
+        const seen = this.#normalizedEntries.get(this.#getFileKey(file));
+        if (seen) return seen;
+
         let fstat: Stats;
 
         try {
@@ -77,37 +80,17 @@ class ImplFileEntryCache implements FileEntryCache {
 
     #getFileDescriptorUsingMtimeAndSize(file: string, fstat: Stats): FileDescriptor {
         const key = this.#getFileKey(file);
-        let meta = this.cache.get(key);
-        const cacheExists = !!meta;
+        const cached = this.cache.get(key);
+        const size = fstat.size;
+        const mtime = fstat.mtime.getTime();
+        const isSame = cached?.size === size && cached.mtime === mtime;
 
-        const cSize = fstat.size;
-        const cTime = fstat.mtime.getTime();
-
-        let isDifferentDate;
-        let isDifferentSize;
-
-        if (meta) {
-            isDifferentDate = cTime !== meta.mtime;
-            isDifferentSize = cSize !== meta.size;
-        } else {
-            meta = { size: cSize, mtime: cTime };
-        }
-
-        const nEntry = {
-            key,
-            changed: !cacheExists || isDifferentDate || isDifferentSize,
-            meta,
-        };
-
-        this.#normalizedEntries.set(key, nEntry);
-
-        return nEntry;
+        return this.#addEntry(key, isSame ? cached : undefined, { size, mtime });
     }
 
     async #getFileDescriptorUsingChecksum(file: string): Promise<FileDescriptor> {
         const key = this.#getFileKey(file);
-        let meta = this.cache.get(key);
-        const cacheExists = !!meta;
+        const cached = this.cache.get(key);
 
         let contentBuffer;
         try {
@@ -116,24 +99,20 @@ class ImplFileEntryCache implements FileEntryCache {
             contentBuffer = '';
         }
 
-        let isDifferent = true;
         const hash = this.#getHash(contentBuffer);
 
-        if (meta) {
-            isDifferent = hash !== meta.hash;
-        } else {
-            meta = { hash };
-        }
+        return this.#addEntry(key, cached?.hash === hash ? cached : undefined, { hash });
+    }
 
-        const nEntry = {
-            key,
-            changed: !cacheExists || isDifferent,
-            meta,
-        };
-
-        this.#normalizedEntries.set(key, nEntry);
-
-        return nEntry;
+    /**
+     * Add the entry for a file seen in this run.
+     *
+     * A changed file starts with new meta data. The cached meta data can hold a result for the old content.
+     */
+    #addEntry(key: string, unchangedMeta: Meta | undefined, newMeta: Meta): SeenEntry {
+        const entry = { key, changed: !unchangedMeta, meta: unchangedMeta ?? newMeta };
+        this.#normalizedEntries.set(key, entry);
+        return entry;
     }
 
     /**
@@ -154,45 +133,15 @@ class ImplFileEntryCache implements FileEntryCache {
         await this.cache.destroy();
     }
 
-    async #getMetaForFileUsingCheckSum(cacheEntry: CacheEntry): Promise<Meta> {
-        const filePath = this.resolveKeyToFile(cacheEntry.key);
-        const contentBuffer = await fs.readFile(filePath);
-        const hash = this.#getHash(contentBuffer);
-        const meta: Meta = { ...cacheEntry.meta, hash };
-        delete meta.size;
-        delete meta.mtime;
-        return meta;
-    }
-
-    async #getMetaForFileUsingMtimeAndSize(cacheEntry: CacheEntry): Promise<Meta> {
-        const filePath = this.resolveKeyToFile(cacheEntry.key);
-        const stat = await fs.stat(filePath);
-        const meta = { ...cacheEntry.meta, size: stat.size, mtime: stat.mtime.getTime() };
-        delete meta.hash;
-        return meta;
-    }
-
     /**
-     * Sync the files and persist them to the cache
+     * Persist the files seen in this run to the cache.
      */
     async reconcile(): Promise<void> {
-        await this.removeNotFoundFiles();
-
         for (const [entryKey, cacheEntry] of this.#normalizedEntries.entries()) {
-            try {
-                const meta = this.useChecksum
-                    ? await this.#getMetaForFileUsingCheckSum(cacheEntry)
-                    : await this.#getMetaForFileUsingMtimeAndSize(cacheEntry);
-                this.cache.set(entryKey, meta);
-            } catch (error) {
-                // If the file does not exists we don't save it
-                // other errors are just thrown
-                if (!isNodeError(error) || error.code !== 'ENOENT') {
-                    throw error;
-                }
-            }
+            this.cache.set(entryKey, cacheEntry.meta);
         }
 
+        await this.removeNotFoundFiles();
         await this.cache.save();
     }
 
@@ -247,9 +196,19 @@ interface CacheEntry {
     meta?: Meta | undefined;
 }
 
+/** The entry of a file that was found. */
+interface SeenEntry extends CacheEntry {
+    meta: Meta;
+}
+
 export type FileDescriptor = Readonly<CacheEntry>;
 
 export interface FileEntryCache {
+    /**
+     * Get a file's descriptor, as the file was when it was first asked for.
+     *
+     * Ask for it before reading the file. If the file is edited later in the run, the next run sees it as changed.
+     */
     getFileDescriptor(file: string): Promise<FileDescriptor>;
 
     /**
@@ -258,7 +217,7 @@ export interface FileEntryCache {
     destroy(): Promise<void>;
 
     /**
-     * Sync the files and persist them to the cache
+     * Persist the files seen in this run to the cache.
      */
     reconcile(): Promise<void>;
 }
