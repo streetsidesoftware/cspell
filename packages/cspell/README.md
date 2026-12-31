@@ -378,7 +378,7 @@ exec git diff --cached --name-only | npx cspell --no-summary --no-progress --no-
 
 Use: [`cspell-cli`](https://github.com/streetsidesoftware/cspell-cli#setup-pre-commit-hook)
 
-## Requirements
+## Compatibility
 
 CSpell runs in any of these:
 
