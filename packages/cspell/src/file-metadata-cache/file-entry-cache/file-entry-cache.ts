@@ -59,7 +59,8 @@ class ImplFileEntryCache implements FileEntryCache {
     }
 
     async getFileDescriptor(file: string): Promise<FileDescriptor> {
-        const seen = this.#normalizedEntries.get(this.#getFileKey(file));
+        const key = this.#getFileKey(file);
+        const seen = this.#normalizedEntries.get(key);
         if (seen) return seen;
 
         let fstat: Stats;
@@ -67,19 +68,18 @@ class ImplFileEntryCache implements FileEntryCache {
         try {
             fstat = await fs.stat(file);
         } catch (error) {
-            this.#removeEntry(file);
+            this.#removeEntry(key);
             return { key: file, notFound: true, err: toError(error) };
         }
 
         if (this.useChecksum) {
-            return this.#getFileDescriptorUsingChecksum(file);
+            return this.#getFileDescriptorUsingChecksum(key, file);
         }
 
-        return this.#getFileDescriptorUsingMtimeAndSize(file, fstat);
+        return this.#getFileDescriptorUsingMtimeAndSize(key, fstat);
     }
 
-    #getFileDescriptorUsingMtimeAndSize(file: string, fstat: Stats): FileDescriptor {
-        const key = this.#getFileKey(file);
+    #getFileDescriptorUsingMtimeAndSize(key: string, fstat: Stats): FileDescriptor {
         const cached = this.cache.get(key);
         const size = fstat.size;
         const mtime = fstat.mtime.getTime();
@@ -88,10 +88,7 @@ class ImplFileEntryCache implements FileEntryCache {
         return this.#addEntry(key, isSame ? cached : undefined, { size, mtime });
     }
 
-    async #getFileDescriptorUsingChecksum(file: string): Promise<FileDescriptor> {
-        const key = this.#getFileKey(file);
-        const cached = this.cache.get(key);
-
+    async #getFileDescriptorUsingChecksum(key: string, file: string): Promise<FileDescriptor> {
         let contentBuffer;
         try {
             contentBuffer = await fs.readFile(file);
@@ -99,6 +96,7 @@ class ImplFileEntryCache implements FileEntryCache {
             contentBuffer = '';
         }
 
+        const cached = this.cache.get(key);
         const hash = this.#getHash(contentBuffer);
 
         return this.#addEntry(key, cached?.hash === hash ? cached : undefined, { hash });
@@ -119,8 +117,7 @@ class ImplFileEntryCache implements FileEntryCache {
      * Remove an entry from the file-entry-cache. Useful to force the file to still be considered
      * modified the next time the process is run
      */
-    #removeEntry(file: string): void {
-        const key = this.#getFileKey(file);
+    #removeEntry(key: string): void {
         this.#normalizedEntries.delete(key);
         this.cache.removeKey(key);
     }
