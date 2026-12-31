@@ -13,8 +13,9 @@ source of truth.
 - [#9971] was the rest in one pull request. It is a draft, and nothing is built from it anymore.
 - `CSpellIO` no longer decodes ([#9975]), and a file is decompressed only once ([#9977]).
 - File resources understand chains ([#9981]).
-- One piece is left, and it is being built: [#9984]. The virtual file system uses chains to read and write. It also adds
-  `createFileReference` and the public `with`.
+- The virtual file system uses chains to read and write ([#9984]). That pull request also added `createFileReference`
+  and the public `with`.
+- What is left is encoding and decoding in a browser, and the description of [#9931].
 
 ## To do
 
@@ -22,25 +23,25 @@ source of truth.
 - [ ] Test compressing in a browser. It is written to work there, but `encode` can't be loaded in a browser until base64
       and hex work there.
 - [x] Add encoding chains: the type of a chain, and functions that decode and encode one, with gzip ([#9956]).
-- [ ] Use them everywhere.
+- [x] Use them everywhere.
   - [x] `FileReference` gets an optional `encodingChain`, and so do the types that extend it.
         `DecodableTextFileResource` gets `decode` and `encode`. The package exports the type of a chain. Nothing else
         in the types below the virtual file system changes ([#9981]).
   - [x] `getBytes()` and `decodeFileResource` use `decode` ([#9981]).
   - [x] `CSpellIO` stops decoding ([#9975]).
   - [x] `decodeFileResource` decompresses only one layer that isn't named ([#9977]).
-  - [ ] A read through the virtual file system uses `decode`, has the `decode` option, and accepts a chain.
-  - [ ] `DecodableTextFileResource` gets `with`. The class already has it.
-  - [ ] Add `createFileReference`. The virtual file system uses it to read and write.
-  - [ ] A write through the virtual file system uses `encode`. The host gets only bytes. The reference gets the chain,
-        and a read uses it. A write with `CSpellIO` stays as it is.
+  - [x] A read through the virtual file system uses `decode`, has the `decode` option, and accepts a chain ([#9984]).
+  - [x] `DecodableTextFileResource` gets `with` ([#9984]).
+  - [x] Add `createFileReference`. The virtual file system uses it to read and write ([#9984]).
+  - [x] A write through the virtual file system uses `encode`. The host gets only bytes. The reference gets the chain,
+        and a read uses it. A write with `CSpellIO` stays as it is ([#9984]).
   - [x] `getText()` doesn't decode, and doesn't use the encoding of the file resource ([#9981]).
   - [x] `cspell-gitignore` stops naming `utf8` when it reads `.gitignore` and `.gitmodules`. It doesn't know their
         encoding. A UTF-16 `.gitignore` with a byte order mark works today, and keeps working ([#9974]).
 - [ ] Update the description of [#9931] before the next release. It is used in the release notes.
   - After [#9975] and [#9981], these parts are different: a read with `CSpellIO`, which includes the error for a damaged
     file, `getText()`, `getBytes()`, gzip inside base64, the encoding after a read, and a text encoding that is named.
-  - [#9984] changes more of what it says about a read, and about providers.
+  - [#9984] changed more of what it says about a read, and about providers.
   - The descriptions of [#9931], [#9981], and [#9984] are all in the release notes, so they must not contradict each
     other.
 
@@ -156,7 +157,8 @@ source of truth.
 
 ### Today's behavior that the design has to account for
 
-What is said here about file resources is how they were before [#9981].
+What is said here about file resources is how they were before [#9981]. What is said about the virtual file system is
+how it was before [#9984].
 
 - Before [#9977], gzip in gzip was decompressed too. In v10.7.0, `getText()` decompressed every layer, and `getBytes()`
   one. After [#9931], a read decompressed two. Now it is one layer, so a word list that was compressed twice is an
