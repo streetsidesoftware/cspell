@@ -1,14 +1,13 @@
-import assert from 'node:assert';
 import { promises as fs } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 import type { CSpellSettings } from '@cspell/cspell-types';
-import { toFileDirURL, urlRelative } from '@cspell/url';
+import { toFileDirURL, toFilePathOrHref, urlRelative } from '@cspell/url';
 import type { CSpellConfigFile } from 'cspell-config-lib';
 import { isCfgArrayNode, MutableCSpellConfigFile } from 'cspell-config-lib';
 
-import { toError } from '../util/errors.js';
+import { applicationAssert, ApplicationError } from '../util/errors.js';
 
 async function fileExists(url: URL): Promise<boolean> {
     if (url.protocol !== 'file:') {
@@ -17,10 +16,8 @@ async function fileExists(url: URL): Promise<boolean> {
     try {
         const stats = await fs.stat(url);
         return stats.isFile();
-    } catch (e) {
-        const err = toError(e);
-        if (err.code === 'ENOENT') return false;
-        throw e;
+    } catch {
+        return false;
     }
 }
 
@@ -41,6 +38,7 @@ export async function resolveImports(configFile: CSpellConfigFile, imports: stri
     const _imports: string[] = [];
 
     for (const imp of imports) {
+        applicationAssert(URL.canParse(imp, fromCurrentDir.href), `Cannot resolve import: ${imp}`);
         const url = new URL(imp, fromCurrentDir);
         if (url.protocol !== 'file:') {
             _imports.push(imp);
@@ -64,7 +62,7 @@ export async function resolveImports(configFile: CSpellConfigFile, imports: stri
             _imports.push(imp);
             continue;
         }
-        throw new Error(`Cannot resolve import: ${imp}`);
+        throw new ApplicationError(`Cannot resolve import: ${imp}`);
     }
 
     return _imports;
@@ -80,7 +78,7 @@ function addImportsToMutableConfigFile(
         configFile.setValue('import', [importNode.value]);
         importNode = configFile.getNode('import', []);
     }
-    assert(isCfgArrayNode(importNode));
+    applicationAssert(isCfgArrayNode(importNode), notAListMessage(configFile, 'import'));
     const knownImports = new Set(importNode.value);
     for (const imp of resolvedImports) {
         if (knownImports.has(imp)) continue;
@@ -109,7 +107,6 @@ export async function addImportsToConfigFile(
             configFile.setComment('import', comment);
         }
     }
-    assert(Array.isArray(importNode));
     const knownImports = new Set(importNode);
     for (const imp of resolvedImports) {
         if (knownImports.has(imp)) continue;
@@ -137,7 +134,7 @@ export function addDictionariesToConfigFile(
     if (configFile instanceof MutableCSpellConfigFile) {
         const found = configFile.getValue('dictionaries');
         const dicts = configFile.getNode('dictionaries', []);
-        assert(isCfgArrayNode(dicts));
+        applicationAssert(isCfgArrayNode(dicts), notAListMessage(configFile, 'dictionaries'));
         const knownDicts = new Set(dicts.value);
         for (const dict of dictionaries) {
             if (!knownDicts.has(dict)) {
@@ -153,6 +150,7 @@ export function addDictionariesToConfigFile(
     }
     const settings = configFile.settings;
     const dicts = settings.dictionaries || [];
+    applicationAssert(Array.isArray(dicts), notAListMessage(configFile, 'dictionaries'));
     const knownDicts = new Set(dicts);
     for (const dict of dictionaries) {
         if (!knownDicts.has(dict)) {
@@ -161,4 +159,8 @@ export function addDictionariesToConfigFile(
         }
     }
     setConfigFieldValue(configFile, 'dictionaries', dicts, comment);
+}
+
+function notAListMessage(configFile: CSpellConfigFile, key: keyof CSpellSettings): string {
+    return `The "${key}" setting is not a list in config file: "${toFilePathOrHref(configFile.url)}"`;
 }

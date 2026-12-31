@@ -1,13 +1,14 @@
 import fs from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 
 import type { CSpellSettings } from '@cspell/cspell-types';
-import { cleanUrl, toFileDirURL, toFileURL, urlRelative } from '@cspell/url';
+import { cleanUrl, toFileDirURL, toFilePathOrHref, toFileURL, urlRelative } from '@cspell/url';
 import type { CSpellConfigFile, CSpellConfigFileReaderWriter } from 'cspell-config-lib';
 import { createReaderWriter, cspellConfigFileSchema } from 'cspell-config-lib';
 import { defaultConfigFilenames } from 'cspell-lib';
 
 import { console } from '../console.js';
-import { applicationAssert, toApplicationError } from '../util/errors.js';
+import { applicationAssert, ApplicationError, toApplicationError, toError } from '../util/errors.js';
 import { addDictionariesToConfigFile, addImportsToConfigFile } from './adjustConfig.js';
 import { applyValuesToConfigFile } from './config.js';
 import type { CommentConfig } from './constants.js';
@@ -35,13 +36,18 @@ export async function configInit(options: InitOptions): Promise<void> {
     const url = importFile ? determineFileNameURL({}) : (existingConfig ?? determineFileNameURL(options));
     const configFile = await createConfigFile(rw, url);
     const hasSettings = !!importFile || Object.keys(configFile.settings).length > 0;
-    await applyOptionsToConfigFile(configFile, withImportFile(options, importFile), hasSettings);
-    await fs.mkdir(new URL('./', configFile.url), { recursive: true });
+    try {
+        await applyOptionsToConfigFile(configFile, withImportFile(options, importFile), hasSettings);
+        await fs.mkdir(new URL('./', configFile.url), { recursive: true });
 
-    if (options.stdout) {
-        console.stdoutChannel.write(rw.serialize(configFile));
-    } else {
-        await rw.writeConfig(configFile);
+        if (options.stdout) {
+            console.stdoutChannel.write(rw.serialize(configFile));
+        } else {
+            await rw.writeConfig(configFile);
+        }
+    } catch (e) {
+        if (e instanceof ApplicationError) throw e;
+        throw toApplicationError(e, `Failed to write config file: ${toError(e).message}`);
     }
 }
 
@@ -167,7 +173,10 @@ function configToWritableUrl(filename: string): URL {
 
 function parseConfigUrl(filename: string): URL {
     try {
-        return toFileURL(filename);
+        const url = toFileURL(filename);
+        // Not every file URL is a path on this platform. A host is only allowed on Windows.
+        if (url.protocol === 'file:') fileURLToPath(url);
+        return url;
     } catch (e) {
         throw toApplicationError(e, `Invalid config file URL: "${filename}"`);
     }
@@ -196,11 +205,17 @@ function getDefaultContent(url: URL): string {
 }
 
 async function createConfigFile(rw: CSpellConfigFileReaderWriter, url: URL): Promise<CSpellConfigFile> {
-    if (url.pathname.endsWith('package.json')) {
-        return rw.readConfig(url);
+    const content = await fs.readFile(url, 'utf8').catch((e) => {
+        if (!url.pathname.endsWith('package.json')) return getDefaultContent(url);
+        throw toApplicationError(e, `Failed to read config file: ${toError(e).message}`);
+    });
+
+    try {
+        const configFile = rw.parse({ url, content });
+        // Broken YAML is parsed without an error, but it can't be serialized.
+        rw.serialize(configFile);
+        return configFile;
+    } catch (e) {
+        throw toApplicationError(e, `Unable to parse config file: "${toFilePathOrHref(url)}"`);
     }
-
-    const content = await fs.readFile(url, 'utf8').catch(() => getDefaultContent(url));
-
-    return rw.parse({ url, content });
 }
