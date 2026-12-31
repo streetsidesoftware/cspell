@@ -8,6 +8,9 @@ export interface CSpellIO {
      * The content isn't decoded. Use `decodeFileResource` before getting the text of a file that can be compressed, or
      * that is read with an encoding.
      *
+     * The `url` of a file that is read from a `data:` URL doesn't have the data, such as
+     * `data:text/plain;filename=words.txt`. The data is only in `content`.
+     *
      * @param urlOrFilename - uri of the file to read
      * @param options - optional options for reading the file.
      */

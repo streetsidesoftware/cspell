@@ -579,7 +579,7 @@ describe('VirtualFs', () => {
             ${gzipDataUrl('words.txt.gz', 'compressed\n').href}        | ${'compressed\n'}        | ${'words.txt.gz'}
         `('readFile $url', async ({ url, content, baseFilename }) => {
             const file = await virtualFs.fs.readFile(new URL(url));
-            expect(file.url.href).toBe(url);
+            expect(file.url.href).not.toContain(',');
             expect(file.getText()).toBe(content);
             expect(file.baseFilename).toBe(baseFilename);
         });
@@ -606,6 +606,21 @@ describe('VirtualFs', () => {
                 expect(file.baseFilename).toBe(expected);
             },
         );
+
+        test('a file that was read has its data only in the content', async () => {
+            const fs = virtualFs.fs;
+            const url = new URL(
+                `data:text/javascript;filename=a.js;base64,${Buffer.from('export {}').toString('base64')}`,
+            );
+            const file = await fs.readFile(url);
+            expect(file.url.href).toBe('data:text/javascript;filename=a.js');
+            expect(file.getText()).toBe('export {}');
+            await expect(fs.readFile(file.url)).rejects.toThrow('Not a data url');
+
+            const ref = await fs.writeFile(file);
+            expect(ref.baseFilename).toBe('a.js');
+            expect((await fs.readFile(ref)).getText()).toBe('export {}');
+        });
 
         test('stat', async () => {
             const stat = await virtualFs.fs.stat(new URL('data:text/plain;base64,Y2Fmw6k='));

@@ -2,7 +2,14 @@
 import { describe, expect, test } from 'vitest';
 
 import { pathToSample } from '../test/test.helper.js';
-import { decodeDataUrl, encodeDataUrl, encodeDataUrlFromFile, guessMimeType, toDataUrl } from './dataUrl.js';
+import {
+    decodeDataUrl,
+    encodeDataUrl,
+    encodeDataUrlFromFile,
+    guessMimeType,
+    removeDataFromUrl,
+    toDataUrl,
+} from './dataUrl.js';
 
 const sc = (m: string) => expect.stringContaining(m);
 
@@ -32,6 +39,19 @@ describe('dataUrl', () => {
     `('encodeDataUrl $url', ({ url, expected }) => {
         const data = decodeDataUrl(url);
         expect(data).toEqual(expected);
+    });
+
+    test.each`
+        url                                                    | expected
+        ${'data:,hello'}                                       | ${'data:'}
+        ${'data:;base64,aGk='}                                 | ${'data:'}
+        ${'data:text/plain,a,b;base64,c'}                      | ${'data:text/plain'}
+        ${'data:text/javascript;filename=a.js,export {}'}      | ${'data:text/javascript;filename=a.js'}
+        ${'data:application/wasm;filename=a.wasm;base64,AGFz'} | ${'data:application/wasm;filename=a.wasm'}
+        ${'data:text/plain;charset=utf8;filename=a%2Cb.txt,1'} | ${'data:text/plain;charset=utf8;filename=a%2Cb.txt'}
+        ${'data:text/plain;filename=a.txt'}                    | ${'data:text/plain;filename=a.txt'}
+    `('removeDataFromUrl $url', ({ url, expected }) => {
+        expect(removeDataFromUrl(new URL(url)).href).toBe(expected);
     });
 
     test.each`

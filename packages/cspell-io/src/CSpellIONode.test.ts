@@ -12,6 +12,7 @@ import { describe, expect, test } from 'vitest';
 import { isGZipped } from './common/encode-decode.js';
 import { createTextFileResource, decodeFileResource, renameFileResource } from './common/index.js';
 import { CSpellIONode } from './CSpellIONode.js';
+import { removeDataFromUrl } from './node/dataUrl.js';
 import { toFileURL } from './node/file/url.js';
 import { RequestFsReadFile } from './requests/index.js';
 import { makePathToFile, pathToSample as ps, pathToTemp } from './test/test.helper.js';
@@ -35,7 +36,7 @@ describe('CSpellIONode', () => {
     `('readFile $filename', async ({ filename, content, baseFilename }) => {
         const cspellIo = new CSpellIONode();
         const url = toFileURL(filename);
-        const expected = { url, content, baseFilename };
+        const expected = { url: url.protocol === 'data:' ? removeDataFromUrl(url) : url, content, baseFilename };
         const result = await cspellIo.readFile(filename);
         expect(result.url).toEqual(expected.url);
         expect((await decodeFileResource(result)).getText()).toEqual(expected.content);

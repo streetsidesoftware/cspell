@@ -89,6 +89,16 @@ export function decodeDataUrl(url: string | URL): DecodedDataUrl {
     return { mediaType, data, encoding, attributes };
 }
 
+/**
+ * Keep only what describes the data, such as `data:text/plain;filename=words.txt`.
+ *
+ * `;base64` is removed too, because it says how the data was stored in the URL.
+ */
+export function removeDataFromUrl(url: URL): URL {
+    const [head] = url.href.split(',', 1);
+    return new URL(head.replace(/;base64$/, ''));
+}
+
 export async function encodeDataUrlFromFile(
     path: string | URL,
     mediaType?: string,

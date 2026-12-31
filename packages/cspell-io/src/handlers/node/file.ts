@@ -15,7 +15,7 @@ import { assert } from '../../errors/assert.js';
 import { toError } from '../../errors/index.js';
 import type { BufferEncoding, DirEntry, FileReference, Stats } from '../../models/index.js';
 import { FileType } from '../../models/index.js';
-import { decodeDataUrl, guessMimeType, toDataUrl } from '../../node/dataUrl.js';
+import { decodeDataUrl, guessMimeType, removeDataFromUrl, toDataUrl } from '../../node/dataUrl.js';
 import { fetchURL } from '../../node/file/fetch.js';
 import { getStatHttp } from '../../node/file/stat.js';
 import { urlBasename } from '../../node/file/url.js';
@@ -95,7 +95,9 @@ const handleRequestFsReadFileData = RequestFsReadFile.createRequestHandler(
     (req: RequestFsReadFile, next) => {
         const { url, encoding } = req.params;
         if (url.protocol !== 'data:') return next(req);
-        return createResponse(readDataUrl(url).then((content) => CFileResource.from({ url, content, encoding })));
+        return createResponse(
+            readDataUrl(url).then((content) => CFileResource.from({ url: removeDataFromUrl(url), content, encoding })),
+        );
     },
     undefined,
     'Node: Read data: urls.',
