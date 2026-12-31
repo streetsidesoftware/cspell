@@ -8,8 +8,8 @@ that uses the package can turn a file resource into the data it needs, in the fo
 - **The `DecodableTextFileResource` interface gets the two methods.** The interface is the public API. `CFileResource`
   implements it, and isn't public itself.
 - **A read decodes by default**, with the same `decode` method.
-- **The encoding of a file resource can be a chain.** It holds every known encoding that was applied to the content, in
-  order. The two methods need that to be clear about what they do.
+- **A file resource gets a field for a chain, next to its encoding.** The chain holds every known encoding that was
+  applied to the content, in order. The two methods need that to be clear about what they do.
 
 The change stops at `cspell-io`. Code in other packages that packs or unpacks content by hand can move over later.
 
@@ -39,13 +39,14 @@ Reading mostly works, because a read detects gzip and decodes it. What doesn't w
 ## Terms
 
 - **Host:** what reads and stores the files for `cspell-io`, such as VS Code, Node.js, or a server.
-- **File resource:** a file's URL and content, with an encoding that says what was done to the content.
+- **File resource:** a file's URL and content, with what is known about the encodings that were applied to the
+  content.
 - **Content:** a string or bytes.
 - **Encoding:** a text encoding or a container.
 - **Text encoding:** how text was turned into bytes, such as `utf8` or `utf16le`.
 - **Container:** a format that holds binary data, such as `base64`, `hex`, or `gzip`. It doesn't say what the data is.
-- **Encoding chain:** the encodings that were applied to the content, in order. The encoding of a file resource is a
-  chain.
+- **Encoding chain:** the encodings that were applied to the content, in order. A file resource [keeps it in two
+  fields](#where-a-file-resource-keeps-it).
 - **Implicit encoding:** an encoding that can be recognized from the content, also when it isn't named, such as gzip.
 - **Beginning of the chain:** the content before any encodings were applied.
 - **End of the chain:** the content after all encodings were applied. Decoding goes from the end back to the beginning.
@@ -56,14 +57,14 @@ For an encoding chain `x`:
 
 | Operation                 | What it does                                                                          |
 | ------------------------- | ------------------------------------------------------------------------------------- |
-| [`decode()`](#decode)     | Decodes the whole chain. The result is a string or data, without an encoding.         |
+| [`decode()`](#decode)     | Decodes the whole chain. The result is a string or data, without a chain.             |
 | [`decode(x)`](#decode)    | Does the same, and then decodes `x`, because the caller knows what is inside.         |
 | [`encode()`](#encode)     | Turns a string into bytes.                                                            |
 | [`encode(x)`](#encode)    | Applies `x` to the content, and adds it to the chain.                                 |
 | [`getText()`](#gettext)   | Gives the content as a string. It doesn't decode the chain.                           |
 | [`getBytes()`](#getbytes) | Decodes, and gives the result as bytes.                                               |
 | [Read](#reading)          | Gets the content from the host, adds what the caller knows at the beginning, decodes. |
-| [Write](#writing)         | Encodes, and gives the bytes to the host. Gives back a reference with the encoding.   |
+| [Write](#writing)         | Encodes, and gives the bytes to the host. Gives back a reference with the chain.      |
 
 The rules for [encodings](#encodings) and [implicit encodings](#implicit-encodings) apply to all of them, except that
 `getText()` never decodes the chain or gzip, and `encode` doesn't look for gzip. The four methods don't depend on the
@@ -101,10 +102,37 @@ encoding  ------------------------------------------------------------>
 Decoding goes back one encoding at a time. Each one is a decoding step. A chain of one is written as it is today, such
 as `utf8`.
 
+### Where a file resource keeps it
+
+**There are two fields:**
+
+- **`encoding`** holds one encoding, as it was given. This is the field that exists today, and it doesn't change.
+- **`encodingChain`** is new, and holds a chain. The file resources that have `decode` and `encode` have it, and so
+  does the reference that a [write](#writing) gives back.
+
+**Together they are one chain, and `encoding` is the end of it.** In this design, the chain of a file resource means
+both fields.
+
+```text
+encodingChain   'utf8, gzip'
+encoding        'base64'
+
+the chain       'utf8, gzip, base64'
+```
+
+**`decode` and `encode` merge the two.** They add `encoding` to the end of the chain. In the result, `encoding` is
+empty. What is left to decode, if anything, is in `encodingChain`.
+
+**So only one layer has to know about chains.** What is below the virtual file system gives back an ordinary file
+resource, with one encoding if it knows one. Nothing changes for it. The virtual file system merges that into the chain.
+
+**Code that only knows `encoding` isn't told anything wrong.** When the content has a chain that was merged, `encoding`
+is empty, which means that the encoding is unknown.
+
 ### What it means
 
-**A chain says what still has to be decoded** to get the string or the data. When nothing is left to decode, the file
-resource has no encoding. A chain isn't a request to convert the content.
+**A chain says what still has to be decoded** to get the string or the data. When nothing is left to decode, the chain
+is empty. A chain isn't a request to convert the content.
 
 **A chain holds only what is known.** An encoding that nobody knows is left out, not filled in with a default. For
 example, the text encoding of a dictionary file is often unknown.
@@ -208,7 +236,7 @@ only `getText()` uses them, when the caller names no text encoding.
 content, wherever the resource came from.
 
 **It decodes every encoding that is named.** At the [end of the chain](#implicit-encodings), it also decodes gzip that
-wasn't named. The content of the result is then one of two things, and neither has an encoding:
+wasn't named. The content of the result is then one of two things, and neither has a chain:
 
 - a string, when the last decoding step is a text encoding, or when it already was a string without an encoding;
 - data, in every other case. What the data is isn't known.
@@ -245,7 +273,7 @@ other code.
 
 **It is asynchronous.** A browser can only decompress asynchronously.
 
-| Content                                  | Encoding             | Call               | Result                  |
+| Content                                  | Chain                | Call               | Result                  |
 | ---------------------------------------- | -------------------- | ------------------ | ----------------------- |
 | Compressed text, as base64               | `utf8, gzip, base64` | `decode()`         | The text, as a string   |
 | Compressed UTF-8 text, as base64         | `gzip, base64`       | `decode('utf8')`   | The text, as a string   |
@@ -259,7 +287,7 @@ other code.
 
 The characters of base64 can be stored as UTF-16 too:
 
-| How the base64 characters are stored | Encoding          | Call       | Result                |
+| How the base64 characters are stored | Chain             | Call       | Result                |
 | ------------------------------------ | ----------------- | ---------- | --------------------- |
 | UTF-16                               | `base64, utf16le` | `decode()` | What the base64 holds |
 | UTF-16 with a byte order mark        | `base64`          | `decode()` | What the base64 holds |
@@ -286,8 +314,8 @@ first one decides how it starts:
 **A text encoding replaces the text encoding at the end of the chain.** Text is only in one text encoding at a time. So
 `encode('utf8')` on UTF-16 text converts it to UTF-8. Containers in the chain aren't decoded.
 
-The same goes for text encodings that directly follow each other in one call: only the last of them is in the result. A
-container between them keeps them apart. After `encode('utf16le, utf8, gzip, base64, utf8, utf16le')`, the encoding is
+The same goes for text encodings that directly follow each other in one call: only the last of them is in the result.
+A container between them keeps them apart. After `encode('utf16le, utf8, gzip, base64, utf8, utf16le')`, the chain is
 `utf8, gzip, base64, utf16le`.
 
 **A text encoding doesn't change bytes that have none at the end of their chain.** It is only added to the chain. The
@@ -298,8 +326,9 @@ UTF-16.
 To convert such bytes, name the text encoding they are in first, and then the one they should get. For UTF-8 bytes that
 become UTF-16, that is `encode('utf8, utf16le')`.
 
-**The result can be decoded again**, as long as the encodings that were named are right. When UTF-8 was used because no
-text encoding was named, the chain gets `utf8`, because it is known now.
+**`decode()` undoes it**, as long as the encodings that were named are right. The chain says everything that was
+applied, so nothing has to be named again. When UTF-8 was used because no text encoding was named, the chain gets
+`utf8`, because it is known now. `decode()` also decodes what was in the chain before.
 
 **It takes a whole chain in one call**, such as `encode('utf8, gzip, base64')`. Otherwise each encoding would need its
 own call and its own `await`, because `encode` is asynchronous.
@@ -311,7 +340,7 @@ passed on to other code.
 
 Without an encoding:
 
-| Content         | Encoding       | Call       | Result                   | Its encoding         |
+| Content         | Chain          | Call       | Result                   | Its chain            |
 | --------------- | -------------- | ---------- | ------------------------ | -------------------- |
 | A string        | None           | `encode()` | UTF-8 bytes              | `utf8`               |
 | A string        | `utf16le`      | `encode()` | UTF-16 bytes             | `utf16le`            |
@@ -320,7 +349,7 @@ Without an encoding:
 
 With an encoding:
 
-| Content         | Encoding     | Call                           | Result                | Its encoding         |
+| Content         | Chain        | Call                           | Result                | Its chain            |
 | --------------- | ------------ | ------------------------------ | --------------------- | -------------------- |
 | A string        | None         | `encode('utf16le')`            | UTF-16 bytes          | `utf16le`            |
 | A string        | None         | `encode('gzip')`               | Compressed text       | `utf8, gzip`         |
@@ -332,7 +361,7 @@ With an encoding:
 
 When the chain already ends in a text encoding:
 
-| Content          | Encoding                | Call                   | Result                | Its encoding         |
+| Content          | Chain                   | Call                   | Result                | Its chain            |
 | ---------------- | ----------------------- | ---------------------- | --------------------- | -------------------- |
 | A string         | `utf16le`               | `encode('utf8')`       | UTF-8 bytes           | `utf8`               |
 | UTF-16 bytes     | `utf16le`               | `encode('utf8')`       | UTF-8 bytes           | `utf8`               |
@@ -351,7 +380,8 @@ as the result of a read.
 - When the content is any other bytes, it reads them in the text encoding that the caller names. Without one, it reads
   them as UTF-8, or as UTF-16 when it recognizes that.
 
-**It doesn't use the encoding of the file resource.** For a string that is labeled `base64`, it gives the same string.
+**It doesn't use the encoding or the chain of the file resource.** For a string that is labeled `base64`, it gives the
+same string.
 
 **When the caller names no text encoding, `getText()` recognizes UTF-16.** A byte order mark at the start says which
 text encoding it is. Without one, null bytes where UTF-16 has them mean UTF-16. Word lists made on Windows can be UTF-16
@@ -422,7 +452,7 @@ resource.
 virtual file system doesn't have to do that.
 
 **The `decode` option can disable the decoding.** With `decode: false`, the read gives back the original file resource,
-with nothing decoded. Its encoding holds what the caller and the host know.
+with nothing decoded. Its chain holds what the caller and the host know.
 
 **A read that decodes is the same as a read with `decode: false`, and then `decode()`.** So code that knows more about
 the content can call `decode` with an encoding on either one. Here, both give the same bytes:
@@ -435,12 +465,16 @@ const fileB = await read('file.bin', { encoding: 'base64', decode: false });
 const bytesB = await (await fileB.decode('utf8')).getBytes();
 ```
 
-**The encoding describes what is left to decode.** A read that decodes also decodes gzip at the end of the chain. Naming
+**A read always gives back the same kind of file resource**, whatever the options are. It can be used wherever an
+ordinary file resource can. Code that reads a file doesn't have to know about chains. After a read that decodes, both
+fields are empty.
+
+**The chain describes what is left to decode.** A read that decodes also decodes gzip at the end of the chain. Naming
 that `gzip` in a call to `decode` on the result is an error, because the content isn't gzip anymore.
 
-**The caller and the host each know a part of the chain.** The caller knows what the content is. The host can know what
-was done to it on the way. The caller's part is at the beginning, and the host's part is at the end. Together they are
-one chain. A host may know nothing, and give back only bytes.
+**The caller and the host each know a part of the chain.** The caller knows what the content is, and can give a chain.
+The host can know what was done to it on the way, and can name one encoding. The caller's part is at the beginning,
+and the host's part is at the end. A host may know nothing, and give back only bytes.
 
 **The host isn't given the caller's part.** It can come from a third party. If it were given the encoding, nobody could
 tell whether it had been applied or ignored.
@@ -456,5 +490,13 @@ The write has no encoding rules of its own.
 a name that ends in `.gz` compresses the content, unless it already is compressed.
 
 **A write gives back a reference that holds what is needed to read the file.** Stored bytes don't say how they are
-encoded, so that information would be lost. `cspell-io` puts the encoding of the bytes in the reference, because the
-host isn't told it.
+encoded, so that information would be lost. The host isn't told it, so `cspell-io` adds it. The reference gets a field
+for the chain, next to its encoding, the same as a file resource.
+
+**So a read undoes a write.** A read of that reference uses its chain, and gives the text or the data back:
+
+```ts
+const packed = await file.encode('utf8, gzip, base64');
+const reference = await write(packed);
+const text = (await read(reference)).getText();
+```

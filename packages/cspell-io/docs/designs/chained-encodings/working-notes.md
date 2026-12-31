@@ -9,7 +9,8 @@ source of truth.
 
 - One builder session builds the design in two pull requests. Each one is correct on its own, without temporary code.
   The first has only new code that nothing uses yet. The second makes everything use it.
-- The first one is merged: [#9956]. The second one is in review: [#9971].
+- The first one is merged: [#9956]. The second one is a draft: [#9971]. It was built when the design still put the
+  chain in the `encoding` field. It is written again from `main`, in the same pull request.
 
 ## To do
 
@@ -17,13 +18,14 @@ source of truth.
 - [ ] Test compressing in a browser. It is written to work there, but `encode` can't be loaded in a browser until base64
       and hex work there.
 - [x] Add encoding chains: the type of a chain, and functions that decode and encode one, with gzip ([#9956]).
-- [ ] Use them everywhere, in one pull request. In review: [#9971].
-  - [ ] File resources and references accept a chain. File resources get `decode` and `encode`. The package exports
-        the type. `CSpellIO` gets its own, simpler type for a reference.
+- [ ] Use them everywhere, in one pull request: [#9971].
+  - [ ] `DecodableTextFileResource` gets `encodingChain`, `decode`, and `encode`. The package exports the type of a
+        chain. The types of what is below the virtual file system stay as they are.
   - [ ] `getBytes()` uses `decode`.
-  - [ ] A read uses `decode`, has the `decode` option, and decodes once. `decodeFileResource` calls `decode`.
-  - [ ] A write through the virtual file system uses `encode`. The host gets only bytes. A write with `CSpellIO` stays
-        as it is.
+  - [ ] A read through the virtual file system uses `decode`, has the `decode` option, and accepts a chain. `CSpellIO`
+        stops decoding. `decodeFileResource` calls `decode`.
+  - [ ] A write through the virtual file system uses `encode`. The host gets only bytes. The reference gets the chain,
+        and a read uses it. A write with `CSpellIO` stays as it is.
   - [ ] `getText()` doesn't decode, and doesn't use the encoding of the file resource.
   - [ ] `cspell-gitignore` stops naming `utf8` when it reads `.gitignore` and `.gitmodules`. It doesn't know their
         encoding. A UTF-16 `.gitignore` with a byte order mark works today, and keeps working.
@@ -44,10 +46,12 @@ source of truth.
 - `getBytes()` uses `decode`. Its doc comment changes, because a string is always given as UTF-8. It gives the same
   bytes before and after a file resource is decoded, except when the result is gzip data. `getBytes()` on that decodes
   the gzip.
-- The type of a chain is `EncodingChain`, and the package exports it. The `encoding` of a `FileReference` and of a
-  file resource has this type. TypeScript code that assigns such an encoding to a `BufferEncoding` no longer compiles.
-- The type of a reference for `CSpellIO` is `BasicFileReference`. A `FileReference` can hold a chain, so TypeScript
-  doesn't accept it there. Code passes its URL instead.
+- The type of a chain is `EncodingChain`, and the package exports it.
+- The reference that a write through the virtual file system gives back needs a type at that level. It is a
+  `FileReference` with an optional `encodingChain`. A read through the virtual file system accepts it.
+- `encodingChain` is optional. In a read with `decode: false`, what the caller gives is in `encodingChain`, and what
+  the host gives stays in `encoding`.
+- `createTextFileResource` keeps the `encoding` as it was given. It isn't merged until `decode` or `encode` is called.
 - The type checks the first two names, but not their order. With three names, TypeScript fails on common code, such as
   `encoding ?? file.encoding`, because the type is too complex.
 - When bytes already are in the text encoding that `encode` is asked for, they are preserved. So `encode('utf16le')`
@@ -63,13 +67,14 @@ source of truth.
 - A string isn't gzip, so decoding a `gzip` that is named is an error for a string too.
 - Gzip is the only compression in `cspell-io`, and no other is planned. What the design says about other compression is
   for when one is added.
-- When a read gets an encoding in its options and one in the file reference, the one in the options replaces the other,
-  as today. Nothing in cspell passes both.
+- When a read gets an encoding in its options and one in the file reference, the one in the options replaces the
+  other, as today. That includes the chain in a reference. Nothing in cspell passes both.
 - The `charset` that a server sends isn't used, as today.
 - A host names an encoding that it added when the file is read. The encoding in the reference that a host gives back
   from a write isn't used. If a host repeats the encoding that the caller gives, it is decoded twice.
-- The reference that a write through the virtual file system gives back says `utf8` for a string without an encoding.
-  After a write to a `.gz` file, it doesn't say `gzip`, because a read recognizes it.
+- The reference that a write through the virtual file system gives back has the chain `utf8` for a string without an
+  encoding. Its `encoding` is empty, because a write uses `encode`. After a write to a `.gz` file, the chain doesn't
+  say `gzip`, because a read recognizes it.
 - A write to a file whose name ends in `.gz` still compresses the content, unless it already is compressed, as today. It
   keeps using `node:zlib` for that. Only the Node.js version of `CSpellIO` does it, and it keeps working in versions of
   Bun that don't have `CompressionStream`.
@@ -84,8 +89,18 @@ source of truth.
   git's own worktree files, which is right. Code outside this repo that names `utf8` for UTF-16 text gets garbled text.
 - A `gzip` that is named is always decoded, the same as any other encoding. Content that isn't gzip is an error. Before,
   the design skipped that step. That isn't needed, because gzip that isn't named is recognized, and it hid mistakes.
+- The chain has its own field, `encodingChain`, next to `encoding`. Before, the design put the chain in `encoding`.
+  That gave one field two meanings, and every type that has it would change, also for people who write their own
+  `CSpellIO` or provider. HTTP also keeps the character set and the content encodings apart.
+- The released types of a file reference and a file resource stay as they are, and so do the types of `CSpellIO` and
+  the providers. `encodingChain` is only in types of the virtual file system and in `DecodableTextFileResource`, which
+  isn't released yet.
+- `encoding` is never calculated from the chain. It is what was given, and it is the end of the chain. `decode` and
+  `encode` merge it into `encodingChain`, and leave it empty.
 - The virtual file system is where content is decoded and encoded, and where callers can be given more. So
-  `VFileSystem.readFile` returns a `DecodableTextFileResource`.
+  `VFileSystem.readFile` returns a `DecodableTextFileResource`, whatever the options are. A result with a different
+  type for `decode: false` was turned down: callers couldn't tell what they get. Someone who writes their own
+  `VFileSystem` has to return the two methods.
 - `CSpellIO` and the providers are below that, and other people write them. `CSpellIO.readFile` still returns a
   `TextFileResource`, which gets no new methods, so nobody has to add `decode` and `encode`. That `CSpellIONode`
   returns more is only a convenience. For any other file resource, `createTextFileResource` gives one with the
@@ -96,10 +111,9 @@ source of truth.
 - What `getText()` gives after a read with `CSpellIO` is different from v10.7.0. Compressed content is given as
   base64, and the encoding that was named isn't used. There is no error. Code that reads this way calls
   `decodeFileResource` first. In cspell, nothing outside `cspell-io` reads this way.
-- `CSpellIO` is a low-level interface, and doesn't know about encoding chains. What the lower layer needs is simpler,
-  so it has its own types, with at most one encoding. Sharing one type between the layers would force changes in the
-  lower one. Code that uses `CSpellIO` directly encodes the content first and passes on the bytes. After a read, it
-  uses `createTextFileResource` or `decodeFileResource`.
+- `CSpellIO` is a low-level interface, and doesn't know about encoding chains. Its types and its writes stay as they
+  are. Code that uses `CSpellIO` directly encodes the content first and passes on the bytes. After a read, it uses
+  `createTextFileResource` or `decodeFileResource`.
 
 ## Notes
 
@@ -116,8 +130,9 @@ source of truth.
 - `CFileResource` already is a decodable text file resource, but it has no `decode` or `encode`. A separate function
   decodes, and both read paths call it. `getText` and `getBytes` each decode some of the encodings themselves.
 - A read keeps the text encoding that was named, and gives back bytes. `decodeFileResource` does the same. With the
-  design, both give a string without an encoding. The bytes exactly as they are stored then come from the `content` of a
-  read with `decode: false`. Nothing in cspell outside `cspell-io` uses the encoding of a read result.
+  design, a read through the virtual file system and `decodeFileResource` give a string without an encoding. The bytes
+  exactly as they are stored then come from the `content` of a read with `decode: false`. Nothing in cspell outside
+  `cspell-io` uses the encoding of a read result.
 - `getBytes()` decodes containers, but leaves text in its text encoding. With the design, that stays the same when no
   text encoding is named. When one is named, the content becomes a string, so UTF-16 text comes back as UTF-8, and a
   byte order mark isn't part of the bytes anymore.
@@ -132,8 +147,8 @@ source of truth.
   virtual file system. With the design, it decodes once.
 - A write to a file whose name ends in `.gz` compresses the content, unless it already is compressed.
 - A string labeled `base64` is written in two ways. `CSpellIO` writes the bytes it stands for. The virtual file system
-  writes the characters. Both drop the label. With the design, the virtual file system keeps it. `CSpellIO` stays as
-  it is.
+  writes the characters. Both drop the label. With the design, the virtual file system keeps it, in the chain of the
+  reference. `CSpellIO` stays as it is.
 - A string labeled `utf16le` or `utf16be` is also written in two ways. `CSpellIO` writes it as UTF-16. The virtual
   file system writes it as UTF-8. With the design, both write it as UTF-16. Nothing in cspell writes such a string.
 - The virtual file system passes the content and its encoding to a registered provider as they are. The default provider
