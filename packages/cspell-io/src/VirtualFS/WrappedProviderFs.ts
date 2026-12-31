@@ -1,6 +1,7 @@
-import { CFileResource, joinEncodingChains, toReadFileOptions, urlOrReferenceToUrl } from '../common/index.js';
+import { CFileResource, joinEncodingChains, urlOrReferenceToUrl } from '../common/index.js';
 import type { CSpellIO } from '../CSpellIO.js';
 import type {
+    BasicFileReference,
     DecodableTextFileResource,
     DirEntry,
     EncodingChain,
@@ -37,8 +38,8 @@ export function cspellIOToFsProvider(cspellIO: CSpellIO): VFileSystemProvider {
     const dispose = () => undefined;
     const fs: VProviderFileSystem = {
         providerInfo: { name },
-        stat: (url) => cspellIO.getStat(url),
-        readFile: (url, options) => cspellIO.readFile(url, options),
+        stat: (url) => cspellIO.getStat(withoutEncoding(url)),
+        readFile: (url, options) => cspellIO.readFile(withoutEncoding(url), options),
         readDirectory: (url) => cspellIO.readDirectory(url),
         writeFile: (file) => cspellIO.writeFile(file.url, file.content),
         dispose,
@@ -112,7 +113,8 @@ export class WrappedProviderFs implements VFileSystemCore {
         this.logEvent('readFile', 'start', traceID, url);
         try {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Read, 'readFile', url);
-            const readOptions: VFileSystemReadFileOptions | undefined = toReadFileOptions(optionsOrEncoding);
+            const readOptions: VFileSystemReadFileOptions | undefined =
+                typeof optionsOrEncoding === 'string' ? { encoding: optionsOrEncoding } : optionsOrEncoding;
             const encoding = readOptions?.encoding ?? (urlRef instanceof URL ? undefined : urlRef.encoding);
             const signal = readOptions?.signal;
             const file = await this.fs.readFile(withoutEncoding(urlRef), signal && { signal });
@@ -229,7 +231,7 @@ export function chopUrlAtNodeModules(url: URL | undefined): string {
 }
 
 /** The provider isn't given the encoding, because `readFile` applies it to the content the provider returns. */
-function withoutEncoding(urlRef: UrlOrReference): UrlOrReference {
+function withoutEncoding(urlRef: UrlOrReference): URL | BasicFileReference {
     return urlRef instanceof URL ? urlRef : { url: urlRef.url, baseFilename: urlRef.baseFilename };
 }
 

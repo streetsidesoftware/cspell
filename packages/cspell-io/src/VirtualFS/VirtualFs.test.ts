@@ -348,7 +348,10 @@ describe('VirtualFs', () => {
         });
         const usesCSpellIO: ReadFile = (_url, options) => getDefaultCSpellIO().readFile(fileUrl, options);
         const usesCSpellIOWithReference: ReadFile = (ref, options) =>
-            getDefaultCSpellIO().readFile(ref instanceof URL ? fileUrl : { ...ref, url: fileUrl }, options);
+            getDefaultCSpellIO().readFile(
+                ref instanceof URL ? fileUrl : { url: fileUrl, baseFilename: ref.baseFilename },
+                options,
+            );
 
         function registerProvider(readFile: ReadFile): VProviderFileSystem {
             const provider = mockFileSystemProvider();

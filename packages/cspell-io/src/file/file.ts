@@ -14,8 +14,8 @@ import type { Stats } from '../models/index.js';
  *   if the content looks different. By default, UTF-16 is detected if possible, otherwise it uses `utf8`.
  */
 export async function readFileText(filename: string | URL, encoding?: EncodingChain): Promise<string> {
-    const file = await getDefaultCSpellIO().readFile(filename, encoding);
-    return (await decodeFileResource(file)).getText();
+    const file = await getDefaultCSpellIO().readFile(filename);
+    return (await decodeFileResource(file, encoding)).getText();
 }
 
 export async function getStat(filenameOrUri: string): Promise<Stats | Error> {

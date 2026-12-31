@@ -1,6 +1,7 @@
 export type { BufferEncoding, EncodingChain, TextEncoding } from './BufferEncoding.js';
 export type { DisposableEx } from './disposable.js';
 export type {
+    BasicFileReference,
     DecodableTextFileResource,
     FileReference,
     FileResource,

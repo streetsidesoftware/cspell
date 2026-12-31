@@ -5,7 +5,6 @@ import type {
     EncodingChain,
     FileReference,
     FileResource,
-    ReadFileOptions,
     Stats,
 } from '../models/index.js';
 
@@ -26,7 +25,14 @@ export interface FileSystemProviderInfo {
     name: string;
 }
 
-export interface VFileSystemReadFileOptions extends ReadFileOptions {
+export interface VFileSystemReadFileOptions {
+    signal?: AbortSignal;
+    /**
+     * The known encodings of the content, such as `utf8` or `utf8, gzip`.
+     *
+     * A named encoding is always used, even if the content looks different. Leave out any that aren't known.
+     */
+    encoding?: EncodingChain | undefined;
     /**
      * Whether to decode the content.
      *

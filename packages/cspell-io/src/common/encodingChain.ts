@@ -137,12 +137,6 @@ export function joinEncodingChains(...chains: (EncodingChain | undefined)[]): En
     return formatEncodingChain(chains.flatMap(parseEncodingChain));
 }
 
-/** Check if the content is stored as UTF-8 text, whatever that text holds. */
-export function endsWithUtf8(chain: EncodingChain | undefined): boolean {
-    const encoding = textEncodingAtEnd(parseEncodingChain(chain));
-    return !!encoding && isEncodingEqual(encoding, 'utf8');
-}
-
 function textEncodingAtEnd(chain: readonly AnyEncoding[]): TextEncoding | undefined {
     const last = chain.at(-1);
     return isTextEncoding(last) ? last : undefined;

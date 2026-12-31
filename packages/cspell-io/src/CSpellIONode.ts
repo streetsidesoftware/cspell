@@ -2,15 +2,16 @@ import { isServiceResponseSuccess, ServiceBus } from '@cspell/cspell-service-bus
 
 import { isFileReference, toFileReference, toFileResourceRequest } from './common/CFileReference.js';
 import { CFileResource } from './common/CFileResource.js';
+import { filenameFromUrl } from './common/filenameFromUrl.js';
 import { toReadFileOptions } from './common/readFileOptions.js';
 import { compareStats } from './common/stat.js';
 import type { CSpellIO } from './CSpellIO.js';
 import { ErrorNotImplemented } from './errors/errors.js';
 import { registerHandlers } from './handlers/node/file.js';
 import type {
+    BasicFileReference,
     DecodableTextFileResource,
     DirEntry,
-    FileReference,
     ReadFileOptionsOrEncoding,
     Stats,
     UrlOrReference,
@@ -43,10 +44,11 @@ export class CSpellIONode implements CSpellIO {
         }
         return res.value;
     }
-    writeFile(urlOrFilename: UrlOrReference, content: string | Uint8Array<ArrayBuffer>): Promise<FileReference> {
+    writeFile(urlOrFilename: UrlOrReference, content: string | Uint8Array<ArrayBuffer>): Promise<BasicFileReference> {
         const ref = toFileReference(urlOrFilename);
-        const fileResource = CFileResource.from(ref, content);
-        const res = this.serviceBus.dispatch(RequestFsWriteFile.create(fileResource));
+        const { url, encoding } = ref;
+        const baseFilename = ref.baseFilename ?? filenameFromUrl(url);
+        const res = this.serviceBus.dispatch(RequestFsWriteFile.create({ url, content, encoding, baseFilename }));
         if (!isServiceResponseSuccess(res)) {
             throw genError(res.error, 'writeFile');
         }

@@ -10,9 +10,9 @@ import { startTestHttpServer, unreachableUrl } from '@internal/test-http-server'
 import { describe, expect, test } from 'vitest';
 
 import { isGZipped } from './common/encode-decode.js';
-import { createTextFileResource, decodeFileResource, renameFileResource } from './common/index.js';
+import { createTextFileResource, decodeFileResource } from './common/index.js';
 import { CSpellIONode } from './CSpellIONode.js';
-import type { EncodingChain, UrlOrReference } from './models/index.js';
+import type { BufferEncoding, UrlOrReference } from './models/index.js';
 import { toFileURL } from './node/file/url.js';
 import { RequestFsReadFile } from './requests/index.js';
 import { makePathToFile, pathToSample as ps, pathToTemp } from './test/test.helper.js';
@@ -20,7 +20,7 @@ import { makePathToFile, pathToSample as ps, pathToTemp } from './test/test.help
 const sc = (m: string) => expect.stringContaining(m);
 const oc = (...params: Parameters<typeof expect.objectContaining>) => expect.objectContaining(...params);
 
-async function readText(io: CSpellIONode, ref: UrlOrReference, encoding?: EncodingChain): Promise<string> {
+async function readText(io: CSpellIONode, ref: UrlOrReference, encoding?: BufferEncoding): Promise<string> {
     return (await (await io.readFile(ref, encoding)).decode()).getText();
 }
 
@@ -50,7 +50,7 @@ describe('CSpellIONode', () => {
     test.each`
         content             | encoding
         ${gzipSync('café')} | ${undefined}
-        ${gzipSync('café')} | ${'utf8, gzip'}
+        ${gzipSync('café')} | ${'utf8'}
         ${'Y2Fmw6k='}       | ${'base64'}
     `('readFile returns the content as it is stored, encoding: $encoding', async ({ content, encoding }) => {
         const io = new CSpellIONode();
@@ -130,15 +130,15 @@ describe('CSpellIONode', () => {
     });
 
     test.each`
-        baseFilename  | content                            | encoding        | expectedEncoding  | expected
-        ${'a.txt'}    | ${Buffer.from('hello', 'utf16le')} | ${'utf16le'}    | ${'utf16le'}      | ${'hello'}
-        ${'a.txt'}    | ${Buffer.from('hello', 'utf16le')} | ${undefined}    | ${undefined}      | ${'hello'}
-        ${'a.txt'}    | ${Buffer.from('aGVsbG8=')}         | ${'base64'}     | ${'base64'}       | ${'hello'}
-        ${'a.txt'}    | ${'aGVsbG8='}                      | ${'base64'}     | ${'base64, utf8'} | ${'hello'}
-        ${'a.txt'}    | ${'hello'}                         | ${'utf16le'}    | ${'utf16le'}      | ${'hello'}
-        ${'a.md'}     | ${'h\u00E9llo'}                    | ${undefined}    | ${'utf8'}         | ${'h\u00E9llo'}
-        ${'a.txt.gz'} | ${'hello'}                         | ${'utf16le'}    | ${'utf16le'}      | ${'hello'}
-        ${'a.txt.gz'} | ${gzipSync('hello')}               | ${'utf8, gzip'} | ${'utf8, gzip'}   | ${'hello'}
+        baseFilename  | content                            | encoding     | expectedEncoding | expected
+        ${'a.txt'}    | ${Buffer.from('hello', 'utf16le')} | ${'utf16le'} | ${'utf16le'}     | ${'hello'}
+        ${'a.txt'}    | ${Buffer.from('hello', 'utf16le')} | ${undefined} | ${undefined}     | ${'hello'}
+        ${'a.txt'}    | ${Buffer.from('aGVsbG8=')}         | ${'base64'}  | ${'base64'}      | ${'hello'}
+        ${'a.txt'}    | ${'aGVsbG8='}                      | ${'base64'}  | ${'utf-8'}       | ${'aGVsbG8='}
+        ${'a.txt'}    | ${'hello'}                         | ${'utf16le'} | ${'utf-8'}       | ${'hello'}
+        ${'a.md'}     | ${'h\u00E9llo'}                    | ${undefined} | ${'utf-8'}       | ${'h\u00E9llo'}
+        ${'a.txt.gz'} | ${'hello'}                         | ${'utf16le'} | ${'utf16le'}     | ${'hello'}
+        ${'a.txt.gz'} | ${gzipSync('hello')}               | ${'utf8'}    | ${'utf8'}        | ${'hello'}
     `(
         'writeFile to a data URL returns the encoding, $baseFilename $encoding $content',
         async ({ baseFilename, content, encoding, expectedEncoding, expected }) => {
@@ -156,7 +156,7 @@ describe('CSpellIONode', () => {
         ${'hello'}              | ${undefined} | ${'data:text/plain;charset=utf-8;filename=a.txt,hello'}
         ${'hello'}              | ${'utf-8'}   | ${'data:text/plain;charset=utf-8;filename=a.txt,hello'}
         ${'aGVsbG8'}            | ${'base64'}  | ${'data:text/plain;charset=utf-8;filename=a.txt,aGVsbG8'}
-        ${'hi'}                 | ${'utf16le'} | ${'data:text/plain;filename=a.txt;base64,__5oAGkA'}
+        ${'hi'}                 | ${'utf16le'} | ${'data:text/plain;charset=utf-8;filename=a.txt,hi'}
         ${Buffer.from('hello')} | ${'utf8'}    | ${'data:text/plain;filename=a.txt;base64,aGVsbG8'}
     `('writeFile $content in $encoding to a data URL', async ({ content, encoding, expected }) => {
         const url = new URL('data:text/plain,');
@@ -166,11 +166,11 @@ describe('CSpellIONode', () => {
 
     test.each`
         filename            | content                    | encoding     | stored                                   | expectedEncoding
-        ${'written.txt'}    | ${'hello'}                 | ${undefined} | ${Buffer.from('hello')}                  | ${'utf8'}
+        ${'written.txt'}    | ${'hello'}                 | ${undefined} | ${Buffer.from('hello')}                  | ${undefined}
         ${'written.txt'}    | ${'hello'}                 | ${'utf16le'} | ${Buffer.from('\uFEFFhello', 'utf16le')} | ${'utf16le'}
-        ${'written.txt'}    | ${'aGVsbG8='}              | ${'base64'}  | ${Buffer.from('aGVsbG8=')}               | ${'base64, utf8'}
+        ${'written.txt'}    | ${'aGVsbG8='}              | ${'base64'}  | ${Buffer.from('hello')}                  | ${undefined}
         ${'written.txt'}    | ${Buffer.from('aGVsbG8=')} | ${'base64'}  | ${Buffer.from('aGVsbG8=')}               | ${'base64'}
-        ${'written.txt.gz'} | ${'aGVsbG8='}              | ${'base64'}  | ${Buffer.from('aGVsbG8=')}               | ${'base64, utf8'}
+        ${'written.txt.gz'} | ${'aGVsbG8='}              | ${'base64'}  | ${Buffer.from('hello')}                  | ${undefined}
     `(
         'writeFile $filename $content in $encoding',
         async ({ filename, content, encoding, stored, expectedEncoding }) => {
@@ -185,6 +185,19 @@ describe('CSpellIONode', () => {
             expect(await readText(io, ref)).toBe('hello');
         },
     );
+
+    test('write and read a file resource with an encoding chain', async () => {
+        const io = new CSpellIONode();
+        const url = toFileURL(pathToTemp('chain.txt'));
+        await makePathToFile(pathToTemp('chain.txt'));
+
+        const encoded = await createTextFileResource({ url, content: 'café' }).encode('utf8, gzip, base64');
+        await io.writeFile(url, (await encoded.encode()).content);
+        expect(gunzipSync(Buffer.from(await fs.readFile(url, 'utf8'), 'base64')).toString()).toBe('café');
+
+        const stored = await io.readFile(url);
+        expect((await decodeFileResource(stored, encoded.encoding)).content).toBe('café');
+    });
 
     test.each`
         filename                         | expected
@@ -291,8 +304,7 @@ describe('CSpellIONode', () => {
         const file = await (await cspellIo.readFile(ps('cities.txt.gz'))).decode();
         const filename = pathToTemp('renamed-cities.txt');
         await makePathToFile(filename);
-        const ref = renameFileResource(file, toFileURL(filename));
-        await cspellIo.writeFile(ref, file.content);
+        await cspellIo.writeFile(filename, file.content);
         expect(isGZipped(await fs.readFile(filename))).toBe(false);
     });
 

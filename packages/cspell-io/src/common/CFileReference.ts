@@ -1,15 +1,15 @@
-import type { EncodingChain } from '../models/BufferEncoding.js';
-import type { FileReference, FileResourceRequest, UrlOrReference } from '../models/FileResource.js';
+import type { BufferEncoding } from '../models/BufferEncoding.js';
+import type { BasicFileReference, FileReference, FileResourceRequest, UrlOrReference } from '../models/FileResource.js';
 import { toFileURL } from '../node/file/url.js';
 import { filenameFromUrl } from './filenameFromUrl.js';
 
 export interface CFileReferenceJson {
     url: string;
-    encoding?: EncodingChain | undefined;
+    encoding?: BufferEncoding | undefined;
     baseFilename?: string | undefined;
 }
 
-export class CFileReference implements FileReference {
+export class CFileReference implements BasicFileReference {
     /**
      * Use to ensure the nominal type separation between CFileReference and FileReference
      * See: https://github.com/microsoft/TypeScript/wiki/FAQ#when-and-why-are-classes-nominal
@@ -18,7 +18,7 @@ export class CFileReference implements FileReference {
 
     constructor(
         readonly url: URL,
-        readonly encoding: EncodingChain | undefined,
+        readonly encoding: BufferEncoding | undefined,
         readonly baseFilename: string | undefined,
     ) {}
 
@@ -26,7 +26,7 @@ export class CFileReference implements FileReference {
         return obj instanceof CFileReference;
     }
 
-    static from(fileReference: FileReference | URL): CFileReference {
+    static from(fileReference: BasicFileReference | URL): CFileReference {
         if (CFileReference.isCFileReference(fileReference)) return fileReference;
         if (fileReference instanceof URL) return new CFileReference(fileReference, undefined, undefined);
         return new CFileReference(fileReference.url, fileReference.encoding, fileReference.baseFilename);
@@ -41,11 +41,11 @@ export class CFileReference implements FileReference {
     }
 }
 
-export function toFileReference(file: UrlOrReference): FileReference {
+export function toFileReference(file: UrlOrReference): BasicFileReference {
     return CFileReference.from(typeof file === 'string' ? toFileURL(file) : file);
 }
 
-export function isFileReference(ref: UrlOrReference): ref is FileReference {
+export function isFileReference(ref: UrlOrReference): ref is BasicFileReference {
     return CFileReference.isCFileReference(ref) || (!(ref instanceof URL) && typeof ref !== 'string');
 }
 
@@ -60,12 +60,12 @@ export function isFileReference(ref: UrlOrReference): ref is FileReference {
  */
 export function renameFileReference(ref: FileReference, newUrl: URL, baseFilename?: string): FileReference {
     const newBaseFilename = baseFilename ?? filenameFromUrl(newUrl) ?? ref.baseFilename;
-    return new CFileReference(newUrl, ref.encoding, newBaseFilename);
+    return { url: newUrl, encoding: ref.encoding, baseFilename: newBaseFilename };
 }
 
 export function toFileResourceRequest(
     file: UrlOrReference,
-    encoding?: EncodingChain,
+    encoding?: BufferEncoding,
     signal?: AbortSignal,
 ): FileResourceRequest {
     const fileReference = typeof file === 'string' ? toFileURL(file) : file;

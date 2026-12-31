@@ -1,4 +1,4 @@
-import type { EncodingChain, TextEncoding } from './BufferEncoding.js';
+import type { BufferEncoding, EncodingChain, TextEncoding } from './BufferEncoding.js';
 export interface FileReference {
     /**
      * The URL of the File
@@ -16,6 +16,14 @@ export interface FileReference {
     readonly encoding?: EncodingChain | undefined;
 }
 
+/** A file reference with at most one encoding. `CSpellIO` doesn't use chains. */
+export interface BasicFileReference extends FileReference {
+    /**
+     * The encoding to use when reading the file.
+     */
+    readonly encoding?: BufferEncoding | undefined;
+}
+
 export interface FileResourceRequest {
     /**
      * The URL of the File
@@ -25,7 +33,7 @@ export interface FileResourceRequest {
     /**
      * The encoding to use when reading the file.
      */
-    readonly encoding?: EncodingChain | undefined;
+    readonly encoding?: BufferEncoding | undefined;
 
     /**
      * The signal to use to abort the request.
@@ -137,4 +145,4 @@ export interface DecodableTextFileResource extends TextFileResource {
 
 export type UrlOrFilename = string | URL;
 
-export type UrlOrReference = UrlOrFilename | FileReference;
+export type UrlOrReference = UrlOrFilename | BasicFileReference;
