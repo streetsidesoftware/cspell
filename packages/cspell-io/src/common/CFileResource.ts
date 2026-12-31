@@ -117,16 +117,18 @@ export class CFileResource implements DecodableTextFileResource {
         content: FileResourceContent,
         encoding?: BufferEncoding | undefined,
         baseFilename?: string | undefined,
+        encodingChain?: EncodingChain | undefined,
     ): CFileResource;
     static from(
         urlOrFileResource: FileResource | FileReference | URL,
         content?: FileResourceContent,
         encoding?: BufferEncoding,
         baseFilename?: string | undefined,
+        encodingChain?: EncodingChain | undefined,
     ): CFileResource {
         if (urlOrFileResource instanceof URL) {
             assert(content !== undefined);
-            return new CFileResource(urlOrFileResource, content, encoding, baseFilename);
+            return new CFileResource(urlOrFileResource, content, encoding, baseFilename, encodingChain);
         }
         const file = urlOrFileResource;
         if (content === undefined) {
@@ -144,11 +146,13 @@ export class CFileResource implements DecodableTextFileResource {
  * The content is kept as it is. To decode it, use `decode` on the result.
  *
  * @param file - the file resource to use
- * @param encoding - optional encoding of the content. It replaces all encodings in `file`.
+ * @param encodingChain - optional encodings that `file` doesn't name, such as `utf8` or `utf8, gzip`. They are added
+ *   before the ones in `file`. For example, `utf8, gzip` and a file in `base64` become `utf8, gzip, base64`.
  */
-export function fromFileResource(file: FileResource, encoding?: BufferEncoding): DecodableTextFileResource {
-    if (!encoding) return CFileResource.from(file);
-    return CFileResource.from(file.url, file.content, encoding, file.baseFilename);
+export function fromFileResource(file: FileResource, encodingChain?: EncodingChain): DecodableTextFileResource {
+    if (!encodingChain) return CFileResource.from(file);
+    const chain = joinEncodingChains(encodingChain, file.encodingChain);
+    return CFileResource.from(file.url, file.content, file.encoding, file.baseFilename, chain);
 }
 
 /**
@@ -213,5 +217,5 @@ function bytesFromJson(json: BytesJson): Uint8Array<ArrayBuffer> {
  */
 export function renameFileResource(file: FileResource, url: URL, baseFilename?: string): FileResource {
     const newBaseFilename = baseFilename ?? filenameFromUrl(url) ?? file.baseFilename;
-    return new CFileResource(url, file.content, file.encoding, newBaseFilename, file.encodingChain);
+    return CFileResource.from(url, file.content, file.encoding, newBaseFilename, file.encodingChain);
 }

@@ -299,27 +299,38 @@ describe('CFileResource', () => {
         });
 
         test.each`
-            encoding     | expected
-            ${undefined} | ${undefined}
-            ${'utf8'}    | ${'utf8'}
-        `('should accept a file resource with getters, encoding: $encoding', ({ encoding, expected }) => {
+            encodingChain
+            ${undefined}
+            ${'utf8, gzip'}
+        `('should accept a file resource with getters, encodingChain: $encodingChain', ({ encodingChain }) => {
             const url = new URL('https://example.com/file.txt');
-            const file = fromFileResource(new FileWithGetters(url), encoding);
+            const file = fromFileResource(new FileWithGetters(url), encodingChain);
             expect(file.url).toBe(url);
             expect(file.getText()).toBe('hello');
-            expect(file.encoding).toBe(expected);
+            expect(file.encoding).toBeUndefined();
+            expect(file.encodingChain).toBe(encodingChain);
             expect(file.baseFilename).toBe('original.txt');
         });
     });
 
     test.each`
-        encoding     | expected
-        ${undefined} | ${{ encodingChain: 'utf8, gzip', encoding: 'base64' }}
-        ${'hex'}     | ${{ encodingChain: undefined, encoding: 'hex' }}
-    `('fromFileResource keeps the encodings, or replaces them with: $encoding', ({ encoding, expected }) => {
+        chain             | encoding     | given           | expectedChain
+        ${'gzip, base64'} | ${'utf8'}    | ${undefined}    | ${'gzip, base64'}
+        ${undefined}      | ${undefined} | ${'utf8'}       | ${'utf8'}
+        ${undefined}      | ${'base64'}  | ${'utf8, gzip'} | ${'utf8, gzip'}
+        ${'gzip, base64'} | ${undefined} | ${'utf8'}       | ${'utf8, gzip, base64'}
+        ${'gzip'}         | ${'base64'}  | ${'utf8'}       | ${'utf8, gzip'}
+    `('fromFileResource adds $given to $chain + $encoding', ({ chain, encoding, given, expectedChain }) => {
         const url = new URL('https://example.com/file.txt');
-        const file = { url, content: 'aGk=', encodingChain: 'utf8, gzip', encoding: 'base64' } as const;
-        expect(fromFileResource(file, encoding)).toEqual(oc(expected));
+        const file = fromFileResource({ url, content: 'aGk=', encodingChain: chain, encoding }, given);
+        expect(file).toEqual(oc({ encodingChain: expectedChain, encoding }));
+    });
+
+    test('fromFileResource adds encodings that are used to decode', async () => {
+        const content = zlib.gzipSync('hello').toString('base64');
+        const url = new URL('https://example.com/file.txt');
+        const file = fromFileResource({ url, content, encoding: 'base64' }, 'utf8, gzip');
+        expect((await file.decode()).content).toBe('hello');
     });
 
     test('should take the base filename from a data URL', () => {
