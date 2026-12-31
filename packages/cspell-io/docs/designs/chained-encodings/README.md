@@ -129,8 +129,8 @@ because it is optional:
 
 - **On a read**, it gives back what it knows, often nothing or one encoding. The virtual file system puts what the
   caller knows before that.
-- **On a write**, it gets only bytes. The virtual file system puts the chain before what the reference that comes back
-  says.
+- **On a write**, it gets only bytes. The reference that it gives back can name an encoding that it added. The virtual
+  file system puts the chain before that.
 
 **Code that only knows `encoding` isn't told anything wrong.** When the content has a chain that was merged, `encoding`
 is empty, which means that the encoding is unknown.
