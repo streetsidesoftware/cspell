@@ -149,7 +149,7 @@ export class CFileResource implements DecodableTextFileResource {
  * @param encodingChain - optional encodings that `file` doesn't name, such as `utf8` or `utf8, gzip`. They are added
  *   before the ones in `file`. For example, `utf8, gzip` and a file in `base64` become `utf8, gzip, base64`.
  */
-export function fromFileResource(file: FileResource, encodingChain?: EncodingChain): DecodableTextFileResource {
+export function createTextFileResource(file: FileResource, encodingChain?: EncodingChain): DecodableTextFileResource {
     if (!encodingChain) return CFileResource.from(file);
     const chain = joinEncodingChains(encodingChain, file.encodingChain);
     return CFileResource.from(file.url, file.content, file.encoding, file.baseFilename, chain);

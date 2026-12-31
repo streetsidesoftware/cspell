@@ -5,7 +5,7 @@ import zlib from 'node:zlib';
 import { describe, expect, test } from 'vitest';
 
 import type { FileResource } from '../models/FileResource.js';
-import { CFileResource, decodeFileResource, fromFileResource, renameFileResource } from './CFileResource.js';
+import { CFileResource, createTextFileResource, decodeFileResource, renameFileResource } from './CFileResource.js';
 import { encodeString } from './encode-decode.js';
 
 const gzip = promisify(zlib.gzip);
@@ -275,7 +275,7 @@ describe('CFileResource', () => {
         });
     });
 
-    describe('fromFileResource', () => {
+    describe('createTextFileResource', () => {
         test('should create a CFileResource from a FileResource', () => {
             // Arrange
 
@@ -288,7 +288,7 @@ describe('CFileResource', () => {
             } as const;
 
             // Act
-            const cFileResource = fromFileResource(fileResource);
+            const cFileResource = createTextFileResource(fileResource);
 
             // Assert
             expect(cFileResource.url).toEqual(fileResource.url);
@@ -304,7 +304,7 @@ describe('CFileResource', () => {
             ${'utf8, gzip'}
         `('should accept a file resource with getters, encodingChain: $encodingChain', ({ encodingChain }) => {
             const url = new URL('https://example.com/file.txt');
-            const file = fromFileResource(new FileWithGetters(url), encodingChain);
+            const file = createTextFileResource(new FileWithGetters(url), encodingChain);
             expect(file.url).toBe(url);
             expect(file.getText()).toBe('hello');
             expect(file.encoding).toBeUndefined();
@@ -320,16 +320,16 @@ describe('CFileResource', () => {
         ${undefined}      | ${'base64'}  | ${'utf8, gzip'} | ${'utf8, gzip'}
         ${'gzip, base64'} | ${undefined} | ${'utf8'}       | ${'utf8, gzip, base64'}
         ${'gzip'}         | ${'base64'}  | ${'utf8'}       | ${'utf8, gzip'}
-    `('fromFileResource adds $given to $chain + $encoding', ({ chain, encoding, given, expectedChain }) => {
+    `('createTextFileResource adds $given to $chain + $encoding', ({ chain, encoding, given, expectedChain }) => {
         const url = new URL('https://example.com/file.txt');
-        const file = fromFileResource({ url, content: 'aGk=', encodingChain: chain, encoding }, given);
+        const file = createTextFileResource({ url, content: 'aGk=', encodingChain: chain, encoding }, given);
         expect(file).toEqual(oc({ encodingChain: expectedChain, encoding }));
     });
 
-    test('fromFileResource adds encodings that are used to decode', async () => {
+    test('createTextFileResource adds encodings that are used to decode', async () => {
         const content = zlib.gzipSync('hello').toString('base64');
         const url = new URL('https://example.com/file.txt');
-        const file = fromFileResource({ url, content, encoding: 'base64' }, 'utf8, gzip');
+        const file = createTextFileResource({ url, content, encoding: 'base64' }, 'utf8, gzip');
         expect((await file.decode()).content).toBe('hello');
     });
 
@@ -395,7 +395,13 @@ describe('CFileResource', () => {
             ${'UTF-16 in base64'}          | ${base64(le)}                          | ${undefined}         | ${'base64'}  | ${'utf16le'}      | ${'hello'}
             ${'the BOM does not override'} | ${base64(leBom)}                       | ${undefined}         | ${'base64'}  | ${'utf8'}         | ${'\uFFFD\uFFFDh\0e\0l\0l\0o\0'}
         `('$comment, $chain + $encoding, given: $given', async ({ content, chain, encoding, given, expected }) => {
-            const original = fromFileResource({ url, content, encodingChain: chain, encoding, baseFilename: 'a.txt' });
+            const original = createTextFileResource({
+                url,
+                content,
+                encodingChain: chain,
+                encoding,
+                baseFilename: 'a.txt',
+            });
             const file = await original.decode(given);
             expect(typeof file.content).toBe(typeof expected);
             expect([...file.content]).toEqual([...expected]);
@@ -439,7 +445,13 @@ describe('CFileResource', () => {
             ${utf8}       | ${undefined} | ${undefined} | ${'utf16le'} | ${utf8}                     | ${'utf16le'}
         `('$content, $chain + $encoding, given: $given', async (params) => {
             const { content, chain, encoding, given, expected, expectedChain } = params;
-            const original = fromFileResource({ url, content, encodingChain: chain, encoding, baseFilename: 'a.txt' });
+            const original = createTextFileResource({
+                url,
+                content,
+                encodingChain: chain,
+                encoding,
+                baseFilename: 'a.txt',
+            });
             const file = await original.encode(given);
             expect(typeof file.content).toBe(typeof expected);
             expect([...file.content]).toEqual([...expected]);
@@ -453,7 +465,7 @@ describe('CFileResource', () => {
             ${undefined} | ${'utf16le, gzip'}
             ${'utf16be'} | ${'gzip, hex'}
         `('decode undoes it: $encoding, $given', async ({ encoding, given }) => {
-            const file = await fromFileResource({ url, content: 'hello', encoding }).encode(given);
+            const file = await createTextFileResource({ url, content: 'hello', encoding }).encode(given);
             expect((await file.decode()).content).toBe('hello');
         });
 
