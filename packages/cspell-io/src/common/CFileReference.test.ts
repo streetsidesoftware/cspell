@@ -2,12 +2,15 @@ import { describe, expect, test } from 'vitest';
 
 import { CFileReference, renameFileReference } from './CFileReference.js';
 
+const oc = (...params: Parameters<typeof expect.objectContaining>) => expect.objectContaining(...params);
+
 describe('CFileReference', () => {
     test('JSON.stringify', () => {
-        const ref = new CFileReference(new URL('https://example.com/file.txt'), 'utf16le', 'original.txt');
+        const ref = new CFileReference(new URL('https://example.com/file.txt'), 'base64', 'original.txt', 'utf8, gzip');
         expect(JSON.parse(JSON.stringify(ref))).toEqual({
             url: 'https://example.com/file.txt',
-            encoding: 'utf16le',
+            encoding: 'base64',
+            encodingChain: 'utf8, gzip',
             baseFilename: 'original.txt',
         });
     });
@@ -27,6 +30,12 @@ describe('CFileReference', () => {
         expect(ref.url).toBe(url);
         expect(ref.encoding).toBe('utf16le');
         expect(ref.baseFilename).toBe(expected);
+    });
+
+    test('renameFileReference keeps the encodings', () => {
+        const url = new URL('https://example.com/file.txt');
+        const ref = renameFileReference({ url, encodingChain: 'utf8, gzip', encoding: 'base64' }, url);
+        expect(ref).toEqual(oc({ encodingChain: 'utf8, gzip', encoding: 'base64' }));
     });
 
     test('renameFileReference with a new base filename', () => {

@@ -123,7 +123,7 @@ describe('appendEncodingToContent', () => {
         async ({ content, encoding, append, expected, expectedEncoding }) => {
             const encoded = await appendEncodingToContent(content, encoding, append);
             expectContent(encoded.content, expected);
-            expect(encoded.encoding).toBe(expectedEncoding);
+            expect(encoded.encodingChain).toBe(expectedEncoding);
         },
     );
 
@@ -140,7 +140,7 @@ describe('appendEncodingToContent', () => {
         async ({ content, encoding, append, expected, expectedEncoding }) => {
             const encoded = await appendEncodingToContent(content, encoding, append);
             expect([...gunzipSync(encoded.content)]).toEqual([...expected]);
-            expect(encoded.encoding).toBe(expectedEncoding);
+            expect(encoded.encodingChain).toBe(expectedEncoding);
         },
     );
 
@@ -148,7 +148,7 @@ describe('appendEncodingToContent', () => {
         for (const encoding of [undefined, 'utf16le', 'utf8, gzip'] as const) {
             const encoded = await appendEncodingToContent(data, encoding, undefined);
             expect(encoded.content).toBe(data);
-            expect(encoded.encoding).toBe(encoding);
+            expect(encoded.encodingChain).toBe(encoding);
         }
     });
 
@@ -163,7 +163,7 @@ describe('appendEncodingToContent', () => {
         ${'utf16le, utf8, gzip, base64, utf8, utf16le'}
     `('decode gives back the text that was encoded: $append', async ({ append }) => {
         const encoded = await appendEncodingToContent(text, undefined, append);
-        expect(await decodeChain(encoded.content, encoded.encoding)).toBe(text);
+        expect(await decodeChain(encoded.content, encoded.encodingChain)).toBe(text);
     });
 
     test.each`
@@ -174,7 +174,7 @@ describe('appendEncodingToContent', () => {
     `('decode gives back the data that was encoded: $append', async ({ append }) => {
         for (const content of [data, gz(data)]) {
             const encoded = await appendEncodingToContent(content, undefined, append);
-            expectContent(await decodeChain(encoded.content, encoded.encoding), content);
+            expectContent(await decodeChain(encoded.content, encoded.encodingChain), content);
         }
     });
 });

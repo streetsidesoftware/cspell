@@ -57,22 +57,6 @@ describe('CSpellIONode', () => {
     });
 
     test.each`
-        encoding
-        ${'base64'}
-        ${'hex'}
-    `('getText decodes a file in $encoding with line breaks', async ({ encoding }) => {
-        const io = new CSpellIONode();
-        const url = toFileURL(pathToTemp('wrapped.txt'));
-        const text = 'A text that is longer than one line. '.repeat(5);
-        const lines = Buffer.from(text)
-            .toString(encoding)
-            .match(/.{1,60}/g);
-        await fs.mkdir(new URL('.', url), { recursive: true });
-        await fs.writeFile(url, lines?.join('\r\n') + '\n');
-        expect((await io.readFile(url, encoding)).getText()).toBe(text);
-    });
-
-    test.each`
         handler                  | decode
         ${'labels the content'}  | ${false}
         ${'decodes the content'} | ${true}
@@ -88,8 +72,8 @@ describe('CSpellIONode', () => {
             }),
         );
         const url = new URL('file:///words.txt');
-        expect((await io.readFile(url, 'base64')).getText()).toBe('hello');
-        expect((await io.readFile({ url, encoding: 'base64' })).getText()).toBe('hello');
+        expect((await decodeFileResource(await io.readFile(url, 'base64'))).getText()).toBe('hello');
+        expect((await decodeFileResource(await io.readFile({ url, encoding: 'base64' }))).getText()).toBe('hello');
     });
 
     test.each`
