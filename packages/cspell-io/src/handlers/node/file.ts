@@ -8,6 +8,7 @@ import { gzip } from 'node:zlib';
 import type { Dispatcher, ServiceBus } from '@cspell/cspell-service-bus';
 import { createResponse, createResponseFail, isServiceResponseSuccess } from '@cspell/cspell-service-bus';
 
+import { decodeDataUrl, guessMimeType, toDataUrl } from '../../common/dataUrl.js';
 import { encodeString, isBinaryEncoding, isGZipped } from '../../common/encode-decode.js';
 import { CFileResource } from '../../common/index.js';
 import { arrayBufferViewToBuffer } from '../../common/nodeBuffer.js';
@@ -15,7 +16,6 @@ import { assert } from '../../errors/assert.js';
 import { toError } from '../../errors/index.js';
 import type { BufferEncoding, DirEntry, FileReference, Stats } from '../../models/index.js';
 import { FileType } from '../../models/index.js';
-import { decodeDataUrl, guessMimeType, removeDataFromUrl, toDataUrl } from '../../node/dataUrl.js';
 import { fetchURL } from '../../node/file/fetch.js';
 import { getStatHttp } from '../../node/file/stat.js';
 import { urlBasename } from '../../node/file/url.js';
@@ -95,20 +95,12 @@ const handleRequestFsReadFileData = RequestFsReadFile.createRequestHandler(
     (req: RequestFsReadFile, next) => {
         const { url, encoding } = req.params;
         if (url.protocol !== 'data:') return next(req);
-        return createResponse(
-            readDataUrl(url).then((content) => CFileResource.from({ url: removeDataFromUrl(url), content, encoding })),
-        );
+        const { data } = decodeDataUrl(url);
+        return createResponse(Promise.resolve(CFileResource.from({ url, content: data, encoding })));
     },
     undefined,
     'Node: Read data: urls.',
 );
-
-/**
- * A URL that isn't a valid `data:` URL rejects instead of throwing.
- */
-async function readDataUrl(url: URL) {
-    return decodeDataUrl(url).data;
-}
 
 /**
  * Handle fs:stat
@@ -161,24 +153,6 @@ const handleRequestFsStatHttp = RequestFsStat.createRequestHandler(
 );
 
 /**
- * Handle stat of a data url
- */
-const handleRequestFsStatData = RequestFsStat.createRequestHandler(
-    (req, next) => {
-        const { url } = req.params;
-        if (url.protocol !== 'data:') return next(req);
-        return createResponse(getStatDataUrl(url));
-    },
-    undefined,
-    'Node: stat data: urls.',
-);
-
-async function getStatDataUrl(url: URL): Promise<Stats> {
-    const data = await readDataUrl(url);
-    return { size: data.byteLength, mtimeMs: 0, fileType: FileType.File };
-}
-
-/**
  * Handle fs:writeFile
  */
 const handleRequestFsWriteFile = RequestFsWriteFile.createRequestHandler(
@@ -204,7 +178,7 @@ const handleRequestFsWriteFileDataUrl = RequestFsWriteFile.createRequestHandler(
         if (url.protocol !== 'data:') return next(req);
         const gz = isGZipped(content);
         const baseFilename = fileResource.baseFilename || 'file.txt' + (gz ? '.gz' : '');
-        const mediaType = guessMimeType(baseFilename)?.mimeType || 'text/plain';
+        const mediaType = guessMimeType(baseFilename) || 'text/plain';
         const dataUrl = toDataUrl(content, mediaType, [['filename', baseFilename]]);
         // `toDataUrl` always writes a string as UTF-8.
         const encoding = typeof content === 'string' ? 'utf-8' : fileResource.encoding;
@@ -263,7 +237,6 @@ export function registerHandlers(serviceBus: ServiceBus): void {
         handleRequestFsStatSync,
         handleRequestFsStat,
         handleRequestFsStatHttp,
-        handleRequestFsStatData,
     ];
 
     handlers.forEach((handler) => serviceBus.addHandler(handler));

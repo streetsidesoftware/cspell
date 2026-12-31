@@ -32,7 +32,6 @@ import type { VFileSystemProvider, VProviderFileSystem } from './VirtualFS.js';
 export function cspellIOToFsProvider(cspellIO: CSpellIO): VFileSystemProvider {
     const capabilities = FSCapabilityFlags.Stat | FSCapabilityFlags.ReadWrite | FSCapabilityFlags.ReadDir;
     const capabilitiesHttp = capabilities & ~FSCapabilityFlags.Write & ~FSCapabilityFlags.ReadDir;
-    const capabilitiesData = capabilities & ~FSCapabilityFlags.ReadDir;
     const capMap: Record<string, FSCapabilityFlags> = {
         'file:': capabilities,
         'http:': capabilitiesHttp,
@@ -54,19 +53,10 @@ export function cspellIOToFsProvider(cspellIO: CSpellIO): VFileSystemProvider {
         },
         [Symbol.dispose]: dispose,
     };
-    const dataUrlFs: VProviderFileSystem = {
-        ...fs,
-        // The base filename goes into the new URL.
-        // `fs` doesn't pass it on, because a base filename that ends in `.gz` would compress the file.
-        writeFile: (file) => cspellIO.writeFile({ url: file.url, baseFilename: file.baseFilename }, file.content),
-        capabilities: capabilitiesData,
-        getCapabilities: () => fsCapabilities(capabilitiesData),
-    };
 
     return {
         name,
         getFileSystem: (url, _next) => {
-            if (url.protocol === 'data:') return dataUrlFs;
             return supportedProtocols.has(url.protocol) ? fs : undefined;
         },
     };

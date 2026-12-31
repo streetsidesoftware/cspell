@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { isGZipped } from '../common/encode-decode.js';
 import { CFileResource, createTextFileResource } from '../common/index.js';
+import type { CSpellIO } from '../CSpellIO.js';
 import { getDefaultCSpellIO } from '../CSpellIONode.js';
 import { FileType } from '../models/Stats.js';
 import { toFileURL, urlBasename } from '../node/file/url.js';
@@ -586,7 +587,7 @@ describe('VirtualFs', () => {
 
         test.each`
             url                                  | baseFilename      | encodingChain           | expected
-            ${'data:,'}                          | ${undefined}      | ${undefined}            | ${'file.txt'}
+            ${'data:,'}                          | ${undefined}      | ${undefined}            | ${undefined}
             ${'data:,old'}                       | ${'words.txt'}    | ${undefined}            | ${'words.txt'}
             ${'data:text/plain;filename=a.txt,'} | ${undefined}      | ${undefined}            | ${'a.txt'}
             ${'data:,'}                          | ${'words.txt.gz'} | ${undefined}            | ${'words.txt.gz'}
@@ -620,6 +621,41 @@ describe('VirtualFs', () => {
             const ref = await fs.writeFile(file);
             expect(ref.baseFilename).toBe('a.js');
             expect((await fs.readFile(ref)).getText()).toBe('export {}');
+        });
+
+        test.each`
+            baseFilename        | mediaType
+            ${'plugin.js'}      | ${'text/javascript'}
+            ${'parser.wasm'}    | ${'application/wasm'}
+            ${'parser.wasm.gz'} | ${'application/gzip'}
+            ${'words.trie.gz'}  | ${'application/vnd.cspell.dictionary+trie.gz'}
+        `('a write stores exactly the bytes it is given: $baseFilename', async ({ baseFilename, mediaType }) => {
+            const content = new Uint8Array([0, 0x61, 0x73, 0x6d, 0xff, 0xfe]);
+            const ref = await virtualFs.fs.writeFile({ url: new URL('data:,'), baseFilename, content });
+            expect(ref.url.href).toBe(`data:${mediaType};filename=${baseFilename};base64,AGFzbf/+`);
+            expect([...(await virtualFs.fs.readFile(ref, { decode: false })).content]).toEqual([...content]);
+        });
+
+        test('the CSpellIO is not used', async () => {
+            const unsupported = () => {
+                throw new Error('Not supported');
+            };
+            const cspellIO: CSpellIO = {
+                readFile: unsupported,
+                writeFile: unsupported,
+                readDirectory: unsupported,
+                getStat: unsupported,
+                getStatSync: unsupported,
+                compareStats: unsupported,
+                toURL: unsupported,
+                toFileURL: unsupported,
+                urlBasename: unsupported,
+                urlDirname: unsupported,
+            };
+            using vfs = createVirtualFS(cspellIO);
+            const ref = await vfs.fs.writeFile({ url: new URL('data:,'), baseFilename: 'a.txt', content: 'hello' });
+            expect((await vfs.fs.readFile(ref)).getText()).toBe('hello');
+            expect((await vfs.fs.stat(ref)).size).toBe(5);
         });
 
         test('stat', async () => {

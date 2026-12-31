@@ -26,18 +26,20 @@ describe('CSpellIONode', () => {
     });
 
     test.each`
-        filename                                                                     | expectedUrl                                          | baseFilename            | content
-        ${__filename}                                                                | ${toFileURL(__filename).href}                        | ${basename(__filename)} | ${sc('This bit of text')}
-        ${ps('cities.txt')}                                                          | ${toFileURL(ps('cities.txt')).href}                  | ${'cities.txt'}         | ${sc('San Francisco\n')}
-        ${ps('cities.txt.gz')}                                                       | ${toFileURL(ps('cities.txt.gz')).href}               | ${'cities.txt.gz'}      | ${sc('San Francisco\n')}
-        ${'data:text/plain;charset=utf8;filename=hello.txt,Hello%2C%20World!'}       | ${'data:text/plain;charset=utf8;filename=hello.txt'} | ${'hello.txt'}          | ${sc('Hello, World!')}
-        ${'data:text/plain;charset=utf8;base64,SGVsbG8sIFdvcmxkISAlJSUlJCQkJCwsLCw'} | ${'data:text/plain;charset=utf8'}                    | ${undefined}            | ${sc('Hello, World!')}
-    `('readFile $filename', async ({ filename, expectedUrl, content, baseFilename }) => {
+        filename                                                                     | baseFilename            | content
+        ${__filename}                                                                | ${basename(__filename)} | ${sc('This bit of text')}
+        ${ps('cities.txt')}                                                          | ${'cities.txt'}         | ${sc('San Francisco\n')}
+        ${ps('cities.txt.gz')}                                                       | ${'cities.txt.gz'}      | ${sc('San Francisco\n')}
+        ${'data:text/plain;charset=utf8;filename=hello.txt,Hello%2C%20World!'}       | ${'hello.txt'}          | ${sc('Hello, World!')}
+        ${'data:text/plain;charset=utf8;base64,SGVsbG8sIFdvcmxkISAlJSUlJCQkJCwsLCw'} | ${undefined}            | ${sc('Hello, World!')}
+    `('readFile $filename', async ({ filename, content, baseFilename }) => {
         const cspellIo = new CSpellIONode();
+        const url = toFileURL(filename);
+        const expected = { url, content, baseFilename };
         const result = await cspellIo.readFile(filename);
-        expect(result.url.href).toBe(expectedUrl);
-        expect((await decodeFileResource(result)).getText()).toEqual(content);
-        expect(result.baseFilename).toEqual(baseFilename);
+        expect(result.url).toEqual(expected.url);
+        expect((await decodeFileResource(result)).getText()).toEqual(expected.content);
+        expect(result.baseFilename).toEqual(expected.baseFilename);
     });
 
     test.each`

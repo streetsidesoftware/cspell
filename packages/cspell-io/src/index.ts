@@ -1,4 +1,5 @@
 export { toArray as asyncIterableToArray } from './async/asyncIterable.js';
+export { encodeDataUrl, toDataUrl } from './common/dataUrl.js';
 export { compareStats, urlOrReferenceToUrl } from './common/index.js';
 export type { CSpellIO } from './CSpellIO.js';
 export { CSpellIONode, getDefaultCSpellIO } from './CSpellIONode.js';
@@ -19,7 +20,6 @@ export type {
 } from './models/FileResource.js';
 export type { Stats } from './models/Stats.js';
 export { FileType as VFileType } from './models/Stats.js';
-export { encodeDataUrl, toDataUrl } from './node/dataUrl.js';
 export { isFileURL, isUrlLike, toFileURL, toURL, urlBasename, urlDirname } from './node/file/url.js';
 export {
     createFileReference,

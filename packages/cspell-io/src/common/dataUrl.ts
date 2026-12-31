@@ -1,11 +1,8 @@
 /* eslint-disable unicorn/text-encoding-identifier-case */
-import { Buffer } from 'node:buffer';
-import { promises as fs } from 'node:fs';
-import * as fsPath from 'node:path';
-
-import { arrayBufferViewToBuffer } from '../common/nodeBuffer.js';
 import type { TArrayBufferView } from '../types.js';
-import { toFileURL } from './file/url.js';
+import { toUint8Array } from './arrayBuffers.js';
+
+const textEncoder = new TextEncoder();
 
 /**
  * Generates a string of the following format:
@@ -24,8 +21,7 @@ export function encodeDataUrl(
 ): string {
     if (typeof data === 'string') return encodeString(data, mediaType, attributes);
     const attribs = encodeAttributes(attributes || []);
-    const buf = arrayBufferViewToBuffer(data);
-    return `data:${mediaType}${attribs};base64,${buf.toString('base64url')}`;
+    return `data:${mediaType}${attribs};base64,${bytesToBase64(toUint8Array(data))}`;
 }
 
 export function toDataUrl(
@@ -44,7 +40,7 @@ function encodeString(
     mediaType = mediaType || 'text/plain';
     attributes = attributes || [];
     const asUrlComp = encodeURIComponent(data);
-    const asBase64 = Buffer.from(data).toString('base64url');
+    const asBase64 = bytesToBase64(textEncoder.encode(data));
     const useBase64 = asBase64.length < asUrlComp.length - 7;
     const encoded = useBase64 ? asBase64 : asUrlComp;
     // Ensure charset is first.
@@ -85,7 +81,7 @@ export function decodeDataUrl(url: string | URL): DecodedDataUrl {
     const attributes = new Map(rawAttributes);
     const encoding = attributes.get('charset');
     const isBase64 = !!match.groups['base64'];
-    const data = isBase64 ? Buffer.from(encodedData, 'base64url') : Buffer.from(decodeURIComponent(encodedData));
+    const data = isBase64 ? base64ToBytes(encodedData) : textEncoder.encode(decodeURIComponent(encodedData));
     return { mediaType, data, encoding, attributes };
 }
 
@@ -99,34 +95,42 @@ export function removeDataFromUrl(url: URL): URL {
     return new URL(head.replace(/;base64$/, ''));
 }
 
-export async function encodeDataUrlFromFile(
-    path: string | URL,
-    mediaType?: string,
-    attributes?: Iterable<readonly [string, string]> | undefined,
-): Promise<string> {
-    const url = toFileURL(path);
-    const filename = fsPath.basename(url.pathname);
-    const guess = guessMimeType(filename);
-    mediaType = mediaType || guess?.mimeType || 'text/plain';
-    const _attributes = new Map(attributes || []);
-    filename && _attributes.set('filename', filename);
-    const content = guess?.encoding ? await fs.readFile(url, guess?.encoding) : await fs.readFile(url);
-    return encodeDataUrl(content, mediaType, _attributes);
+/** The first match is used, so `.trie.gz` comes before `.gz`. */
+const mimeTypes: readonly (readonly [fileExtension: string, mimeType: string])[] = [
+    ['.trie', 'application/vnd.cspell.dictionary+trie'],
+    ['.trie.gz', 'application/vnd.cspell.dictionary+trie.gz'],
+    ['.btrie', 'application/vnd.cspell.dictionary+btrie'],
+    ['.btrie.gz', 'application/vnd.cspell.dictionary+btrie.gz'],
+    ['.gz', 'application/gzip'],
+    ['.txt', 'text/plain'],
+    ['.json', 'application/json'],
+    ['.yaml', 'application/x-yaml'],
+    ['.yml', 'application/x-yaml'],
+    ['.js', 'text/javascript'],
+    ['.mjs', 'text/javascript'],
+    ['.cjs', 'text/javascript'],
+    ['.wasm', 'application/wasm'],
+];
+
+export function guessMimeType(filename: string): string | undefined {
+    return mimeTypes.find(([fileExtension]) => filename.endsWith(fileExtension))?.[1];
 }
 
-export interface GuessMimeTypeResult {
-    mimeType: string;
-    encoding?: 'utf-8' | undefined;
+function bytesToBase64(bytes: Uint8Array<ArrayBuffer>): string {
+    // Check the global `Buffer`: a browser doesn't have it.
+    if (typeof Buffer !== 'undefined') {
+        return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('base64');
+    }
+    let binary = '';
+    for (const byte of bytes) {
+        binary += String.fromCodePoint(byte);
+    }
+    return btoa(binary);
 }
 
-export function guessMimeType(filename: string): GuessMimeTypeResult | undefined {
-    if (filename.endsWith('.trie')) return { mimeType: 'application/vnd.cspell.dictionary+trie', encoding: 'utf-8' };
-    if (filename.endsWith('.trie.gz')) return { mimeType: 'application/vnd.cspell.dictionary+trie.gz' };
-    if (filename.endsWith('.txt')) return { mimeType: 'text/plain', encoding: 'utf-8' };
-    if (filename.endsWith('.txt.gz')) return { mimeType: 'application/gzip' };
-    if (filename.endsWith('.gz')) return { mimeType: 'application/gzip' };
-    if (filename.endsWith('.json')) return { mimeType: 'application/json', encoding: 'utf-8' };
-    if (filename.endsWith('.yaml') || filename.endsWith('.yml'))
-        return { mimeType: 'application/x-yaml', encoding: 'utf-8' };
-    return undefined;
+/** Both `base64` and `base64url` are accepted. */
+function base64ToBytes(base64: string): Uint8Array<ArrayBuffer> {
+    if (typeof Buffer !== 'undefined') return Buffer.from(base64, 'base64url');
+    const binary = atob(base64.replaceAll('-', '+').replaceAll('_', '/'));
+    return Uint8Array.from(binary, (char) => char.codePointAt(0) ?? 0);
 }
