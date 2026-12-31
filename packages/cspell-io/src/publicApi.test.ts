@@ -1,13 +1,25 @@
+import { readFile } from 'node:fs/promises';
+
 import { describe, expect, expectTypeOf, test } from 'vitest';
 
-import type { DecodableTextFileResource, FileReference, FileResource } from './index.js';
+import type { CSpellIO, DecodableTextFileResource, FileReference, FileResource } from './index.js';
 import {
+    asyncIterableToArray,
     createFileReference,
     createTextFileResource,
+    CSpellIONode,
     decodeFileResource,
+    getDefaultCSpellIO,
+    getStatSync,
+    isFileURL,
     renameFileReference,
     renameFileResource,
+    urlDirname,
+    writeToFile,
+    writeToFileIterable,
+    writeToFileIterableP,
 } from './index.js';
+import { makePathToFile, pathToTemp } from './test/test.helper.js';
 
 describe('publicApi', () => {
     const url = new URL('file:///words.txt');
@@ -35,5 +47,41 @@ describe('publicApi', () => {
         expectTypeOf(createTextFileResource).returns.toEqualTypeOf<DecodableTextFileResource>();
         expectTypeOf(decodeFileResource).returns.resolves.toEqualTypeOf<DecodableTextFileResource>();
         expectTypeOf(renameFileResource).returns.toEqualTypeOf<FileResource>();
+    });
+});
+
+describe('deprecated functions', () => {
+    test.each`
+        name                      | write
+        ${'writeToFile'}          | ${writeToFile}
+        ${'writeToFileIterable'}  | ${writeToFileIterable}
+        ${'writeToFileIterableP'} | ${writeToFileIterableP}
+    `('$name', async ({ name, write }) => {
+        const filename = pathToTemp(name + '.txt');
+        await makePathToFile(filename);
+        await write(filename, ['one', ' two'], 'utf16le');
+        expect(await readFile(filename, 'utf16le')).toBe('\uFEFFone two');
+    });
+
+    test('getStatSync', () => {
+        expect(getStatSync(import.meta.filename)).toEqual(expect.objectContaining({ size: expect.any(Number) }));
+        expect(getStatSync(import.meta.filename + '.missing')).toBeInstanceOf(Error);
+    });
+
+    test('CSpellIO', () => {
+        expect(getDefaultCSpellIO()).toBeInstanceOf(CSpellIONode);
+        expect(getDefaultCSpellIO()).toBe(getDefaultCSpellIO());
+        expectTypeOf(new CSpellIONode()).toEqualTypeOf<CSpellIONode>();
+        expectTypeOf(getDefaultCSpellIO).returns.toEqualTypeOf<CSpellIO>();
+    });
+
+    test('asyncIterableToArray', async () => {
+        expect(await asyncIterableToArray([1, 2])).toEqual([1, 2]);
+    });
+
+    test('URLs', () => {
+        expect(isFileURL('file:///words.txt')).toBe(true);
+        expect(isFileURL('https://example.com/words.txt')).toBe(false);
+        expect(urlDirname('file:///en/words.txt').href).toBe('file:///en/');
     });
 });
