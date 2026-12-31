@@ -3,7 +3,6 @@ import { filenameFromUrl } from '../common/filenameFromUrl.js';
 import { urlOrReferenceToUrl } from '../common/urlOrReferenceToUrl.js';
 import type { FileReference, FileResource, Stats } from '../models/index.js';
 import { FileType } from '../models/Stats.js';
-import { VFSNotSupported } from './errors.js';
 import type { UrlOrReference } from './VFileSystem.js';
 import { FSCapabilityFlags } from './VFileSystem.js';
 import type { VFileSystemProvider, VProviderFileSystem } from './VirtualFS.js';
@@ -22,8 +21,8 @@ export function createDataUrlProvider(): VFileSystemProvider {
         stat,
         readFile,
         writeFile,
-        readDirectory: async (url) => {
-            throw new VFSNotSupported('readDirectory', url);
+        readDirectory: async () => {
+            throw new Error('A data: URL is not a directory.');
         },
         dispose,
         [Symbol.dispose]: dispose,
@@ -50,10 +49,13 @@ async function readFile(urlRef: UrlOrReference): Promise<FileResource> {
  * Store the content in a new URL, exactly as given.
  *
  * The filename only describes the content. A name that ends in `.gz` doesn't compress it.
+ *
+ * If the filename doesn't tell the media type, the one in the given URL is used.
  */
 async function writeFile(file: FileResource): Promise<FileReference> {
     const { baseFilename, content } = file;
-    const mediaType = (baseFilename && guessMimeType(baseFilename)) || 'text/plain';
+    const [urlMediaType] = file.url.pathname.split(/[;,]/, 1);
+    const mediaType = (baseFilename && guessMimeType(baseFilename)) || urlMediaType || 'text/plain';
     const url = toDataUrl(content, mediaType, baseFilename ? [['filename', baseFilename]] : []);
     return { url, baseFilename };
 }

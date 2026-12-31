@@ -68,10 +68,15 @@ describe('dataUrl', () => {
         expect(response.headers.get('content-type')).toBe('application/wasm');
     });
 
-    test('base64url is accepted', () => {
-        expect([...decodeDataUrl('data:;base64,__5oAA').data]).toEqual([255, 254, 104, 0]);
+    test.each`
+        url                          | expected
+        ${'data:;base64,__5oAA'}     | ${[255, 254, 104, 0]}
+        ${'data:;base64,aGk%3D'}     | ${[104, 105]}
+        ${'data:;base64,%2B%2F%2BA'} | ${[251, 255, 128]}
+    `('decodeDataUrl base64 $url', ({ url, expected }) => {
+        expect([...decodeDataUrl(url).data]).toEqual(expected);
         vi.stubGlobal('Buffer', undefined);
-        expect([...decodeDataUrl('data:;base64,__5oAA').data]).toEqual([255, 254, 104, 0]);
+        expect([...decodeDataUrl(url).data]).toEqual(expected);
     });
 
     test.each`
@@ -98,9 +103,9 @@ describe('dataUrl', () => {
         ${'plugin.js'}       | ${'text/javascript'}
         ${'plugin.mjs'}      | ${'text/javascript'}
         ${'plugin.cjs'}      | ${'text/javascript'}
-        ${'plugin.ts'}       | ${'text/typescript'}
-        ${'plugin.mts'}      | ${'text/typescript'}
-        ${'plugin.cts'}      | ${'text/typescript'}
+        ${'plugin.ts'}       | ${'application/typescript'}
+        ${'plugin.mts'}      | ${'application/typescript'}
+        ${'plugin.cts'}      | ${'application/typescript'}
         ${'plugin.js.gz'}    | ${'application/gzip'}
         ${'parser.wasm'}     | ${'application/wasm'}
         ${'unknown'}         | ${undefined}

@@ -636,6 +636,18 @@ describe('VirtualFs', () => {
             expect([...(await virtualFs.fs.readFile(ref, { decode: false })).content]).toEqual([...content]);
         });
 
+        test.each`
+            url                                | baseFilename   | expected
+            ${'data:image/png;filename=a.png'} | ${undefined}   | ${'data:image/png;filename=a.png;base64,AAE='}
+            ${'data:application/wasm,old'}     | ${undefined}   | ${'data:application/wasm;base64,AAE='}
+            ${'data:text/plain,old'}           | ${'plugin.js'} | ${'data:text/javascript;filename=plugin.js;base64,AAE='}
+            ${'data:,'}                        | ${'a.unknown'} | ${'data:text/plain;filename=a.unknown;base64,AAE='}
+        `('the media type of a write to $url, $baseFilename', async ({ url, baseFilename, expected }) => {
+            const content = new Uint8Array([0, 1]);
+            const ref = await virtualFs.fs.writeFile({ url: new URL(url), baseFilename, content });
+            expect(ref.url.href).toBe(expected);
+        });
+
         test('the CSpellIO is not used', async () => {
             const unsupported = () => {
                 throw new Error('Not supported');

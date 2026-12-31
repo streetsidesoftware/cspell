@@ -81,7 +81,8 @@ export function decodeDataUrl(url: string | URL): DecodedDataUrl {
     const attributes = new Map(rawAttributes);
     const encoding = attributes.get('charset');
     const isBase64 = !!match.groups['base64'];
-    const data = isBase64 ? base64ToBytes(encodedData) : textEncoder.encode(decodeURIComponent(encodedData));
+    const decodedData = decodeURIComponent(encodedData);
+    const data = isBase64 ? base64ToBytes(decodedData) : textEncoder.encode(decodedData);
     return { mediaType, data, encoding, attributes };
 }
 
@@ -110,9 +111,9 @@ const mimeTypes: readonly (readonly [fileExtension: string, mimeType: string])[]
     ['.mjs', 'text/javascript'],
     ['.cjs', 'text/javascript'],
     // There is no registered type for TypeScript. `.ts` is registered as a video format.
-    ['.ts', 'text/typescript'],
-    ['.mts', 'text/typescript'],
-    ['.cts', 'text/typescript'],
+    ['.ts', 'application/typescript'],
+    ['.mts', 'application/typescript'],
+    ['.cts', 'application/typescript'],
     ['.wasm', 'application/wasm'],
 ];
 
