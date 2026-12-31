@@ -4,10 +4,16 @@ import { CFileReference, renameFileReference } from './CFileReference.js';
 
 describe('CFileReference', () => {
     test('JSON.stringify', () => {
-        const ref = new CFileReference(new URL('https://example.com/file.txt'), 'utf16le', 'original.txt');
+        const ref = new CFileReference(
+            new URL('https://example.com/file.txt'),
+            'utf16le',
+            'original.txt',
+            'utf8, gzip',
+        );
         expect(JSON.parse(JSON.stringify(ref))).toEqual({
             url: 'https://example.com/file.txt',
             encoding: 'utf16le',
+            encodingChain: 'utf8, gzip',
             baseFilename: 'original.txt',
         });
     });
@@ -27,6 +33,13 @@ describe('CFileReference', () => {
         expect(ref.url).toBe(url);
         expect(ref.encoding).toBe('utf16le');
         expect(ref.baseFilename).toBe(expected);
+    });
+
+    test('renameFileReference keeps the encoding chain', () => {
+        const url = new URL('https://example.com/file.txt');
+        const ref = renameFileReference({ url, encodingChain: 'utf8, gzip', encoding: 'base64' }, url);
+        expect(ref.encodingChain).toBe('utf8, gzip');
+        expect(ref.encoding).toBe('base64');
     });
 
     test('renameFileReference with a new base filename', () => {

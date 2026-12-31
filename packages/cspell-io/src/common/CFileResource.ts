@@ -1,28 +1,21 @@
 import { assert } from '../errors/assert.js';
-import type { BufferEncoding, TextEncoding } from '../models/BufferEncoding.js';
+import type { BufferEncoding, EncodingChain, TextEncoding } from '../models/BufferEncoding.js';
 import type {
     DecodableTextFileResource,
     FileReference,
     FileResource,
     FileResourceContent,
 } from '../models/FileResource.js';
-import {
-    decode,
-    decodeToString,
-    detectTextEncoding,
-    encodeString,
-    isBinaryEncoding,
-    isEncodingEqual,
-    isGZipped,
-} from './encode-decode.js';
+import { decode, decodeText, determineTextEncoding, encodeString, isGZipped } from './encode-decode.js';
+import { appendEncodingToContent, decodeChain, joinEncodingChains } from './encodingChain.js';
 import { filenameFromUrl } from './filenameFromUrl.js';
-import { gunzip } from './gunzip/index.js';
 
 export interface CFileResourceJson {
     url: string;
     /** A string is the content itself. An object is content that was bytes. */
     content: string | BytesJson;
     encoding?: BufferEncoding | undefined;
+    encodingChain?: EncodingChain | undefined;
     baseFilename?: string | undefined;
 }
 
@@ -38,6 +31,7 @@ export class CFileResource implements DecodableTextFileResource {
     readonly url: URL;
     readonly content: FileResourceContent;
     readonly encoding: BufferEncoding | undefined;
+    readonly encodingChain?: EncodingChain | undefined;
     #text?: string;
     #textEncoding?: TextEncoding | undefined;
     #data?: Uint8Array<ArrayBuffer>;
@@ -47,30 +41,52 @@ export class CFileResource implements DecodableTextFileResource {
         content: FileResourceContent,
         encoding: BufferEncoding | undefined,
         baseFilename: string | undefined,
+        encodingChain?: EncodingChain | undefined,
     ) {
         this.url = url;
         this.content = content;
         this.encoding = encoding;
+        this.encodingChain = encodingChain;
         this.baseFilename = baseFilename ?? filenameFromUrl(url);
     }
 
     getText(encoding?: TextEncoding): string {
-        const isBinary = isBinaryEncoding(this.encoding);
-        if (typeof this.content === 'string' && !isBinary) return this.content;
-
-        const textEncoding = isBinary ? encoding : (this.encoding ?? encoding);
-        if (this.#text === undefined || this.#textEncoding !== textEncoding) {
-            this.#text = decodeToString(decodeBinaryEncoding(this.content, this.encoding), textEncoding);
-            this.#textEncoding = textEncoding;
+        if (typeof this.content === 'string') return this.content;
+        if (this.#text === undefined || this.#textEncoding !== encoding) {
+            this.#text = bytesToText(this.content, encoding);
+            this.#textEncoding = encoding;
         }
         return this.#text;
     }
 
     async getBytes(): Promise<Uint8Array<ArrayBuffer>> {
         if (this.#data) return this.#data;
-        const content = await decodeContent(this.content, this.encoding);
-        this.#data = typeof content === 'string' ? encodeString(content, this.encoding) : content;
+        const { content } = await this.decode();
+        this.#data = typeof content === 'string' ? encodeString(content, 'utf8') : content;
         return this.#data;
+    }
+
+    async decode(encoding?: EncodingChain): Promise<CFileResource> {
+        const chain = this.#fullChain();
+        let content = this.content;
+        // Without a chain of its own, the content is only described by `encoding`.
+        if (chain || !encoding) content = await decodeChain(content, chain);
+        if (encoding) content = await decodeChain(content, encoding);
+        return this.#with(content, undefined);
+    }
+
+    async encode(encoding?: EncodingChain): Promise<CFileResource> {
+        const encoded = await appendEncodingToContent(this.content, this.#fullChain(), encoding);
+        return this.#with(encoded.content, encoded.encoding);
+    }
+
+    #fullChain(): EncodingChain | undefined {
+        return joinEncodingChains(this.encodingChain, this.encoding);
+    }
+
+    #with(content: FileResourceContent, chain: EncodingChain | undefined): CFileResource {
+        if (content === this.content && !this.encoding && chain === this.encodingChain) return this;
+        return new CFileResource(this.url, content, undefined, this.baseFilename, chain);
     }
 
     /** Convert to JSON without losing anything. {@link CFileResource.fromJSON} reads it back. */
@@ -79,13 +95,14 @@ export class CFileResource implements DecodableTextFileResource {
             url: this.url.href,
             content: typeof this.content === 'string' ? this.content : bytesToJson(this.content),
             encoding: this.encoding,
+            encodingChain: this.encodingChain,
             baseFilename: this.baseFilename,
         };
     }
 
     static fromJSON(json: CFileResourceJson): CFileResource {
         const content = typeof json.content === 'string' ? json.content : bytesFromJson(json.content);
-        return new CFileResource(new URL(json.url), content, json.encoding, json.baseFilename);
+        return new CFileResource(new URL(json.url), content, json.encoding, json.baseFilename, json.encodingChain);
     }
 
     static isCFileResource(obj: unknown): obj is CFileResource {
@@ -109,8 +126,8 @@ export class CFileResource implements DecodableTextFileResource {
     ): CFileResource {
         if (CFileResource.isCFileResource(urlOrFileResource)) {
             if (content) {
-                const { url, encoding, baseFilename } = urlOrFileResource;
-                return new CFileResource(url, content, encoding, baseFilename);
+                const { url, encoding, baseFilename, encodingChain } = urlOrFileResource;
+                return new CFileResource(url, content, encoding, baseFilename, encodingChain);
             }
             return urlOrFileResource;
         }
@@ -119,27 +136,22 @@ export class CFileResource implements DecodableTextFileResource {
             return new CFileResource(urlOrFileResource, content, encoding, baseFilename);
         }
         if (content !== undefined) {
-            const fileRef = urlOrFileResource;
-            return new CFileResource(fileRef.url, content, fileRef.encoding, fileRef.baseFilename);
+            const { url, encoding, baseFilename, encodingChain } = urlOrFileResource;
+            return new CFileResource(url, content, encoding, baseFilename, encodingChain);
         }
         assert('content' in urlOrFileResource && urlOrFileResource.content !== undefined);
-        const fileResource = urlOrFileResource;
-        return new CFileResource(
-            fileResource.url,
-            fileResource.content,
-            fileResource.encoding,
-            fileResource.baseFilename,
-        );
+        const file = urlOrFileResource;
+        return new CFileResource(file.url, file.content, file.encoding, file.baseFilename, file.encodingChain);
     }
 }
 
 /**
  * Create a text file resource from a file resource.
  *
- * The content is kept as it is. For compressed content, use {@link decodeFileResource}.
+ * The content is kept as it is. To decode it, call `decode` on the result.
  *
  * @param file - the file resource to use
- * @param encoding - optional encoding of the content. It replaces the encoding in `file`.
+ * @param encoding - optional encoding of the content. It replaces the encoding and the encoding chain in `file`.
  */
 export function fromFileResource(file: FileResource, encoding?: BufferEncoding): DecodableTextFileResource {
     if (!encoding) return CFileResource.from(file);
@@ -147,63 +159,25 @@ export function fromFileResource(file: FileResource, encoding?: BufferEncoding):
 }
 
 /**
- * Decode the content of a file resource, as far as its encoding is known.
+ * Decode the content of a file resource into text or data.
  *
- * - Gzip compressed content is decompressed.
- * - Content in `base64`, `base64url`, or `hex` is decoded into bytes. Those are also decompressed.
- *
- * The encoding in `file` is applied first, then `encoding`. If both are `base64`, `base64url`, or `hex`, `encoding` is
- * ignored.
+ * It does the same as {@link DecodableTextFileResource.decode}, for any file resource.
  *
  * @param file - the file resource to decode. It isn't changed.
- * @param encoding - optional encoding, such as `base64` for how the content is stored, or `utf16le` for its text.
- *   If the text is known to be in a different encoding, the content is decoded into a string, and `encoding` becomes the
- *   encoding of the result.
- * @returns a new file resource. Its `encoding` is `undefined` if the encoding of the text is unknown.
+ * @param encoding - optional encodings of the decoded content, such as `utf8` or `utf8, gzip`.
+ * @returns a file resource without an encoding.
  */
 export async function decodeFileResource(
     file: FileResource,
-    encoding?: BufferEncoding,
+    encoding?: EncodingChain,
 ): Promise<DecodableTextFileResource> {
-    const stored = file.encoding;
-    let content = await decodeContent(file.content, stored);
-    if (isBinaryEncoding(encoding) && !isBinaryEncoding(stored)) {
-        const text = typeof content === 'string' ? content : decodeToString(content, stored);
-        content = await decodeContent(text, encoding);
-        return CFileResource.from(file.url, content, undefined, file.baseFilename);
-    }
-
-    const storedTextEncoding = isBinaryEncoding(stored) ? undefined : stored;
-    const textEncoding = isBinaryEncoding(encoding) ? undefined : (encoding ?? storedTextEncoding);
-    if (typeof content !== 'string' && textEncoding) {
-        const actualEncoding = detectTextEncoding(content) ?? storedTextEncoding ?? textEncoding;
-        if (!isEncodingEqual(actualEncoding, textEncoding)) {
-            content = decodeToString(content, actualEncoding);
-        }
-    }
-    return CFileResource.from(file.url, content, textEncoding, file.baseFilename);
+    return CFileResource.from(file).decode(encoding);
 }
 
-/** Decompress the content, and decode `base64`, `base64url`, or `hex` into bytes. Text is returned as it is. */
-async function decodeContent(
-    content: FileResourceContent,
-    encoding: BufferEncoding | undefined,
-): Promise<FileResourceContent> {
-    const data = await decompress(content);
-    return isBinaryEncoding(encoding) ? decompress(decodeBinaryEncoding(data, encoding)) : data;
-}
-
-/** Decode the characters of `base64`, `base64url`, or `hex` into bytes. Any other bytes are returned as they are. */
-function decodeBinaryEncoding(
-    content: FileResourceContent,
-    encoding: BufferEncoding | undefined,
-): Uint8Array<ArrayBuffer> {
-    if (typeof content !== 'string' && !isBinaryEncoding(encoding)) return content;
-    return encodeString(contentToString(content), encoding);
-}
-
-function contentToString(content: FileResourceContent): string {
-    return typeof content === 'string' ? content : decodeToString(content);
+/** Read bytes as text. Gzip data isn't text, so it becomes base64 and nothing is lost. */
+function bytesToText(bytes: Uint8Array<ArrayBuffer>, encoding: TextEncoding | undefined): string {
+    if (isGZipped(bytes)) return decode(bytes, 'base64');
+    return decodeText(bytes, encoding ?? determineTextEncoding(bytes));
 }
 
 /** With `ignoreBOM`, a byte order mark is kept in the text. */
@@ -235,18 +209,6 @@ function bytesFromJson(json: BytesJson): Uint8Array<ArrayBuffer> {
     return encodeString(json.data, json.encoding ?? 'base64');
 }
 
-/** Some files are compressed twice. */
-const maxDecompressPasses = 2;
-
-async function decompress(content: FileResourceContent): Promise<FileResourceContent> {
-    if (typeof content === 'string') return content;
-    let data = content;
-    for (let i = 0; i < maxDecompressPasses && isGZipped(data); ++i) {
-        data = await gunzip(data);
-    }
-    return data;
-}
-
 /**
  * Create a copy of a file resource with a different URL.
  *
@@ -258,5 +220,5 @@ async function decompress(content: FileResourceContent): Promise<FileResourceCon
  */
 export function renameFileResource(file: FileResource, url: URL, baseFilename?: string): FileResource {
     const newBaseFilename = baseFilename ?? filenameFromUrl(url) ?? file.baseFilename;
-    return CFileResource.from(url, file.content, file.encoding, newBaseFilename);
+    return new CFileResource(url, file.content, file.encoding, newBaseFilename, file.encodingChain);
 }

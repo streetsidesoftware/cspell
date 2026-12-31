@@ -3,10 +3,13 @@ import type { DirEntry, ReadFileOptionsOrEncoding, Stats } from './models/index.
 
 export interface CSpellIO {
     /**
-     * Read a file.
+     * Read a file, without decoding its content.
+     *
+     * To decode it, use `decodeFileResource`, or read the file through the virtual file system.
      *
      * @param urlOrFilename - uri of the file to read
-     * @param options - optional options for reading the file.
+     * @param options - optional options for reading the file, or its encoding.
+     * @returns the file. Its `encoding` is the one that was given, if any.
      */
     readFile(urlOrFilename: UrlOrReference, options?: ReadFileOptionsOrEncoding): Promise<TextFileResource>;
     /**

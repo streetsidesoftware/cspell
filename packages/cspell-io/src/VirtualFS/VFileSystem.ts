@@ -1,11 +1,12 @@
 import type {
     BufferEncoding,
+    DecodableTextFileResource,
     DirEntry,
+    EncodingChain,
     FileReference,
     FileResource,
     ReadFileOptions,
     Stats,
-    TextFileResource,
 } from '../models/index.js';
 
 export type UrlOrReference = URL | FileReference;
@@ -25,24 +26,51 @@ export interface FileSystemProviderInfo {
     name: string;
 }
 
+export interface VFileSystemReadFileOptions extends ReadFileOptions {
+    /**
+     * The known encodings of the content before `encoding`, in the order they were applied, such as `utf8, gzip`.
+     *
+     * A named encoding is always used, even if the content looks different. Leave out any that aren't known.
+     */
+    encodingChain?: EncodingChain | undefined;
+    /**
+     * Whether to decode the content.
+     *
+     * - `true`: the content is decoded, and the file has no encoding.
+     * - `false`: the content is exactly as it is stored. The `encodingChain` and the `encoding` of the file say what is
+     *   known about how to decode it.
+     *
+     * @default true
+     */
+    decode?: boolean | undefined;
+}
+
 export interface VFileSystemCore {
     /**
-     * Read a file.
+     * Read a file, and decode its content.
      *
      * @param url - URL to read
-     * @param encoding - optional encoding
+     * @param encoding - the known encoding of the content, such as `utf8`.
      */
-    readFile(url: UrlOrReference, encoding: BufferEncoding): Promise<TextFileResource>;
+    readFile(url: UrlOrReference, encoding: BufferEncoding): Promise<DecodableTextFileResource>;
     /**
-     * Read a file.
+     * Read a file, and decode its content.
      *
      * @param url - URL to read
-     * @param options - options for reading the file.
+     * @param options - options for reading the file, or its encoding chain, such as `utf8, gzip`.
      */
-    readFile(url: UrlOrReference, options?: ReadFileOptions | BufferEncoding): Promise<TextFileResource>;
+    readFile(
+        url: UrlOrReference,
+        options?: VFileSystemReadFileOptions | EncodingChain,
+    ): Promise<DecodableTextFileResource>;
     /**
-     * Write a file
+     * Write a file.
+     *
+     * - A string is written in the text encoding at the end of the file's encodings, or else in `utf8`.
+     * - Bytes are written as they are.
+     *
      * @param file - the file to write
+     * @returns a reference to read the file with. Its `encodingChain` has the encodings of the file.
      */
     writeFile(file: FileResource): Promise<FileReference>;
     /**

@@ -132,6 +132,11 @@ function convertText(content: FileResourceContent, from: TextEncoding | undefine
     return !from || isEncodingEqual(from, to) ? content : encodeString(decodeText(content, from), to);
 }
 
+/** Join chains into one. The encodings in the first chain were applied first. */
+export function joinEncodingChains(...chains: (EncodingChain | undefined)[]): EncodingChain | undefined {
+    return formatEncodingChain(chains.flatMap(parseEncodingChain));
+}
+
 function textEncodingAtEnd(chain: readonly AnyEncoding[]): TextEncoding | undefined {
     const last = chain.at(-1);
     return isTextEncoding(last) ? last : undefined;

@@ -5,6 +5,7 @@ export {
     decodeFileResource,
     renameFileResource,
 } from './CFileResource.js';
+export { joinEncodingChains } from './encodingChain.js';
 export { toReadFileOptions } from './readFileOptions.js';
 export { compareStats } from './stat.js';
 export { urlOrReferenceToUrl } from './urlOrReferenceToUrl.js';

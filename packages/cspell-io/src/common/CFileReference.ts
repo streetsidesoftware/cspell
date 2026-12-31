@@ -1,4 +1,4 @@
-import type { BufferEncoding } from '../models/BufferEncoding.js';
+import type { BufferEncoding, EncodingChain } from '../models/BufferEncoding.js';
 import type { FileReference, FileResourceRequest, UrlOrReference } from '../models/FileResource.js';
 import { toFileURL } from '../node/file/url.js';
 import { filenameFromUrl } from './filenameFromUrl.js';
@@ -6,6 +6,7 @@ import { filenameFromUrl } from './filenameFromUrl.js';
 export interface CFileReferenceJson {
     url: string;
     encoding?: BufferEncoding | undefined;
+    encodingChain?: EncodingChain | undefined;
     baseFilename?: string | undefined;
 }
 
@@ -20,6 +21,7 @@ export class CFileReference implements FileReference {
         readonly url: URL,
         readonly encoding: BufferEncoding | undefined,
         readonly baseFilename: string | undefined,
+        readonly encodingChain?: EncodingChain | undefined,
     ) {}
 
     static isCFileReference(obj: unknown): obj is CFileReference {
@@ -29,13 +31,15 @@ export class CFileReference implements FileReference {
     static from(fileReference: FileReference | URL): CFileReference {
         if (CFileReference.isCFileReference(fileReference)) return fileReference;
         if (fileReference instanceof URL) return new CFileReference(fileReference, undefined, undefined);
-        return new CFileReference(fileReference.url, fileReference.encoding, fileReference.baseFilename);
+        const { url, encoding, baseFilename, encodingChain } = fileReference;
+        return new CFileReference(url, encoding, baseFilename, encodingChain);
     }
 
     toJSON(): CFileReferenceJson {
         return {
             url: this.url.href,
             encoding: this.encoding,
+            encodingChain: this.encodingChain,
             baseFilename: this.baseFilename,
         };
     }
@@ -56,11 +60,11 @@ export function isFileReference(ref: UrlOrReference): ref is FileReference {
  * @param newUrl - the new URL
  * @param baseFilename - optional new base filename. By default, it is the filename in `newUrl`. If `newUrl` doesn't have
  *   one, the base filename of the file reference is kept.
- * @returns a new file reference with the same encoding.
+ * @returns a new file reference with the same encodings.
  */
 export function renameFileReference(ref: FileReference, newUrl: URL, baseFilename?: string): FileReference {
     const newBaseFilename = baseFilename ?? filenameFromUrl(newUrl) ?? ref.baseFilename;
-    return new CFileReference(newUrl, ref.encoding, newBaseFilename);
+    return new CFileReference(newUrl, ref.encoding, newBaseFilename, ref.encodingChain);
 }
 
 export function toFileResourceRequest(
