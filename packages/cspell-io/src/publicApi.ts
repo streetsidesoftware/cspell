@@ -1,6 +1,14 @@
+import * as asyncIterable from './async/asyncIterable.js';
 import * as common from './common/index.js';
-import type { EncodingChain } from './models/BufferEncoding.js';
+import type { CSpellIO } from './CSpellIO.js';
+import * as cspellIO from './CSpellIONode.js';
+import * as files from './file/index.js';
+import type { BufferEncoding, EncodingChain } from './models/BufferEncoding.js';
 import type { DecodableTextFileResource, FileReference, FileResource } from './models/FileResource.js';
+import type { Stats } from './models/Stats.js';
+import * as dataUrl from './node/dataUrl.js';
+import * as urls from './node/file/url.js';
+import type { TArrayBufferView } from './types.js';
 
 // These functions return the public types. The ones in `common` return the classes, which aren't public.
 
@@ -73,4 +81,146 @@ export function decodeFileResource(
  */
 export function renameFileResource(file: FileResource, url: URL, baseFilename?: string): FileResource {
     return common.renameFileResource(file, url, baseFilename);
+}
+
+// Only the public versions below are deprecated. The package still uses some of the internal ones.
+
+/**
+ * Write text to a file on disk.
+ *
+ * The file is compressed if its name ends in `.gz`.
+ *
+ * @deprecated Use `writeFile` of the virtual file system instead. See {@link getDefaultVirtualFs}.
+ */
+export function writeToFile(
+    filename: string,
+    data: string | Iterable<string> | AsyncIterable<string>,
+    encoding?: BufferEncoding,
+): Promise<void> {
+    return files.writeToFile(filename, data, encoding);
+}
+
+/**
+ * Write text to a file on disk, one part at a time.
+ *
+ * The file is compressed if its name ends in `.gz`.
+ *
+ * @deprecated Use `writeFile` of the virtual file system instead. See {@link getDefaultVirtualFs}.
+ */
+export function writeToFileIterable(
+    filename: string,
+    data: Iterable<string> | AsyncIterable<string>,
+    encoding?: BufferEncoding,
+): Promise<void> {
+    return files.writeToFileIterable(filename, data, encoding);
+}
+
+/**
+ * Write text to a file on disk, one part at a time.
+ *
+ * It is the same as {@link writeToFileIterable}.
+ *
+ * @deprecated Use `writeFile` of the virtual file system instead. See {@link getDefaultVirtualFs}.
+ */
+export function writeToFileIterableP(
+    filename: string,
+    data: Iterable<string> | AsyncIterable<string>,
+    encoding?: BufferEncoding,
+): Promise<void> {
+    return files.writeToFileIterableP(filename, data, encoding);
+}
+
+/**
+ * Get the size and the modification time of a file.
+ *
+ * It doesn't throw. If it fails, it returns the error.
+ *
+ * @deprecated Use `stat` of the virtual file system instead. It is asynchronous. See {@link getDefaultVirtualFs}.
+ */
+export function getStatSync(filenameOrUri: string): Stats | Error {
+    return files.getStatSync(filenameOrUri);
+}
+
+/**
+ * Get the shared {@link CSpellIO}.
+ *
+ * @deprecated Use {@link getDefaultVirtualFs} instead.
+ */
+export function getDefaultCSpellIO(): CSpellIO {
+    return cspellIO.getDefaultCSpellIO();
+}
+
+/**
+ * Read and write files directly, without the virtual file system.
+ *
+ * @deprecated Use {@link getDefaultVirtualFs} instead.
+ */
+export const CSpellIONode: typeof cspellIO.CSpellIONode = cspellIO.CSpellIONode;
+
+/**
+ * Read and write files directly, without the virtual file system.
+ *
+ * @deprecated Use {@link VirtualFS} instead.
+ */
+export type CSpellIONode = cspellIO.CSpellIONode;
+
+/**
+ * Collect the values of an iterable into an array.
+ *
+ * @deprecated Use `toArray` from `@cspell/cspell-pipe/async` instead.
+ */
+export function asyncIterableToArray<T>(iterable: AsyncIterable<T> | Iterable<T> | Iterable<Promise<T>>): Promise<T[]> {
+    return asyncIterable.toArray(iterable);
+}
+
+/**
+ * Check if a URL is a `file:` URL.
+ *
+ * @deprecated Use `isFileURL` from `@cspell/url` instead.
+ */
+export function isFileURL(url: URL | string): boolean {
+    return urls.isFileURL(url);
+}
+
+/**
+ * Get the URL of the directory that a URL is in.
+ *
+ * A URL without directories, such as a `data:` URL, is returned as it is.
+ *
+ * @deprecated Use `urlParent` from `@cspell/url` instead.
+ */
+export function urlDirname(url: string | URL): URL {
+    return urls.urlDirname(url);
+}
+
+/**
+ * Create a `data:` URL, as a string.
+ *
+ * @param data - the content. A string is stored as UTF-8.
+ * @param mediaType - the MIME type, such as `text/plain`.
+ * @param attributes - optional attributes to add, such as `['filename', 'words.txt']`.
+ * @deprecated There is no replacement.
+ */
+export function encodeDataUrl(
+    data: string | TArrayBufferView | Uint8Array<ArrayBuffer>,
+    mediaType: string,
+    attributes?: Iterable<readonly [string, string]> | undefined,
+): string {
+    return dataUrl.encodeDataUrl(data, mediaType, attributes);
+}
+
+/**
+ * Create a `data:` URL.
+ *
+ * @param data - the content. A string is stored as UTF-8.
+ * @param mediaType - the MIME type, such as `text/plain`.
+ * @param attributes - optional attributes to add, such as `['filename', 'words.txt']`.
+ * @deprecated There is no replacement.
+ */
+export function toDataUrl(
+    data: string | TArrayBufferView,
+    mediaType: string,
+    attributes?: Iterable<[string, string]> | undefined,
+): URL {
+    return dataUrl.toDataUrl(data, mediaType, attributes);
 }
