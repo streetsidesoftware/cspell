@@ -7,12 +7,13 @@ source of truth.
 
 ## Where the work stands
 
-- One builder session builds the design in small pull requests, each from `main`. Each one is correct on its own,
-  without temporary code.
+- One builder session builds the design in pull requests from `main`. Each one is a coherent piece, and is correct on
+  its own, without temporary code.
 - Encoding chains are merged, and nothing uses them yet: [#9956].
 - [#9971] was the rest in one pull request. It is a draft, and nothing is built from it anymore.
-- `CSpellIO` no longer decodes: [#9975]. Next, `decodeFileResource` stops decompressing twice. What comes after that
-  isn't decided yet.
+- `CSpellIO` no longer decodes ([#9975]), and a file is decompressed only once ([#9977]).
+- Two pieces are left. The first makes file resources understand chains: [#9981]. The second makes the virtual file
+  system use that to read and write.
 
 ## To do
 
@@ -20,13 +21,13 @@ source of truth.
 - [ ] Test compressing in a browser. It is written to work there, but `encode` can't be loaded in a browser until base64
       and hex work there.
 - [x] Add encoding chains: the type of a chain, and functions that decode and encode one, with gzip ([#9956]).
-- [ ] Use them everywhere, in small pull requests.
+- [ ] Use them everywhere.
   - [ ] `FileReference` gets an optional `encodingChain`, and so do the types that extend it.
         `DecodableTextFileResource` gets `decode` and `encode`. The package exports the type of a chain. Nothing else
         in the types below the virtual file system changes.
   - [ ] `getBytes()` uses `decode`.
   - [x] `CSpellIO` stops decoding ([#9975]).
-  - [ ] `decodeFileResource` decompresses only one layer that isn't named. Today it repeats that.
+  - [x] `decodeFileResource` decompresses only one layer that isn't named ([#9977]).
   - [ ] A read through the virtual file system uses `decode`, has the `decode` option, and accepts a chain.
         `decodeFileResource` calls `decode`.
   - [ ] A write through the virtual file system uses `encode`. The host gets only bytes. The reference gets the chain,
@@ -67,9 +68,8 @@ source of truth.
   one by one loses it.
 - In a read with `decode: false`, what the caller gives is in `encodingChain`, and an `encoding` that the host gives
   stays in `encoding`. When the host gives a chain, it is added to the end of `encodingChain`.
-- `createTextFileResource` keeps `encoding` and `encodingChain` as they are in the file resource that it is given.
-  They aren't merged until `decode` or `encode` is called. When the caller also gives an encoding, it replaces both,
-  because it says what the content is.
+- `createTextFileResource` keeps `encoding` and `encodingChain` as they are in the file resource that it is given. They
+  aren't merged until `decode` or `encode` is called.
 - The type checks the first two names, but not their order. With three names, TypeScript fails on common code, such as
   `encoding ?? file.encoding`, because the type is too complex.
 - When bytes already are in the text encoding that `encode` is asked for, they are preserved. So `encode('utf16le')`
@@ -114,6 +114,10 @@ source of truth.
   because it can leave the field out. Changing the type of `encoding` would break that code. The lower layers don't
   have to use the field: a write sends them only bytes, and the virtual file system adds the chain to what comes back.
   When code gives `CSpellIO` a chain, it is ignored.
+- An encoding or a chain that is given to `createTextFileResource` is added before the ones in the file resource, the
+  same as in `decode`. The caller knows more about the content, not something different. For example, `utf8, gzip` and a
+  file resource in `base64` become `utf8, gzip, base64`. To change an encoding, create a file resource from an object.
+  In v10.7.0, the encoding replaced the one in the file resource, because there was only one field.
 - `encoding` is never calculated from the chain. It is what was given, and it is the end of the chain. `decode` and
   `encode` merge it into `encodingChain`, and leave it empty.
 - The virtual file system is where content is decoded and encoded, and where callers can be given more. So
@@ -138,10 +142,9 @@ source of truth.
 
 ### Today's behavior that the design has to account for
 
-- Decoding handles up to two layers of gzip in a row. That came with [#9931], which isn't released. A comment in the
-  code says that some files are compressed twice, but no such file was found in the repo or in the installed
-  dictionaries. The design changes it to one layer at the end of each chain, so there is one clear rule for when gzip is
-  implied.
+- Before [#9977], gzip in gzip was decompressed too: every layer in v10.7.0, and two after [#9931]. Now it is one layer,
+  so a word list that was compressed twice is an error. No such file was found in the repo or in the installed
+  dictionaries. One layer at the end of each chain is a clear rule for when gzip is implied.
 - Decoding also handles gzip inside base64 or hex when only `base64` or `hex` is named. That came with [#9931] too. In
   v10.7.0, `getBytes()` gave the compressed data for such a string. The design gives back the compressed data. Nothing
   in cspell depends on it: the config loader decodes the base64 of a bundled dictionary before it stores it, and the
@@ -196,3 +199,5 @@ special case. It also needed a rule for compressed content inside base64.
 [#9971]: https://github.com/streetsidesoftware/cspell/pull/9971
 [#9974]: https://github.com/streetsidesoftware/cspell/pull/9974
 [#9975]: https://github.com/streetsidesoftware/cspell/pull/9975
+[#9977]: https://github.com/streetsidesoftware/cspell/pull/9977
+[#9981]: https://github.com/streetsidesoftware/cspell/pull/9981
