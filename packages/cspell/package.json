@@ -88,7 +88,7 @@
   ],
   "scripts": {
     "build": "pnpm build:compatibility && tsdown && pnpm build:tsc",
-    "build:compatibility": "node ./tools/build-compatibility.mjs",
+    "build:compatibility": "node ./scripts/build-compatibility.mts",
     "build:readme": "pnpm build:readme:help",
     "build:readme:help": "pnpm build:readme:help:lint && pnpm build:readme:help:trace && inject-markdown --allow-outside-root ../.. README.md && prettier -w README.md",
     "build:readme:help:lint": "COLUMNS=72 ./bin.mjs lint --help > static/help-lint.txt",
