@@ -109,6 +109,10 @@ const mimeTypes: readonly (readonly [fileExtension: string, mimeType: string])[]
     ['.js', 'text/javascript'],
     ['.mjs', 'text/javascript'],
     ['.cjs', 'text/javascript'],
+    // There is no registered type for TypeScript. `.ts` is registered as a video format.
+    ['.ts', 'text/typescript'],
+    ['.mts', 'text/typescript'],
+    ['.cts', 'text/typescript'],
     ['.wasm', 'application/wasm'],
 ];
 

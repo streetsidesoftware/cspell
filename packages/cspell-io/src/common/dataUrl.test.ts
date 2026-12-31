@@ -98,6 +98,9 @@ describe('dataUrl', () => {
         ${'plugin.js'}       | ${'text/javascript'}
         ${'plugin.mjs'}      | ${'text/javascript'}
         ${'plugin.cjs'}      | ${'text/javascript'}
+        ${'plugin.ts'}       | ${'text/typescript'}
+        ${'plugin.mts'}      | ${'text/typescript'}
+        ${'plugin.cts'}      | ${'text/typescript'}
         ${'plugin.js.gz'}    | ${'application/gzip'}
         ${'parser.wasm'}     | ${'application/wasm'}
         ${'unknown'}         | ${undefined}
