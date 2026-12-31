@@ -71,7 +71,7 @@ async function decodeOne(content: FileResourceContent, encoding: AnyEncoding): P
 
 export interface EncodedContent {
     content: FileResourceContent;
-    encoding: EncodingChain | undefined;
+    encodingChain: EncodingChain | undefined;
 }
 
 /**
@@ -81,21 +81,21 @@ export interface EncodedContent {
  *
  * Without `append`, only a string is encoded, into bytes.
  *
- * @param encoding - the chain that the content already has.
+ * @param encodingChain - the chain that the content already has.
  * @param append - the encodings to apply.
  */
 export async function appendEncodingToContent(
     content: FileResourceContent,
-    encoding: EncodingChain | undefined,
+    encodingChain: EncodingChain | undefined,
     append: EncodingChain | undefined,
 ): Promise<EncodedContent> {
-    let state: EncodeState = { content, chain: parseEncodingChain(encoding) };
+    let state: EncodeState = { content, chain: parseEncodingChain(encodingChain) };
     const encodings = parseEncodingChain(append);
     if (!encodings.length) state = textToBytes(state);
     for (const next of encodings) {
         state = isTextEncoding(next) ? applyTextEncoding(state, next) : await applyContainerEncoding(state, next);
     }
-    return { content: state.content, encoding: formatEncodingChain(state.chain) };
+    return { content: state.content, encodingChain: formatEncodingChain(state.chain) };
 }
 
 interface EncodeState {
@@ -130,6 +130,11 @@ function textToBytes(state: EncodeState): EncodedBytes {
 function convertText(content: FileResourceContent, from: TextEncoding | undefined, to: TextEncoding): Bytes {
     if (typeof content === 'string') return encodeString(content, to);
     return !from || isEncodingEqual(from, to) ? content : encodeString(decodeText(content, from), to);
+}
+
+/** Join chains into one, in the order they were applied. */
+export function joinEncodingChains(...chains: (EncodingChain | undefined)[]): EncodingChain | undefined {
+    return (chains.filter(Boolean).join(', ') || undefined) as EncodingChain | undefined;
 }
 
 function textEncodingAtEnd(chain: readonly AnyEncoding[]): TextEncoding | undefined {
