@@ -630,9 +630,9 @@ describe('VirtualFs', () => {
             ${'parser.wasm.gz'} | ${'application/gzip'}
             ${'words.trie.gz'}  | ${'application/vnd.cspell.dictionary+trie.gz'}
         `('a write stores exactly the bytes it is given: $baseFilename', async ({ baseFilename, mediaType }) => {
-            const content = new Uint8Array([0, 0x61, 0x73, 0x6d, 0xff, 0xfe]);
+            const content = new Uint8Array([0xff, 0xfe, 0, 1]);
             const ref = await virtualFs.fs.writeFile({ url: new URL('data:,'), baseFilename, content });
-            expect(ref.url.href).toBe(`data:${mediaType};filename=${baseFilename};base64,AGFzbf/+`);
+            expect(ref.url.href).toBe(`data:${mediaType};filename=${baseFilename};base64,//4AAQ==`);
             expect([...(await virtualFs.fs.readFile(ref, { decode: false })).content]).toEqual([...content]);
         });
 
