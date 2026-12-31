@@ -1,12 +1,17 @@
-import { decodeFileResource, toReadFileOptions, urlOrReferenceToUrl } from '../common/index.js';
+import {
+    CFileResource,
+    createFileReference,
+    createTextFileResource,
+    fullEncodingChain,
+    urlOrReferenceToUrl,
+} from '../common/index.js';
 import type { CSpellIO } from '../CSpellIO.js';
 import type {
-    BufferEncoding,
+    DecodableTextFileResource,
     DirEntry,
+    EncodingChain,
     FileReference,
     FileResource,
-    ReadFileOptions,
-    TextFileResource,
 } from '../models/index.js';
 import type { EventMethods, LogEvent, LogEvents } from '../models/LogEvent.js';
 import { fsCapabilities } from './capabilities.js';
@@ -18,6 +23,7 @@ import type {
     FSCapabilities,
     UrlOrReference,
     VFileSystemCore,
+    VFileSystemReadFileOptions,
     VfsDirEntry,
     VfsStat,
 } from './VFileSystem.js';
@@ -105,18 +111,19 @@ export class WrappedProviderFs implements VFileSystemCore {
 
     async readFile(
         urlRef: UrlOrReference,
-        optionsOrEncoding?: BufferEncoding | ReadFileOptions,
-    ): Promise<TextFileResource> {
+        optionsOrEncodingChain?: VFileSystemReadFileOptions | EncodingChain,
+    ): Promise<DecodableTextFileResource> {
         const traceID = performance.now();
         const url = urlOrReferenceToUrl(urlRef);
         this.logEvent('readFile', 'start', traceID, url);
         try {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Read, 'readFile', url);
-            const readOptions = toReadFileOptions(optionsOrEncoding);
-            const encoding = readOptions?.encoding ?? (urlRef instanceof URL ? undefined : urlRef.encoding);
-            const signal = readOptions?.signal;
-            const file = await this.fs.readFile(withoutEncoding(urlRef), signal && { signal });
-            return await decodeFileResource(file, encoding);
+            const options = normalizeReadOptions(optionsOrEncodingChain);
+            const signal = options.signal;
+            const ref = createFileReference(urlRef, fullEncodingChain(options));
+            const stored = await this.fs.readFile(withoutEncoding(urlRef), signal && { signal });
+            const file = createTextFileResource(stored, fullEncodingChain(ref));
+            return options.decode === false ? file : await file.decode();
         } catch (e) {
             this.logEvent('readFile', 'error', traceID, url, e instanceof Error ? e.message : '');
             throw wrapError(e);
@@ -145,7 +152,9 @@ export class WrappedProviderFs implements VFileSystemCore {
         this.logEvent('writeFile', 'start', traceID, url);
         try {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Write, 'writeFile', file.url);
-            return await this.fs.writeFile(file);
+            const { content, encodingChain } = await CFileResource.from(file).encode();
+            const ref = await this.fs.writeFile({ url, content, baseFilename: file.baseFilename });
+            return createFileReference(ref, encodingChain);
         } catch (e) {
             this.logEvent('writeFile', 'error', traceID, url, e instanceof Error ? e.message : '');
             throw wrapError(e);
@@ -222,7 +231,13 @@ export function chopUrlAtNodeModules(url: URL | undefined): string {
     return href;
 }
 
-/** The provider isn't given the encoding, because `readFile` applies it to the content the provider returns. */
+function normalizeReadOptions(
+    options: VFileSystemReadFileOptions | EncodingChain | undefined,
+): VFileSystemReadFileOptions {
+    return typeof options === 'string' ? { encodingChain: options } : (options ?? {});
+}
+
+/** The provider isn't given the encodings, because `readFile` applies them to the content the provider returns. */
 function withoutEncoding(urlRef: UrlOrReference): UrlOrReference {
     return urlRef instanceof URL ? urlRef : { url: urlRef.url, baseFilename: urlRef.baseFilename };
 }

@@ -7,7 +7,7 @@ import type {
     FileResourceContent,
 } from '../models/FileResource.js';
 import { decode, decodeText, determineTextEncoding, encodeString, isGZipped } from './encode-decode.js';
-import { appendEncodingToContent, decodeChain, joinEncodingChains } from './encodingChain.js';
+import { appendEncodingToContent, decodeChain, fullEncodingChain, joinEncodingChains } from './encodingChain.js';
 import { filenameFromUrl } from './filenameFromUrl.js';
 
 export interface CFileResourceJson {
@@ -67,7 +67,7 @@ export class CFileResource implements DecodableTextFileResource {
     }
 
     async decode(encodingChain?: EncodingChain): Promise<CFileResource> {
-        const ownChain = this.#fullChain();
+        const ownChain = fullEncodingChain(this);
         let content = this.content;
         // Decoding also decompresses, even without a chain. So without its own chain, only decode the given one.
         content = ownChain || !encodingChain ? await decodeChain(content, ownChain) : content;
@@ -76,17 +76,12 @@ export class CFileResource implements DecodableTextFileResource {
     }
 
     async encode(encodingChain?: EncodingChain): Promise<CFileResource> {
-        const encoded = await appendEncodingToContent(this.content, this.#fullChain(), encodingChain);
+        const encoded = await appendEncodingToContent(this.content, fullEncodingChain(this), encodingChain);
         return this.with({ ...encoded, encoding: undefined });
     }
 
-    /** Create a copy with other values. An encoding that is given as `undefined` is removed. */
     with(change: Partial<FileResource>): CFileResource {
         return CFileResource.from({ ...this, ...change });
-    }
-
-    #fullChain(): EncodingChain | undefined {
-        return joinEncodingChains(this.encodingChain, this.encoding);
     }
 
     /** Convert to JSON without losing anything. {@link CFileResource.fromJSON} reads it back. */

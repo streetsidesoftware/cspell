@@ -127,6 +127,26 @@ export interface DecodableTextFileResource extends TextFileResource {
      * @returns a file resource with all its encodings in `encodingChain`. The original isn't changed.
      */
     encode(encodingChain?: EncodingChain): Promise<DecodableTextFileResource>;
+
+    /**
+     * Create a copy with other values, such as a new URL.
+     *
+     * Only the values that are given are changed:
+     *
+     * - A new `url` doesn't change `baseFilename`.
+     * - A new `encoding` or `encodingChain` doesn't convert the content. To convert it, use {@link encode}.
+     *
+     * An encoding that is given as `undefined` is removed.
+     *
+     * @example
+     * const file = createTextFileResource({ url, content: 'aGVsbG8=' });
+     * const labeled = file.with({ encoding: 'base64' });
+     * // labeled.content is still 'aGVsbG8='
+     *
+     * @param change - the values to change.
+     * @returns a new file resource, even if nothing changes. The original isn't changed.
+     */
+    with(change: Partial<FileResource>): DecodableTextFileResource;
 }
 
 export type UrlOrFilename = string | URL;

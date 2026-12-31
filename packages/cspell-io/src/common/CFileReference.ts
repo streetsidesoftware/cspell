@@ -1,6 +1,7 @@
 import type { BufferEncoding, EncodingChain } from '../models/BufferEncoding.js';
 import type { FileReference, FileResourceRequest, UrlOrReference } from '../models/FileResource.js';
 import { toFileURL } from '../node/file/url.js';
+import { joinEncodingChains } from './encodingChain.js';
 import { filenameFromUrl } from './filenameFromUrl.js';
 
 export interface CFileReferenceJson {
@@ -48,6 +49,23 @@ export class CFileReference implements FileReference {
             baseFilename: this.baseFilename,
         };
     }
+}
+
+/**
+ * Create a file reference from a URL or another file reference.
+ *
+ * @example
+ * const reference = createFileReference(new URL('file:///words.txt'), 'utf8, gzip');
+ * // reference.encodingChain is 'utf8, gzip'
+ *
+ * @param urlOrReference - the URL or the file reference to use. It isn't changed.
+ * @param encodingChain - optional encodings that `urlOrReference` doesn't name, such as `utf8` or `utf8, gzip`. They
+ *   are added before the ones in `urlOrReference`. For example, `utf8, gzip` and a file reference in `base64` become
+ *   `utf8, gzip, base64`.
+ */
+export function createFileReference(urlOrReference: URL | FileReference, encodingChain?: EncodingChain): FileReference {
+    const ref = CFileReference.from(urlOrReference);
+    return encodingChain ? ref.with({ encodingChain: joinEncodingChains(encodingChain, ref.encodingChain) }) : ref;
 }
 
 export function toFileReference(file: UrlOrReference): FileReference {
