@@ -34,10 +34,12 @@ source of truth.
   - [ ] `getText()` doesn't decode, and doesn't use the encoding of the file resource.
   - [x] `cspell-gitignore` stops naming `utf8` when it reads `.gitignore` and `.gitmodules`. It doesn't know their
         encoding. A UTF-16 `.gitignore` with a byte order mark works today, and keeps working ([#9974]).
-- [ ] Update the description of [#9931] before the next release. It is used in the release notes. It says that a read
-      with `CSpellIO` decompresses, which is wrong after [#9975]. What it says about `getText()`, the encoding after a
-      read, the encoding that `getBytes()` uses, gzip inside base64, and a byte order mark that is used instead of a
-      named encoding is different in the design. That changes only when those parts are built.
+- [ ] Update the description of [#9931] before the next release. It is used in the release notes.
+  - After [#9975], what it says about a read is only true for the virtual file system, and no longer for `CSpellIO`:
+    decompressing, decoding base64 and hex, the error for a damaged file, and the encoding after a read.
+  - In the design, more of it is different: `getText()`, the encoding after a read, the encoding that `getBytes()` uses,
+    gzip inside base64, and a byte order mark that is used instead of a named encoding. Change that only when those
+    parts are built.
 
 ## Ideas for later
 
@@ -100,9 +102,9 @@ source of truth.
 - `encode` compresses the same way in Node.js and browsers, with `CompressionStream`. Where that is missing, `encode`
   with `gzip` fails, and nothing is built for it.
 - A text encoding that is named is used, and never checked against the content. Released versions check it, because
-  `cspell-lib` named `utf8` by default, also when nobody knew the encoding. That default was removed in [#9931]. Two
-  reads in `cspell-gitignore` still name it without knowing, see the to-do list. `cspell-lib` also names it to read
-  git's own worktree files, which is right. Code outside this repo that names `utf8` for UTF-16 text gets garbled text.
+  `cspell-lib` named `utf8` by default, also when nobody knew the encoding. That default was removed in [#9931]. Where
+  `cspell-lib` still names it, such as for git's own worktree files, the encoding is known. Code outside this repo that
+  names `utf8` for UTF-16 text gets garbled text.
 - A `gzip` that is named is always decoded, the same as any other encoding. Content that isn't gzip is an error. Before,
   the design skipped that step. That isn't needed, because gzip that isn't named is recognized, and it hid mistakes.
 - The chain has its own field, `encodingChain`, next to `encoding`. Before, the design put the chain in `encoding`.
