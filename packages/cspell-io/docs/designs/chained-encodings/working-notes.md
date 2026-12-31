@@ -30,6 +30,7 @@ source of truth.
   - [x] `decodeFileResource` decompresses only one layer that isn't named ([#9977]).
   - [ ] A read through the virtual file system uses `decode`, has the `decode` option, and accepts a chain.
         `decodeFileResource` calls `decode`.
+  - [ ] `DecodableTextFileResource` gets `with`. The builder decides which pull request it goes into.
   - [ ] Add `createFileReference`. The virtual file system uses it to read and write.
   - [ ] A write through the virtual file system uses `encode`. The host gets only bytes. The reference gets the chain,
         and a read uses it. A write with `CSpellIO` stays as it is.
@@ -123,6 +124,9 @@ source of truth.
   reference, for the same reason. The host's part comes last. Before, the encoding in the options replaced the one in
   the reference, because there was no way to express both. `CSpellIO.readFile` still replaces it, because it doesn't
   know about chains. Nothing in cspell passes both.
+- `with` is a public method of `DecodableTextFileResource`, and always gives back a new object. `FileReference` doesn't
+  get it, because code can write a reference as a plain object. `renameFileResource` still takes the base filename from
+  the new URL, and `with` doesn't.
 - The package gets a public `createFileReference`, which creates a file reference from a URL or another reference. A
   chain that is given to it is added before what the reference says, the same as in `createTextFileResource`. The class
   isn't exported, so code outside the package has no other way to do that.

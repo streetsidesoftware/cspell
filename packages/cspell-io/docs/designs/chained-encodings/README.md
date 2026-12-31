@@ -443,6 +443,16 @@ turned into a string and then into UTF-8.
 | A string                         | None      | The string as UTF-8  |
 | Data that isn't compressed       | None      | The same data        |
 
+## `with`
+
+`with` creates a copy of a file resource with other values, such as a new URL. It is for code that wants to change a
+part of a file resource, and keep the rest.
+
+**It always gives back a new file resource**, even when nothing changes. The original isn't changed.
+
+**It only changes the values that are given.** A new URL doesn't change the base filename, and a new encoding doesn't
+convert the content. To convert it, use `encode`.
+
 ## Reading
 
 **Most code only wants the text or the data.** It doesn't care how the file was stored.
