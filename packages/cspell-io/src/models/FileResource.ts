@@ -135,7 +135,7 @@ export interface DecodableTextFileResource extends TextFileResource {
      *
      * Only the values that are given are changed:
      *
-     * - A new `url` doesn't change `baseFilename`.
+     * - A new `url` doesn't change a `baseFilename` that is set. Otherwise, it is the filename in the new `url`.
      * - A new `encoding` or `encodingChain` doesn't convert the content. To convert it, use {@link encode}.
      *
      * An encoding that is given as `undefined` is removed.

@@ -226,6 +226,14 @@ describe('CFileResource', () => {
         expect({ ...file }).toEqual(values);
     });
 
+    test('with a new URL sets the base filename only if there is none', () => {
+        const url = new URL('file:///new.txt');
+        const file = CFileResource.from(new URL('data:text/plain,hi'), 'hi');
+        expect(file.baseFilename).toBeUndefined();
+        expect(file.with({ url }).baseFilename).toBe('new.txt');
+        expect(file.with({ baseFilename: 'a.txt' }).with({ url }).baseFilename).toBe('a.txt');
+    });
+
     describe('getText', () => {
         const url = new URL('https://example.com/file.txt');
         const utf8 = encodeString('hello');
