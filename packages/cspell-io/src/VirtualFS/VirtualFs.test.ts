@@ -209,8 +209,6 @@ describe('VirtualFs', () => {
         ${'base64'}    | ${false}  | ${Buffer.from('café')}
         ${'base64url'} | ${true}   | ${Buffer.from('café')}
         ${'hex'}       | ${false}  | ${Buffer.from('café')}
-        ${'base64'}    | ${true}   | ${gzipSync('café')}
-        ${'hex'}       | ${false}  | ${gzipSync('café')}
         ${'base64'}    | ${true}   | ${Buffer.from('\uFEFFcafé', 'utf16le')}
     `('readFile decodes a file in $encoding, in options: $inOptions', async ({ encoding, inOptions, content }) => {
         const io = getDefaultVFileSystem();
@@ -252,7 +250,6 @@ describe('VirtualFs', () => {
         stored       | encoding
         ${'base64'}  | ${undefined}
         ${'base64'}  | ${'utf8'}
-        ${'base64'}  | ${'base64'}
         ${undefined} | ${'base64'}
     `('readFile a virtual file with base64 content, stored as: $stored, encoding: $encoding', async (params) => {
         const { stored, encoding } = params;
@@ -273,16 +270,16 @@ describe('VirtualFs', () => {
 
     test.each`
         content
-        ${'aGVsbG8='}
-        ${Buffer.from('aGVsbG8=')}
-    `('readFile decodes base64 from a provider that repeats the encoding: $content', async ({ content }) => {
+        ${'YUdrPQ=='}
+        ${Buffer.from('YUdrPQ==')}
+    `('readFile decodes the encoding of the provider, and then the given one: $content', async ({ content }) => {
         const provider = mockFileSystemProvider();
         const mfs = mockFileSystem();
         vi.mocked(provider.getFileSystem).mockReturnValue(mfs);
         virtualFs.registerFileSystemProvider(provider);
         const url = new URL('mock:///words.txt');
         vi.mocked(mfs.readFile).mockResolvedValue({ url, content, encoding: 'base64' });
-        expect((await virtualFs.fs.readFile(url, 'base64')).getText()).toBe('hello');
+        expect((await virtualFs.fs.readFile(url, 'base64')).getText()).toBe('hi');
     });
 
     describe('readFile from a registered provider', () => {

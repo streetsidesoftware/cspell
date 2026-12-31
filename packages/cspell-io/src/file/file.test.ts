@@ -22,7 +22,6 @@ describe('file', () => {
         content
         ${'aGVsbG8='}
         ${gzipSync('aGVsbG8=')}
-        ${gzipSync('hello').toString('base64')}
     `('readFileText in base64: $content', async ({ content }) => {
         const file = pathToTemp('base64.txt');
         await makePathToFile(file);

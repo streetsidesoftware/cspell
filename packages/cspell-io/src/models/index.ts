@@ -1,4 +1,4 @@
-export type { BufferEncoding, TextEncoding } from './BufferEncoding.js';
+export type { BufferEncoding, EncodingChain, TextEncoding } from './BufferEncoding.js';
 export type { DisposableEx } from './disposable.js';
 export type {
     DecodableTextFileResource,
