@@ -35,7 +35,6 @@ export default mergeConfig(
                     'dist/**',
                     'esm/**',
                     'scripts/**',
-                    'tools/**',
                     'fixtures/**',
                     'lib/**',
                     'vitest*',
