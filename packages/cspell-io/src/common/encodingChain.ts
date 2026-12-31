@@ -10,7 +10,6 @@ import type { FileResourceContent } from '../models/FileResource.js';
 import {
     decodeText,
     determineTextEncoding,
-    encodeBytes,
     encodeString,
     isBinaryEncoding,
     isEncodingEqual,
@@ -19,6 +18,7 @@ import {
     UnsupportedEncodingError,
 } from './encode-decode.js';
 import { gunzip, gzip } from './gunzip/index.js';
+import { arrayBufferViewToBuffer } from './nodeBuffer.js';
 
 type Bytes = Uint8Array<ArrayBuffer>;
 type ContainerEncoding = BinaryEncoding | CompressionEncoding;
@@ -116,7 +116,7 @@ function applyTextEncoding(state: EncodeState, encoding: TextEncoding): EncodedB
 
 async function applyContainerEncoding(state: EncodeState, encoding: ContainerEncoding): Promise<EncodeState> {
     const { content, chain } = textToBytes(state);
-    const encoded = encoding === 'gzip' ? await gzip(content) : encodeBytes(content, encoding);
+    const encoded = encoding === 'gzip' ? await gzip(content) : arrayBufferViewToBuffer(content).toString(encoding);
     return { content: encoded, chain: [...chain, encoding] };
 }
 
@@ -130,11 +130,6 @@ function textToBytes(state: EncodeState): EncodedBytes {
 function convertText(content: FileResourceContent, from: TextEncoding | undefined, to: TextEncoding): Bytes {
     if (typeof content === 'string') return encodeString(content, to);
     return !from || isEncodingEqual(from, to) ? content : encodeString(decodeText(content, from), to);
-}
-
-/** Join chains into one. The encodings in the first chain were applied first. */
-export function joinEncodingChains(...chains: (EncodingChain | undefined)[]): EncodingChain | undefined {
-    return formatEncodingChain(chains.flatMap(parseEncodingChain));
 }
 
 function textEncodingAtEnd(chain: readonly AnyEncoding[]): TextEncoding | undefined {

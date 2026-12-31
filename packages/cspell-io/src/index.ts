@@ -11,9 +11,8 @@ export {
     writeToFileIterable,
     writeToFileIterableP,
 } from './file/index.js';
-export type { BufferEncoding, EncodingChain, TextEncoding } from './models/BufferEncoding.js';
+export type { BufferEncoding, TextEncoding } from './models/BufferEncoding.js';
 export type {
-    BasicFileReference,
     DecodableTextFileResource,
     FileReference,
     FileResource,

@@ -63,7 +63,7 @@ export class MemVFileSystem implements VProviderFileSystem {
      * Read a file.
      * @param url - URL to read
      * @param options - options for reading the file.
-     * @returns the file as it was stored. The content isn't decoded.
+     * @returns A FileResource, the content will not be decoded. Use `.getText()` to get the decoded text.
      */
     async readFile(url: UrlOrReference, _options?: VProviderFileSystemReadFileOptions): Promise<FileResource> {
         return this.#getEntryOrThrow(url).file;

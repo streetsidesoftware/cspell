@@ -1,16 +1,12 @@
-import type { BasicFileReference, TextFileResource, UrlOrFilename, UrlOrReference } from './models/FileResource.js';
+import type { FileReference, TextFileResource, UrlOrFilename, UrlOrReference } from './models/FileResource.js';
 import type { DirEntry, ReadFileOptionsOrEncoding, Stats } from './models/index.js';
 
 export interface CSpellIO {
     /**
-     * Read a file. The content is returned as it is stored.
-     *
-     * To decode it, use `decodeFileResource` or `createTextFileResource`, or read the file through the virtual file
-     * system.
+     * Read a file.
      *
      * @param urlOrFilename - uri of the file to read
-     * @param options - optional options for reading the file, or its encoding.
-     * @returns the file. Its `encoding` is the one that was given, if any.
+     * @param options - optional options for reading the file.
      */
     readFile(urlOrFilename: UrlOrReference, options?: ReadFileOptionsOrEncoding): Promise<TextFileResource>;
     /**
@@ -19,7 +15,7 @@ export interface CSpellIO {
      * @param urlOrFilename - uri
      * @param content - string to write.
      */
-    writeFile(urlOrFilename: UrlOrReference, content: string | ArrayBufferView): Promise<BasicFileReference>;
+    writeFile(urlOrFilename: UrlOrReference, content: string | ArrayBufferView): Promise<FileReference>;
     /**
      * Read a directory.
      * @param urlOrFilename - uri

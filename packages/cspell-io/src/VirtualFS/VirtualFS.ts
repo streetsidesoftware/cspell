@@ -51,22 +51,7 @@ export type VProviderFileSystemReadFileOptions = OptionAbort;
 export type VProviderFileSystemReadDirectoryOptions = OptionAbort;
 
 export interface VProviderFileSystem extends DisposableEx {
-    /**
-     * Read a file, without decoding its content.
-     *
-     * Only set the `encoding` of the result to what the provider itself knows was applied to the content. It is decoded
-     * before the encoding that the caller gives, so don't repeat the caller's encoding.
-     *
-     * @param url - the file to read
-     * @param options - options for reading the file.
-     */
     readFile(url: UrlOrReference, options?: VProviderFileSystemReadFileOptions): Promise<FileResource>;
-    /**
-     * Store a file.
-     *
-     * @param file - the file to store. Its content is always bytes, and it has no `encoding`.
-     * @returns a reference to the stored file. Its `encoding` isn't used.
-     */
     writeFile(file: FileResource): Promise<FileReference>;
     /**
      * Information about the provider.

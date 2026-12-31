@@ -1,11 +1,11 @@
 import type {
     BufferEncoding,
-    DecodableTextFileResource,
     DirEntry,
-    EncodingChain,
     FileReference,
     FileResource,
+    ReadFileOptions,
     Stats,
+    TextFileResource,
 } from '../models/index.js';
 
 export type UrlOrReference = URL | FileReference;
@@ -25,54 +25,24 @@ export interface FileSystemProviderInfo {
     name: string;
 }
 
-export interface VFileSystemReadFileOptions {
-    signal?: AbortSignal;
-    /**
-     * The known encodings of the content, such as `utf8` or `utf8, gzip`.
-     *
-     * A named encoding is always used, even if the content looks different. Leave out any that aren't known.
-     */
-    encoding?: EncodingChain | undefined;
-    /**
-     * Whether to decode the content.
-     *
-     * - `true`: the content is decoded, and the file has no `encoding`.
-     * - `false`: the content is exactly as it is stored. The `encoding` of the file says what is known about how to
-     *   decode it.
-     *
-     * @default true
-     */
-    decode?: boolean | undefined;
-}
-
 export interface VFileSystemCore {
     /**
-     * Read a file, and decode its content.
+     * Read a file.
      *
      * @param url - URL to read
-     * @param encoding - the known encoding of the content, such as `utf8`.
+     * @param encoding - optional encoding
      */
-    readFile(url: UrlOrReference, encoding: BufferEncoding): Promise<DecodableTextFileResource>;
+    readFile(url: UrlOrReference, encoding: BufferEncoding): Promise<TextFileResource>;
     /**
-     * Read a file, and decode its content.
+     * Read a file.
      *
      * @param url - URL to read
      * @param options - options for reading the file.
      */
-    readFile(
-        url: UrlOrReference,
-        options?: VFileSystemReadFileOptions | EncodingChain,
-    ): Promise<DecodableTextFileResource>;
+    readFile(url: UrlOrReference, options?: ReadFileOptions | BufferEncoding): Promise<TextFileResource>;
     /**
-     * Write a file.
-     *
-     * - A string is written in the text encoding at the end of the file's encoding, or else in `utf8`.
-     * - Bytes are written as they are.
-     * - If the filename ends in `.gz`, the content is compressed, unless it already is. A registered file system provider
-     *   decides that itself.
-     *
+     * Write a file
      * @param file - the file to write
-     * @returns a reference to read the file with. It has the encoding of the file.
      */
     writeFile(file: FileResource): Promise<FileReference>;
     /**
