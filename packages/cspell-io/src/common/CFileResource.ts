@@ -72,21 +72,21 @@ export class CFileResource implements DecodableTextFileResource {
         // Decoding also decompresses, even without a chain. So without its own chain, only decode the given one.
         content = ownChain || !encodingChain ? await decodeChain(content, ownChain) : content;
         content = encodingChain ? await decodeChain(content, encodingChain) : content;
-        return this.#withContent(content, undefined);
+        return this.with({ content, encoding: undefined, encodingChain: undefined });
     }
 
     async encode(encodingChain?: EncodingChain): Promise<CFileResource> {
         const encoded = await appendEncodingToContent(this.content, this.#fullChain(), encodingChain);
-        return this.#withContent(encoded.content, encoded.encodingChain);
+        return this.with({ ...encoded, encoding: undefined });
+    }
+
+    /** Create a copy with other values. A value that is given as `undefined` is removed. */
+    with(change: Partial<FileResource>): CFileResource {
+        return CFileResource.from({ ...this, ...change });
     }
 
     #fullChain(): EncodingChain | undefined {
         return joinEncodingChains(this.encodingChain, this.encoding);
-    }
-
-    #withContent(content: FileResourceContent, encodingChain: EncodingChain | undefined): CFileResource {
-        const isSame = content === this.content && encodingChain === this.encodingChain && !this.encoding;
-        return isSame ? this : new CFileResource(this.url, content, undefined, this.baseFilename, encodingChain);
     }
 
     /** Convert to JSON without losing anything. {@link CFileResource.fromJSON} reads it back. */
@@ -217,5 +217,5 @@ function bytesFromJson(json: BytesJson): Uint8Array<ArrayBuffer> {
  */
 export function renameFileResource(file: FileResource, url: URL, baseFilename?: string): FileResource {
     const newBaseFilename = baseFilename ?? filenameFromUrl(url) ?? file.baseFilename;
-    return CFileResource.from(url, file.content, file.encoding, newBaseFilename, file.encodingChain);
+    return CFileResource.from(file).with({ url, baseFilename: newBaseFilename });
 }

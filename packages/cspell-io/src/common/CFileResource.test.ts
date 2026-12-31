@@ -196,6 +196,28 @@ describe('CFileResource', () => {
         });
     });
 
+    test.each`
+        change
+        ${{}}
+        ${{ content: '' }}
+        ${{ url: new URL('https://example.com/new.txt'), baseFilename: 'new.txt' }}
+        ${{ encoding: undefined, encodingChain: 'utf8' }}
+    `('with $change', ({ change }) => {
+        const values = {
+            url: new URL('https://example.com/file.txt'),
+            content: 'aGk=',
+            encodingChain: 'utf8, gzip',
+            encoding: 'base64',
+            baseFilename: 'original.txt',
+        } as const;
+        const file = CFileResource.from(values);
+        const changed = file.with(change);
+        expect(changed).toBeInstanceOf(CFileResource);
+        expect(changed).not.toBe(file);
+        expect({ ...changed }).toEqual({ ...values, ...change });
+        expect({ ...file }).toEqual(values);
+    });
+
     describe('getText', () => {
         const url = new URL('https://example.com/file.txt');
         const utf8 = encodeString('hello');
@@ -409,9 +431,9 @@ describe('CFileResource', () => {
             expect(original).toEqual(oc({ content, encodingChain: chain, encoding }));
         });
 
-        test('gives the same file resource when there is nothing to decode', async () => {
+        test('keeps the content when there is nothing to decode', async () => {
             const file = await CFileResource.from(url, gz).decode();
-            expect(await file.decode()).toBe(file);
+            expect((await file.decode()).content).toBe(file.content);
         });
 
         test.each`
@@ -469,9 +491,9 @@ describe('CFileResource', () => {
             expect((await file.decode()).content).toBe('hello');
         });
 
-        test('gives the same file resource when there is nothing to encode', async () => {
+        test('keeps the content when there is nothing to encode', async () => {
             const file = CFileResource.from(url, utf8);
-            expect(await file.encode()).toBe(file);
+            expect((await file.encode()).content).toBe(utf8);
         });
     });
 });

@@ -35,6 +35,11 @@ export class CFileReference implements FileReference {
         return new CFileReference(url, encoding, baseFilename, encodingChain);
     }
 
+    /** Create a copy with other values. A value that is given as `undefined` is removed. */
+    with(change: Partial<FileReference>): CFileReference {
+        return CFileReference.from({ ...this, ...change });
+    }
+
     toJSON(): CFileReferenceJson {
         return {
             url: this.url.href,
@@ -64,7 +69,7 @@ export function isFileReference(ref: UrlOrReference): ref is FileReference {
  */
 export function renameFileReference(ref: FileReference, newUrl: URL, baseFilename?: string): FileReference {
     const newBaseFilename = baseFilename ?? filenameFromUrl(newUrl) ?? ref.baseFilename;
-    return new CFileReference(newUrl, ref.encoding, newBaseFilename, ref.encodingChain);
+    return CFileReference.from(ref).with({ url: newUrl, baseFilename: newBaseFilename });
 }
 
 export function toFileResourceRequest(

@@ -38,6 +38,22 @@ describe('CFileReference', () => {
         expect(ref).toEqual(oc({ encodingChain: 'utf8, gzip', encoding: 'base64' }));
     });
 
+    test.each`
+        change
+        ${{}}
+        ${{ url: new URL('https://example.com/new.txt'), baseFilename: 'new.txt' }}
+        ${{ encoding: undefined, encodingChain: 'utf8' }}
+    `('with $change', ({ change }) => {
+        const url = new URL('https://example.com/file.txt');
+        const ref = new CFileReference(url, 'base64', 'original.txt', 'utf8, gzip');
+        const original = { ...ref };
+        const changed = ref.with(change);
+        expect(changed).toBeInstanceOf(CFileReference);
+        expect(changed).not.toBe(ref);
+        expect({ ...changed }).toEqual({ ...original, ...change });
+        expect({ ...ref }).toEqual(original);
+    });
+
     test('renameFileReference keeps the encodings', () => {
         const url = new URL('https://example.com/file.txt');
         const ref = renameFileReference({ url, encodingChain: 'utf8, gzip', encoding: 'base64' }, url);
