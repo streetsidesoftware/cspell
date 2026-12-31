@@ -118,8 +118,8 @@ source of truth.
 - An encoding or a chain that is given to `createTextFileResource` is added before the ones in the file resource, in the
   same order as in `decode`. The caller knows more about the content, not something different. For example, `utf8, gzip`
   and a file resource in `base64` become `utf8, gzip, base64`. Unlike in `decode`, gzip between the two has to be named,
-  because they become one chain. To change an encoding, use `with`. In v10.7.0, the encoding
-  replaced the one in the file resource, because there was only one field.
+  because they become one chain. To change an encoding, use `with`. In v10.7.0, the encoding replaced the one in the
+  file resource, because there was only one field.
 - An encoding or a chain in the options of a read through the virtual file system is added before the ones in the file
   reference, for the same reason. The host's part comes last. Before, the encoding in the options replaced the one in
   the reference, because there was no way to express both. `CSpellIO.readFile` still replaces it, because it doesn't
