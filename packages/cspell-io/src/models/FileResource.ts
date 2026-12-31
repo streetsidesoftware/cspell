@@ -1,17 +1,7 @@
 import type { BufferEncoding, EncodingChain, TextEncoding } from './BufferEncoding.js';
-export interface FileReference {
+export interface ContentEncodings {
     /**
-     * The URL of the File
-     */
-    readonly url: URL;
-    /**
-     * The filename of the file if known.
-     * Useful for `data:` urls.
-     */
-    readonly baseFilename?: string | undefined;
-
-    /**
-     * The encoding to use when reading the file.
+     * The last encoding that was applied to the content.
      */
     readonly encoding?: BufferEncoding | undefined;
 
@@ -21,6 +11,18 @@ export interface FileReference {
      * Together, the two fields say how to decode the content.
      */
     readonly encodingChain?: EncodingChain | undefined;
+}
+
+export interface FileReference extends ContentEncodings {
+    /**
+     * The URL of the File
+     */
+    readonly url: URL;
+    /**
+     * The filename of the file if known.
+     * Useful for `data:` urls.
+     */
+    readonly baseFilename?: string | undefined;
 }
 
 export interface FileResourceRequest {
@@ -127,6 +129,26 @@ export interface DecodableTextFileResource extends TextFileResource {
      * @returns a file resource with all its encodings in `encodingChain`. The original isn't changed.
      */
     encode(encodingChain?: EncodingChain): Promise<DecodableTextFileResource>;
+
+    /**
+     * Create a copy with other values, such as a new URL.
+     *
+     * Only the values that are given are changed:
+     *
+     * - A new `url` doesn't change a `baseFilename` that is set. Otherwise, it is the filename in the new `url`.
+     * - A new `encoding` or `encodingChain` doesn't convert the content. To convert it, use {@link encode}.
+     *
+     * An encoding that is given as `undefined` is removed.
+     *
+     * @example
+     * const file = createTextFileResource({ url, content: 'aGVsbG8=' });
+     * const labeled = file.with({ encoding: 'base64' });
+     * // labeled.content is still 'aGVsbG8='
+     *
+     * @param change - the values to change.
+     * @returns a new file resource, even if nothing changes. The original isn't changed.
+     */
+    with(change: Partial<FileResource>): DecodableTextFileResource;
 }
 
 export type UrlOrFilename = string | URL;
