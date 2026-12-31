@@ -168,6 +168,22 @@ describe('Validate RedirectProvider', () => {
         },
     );
 
+    test.each`
+        href                            | expected
+        ${'file:///public/file.txt'}    | ${'file:///private/file.txt'}
+        ${'file:///elsewhere/file.txt'} | ${'file:///elsewhere/file.txt'}
+    `('readFile passes the options on for $href', async ({ href, expected }) => {
+        const publicRoot = new URL('file:///public/');
+        const mockFS = createMockFS();
+        vi.mocked(mockFS.readFile).mockResolvedValue({ url: new URL(expected), content: 'hello' });
+        const provider = createRedirectProvider('test', publicRoot, new URL('file:///private/'));
+        const fs = provider.getFileSystem(publicRoot, () => mockFS);
+        assert(fs);
+        const options = { signal: new AbortController().signal };
+        await fs.readFile(new URL(href), options);
+        expect(mockFS.readFile).toHaveBeenCalledWith(new URL(expected), options);
+    });
+
     describe('the base filename is kept when it differs from the URL', () => {
         const publicRoot = new URL('virtual-fs://public/');
         const privateRoot = new URL('virtual-fs://private/');
