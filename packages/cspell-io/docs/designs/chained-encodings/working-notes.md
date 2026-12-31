@@ -19,8 +19,9 @@ source of truth.
       and hex work there.
 - [x] Add encoding chains: the type of a chain, and functions that decode and encode one, with gzip ([#9956]).
 - [ ] Use them everywhere, in one pull request: [#9971].
-  - [ ] `FileReference` gets an optional `encodingChain`. `DecodableTextFileResource` gets `decode` and `encode`. The
-        package exports the type of a chain. No other type of what is below the virtual file system changes.
+  - [ ] `FileReference` gets an optional `encodingChain`, and so do the types that extend it.
+        `DecodableTextFileResource` gets `decode` and `encode`. The package exports the type of a chain. Nothing else
+        in the types below the virtual file system changes.
   - [ ] `getBytes()` uses `decode`.
   - [ ] A read through the virtual file system uses `decode`, has the `decode` option, and accepts a chain. `CSpellIO`
         stops decoding. `decodeFileResource` calls `decode`.
@@ -80,8 +81,8 @@ source of truth.
 - When a read gets an encoding or a chain in its options, it replaces the whole chain of the file reference, as today
   with an encoding. Nothing in cspell passes both.
 - The `charset` that a server sends isn't used, as today.
-- A host names an encoding that it added when the file is read. The encoding in the reference that a host gives back
-  from a write isn't used. If a host repeats the encoding that the caller gives, it is decoded twice.
+- A host names an encoding that it added when the file is read. The encoding and the chain in the reference that a
+  host gives back from a write aren't used. If a host repeats what the caller gives, it is decoded twice.
 - The reference that a write through the virtual file system gives back has the chain `utf8` for a string without an
   encoding. Its `encoding` is empty, because a write uses `encode`. After a write to a `.gz` file, the chain doesn't
   say `gzip`, because a read recognizes it.

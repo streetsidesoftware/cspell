@@ -124,10 +124,12 @@ the chain       'utf8, gzip, base64'
 empty. What is left to decode, if anything, is in `encodingChain`. Other functions that copy a file resource or a
 reference keep both fields.
 
-**So only one layer has to know about chains: the virtual file system.** What is below it gives back a file resource
-with what it knows, often nothing or one encoding, and gets only bytes to store. The virtual file system merges what
-comes back into the chain, and adds what it knows. The field is optional, so code that reads or stores files for
-`cspell-io` works without it.
+**So only one layer has to know about chains: the virtual file system.** What is below it works without the field,
+because it is optional:
+
+- **On a read**, it gives back what it knows, often nothing or one encoding. The virtual file system puts what the
+  caller knows before that.
+- **On a write**, it gets only bytes. The virtual file system adds the chain to the reference that comes back.
 
 **Code that only knows `encoding` isn't told anything wrong.** When the content has a chain that was merged, `encoding`
 is empty, which means that the encoding is unknown.
