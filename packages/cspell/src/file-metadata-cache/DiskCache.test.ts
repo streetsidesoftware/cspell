@@ -14,6 +14,7 @@ vi.mock('./file-entry-cache/index.js', () => ({
     createFromFile: vi.fn().mockReturnValue(
         Promise.resolve({
             getFileDescriptor: vi.fn(),
+            setData: vi.fn(),
             reconcile: vi.fn(),
             destroy: vi.fn(() => Promise.resolve()),
         }),
@@ -33,12 +34,14 @@ describe('DiskCache', () => {
     let diskCache: DiskCache<TestData>;
     let _fileEntryCache: Promise<{
         getFileDescriptor: Mock;
+        setData: Mock;
         reconcile: Mock;
         destroy: Mock;
     }>;
 
     function getFileEntryCache(): Promise<{
         getFileDescriptor: Mock;
+        setData: Mock;
         reconcile: Mock;
         destroy: Mock;
     }> {
@@ -120,74 +123,59 @@ describe('DiskCache', () => {
             ${contextTag}
         `('writes the tag $cacheTag only when set', async ({ cacheTag }) => {
             const { cache, fileEntryCache } = await createCacheWithTag(cacheTag);
-            const descriptor: { meta: DiskCacheMeta<TestData> } = { meta: { size: 0 } };
-            fileEntryCache.getFileDescriptor.mockReturnValue(descriptor);
 
             await cache.set('file', DATA, []);
 
-            expect(descriptor.meta?.data && 'o' in descriptor.meta.data).toBe(!!cacheTag);
-            expect(descriptor.meta?.data?.o).toBe(cacheTag);
+            const tag = cacheTag ? { o: cacheTag } : {};
+            expect(fileEntryCache.setData.mock.lastCall).toStrictEqual([
+                'file',
+                { v: calcVersion('version'), r: DATA, d: [], ...tag },
+            ]);
         });
     });
 
     describe('set', () => {
-        test('skips not found files', async () => {
-            const descriptor = { notFound: true, meta: { data: undefined } };
-            const fileEntryCache = await getFileEntryCache();
-            fileEntryCache.getFileDescriptor.mockReturnValue(descriptor);
-            await diskCache.set('some-file', DATA, []);
-
-            expect(descriptor.meta.data).toBeUndefined();
-        });
-
         test('writes data and version to cache', async () => {
-            const descriptor: { meta: DiskCacheMeta<TestData> } = { meta: { size: 0 } };
             const fileEntryCache = await getFileEntryCache();
-            fileEntryCache.getFileDescriptor.mockReturnValue(descriptor);
 
             const data = { count: 1, words: ['example'] };
             await diskCache.set('some-file', data, []);
 
-            expect(fileEntryCache.getFileDescriptor).toHaveBeenCalledWith('some-file');
-            expect(descriptor.meta?.data).toEqual({ v: calcVersion('version'), r: data, d: [] });
+            const expected = { v: calcVersion('version'), r: data, d: [] };
+            expect(fileEntryCache.setData).toHaveBeenCalledWith('some-file', expected);
         });
 
         test('shares equal data between files', async () => {
-            const descriptors: Record<string, { meta: DiskCacheMeta<TestData> }> = {
-                loaded: entry({ count: 1, words: ['example'] }),
-                fileA: { meta: {} },
-                fileB: { meta: {} },
-                different: { meta: {} },
-            };
+            const loaded = entry({ count: 1, words: ['example'] });
             const fileEntryCache = await getFileEntryCache();
-            fileEntryCache.getFileDescriptor.mockImplementation((file: string) => descriptors[file]);
+            fileEntryCache.getFileDescriptor.mockReturnValue(loaded);
 
             await diskCache.get('loaded');
             await diskCache.set('fileA', { count: 1, words: ['example'] }, []);
             await diskCache.set('fileB', { count: 1, words: ['example'] }, []);
             await diskCache.set('different', { count: 1, words: ['other'] }, []);
 
-            const { loaded, fileA, fileB, different } = descriptors;
-            expect(fileA.meta?.data?.r).toBe(loaded.meta?.data?.r);
-            expect(fileB.meta?.data).toBe(fileA.meta?.data);
-            expect(different.meta?.data?.r).toEqual({ count: 1, words: ['other'] });
+            const [fileA, fileB, different] = fileEntryCache.setData.mock.calls.map(([, data]) => data);
+            expect(fileA.r).toBe(loaded.meta?.data?.r);
+            expect(fileB).toBe(fileA);
+            expect(different.r).toEqual({ count: 1, words: ['other'] });
         });
 
         test('handles remote dependencies', async () => {
             await using server = await startTestHttpServer({ '/words.txt': { headers: { etag: '"words"' } } });
             const { href } = server.url('/words.txt');
-            const descriptor: { meta: DiskCacheMeta<TestData> } = { meta: { size: 0 } };
             const fileEntryCache = await getFileEntryCache();
-            fileEntryCache.getFileDescriptor.mockReturnValue(descriptor);
 
             await diskCache.set('some-file', DATA, [href, import.meta.url]);
 
-            expect(fileEntryCache.getFileDescriptor).toHaveBeenCalledWith('some-file');
-            expect(descriptor.meta?.data?.r).toEqual(DATA);
-            expect(descriptor.meta?.data?.d).toEqual([
-                { f: normalizePath(fileURLToPath(import.meta.url)), h: expect.any(String) },
-                { f: href, h: '"words"' },
-            ]);
+            expect(fileEntryCache.setData).toHaveBeenCalledWith('some-file', {
+                v: calcVersion('version'),
+                r: DATA,
+                d: [
+                    { f: normalizePath(fileURLToPath(import.meta.url)), h: expect.any(String) },
+                    { f: href, h: '"words"' },
+                ],
+            });
         });
     });
 

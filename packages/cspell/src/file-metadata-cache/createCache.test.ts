@@ -20,7 +20,7 @@ describe('Validate createCache', () => {
     });
 });
 
-describe.each(['metadata', 'content'] as const)('files that change during a run, strategy %s', (cacheStrategy) => {
+describe.each(['metadata', 'content'] as const)('cache entries on disk, strategy %s', (cacheStrategy) => {
     let folder = '';
     let file = '';
     let settings: CreateCacheSettings;
@@ -46,6 +46,39 @@ describe.each(['metadata', 'content'] as const)('files that change during a run,
 
         const nextCache = await createDiskFileDataCache<{ count: number }>(settings);
         expect(await nextCache.get(file)).toBeUndefined();
+    });
+
+    test('leaves the entry of a changed file as it is when no data is set', async () => {
+        const cache = await createDiskFileDataCache<{ count: number }>(settings);
+        await cache.get(file);
+        await cache.set(file, { count: 1 }, []);
+        await cache.reconcile();
+        const savedCache = await fs.readFile(settings.cacheLocation, 'utf8');
+
+        await fs.writeFile(file, 'second version\n');
+        const nextCache = await createDiskFileDataCache<{ count: number }>(settings);
+        expect(await nextCache.get(file)).toBeUndefined();
+        await nextCache.reconcile();
+
+        expect(await fs.readFile(settings.cacheLocation, 'utf8')).toBe(savedCache);
+    });
+
+    test('has no entry for a new file when no data is set', async () => {
+        const cache = await createDiskFileDataCache<{ count: number }>(settings);
+        expect(await cache.get(file)).toBeUndefined();
+        await cache.reconcile();
+
+        expect(await fs.readFile(settings.cacheLocation, 'utf8')).not.toContain('doc.md');
+    });
+
+    test('ignores data for a file that is not found', async () => {
+        await fs.rm(file);
+        const cache = await createDiskFileDataCache<{ count: number }>(settings);
+        expect(await cache.get(file)).toBeUndefined();
+        await cache.set(file, { count: 1 }, []);
+        await cache.reconcile();
+
+        expect(await fs.readFile(settings.cacheLocation, 'utf8')).not.toContain('doc.md');
     });
 
     test('does not save a file that was deleted', async () => {
