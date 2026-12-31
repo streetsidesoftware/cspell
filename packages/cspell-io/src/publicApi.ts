@@ -198,7 +198,7 @@ export function urlDirname(url: string | URL): URL {
  *
  * @param data - the content. A string is stored as UTF-8.
  * @param mediaType - the MIME type, such as `text/plain`.
- * @param attributes - optional attributes to add, such as `['filename', 'words.txt']`.
+ * @param attributes - optional attributes to add, such as `[['filename', 'words.txt']]`.
  * @deprecated There is no replacement.
  */
 export function encodeDataUrl(
@@ -214,7 +214,7 @@ export function encodeDataUrl(
  *
  * @param data - the content. A string is stored as UTF-8.
  * @param mediaType - the MIME type, such as `text/plain`.
- * @param attributes - optional attributes to add, such as `['filename', 'words.txt']`.
+ * @param attributes - optional attributes to add, such as `[['filename', 'words.txt']]`.
  * @deprecated There is no replacement.
  */
 export function toDataUrl(
