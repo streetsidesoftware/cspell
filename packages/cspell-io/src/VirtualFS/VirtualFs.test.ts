@@ -306,13 +306,13 @@ describe('VirtualFs', () => {
     });
 
     test.each`
-        decode
+        options
         ${undefined}
-        ${false}
-    `('readFile gives a file resource that can decode and encode, decode: $decode', async ({ decode }) => {
+        ${{ decode: false }}
+    `('readFile gives a file resource that can decode and encode, options: $options', async ({ options }) => {
         const url = toFileURL(ps('cities.txt'));
         for (const io of [getDefaultCSpellIO(), getDefaultVFileSystem()]) {
-            const file = await io.readFile(url, { decode });
+            const file = await io.readFile(url, options);
             expect(file).toBeInstanceOf(CFileResource);
             expect(createTextFileResource(file)).toBe(file);
         }

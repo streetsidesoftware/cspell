@@ -6,7 +6,6 @@ import type {
     EncodingChain,
     FileReference,
     FileResource,
-    ReadFileOptions,
 } from '../models/index.js';
 import type { EventMethods, LogEvent, LogEvents } from '../models/LogEvent.js';
 import { fsCapabilities } from './capabilities.js';
@@ -18,6 +17,7 @@ import type {
     FSCapabilities,
     UrlOrReference,
     VFileSystemCore,
+    VFileSystemReadFileOptions,
     VfsDirEntry,
     VfsStat,
 } from './VFileSystem.js';
@@ -38,8 +38,7 @@ export function cspellIOToFsProvider(cspellIO: CSpellIO): VFileSystemProvider {
     const fs: VProviderFileSystem = {
         providerInfo: { name },
         stat: (url) => cspellIO.getStat(url),
-        // The content is decoded once, by `WrappedProviderFs`.
-        readFile: (url, options) => cspellIO.readFile(url, { ...options, decode: false }),
+        readFile: (url, options) => cspellIO.readFile(url, options),
         readDirectory: (url) => cspellIO.readDirectory(url),
         writeFile: (file) => cspellIO.writeFile(file.url, file.content),
         dispose,
@@ -106,14 +105,14 @@ export class WrappedProviderFs implements VFileSystemCore {
 
     async readFile(
         urlRef: UrlOrReference,
-        optionsOrEncoding?: EncodingChain | ReadFileOptions,
+        optionsOrEncoding?: EncodingChain | VFileSystemReadFileOptions,
     ): Promise<DecodableTextFileResource> {
         const traceID = performance.now();
         const url = urlOrReferenceToUrl(urlRef);
         this.logEvent('readFile', 'start', traceID, url);
         try {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Read, 'readFile', url);
-            const readOptions = toReadFileOptions(optionsOrEncoding);
+            const readOptions: VFileSystemReadFileOptions | undefined = toReadFileOptions(optionsOrEncoding);
             const encoding = readOptions?.encoding ?? (urlRef instanceof URL ? undefined : urlRef.encoding);
             const signal = readOptions?.signal;
             const file = await this.fs.readFile(withoutEncoding(urlRef), signal && { signal });

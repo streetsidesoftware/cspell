@@ -26,6 +26,19 @@ export interface FileSystemProviderInfo {
     name: string;
 }
 
+export interface VFileSystemReadFileOptions extends ReadFileOptions {
+    /**
+     * Whether to decode the content.
+     *
+     * - `true`: the content is decoded, and the file has no `encoding`.
+     * - `false`: the content is exactly as it is stored. The `encoding` of the file says what is known about how to
+     *   decode it.
+     *
+     * @default true
+     */
+    decode?: boolean | undefined;
+}
+
 export interface VFileSystemCore {
     /**
      * Read a file, and decode its content.
@@ -40,7 +53,10 @@ export interface VFileSystemCore {
      * @param url - URL to read
      * @param options - options for reading the file.
      */
-    readFile(url: UrlOrReference, options?: ReadFileOptions | EncodingChain): Promise<DecodableTextFileResource>;
+    readFile(
+        url: UrlOrReference,
+        options?: VFileSystemReadFileOptions | EncodingChain,
+    ): Promise<DecodableTextFileResource>;
     /**
      * Write a file.
      *

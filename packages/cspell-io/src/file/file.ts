@@ -1,3 +1,4 @@
+import { decodeFileResource } from '../common/index.js';
 import { getDefaultCSpellIO } from '../CSpellIONode.js';
 import { toError } from '../errors/index.js';
 import type { EncodingChain } from '../models/BufferEncoding.js';
@@ -13,8 +14,8 @@ import type { Stats } from '../models/index.js';
  *   if the content looks different. By default, UTF-16 is detected if possible, otherwise it uses `utf8`.
  */
 export async function readFileText(filename: string | URL, encoding?: EncodingChain): Promise<string> {
-    const fr = await getDefaultCSpellIO().readFile(filename, encoding);
-    return fr.getText();
+    const file = await getDefaultCSpellIO().readFile(filename, encoding);
+    return (await decodeFileResource(file)).getText();
 }
 
 export async function getStat(filenameOrUri: string): Promise<Stats | Error> {

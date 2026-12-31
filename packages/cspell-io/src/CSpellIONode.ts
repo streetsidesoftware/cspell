@@ -33,8 +33,7 @@ export class CSpellIONode implements CSpellIO {
         if (!isServiceResponseSuccess(res)) {
             throw genError(res.error, 'readFile');
         }
-        const pendingFile = res.value.then((file) => CFileResource.from(file));
-        return readOptions?.decode === false ? pendingFile : pendingFile.then((file) => file.decode());
+        return res.value.then((file) => CFileResource.from(file));
     }
     readDirectory(urlOrFilename: string | URL): Promise<DirEntry[]> {
         const ref = toFileReference(urlOrFilename);
