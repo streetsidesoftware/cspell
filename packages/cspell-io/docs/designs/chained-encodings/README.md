@@ -129,7 +129,8 @@ because it is optional:
 
 - **On a read**, it gives back what it knows, often nothing or one encoding. The virtual file system puts what the
   caller knows before that.
-- **On a write**, it gets only bytes. The virtual file system adds the chain to the reference that comes back.
+- **On a write**, it gets only bytes. The virtual file system puts the chain before what the reference that comes back
+  says.
 
 **Code that only knows `encoding` isn't told anything wrong.** When the content has a chain that was merged, `encoding`
 is empty, which means that the encoding is unknown.
@@ -500,8 +501,12 @@ The write has no encoding rules of its own.
 a name that ends in `.gz` compresses the content, unless it already is compressed.
 
 **A write gives back a reference that holds what is needed to read the file.** Stored bytes don't say how they are
-encoded, so that information would be lost. The host isn't told it, so `cspell-io` adds it. It goes in the chain of
-the reference.
+encoded, so that information would be lost. The host isn't told it, so `cspell-io` adds it to the chain of the
+reference.
+
+**The host's part is kept.** A host can put an encoding on top of the bytes that it gets. Only the host knows that, and
+it says so in the reference that it gives back. So its part comes after what `cspell-io` adds, the same as on a read.
+For example, when `utf8` text is stored by a host that says `base64`, the chain of the reference is `utf8, base64`.
 
 **So a read undoes a write.** A read of that reference uses its chain, and gives the text or the data back:
 

@@ -86,12 +86,12 @@ source of truth.
 - Gzip is the only compression in `cspell-io`, and no other is planned. What the design says about other compression is
   for when one is added.
 - The `charset` that a server sends isn't used, as today.
-- A host names an encoding that it added when the file is read. The encoding and the chain in the reference that a host
-  gives back from a write aren't used. If a host repeats what the caller gives, it is decoded twice. The same goes for a
-  caller who repeats what the reference says.
+- If a host repeats what the caller gives, it is decoded twice. The same goes for a caller who repeats what the
+  reference says.
 - The reference that a write through the virtual file system gives back has the chain `utf8` for a string without an
-  encoding. Its `encoding` is empty, because a write uses `encode`. After a write to a `.gz` file, the chain doesn't
-  say `gzip`, because a read recognizes it.
+  encoding. The `encoding` of the file resource is merged into the chain, because a write uses `encode`. An `encoding`
+  in the reference is the host's. After a write to a `.gz` file, the chain doesn't say `gzip`, because a read recognizes
+  it.
 - A write to a file whose name ends in `.gz` still compresses the content, unless it already is compressed, as today. It
   keeps using `node:zlib` for that. Only the Node.js version of `CSpellIO` does it, and it keeps working in versions of
   Bun that don't have `CompressionStream`.
@@ -122,6 +122,8 @@ source of truth.
   reference, for the same reason. The host's part comes last. Before, the encoding in the options replaced the one in
   the reference, because there was no way to express both. `CSpellIO.readFile` still replaces it, because it doesn't
   know about chains. Nothing in cspell passes both.
+- What a host says in the reference that it gives back from a write is kept, after what the virtual file system adds.
+  The host gets bytes, and can put its own encoding on top. It is the only one that knows, so it has to say so.
 - `encoding` is never calculated from the chain. It is what was given, and it is the end of the chain. `decode` and
   `encode` merge it into `encodingChain`, and leave it empty.
 - The virtual file system is where content is decoded and encoded, and where callers can be given more. So
