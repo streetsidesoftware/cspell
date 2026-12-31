@@ -51,7 +51,7 @@ export class CFileReference implements FileReference {
     }
 }
 
-/** `encodingChain` is added before the encodings in `urlOrReference`. */
+/** Add `encodingChain` before the encodings in `urlOrReference`. */
 export function createFileReference(
     urlOrReference: URL | FileReference,
     encodingChain?: EncodingChain,

@@ -135,7 +135,7 @@ export class CFileResource implements DecodableTextFileResource {
     }
 }
 
-/** `encodingChain` is added before the encodings in `file`. */
+/** Add `encodingChain` before the encodings in `file`. */
 export function createTextFileResource(file: FileResource, encodingChain?: EncodingChain): CFileResource {
     if (!encodingChain) return CFileResource.from(file);
     const chain = joinEncodingChains(encodingChain, file.encodingChain);
