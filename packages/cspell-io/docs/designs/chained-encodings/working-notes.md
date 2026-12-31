@@ -35,8 +35,9 @@ source of truth.
 
 ## Open question
 
-- Should `CSpellIO` know about encoding chains? In [#9971], the encoding that it accepts for a read can be a chain. It
-  only passes the encoding on, and doesn't decode.
+- Should `CSpellIO` know about encoding chains? In [#9971], the encoding that it accepts can be a chain. A read only
+  passes it on, and doesn't decode. A write uses the text encoding in the chain, and gives back a reference with a
+  chain. The virtual file system needs neither.
 
 ## Ideas for later
 
@@ -101,6 +102,9 @@ source of truth.
 - `CSpellIO.readFile` gives back the content as it is stored, as in v10.7.0. Only the virtual file system decodes, and
   only its `readFile` has the `decode` option. The decoding in `CSpellIO` came with [#9931], which isn't released. It
   was a stopgap, so it doesn't have to be preserved. `readFileText` decodes for itself.
+- What `getText()` gives after a read with `CSpellIO` is different from v10.7.0. Compressed content is given as
+  base64, and the encoding that was named isn't used. There is no error. Code that reads this way calls
+  `decodeFileResource` first. In cspell, nothing outside `cspell-io` reads this way.
 
 ## Notes
 
