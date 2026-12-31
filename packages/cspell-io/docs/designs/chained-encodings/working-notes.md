@@ -147,7 +147,8 @@ source of truth.
   in cspell depends on it: the config loader decodes the base64 of a bundled dictionary before it stores it, and the
   base64 of a `data:` URL is decoded before its content gets to `decodeFileResource`.
 - `CFileResource` already is a decodable text file resource, but it has no `decode` or `encode`. A separate function
-  decodes, and both read paths call it. `getText` and `getBytes` each decode some of the encodings themselves.
+  decodes. A read through the virtual file system calls it, and so does `readFileText`. `getText` and `getBytes` each
+  decode some of the encodings themselves.
 - A read keeps the text encoding that was named, and gives back bytes. `decodeFileResource` does the same. With the
   design, a read through the virtual file system and `decodeFileResource` give a string without an encoding. The bytes
   exactly as they are stored then come from the `content` of a read with `decode: false`. Nothing in cspell outside
@@ -162,8 +163,6 @@ source of truth.
 - When no text encoding is named and there is no byte order mark, `getText()` looks for a null byte in the first two
   bytes to recognize UTF-16. The design keeps that. v10.7.0 also did it when an encoding was named.
 - A byte order mark overrides the text encoding that is named. With the design, it doesn't.
-- A read through the virtual file system with the default provider decodes twice: once in `CSpellIO`, and once in the
-  virtual file system. With the design, it decodes once.
 - A write to a file whose name ends in `.gz` compresses the content, unless it already is compressed.
 - A string labeled `base64` is written in two ways. `CSpellIO` writes the bytes it stands for. The virtual file system
   writes the characters. Both drop the label. With the design, the virtual file system keeps it, in the chain of the
