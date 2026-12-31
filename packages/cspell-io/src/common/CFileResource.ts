@@ -70,8 +70,8 @@ export class CFileResource implements DecodableTextFileResource {
         const ownChain = this.#fullChain();
         let content = this.content;
         // Decoding also decompresses, even without a chain. So without its own chain, only decode the given one.
-        if (ownChain || !encodingChain) content = await decodeChain(content, ownChain);
-        if (encodingChain) content = await decodeChain(content, encodingChain);
+        content = ownChain || !encodingChain ? await decodeChain(content, ownChain) : content;
+        content = encodingChain ? await decodeChain(content, encodingChain) : content;
         return this.#withContent(content, undefined);
     }
 
