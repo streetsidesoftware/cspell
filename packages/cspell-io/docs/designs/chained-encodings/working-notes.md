@@ -85,8 +85,6 @@ source of truth.
 - A string isn't gzip, so decoding a `gzip` that is named is an error for a string too.
 - Gzip is the only compression in `cspell-io`, and no other is planned. What the design says about other compression is
   for when one is added.
-- When a read gets an encoding or a chain in its options, it replaces the whole chain of the file reference, as today
-  with an encoding. Nothing in cspell passes both.
 - The `charset` that a server sends isn't used, as today.
 - A host names an encoding that it added when the file is read. The encoding and the chain in the reference that a
   host gives back from a write aren't used. If a host repeats what the caller gives, it is decoded twice.
@@ -119,6 +117,9 @@ source of truth.
   and a file resource in `base64` become `utf8, gzip, base64`. Unlike in `decode`, gzip between the two has to be named,
   because they become one chain. To change an encoding, create a file resource from an object. In v10.7.0, the encoding
   replaced the one in the file resource, because there was only one field.
+- An encoding or a chain in the options of a read is added before the ones in the file reference, for the same reason.
+  The host's part comes last. Before, the encoding in the options replaced the one in the reference, because there was
+  no way to express both. Nothing in cspell passes both.
 - `encoding` is never calculated from the chain. It is what was given, and it is the end of the chain. `decode` and
   `encode` merge it into `encodingChain`, and leave it empty.
 - The virtual file system is where content is decoded and encoded, and where callers can be given more. So

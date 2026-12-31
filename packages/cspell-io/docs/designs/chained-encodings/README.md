@@ -482,6 +482,10 @@ in an option of its own next to `encoding`. The host can know what was done to i
 one encoding or as a chain. The caller's part is at the beginning, and the host's part is at the end. A host may know
 nothing, and give back only bytes.
 
+**What is given to a read is added to what the file reference says.** The caller has more information, not different
+information. So the encodings in the options go before the ones in the reference. For example, a reference in `base64`
+that is read with `utf8, gzip` has the chain `utf8, gzip, base64`. To leave out what the reference says, read its URL.
+
 **The host isn't given the caller's part.** It can come from a third party. If it were given the encoding, nobody could
 tell whether it had been applied or ignored.
 
