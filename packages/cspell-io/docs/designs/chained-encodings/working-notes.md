@@ -7,10 +7,12 @@ source of truth.
 
 ## Where the work stands
 
-- One builder session builds the design in two pull requests. Each one is correct on its own, without temporary code.
-  The first has only new code that nothing uses yet. The second makes everything use it.
-- The first one is merged: [#9956]. The second one is a draft: [#9971]. It was built when the design still put the
-  chain in the `encoding` field. It is written again from `main`, in the same pull request.
+- One builder session builds the design in small pull requests, each from `main`. Each one is correct on its own,
+  without temporary code.
+- Encoding chains are merged, and nothing uses them yet: [#9956].
+- [#9971] was the rest in one pull request. It is a draft, and nothing is built from it anymore.
+- After `CSpellIO` stops decoding, `decodeFileResource` stops decompressing twice. What comes after that isn't decided
+  yet.
 
 ## To do
 
@@ -18,21 +20,24 @@ source of truth.
 - [ ] Test compressing in a browser. It is written to work there, but `encode` can't be loaded in a browser until base64
       and hex work there.
 - [x] Add encoding chains: the type of a chain, and functions that decode and encode one, with gzip ([#9956]).
-- [ ] Use them everywhere, in one pull request: [#9971].
+- [ ] Use them everywhere, in small pull requests.
   - [ ] `FileReference` gets an optional `encodingChain`, and so do the types that extend it.
         `DecodableTextFileResource` gets `decode` and `encode`. The package exports the type of a chain. Nothing else
         in the types below the virtual file system changes.
   - [ ] `getBytes()` uses `decode`.
-  - [ ] A read through the virtual file system uses `decode`, has the `decode` option, and accepts a chain. `CSpellIO`
-        stops decoding. `decodeFileResource` calls `decode`.
+  - [ ] `CSpellIO` stops decoding: [#9975].
+  - [ ] `decodeFileResource` decompresses only one layer that isn't named. Today it repeats that.
+  - [ ] A read through the virtual file system uses `decode`, has the `decode` option, and accepts a chain.
+        `decodeFileResource` calls `decode`.
   - [ ] A write through the virtual file system uses `encode`. The host gets only bytes. The reference gets the chain,
         and a read uses it. A write with `CSpellIO` stays as it is.
   - [ ] `getText()` doesn't decode, and doesn't use the encoding of the file resource.
-  - [ ] `cspell-gitignore` stops naming `utf8` when it reads `.gitignore` and `.gitmodules`. It doesn't know their
-        encoding. A UTF-16 `.gitignore` with a byte order mark works today, and keeps working.
-- [ ] Update the description of [#9931] if the design is built before the next release. It is used in the release notes.
-      What it says about `getText()`, the encoding after a read, the encoding that `getBytes()` uses, gzip inside
-      base64, and a byte order mark that is used instead of a named encoding is different in the design.
+  - [x] `cspell-gitignore` stops naming `utf8` when it reads `.gitignore` and `.gitmodules`. It doesn't know their
+        encoding. A UTF-16 `.gitignore` with a byte order mark works today, and keeps working ([#9974]).
+- [ ] Update the description of [#9931] before the next release. It is used in the release notes. It says that a read
+      with `CSpellIO` decompresses, which is wrong after [#9975]. What it says about `getText()`, the encoding after a
+      read, the encoding that `getBytes()` uses, gzip inside base64, and a byte order mark that is used instead of a
+      named encoding is different in the design. That changes only when those parts are built.
 
 ## Ideas for later
 
@@ -188,3 +193,5 @@ special case. It also needed a rule for compressed content inside base64.
 [#9931]: https://github.com/streetsidesoftware/cspell/pull/9931
 [#9956]: https://github.com/streetsidesoftware/cspell/pull/9956
 [#9971]: https://github.com/streetsidesoftware/cspell/pull/9971
+[#9974]: https://github.com/streetsidesoftware/cspell/pull/9974
+[#9975]: https://github.com/streetsidesoftware/cspell/pull/9975
