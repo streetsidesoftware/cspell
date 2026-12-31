@@ -38,8 +38,8 @@ export async function resolveImports(configFile: CSpellConfigFile, imports: stri
     const _imports: string[] = [];
 
     for (const imp of imports) {
-        applicationAssert(URL.canParse(imp, fromCurrentDir.href), `Cannot resolve import: ${imp}`);
-        const url = new URL(imp, fromCurrentDir);
+        const url = URL.parse(imp, fromCurrentDir.href);
+        applicationAssert(url, `Cannot resolve import: ${imp}`);
         if (url.protocol !== 'file:') {
             _imports.push(imp);
             continue;
@@ -50,11 +50,6 @@ export async function resolveImports(configFile: CSpellConfigFile, imports: stri
                 rel = './' + rel; // Ensure relative path starts with './' or '../'
             }
             _imports.push(rel);
-            continue;
-        }
-
-        if (url.protocol !== 'file:') {
-            _imports.push(url.href);
             continue;
         }
 
@@ -78,7 +73,7 @@ function addImportsToMutableConfigFile(
         configFile.setValue('import', [importNode.value]);
         importNode = configFile.getNode('import', []);
     }
-    applicationAssert(isCfgArrayNode(importNode), notAListMessage(configFile, 'import'));
+    applicationAssert(isCfgArrayNode(importNode), invalidSettingMessage(configFile, 'import', 'a string or a list'));
     const knownImports = new Set(importNode.value);
     for (const imp of resolvedImports) {
         if (knownImports.has(imp)) continue;
@@ -134,7 +129,7 @@ export function addDictionariesToConfigFile(
     if (configFile instanceof MutableCSpellConfigFile) {
         const found = configFile.getValue('dictionaries');
         const dicts = configFile.getNode('dictionaries', []);
-        applicationAssert(isCfgArrayNode(dicts), notAListMessage(configFile, 'dictionaries'));
+        applicationAssert(isCfgArrayNode(dicts), invalidSettingMessage(configFile, 'dictionaries', 'a list'));
         const knownDicts = new Set(dicts.value);
         for (const dict of dictionaries) {
             if (!knownDicts.has(dict)) {
@@ -150,7 +145,7 @@ export function addDictionariesToConfigFile(
     }
     const settings = configFile.settings;
     const dicts = settings.dictionaries || [];
-    applicationAssert(Array.isArray(dicts), notAListMessage(configFile, 'dictionaries'));
+    applicationAssert(Array.isArray(dicts), invalidSettingMessage(configFile, 'dictionaries', 'a list'));
     const knownDicts = new Set(dicts);
     for (const dict of dictionaries) {
         if (!knownDicts.has(dict)) {
@@ -161,6 +156,6 @@ export function addDictionariesToConfigFile(
     setConfigFieldValue(configFile, 'dictionaries', dicts, comment);
 }
 
-function notAListMessage(configFile: CSpellConfigFile, key: keyof CSpellSettings): string {
-    return `The "${key}" setting is not a list in config file: "${toFilePathOrHref(configFile.url)}"`;
+function invalidSettingMessage(configFile: CSpellConfigFile, key: keyof CSpellSettings, expected: string): string {
+    return `The "${key}" setting must be ${expected} in config file: "${toFilePathOrHref(configFile.url)}"`;
 }

@@ -196,19 +196,19 @@ describe('cspell init', () => {
         ${['--config', 'broken.yaml']}                               | ${/^Unable to parse config file: ".*broken\.yaml"$/}
         ${['--config', 'cspell.config.mjs']}                         | ${/^Unable to parse config file: ".*cspell\.config\.mjs"$/}
         ${['--config', 'package.json']}                              | ${/^Failed to read config file: ENOENT: .*package\.json'$/}
-        ${['--config', 'folder.json']}                               | ${/^Failed to write config file: E\w+: .*folder\.json'$/}
-        ${['--config', './file.txt/cspell.json']}                    | ${/^Failed to write config file: E\w+: .*file\.txt.*'$/}
-        ${['--config', 'readonly.json', '--locale', 'en']}           | ${/^Failed to write config file: Config file is readonly: .*readonly\.json$/}
-        ${['--config', 'not-a-list.json', '--dictionary', 'css']}    | ${/^The "dictionaries" setting is not a list in config file: ".*not-a-list\.json"$/}
-        ${['--config', 'not-a-list.yaml', '--dictionary', 'css']}    | ${/^The "dictionaries" setting is not a list in config file: ".*not-a-list\.yaml"$/}
-        ${['--config', 'not-a-list.yaml', '--import', './file.txt']} | ${/^The "import" setting is not a list in config file: ".*not-a-list\.yaml"$/}
+        ${['--config', 'folder.json']}                               | ${/^Failed to initialize config file: E\w+: .*folder\.json'$/}
+        ${['--config', './file.txt/cspell.json']}                    | ${/^Failed to initialize config file: E\w+: .*file\.txt.*'$/}
+        ${['--config', 'readonly.json', '--locale', 'en']}           | ${/^Failed to initialize config file: Config file is readonly: .*readonly\.json$/}
+        ${['--config', 'wrong-type.json', '--dictionary', 'css']}    | ${/^The "dictionaries" setting must be a list in config file: ".*wrong-type\.json"$/}
+        ${['--config', 'wrong-type.yaml', '--dictionary', 'css']}    | ${/^The "dictionaries" setting must be a list in config file: ".*wrong-type\.yaml"$/}
+        ${['--config', 'wrong-type.yaml', '--import', './file.txt']} | ${/^The "import" setting must be a string or a list in config file: ".*wrong-type\.yaml"$/}
     `('$args prints only the message', async ({ args, expected }) => {
         await writeConfig('file.txt', '');
         await writeConfig('broken.json', '{ broken');
         await writeConfig('broken.yaml', 'words: [\n');
         await writeConfig('readonly.json', '{ "readonly": true }');
-        await writeConfig('not-a-list.json', '{ "dictionaries": "en" }');
-        await writeConfig('not-a-list.yaml', 'dictionaries: en\nimport: { a: b }\n');
+        await writeConfig('wrong-type.json', '{ "dictionaries": "en" }');
+        await writeConfig('wrong-type.yaml', 'dictionaries: en\nimport: { a: b }\n');
         await fs.mkdir(path.join(tempDir, 'folder.json'));
 
         const error = await runBin(...args).catch((e) => e);

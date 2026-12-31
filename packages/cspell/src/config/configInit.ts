@@ -47,7 +47,7 @@ export async function configInit(options: InitOptions): Promise<void> {
         }
     } catch (e) {
         if (e instanceof ApplicationError) throw e;
-        throw toApplicationError(e, `Failed to write config file: ${toError(e).message}`);
+        throw toApplicationError(e, `Failed to initialize config file: ${toError(e).message}`);
     }
 }
 
