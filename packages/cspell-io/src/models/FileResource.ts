@@ -51,7 +51,7 @@ export interface FileResource extends FileReference {
     /**
      * The last encoding that was applied to `content`.
      *
-     * It can also be at the end of `encodingChain`. If it is in neither of them, it is unknown.
+     * If it is `undefined`, the last encoding is the one at the end of `encodingChain`. Without either, it is unknown.
      */
     readonly encoding?: BufferEncoding | undefined;
 }
