@@ -29,11 +29,10 @@ export class CFileReference implements FileReference {
         return obj instanceof CFileReference;
     }
 
-    static from(fileReference: FileReference | URL): CFileReference {
-        if (CFileReference.isCFileReference(fileReference)) return fileReference;
-        if (fileReference instanceof URL) return new CFileReference(fileReference, undefined, undefined);
-        const { url, encoding, baseFilename, encodingChain } = fileReference;
-        return new CFileReference(url, encoding, baseFilename, encodingChain);
+    /** Create a file reference. `encodingChain` is added before the encodings in `fileReference`. */
+    static from(fileReference: FileReference | URL, encodingChain?: EncodingChain): CFileReference {
+        const ref = toCFileReference(fileReference);
+        return encodingChain ? ref.with({ encodingChain: joinEncodingChains(encodingChain, ref.encodingChain) }) : ref;
     }
 
     /** Create a copy with other values. A value that is given as `undefined` is removed. */
@@ -51,6 +50,13 @@ export class CFileReference implements FileReference {
     }
 }
 
+function toCFileReference(fileReference: FileReference | URL): CFileReference {
+    if (CFileReference.isCFileReference(fileReference)) return fileReference;
+    if (fileReference instanceof URL) return new CFileReference(fileReference, undefined, undefined);
+    const { url, encoding, baseFilename, encodingChain } = fileReference;
+    return new CFileReference(url, encoding, baseFilename, encodingChain);
+}
+
 /**
  * Create a file reference from a URL or another file reference.
  *
@@ -64,8 +70,7 @@ export class CFileReference implements FileReference {
  *   `utf8, gzip, base64`.
  */
 export function createFileReference(urlOrReference: URL | FileReference, encodingChain?: EncodingChain): FileReference {
-    const ref = CFileReference.from(urlOrReference);
-    return encodingChain ? ref.with({ encodingChain: joinEncodingChains(encodingChain, ref.encodingChain) }) : ref;
+    return CFileReference.from(urlOrReference, encodingChain);
 }
 
 export function toFileReference(file: UrlOrReference): FileReference {

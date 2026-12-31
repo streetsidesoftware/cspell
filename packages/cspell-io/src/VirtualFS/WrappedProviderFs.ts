@@ -1,4 +1,5 @@
 import {
+    CFileReference,
     createFileReference,
     createTextFileResource,
     resolveEncodingChain,
@@ -119,8 +120,10 @@ export class WrappedProviderFs implements VFileSystemCore {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Read, 'readFile', url);
             const options = normalizeReadOptions(optionsOrEncodingChain);
             const signal = options.signal;
-            const ref = createFileReference(urlRef, resolveEncodingChain(options));
-            const stored = await this.fs.readFile(withoutEncoding(urlRef), signal && { signal });
+            const ref = CFileReference.from(urlRef, resolveEncodingChain(options));
+            // The provider isn't given the encodings, because they are applied to the content that it returns.
+            const providerRef = ref.with({ encoding: undefined, encodingChain: undefined });
+            const stored = await this.fs.readFile(providerRef, signal && { signal });
             const file = createTextFileResource(stored, resolveEncodingChain(ref));
             return options.decode === false ? file : await file.decode();
         } catch (e) {
@@ -151,9 +154,9 @@ export class WrappedProviderFs implements VFileSystemCore {
         this.logEvent('writeFile', 'start', traceID, url);
         try {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Write, 'writeFile', file.url);
-            const { content, encodingChain } = await createTextFileResource(file).encode();
-            const ref = await this.fs.writeFile({ url, content, baseFilename: file.baseFilename });
-            return createFileReference(ref, encodingChain);
+            const encoded = await createTextFileResource(file).encode();
+            const ref = await this.fs.writeFile(encoded.with({ encodingChain: undefined }));
+            return createFileReference(ref, encoded.encodingChain);
         } catch (e) {
             this.logEvent('writeFile', 'error', traceID, url, e instanceof Error ? e.message : '');
             throw wrapError(e);
@@ -234,11 +237,6 @@ function normalizeReadOptions(
     options: VFileSystemReadFileOptions | EncodingChain | undefined,
 ): VFileSystemReadFileOptions {
     return typeof options === 'string' ? { encodingChain: options } : (options ?? {});
-}
-
-/** The provider isn't given the encodings, because `readFile` applies them to the content the provider returns. */
-function withoutEncoding(urlRef: UrlOrReference): UrlOrReference {
-    return urlRef instanceof URL ? urlRef : { url: urlRef.url, baseFilename: urlRef.baseFilename };
 }
 
 export function rPad(str: string, len: number, ch = ' '): string {

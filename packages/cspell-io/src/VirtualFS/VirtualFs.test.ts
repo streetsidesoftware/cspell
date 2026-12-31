@@ -334,11 +334,16 @@ describe('VirtualFs', () => {
             expect((await virtualFs.fs.readFile(url, 'utf8')).getText()).toBe('一月');
         });
 
-        test('gives the provider the URL, the base filename, and the signal', async () => {
-            const mfs = registerProvider(async () => ({ url, content: 'hello' }));
+        test.each`
+            urlRef                                                                       | expected
+            ${url}                                                                       | ${{ url }}
+            ${{ url, baseFilename: 'name.txt' }}                                         | ${{ url, baseFilename: 'name.txt' }}
+            ${{ url, baseFilename: 'name.txt', encoding: 'hex', encodingChain: 'utf8' }} | ${{ url, baseFilename: 'name.txt' }}
+        `('gives the provider a reference without encodings: $urlRef', async ({ urlRef, expected }) => {
+            const mfs = registerProvider(async () => ({ url, content: '6869' }));
             const { signal } = new AbortController();
-            await virtualFs.fs.readFile({ url, baseFilename: 'name.txt' }, { signal });
-            expect(mfs.readFile).toHaveBeenLastCalledWith({ url, baseFilename: 'name.txt' }, { signal });
+            await virtualFs.fs.readFile(urlRef, { signal });
+            expect(mfs.readFile).toHaveBeenLastCalledWith(expected, { signal });
         });
     });
 
@@ -428,6 +433,7 @@ describe('VirtualFs', () => {
         expect(mockedWriteFile).toHaveBeenCalledTimes(1);
         expect(mockedWriteFile).toHaveBeenLastCalledWith({
             url: file.url,
+            baseFilename: 'hello.txt',
             content: new Uint8Array(Buffer.from('Hello World')),
         });
         expect(result).not.toBe(file);
@@ -517,9 +523,9 @@ describe('VirtualFs', () => {
             const ref = await virtualFs.fs.writeFile({ url, baseFilename: 'name.txt', ...file });
             const [written] = vi.mocked(mfs.writeFile).mock.lastCall || [];
             assert(written);
-            expect(Object.keys(written).sort()).toEqual(['baseFilename', 'content', 'url']);
-            expect(written.baseFilename).toBe('name.txt');
-            expect(new Uint8Array(Buffer.from(written.content))).toEqual(content);
+            const bytesWritten = new Uint8Array(Buffer.from(written.content));
+            expect({ ...written, content: bytesWritten }).toEqual({ url, baseFilename: 'name.txt', content });
+            expect(written.content).toBeInstanceOf(Uint8Array);
             expect(ref).toEqual({ url, encodingChain });
         });
 
