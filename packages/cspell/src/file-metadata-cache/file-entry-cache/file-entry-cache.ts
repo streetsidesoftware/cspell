@@ -1,6 +1,5 @@
 import type { Buffer } from 'node:buffer';
 import crypto from 'node:crypto';
-import type { Stats } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,63 +62,33 @@ class ImplFileEntryCache implements FileEntryCache {
         const seen = this.#normalizedEntries.get(key);
         if (seen) return seen;
 
-        let fstat: Stats;
-
+        let state: FileState;
         try {
-            fstat = await fs.stat(file);
+            state = await this.#readFileState(file);
         } catch (error) {
-            this.#removeEntry(key);
+            this.cache.removeKey(key);
             return { key: file, notFound: true, err: toError(error) };
         }
 
-        if (this.useChecksum) {
-            return this.#getFileDescriptorUsingChecksum(key, file);
-        }
-
-        return this.#getFileDescriptorUsingMtimeAndSize(key, fstat);
-    }
-
-    #getFileDescriptorUsingMtimeAndSize(key: string, fstat: Stats): FileDescriptor {
         const cached = this.cache.get(key);
-        const size = fstat.size;
-        const mtime = fstat.mtime.getTime();
-        const isSame = cached?.size === size && cached.mtime === mtime;
-
-        return this.#addEntry(key, isSame ? cached : undefined, { size, mtime });
-    }
-
-    async #getFileDescriptorUsingChecksum(key: string, file: string): Promise<FileDescriptor> {
-        let contentBuffer;
-        try {
-            contentBuffer = await fs.readFile(file);
-        } catch {
-            contentBuffer = '';
-        }
-
-        const cached = this.cache.get(key);
-        const hash = this.#getHash(contentBuffer);
-
-        return this.#addEntry(key, cached?.hash === hash ? cached : undefined, { hash });
-    }
-
-    /**
-     * Add the entry for a file seen in this run.
-     *
-     * A changed file starts with new meta data. The cached meta data can hold a result for the old content.
-     */
-    #addEntry(key: string, unchangedMeta: Meta | undefined, newMeta: Meta): SeenEntry {
-        const entry = { key, changed: !unchangedMeta, meta: unchangedMeta ?? newMeta };
+        const unchanged = cached && isSameState(cached, state);
+        // The cached meta data of a changed file can hold a result for its old content, so start with new meta data.
+        const entry = { key, changed: !unchanged, meta: unchanged ? cached : state };
         this.#normalizedEntries.set(key, entry);
         return entry;
     }
 
-    /**
-     * Remove an entry from the file-entry-cache. Useful to force the file to still be considered
-     * modified the next time the process is run
-     */
-    #removeEntry(key: string): void {
-        this.#normalizedEntries.delete(key);
-        this.cache.removeKey(key);
+    async #readFileState(file: string): Promise<FileState> {
+        const { size, mtime } = await fs.stat(file);
+        if (!this.useChecksum) return { size, mtime: mtime.getTime() };
+
+        let content: Buffer | string;
+        try {
+            content = await fs.readFile(file);
+        } catch {
+            content = '';
+        }
+        return { hash: this.#getHash(content) };
     }
 
     /**
@@ -130,9 +99,6 @@ class ImplFileEntryCache implements FileEntryCache {
         await this.cache.destroy();
     }
 
-    /**
-     * Persist the files seen in this run to the cache.
-     */
     async reconcile(): Promise<void> {
         for (const [entryKey, cacheEntry] of this.#normalizedEntries.entries()) {
             this.cache.set(entryKey, cacheEntry.meta);
@@ -157,6 +123,10 @@ class ImplFileEntryCache implements FileEntryCache {
     }
 }
 
+function isSameState(a: FileState, b: FileState): boolean {
+    return a.size === b.size && a.mtime === b.mtime && a.hash === b.hash;
+}
+
 interface NodeError extends Error {
     code?: string;
 }
@@ -179,11 +149,16 @@ interface UserData {
     data?: unknown;
 }
 
-interface Meta extends UserData {
+/**
+ * What is compared to detect a change: the size and time, or the hash.
+ */
+interface FileState {
     size?: number | undefined;
     mtime?: number | undefined;
     hash?: string | undefined;
 }
+
+interface Meta extends FileState, UserData {}
 
 interface CacheEntry {
     key: string;
@@ -202,9 +177,9 @@ export type FileDescriptor = Readonly<CacheEntry>;
 
 export interface FileEntryCache {
     /**
-     * Get a file's descriptor, as the file was when it was first asked for.
+     * Get a file's descriptor, which describes the file as it was when first asked for.
      *
-     * Ask for it before reading the file. If the file is edited later in the run, the next run sees it as changed.
+     * Get the descriptor before reading the file. A file edited after that is seen as changed by the next run.
      */
     getFileDescriptor(file: string): Promise<FileDescriptor>;
 
@@ -214,7 +189,11 @@ export interface FileEntryCache {
     destroy(): Promise<void>;
 
     /**
-     * Persist the files seen in this run to the cache.
+     * Save the cache file.
+     *
+     * - A file asked for in this run is saved as it was when first asked for.
+     * - Any other file keeps its entry.
+     * - A file that no longer exists is removed.
      */
     reconcile(): Promise<void>;
 }
