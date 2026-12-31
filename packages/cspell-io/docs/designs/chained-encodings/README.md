@@ -268,7 +268,7 @@ only the chain that the caller gives. The caller can give more than one encoding
 
 **It can be called again on its result.** The caller can pass an encoding that it knows now. For example, the result is
 a string, and the caller knows that it is base64. Without an encoding, there is normally nothing left to do, and the
-call returns the file resource that is already decoded. When the result is gzip data, the call decodes that.
+call gives back a file resource with the same content. When the result is gzip data, the call decodes that.
 
 **A string doesn't keep the encoding it had.** That would say what the content used to be, not what it is. Code that
 wants the string in another encoding calls `encode`. Code that needs to know how a file was stored looks at the original
