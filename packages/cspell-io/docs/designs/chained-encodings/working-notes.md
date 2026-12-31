@@ -11,8 +11,8 @@ source of truth.
   without temporary code.
 - Encoding chains are merged, and nothing uses them yet: [#9956].
 - [#9971] was the rest in one pull request. It is a draft, and nothing is built from it anymore.
-- After `CSpellIO` stops decoding, `decodeFileResource` stops decompressing twice. What comes after that isn't decided
-  yet.
+- `CSpellIO` no longer decodes: [#9975]. Next, `decodeFileResource` stops decompressing twice. What comes after that
+  isn't decided yet.
 
 ## To do
 
@@ -25,7 +25,7 @@ source of truth.
         `DecodableTextFileResource` gets `decode` and `encode`. The package exports the type of a chain. Nothing else
         in the types below the virtual file system changes.
   - [ ] `getBytes()` uses `decode`.
-  - [ ] `CSpellIO` stops decoding: [#9975].
+  - [x] `CSpellIO` stops decoding ([#9975]).
   - [ ] `decodeFileResource` decompresses only one layer that isn't named. Today it repeats that.
   - [ ] A read through the virtual file system uses `decode`, has the `decode` option, and accepts a chain.
         `decodeFileResource` calls `decode`.
