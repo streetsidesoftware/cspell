@@ -5,12 +5,14 @@
 Add `decode` and `encode` to the file resources in `cspell-io`, and define what a read decodes. With this change, code
 that uses the package can turn a file resource into the data it needs, in the format it needs.
 
-- **The `DecodableTextFileResource` interface gets the two methods.** The interface is the public API. `CFileResource`
-  implements it, and isn't public itself.
+- **The `DecodableTextFileResource` interface gets `decode` and `encode`.** The interface is the public API.
+  `CFileResource` implements it, and isn't public itself.
 - **A read decodes by default**, with the same `decode` method.
 - **A file resource and a file reference get an optional field for a chain, next to the encoding.** The chain holds
-  every known encoding that was applied to the content, in order. The two methods need that to be clear about what
-  they do.
+  every known encoding that was applied to the content, in order. `decode` and `encode` need that to be clear about
+  what they do.
+- **Code can create a file resource or a file reference from another one.** For that, the interface also gets
+  [`with`](#with), and the package gets the function [`createFileReference`](#createfilereference).
 
 The change stops at `cspell-io`. Code in other packages that packs or unpacks content by hand can move over later.
 
@@ -64,12 +66,13 @@ For an encoding chain `x`:
 | [`encode(x)`](#encode)    | Applies `x` to the content, and adds it to the chain.                                 |
 | [`getText()`](#gettext)   | Gives the content as a string. It doesn't decode the chain.                           |
 | [`getBytes()`](#getbytes) | Decodes, and gives the result as bytes.                                               |
+| [`with(values)`](#with)   | Gives a copy with other values. It doesn't convert the content.                       |
 | [Read](#reading)          | Gets the content from the host, adds what the caller knows at the beginning, decodes. |
 | [Write](#writing)         | Encodes, and gives the bytes to the host. Gives back a reference with the chain.      |
 
 The rules for [encodings](#encodings) and [implicit encodings](#implicit-encodings) apply to all of them, except that
-`getText()` never decodes the chain or gzip, and `encode` doesn't look for gzip. The four methods don't depend on the
-host.
+`getText()` never decodes the chain or gzip, `encode` doesn't look for gzip, and `with` uses none of them. The methods
+don't depend on the host.
 
 **Code gets what it asks for.** `cspell-io` covers the usual cases. It doesn't check whether a call makes sense, and
 doesn't guess what the caller meant. Code that has unusual content is responsible for decoding it further.
@@ -452,6 +455,14 @@ part of a file resource, and keep the rest.
 
 **It only changes the values that are given.** A new URL doesn't change the base filename, and a new encoding doesn't
 convert the content. To convert it, use `encode`.
+
+## `createFileReference`
+
+`createFileReference` creates a file reference from a URL or from another file reference. It is for code that knows how
+a file is encoded, and wants to pass that on without reading the file.
+
+**A chain that is given to it is added before what the file reference says.** For example, `utf8, gzip` and a reference
+in `base64` become `utf8, gzip, base64`. That is the same as in a [read](#reading).
 
 ## Reading
 

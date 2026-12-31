@@ -13,7 +13,7 @@ source of truth.
 - [#9971] was the rest in one pull request. It is a draft, and nothing is built from it anymore.
 - `CSpellIO` no longer decodes ([#9975]), and a file is decompressed only once ([#9977]).
 - File resources understand chains ([#9981]).
-- One piece is left, and it is being built. The virtual file system uses chains to read and write. It also adds
+- One piece is left, and it is being built: [#9984]. The virtual file system uses chains to read and write. It also adds
   `createFileReference` and the public `with`.
 
 ## To do
@@ -38,8 +38,11 @@ source of truth.
   - [x] `cspell-gitignore` stops naming `utf8` when it reads `.gitignore` and `.gitmodules`. It doesn't know their
         encoding. A UTF-16 `.gitignore` with a byte order mark works today, and keeps working ([#9974]).
 - [ ] Update the description of [#9931] before the next release. It is used in the release notes.
-  - What it says about `CSpellIO`, `getText()`, `getBytes()`, and text encodings is different after [#9975] and
-    [#9981]. The descriptions of the two must not contradict each other.
+  - After [#9975] and [#9981], these parts are different: a read with `CSpellIO`, which includes the error for a damaged
+    file, `getText()`, `getBytes()`, gzip inside base64, the encoding after a read, and a text encoding that is named.
+  - [#9984] changes more of what it says about a read, and about providers.
+  - The descriptions of [#9931], [#9981], and [#9984] are all in the release notes, so they must not contradict each
+    other.
 
 ## Ideas for later
 
@@ -115,7 +118,7 @@ source of truth.
 - An encoding or a chain that is given to `createTextFileResource` is added before the ones in the file resource, in the
   same order as in `decode`. The caller knows more about the content, not something different. For example, `utf8, gzip`
   and a file resource in `base64` become `utf8, gzip, base64`. Unlike in `decode`, gzip between the two has to be named,
-  because they become one chain. To change an encoding, create a file resource from an object. In v10.7.0, the encoding
+  because they become one chain. To change an encoding, use `with`. In v10.7.0, the encoding
   replaced the one in the file resource, because there was only one field.
 - An encoding or a chain in the options of a read through the virtual file system is added before the ones in the file
   reference, for the same reason. The host's part comes last. Before, the encoding in the options replaced the one in
@@ -125,8 +128,8 @@ source of truth.
   get it, because code can write a reference as a plain object. `renameFileResource` still takes the base filename from
   the new URL, and `with` doesn't.
 - The package gets a public `createFileReference`, which creates a file reference from a URL or another reference. A
-  chain that is given to it is added before what the reference says, the same as in `createTextFileResource`. The class
-  isn't exported, so code outside the package has no other way to do that.
+  chain that is given to it is added before what the reference says, the same as in `createTextFileResource`. Code
+  outside the package can write a reference as a plain object, but would have to join the chains itself.
 - What a host says in the reference that it gives back from a write is kept, after what the virtual file system adds.
   The host gets bytes, and can put its own encoding on top. It is the only one that knows, so it has to say so.
 - `encoding` is never calculated from the chain. It is what was given, and it is the end of the chain. `decode` and
@@ -134,7 +137,7 @@ source of truth.
 - The virtual file system is where content is decoded and encoded, and where callers can be given more. So
   `VFileSystem.readFile` returns a `DecodableTextFileResource`, whatever the options are. A result with a different
   type for `decode: false` was turned down: callers couldn't tell what they get. Someone who writes their own
-  `VFileSystem` has to return the two methods.
+  `VFileSystem` has to return `decode`, `encode`, and `with`.
 - `CSpellIO` and the providers are below that, and other people write them. `CSpellIO.readFile` still returns a
   `TextFileResource`, which gets no new methods, so nobody has to add `decode` and `encode`. That `CSpellIONode`
   returns more is only a convenience. For any other file resource, `createTextFileResource` gives one with the
@@ -215,3 +218,4 @@ special case. It also needed a rule for compressed content inside base64.
 [#9975]: https://github.com/streetsidesoftware/cspell/pull/9975
 [#9977]: https://github.com/streetsidesoftware/cspell/pull/9977
 [#9981]: https://github.com/streetsidesoftware/cspell/pull/9981
+[#9984]: https://github.com/streetsidesoftware/cspell/pull/9984
