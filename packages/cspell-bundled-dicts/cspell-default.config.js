@@ -1,4 +1,4 @@
-// `cspell-default.config.js` is generated from `cspell-default.config.ts`
+// The file `cspell-default.config.js` is generated from `cspell-default.config.ts`
 const settings = {
     version: '0.2',
     name: 'cspell default settings .js',

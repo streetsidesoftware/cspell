@@ -1,4 +1,4 @@
-// `cspell-default.config.js` is generated from `cspell-default.config.ts`
+// The file `cspell-default.config.js` is generated from `cspell-default.config.ts`
 
 import type { AdvancedCSpellSettings } from '@cspell/cspell-types';
 
