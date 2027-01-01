@@ -1,6 +1,5 @@
 /* eslint-disable unicorn/text-encoding-identifier-case */
 import assert from 'node:assert';
-import { readFile } from 'node:fs/promises';
 
 import { decode as decodeHtmlEntities } from 'html-entities';
 import pkgIconvLite from 'iconv-lite';
@@ -8,6 +7,7 @@ import pkgIconvLite from 'iconv-lite';
 import { Aff } from './aff.js';
 import type { AffInfo, Fx, Rep, Substitution, SubstitutionsForRegExp } from './affDef.js';
 import { Aff as AffLegacy } from './affLegacy.js';
+import { readFile } from './readFile.js';
 import { cleanObject, insertItemIntoGroupByField, isDefined } from './util.js';
 
 const { decode } = pkgIconvLite;
