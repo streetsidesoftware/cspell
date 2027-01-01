@@ -1,5 +1,6 @@
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { startTestHttpServer, unreachableUrl } from '@internal/test-http-server';
 import type { Mock } from 'vitest';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -13,6 +14,7 @@ vi.mock('./file-entry-cache/index.js', () => ({
     createFromFile: vi.fn().mockReturnValue(
         Promise.resolve({
             getFileDescriptor: vi.fn(),
+            setData: vi.fn(),
             reconcile: vi.fn(),
             destroy: vi.fn(() => Promise.resolve()),
         }),
@@ -28,19 +30,18 @@ interface TestData {
 
 const DATA: TestData = { count: 0 };
 
-const urlCSpellReadme =
-    'https://raw.githubusercontent.com/streetsidesoftware/vscode-spell-checker/refs/heads/main/README.md';
-
 describe('DiskCache', () => {
     let diskCache: DiskCache<TestData>;
     let _fileEntryCache: Promise<{
         getFileDescriptor: Mock;
+        setData: Mock;
         reconcile: Mock;
         destroy: Mock;
     }>;
 
     function getFileEntryCache(): Promise<{
         getFileDescriptor: Mock;
+        setData: Mock;
         reconcile: Mock;
         destroy: Mock;
     }> {
@@ -122,72 +123,59 @@ describe('DiskCache', () => {
             ${contextTag}
         `('writes the tag $cacheTag only when set', async ({ cacheTag }) => {
             const { cache, fileEntryCache } = await createCacheWithTag(cacheTag);
-            const descriptor: { meta: DiskCacheMeta<TestData> } = { meta: { size: 0 } };
-            fileEntryCache.getFileDescriptor.mockReturnValue(descriptor);
 
             await cache.set('file', DATA, []);
 
-            expect(descriptor.meta?.data && 'o' in descriptor.meta.data).toBe(!!cacheTag);
-            expect(descriptor.meta?.data?.o).toBe(cacheTag);
+            const tag = cacheTag ? { o: cacheTag } : {};
+            expect(fileEntryCache.setData.mock.lastCall).toStrictEqual([
+                'file',
+                { v: calcVersion('version'), r: DATA, d: [], ...tag },
+            ]);
         });
     });
 
     describe('set', () => {
-        test('skips not found files', async () => {
-            const descriptor = { notFound: true, meta: { data: undefined } };
-            const fileEntryCache = await getFileEntryCache();
-            fileEntryCache.getFileDescriptor.mockReturnValue(descriptor);
-            await diskCache.set('some-file', DATA, []);
-
-            expect(descriptor.meta.data).toBeUndefined();
-        });
-
         test('writes data and version to cache', async () => {
-            const descriptor: { meta: DiskCacheMeta<TestData> } = { meta: { size: 0 } };
             const fileEntryCache = await getFileEntryCache();
-            fileEntryCache.getFileDescriptor.mockReturnValue(descriptor);
 
             const data = { count: 1, words: ['example'] };
             await diskCache.set('some-file', data, []);
 
-            expect(fileEntryCache.getFileDescriptor).toHaveBeenCalledWith('some-file');
-            expect(descriptor.meta?.data).toEqual({ v: calcVersion('version'), r: data, d: [] });
+            const expected = { v: calcVersion('version'), r: data, d: [] };
+            expect(fileEntryCache.setData).toHaveBeenCalledWith('some-file', expected);
         });
 
         test('shares equal data between files', async () => {
-            const descriptors: Record<string, { meta: DiskCacheMeta<TestData> }> = {
-                loaded: entry({ count: 1, words: ['example'] }),
-                fileA: { meta: {} },
-                fileB: { meta: {} },
-                different: { meta: {} },
-            };
+            const loaded = entry({ count: 1, words: ['example'] });
             const fileEntryCache = await getFileEntryCache();
-            fileEntryCache.getFileDescriptor.mockImplementation((file: string) => descriptors[file]);
+            fileEntryCache.getFileDescriptor.mockReturnValue(loaded);
 
             await diskCache.get('loaded');
             await diskCache.set('fileA', { count: 1, words: ['example'] }, []);
             await diskCache.set('fileB', { count: 1, words: ['example'] }, []);
             await diskCache.set('different', { count: 1, words: ['other'] }, []);
 
-            const { loaded, fileA, fileB, different } = descriptors;
-            expect(fileA.meta?.data?.r).toBe(loaded.meta?.data?.r);
-            expect(fileB.meta?.data).toBe(fileA.meta?.data);
-            expect(different.meta?.data?.r).toEqual({ count: 1, words: ['other'] });
+            const [fileA, fileB, different] = fileEntryCache.setData.mock.calls.map(([, data]) => data);
+            expect(fileA.r).toBe(loaded.meta?.data?.r);
+            expect(fileB).toBe(fileA);
+            expect(different.r).toEqual({ count: 1, words: ['other'] });
         });
 
-        test('handles remote dependencies', { timeout: 60_000 }, async () => {
-            const descriptor: { meta: DiskCacheMeta<TestData> } = { meta: { size: 0 } };
+        test('handles remote dependencies', async () => {
+            await using server = await startTestHttpServer({ '/words.txt': { headers: { etag: '"words"' } } });
+            const { href } = server.url('/words.txt');
             const fileEntryCache = await getFileEntryCache();
-            fileEntryCache.getFileDescriptor.mockReturnValue(descriptor);
 
-            await diskCache.set('some-file', DATA, [urlCSpellReadme, import.meta.url]);
+            await diskCache.set('some-file', DATA, [href, import.meta.url]);
 
-            expect(fileEntryCache.getFileDescriptor).toHaveBeenCalledWith('some-file');
-            expect(descriptor.meta?.data?.r).toEqual(DATA);
-            expect(descriptor.meta?.data?.d?.map((d) => d.f)).toEqual([
-                normalizePath(fileURLToPath(import.meta.url)),
-                urlCSpellReadme,
-            ]);
+            expect(fileEntryCache.setData).toHaveBeenCalledWith('some-file', {
+                v: calcVersion('version'),
+                r: DATA,
+                d: [
+                    { f: normalizePath(fileURLToPath(import.meta.url)), h: expect.any(String) },
+                    { f: href, h: '"words"' },
+                ],
+            });
         });
     });
 
@@ -213,13 +201,23 @@ describe('DiskCache', () => {
 });
 
 describe('getDependencyForUrl', () => {
-    test('getDependencyForUrl', { timeout: 60_000 }, async () => {
-        const url = urlCSpellReadme;
-        const dep = await __testing__.getDependencyForUrl(url);
-        expect(dep).toEqual({
-            f: url,
-            h: expect.any(String),
-        });
+    const date = 'Sun, 27 Dec 2026 12:00:00 GMT';
+
+    test.each`
+        headers                                                             | expected
+        ${{ etag: '"abc"', 'last-modified': date, 'content-length': '12' }} | ${'"abc"'}
+        ${{ 'last-modified': date, 'content-length': '12' }}                | ${date}
+        ${{ 'content-length': '12' }}                                       | ${'12'}
+        ${{}}                                                               | ${''}
+    `('uses the first of etag, last-modified and content-length: $headers', async ({ headers, expected }) => {
+        await using server = await startTestHttpServer({ '/words.txt': { headers } });
+        const url = server.url('/words.txt');
+        expect(await __testing__.getDependencyForUrl(url)).toEqual({ f: url.href, h: expected });
+    });
+
+    test('has an empty hash when the server cannot be reached', async () => {
+        const dep = await __testing__.getDependencyForUrl(unreachableUrl);
+        expect(dep).toEqual({ f: unreachableUrl.href, h: '' });
     });
 });
 

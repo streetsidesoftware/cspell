@@ -100,7 +100,6 @@ export {
     mergeSettings,
     readConfigFile,
     readFile,
-    readFileSync,
     readRawSettings,
     readSettings,
     readSettingsFiles,

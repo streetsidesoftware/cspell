@@ -32,8 +32,8 @@ first.
 - **Help text:** what `--help` says.
 
 **Suggest a design first** when an answer has more than one reasonable option with lasting effects, such as a new
-output format or a change to exit codes. Say so in one line, offer the `feature-design` skill, and let the user
-decide. Continue here once it's decided.
+output format or a change to exit codes. Stop here, say so, offer the `feature-design` skill, and wait for the user's
+answer. Don't continue building while you wait. Continue here once the design is agreed, or the user declines one.
 
 ### 3. Implement
 

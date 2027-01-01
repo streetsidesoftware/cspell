@@ -22,7 +22,8 @@ export async function createFromFile(
 class ImplFileEntryCache implements FileEntryCache {
     readonly cache: FlatCache<Meta>;
     readonly useChecksum: boolean;
-    readonly #normalizedEntries: Map<string, CacheEntry> = new Map();
+    /** The state of each file when it was first asked for. */
+    readonly #fileStates: Map<string, FileState> = new Map();
 
     /**
      * To enable relative paths as the key with current working directory
@@ -59,140 +60,62 @@ class ImplFileEntryCache implements FileEntryCache {
     }
 
     async getFileDescriptor(file: string): Promise<FileDescriptor> {
-        let fstat: Stats;
-
-        try {
-            fstat = await fs.stat(file);
-        } catch (error) {
-            this.#removeEntry(file);
-            return { key: file, notFound: true, err: toError(error) };
+        const key = this.#getFileKey(file);
+        const state = await this.#getFileState(key, file);
+        if (!state) {
+            this.cache.removeKey(key);
+            return { key: file, notFound: true };
         }
-
-        if (this.useChecksum) {
-            return this.#getFileDescriptorUsingChecksum(file);
-        }
-
-        return this.#getFileDescriptorUsingMtimeAndSize(file, fstat);
+        const meta = this.cache.get(key);
+        return { key, changed: !meta || !isSameState(meta, state), meta };
     }
 
-    #getFileDescriptorUsingMtimeAndSize(file: string, fstat: Stats): FileDescriptor {
+    async setData(file: string, data: unknown): Promise<void> {
         const key = this.#getFileKey(file);
-        let meta = this.cache.get(key);
-        const cacheExists = !!meta;
-
-        const cSize = fstat.size;
-        const cTime = fstat.mtime.getTime();
-
-        let isDifferentDate;
-        let isDifferentSize;
-
-        if (meta) {
-            isDifferentDate = cTime !== meta.mtime;
-            isDifferentSize = cSize !== meta.size;
-        } else {
-            meta = { size: cSize, mtime: cTime };
-        }
-
-        const nEntry = {
-            key,
-            changed: !cacheExists || isDifferentDate || isDifferentSize,
-            meta,
-        };
-
-        this.#normalizedEntries.set(key, nEntry);
-
-        return nEntry;
-    }
-
-    async #getFileDescriptorUsingChecksum(file: string): Promise<FileDescriptor> {
-        const key = this.#getFileKey(file);
-        let meta = this.cache.get(key);
-        const cacheExists = !!meta;
-
-        let contentBuffer;
-        try {
-            contentBuffer = await fs.readFile(file);
-        } catch {
-            contentBuffer = '';
-        }
-
-        let isDifferent = true;
-        const hash = this.#getHash(contentBuffer);
-
-        if (meta) {
-            isDifferent = hash !== meta.hash;
-        } else {
-            meta = { hash };
-        }
-
-        const nEntry = {
-            key,
-            changed: !cacheExists || isDifferent,
-            meta,
-        };
-
-        this.#normalizedEntries.set(key, nEntry);
-
-        return nEntry;
+        const state = await this.#getFileState(key, file);
+        if (!state) return;
+        this.cache.set(key, { ...state, data });
     }
 
     /**
-     * Remove an entry from the file-entry-cache. Useful to force the file to still be considered
-     * modified the next time the process is run
+     * Get the state of a file when it was first asked for, or `undefined` when the file is not found.
      */
-    #removeEntry(file: string): void {
-        const key = this.#getFileKey(file);
-        this.#normalizedEntries.delete(key);
-        this.cache.removeKey(key);
+    async #getFileState(key: string, file: string): Promise<FileState | undefined> {
+        const known = this.#fileStates.get(key);
+        if (known) return known;
+        const state = await this.#readFileState(file);
+        if (state) this.#fileStates.set(key, state);
+        return state;
+    }
+
+    async #readFileState(file: string): Promise<FileState | undefined> {
+        let stats: Stats;
+        try {
+            stats = await fs.stat(file);
+        } catch {
+            return undefined;
+        }
+        if (!this.useChecksum) return { size: stats.size, mtime: stats.mtime.getTime() };
+
+        let content: Buffer | string;
+        try {
+            content = await fs.readFile(file);
+        } catch {
+            content = '';
+        }
+        return { hash: this.#getHash(content) };
     }
 
     /**
      * Deletes the cache file from the disk and clears the memory cache
      */
     async destroy(): Promise<void> {
-        this.#normalizedEntries.clear();
+        this.#fileStates.clear();
         await this.cache.destroy();
     }
 
-    async #getMetaForFileUsingCheckSum(cacheEntry: CacheEntry): Promise<Meta> {
-        const filePath = this.resolveKeyToFile(cacheEntry.key);
-        const contentBuffer = await fs.readFile(filePath);
-        const hash = this.#getHash(contentBuffer);
-        const meta: Meta = { ...cacheEntry.meta, hash };
-        delete meta.size;
-        delete meta.mtime;
-        return meta;
-    }
-
-    async #getMetaForFileUsingMtimeAndSize(cacheEntry: CacheEntry): Promise<Meta> {
-        const filePath = this.resolveKeyToFile(cacheEntry.key);
-        const stat = await fs.stat(filePath);
-        const meta = { ...cacheEntry.meta, size: stat.size, mtime: stat.mtime.getTime() };
-        delete meta.hash;
-        return meta;
-    }
-
-    /**
-     * Sync the files and persist them to the cache
-     */
     async reconcile(): Promise<void> {
         await this.removeNotFoundFiles();
-
-        for (const [entryKey, cacheEntry] of this.#normalizedEntries.entries()) {
-            try {
-                const meta = this.useChecksum
-                    ? await this.#getMetaForFileUsingCheckSum(cacheEntry)
-                    : await this.#getMetaForFileUsingMtimeAndSize(cacheEntry);
-                this.cache.set(entryKey, meta);
-            } catch (error) {
-                // If the file does not exists we don't save it
-                // other errors are just thrown
-                if (!isNodeError(error) || error.code !== 'ENOENT') {
-                    throw error;
-                }
-            }
-        }
-
         await this.cache.save();
     }
 
@@ -211,6 +134,10 @@ class ImplFileEntryCache implements FileEntryCache {
     }
 }
 
+function isSameState(a: FileState, b: FileState): boolean {
+    return a.size === b.size && a.mtime === b.mtime && a.hash === b.hash;
+}
+
 interface NodeError extends Error {
     code?: string;
 }
@@ -219,30 +146,24 @@ function isNodeError(error: unknown): error is NodeError {
     return typeof error === 'object' && error !== null && 'code' in error;
 }
 
-function toError(error: unknown): Error {
-    if (error instanceof Error) {
-        return error;
-    }
-    if (typeof error === 'string') {
-        return new Error(error);
-    }
-    return new Error('Unknown error', { cause: error });
-}
-
 interface UserData {
     data?: unknown;
 }
 
-interface Meta extends UserData {
+/**
+ * What is compared to detect a change: the size and time, or the hash.
+ */
+interface FileState {
     size?: number | undefined;
     mtime?: number | undefined;
     hash?: string | undefined;
 }
 
+interface Meta extends FileState, UserData {}
+
 interface CacheEntry {
     key: string;
     notFound?: boolean;
-    err?: Error | undefined;
     changed?: boolean | undefined;
     meta?: Meta | undefined;
 }
@@ -250,7 +171,22 @@ interface CacheEntry {
 export type FileDescriptor = Readonly<CacheEntry>;
 
 export interface FileEntryCache {
+    /**
+     * Get a file's stored entry, and whether the file has changed since its data was stored.
+     *
+     * Call this before reading the file. A file edited after that is seen as changed by the next run.
+     */
     getFileDescriptor(file: string): Promise<FileDescriptor>;
+
+    /**
+     * Store the data for a file, with the file's state when first asked for.
+     *
+     * Only this updates a file's entry. Looking up a file leaves its entry as it is, or removes it when the file is not
+     * found.
+     *
+     * Data for a file that is not found is ignored.
+     */
+    setData(file: string, data: unknown): Promise<void>;
 
     /**
      * Deletes the cache file from the disk and clears the memory cache
@@ -258,7 +194,7 @@ export interface FileEntryCache {
     destroy(): Promise<void>;
 
     /**
-     * Sync the files and persist them to the cache
+     * Save the cache file, without the entries of files that no longer exist.
      */
     reconcile(): Promise<void>;
 }

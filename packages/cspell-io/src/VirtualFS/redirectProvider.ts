@@ -102,11 +102,11 @@ function remapFS(
     const mapToPublic = (url: URL, request: string): URL => mapUrl(url, privateRoot, publicRoot, request);
 
     const mapFileReferenceToPrivate = (ref: FileReference, request: string): FileReference => {
-        return renameFileReference(ref, mapToPrivate(ref.url, request));
+        return renameFileReference(ref, mapToPrivate(ref.url, request), ref.baseFilename);
     };
 
     const mapFileReferenceToPublic = (ref: FileReference, request: string): FileReference => {
-        return renameFileReference(ref, mapToPublic(ref.url, request));
+        return renameFileReference(ref, mapToPublic(ref.url, request), ref.baseFilename);
     };
 
     const mapUrlOrReferenceToPrivate = (urlOrRef: URL | FileReference, request: string): URL | FileReference => {
@@ -114,11 +114,11 @@ function remapFS(
     };
 
     const mapFileResourceToPublic = (res: FileResource, request: string): FileResource => {
-        return renameFileResource(res, mapToPublic(res.url, request));
+        return renameFileResource(res, mapToPublic(res.url, request), res.baseFilename);
     };
 
     const mapFileResourceToPrivate = (res: FileResource, request: string): FileResource => {
-        return renameFileResource(res, mapToPrivate(res.url, request));
+        return renameFileResource(res, mapToPrivate(res.url, request), res.baseFilename);
     };
 
     const mapDirEntryToPublic = (de: DirEntry, request: string): DirEntry => {
@@ -208,7 +208,7 @@ function fsPassThrough(
             return fs.capabilities;
         },
         stat: async (url) => gfs(url, 'stat').stat(url),
-        readFile: async (url) => gfs(url, 'readFile').readFile(url),
+        readFile: async (url, options) => gfs(url, 'readFile').readFile(url, options),
         writeFile: async (file) => gfs(file, 'writeFile').writeFile(file),
         readDirectory: async (url) => gfs(url, 'readDirectory').readDirectory(url),
         getCapabilities(url: URL) {

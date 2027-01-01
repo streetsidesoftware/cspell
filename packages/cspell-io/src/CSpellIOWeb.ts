@@ -8,9 +8,6 @@ export class CSpellIOWeb implements CSpellIO {
     readFile(_uriOrFilename: string | URL): Promise<TextFileResource> {
         throw new ErrorNotImplemented('readFile');
     }
-    readFileSync(_uriOrFilename: string | URL): TextFileResource {
-        throw new ErrorNotImplemented('readFileSync');
-    }
     readDirectory(_urlOrFilename: string | URL): Promise<DirEntry[]> {
         throw new ErrorNotImplemented('readDirectory');
     }

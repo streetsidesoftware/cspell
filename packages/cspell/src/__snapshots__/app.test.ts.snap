@@ -530,6 +530,25 @@ error"
 
 exports[`Validate cli > app '--continue-on-error - import & spelling, stop' Expect Error: [Function CheckFailed] 3`] = `""`;
 
+exports[`Validate cli > app '--continue-on-error - malformed config URL' Expect Error: [Function CheckFailed] 1`] = `[]`;
+
+exports[`Validate cli > app '--continue-on-error - malformed config URL' Expect Error: [Function CheckFailed] 2`] = `
+"error	Configuration Error: Failed to read config file: "https://["
+error	  Invalid URL
+error
+error	Failed to process "./fixtures/import/import-errors/file.txt" Error: Failed to read config file: "https://["
+error	  Invalid URL
+error
+error	1/1 file.txt 0.00ms skipped X
+error
+error	-------------------------------------------
+error
+error	CSpell: Files checked: 0, skipped: 1, Issues found: 0 in 1 file with 1 error.
+error"
+`;
+
+exports[`Validate cli > app '--continue-on-error - malformed config URL' Expect Error: [Function CheckFailed] 3`] = `""`;
+
 exports[`Validate cli > app '--continue-on-error - missing config' Expect Error: [Function CheckFailed] 1`] = `[]`;
 
 exports[`Validate cli > app '--continue-on-error - missing config' Expect Error: [Function CheckFailed] 2`] = `
@@ -7507,7 +7526,8 @@ exports[`Validate cli > app 'no-args' Expect Error: 'outputHelp' 1`] = `
   "Check spelling",
   "",
   "File Options:",
-  "  -r, --root <root folder>       Root directory. (default: current directory)",
+  "  -r, --root <folder>            The folder that globs and files are relative",
+  "                                 to. (default: current directory)",
   "  -e, --exclude <glob>           Exclude files matching the glob pattern. This",
   "                                 option can be used multiple times to add",
   "                                 multiple globs.",
@@ -7570,8 +7590,7 @@ exports[`Validate cli > app 'no-args' Expect Error: 'outputHelp' 1`] = `
   "                                 dictionaries.",
   "  -u, --unique                   Only output the first instance of a word not",
   "                                 found in the dictionaries.",
-  "  --no-relative                  Issues are displayed with absolute paths",
-  "                                 instead of relative to the root.",
+  "  --no-relative                  Issues are displayed with absolute paths.",
   "  --show-context                 Show the surrounding text around an issue.",
   "  --show-suggestions             Show spelling suggestions.",
   "  --no-show-suggestions          Do not show spelling suggestions or fixes.",
@@ -10962,7 +10981,8 @@ exports[`Validate cli > app help [ '--help' ] 1`] = `
   "",
   "Options for "lint" (the default command):",
   "  File Options:",
-  "    -r, --root <root folder>       Root directory. (default: current directory)",
+  "    -r, --root <folder>            The folder that globs and files are relative",
+  "                                   to. (default: current directory)",
   "    -e, --exclude <glob>           Exclude files matching the glob pattern. This",
   "                                   option can be used multiple times to add",
   "                                   multiple globs.",
@@ -11023,8 +11043,7 @@ exports[`Validate cli > app help [ '--help' ] 1`] = `
   "                                   dictionaries.",
   "    -u, --unique                   Only output the first instance of a word not",
   "                                   found in the dictionaries.",
-  "    --no-relative                  Issues are displayed with absolute paths",
-  "                                   instead of relative to the root.",
+  "    --no-relative                  Issues are displayed with absolute paths.",
   "    --show-context                 Show the surrounding text around an issue.",
   "    --show-suggestions             Show spelling suggestions.",
   "    --no-show-suggestions          Do not show spelling suggestions or fixes.",
@@ -11116,7 +11135,8 @@ exports[`Validate cli > app help [ '--help', '--issue-template' ] 1`] = `
   "",
   "Options for "lint" (the default command):",
   "  File Options:",
-  "    -r, --root <root folder>       Root directory. (default: current directory)",
+  "    -r, --root <folder>            The folder that globs and files are relative",
+  "                                   to. (default: current directory)",
   "    -e, --exclude <glob>           Exclude files matching the glob pattern. This",
   "                                   option can be used multiple times to add",
   "                                   multiple globs.",
@@ -11177,8 +11197,7 @@ exports[`Validate cli > app help [ '--help', '--issue-template' ] 1`] = `
   "                                   dictionaries.",
   "    -u, --unique                   Only output the first instance of a word not",
   "                                   found in the dictionaries.",
-  "    --no-relative                  Issues are displayed with absolute paths",
-  "                                   instead of relative to the root.",
+  "    --no-relative                  Issues are displayed with absolute paths.",
   "    --show-context                 Show the surrounding text around an issue.",
   "    --show-suggestions             Show spelling suggestions.",
   "    --no-show-suggestions          Do not show spelling suggestions or fixes.",
@@ -11297,7 +11316,8 @@ exports[`Validate cli > app help [ '--help', '--verbose' ] 1`] = `
   "",
   "Options for "lint" (the default command):",
   "  File Options:",
-  "    -r, --root <root folder>       Root directory. (default: current directory)",
+  "    -r, --root <folder>            The folder that globs and files are relative",
+  "                                   to. (default: current directory)",
   "    -e, --exclude <glob>           Exclude files matching the glob pattern. This",
   "                                   option can be used multiple times to add",
   "                                   multiple globs.",
@@ -11358,8 +11378,7 @@ exports[`Validate cli > app help [ '--help', '--verbose' ] 1`] = `
   "                                   dictionaries.",
   "    -u, --unique                   Only output the first instance of a word not",
   "                                   found in the dictionaries.",
-  "    --no-relative                  Issues are displayed with absolute paths",
-  "                                   instead of relative to the root.",
+  "    --no-relative                  Issues are displayed with absolute paths.",
   "    --show-context                 Show the surrounding text around an issue.",
   "    --show-suggestions             Show spelling suggestions.",
   "    --no-show-suggestions          Do not show spelling suggestions or fixes.",
@@ -11414,7 +11433,7 @@ exports[`Validate cli > app help [ '--help', '--verbose' ] 1`] = `
   "  Output Options:",
   "    --wordsOnly                    Only output the words not found in the",
   "                                   dictionaries.",
-  "    --relative                     Issues are displayed relative to the root.",
+  "    --relative                     Issues are displayed with relative paths.",
   "                                   (default: true)",
   "    --issues-summary-report        Output a summary of issues found.",
   "  Exit Options:",
@@ -11436,12 +11455,12 @@ exports[`Validate cli > app help [ '--help', '--verbose' ] 1`] = `
   "",
   "Relative Paths:",
   "  Option                    Relative to",
-  "  [globs...]                the root",
-  "  [file://<path>]           the root",
-  "  [stdin://<path>]          the root",
-  "  --file                    the root",
-  "  --exclude                 the root",
-  "  --cache-location          the root",
+  "  [globs...]                the --root folder",
+  "  [file://<path>]           the --root folder",
+  "  [stdin://<path>]          the --root folder",
+  "  --file                    the --root folder",
+  "  --exclude                 the --root folder",
+  "  --cache-location          the --root folder",
   "  --root                    the current directory",
   "  --config                  the current directory",
   "  --file-list               the current directory",
@@ -11624,7 +11643,8 @@ exports[`Validate cli > app help [ 'lint', '--help' ] 1`] = `
   "Check spelling",
   "",
   "File Options:",
-  "  -r, --root <root folder>       Root directory. (default: current directory)",
+  "  -r, --root <folder>            The folder that globs and files are relative",
+  "                                 to. (default: current directory)",
   "  -e, --exclude <glob>           Exclude files matching the glob pattern. This",
   "                                 option can be used multiple times to add",
   "                                 multiple globs.",
@@ -11687,8 +11707,7 @@ exports[`Validate cli > app help [ 'lint', '--help' ] 1`] = `
   "                                 dictionaries.",
   "  -u, --unique                   Only output the first instance of a word not",
   "                                 found in the dictionaries.",
-  "  --no-relative                  Issues are displayed with absolute paths",
-  "                                 instead of relative to the root.",
+  "  --no-relative                  Issues are displayed with absolute paths.",
   "  --show-context                 Show the surrounding text around an issue.",
   "  --show-suggestions             Show spelling suggestions.",
   "  --no-show-suggestions          Do not show spelling suggestions or fixes.",
@@ -11783,7 +11802,8 @@ exports[`Validate cli > app help [ 'lint', '--help', '--issue-template' ] 1`] = 
   "Check spelling",
   "",
   "File Options:",
-  "  -r, --root <root folder>       Root directory. (default: current directory)",
+  "  -r, --root <folder>            The folder that globs and files are relative",
+  "                                 to. (default: current directory)",
   "  -e, --exclude <glob>           Exclude files matching the glob pattern. This",
   "                                 option can be used multiple times to add",
   "                                 multiple globs.",
@@ -11846,8 +11866,7 @@ exports[`Validate cli > app help [ 'lint', '--help', '--issue-template' ] 1`] = 
   "                                 dictionaries.",
   "  -u, --unique                   Only output the first instance of a word not",
   "                                 found in the dictionaries.",
-  "  --no-relative                  Issues are displayed with absolute paths",
-  "                                 instead of relative to the root.",
+  "  --no-relative                  Issues are displayed with absolute paths.",
   "  --show-context                 Show the surrounding text around an issue.",
   "  --show-suggestions             Show spelling suggestions.",
   "  --no-show-suggestions          Do not show spelling suggestions or fixes.",
@@ -11969,7 +11988,8 @@ exports[`Validate cli > app help [ 'lint', '--help', '--verbose' ] 1`] = `
   "Check spelling",
   "",
   "File Options:",
-  "  -r, --root <root folder>       Root directory. (default: current directory)",
+  "  -r, --root <folder>            The folder that globs and files are relative",
+  "                                 to. (default: current directory)",
   "  -e, --exclude <glob>           Exclude files matching the glob pattern. This",
   "                                 option can be used multiple times to add",
   "                                 multiple globs.",
@@ -12032,8 +12052,7 @@ exports[`Validate cli > app help [ 'lint', '--help', '--verbose' ] 1`] = `
   "                                 dictionaries.",
   "  -u, --unique                   Only output the first instance of a word not",
   "                                 found in the dictionaries.",
-  "  --no-relative                  Issues are displayed with absolute paths",
-  "                                 instead of relative to the root.",
+  "  --no-relative                  Issues are displayed with absolute paths.",
   "  --show-context                 Show the surrounding text around an issue.",
   "  --show-suggestions             Show spelling suggestions.",
   "  --no-show-suggestions          Do not show spelling suggestions or fixes.",
@@ -12091,7 +12110,7 @@ exports[`Validate cli > app help [ 'lint', '--help', '--verbose' ] 1`] = `
   "  Output Options:",
   "    --wordsOnly                  Only output the words not found in the",
   "                                 dictionaries.",
-  "    --relative                   Issues are displayed relative to the root.",
+  "    --relative                   Issues are displayed with relative paths.",
   "                                 (default: true)",
   "    --issues-summary-report      Output a summary of issues found.",
   "  Exit Options:",
@@ -12112,12 +12131,12 @@ exports[`Validate cli > app help [ 'lint', '--help', '--verbose' ] 1`] = `
   "",
   "Relative Paths:",
   "  Option                    Relative to",
-  "  [globs...]                the root",
-  "  [file://<path>]           the root",
-  "  [stdin://<path>]          the root",
-  "  --file                    the root",
-  "  --exclude                 the root",
-  "  --cache-location          the root",
+  "  [globs...]                the --root folder",
+  "  [file://<path>]           the --root folder",
+  "  [stdin://<path>]          the --root folder",
+  "  --file                    the --root folder",
+  "  --exclude                 the --root folder",
+  "  --cache-location          the --root folder",
   "  --root                    the current directory",
   "  --config                  the current directory",
   "  --file-list               the current directory",

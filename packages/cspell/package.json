@@ -87,7 +87,8 @@
     "!dist/tsc"
   ],
   "scripts": {
-    "build": "tsdown && pnpm build:tsc",
+    "build": "pnpm build:compatibility && tsdown && pnpm build:tsc",
+    "build:compatibility": "node ./scripts/build-compatibility.mts",
     "build:readme": "pnpm build:readme:help",
     "build:readme:help": "pnpm build:readme:help:lint && pnpm build:readme:help:trace && inject-markdown --allow-outside-root ../.. README.md && prettier -w README.md",
     "build:readme:help:lint": "COLUMNS=72 ./bin.mjs lint --help > static/help-lint.txt",
@@ -102,7 +103,7 @@
     "test:update-snapshot": "vitest run --update",
     "test:watch": "vitest",
     "test-watch": "vitest",
-    "version": "node ./tools/patch-version.mjs && git add .",
+    "version": "node ./scripts/patch-version.mts && git add .",
     "watch": "tsdown -w",
     "watch:tsc": "tsc -p . -w"
   },
@@ -133,9 +134,13 @@
     "@types/micromatch": "^4.0.10",
     "@types/semver": "^7.8.0",
     "micromatch": "^4.0.8",
-    "minimatch": "^11.0.12"
+    "minimatch": "^11.0.28"
   },
   "engines": {
     "node": ">=22.18.0"
+  },
+  "compatibility": {
+    "bun": ">=1.3.3",
+    "deno": ">=2.4.4"
   }
 }

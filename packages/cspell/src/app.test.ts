@@ -316,6 +316,7 @@ describe('Validate cli', () => {
         ${'--continue-on-error - missing dict'}              | ${[...rcFix('import/import-errors', 'missing-dict.yaml'), '--continue-on-error', '*.md']}                                                                | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
         ${'--continue-on-error - import & spelling'}         | ${[...rcFix('import/import-errors', 'missing-import.yaml'), '--continue-on-error', '*.txt']}                                                             | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
         ${'--continue-on-error - missing config'}            | ${[...rcFix('import/import-errors', 'missing.yaml'), '--continue-on-error', '*.txt']}                                                                    | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'--continue-on-error - malformed config URL'}      | ${[rpFix('import/import-errors'), '--config=https://[', '--continue-on-error', '*.txt']}                                                                 | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
         ${'--continue-on-error - import & spelling, stop'}   | ${[...rcFix('import/import-errors', 'missing-import.yaml'), '--stop-config-search-at', pathFix('import/import-errors'), '--continue-on-error', '*.txt']} | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
         ${'nested file uses the parent config'}              | ${['-r', searchStopRoot, 'nested/notes.md']}                                                                                                             | ${undefined}                | ${true}  | ${false} | ${false}
         ${'--stop-config-search-at nested file'}             | ${['-r', searchStopRoot, '--stop-config-search-at', searchStopRoot, 'nested/notes.md']}                                                                  | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
@@ -389,6 +390,38 @@ describe('Validate cli', () => {
         await expect(result).rejects.toThrow(app.CheckFailed);
         expect(log).not.toHaveBeenCalled();
         expect(logger.normalizedHistory()).toMatchSnapshot();
+    });
+
+    describe.each`
+        command           | testArgs
+        ${'lint'}         | ${['lint', pathRoot('LICENSE')]}
+        ${'check'}        | ${['check', pathRoot('LICENSE')]}
+        ${'check --json'} | ${['check', '--json', pathRoot('LICENSE')]}
+        ${'dictionaries'} | ${['dictionaries']}
+        ${'trace'}        | ${['trace', 'hello']}
+        ${'suggest'}      | ${['suggest', 'hello']}
+    `('app $command reports a malformed config URL', ({ testArgs }: { testArgs: string[] }) => {
+        test('specified by --config', async () => {
+            await expectConfigError([...testArgs, '--config', 'https://[']);
+        });
+
+        test('specified by CSPELL_CONFIG_PATH', async () => {
+            vi.stubEnv('CSPELL_CONFIG_PATH', 'https://[');
+            await expectConfigError(testArgs);
+        });
+
+        async function expectConfigError(args: string[]) {
+            const result = app.run(getCommander(), argv(...args));
+            await expect(result).rejects.toThrow(app.CheckFailed);
+            await expect(result).rejects.toHaveProperty('exitCode', 1);
+            expect(log).not.toHaveBeenCalled();
+            const lines = logger.normalizedHistory().split('\n');
+            expect(lines.slice(0, 2)).toEqual([
+                'error\tConfiguration Error: Failed to read config file: "https://["',
+                'error\t  Invalid URL',
+            ]);
+            expect(lines).not.toContainEqual(expect.stringMatching(/^error\s+at /));
+        }
     });
 
     test.each`
@@ -745,6 +778,43 @@ describe('Validate cli', () => {
             await expect(run('full')).resolves.toBeUndefined();
             await expect(run('none')).rejects.toThrow();
             await expect(run('high')).rejects.toThrow('It must be "full", "low", or "zero".');
+        });
+
+        // cspell:ignore foundword
+        const sample = ['--root', pathFeat('trust-level/code'), '--no-progress', 'sample.txt'];
+        const silentReporter = pathFeat('trust-level/silent-reporter.mjs');
+
+        test.each`
+            level     | env          | reporters
+            ${'zero'} | ${undefined} | ${[silentReporter]}
+            ${'zero'} | ${undefined} | ${['default', silentReporter]}
+            ${'full'} | ${'zero'}    | ${[silentReporter]}
+        `(
+            'lint --trust-level $level --reporter $reporters CSPELL_TRUST_LEVEL=$env stops',
+            async ({ level, env, reporters }) => {
+                vi.stubEnv('CSPELL_TRUST_LEVEL', env);
+                const args = (reporters as string[]).flatMap((reporter) => ['--reporter', reporter]);
+                const result = app.run(getCommander(), argv('lint', '--trust-level', level, ...args, ...sample));
+                await expect(result).rejects.toThrow(`the reporter ${silentReporter} can't be used`);
+                expect(JSON.stringify(logger.normalizedHistory())).not.toContain('foundword');
+            },
+        );
+
+        test.each(['default', '@cspell/cspell-json-reporter'])(
+            'lint --trust-level zero --reporter %s shows the issues',
+            async (reporter) => {
+                const args = ['--trust-level', 'zero', '--reporter', reporter];
+                const result = app.run(getCommander(), argv('lint', ...args, ...sample));
+                await expect(result).rejects.toThrow(app.CheckFailed);
+                expect(JSON.stringify(logger.normalizedHistory())).toContain('foundword');
+            },
+        );
+
+        test('lint --trust-level low --reporter uses a path', async () => {
+            const args = ['--trust-level', 'low', '--reporter', silentReporter];
+            const result = app.run(getCommander(), argv('lint', ...args, ...sample));
+            await expect(result).rejects.toThrow(app.CheckFailed);
+            expect(JSON.stringify(logger.normalizedHistory())).not.toContain('foundword');
         });
 
         test('check reports an unknown CSPELL_TRUST_LEVEL once, not for a file', async () => {

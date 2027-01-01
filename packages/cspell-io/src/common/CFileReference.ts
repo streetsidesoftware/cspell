@@ -1,12 +1,14 @@
-import type { BufferEncoding } from '../models/BufferEncoding.js';
+import type { BufferEncoding, EncodingChain } from '../models/BufferEncoding.js';
 import type { FileReference, FileResourceRequest, UrlOrReference } from '../models/FileResource.js';
 import { toFileURL } from '../node/file/url.js';
+import { joinEncodingChains } from './encodingChain.js';
+import { filenameFromUrl } from './filenameFromUrl.js';
 
 export interface CFileReferenceJson {
     url: string;
-    encoding?: string | undefined;
+    encoding?: BufferEncoding | undefined;
+    encodingChain?: EncodingChain | undefined;
     baseFilename?: string | undefined;
-    gz?: boolean | undefined;
 }
 
 export class CFileReference implements FileReference {
@@ -15,79 +17,61 @@ export class CFileReference implements FileReference {
      * See: https://github.com/microsoft/TypeScript/wiki/FAQ#when-and-why-are-classes-nominal
      */
     private _?: undefined;
-    readonly gz: boolean | undefined;
 
     constructor(
         readonly url: URL,
         readonly encoding: BufferEncoding | undefined,
         readonly baseFilename: string | undefined,
-        gz: boolean | undefined,
-    ) {
-        this.gz = gz ?? (baseFilename?.endsWith('.gz') || undefined) ?? (url.pathname.endsWith('.gz') || undefined);
-    }
+        readonly encodingChain?: EncodingChain | undefined,
+    ) {}
 
     static isCFileReference(obj: unknown): obj is CFileReference {
         return obj instanceof CFileReference;
     }
 
-    static from(fileReference: FileReference): CFileReference;
-    static from(
-        url: URL,
-        encoding?: BufferEncoding,
-        baseFilename?: string | undefined,
-        gz?: boolean | undefined,
-    ): CFileReference;
-    static from(
-        fileReference: FileReference | URL,
-        encoding?: BufferEncoding,
-        baseFilename?: string,
-        gz?: boolean | undefined,
-    ): CFileReference {
+    static from(fileReference: FileReference | URL): CFileReference {
         if (CFileReference.isCFileReference(fileReference)) return fileReference;
-        if (fileReference instanceof URL) return new CFileReference(fileReference, encoding, baseFilename, gz);
-        return new CFileReference(
-            fileReference.url,
-            fileReference.encoding,
-            fileReference.baseFilename,
-            fileReference.gz,
-        );
+        if (fileReference instanceof URL) return new CFileReference(fileReference, undefined, undefined);
+        const { url, encoding, baseFilename, encodingChain } = fileReference;
+        return new CFileReference(url, encoding, baseFilename, encodingChain);
     }
 
-    public toJson(): CFileReferenceJson {
+    /** Create a copy with other values. A value that is given as `undefined` is removed. */
+    with(change: Partial<FileReference>): CFileReference {
+        return CFileReference.from({ ...this, ...change });
+    }
+
+    toJSON(): CFileReferenceJson {
         return {
             url: this.url.href,
             encoding: this.encoding,
+            encodingChain: this.encodingChain,
             baseFilename: this.baseFilename,
-            gz: this.gz,
         };
     }
 }
 
-/**
- *
- * @param file - a URL, file path, or FileReference
- * @param encoding - optional encoding used to decode the file.
- * @param baseFilename - optional base filename used with data URLs.
- * @param gz - optional flag to indicate if the file is gzipped.
- * @returns a FileReference
- */
-export function toFileReference(
-    file: UrlOrReference,
-    encoding?: BufferEncoding,
-    baseFilename?: string,
-    gz?: boolean | undefined,
-): FileReference {
-    const fileReference = typeof file === 'string' ? toFileURL(file) : file;
-    if (fileReference instanceof URL) return new CFileReference(fileReference, encoding, baseFilename, gz);
-    return CFileReference.from(fileReference);
+/** Add `encodingChain` before the encodings in `urlOrReference`. */
+export function createFileReference(
+    urlOrReference: URL | FileReference,
+    encodingChain?: EncodingChain,
+): CFileReference {
+    const ref = CFileReference.from(urlOrReference);
+    return encodingChain ? ref.with({ encodingChain: joinEncodingChains(encodingChain, ref.encodingChain) }) : ref;
+}
+
+export function toFileReference(file: UrlOrReference): CFileReference {
+    return CFileReference.from(typeof file === 'string' ? toFileURL(file) : file);
 }
 
 export function isFileReference(ref: UrlOrReference): ref is FileReference {
     return CFileReference.isCFileReference(ref) || (!(ref instanceof URL) && typeof ref !== 'string');
 }
 
-export function renameFileReference(ref: FileReference, newUrl: URL): FileReference {
-    return new CFileReference(newUrl, ref.encoding, ref.baseFilename, ref.gz);
+/** Without `baseFilename`, use the filename in `newUrl`. If there is none, keep the one in `ref`. */
+export function renameFileReference(ref: FileReference, newUrl: URL, baseFilename?: string): CFileReference {
+    const newBaseFilename = baseFilename ?? filenameFromUrl(newUrl) ?? ref.baseFilename;
+    return CFileReference.from(ref).with({ url: newUrl, baseFilename: newBaseFilename });
 }
 
 export function toFileResourceRequest(

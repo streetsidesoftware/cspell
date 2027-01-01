@@ -3,7 +3,16 @@ import { Buffer } from 'node:buffer';
 
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-import { decode, decodeToString, encodeString } from './encode-decode.js';
+import {
+    decode,
+    decodeToString,
+    detectTextEncoding,
+    determineTextEncoding,
+    encodeString,
+    isBinaryEncoding,
+    isEncodingEqual,
+    isTextEncoding,
+} from './encode-decode.js';
 
 const samples = ['This is a bit of text'];
 
@@ -104,10 +113,11 @@ describe('encode-decode', () => {
         ${'hello'}     | ${'utf-16le'} | ${undefined}  | ${false}
         ${'hello'}     | ${'utf-16be'} | ${undefined}  | ${false}
         ${'hello'}     | ${'utf-16le'} | ${'utf8'}     | ${true}
-        ${'hello'}     | ${'utf-16le'} | ${'utf8'}     | ${false}
         ${sampleText2} | ${'utf-16le'} | ${'utf8'}     | ${true}
         ${sampleText2} | ${'utf-16le'} | ${'utf-16le'} | ${false}
         ${sampleText2} | ${'utf-16be'} | ${'utf-16be'} | ${false}
+        ${'一月'}      | ${'utf-16le'} | ${'utf-16le'} | ${false}
+        ${'一月'}      | ${'utf-16be'} | ${'utf-16be'} | ${false}
     `(
         'decodeToString mismatch $text $encoding -> $textEncoding with BOM $bom',
         ({ text, encoding, textEncoding, bom }) => {
@@ -127,6 +137,50 @@ describe('encode-decode', () => {
             expect(() => decodeToString(buf, textEncoding)).toThrowError('Unsupported encoding: utf-32le');
         },
     );
+
+    test.each`
+        a             | b              | expected
+        ${'utf8'}     | ${'utf8'}      | ${true}
+        ${'utf8'}     | ${'utf-8'}     | ${true}
+        ${'utf-16le'} | ${'utf16le'}   | ${true}
+        ${'utf16le'}  | ${'utf16be'}   | ${false}
+        ${'gzip'}     | ${'gzip'}      | ${true}
+        ${'gzip'}     | ${'utf8'}      | ${false}
+        ${'base64'}   | ${'base64url'} | ${false}
+    `('isEncodingEqual $a $b', ({ a, b, expected }) => {
+        expect(isEncodingEqual(a, b)).toBe(expected);
+    });
+
+    test.each`
+        comment                | bytes                 | detected     | determined
+        ${'UTF-8 with a BOM'}  | ${[0xef, 0xbb, 0xbf]} | ${'utf8'}    | ${'utf8'}
+        ${'UTF-16 with a BOM'} | ${[0xff, 0xfe, 0x61]} | ${'utf16le'} | ${'utf16le'}
+        ${'UTF-16 with a BOM'} | ${[0xfe, 0xff, 0x00]} | ${'utf16be'} | ${'utf16be'}
+        ${'null bytes'}        | ${[0x61, 0x00]}       | ${undefined} | ${'utf16le'}
+        ${'null bytes'}        | ${[0x00, 0x61]}       | ${undefined} | ${'utf16be'}
+        ${'plain text'}        | ${[0x61, 0x62]}       | ${undefined} | ${'utf8'}
+        ${'no data'}           | ${[]}                 | ${undefined} | ${'utf8'}
+    `('detectTextEncoding and determineTextEncoding, $comment', ({ bytes, detected, determined }) => {
+        const buf = new Uint8Array(bytes);
+        expect(detectTextEncoding(buf)).toBe(detected);
+        expect(determineTextEncoding(buf)).toBe(determined);
+    });
+
+    test.each`
+        encoding      | isText   | isBinary
+        ${'utf8'}     | ${true}  | ${false}
+        ${'utf-16be'} | ${true}  | ${false}
+        ${'base64'}   | ${false} | ${true}
+        ${'hex'}      | ${false} | ${true}
+        ${'gzip'}     | ${false} | ${false}
+        ${'zip'}      | ${false} | ${false}
+        ${'toString'} | ${false} | ${false}
+        ${''}         | ${false} | ${false}
+        ${undefined}  | ${false} | ${false}
+    `('isTextEncoding and isBinaryEncoding $encoding', ({ encoding, isText, isBinary }) => {
+        expect(isTextEncoding(encoding)).toBe(isText);
+        expect(isBinaryEncoding(encoding)).toBe(isBinary);
+    });
 });
 
 function aBytes(data: string | ArrayBufferView<ArrayBuffer>, encoding?: BufferEncoding): Uint8Array<ArrayBuffer>;

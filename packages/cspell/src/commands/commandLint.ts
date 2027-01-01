@@ -7,6 +7,8 @@ import { DEFAULT_CACHE_LOCATION, DEFAULT_CACHE_STRATEGY } from '../lint/index.js
 import type { LinterCliCommandOptions, LinterCliOptions } from '../options.js';
 import { cvtLinterCliCommandOptionsToLinterCliOptions, ReportChoicesAll } from '../options.js';
 import { canUseColor, getOutputWidth } from '../output/index.js';
+import { findInstalledReporter } from '../reporters/index.js';
+import { determineTrustLevel } from '../request/index.js';
 import { CheckFailed } from '../util/errors.js';
 import { validateUnitSize } from '../util/unitNumbers.js';
 import {
@@ -45,12 +47,12 @@ Examples:
 const relativePaths = `
 Relative Paths:
   Option                    Relative to
-  [globs...]                the root
-  [file://<path>]           the root
-  [stdin://<path>]          the root
-  --file                    the root
-  --exclude                 the root
-  --cache-location          the root
+  [globs...]                the --root folder
+  [file://<path>]           the --root folder
+  [stdin://<path>]          the --root folder
+  --file                    the --root folder
+  --exclude                 the --root folder
+  --cache-location          the --root folder
   --root                    the current directory
   --config                  the current directory
   --file-list               the current directory
@@ -93,7 +95,12 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
     spellCheckCommand
         .description('Check spelling')
         .optionsGroup('File Options:')
-        .addOption(crOpt('-r, --root <root folder>', 'Root directory.').default('.', 'current directory'))
+        .addOption(
+            crOpt('-r, --root <folder>', 'The folder that globs and files are relative to.').default(
+                '.',
+                'current directory',
+            ),
+        )
         .option(
             '-e, --exclude <glob>',
             'Exclude files matching the glob pattern. This option can be used multiple times to add multiple globs.',
@@ -200,8 +207,8 @@ export function commandLint(prog: Command, opts: CommandOptions): Command {
         .option('--words-only', 'Only output the words not found in the dictionaries.')
         .addOption(crOpt('--wordsOnly', 'Only output the words not found in the dictionaries.').hideHelp())
         .option('-u, --unique', 'Only output the first instance of a word not found in the dictionaries.')
-        .addOption(crOpt('--relative', 'Issues are displayed relative to the root.').default(true).hideHelp())
-        .option('--no-relative', 'Issues are displayed with absolute paths instead of relative to the root.')
+        .addOption(crOpt('--relative', 'Issues are displayed with relative paths.').default(true).hideHelp())
+        .option('--no-relative', 'Issues are displayed with absolute paths.')
         .option('--show-context', 'Show the surrounding text around an issue.')
         .option('--show-suggestions', 'Show spelling suggestions.')
         .addOption(crOpt('--no-show-suggestions', 'Do not show spelling suggestions or fixes.').default(undefined))
@@ -297,6 +304,15 @@ async function action(this: Command, fileGlobs: string[], cliOptions: LinterCliC
     }
     if (fileGlobs.length && forceCheck) {
         this.error('error: mixing globs and --force-check is not supported');
+    }
+    if (options.reporter && determineTrustLevel(options.trustLevel) === 'zero') {
+        options.reporter = options.reporter.map(
+            (reporter) =>
+                findInstalledReporter(reporter) ??
+                this.error(
+                    `error: the reporter ${reporter} can't be used at the trust level "zero". It must be "default" or the name of a package installed with cspell.`,
+                ),
+        );
     }
     const result = await App.lint(fileGlobs, options);
     if (!fileGlobs.length && !result.files && !result.errors && !fileList && !files?.length && !file?.length) {

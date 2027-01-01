@@ -3,7 +3,7 @@ Repository: eslint/eslint
 Url: "https://github.com/eslint/eslint"
 Args: [".","--config=../../../config/eslint/cspell.config.yaml","--issues-summary-report","--exclude=bin/**","--exclude=CHANGELOG.md","--exclude=_data","--exclude=tests/bench/large.js","--exclude=docs/src/_includes","--exclude=docs/src/assets/{fonts,s?css,images}"]
 Lines:
- CSpell: Files checked: 2101, Issues found: 1590 in 305 files.
+ CSpell: Files checked: 2101, Issues found: 1592 in 305 files.
  exit code: 1
 AGENTS.md:76:15     - Unknown word (frontmatter) -- Rule docs use frontmatter with `title` and `rule
 Makefile.js:1043:18   - Unknown word (Multifiles) -- function downloadMultifilesTestTarget() {
@@ -67,6 +67,7 @@ docs/src/assets/scss/tokens/typography.scss:86:4      - Unknown word (Twemoji)  
 docs/src/contribute/governance.md:34:51     - Unknown word (triaging)   -- least one hour per week triaging issues and reviewing
 docs/src/contribute/governance.md:84:35     - Unknown word (committership) -- important to recognize that committership is a privilege, not
 docs/src/contribute/package-json-conventions.md:20:114    - Unknown word (postprepare) -- preprepare" / "prepare" / "postprepare" / "prepack" / "postpack
+docs/src/extend/custom-formatters.md:204:11    - Unknown word (isnan)      -- error use-isnan
 docs/src/extend/custom-formatters.md:223:61    - Unknown word (Guake)      -- www.iterm2.com/) or [Guake](http://guake.org/)
 docs/src/extend/custom-formatters.md:245:9     - Unknown word (eslintformatter) -- - `"eslintformatter"`
 docs/src/extend/custom-parsers.md:124:31    - Unknown word (myparser)   -- packages: ["eslint-parser-myparser"],
@@ -74,7 +75,7 @@ docs/src/extend/custom-rule-tutorial.md:184:4     - Unknown word (endraw)     --
 docs/src/extend/custom-rule-tutorial.md:91:127    - Unknown word (fixability) -- documentation, and fixability. In this case, the rule
 docs/src/extend/plugin-migration-flat-config.md:242:17    - Unknown word (xdescribe)  -- xdescribe: true
 docs/src/extend/shareable-configs.md:24:55     - Unknown word (myconfig)   -- such as `eslint-config-myconfig`.
-docs/src/integrate/nodejs-api.md:1190:128  - Unknown word (userland)   -- a project requires a userland pattern. There are two
+docs/src/integrate/nodejs-api.md:1193:128  - Unknown word (userland)   -- a project requires a userland pattern. There are two
 docs/src/integrate/nodejs-api.md:218:35    - Unknown word (omittable)  -- parameter `options` is omittable.
 docs/src/integrate/nodejs-api.md:628:35    - Unknown word (Fvar)       -- new SourceCode("\uFEFFvar foo = bar;", ast);
 docs/src/maintain/manage-issues.md:31:4      - Unknown word (Triaging)   -- ## Triaging Process
@@ -163,7 +164,6 @@ docs/src/rules/prefer-named-capture-group.md:21:19     - Unknown word (cauli)   
 docs/src/rules/require-atomic-updates.md:151:16    - Unknown word (grault)     -- async function grault() {
 docs/src/rules/space-unary-ops.md:9:101     - Unknown word (nonwords)   -- operators and after/before `nonwords` unary operators.
 docs/src/rules/spaced-comment.md:36:78     - Unknown word (vsdoc)      -- ocumentation read by doxygen, vsdoc, etc. which must have
-docs/src/rules/use-isnan.md:2:12      - Unknown word (isnan)      -- title: use-isnan
 docs/src/rules/valid-typeof.md:25:17     - Unknown word (strnig)     -- typeof foo === "strnig"
 docs/src/rules/valid-typeof.md:26:16     - Unknown word (undefimed)  -- typeof foo == "undefimed"
 docs/src/rules/valid-typeof.md:27:16     - Unknown word (nunber)     -- typeof bar != "nunber"
@@ -264,7 +264,7 @@ lib/rules/no-useless-escape.js:37:17     - Unknown word (CHARCLASS)  -- const RE
 lib/rules/no-useless-escape.js:46:13     - Unknown word (CLASSSET)   -- const REGEX_CLASSSET_CHARACTER_ESCAPES =
 lib/rules/space-unary-ops.js:167:22    - Unknown word (Doesnt)     -- function verifyWordDoesntHaveSpaces(
 lib/rules/space-unary-ops.js:303:26    - Unknown word (Dont)       -- function verifyNonWordsDontHaveSpaces(node, firstToken
-lib/rules/use-isnan.js:150:13    - Unknown word (Suggestable) -- const isSuggestable =
+lib/rules/use-isnan.js:163:13    - Unknown word (Suggestable) -- const isSuggestable =
 lib/rules/utils/ast-utils.js:490:34    - Unknown word (samely)     -- a.b` and `a?.b` are samely.
 lib/services/processor-service.js:87:5      - Unknown word (Postprocesses) -- * Postprocesses the given messages synchronou
 lib/shared/text-table.js:36:8      - Unknown word (hsep)       -- const hsep = "  ";
@@ -288,7 +288,7 @@ tests/fixtures/rules/indent-legacy/indent-invalid-fixture-1.js:440:40    - Unkno
 tests/lib/cli-engine/formatters/html.js:789:42    - Unknown word (apos)       -- Unexpected &lt;&amp;&quot;&apos;&gt; foo.",
 tests/lib/cli-engine/formatters/stylish.js:247:32    - Unknown word (mred)       -- csiMessage = `\u009b31mred\u009b0m`;
 tests/lib/cli-engine/lint-result-cache.js:337:42    - Unknown word (anotherfile) -- path.resolve(testDir, "anotherfile.js");
-tests/lib/cli.js:2395:37   - Unknown word (oldx)          -- = `--flag test_only_oldx --config ${configPath
+tests/lib/cli.js:2425:37   - Unknown word (oldx)          -- = `--flag test_only_oldx --config ${configPath
 tests/lib/cli.js:352:11    - Unknown word (fakeformatter) -- `-f fakeformatter ${filePath} --no-config
 tests/lib/config/config.js:1230:39   - Unknown word (myns)       -- schema: [], languages: ["myns/lang"] },
 tests/lib/config/flat-config-array.js:1968:17   - Unknown word (truex)       -- foo: "truex",
@@ -403,10 +403,10 @@ tests/lib/rules/prefer-regex-literals.js:1646:182  - Unknown word (notregbutstri
 tests/lib/rules/prefer-regex-literals.js:2594:53   - Unknown word (avalue)          -- condition2) new RegExp('avalue').test(str);",
 tests/lib/rules/prefer-regex-literals.js:2785:23   - Unknown word (mysafereg)       -- code: "new RegExp('mysafereg' /* comment explaining
 tests/lib/rules/quotes.js:775:15    - Unknown word (notoctal)   -- code: "var notoctal = '\\0'",
-tests/lib/rules/require-unicode-regexp.js:137:16    - Unknown word (gimy)       -- code: "/foo/gimy",
-tests/lib/rules/require-unicode-regexp.js:144:22    - Unknown word (gimyu)      -- output: "/foo/gimyu",
-tests/lib/rules/require-unicode-regexp.js:79:17     - Unknown word (gimvy)      -- { code: "/foo/gimvy", languageOptions:
-tests/lib/rules/require-unicode-regexp.js:98:26     - Unknown word (gimv)       -- code: "const flags = 'gimv'; new RegExp('foo',
+tests/lib/rules/require-unicode-regexp.js:107:26    - Unknown word (gimv)       -- code: "const flags = 'gimv'; new RegExp('foo',
+tests/lib/rules/require-unicode-regexp.js:146:16    - Unknown word (gimy)       -- code: "/foo/gimy",
+tests/lib/rules/require-unicode-regexp.js:153:22    - Unknown word (gimyu)      -- output: "/foo/gimyu",
+tests/lib/rules/require-unicode-regexp.js:88:17     - Unknown word (gimvy)      -- { code: "/foo/gimvy", languageOptions:
 tests/lib/rules/semi.js:380:59    - Unknown word (mylib)      -- named2 } from 'src/mylib';",
 tests/lib/rules/sort-keys.js:509:24    - Unknown word (abce)       -- // abce
 tests/lib/rules/spaced-comment.js:150:45    - Unknown word (xmldoc)     -- comment\n//----\n/// xmldoc style comment\n//!<

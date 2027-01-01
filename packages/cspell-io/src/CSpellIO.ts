@@ -1,31 +1,17 @@
-import type { BufferEncoding } from './models/BufferEncoding.js';
 import type { FileReference, TextFileResource, UrlOrFilename, UrlOrReference } from './models/FileResource.js';
-import type { DirEntry, Stats } from './models/index.js';
-
-export interface ReadFileOptions {
-    signal?: AbortSignal;
-    encoding?: BufferEncoding;
-}
-
-export type ReadFileOptionsOrEncoding = ReadFileOptions | BufferEncoding;
+import type { DirEntry, ReadFileOptionsOrEncoding, Stats } from './models/index.js';
 
 export interface CSpellIO {
     /**
-     * Read a file
+     * Read a file.
+     *
+     * The content isn't decoded. Use `decodeFileResource` before getting the text of a file that can be compressed, or
+     * that is read with an encoding.
+     *
      * @param urlOrFilename - uri of the file to read
      * @param options - optional options for reading the file.
-     * @returns A TextFileResource.
      */
     readFile(urlOrFilename: UrlOrReference, options?: ReadFileOptionsOrEncoding): Promise<TextFileResource>;
-    /**
-     * Read a file in Sync mode.
-     * Note: `http` requests will fail.
-     * @param urlOrFilename - uri of the file to read
-     * @param encoding - optional encoding.
-     * @returns A TextFileResource.
-     * @deprecated Use `readFile` instead.
-     */
-    readFileSync(urlOrFilename: UrlOrReference, encoding?: BufferEncoding): TextFileResource;
     /**
      * Write content to a file using utf-8 encoding.
      * It will fail to write to non-file uris.
@@ -105,12 +91,4 @@ export interface CSpellIO {
     //  * @param relativeTo -
     //  */
     // resolveUrl(urlOrFilename: UrlOrFilename, relativeTo: UrlOrFilename): URL;
-}
-
-export function toReadFileOptions(options?: ReadFileOptionsOrEncoding): ReadFileOptions | undefined {
-    if (!options) return options;
-    if (typeof options === 'string') {
-        return { encoding: options };
-    }
-    return options;
 }

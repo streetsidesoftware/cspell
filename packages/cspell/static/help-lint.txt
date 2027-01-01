@@ -21,7 +21,8 @@ Examples:
 Check spelling
 
 File Options:
-  -r, --root <root folder>       Root directory. (default: current
+  -r, --root <folder>            The folder that globs and files are
+                                 relative to. (default: current
                                  directory)
   -e, --exclude <glob>           Exclude files matching the glob
                                  pattern. This option can be used
@@ -61,6 +62,11 @@ Configuration Options:
                                  used multiple times.
   --no-default-configuration     Do not load the default configuration
                                  and dictionaries.
+  --no-env-substitution          Do not replace environment variables in
+                                 configuration files.
+  --trust-level <level>          Set how much to trust configuration
+                                 files that are code: "full", "low", or
+                                 "zero".
 
 Spell Checking Options:
   --locale <locale>              Set language locales, e.g. "en,fr" for
@@ -87,7 +93,7 @@ Output Options:
   -u, --unique                   Only output the first instance of a
                                  word not found in the dictionaries.
   --no-relative                  Issues are displayed with absolute
-                                 paths instead of relative to the root.
+                                 paths.
   --show-context                 Show the surrounding text around an
                                  issue.
   --show-suggestions             Show spelling suggestions.
@@ -123,6 +129,10 @@ Options:
                                  files being checked. Add more than one
                                  -v for increased verbosity.
   -h, --help                     display help for command
+
+Legacy Options:
+  --no-legacy-glob-behavior      Make globs in a config file relative to
+                                 the config file, not to --root.
 
 More Examples:
 

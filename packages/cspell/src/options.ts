@@ -26,16 +26,16 @@ export interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfig
      */
     unique?: boolean;
     /**
-     * The root directory.
+     * The folder that globs and files are relative to.
      *
      * When not set, the `CSPELL_ROOT` environment variable is used, and then the current directory.
      */
     root?: string;
     /**
-     * Makes the globs in a config file with no `version` and no `globRoot` relative to the root, when a root is
-     * specified.
+     * Makes the globs in a config file with no `version` and no `globRoot` relative to the `--root` folder,
+     * when `--root` or `CSPELL_ROOT` is specified.
      *
-     * Disable it to make those globs relative to the config file. To keep the root for one config file, set
+     * Disable it to make those globs relative to the config file. To keep the `--root` folder for one config file, set
      * `"globRoot": "${root}"` in it.
      *
      * The default changes to disabled in v11, and the option is removed in v12.
@@ -365,7 +365,13 @@ export interface BaseOptions {
      * - `low` - use the ones that are specified, such as by `config`, and what they import. Skip the others.
      * - `zero` - skip the ones found by searching. Specifying one with `config` is an error.
      *
-     * For `lint`, it also applies to reporters. At `zero`, only the default reporter is used.
+     * For `lint`, it also applies to the reporters that configuration files list:
+     *
+     * - `full` - use all of them.
+     * - `low` - use the ones from a specified configuration file.
+     * - `zero` - skip all of them.
+     *
+     * Reporters specified with the `reporter` option are used at every level.
      *
      * Below `full`, a configuration file that uses `${env:NAME}` is an error.
      *
@@ -525,7 +531,11 @@ export interface LinterCliCommandOptions extends Omit<LinterCliOptions, 'config'
 }
 
 /**
- * How much to trust configuration files that are code.
+ * How much to trust configuration files that are code, and the reporters that configuration files list.
+ *
+ * - `full` - use all of them.
+ * - `low` - use the specified configuration files, and the reporters they list.
+ * - `zero` - use none of them.
  */
 export type ConfigTrustLevel = 'full' | 'low' | 'zero';
 

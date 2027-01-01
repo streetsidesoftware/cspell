@@ -15,6 +15,7 @@ import { trieRootToITrieRoot } from '../TrieNode/trie.ts';
 import { createTrieRoot, insert } from '../TrieNode/trie-util.ts';
 import type { TrieNode, TrieRoot } from '../TrieNode/TrieNode.ts';
 import { createTrieBlobFromTrieRoot } from './createTrieBlob.ts';
+import type { TrieBlob } from './TrieBlob.ts';
 import { insertWordsIntoTrieBlobBuilderUsingCursor, TrieBlobBuilder } from './TrieBlobBuilder.ts';
 
 describe('TrieBlobBuilder', () => {
@@ -262,6 +263,38 @@ describe('TrieBlobBuilder', () => {
     });
 });
 
+describe('child order', () => {
+    // The lookup uses a binary search on nodes with many children, so a node's children must be in order.
+    const letters = [...genWords(1, 'a', 'z'), ...genWords(1, '\u1F20', '\u1F3F')].reverse();
+    const words = [...letters, ...letters.map((c) => 'a' + c)];
+    const sortedWords = [...words].sort();
+
+    test.each`
+        optimize     | useStringTable
+        ${undefined} | ${false}
+        ${false}     | ${false}
+        ${true}      | ${false}
+        ${false}     | ${true}
+        ${true}      | ${true}
+    `('optimize: $optimize, useStringTable: $useStringTable', ({ optimize, useStringTable }) => {
+        const options = { optimize, useStringTable };
+        const usingCursor = new TrieBlobBuilder();
+        insertWordsIntoTrieBlobBuilderUsingCursor(usingCursor, words);
+
+        const tries = [
+            TrieBlobBuilder.fromWordList(words, undefined, options),
+            usingCursor.build(options),
+            TrieBlobBuilder.fromITrieRoot(trieRootToITrieRoot(buildTrie(words)), options),
+        ];
+
+        for (const trie of tries) {
+            expect(findUnsortedNodes(trie)).toEqual([]);
+            expect(words.filter((w) => !trie.has(w))).toEqual([]);
+            expect([...trie.words()].sort()).toEqual(sortedWords);
+        }
+    });
+});
+
 describe('optimization', () => {
     // Register the debug mode to make sure suggestions do not timeout during debugging.
     const isDebugMode = registerDebugMode();
@@ -348,6 +381,12 @@ describe('optimization', () => {
         timeout,
     );
 });
+
+/** @returns the id of each node whose children are not in order. */
+function findUnsortedNodes(trie: TrieBlob): number[] {
+    const { nodes } = trie.toJSON();
+    return nodes.filter(({ c }) => c.some((child, i) => i > 0 && child.c <= c[i - 1].c)).map((node) => node.id);
+}
 
 function sampleWords() {
     return (
