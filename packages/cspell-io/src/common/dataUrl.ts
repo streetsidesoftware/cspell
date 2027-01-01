@@ -1,8 +1,6 @@
 /* eslint-disable unicorn/text-encoding-identifier-case */
 import type { TArrayBufferView } from '../types.js';
-import { toUint8Array } from './arrayBuffers.js';
-
-const textEncoder = new TextEncoder();
+import { decode, encodeString } from './encode-decode.js';
 
 /**
  * Generates a string of the following format:
@@ -19,9 +17,9 @@ export function encodeDataUrl(
     mediaType: string,
     attributes?: Iterable<readonly [string, string]> | undefined,
 ): string {
-    if (typeof data === 'string') return encodeString(data, mediaType, attributes);
+    if (typeof data === 'string') return encodeTextDataUrl(data, mediaType, attributes);
     const attribs = encodeAttributes(attributes || []);
-    return `data:${mediaType}${attribs};base64,${bytesToBase64(toUint8Array(data))}`;
+    return `data:${mediaType}${attribs};base64,${decode(data, 'base64')}`;
 }
 
 export function toDataUrl(
@@ -32,7 +30,7 @@ export function toDataUrl(
     return new URL(encodeDataUrl(data, mediaType, attributes));
 }
 
-function encodeString(
+function encodeTextDataUrl(
     data: string,
     mediaType: string | undefined,
     attributes: Iterable<readonly [string, string]> | undefined,
@@ -40,7 +38,7 @@ function encodeString(
     mediaType = mediaType || 'text/plain';
     attributes = attributes || [];
     const asUrlComp = encodeURIComponent(data);
-    const asBase64 = bytesToBase64(textEncoder.encode(data));
+    const asBase64 = decode(encodeString(data), 'base64');
     const useBase64 = asBase64.length < asUrlComp.length - 7;
     const encoded = useBase64 ? asBase64 : asUrlComp;
     // Ensure charset is first.
@@ -82,7 +80,8 @@ export function decodeDataUrl(url: string | URL): DecodedDataUrl {
     const encoding = attributes.get('charset');
     const isBase64 = !!match.groups['base64'];
     const decodedData = decodeURIComponent(encodedData);
-    const data = isBase64 ? base64ToBytes(decodedData) : textEncoder.encode(decodedData);
+    // Both `base64` and `base64url` are accepted.
+    const data = encodeString(decodedData, isBase64 ? 'base64' : 'utf8');
     return { mediaType, data, encoding, attributes };
 }
 
@@ -119,23 +118,4 @@ const mimeTypes: readonly (readonly [fileExtension: string, mimeType: string])[]
 
 export function guessMimeType(filename: string): string | undefined {
     return mimeTypes.find(([fileExtension]) => filename.endsWith(fileExtension))?.[1];
-}
-
-function bytesToBase64(bytes: Uint8Array<ArrayBuffer>): string {
-    // Check the global `Buffer`: a browser doesn't have it.
-    if (typeof Buffer !== 'undefined') {
-        return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('base64');
-    }
-    let binary = '';
-    for (const byte of bytes) {
-        binary += String.fromCodePoint(byte);
-    }
-    return btoa(binary);
-}
-
-/** Both `base64` and `base64url` are accepted. */
-function base64ToBytes(base64: string): Uint8Array<ArrayBuffer> {
-    if (typeof Buffer !== 'undefined') return Buffer.from(base64, 'base64url');
-    const binary = atob(base64.replaceAll('-', '+').replaceAll('_', '/'));
-    return Uint8Array.from(binary, (char) => char.codePointAt(0) ?? 0);
 }

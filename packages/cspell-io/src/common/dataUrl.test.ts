@@ -1,12 +1,8 @@
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 
 import { decodeDataUrl, encodeDataUrl, guessMimeType, removeDataFromUrl, toDataUrl } from './dataUrl.js';
 
 describe('dataUrl', () => {
-    afterEach(() => {
-        vi.unstubAllGlobals();
-    });
-
     test.each`
         data                            | mediaType                   | attributes                     | expected
         ${'Hello, World!'}              | ${'text/plain'}             | ${undefined}                   | ${'data:text/plain;charset=utf-8,Hello%2C%20World!'}
@@ -53,11 +49,9 @@ describe('dataUrl', () => {
         ${'one byte'}   | ${[0]}
         ${'two bytes'}  | ${[255, 254]}
         ${'every byte'} | ${Array.from({ length: 256 }, (_, i) => i)}
-    `('bytes without a global Buffer: $name', ({ bytes }) => {
+    `('bytes round trip: $name', ({ bytes }) => {
         const data = new Uint8Array([1, ...bytes, 2]).subarray(1, -1);
         const url = encodeDataUrl(data, 'application/wasm');
-        vi.stubGlobal('Buffer', undefined);
-        expect(encodeDataUrl(data, 'application/wasm')).toBe(url);
         expect([...decodeDataUrl(url).data]).toEqual(bytes);
     });
 
@@ -75,8 +69,6 @@ describe('dataUrl', () => {
         ${'data:;base64,%2B%2F%2BA'} | ${[251, 255, 128]}
     `('decodeDataUrl base64 $url', ({ url, expected }) => {
         expect([...decodeDataUrl(url).data]).toEqual(expected);
-        vi.stubGlobal('Buffer', undefined);
-        expect([...decodeDataUrl(url).data]).toEqual(expected);
     });
 
     test.each`
@@ -84,8 +76,7 @@ describe('dataUrl', () => {
         ${'data:,caf%C3%A9'}
         ${'data:text/plain;base64,Y2Fmw6k='}
         ${'data:text/plain;base64,Y2Fmw6k'}
-    `('decodeDataUrl without a global Buffer: $url', ({ url }) => {
-        vi.stubGlobal('Buffer', undefined);
+    `('decodeDataUrl text $url', ({ url }) => {
         expect(new TextDecoder().decode(decodeDataUrl(url).data)).toBe('café');
     });
 

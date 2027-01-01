@@ -10,7 +10,7 @@ import type { VFileSystemProvider, VProviderFileSystem } from './VirtualFS.js';
 /**
  * Create a provider for `data:` URLs.
  *
- * The content of the file is in the URL, so it works in a browser and in Node.js.
+ * The content of the file is in the URL, so it doesn't need a `CSpellIO`.
  */
 export function createDataUrlProvider(): VFileSystemProvider {
     const name = 'DataUrl';
