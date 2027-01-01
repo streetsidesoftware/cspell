@@ -1,3 +1,4 @@
+// This file is generated from the files in src/, by tsdown.config.ts
 import { DictionaryDefinitionAugmented, ReplaceMap, SuggestionCostMapDef } from "@cspell/cspell-types";
 interface BuildOptions {
   /**
@@ -978,4 +979,3 @@ export declare function normalizeWordForCaseInsensitive(text: string, locale?: s
  */
 export declare function expandCharacterSet(line: string, rangeChar?: string): Set<string>;
 export { type ChildMap, type ExportOptions, type FindFullResult, type FindWordOptions, type HintedWalkerIterator, type Hinting, type ITrie, type MaxCost, type PartialTrieOptions, type SuggestionCollector, type SuggestionCostMapDef, type SuggestionResult, type TrieNode, type TrieOptions, type TrieOptionsRO, type TrieRoot, type WalkerIterator, type WeightMap, type YieldResult, createDictionaryLineParserMapper as createDictionaryLineParser, defaultTrieInfo as defaultTrieOptions };
-//# sourceMappingURL=index.d.ts.map
