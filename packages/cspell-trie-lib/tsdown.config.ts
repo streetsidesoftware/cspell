@@ -10,9 +10,10 @@ const baseConfig: UserConfig = {
 };
 
 const apiConfig: UserConfig = {
-    ...baseConfig,
     entry: { api: 'src/index.ts' },
     outDir: 'api',
+    fixedExtension: false,
+    platform: 'neutral',
     dts: { dtsOnly: true, sourcemap: false },
     banner: '// This file is generated from the files in src/, by tsdown.config.ts',
     clean: false, // keep `api/README.md`
