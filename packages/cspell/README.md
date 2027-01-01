@@ -129,7 +129,8 @@ Examples:
 Check spelling
 
 File Options:
-  -r, --root <root folder>       Root directory. (default: current
+  -r, --root <folder>            The folder that globs and files are
+                                 relative to. (default: current
                                  directory)
   -e, --exclude <glob>           Exclude files matching the glob
                                  pattern. This option can be used
@@ -169,6 +170,11 @@ Configuration Options:
                                  used multiple times.
   --no-default-configuration     Do not load the default configuration
                                  and dictionaries.
+  --no-env-substitution          Do not replace environment variables in
+                                 configuration files.
+  --trust-level <level>          Set how much to trust configuration
+                                 files that are code: "full", "low", or
+                                 "zero".
 
 Spell Checking Options:
   --locale <locale>              Set language locales, e.g. "en,fr" for
@@ -195,7 +201,7 @@ Output Options:
   -u, --unique                   Only output the first instance of a
                                  word not found in the dictionaries.
   --no-relative                  Issues are displayed with absolute
-                                 paths instead of relative to the root.
+                                 paths.
   --show-context                 Show the surrounding text around an
                                  issue.
   --show-suggestions             Show spelling suggestions.
@@ -231,6 +237,10 @@ Options:
                                  files being checked. Add more than one
                                  -v for increased verbosity.
   -h, --help                     display help for command
+
+Legacy Options:
+  --no-legacy-glob-behavior      Make globs in a config file relative to
+                                 the config file, not to --root.
 
 More Examples:
 
@@ -301,6 +311,8 @@ Trace words -- Search for words in the configuration and dictionaries.
 Options:
   -c, --config <file>         Specify a configuration file to use. This
                               option can be used multiple times.
+  --trust-level <level>       Set how much to trust configuration files
+                              that are code: "full", "low", or "zero".
   --locale <locale>           Set language locales. i.e. "en,fr" for
                               English and French, or "en-GB" for British
                               English.
@@ -366,9 +378,17 @@ exec git diff --cached --name-only | npx cspell --no-summary --no-progress --no-
 
 Use: [`cspell-cli`](https://github.com/streetsidesoftware/cspell-cli#setup-pre-commit-hook)
 
-## Requirements
+## Compatibility
 
-CSpell needs Node 22 and above.
+CSpell runs on any of these:
+
+<!--- @@inject: static/compatibility.md#values-file=versions:compatibility.json --->
+
+- Node.js `>=22.18.0`
+- Deno `>=2.4.4`
+- Bun `>=1.3.3`
+
+<!--- @@inject-end: static/compatibility.md#values-file=versions:compatibility.json --->
 
 ## How it works
 
@@ -515,7 +535,7 @@ The last setting in the file determines the value for the entire file.
 By default, the entire document is checked for spelling.
 `cspell:disable`/`cspell:enable` above allows you to block off sections of the document.
 `ignoreRegExp` and `includeRegExp` give you the ability to ignore or include patterns of text.
-By default the flags `gim` are added if no flags are given.
+By default the flags `gim` are added if no flags are specified.
 
 The spell checker works in the following way:
 
@@ -620,11 +640,11 @@ Or you can specify a path to a config file with the `--config <file>` argument o
 Spell checking is a two step process:
 
 1. **Determine which files to check** -- from command line globs (or the configuration's `files` setting if no
-   globs are given), or from `--file`/`--files`/`--file-list`, filtered against `ignorePaths`, `--exclude`, and
+   globs are specified), or from `--file`/`--files`/`--file-list`, filtered against `ignorePaths`, `--exclude`, and
    `.gitignore`.
 1. **Determine the settings, and check the document** -- merge the built-in defaults, the configuration loaded
-   at start up (the project's configuration file, found searching upward from the current directory or given
-   with `--config`, plus a few CLI flags like `--dictionary`, `--disable-dictionary`, and `--report`), and the
+   at start up (the project's configuration file, found searching upward from the current directory, or specified with
+   `--config`, plus a few CLI flags like `--dictionary`, `--disable-dictionary`, and `--report`), and the
    configuration file nearest the document, which overrides all of the above. Then apply `overrides` and
    `languageSettings` that match the document, then any in-document directives (`cspell:ignore`, `cspell:words`,
    etc.), which always take precedence.

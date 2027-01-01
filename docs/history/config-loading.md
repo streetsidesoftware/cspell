@@ -86,7 +86,7 @@ is passed down through normalizing, and the raw path travels beside the resolved
 ## 2026-12: `${root}` in globs and `CSPELL_ROOT`
 
 Deliberate. Globs can use `${root}`, `globRoot` can be `${root}`, and the `CSPELL_ROOT` environment variable sets the
-root when `--root` isn't given ([#9791]). The need, from the PR: a config file kept outside the folder it checks can
+root when `--root` isn't specified ([#9791]). The need, from the PR: a config file kept outside the folder it checks can
 point at the top of that folder.
 
 Only `--root` sets `CSPELL_GLOB_ROOT`. So `CSPELL_ROOT` doesn't change the fallback glob root of a config with no

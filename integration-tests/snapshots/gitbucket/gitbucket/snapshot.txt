@@ -3,7 +3,7 @@ Repository: gitbucket/gitbucket
 Url: "https://github.com/gitbucket/gitbucket.git"
 Args: ["**"]
 Lines:
- CSpell: Files checked: 445, Issues found: 2321 in 429 files.
+ CSpell: Files checked: 450, Issues found: 2328 in 435 files.
  exit code: 1
 README.md:69:16     - Unknown word (Buclet)     -- **Note 1:** GitBuclet 4.47.0 and 4.48.0 contain
 README.md:84:88     - Unknown word (MVCC)       -- configuration, remove `;MVCC=true` from `url`.
@@ -33,7 +33,6 @@ build.sbt:40:34     - Unknown word (httpclient) -- apache.httpcomponents" % "htt
 build.sbt:46:40     - Unknown word (tika)       -- % "tika-core"
 build.sbt:48:40     - Unknown word (jldap)      -- % "jldap"
 build.sbt:4:13      - Unknown word (gitbucket)  -- val Name = "gitbucket"
-build.sbt:52:40     - Unknown word (logback)    -- % "logback-classic"
 build.sbt:53:40     - Unknown word (Hikari)     -- % "HikariCP"
 build.sbt:55:40     - Unknown word (xhub)       -- oss.security.xhub" % "xhub4j-core"
 build.sbt:59:40     - Unknown word (thumbnailator) -- % "thumbnailator" % "0.4
@@ -62,74 +61,75 @@ contrib/linux/redhat/selinux/readme.md:24:10     - Unknown word (fcontext)   -- 
 contrib/linux/redhat/selinux/readme.md:25:1      - Unknown word (restorecon) -- restorecon -rv ${GITBUCKET_HOME
 contrib/linux/redhat/selinux/sedeploy.sh:10:31     - Unknown word (semodule)    -- will create a compiled semodule
 contrib/linux/redhat/selinux/sedeploy.sh:8:1       - Unknown word (checkmodule) -- checkmodule -M -m -o ${MODULE}.mod
-doc/activity.md:21:6      - Unknown word (pullreq)    -- open_pullreq |$user opened pull
-doc/auto_update.md:10:9      - Unknown word (Liquibase)  -- new LiquibaseMigration("update/gitbucket
+doc/activity.md:22:6      - Unknown word (pullreq)    -- open_pullreq |$user opened
 doc/auto_update.md:28:48     - Unknown word (varchar)    -- EXTERNAL_WIKI_URL" type="varchar(200)" nullable="true
 doc/auto_update.md:3:56      - Unknown word (Solidbase)  -- automatically using [Solidbase](https://github.com
-doc/csrf.md:77:82     - Unknown word (Scalatra's) -- a proposed change to Scalatra's
+doc/csrf.md:78:82     - Unknown word (Scalatra's) -- a proposed change to Scalatra's
 doc/icons.svg:13:145    - Unknown word (linecap)    -- width="0.781" stroke-linecap="round" stroke-linejoin
 doc/icons.svg:13:168    - Unknown word (linejoin)   -- linecap="round" stroke-linejoin="round"/>
 doc/icons.svg:3:61      - Unknown word (xlink)      -- org/2000/svg" xmlns:xlink="http://www.w3.org/
 doc/icons.svg:716:153   - Unknown word (miterlimit) -- width="1.392" stroke-miterlimit="4.3"/>
-doc/licenses.md:102:106   - Unknown word (mchange)         -- lgpl-2.1.html) | com.mchange # c3p0 # 0.9.5.2 |
-doc/licenses.md:105:55    - Unknown word (rnorth)          -- licenses/MIT) | org.rnorth # tcp-unix-socket-proxy
-doc/licenses.md:10:75     - Unknown word (objenesis)  -- LICENSE-2.0.txt) | org.objenesis # objenesis # 2.6 |
-doc/licenses.md:114:90    - Unknown word (zafarkhaja)      -- license.php) | com.github.zafarkhaja # java-semver # 0.9
-doc/licenses.md:115:58    - Unknown word (jsoup)           -- jsoup.org/license) | org.jsoup # jsoup # 1.10.2 |
-doc/licenses.md:117:74    - Unknown word (dimafeng)        -- licenses/MIT) | com.dimafeng # testcontainers-scala
-doc/licenses.md:118:90    - Unknown word (coobird)         -- license.html) | net.coobird # thumbnailator # 0
-doc/licenses.md:120:108   - Unknown word (juniversalchardet) -- html) | com.googlecode.juniversalchardet # juniversalchardet
-doc/licenses.md:121:103   - Unknown word (bcpkix)            -- org.bouncycastle # bcpkix-jdk15on # 1.60 | <notextile
-doc/licenses.md:121:31    - Unknown word (Licence)           -- unrecognized | [Bouncy Castle Licence](http://www.bouncycastle
-doc/licenses.md:122:103   - Unknown word (bcprov)            -- org.bouncycastle # bcprov-jdk15on # 1.60 | <notextile
-doc/licenses.md:125:55    - Unknown word (thoughtworks)      -- none specified) | com.thoughtworks.paranamer # paranamer
-doc/licenses.md:125:68    - Unknown word (paranamer)         -- | com.thoughtworks.paranamer # paranamer # 2.8 |
-doc/licenses.md:128:54    - Unknown word (brouillard)        -- none specified) | fr.brouillard.oss.security.xhub #
-doc/licenses.md:20:101    - Unknown word (stephenc)   -- 0.txt) | com.github.stephenc.jcip # jcip-annotations
-doc/licenses.md:20:110    - Unknown word (jcip)       -- com.github.stephenc.jcip # jcip-annotations
-doc/licenses.md:21:107    - Unknown word (junixsocket)  -- | com.kohlschutter.junixsocket # junixsocket-common
-doc/licenses.md:21:94     - Unknown word (kohlschutter) -- LICENSE-2.0.txt) | com.kohlschutter.junixsocket # junixsocket
-doc/licenses.md:23:91     - Unknown word (typesafe)     -- licenses/LICENSE-2.0) | com.typesafe # config # 1.3.3 |
-doc/licenses.md:24:99     - Unknown word (akka)         -- 2.0) | com.typesafe.akka # akka-actor_2.12 #
-doc/licenses.md:26:93     - Unknown word (tagomor)      -- LICENSE-2.0.txt) | is.tagomor.woothee # woothee-java
-doc/licenses.md:30:101    - Unknown word (httpcomponents) -- 0.txt) | org.apache.httpcomponents # httpclient # 4.5.
-doc/licenses.md:31:118    - Unknown word (httpcore)       -- apache.httpcomponents # httpcore # 4.4.10 | <notextile
-doc/licenses.md:32:118    - Unknown word (httpmime)       -- apache.httpcomponents # httpmime # 4.5.3 | <notextile
-doc/licenses.md:35:90     - Unknown word (liquibase)      -- licenses/LICENSE-2.0) | org.liquibase # liquibase-core #
-doc/licenses.md:36:101    - Unknown word (snakeyaml)      -- 0.txt) | org.yaml # snakeyaml # 1.18 | <notextile
-doc/licenses.md:37:96     - Unknown word (nimbusds)       -- LICENSE-2.0.html‎) | com.nimbusds # oauth2-oidc-sdk #
-doc/licenses.md:46:114    - Unknown word (bcpg)           -- org.bouncycastle # bcpg-jdk15on # 1.60 | <notextile
-doc/licenses.md:46:99     - Unknown word (bouncycastle)   -- licenses/LICENSE-1.1) | org.bouncycastle # bcpg-jdk15on # 1.
-doc/licenses.md:47:80     - Unknown word (bkromhout)      -- LICENSE-2.0) | com.github.bkromhout # java-diff-utils #
-doc/licenses.md:52:89     - Unknown word (scalap)         -- org.json4s # json4s-scalap_2.12 # 3.5.2 | <notextile
-doc/licenses.md:55:107    - Unknown word (enragedginger)  -- LICENSE-2.0.txt) | com.enragedginger # akka-quartz-scheduler
-doc/licenses.md:56:107    - Unknown word (fasterxml)      -- LICENSE-2.0.txt) | com.fasterxml.jackson.core # jackson
-doc/licenses.md:58:140    - Unknown word (databind)       -- jackson.core # jackson-databind # 2.8.4 | <notextile
-doc/licenses.md:5:124     - Unknown word (osgi)       -- 0.php ) | org.osgi # org.osgi.core # 4
-doc/licenses.md:5:156     - Unknown word (notextile)  -- osgi.core # 4.3.1 | <notextile></notextile>
-doc/licenses.md:60:119    - Unknown word (findbugs)       -- txt) | com.google.code.findbugs # jsr305 # 3.0.0 |
-doc/licenses.md:63:107    - Unknown word (zaxxer)         -- LICENSE-2.0.txt) | com.zaxxer # HikariCP # 3.2.0
-doc/licenses.md:64:106    - Unknown word (medsea)         -- LICENSE-2.0.txt) | eu.medsea.mimeutil # mime-util
-doc/licenses.md:64:113    - Unknown word (mimeutil)       -- .0.txt) | eu.medsea.mimeutil # mime-util # 2.1.3
-doc/licenses.md:67:107    - Unknown word (bytebuddy)      -- LICENSE-2.0.txt) | net.bytebuddy # byte-buddy # 1.9.
-doc/licenses.md:69:107    - Unknown word (minidev)        -- LICENSE-2.0.txt) | net.minidev # accessors-smart #
-doc/licenses.md:6:101     - Unknown word (EWAH)       -- googlecode.javaewah # JavaEWAH # 1.1.6 | <notextile
-doc/licenses.md:6:75      - Unknown word (googlecode) -- LICENSE-2.0.txt) | com.googlecode.javaewah # JavaEWAH
-doc/licenses.md:6:86      - Unknown word (javaewah)   -- txt) | com.googlecode.javaewah # JavaEWAH # 1.1.6
-doc/licenses.md:73:98     - Unknown word (scalactic)      -- licenses/LICENSE-2.0) | org.scalactic # scalactic_2.12 #
-doc/licenses.md:82:107    - Unknown word (combinators)    -- modules # scala-parser-combinators_2.12 # 1.0.6 | <notextile
-doc/licenses.md:85:76     - Unknown word (jgit)           -- null) | org.eclipse.jgit # org.eclipse.jgit
-doc/licenses.md:88:83     - Unknown word (hamcrest)       -- bsd-license.php) | org.hamcrest # hamcrest-core # 1
-doc/licenses.md:89:67     - Unknown word (jcraft)         -- jsch/LICENSE.txt) | com.jcraft # jsch # 0.1.54 | <notextile
-doc/licenses.md:89:76     - Unknown word (jsch)           -- txt) | com.jcraft # jsch # 0.1.54 | <notextile
-doc/licenses.md:90:77     - Unknown word (jzlib)          -- txt) | com.jcraft # jzlib # 1.1.1 | <notextile
-doc/licenses.md:92:70     - Unknown word (reactivestreams) -- publicdomain/zero/1.0/) | org.reactivestreams # reactive-streams
-doc/licenses.md:94:92     - Unknown word (scijava)         -- publicdomain/zero/1.0/) | org.scijava # native-lib-loader
-doc/licenses.md:97:86     - Unknown word (jaxb)            -- | javax.xml.bind # jaxb-api # 2.3.0 | <notextile
+doc/licenses.md:100:121   - Unknown word (mustmatchers)   -- scalatest # scalatest-mustmatchers_2.13 # 3.2.20](http
+doc/licenses.md:101:121   - Unknown word (shouldmatchers) -- scalatest # scalatest-shouldmatchers_2.13 # 3.2.20](http
+doc/licenses.md:102:121   - Unknown word (wordspec)       -- scalatest # scalatest-wordspec_2.13 # 3.2.20](http
+doc/licenses.md:103:62    - Unknown word (tukaani)        -- java-0bsd.txt) | [org.tukaani # xz # 1.13](https:
+doc/licenses.md:10:93     - Unknown word (brouillard) -- LICENSE-2.0.txt) | fr.brouillard.oss.security.xhub #
+doc/licenses.md:111:74    - Unknown word (commonmark)     -- BSD-2-Clause) | org.commonmark # commonmark # 0.33
+doc/licenses.md:112:106   - Unknown word (strikethrough)  -- commonmark-ext-gfm-strikethrough # 0.33.0 | <notextile
+doc/licenses.md:115:87    - Unknown word (jgit)           -- .php) | org.eclipse.jgit # org.eclipse.jgit
+doc/licenses.md:11:94     - Unknown word (tagomor)    -- LICENSE-2.0.txt) | [is.tagomor.woothee # woothee-java
+doc/licenses.md:121:83    - Unknown word (hamcrest)       -- bsd-license.php) | org.hamcrest # hamcrest-core # 1
+doc/licenses.md:123:114   - Unknown word (bcpkix)         -- [org.bouncycastle # bcpkix-jdk18on # 1.87](https
+doc/licenses.md:123:40    - Unknown word (Licence)        -- License | [Bouncy Castle Licence](https://www.bouncycastle
+doc/licenses.md:124:114   - Unknown word (bcprov)         -- [org.bouncycastle # bcprov-jdk18on # 1.87](https
+doc/licenses.md:125:114   - Unknown word (bcutil)         -- [org.bouncycastle # bcutil-jdk18on # 1.87](https
+doc/licenses.md:129:86    - Unknown word (jaxb)           -- | javax.xml.bind # jaxb-api # 2.3.1 | <notextile
+doc/licenses.md:12:95     - Unknown word (bytebuddy)  -- LICENSE-2.0.txt) | net.bytebuddy # byte-buddy # 1.18
+doc/licenses.md:133:56    - Unknown word (rnorth)         -- licenses/MIT) | [org.rnorth.duct-tape # duct-tape
+doc/licenses.md:140:64    - Unknown word (coobird)        -- licenses/MIT.html) | [net.coobird # thumbnailator # 0
+doc/licenses.md:141:85    - Unknown word (jpgpj)          -- license.php) | [org.c02e.jpgpj # jpgpj # 1.3](https
+doc/licenses.md:142:60    - Unknown word (reactivestreams) -- licenses/MIT-0.html) | [org.reactivestreams # reactive-streams
+doc/licenses.md:143:91    - Unknown word (zafarkhaja)      -- license.php) | [com.github.zafarkhaja # java-semver # 0.1
+doc/licenses.md:144:69    - Unknown word (checkerframework) -- licenses/MIT) | [org.checkerframework # checker-qual # 3.
+doc/licenses.md:145:59    - Unknown word (jsoup)            -- org/license) | [org.jsoup # jsoup # 1.23.2](https
+doc/licenses.md:146:85    - Unknown word (kohsuke)          -- license.php) | [org.kohsuke # github-api # 1.33
+doc/licenses.md:148:102   - Unknown word (albfernandez)     -- 1.1/) | [com.github.albfernandez # juniversalchardet
+doc/licenses.md:148:117   - Unknown word (juniversalchardet) -- github.albfernandez # juniversalchardet # 2.4.0](https://github
+doc/licenses.md:15:102    - Unknown word (httpcomponents) -- .txt) | [org.apache.httpcomponents # httpclient # 4.5.
+doc/licenses.md:16:119    - Unknown word (httpcore)       -- apache.httpcomponents # httpcore # 4.4.16](http://hc
+doc/licenses.md:22:91     - Unknown word (osgi)           -- LICENSE-2.0) | [org.osgi # org.osgi.core # 6
+doc/licenses.md:24:102    - Unknown word (snakeyaml)      -- .txt) | [org.yaml # snakeyaml # 2.2](https://bitbucket
+doc/licenses.md:25:97     - Unknown word (nimbusds)       -- LICENSE-2.0.html) | [com.nimbusds # oauth2-oidc-sdk #
+doc/licenses.md:35:101    - Unknown word (bouncycastle)   -- LICENSE-2.0) | [org.bouncycastle # bcpg-jdk18on # 1.
+doc/licenses.md:35:116    - Unknown word (bcpg)           -- [org.bouncycastle # bcpg-jdk18on # 1.87](https
+doc/licenses.md:36:75     - Unknown word (typesafe)       -- LICENSE-2.0) | [com.typesafe # config # 1.4.10](https
+doc/licenses.md:44:96     - Unknown word (scalap)         -- github.json4s # json4s-scalap_2.13 # 4.1.1](https
+doc/licenses.md:59:97     - Unknown word (openpgp)        -- org.apache.sshd # sshd-openpgp # 2.21.0 | <notextile
+doc/licenses.md:5:102     - Unknown word (EWAH)       -- googlecode.javaewah # JavaEWAH # 1.2.3](https://github
+doc/licenses.md:5:155     - Unknown word (notextile)  -- lemire/javaewah) | <notextile></notextile>
+doc/licenses.md:5:76      - Unknown word (googlecode) -- LICENSE-2.0.txt) | [com.googlecode.javaewah # JavaEWAH
+doc/licenses.md:5:87      - Unknown word (javaewah)   -- txt) | [com.googlecode.javaewah # JavaEWAH # 1.2.3]
+doc/licenses.md:65:80     - Unknown word (playframework)  -- LICENSE-2.0.html) | [org.playframework.twirl # twirl-api_2
+doc/licenses.md:69:109    - Unknown word (combinators)    -- modules # scala-parser-combinators_2.13 # 2.4.0](http:
+doc/licenses.md:6:76      - Unknown word (opencsv)    -- LICENSE-2.0.txt) | [com.opencsv # opencsv # 5.9](http
+doc/licenses.md:71:74     - Unknown word (scalatestplus)  -- LICENSE-2.0) | [org.scalatestplus # junit-4-13_2.13 #
+doc/licenses.md:72:109    - Unknown word (fasterxml)      -- LICENSE-2.0.txt) | [com.fasterxml.jackson.core # jackson
+doc/licenses.md:74:142    - Unknown word (databind)       -- jackson.core # jackson-databind # 2.20.2](https://github
+doc/licenses.md:77:151    - Unknown word (zerodep)        -- docker-java-transport-zerodep # 3.7.1](https://github
+doc/licenses.md:82:109    - Unknown word (zaxxer)         -- LICENSE-2.0.txt) | [com.zaxxer # HikariCP # 7.1.0]
+doc/licenses.md:87:108    - Unknown word (minidev)        -- LICENSE-2.0.txt) | [net.minidev # accessors-smart #
+doc/licenses.md:91:99     - Unknown word (scalactic)      -- LICENSE-2.0) | [org.scalactic # scalactic_2.13 #
+doc/licenses.md:94:121    - Unknown word (featurespec)    -- scalatest # scalatest-featurespec_2.13 # 3.2.20](http
+doc/licenses.md:95:121    - Unknown word (flatspec)       -- scalatest # scalatest-flatspec_2.13 # 3.2.20](http
+doc/licenses.md:96:121    - Unknown word (freespec)       -- scalatest # scalatest-freespec_2.13 # 3.2.20](http
+doc/licenses.md:97:121    - Unknown word (funspec)        -- scalatest # scalatest-funspec_2.13 # 3.2.20](http
+doc/licenses.md:98:121    - Unknown word (funsuite)       -- scalatest # scalatest-funsuite_2.13 # 3.2.20](http
+doc/licenses.md:9:102     - Unknown word (stephenc)   -- .txt) | [com.github.stephenc.jcip # jcip-annotations
+doc/licenses.md:9:111     - Unknown word (jcip)       -- com.github.stephenc.jcip # jcip-annotations
 doc/release.md:47:27     - Unknown word (Sonatype's) -- upload artifacts to Sonatype's Central Portal with
 doc/release.md:50:7      - Unknown word (sona)       -- ./sbt sonaUpload
 project/plugins.sbt:6:43      - Unknown word (xsbt)       -- earldouglas" % "xsbt-web-plugin" % "4
-project/plugins.sbt:9:47      - Unknown word (scoverage)  -- scoverage" % "sbt-scoverage" % "2.4.4")
+project/plugins.sbt:9:47      - Unknown word (scoverage)  -- scoverage" % "sbt-scoverage" % "2.4.5")
 sbt.bat:10:11     - Unknown word (enabledelayedexpansion) -- @setlocal enabledelayedexpansion
 sbt.bat:10:2      - Unknown word (setlocal)   -- @setlocal enabledelayedexpansion
 sbt.bat:1134:2    - Unknown word (endlocal)               -- @endlocal
@@ -202,14 +202,14 @@ src/main/scala/gitbucket/core/controller/AccountController.scala:745:22    - Unk
 src/main/scala/gitbucket/core/controller/AccountController.scala:76:58     - Unknown word (maxlength)  -- name", text(required, maxlength(100), identifier, uniqueUserN
 src/main/scala/gitbucket/core/controller/ControllerBase.scala:181:68    - Unknown word (mobilephone) -- smartphone" || category == "mobilephone"
 src/main/scala/gitbucket/core/controller/ControllerBase.scala:264:51    - Unknown word (nosniff)     -- Content-Type-Options", "nosniff")
-src/main/scala/gitbucket/core/controller/ControllerBase.scala:338:51    - Unknown word (Charsets)    -- toString(in, StandardCharsets.UTF_8)
-src/main/scala/gitbucket/core/controller/IndexController.scala:95:13     - Unknown word (renderable) -- get("/_is_renderable") {
-src/main/scala/gitbucket/core/controller/IssuesController.scala:387:40    - Unknown word (customfield) -- owner/:repository/issues/customfield_validation/:fieldId
-src/main/scala/gitbucket/core/controller/IssuesController.scala:416:36    - Unknown word (batchedit)   -- owner/:repository/issues/batchedit/state")(writableUsersOnly
-src/main/scala/gitbucket/core/controller/IssuesController.scala:506:66    - Unknown word (octicon)     -- isPullRequest) "<i class='octicon octicon-git-pull-request
+src/main/scala/gitbucket/core/controller/ControllerBase.scala:351:51    - Unknown word (Charsets)    -- toString(in, StandardCharsets.UTF_8)
+src/main/scala/gitbucket/core/controller/IndexController.scala:96:13     - Unknown word (renderable) -- get("/_is_renderable") {
+src/main/scala/gitbucket/core/controller/IssuesController.scala:399:40    - Unknown word (customfield) -- owner/:repository/issues/customfield_validation/:fieldId
+src/main/scala/gitbucket/core/controller/IssuesController.scala:428:36    - Unknown word (batchedit)   -- owner/:repository/issues/batchedit/state")(writableUsersOnly
+src/main/scala/gitbucket/core/controller/IssuesController.scala:518:66    - Unknown word (octicon)     -- isPullRequest) "<i class='octicon octicon-git-pull-request
 src/main/scala/gitbucket/core/controller/PreProcessController.scala:24:7      - Unknown word (axios)      -- * axios and Angular use by default
-src/main/scala/gitbucket/core/controller/PullRequestsController.scala:206:41    - Unknown word (mergeguide) -- repository/pull/:id/mergeguide")(referrersOnly { repository
-src/main/scala/gitbucket/core/controller/PullRequestsController.scala:605:46    - Unknown word (mergecheck) -- repository/compare/*...*/mergecheck")(readableUsersOnly
+src/main/scala/gitbucket/core/controller/PullRequestsController.scala:212:41    - Unknown word (mergeguide) -- repository/pull/:id/mergeguide")(referrersOnly { repository
+src/main/scala/gitbucket/core/controller/PullRequestsController.scala:612:46    - Unknown word (mergecheck) -- repository/compare/*...*/mergecheck")(readableUsersOnly
 src/main/scala/gitbucket/core/controller/RepositorySettingsController.scala:179:9     - Unknown word (protecteions) -- val protecteions = getProtectedBranchList
 src/main/scala/gitbucket/core/controller/RepositorySettingsController.scala:476:37    - Unknown word (deploykey)    -- repository/settings/deploykey")(ownerOnly { repository
 src/main/scala/gitbucket/core/controller/RepositoryViewerController.scala:750:16    - Unknown word (commited)   -- "commited" -> blame.commitTime
@@ -219,8 +219,8 @@ src/main/scala/gitbucket/core/controller/SystemSettingsController.scala:426:32  
 src/main/scala/gitbucket/core/controller/SystemSettingsController.scala:476:22    - Unknown word (newgroup)   -- get("/admin/users/_newgroup")(adminOnly {
 src/main/scala/gitbucket/core/controller/SystemSettingsController.scala:80:10     - Unknown word (starttls)   -- "starttls" -> trim(label("Enable
 src/main/scala/gitbucket/core/controller/SystemSettingsController.scala:80:42     - Unknown word (STARTTLS)   -- trim(label("Enable STARTTLS", optional(boolean(
-src/main/scala/gitbucket/core/controller/WikiController.scala:220:22    - Unknown word (Gollum)     -- WebHookGollumPayload("edited", form
-src/main/scala/gitbucket/core/controller/WikiController.scala:332:88    - Unknown word (jsessionid) -- parameters such as ;jsessionid=
+src/main/scala/gitbucket/core/controller/WikiController.scala:230:22    - Unknown word (Gollum)     -- WebHookGollumPayload("edited", form
+src/main/scala/gitbucket/core/controller/WikiController.scala:348:88    - Unknown word (jsessionid) -- parameters such as ;jsessionid=
 src/main/scala/gitbucket/core/controller/api/ApiGitReferenceControllerBase.scala:43:9      - Unknown word (revstr)     -- val revstr = multiParams("splat
 src/main/scala/gitbucket/core/controller/api/ApiRepositoryCommitControllerBase.scala:48:13     - Unknown word (revfilters) -- val revfilters = new ListBuffer[(RevFilter
 src/main/scala/gitbucket/core/controller/api/ApiRepositoryContentsControllerBase.scala:8:39      - Unknown word (Renderable) -- core.view.helpers.{isRenderable, renderMarkup}
@@ -230,16 +230,17 @@ src/main/scala/gitbucket/core/model/Profile.scala:48:2      - Unknown word (nowa
 src/main/scala/gitbucket/core/model/WebHook.scala:34:37     - Unknown word (gollum)     -- Gollum extends Event("gollum")
 src/main/scala/gitbucket/core/scalatra/CsrfTokenSupport.scala:20:106    - Unknown word (behaviour)  -- true` restores the old behaviour.
 src/main/scala/gitbucket/core/service/AccountService.scala:269:35    - Unknown word (devnull)    -- mailAddress = groupName + "@devnull",
-src/main/scala/gitbucket/core/service/IssuesService.scala:681:31    - Unknown word (unassignment) -- TODO Notify plugins of unassignment as doing in registerIssueAssi
+src/main/scala/gitbucket/core/service/IssuesService.scala:700:31    - Unknown word (unassignment) -- TODO Notify plugins of unassignment as doing in registerIssueAssi
 src/main/scala/gitbucket/core/service/OpenIDConnectService.scala:217:6     - Unknown word (HMAC)       -- "HMAC" -> Family.HMAC_SHA
 src/main/scala/gitbucket/core/service/ProtectedBranchService.scala:186:15    - Unknown word (Successed)  -- unSuccessedContexts(command.getNewId
-src/main/scala/gitbucket/core/service/PullRequestService.scala:419:9     - Unknown word (patchs)     -- val patchs = positions.map { case
+src/main/scala/gitbucket/core/service/PullRequestService.scala:427:9     - Unknown word (patchs)     -- val patchs = positions.map { case
 src/main/scala/gitbucket/core/service/RepositoryCreationService.scala:305:8     - Unknown word (fccd)       -- "fccd29"
 src/main/scala/gitbucket/core/service/RepositoryCreationService.scala:307:76    - Unknown word (acacac)     -- Some("Default."), "acacac")
 src/main/scala/gitbucket/core/service/SystemSettingsService.scala:53:58     - Unknown word (Starttls)   -- props.setProperty(SmtpStarttls, x.toString))
 src/main/scala/gitbucket/core/service/WebHookService.scala:315:15    - Unknown word (itcp)         -- val itcp = new org.apache.http
 src/main/scala/gitbucket/core/service/WebHookService.scala:60:23     - Unknown word (informations) -- /** get All WebHook informations of repository */
 src/main/scala/gitbucket/core/servlet/GitLfsTransferServlet.scala:70:67     - Unknown word (doesn)      -- content of object ''{0}'' doesn''t match its ID", oid
+src/main/scala/gitbucket/core/servlet/InitializeListener.scala:38:10     - Unknown word (akka)       -- // |akka {
 src/main/scala/gitbucket/core/ssh/PublicKeyAuthenticator.scala:44:13     - Unknown word (Publickey)  -- extends PublickeyAuthenticator
 src/main/scala/gitbucket/core/util/DatabaseConfig.scala:59:12     - Unknown word (liqui)      -- lazy val liquiDriver: AbstractJdbcDatabase
 src/main/scala/gitbucket/core/util/FileUtil.scala:11:20     - Unknown word (Tika)       -- val tika = new Tika()
@@ -323,6 +324,7 @@ src/main/twirl/gitbucket/core/settings/issues.scala.html:18:41     - Unknown wor
 src/test/scala/gitbucket/core/GitBucketCoreModuleSpec.scala:258:43    - Unknown word (ccddee)     -- => "ccddee"
 src/test/scala/gitbucket/core/GitBucketCoreModuleSpec.scala:3:18      - Unknown word (Clob)       -- import java.sql.{Clob, Connection, DriverManager
 src/test/scala/gitbucket/core/GitBucketCoreModuleSpec.scala:463:48    - Unknown word (COMMITISH)  -- RELEASE_TAG", Map("TARGET_COMMITISH" -> schemaPreservationDefault
+src/test/scala/gitbucket/core/api/ApiIntegrationTest.scala:1240:50   - Unknown word (streamx)       -- "application/octet-streamx").foreach { accept
 src/test/scala/gitbucket/core/api/ApiIntegrationTest.scala:456:41    - Unknown word (bpass)      -- createUser("user5b", "user5bpass", "user5b@example.com
 src/test/scala/gitbucket/core/api/ApiIntegrationTest.scala:478:34    - Unknown word (forkorg)    -- createOrganization("forkorg", "root", "root")
 src/test/scala/gitbucket/core/api/ApiIntegrationTest.scala:578:26    - Unknown word (forkuser)   -- server.createUser("forkuser", "forkuserpass", "forkuser
@@ -333,8 +335,9 @@ src/test/scala/gitbucket/core/api/ApiIntegrationTest.scala:716:44    - Unknown w
 src/test/scala/gitbucket/core/api/ApiIntegrationTest.scala:7:69      - Unknown word (jvalue)     -- JObject, JNull, JString, jvalue2extractable, jvalue
 src/test/scala/gitbucket/core/api/ApiSpecModels.scala:104:21    - Unknown word (myboss)     -- managers = Seq("myboss")
 src/test/scala/gitbucket/core/api/ApiSpecModels.scala:35:17     - Unknown word (octocat)    -- userName = "octocat",
+src/test/scala/gitbucket/core/api/ApiSpecModels.scala:36:21     - Unknown word (Octocat)    -- fullName = "The Octocat",
 src/test/scala/gitbucket/core/api/ApiSpecModels.scala:469:32    - Unknown word (Njpy)       -- id = "MDM6UmVmOTM1MDc0NjpyZWZzL3RhZ3MvMS4w",
-src/test/scala/gitbucket/core/api/ApiSpecModels.scala:785:22    - Unknown word (VBRE)       -- |"content":"UkVBRE1F",
+src/test/scala/gitbucket/core/api/ApiSpecModels.scala:800:22    - Unknown word (VBRE)       -- |"content":"UkVBRE1F",
 src/test/scala/gitbucket/core/controller/AnonymousSessionControllerSpec.scala:36:96     - Unknown word (JSESSIONID) -- filter(_.startsWith("JSESSIONID="))
 src/test/scala/gitbucket/core/model/CommitStateSpec.scala:14:49     - Unknown word (peinding)   -- includes FAILURE must eq peinding") {
 src/test/scala/gitbucket/core/scalatra/CsrfTokenSupportSpec.scala:107:72    - Unknown word (Nlcjpw)     -- Authorization" -> "Basic dXNlcjpwYXNz")) { assert(status

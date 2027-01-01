@@ -5,7 +5,6 @@ import { toError } from '../../../util/errors.js';
 import { toFileUrl } from '../../../util/url.js';
 import type { IConfigLoader, SearchForConfigOptions } from './configLoader.js';
 import { getDefaultConfigLoaderInternal } from './configLoader.js';
-import type { StopAtLocation } from './configSearch.js';
 import { configErrorToRawSettings, configToRawSettings } from './configToRawSettings.js';
 import type { PnPSettingsOptional } from './PnPSettings.js';
 import type { CSpellSettingsI, CSpellSettingsWST } from './types.js';
@@ -13,6 +12,7 @@ import type { CSpellSettingsI, CSpellSettingsWST } from './types.js';
 export type { CSpellConfigFile, ICSpellConfigFile } from 'cspell-config-lib';
 
 const gcl = getDefaultConfigLoaderInternal;
+
 /**
  *
  * @param searchFrom the directory / file to start searching from.
@@ -27,16 +27,6 @@ export function searchForConfig(
     return gcl().searchForConfig(searchFrom, options);
 }
 
-/**
- * Like `searchForConfig`, but the stops are already resolved, and some may be exclusive.
- */
-export function searchForConfigWithResolvedStops(
-    searchFrom: URL,
-    stopSearchAt: readonly (URL | StopAtLocation)[] | undefined,
-    pnpSettings: PnPSettingsOptional,
-): Promise<CSpellSettingsI | undefined> {
-    return gcl().searchForConfigWithResolvedStops(searchFrom, stopSearchAt, pnpSettings);
-}
 /**
  * Load a CSpell configuration files.
  * @param file - path or package reference to load.
@@ -69,9 +59,7 @@ export async function readConfigFile(filename: string | URL, relativeTo?: string
     return result;
 }
 
-export async function resolveConfigFileImports(
-    configFile: CSpellConfigFile | ICSpellConfigFile,
-): Promise<CSpellSettingsI> {
+export async function resolveConfigFileImports(configFile: ICSpellConfigFile): Promise<CSpellSettingsI> {
     return gcl().mergeConfigFileWithImports(configFile, configFile.settings);
 }
 
@@ -81,18 +69,8 @@ export async function resolveConfigFileImports(
  * @param configFiles - configuration files to merge.
  * @returns the merged settings.
  */
-export async function resolveConfigFiles(
-    configFiles: readonly (CSpellConfigFile | ICSpellConfigFile)[],
-): Promise<CSpellSettingsI> {
+export async function resolveConfigFiles(configFiles: readonly ICSpellConfigFile[]): Promise<CSpellSettingsI> {
     return gcl().mergeConfigFilesWithImports(configFiles);
-}
-
-/**
- * Might throw if the settings have not yet been loaded.
- * @deprecated use {@link getGlobalSettingsAsync} instead.
- */
-export function getGlobalSettings(): CSpellSettingsI {
-    return gcl().getGlobalSettings();
 }
 
 /**
@@ -101,6 +79,23 @@ export function getGlobalSettings(): CSpellSettingsI {
  */
 export function getGlobalSettingsAsync(): Promise<CSpellSettingsI> {
     return gcl().getGlobalSettingsAsync();
+}
+
+/**
+ * Get the default settings that come with cspell.
+ *
+ * @param useDefaultDictionaries - `false` leaves out the bundled dictionaries, the settings for each language and
+ *   file type, and the default ignore patterns, such as those for URLs and email addresses. Default: `true`.
+ */
+export function getDefaultSettings(useDefaultDictionaries = true): Promise<CSpellSettingsI> {
+    return gcl().getDefaultSettings(useDefaultDictionaries);
+}
+
+/**
+ * Get the default settings that come with cspell, with the bundled dictionaries.
+ */
+export function getDefaultBundledSettingsAsync(): Promise<CSpellSettingsI> {
+    return getDefaultSettings();
 }
 
 export function getCachedFileSize(): number {
@@ -113,6 +108,10 @@ export function clearCachedSettingsFiles(): void {
 
 export function getDefaultConfigLoader(): IConfigLoader {
     return getDefaultConfigLoaderInternal();
+}
+
+export function configLoaderOrDefault(configLoader: IConfigLoader | undefined): IConfigLoader {
+    return configLoader ?? getDefaultConfigLoader();
 }
 
 function cachedFiles() {

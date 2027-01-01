@@ -5,6 +5,7 @@ import type { DisposableEx } from '../models/index.js';
 import type { LogEvent } from '../models/LogEvent.js';
 import { CSPELL_VFS_PROTOCOL } from './constants.js';
 import { CVFileSystem } from './CVFileSystem.js';
+import { createDataUrlProvider } from './dataUrlProvider.js';
 import { VFSErrorUnsupportedRequest } from './errors.js';
 import { MemFileSystemProvider } from './MemVfsProvider.js';
 import type { UrlOrReference, VFileSystem, VFileSystemCore } from './VFileSystem.js';
@@ -166,6 +167,7 @@ export function createVirtualFS(cspellIO?: CSpellIO): VirtualFS {
     const cspell = cspellIO || getDefaultCSpellIO();
     const vfs = new CVirtualFS();
     vfs.registerFileSystemProvider(cspellIOToFsProvider(cspell));
+    vfs.registerFileSystemProvider(createDataUrlProvider());
     vfs.registerFileSystemProvider(new MemFileSystemProvider(CSPELL_VFS_PROTOCOL + 'default', CSPELL_VFS_PROTOCOL));
     return vfs;
 }

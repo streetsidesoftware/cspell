@@ -1,29 +1,33 @@
-export { toArray as asyncIterableToArray } from './async/asyncIterable.js';
+export { encodeDataUrl, toDataUrl } from './common/dataUrl.js';
+export { compareStats, urlOrReferenceToUrl } from './common/index.js';
+export type { CSpellIO } from './CSpellIO.js';
+export { getStat, readFileText } from './file/index.js';
+export type { BufferEncoding, EncodingChain, TextEncoding } from './models/BufferEncoding.js';
+export type {
+    DecodableTextFileResource,
+    FileReference,
+    FileResource,
+    TextFileResource,
+} from './models/FileResource.js';
+export type { Stats } from './models/Stats.js';
+export { FileType as VFileType } from './models/Stats.js';
+export { isUrlLike, toFileURL, toURL, urlBasename } from './node/file/url.js';
 export {
-    CFileReference,
-    CFileResource,
+    asyncIterableToArray,
+    createFileReference,
+    createTextFileResource,
+    CSpellIONode,
+    decodeFileResource,
+    getDefaultCSpellIO,
+    getStatSync,
+    isFileURL,
     renameFileReference,
     renameFileResource,
-    urlOrReferenceToUrl,
-} from './common/index.js';
-export { compareStats, createTextFileResource } from './common/index.js';
-export type { CSpellIO } from './CSpellIO.js';
-export { CSpellIONode, getDefaultCSpellIO } from './CSpellIONode.js';
-export {
-    getStat,
-    getStatSync,
-    readFileText,
-    readFileTextSync,
+    urlDirname,
     writeToFile,
     writeToFileIterable,
     writeToFileIterableP,
-} from './file/index.js';
-export type { BufferEncoding, TextEncoding } from './models/BufferEncoding.js';
-export type { FileReference, FileResource, TextFileResource } from './models/FileResource.js';
-export type { Stats } from './models/Stats.js';
-export { FileType as VFileType } from './models/Stats.js';
-export { encodeDataUrl, toDataUrl } from './node/dataUrl.js';
-export { isFileURL, isUrlLike, toFileURL, toURL, urlBasename, urlDirname } from './node/file/url.js';
+} from './publicApi.js';
 export type {
     VFileSystem,
     VFileSystemCore,

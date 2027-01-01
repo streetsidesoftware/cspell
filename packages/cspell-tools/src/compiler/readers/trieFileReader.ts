@@ -1,10 +1,8 @@
-import { readFile } from 'node:fs/promises';
-import { gunzipSync } from 'node:zlib';
-
 import type { ITrie } from 'cspell-trie-lib';
 import { decodeTrie } from 'cspell-trie-lib';
 
 import type { DictionaryReader } from './ReaderOptions.ts';
+import { readFile } from './readTextFile.ts';
 
 export async function trieFileReader(filename: string): Promise<DictionaryReader> {
     return TrieFileReader.create(filename);
@@ -38,10 +36,7 @@ export class TrieFileReader implements DictionaryReader {
     }
 
     static async create(filename: string): Promise<TrieFileReader> {
-        const rawBuffer = await readFile(filename);
-
-        const buffer = filename.endsWith('.gz') ? gunzipSync(rawBuffer) : rawBuffer;
-
+        const buffer = await readFile(filename);
         const trie = decodeTrie(buffer);
         return new TrieFileReader(filename, trie);
     }

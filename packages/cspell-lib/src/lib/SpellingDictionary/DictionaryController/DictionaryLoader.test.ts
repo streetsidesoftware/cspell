@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRedirectProvider } from 'cspell-io';
 import { afterAll, afterEach, beforeAll, describe, expect, onTestFinished, test, vi } from 'vitest';
 
+import { createTempFolder } from '../../../test-util/index.mjs';
 import { pathPackageRoot } from '../../../test-util/test.locations.js';
 import { getFileSystem, getVirtualFS } from '../../fileSystem.js';
 import type {
@@ -56,6 +57,17 @@ describe('Validate DictionaryLoader', () => {
         const dictionary = await dictionaryLoader.loadDictionary(def);
         const errors = dictionary.getErrors?.();
         expect(errors).toEqual([expectedError]);
+    });
+
+    test('a damaged compressed dictionary fails to load', async () => {
+        const file = path.join(await createTempFolder(import.meta.url, 'damaged'), 'damaged.trie.gz');
+        const zipped = await fs.readFile(dict('cities.trie.gz'));
+        await fs.writeFile(file, zipped.subarray(0, zipped.length / 2));
+
+        const dictionary = await dictionaryLoader.loadDictionary(dDef({ path: file, name: 'damaged' }));
+        expect(dictionary.getErrors?.()).toEqual([
+            oc({ message: 'failed to load', cause: oc({ message: 'unexpected end of file' }) }),
+        ]);
     });
 
     test.each`
@@ -281,6 +293,56 @@ describe('Validate DictionaryLoader', () => {
         },
     );
 
+    describe('data: URLs', () => {
+        const words = 'data:text/plain;filename=words.txt,';
+
+        // cspell:ignore zzqwerd
+        test.each`
+            header      | content                 | word           | hasWord
+            ${'data:,'} | ${'zzqwerd\napple'}     | ${'zzqwerd'}   | ${true}
+            ${'data:,'} | ${'zzqwerd\napple'}     | ${'pear'}      | ${false}
+            ${words}    | ${'zzqwerd\napple'}     | ${'apple'}     | ${true}
+            ${words}    | ${'zzqwerd\nfile.trie'} | ${'zzqwerd'}   | ${true}
+            ${words}    | ${'zzqwerd\nfile.trie'} | ${'file.trie'} | ${true}
+            ${words}    | ${'zzqwerd\na.trie.gz'} | ${'zzqwerd'}   | ${true}
+        `('load words from $header $content, has $word', async ({ header, content, word, hasWord }) => {
+            const path = header + encodeURIComponent(content);
+            const d = await dictionaryLoader.loadDictionary(dDef({ name: 'embedded', path }));
+            expect(d.getErrors?.() ?? []).toEqual([]);
+            expect(d.has(word)).toBe(hasWord);
+        });
+
+        test.each`
+            header                                         | file
+            ${'application/gzip;filename=cities.trie.gz'}  | ${'cities.trie.gz'}
+            ${'application/vnd.cspell.dictionary+trie.gz'} | ${'cities.trie.gz'}
+            ${'text/plain;filename=cities.trie'}           | ${'cities.trie'}
+            ${'application/vnd.cspell.dictionary+trie'}    | ${'cities.trie'}
+        `('load a trie from data:$header', async ({ header, file }) => {
+            const content = await fs.readFile(dict(file), 'base64');
+            const path = `data:${header};base64,${content}`;
+            const d = await dictionaryLoader.loadDictionary(dDef({ name: 'embedded', path }));
+            const expected = await dictionaryLoader.loadDictionary(dDef({ name: 'cities', path: dict(file) }));
+            expect(d.getErrors?.() ?? []).toEqual([]);
+            expect(d.size).toBe(expected.size);
+            expect(d.has('amsterdam')).toBe(true);
+            expect(d.has('trie')).toBe(false);
+        });
+
+        test('load words after a comma that is not encoded', async () => {
+            const path = words + '# one, two%0A' + 'zzqwerd';
+            const d = await dictionaryLoader.loadDictionary(dDef({ name: 'embedded', path }));
+            expect(d.has('zzqwerd')).toBe(true);
+        });
+
+        test('is not loaded again', async () => {
+            const def = dDef({ name: 'embedded', path: words + 'apple' });
+            const d = await dictionaryLoader.loadDictionary(def);
+            await dictionaryLoader.refreshCacheEntries(0);
+            expect(await dictionaryLoader.loadDictionary(def)).toBe(d);
+        });
+    });
+
     test.each`
         def                                                | word      | hasWord
         ${dDef({ name: 'words', words: ['New', 'York'] })} | ${'York'} | ${true}
@@ -422,7 +484,7 @@ function dDef(opts: DDef): DictionaryDefinitionInternal {
  */
 function substitutedDef(opts: DDef): DictionaryDefinitionInternal {
     const configUrl = pathToFileURL(__filename);
-    return di(opts, configUrl, new EnvSubstitution(configUrl));
+    return di(opts, configUrl, new EnvSubstitution(configUrl, true));
 }
 
 // cspell:ignore unstub

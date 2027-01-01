@@ -1,4 +1,3 @@
-import { _fetch as fetch } from './_fetch.js';
 import { FetchUrlError, toFetchUrlError } from './FetchError.js';
 
 export async function fetchHead(request: string | URL): Promise<Headers> {

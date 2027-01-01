@@ -1,3 +1,4 @@
+// This file is generated from the files in src/, by tsdown.config.ts
 import { DictionaryDefinitionAugmented, ReplaceMap, SuggestionCostMapDef } from "@cspell/cspell-types";
 interface BuildOptions {
   /**
@@ -805,6 +806,13 @@ interface FileResource {
    */
   readonly content: string | Uint8Array<ArrayBuffer>;
 }
+/**
+ * Decode the content of a dictionary file into a trie.
+ *
+ * It accepts `.trie` files, `.btrie` files, and word lists. Content compressed with gzip is detected automatically.
+ *
+ * Word lists can be UTF-8, or UTF-16 with a byte order marker.
+ */
 export declare function decodeFile(file: FileResource, options?: Partial<ParseDictionaryOptions>): Promise<ITrie>;
 export declare function convertToBTrie(file: FileResource, options?: Partial<ParseDictionaryOptions>): Promise<FileResource>;
 export declare class GTrieNode<K, V> {
@@ -971,4 +979,3 @@ export declare function normalizeWordForCaseInsensitive(text: string, locale?: s
  */
 export declare function expandCharacterSet(line: string, rangeChar?: string): Set<string>;
 export { type ChildMap, type ExportOptions, type FindFullResult, type FindWordOptions, type HintedWalkerIterator, type Hinting, type ITrie, type MaxCost, type PartialTrieOptions, type SuggestionCollector, type SuggestionCostMapDef, type SuggestionResult, type TrieNode, type TrieOptions, type TrieOptionsRO, type TrieRoot, type WalkerIterator, type WeightMap, type YieldResult, createDictionaryLineParserMapper as createDictionaryLineParser, defaultTrieInfo as defaultTrieOptions };
-//# sourceMappingURL=index.d.ts.map

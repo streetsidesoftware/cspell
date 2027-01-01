@@ -1,20 +1,16 @@
-export {
-    __testing__,
-    ConfigLoader,
-    createConfigLoader,
-    defaultFileName,
-    loadPnP,
-    sectionCSpell,
-} from './configLoader.js';
+export type { IConfigLoader } from './configLoader.js';
+export { ConfigLoader, createConfigLoader, defaultFileName, loadPnP, sectionCSpell } from './configLoader.js';
 export type { ConfigLoaderContext } from './ConfigLoaderContext.js';
 export { defaultConfigFilenames } from './configLocations.js';
 export type { StopAtLocation } from './configSearch.js';
 export type { CSpellConfigFile, ICSpellConfigFile } from './defaultConfigLoader.js';
 export {
     clearCachedSettingsFiles,
+    configLoaderOrDefault,
     getCachedFileSize,
+    getDefaultBundledSettingsAsync,
     getDefaultConfigLoader,
-    getGlobalSettings,
+    getDefaultSettings,
     getGlobalSettingsAsync,
     loadConfig,
     readConfigFile,
@@ -23,7 +19,6 @@ export {
     resolveConfigFiles,
     resolveSettingsImports,
     searchForConfig,
-    searchForConfigWithResolvedStops,
 } from './defaultConfigLoader.js';
 export type { ImportFileRefWithError } from './extractImportErrors.js';
 export { extractImportErrors, extractImportRefs } from './extractImportErrors.js';

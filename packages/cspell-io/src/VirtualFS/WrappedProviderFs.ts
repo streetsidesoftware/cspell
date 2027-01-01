@@ -1,6 +1,17 @@
-import { createTextFileResource, urlOrReferenceToUrl } from '../common/index.js';
+import {
+    createFileReference,
+    createTextFileResource,
+    resolveEncodingChain,
+    urlOrReferenceToUrl,
+} from '../common/index.js';
 import type { CSpellIO } from '../CSpellIO.js';
-import type { BufferEncoding, DirEntry, FileReference, FileResource, TextFileResource } from '../models/index.js';
+import type {
+    DecodableTextFileResource,
+    DirEntry,
+    EncodingChain,
+    FileReference,
+    FileResource,
+} from '../models/index.js';
 import type { EventMethods, LogEvent, LogEvents } from '../models/LogEvent.js';
 import { fsCapabilities } from './capabilities.js';
 import { CFileType } from './CFileType.js';
@@ -9,9 +20,9 @@ import { VFSError, VFSErrorUnsupportedRequest } from './errors.js';
 import type {
     FileSystemProviderInfo,
     FSCapabilities,
-    ReadFileOptions,
     UrlOrReference,
     VFileSystemCore,
+    VFileSystemReadFileOptions,
     VfsDirEntry,
     VfsStat,
 } from './VFileSystem.js';
@@ -99,15 +110,21 @@ export class WrappedProviderFs implements VFileSystemCore {
 
     async readFile(
         urlRef: UrlOrReference,
-        optionsOrEncoding?: BufferEncoding | ReadFileOptions,
-    ): Promise<TextFileResource> {
+        optionsOrEncodingChain?: VFileSystemReadFileOptions | EncodingChain,
+    ): Promise<DecodableTextFileResource> {
         const traceID = performance.now();
         const url = urlOrReferenceToUrl(urlRef);
         this.logEvent('readFile', 'start', traceID, url);
         try {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Read, 'readFile', url);
-            const readOptions = toOptions(optionsOrEncoding);
-            return createTextFileResource(await this.fs.readFile(urlRef, readOptions), readOptions?.encoding);
+            const options = normalizeReadOptions(optionsOrEncodingChain);
+            const signal = options.signal;
+            const ref = createFileReference(urlRef, resolveEncodingChain(options));
+            // The provider isn't given the encodings, because they are applied to the content that it returns.
+            const providerRef = ref.with({ encoding: undefined, encodingChain: undefined });
+            const stored = await this.fs.readFile(providerRef, signal && { signal });
+            const file = createTextFileResource(stored, resolveEncodingChain(ref));
+            return options.decode === false ? file : await file.decode();
         } catch (e) {
             this.logEvent('readFile', 'error', traceID, url, e instanceof Error ? e.message : '');
             throw wrapError(e);
@@ -136,7 +153,9 @@ export class WrappedProviderFs implements VFileSystemCore {
         this.logEvent('writeFile', 'start', traceID, url);
         try {
             checkCapabilityOrThrow(this.fs, this.capabilities, FSCapabilityFlags.Write, 'writeFile', file.url);
-            return await this.fs.writeFile(file);
+            const encoded = await createTextFileResource(file).encode();
+            const ref = await this.fs.writeFile(encoded.with({ encodingChain: undefined }));
+            return createFileReference(ref, encoded.encodingChain);
         } catch (e) {
             this.logEvent('writeFile', 'error', traceID, url, e instanceof Error ? e.message : '');
             throw wrapError(e);
@@ -213,10 +232,12 @@ export function chopUrlAtNodeModules(url: URL | undefined): string {
     return href;
 }
 
-export function rPad(str: string, len: number, ch = ' '): string {
-    return str.padEnd(len, ch);
+function normalizeReadOptions(
+    options: VFileSystemReadFileOptions | EncodingChain | undefined,
+): VFileSystemReadFileOptions {
+    return typeof options === 'string' ? { encodingChain: options } : (options ?? {});
 }
 
-function toOptions(val: BufferEncoding | ReadFileOptions | undefined): ReadFileOptions | undefined {
-    return typeof val === 'string' ? { encoding: val } : val;
+export function rPad(str: string, len: number, ch = ' '): string {
+    return str.padEnd(len, ch);
 }

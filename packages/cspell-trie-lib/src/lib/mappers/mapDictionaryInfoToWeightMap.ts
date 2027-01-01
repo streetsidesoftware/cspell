@@ -37,5 +37,3 @@ export function mapDictionaryInformationToWeightMap(dictInfo: DictionaryInformat
     addAdjustment(map, ...defaultAdjustments, ...adjustments);
     return map;
 }
-
-export const __testing__ = {};

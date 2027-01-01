@@ -60,9 +60,7 @@
     "!**/test/**"
   ],
   "scripts": {
-    "build": "pnpm run build:lib && pnpm run build:api && pnpm run check:types",
-    "build:api": "shx cp dist/index.d.ts api/api.d.ts",
-    "build:lib": "tsdown",
+    "build": "tsdown && pnpm run check:types",
     "check:types": "tsc -p .",
     "clean": "shx rm -rf dist temp coverage \"*.tsbuildInfo\"",
     "clean-build": "pnpm run clean && pnpm run build",
@@ -79,10 +77,10 @@
   "devDependencies": {
     "@cspell/cspell-performance-monitor": "workspace:*",
     "@cspell/cspell-pipe": "workspace:*",
-    "@cspell/dict-cpp": "^7.2.1",
-    "@cspell/dict-en_us": "^4.4.43",
-    "@cspell/dict-es-es": "^3.0.9",
-    "@cspell/dict-nl-nl": "^2.4.2",
+    "@cspell/dict-cpp": "^7.2.3",
+    "@cspell/dict-en_us": "^4.4.46",
+    "@cspell/dict-es-es": "^3.0.10",
+    "@cspell/dict-nl-nl": "^2.4.3",
     "@streetsidesoftware/unindent": "^1.0.1",
     "gensequence": "^8.0.8"
   },

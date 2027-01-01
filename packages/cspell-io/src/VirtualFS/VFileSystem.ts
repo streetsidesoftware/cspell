@@ -1,10 +1,11 @@
 import type {
-    BufferEncoding,
+    ContentEncodings,
+    DecodableTextFileResource,
     DirEntry,
+    EncodingChain,
     FileReference,
     FileResource,
     Stats,
-    TextFileResource,
 } from '../models/index.js';
 
 export type UrlOrReference = URL | FileReference;
@@ -24,29 +25,63 @@ export interface FileSystemProviderInfo {
     name: string;
 }
 
-export interface ReadFileOptions {
-    signal?: AbortSignal;
-    encoding?: BufferEncoding;
+export interface VFileSystemReadFileOptions extends ContentEncodings {
+    /**
+     * The signal to use to abort the request.
+     */
+    readonly signal?: AbortSignal | undefined;
+    /**
+     * Decodes the content.
+     *
+     * With `false`, the content is returned as it is stored. The encodings of the result say how to decode it.
+     *
+     * @default true
+     */
+    readonly decode?: boolean | undefined;
 }
 
 export interface VFileSystemCore {
     /**
-     * Read a file.
-     * @param url - URL to read
-     * @param encoding - optional encoding
-     * @returns A FileResource, the content will not be decoded. Use `.getText()` to get the decoded text.
+     * Read a file, and decode its content.
+     *
+     * The encodings that are given in `options` are added before the ones in the file reference. For example, a file
+     * reference in `base64` that is read with `utf8, gzip` is decoded as `utf8, gzip, base64`. To leave out the encodings
+     * of a file reference, read its URL.
+     *
+     * Compressed content is recognized, so `gzip` can be left out at the end.
+     *
+     * @example
+     * const file = await fs.readFile(url, 'utf8, gzip, base64');
+     * const text = file.getText();
+     *
+     * @example
+     * const stored = await fs.readFile(url, { encodingChain: 'utf8, gzip, base64', decode: false });
+     * // stored.content is in base64
+     * const file = await stored.decode();
+     *
+     * @param url - URL or file reference to read
+     * @param options - options for reading the file, or its encodings, such as `utf8` or `utf8, gzip`.
      */
-    readFile(url: UrlOrReference, encoding: BufferEncoding): Promise<TextFileResource>;
+    readFile(
+        url: UrlOrReference,
+        options?: VFileSystemReadFileOptions | EncodingChain,
+    ): Promise<DecodableTextFileResource>;
     /**
-     * Read a file.
-     * @param url - URL to read
-     * @param options - options for reading the file.
-     * @returns A FileResource, the content will not be decoded. Use `.getText()` to get the decoded text.
-     */
-    readFile(url: UrlOrReference, options?: ReadFileOptions | BufferEncoding): Promise<TextFileResource>;
-    /**
-     * Write a file
+     * Write a file.
+     *
+     * - A string is stored as bytes. If the last encoding of `file` is a text encoding, that one is used, otherwise
+     *   `utf8`.
+     * - Bytes are stored as they are.
+     * - A local file with a name that ends in `.gz` is compressed, unless the content already is.
+     *
+     * @example
+     * const file = createTextFileResource({ url, content: 'hello' });
+     * const reference = await fs.writeFile(await file.encode('utf8, gzip'));
+     * const text = (await fs.readFile(reference)).getText();
+     * // text is 'hello'
+     *
      * @param file - the file to write
+     * @returns a file reference with the encodings that are needed to read the file.
      */
     writeFile(file: FileResource): Promise<FileReference>;
     /**

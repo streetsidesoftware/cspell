@@ -1,9 +1,9 @@
 import { posix, win32 } from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 
+import type { TraceResult } from 'cspell-lib';
 import { describe, expect, test, vi } from 'vitest';
 
-import type { TraceResult } from '../application.mjs';
 import { console } from '../console.js';
 import { calcTraceResultsReport, emitTraceResults } from './traceEmitter.js';
 

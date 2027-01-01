@@ -1,19 +1,23 @@
 import type { Command } from 'commander';
 import { program } from 'commander';
-import { satisfies as semverSatisfies } from 'semver';
 
-import { commandCheck } from './commandCheck.js';
-import { commandDictionaries } from './commandDictionaries.js';
-import { commandInit } from './commandInit.js';
-import { commandLink } from './commandLink.js';
-import { commandLint, lintHelpForProgram } from './commandLint.js';
-import { commandSuggestion } from './commandSuggestion.js';
-import { commandTrace } from './commandTrace.js';
+import {
+    addGlobalOptionsAndHooks,
+    addGlobalOptionsToAction,
+    commandCheck,
+    commandDictionaries,
+    commandInit,
+    commandLink,
+    commandLint,
+    commandSuggestion,
+    commandTrace,
+    lintHelpForProgram,
+} from './commands/index.js';
 import { console } from './console.js';
-import { addGlobalOptionsAndHooks, addGlobalOptionsToAction } from './globalOptions.js';
+import { getOutputWidth } from './output/index.js';
 import { npmPackage } from './pkgInfo.js';
-import { applicationAssert, CheckFailed, ConfigReadError } from './util/errors.js';
-import { getOutputWidth } from './util/outputWidth.js';
+import { CheckFailed, ConfigReadError } from './util/errors.js';
+import { assertSupportedRuntime } from './util/runtimeVersion.js';
 
 export type { LinterCliOptions as Options } from './options.js';
 export { ApplicationError, CheckFailed } from './util/errors.js';
@@ -32,10 +36,7 @@ export async function run(command?: Command, argv?: string[]): Promise<void> {
 
     prog.version(npmPackage.version).description('Spelling Checker for Code').name('cspell');
 
-    applicationAssert(
-        semverSatisfies(process.versions.node, npmPackage.engines.node),
-        `Unsupported NodeJS version (${process.versions.node}); ${npmPackage.engines.node} is required`,
-    );
+    assertSupportedRuntime(process.versions);
 
     const lintCommand = addGlobalOptionsToAction(commandLint(prog, { isDefault: true }));
     prog.addHelpText('after', (context) => lintHelpForProgram(context, lintCommand));

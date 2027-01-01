@@ -190,9 +190,3 @@ class ITrieNodeFiltered implements ITrieNode {
         return node;
     }
 }
-
-export const __testing__: {
-    hintedWalkerNext: typeof hintedWalkerNext;
-} = {
-    hintedWalkerNext,
-};

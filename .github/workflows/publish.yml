@@ -63,7 +63,6 @@ jobs:
       # See: https://github.com/lerna/lerna/tree/main/commands/publish#bump-from-package
       - name: Publish to NPM
         env:
-          NODE_AUTH_TOKEN: ${{secrets.PUBLISH_NPM}}
           NPM_CONFIG_PROVENANCE: true
           DIST_TAG: ${{ steps.dist_tag.outputs.value }}
           GIT_HEAD: ${{ steps.tagged_commit.outputs.SHA }}

@@ -3,27 +3,27 @@ Repository: RustPython/RustPython
 Url: "https://github.com/RustPython/RustPython.git"
 Args: ["**"]
 Lines:
- CSpell: Files checked: 1098, skipped: 1, Issues found: 11676 in 156 files.
+ CSpell: Files checked: 1122, skipped: 1, Issues found: 11725 in 168 files.
  exit code: 1
 AGENTS.md:21:50     - Unknown word (prek)       -- pre-commit hook with `prek install` (or `pre-commit
-Cargo.toml:147:62    - Unknown word (redoxer)    -- to compile/check with redoxer
-Cargo.toml:161:28    - Unknown word (nsis)       -- package.metadata.packager.nsis]
-Cargo.toml:211:62    - Unknown word (zeroize)    -- alloc", "oid", "pem", "zeroize"] }
-Cargo.toml:296:8     - Unknown word (graviola)   -- rustls-graviola = "0.4"
-Cargo.toml:385:21    - Unknown word (scrutinee)  -- significant_drop_in_scrutinee = "warn"
-Cargo.toml:407:1     - Unknown word (elidable)   -- elidable_lifetime_names = "warn
-Cargo.toml:445:1     - Unknown word (uninlined)  -- uninlined_format_args = "warn
-Cargo.toml:67:8      - Unknown word (graviola)   -- rustls-graviola = { workspace = true
+Cargo.toml:150:62    - Unknown word (redoxer)    -- to compile/check with redoxer
+Cargo.toml:164:28    - Unknown word (nsis)       -- package.metadata.packager.nsis]
+Cargo.toml:217:62    - Unknown word (zeroize)    -- alloc", "oid", "pem", "zeroize"] }
+Cargo.toml:303:8     - Unknown word (graviola)   -- rustls-graviola = "0.4"
+Cargo.toml:392:21    - Unknown word (scrutinee)  -- significant_drop_in_scrutinee = "warn"
+Cargo.toml:414:1     - Unknown word (elidable)   -- elidable_lifetime_names = "warn
+Cargo.toml:452:1     - Unknown word (uninlined)  -- uninlined_format_args = "warn
+Cargo.toml:70:8      - Unknown word (graviola)   -- rustls-graviola = { workspace = true
 LICENSE-logo:205:34    - Unknown word (waivable)   -- under any voluntary or waivable statutory or compulsory
 README.md:106:90    - Unknown word (Embedders)  -- the RustPython binary. Embedders can use `rustpython
-README.md:127:8     - Unknown word (wapm)       -- Run by wapm
-README.md:130:3     - Unknown word (wapm)       -- $ wapm install rustpython
-README.md:131:3     - Unknown word (wapm)       -- $ wapm run rustpython
-README.md:193:4     - Unknown word (FOSDEM)     -- - [FOSDEM 2019](https://www.youtube
-README.md:202:4     - Unknown word (pyckitup)   -- - [pyckitup](https://github.com
-README.md:256:16    - Unknown word (rspython)   -- [windelbouwman/rspython](https://github.com
-README.md:257:2     - Unknown word (shinglyu)   -- [shinglyu/RustPython](https:/
-architecture/architecture.md:88:76     - Unknown word (fdstat)     -- sync/filestat_set_size/fdstat_get,
+README.md:131:8     - Unknown word (wapm)       -- Run by wapm
+README.md:134:3     - Unknown word (wapm)       -- $ wapm install rustpython
+README.md:135:3     - Unknown word (wapm)       -- $ wapm run rustpython
+README.md:197:4     - Unknown word (FOSDEM)     -- - [FOSDEM 2019](https://www.youtube
+README.md:206:4     - Unknown word (pyckitup)   -- - [pyckitup](https://github.com
+README.md:260:16    - Unknown word (rspython)   -- [windelbouwman/rspython](https://github.com
+README.md:261:2     - Unknown word (shinglyu)   -- [shinglyu/RustPython](https:/
+architecture/architecture.md:119:76    - Unknown word (fdstat)     -- sync/filestat_set_size/fdstat_get,
 benches/README.md:128:10    - Unknown word (pyperf)     -- Their `pyperf` runners and internal
 benches/_data/pypi_org__simple__psutil.json:1:787724  - Unknown word (musllinux)  -- psutil-7.2.0-cp36-abi3-musllinux_1_2_aarch64.whl","hashes
 benches/_data/pypi_org__simple__psutil.json:1:788354  - Unknown word (musllinux)  -- psutil-7.2.0-cp36-abi3-musllinux_1_2_x86_64.whl","hashes
@@ -11010,7 +11010,8 @@ crates/wasm/Lib/whlimport.py:110:50    - Unknown word (zname)      -- cls, origi
 example_projects/aheui-rust.md:1:3       - Unknown word (aheui)      -- # aheui-rust
 example_projects/wasm32_without_js/README.md:66:30     - Unknown word (ungranted)  -- open` that asks for an ungranted right, or uses create
 example_projects/wasm32_without_js/rustpython-without-js/Cargo.toml:7:16      - Unknown word (cdylib)     -- crate-type = ["cdylib"]
-example_projects/wasm32_without_js/test_wasi_fs.py:228:25    - Unknown word (nostdio)    -- marker="nostdio-ok",
+example_projects/wasm32_without_js/test_sandbox_stdin.py:38:39     - Unknown word (udcffb)     -- sys.stdin.read() == "a\udcffb\n"
+example_projects/wasm32_without_js/test_wasi_fs.py:453:25    - Unknown word (nostdio)    -- marker="nostdio-ok",
 examples/atexit_example.py:5:5       - Unknown word (myexit)     -- def myexit():
 examples/atexit_example.py:9:17      - Unknown word (myexit)     -- atexit.register(myexit)
 extra_tests/README.md:21:35     - Unknown word (regrtest)   -- uses the canonical regrtest process setup before
@@ -11019,120 +11020,125 @@ extra_tests/custom_text_test_runner.py:39:23     - Unknown word (decolor)    -- 
 extra_tests/custom_text_test_runner.py:7:22      - Unknown word (Abtin)      -- Copyright (c) 2015 Abtin Gramian
 extra_tests/jsontests.py:5:11      - Unknown word (libregrtest) -- from test.libregrtest.findtests import findtests
 extra_tests/jsontests.py:6:11      - Unknown word (libregrtest) -- from test.libregrtest.setup import setup_process
+extra_tests/run_wasi_lib_tests.py:186:7     - Unknown word (libregrtest) -- # libregrtest can also exit 4 when
 extra_tests/snippets/3.1.2.18.py:3:9       - Unknown word (Jython)     -- assert "Jython" == "J" + word[1:]
 extra_tests/snippets/builtin_ascii.py:21:23     - Unknown word (héllo)      -- return MyStr("héllo")
 extra_tests/snippets/builtin_bool.py:36:7      - Unknown word (Falsey)     -- class Falsey:
 extra_tests/snippets/builtin_bool.py:41:12     - Unknown word (Falsey)     -- assert not Falsey()
-extra_tests/snippets/builtin_bytearray.py:140:30    - Unknown word (efghij)     -- -6:] == bytearray(b"efghij")
-extra_tests/snippets/builtin_bytearray.py:141:32    - Unknown word (bdfh)       -- 8:2] == bytearray(b"bdfh")
-extra_tests/snippets/builtin_bytearray.py:142:33    - Unknown word (igec)       -- :-2] == bytearray(b"igec")
-extra_tests/snippets/builtin_bytearray.py:228:25    - Unknown word (hhjjk)      -- bytearray.fromhex(b"hhjjk")
-extra_tests/snippets/builtin_bytearray.py:230:21    - Unknown word (koki)       -- assert [bytearray(b"koki").center(i, b"|") for
-extra_tests/snippets/builtin_bytearray.py:231:7     - Unknown word (koki)       -- b"koki",
-extra_tests/snippets/builtin_bytearray.py:232:7     - Unknown word (koki)       -- b"koki",
-extra_tests/snippets/builtin_bytearray.py:233:8     - Unknown word (koki)       -- b"|koki",
-extra_tests/snippets/builtin_bytearray.py:234:8     - Unknown word (koki)       -- b"|koki|",
-extra_tests/snippets/builtin_bytearray.py:257:58    - Unknown word (xkokx)      -- bytearray(b"x")) == b"xkokx"
-extra_tests/snippets/builtin_bytearray.py:289:57    - Unknown word (kokxx)      -- bytearray(b"x")) == b"kokxx"
-extra_tests/snippets/builtin_bytearray.py:321:57    - Unknown word (xxkok)      -- bytearray(b"x")) == b"xxkok"
-extra_tests/snippets/builtin_bytearray.py:326:20    - Unknown word (azeazerazeazopia) -- assert bytearray(b"azeazerazeazopia").count(b"aze") ==
-extra_tests/snippets/builtin_bytearray.py:327:20    - Unknown word (azeazerazeazopia) -- assert bytearray(b"azeazerazeazopia").count(b"az") == 4
-extra_tests/snippets/builtin_bytearray.py:328:20    - Unknown word (azeazerazeazopia) -- assert bytearray(b"azeazerazeazopia").count(b"a") == 5
-extra_tests/snippets/builtin_bytearray.py:330:20    - Unknown word (azeazerazeazopia) -- assert bytearray(b"azeazerazeazopia").count(bytearray(b
-extra_tests/snippets/builtin_bytearray.py:331:20    - Unknown word (azeazerazeazopia) -- assert bytearray(b"azeazerazeazopia").count(memoryview(b
-extra_tests/snippets/builtin_bytearray.py:347:28    - Unknown word (kmoomk)           -- jiljl", bytearray(b"kmoomk"), memoryview(b"aaaa
-extra_tests/snippets/builtin_bytearray.py:347:8     - Unknown word (jiljl)            -- (b"jiljl", bytearray(b"kmoomk
-extra_tests/snippets/builtin_bytearray.py:348:18    - Unknown word (jiljlkmoomkaaaa)  -- ) == bytearray(b"jiljlkmoomkaaaa")
-extra_tests/snippets/builtin_bytearray.py:35:33     - Unknown word (jilj)       -- bytearray("bla", encoding=b"jilj")
-extra_tests/snippets/builtin_bytearray.py:437:20    - Unknown word (hjhtuyjyujuyj)    -- assert bytearray(b"hjhtuyjyujuyj").translate(
-extra_tests/snippets/builtin_bytearray.py:439:18    - Unknown word (btuybyubuyb)      -- ) == bytearray(b"btuybyubuyb")
-extra_tests/snippets/builtin_bytearray.py:440:20    - Unknown word (hjhtuyjyujuyj)    -- assert bytearray(b"hjhtuyjyujuyj").translate(
-extra_tests/snippets/builtin_bytearray.py:442:18    - Unknown word (abatuybyubuyb)    -- ) == bytearray(b"abatuybyubuyb")
-extra_tests/snippets/builtin_bytearray.py:443:20    - Unknown word (hjhtuyjyujuyj)    -- assert bytearray(b"hjhtuyjyujuyj").translate(
-extra_tests/snippets/builtin_bytearray.py:445:18    - Unknown word (abatuybyubuyb)    -- ) == bytearray(b"abatuybyubuyb")
-extra_tests/snippets/builtin_bytearray.py:446:20    - Unknown word (hjhtuyfjtyhuhjuyj) -- assert bytearray(b"hjhtuyfjtyhuhjuyj").translate(None, bytearray
-extra_tests/snippets/builtin_bytearray.py:447:7     - Unknown word (juyfjyujuyj)       -- b"juyfjyujuyj"
-extra_tests/snippets/builtin_bytearray.py:449:20    - Unknown word (hjhtuyfjtyhuhjuyj) -- assert bytearray(b"hjhtuyfjtyhuhjuyj").translate(None, delete
-extra_tests/snippets/builtin_bytearray.py:450:7     - Unknown word (juyfjyujuyj)       -- b"juyfjyujuyj"
-extra_tests/snippets/builtin_bytearray.py:456:46    - Unknown word (cmowz)             -- example.com").strip(b"cmowz.") == bytearray(b"example
-extra_tests/snippets/builtin_bytearray.py:458:47    - Unknown word (cmowz)             -- example.com").lstrip(b"cmowz.") == bytearray(b"example
-extra_tests/snippets/builtin_bytearray.py:63:20     - Unknown word (omkmok)     -- assert bytearray(b"omkmok\Xaa") == bytearray(
-extra_tests/snippets/builtin_bytearray.py:800:17    - Unknown word (appen)             -- a = bytearray(b"appen")
-extra_tests/snippets/builtin_bytearray.py:849:25    - Unknown word (whello)            -- assert a == bytearray(b"whello, world"), a
-extra_tests/snippets/builtin_bytearray.py:852:25    - Unknown word (whello)            -- assert a == bytearray(b"whello, worlwd"), a
-extra_tests/snippets/builtin_bytearray.py:852:33    - Unknown word (worlwd)            -- bytearray(b"whello, worlwd"), a
-extra_tests/snippets/builtin_bytearray.py:855:25    - Unknown word (owhello)           -- assert a == bytearray(b"owhello, worlwd"), a
-extra_tests/snippets/builtin_bytearray.py:855:34    - Unknown word (worlwd)            -- bytearray(b"owhello, worlwd"), a
-extra_tests/snippets/builtin_bytearray.py:858:25    - Unknown word (owhello)           -- assert a == bytearray(b"owhello, worlwdo"), a
-extra_tests/snippets/builtin_bytearray.py:858:34    - Unknown word (worlwdo)           -- bytearray(b"owhello, worlwdo"), a
-extra_tests/snippets/builtin_bytearray.py:871:25    - Unknown word (dlrow)             -- assert a == bytearray(b"dlrow ,olleh")
-extra_tests/snippets/builtin_bytearray.py:871:32    - Unknown word (olleh)             -- bytearray(b"dlrow ,olleh")
-extra_tests/snippets/builtin_bytearray.py:889:24    - Unknown word (bpython)           -- assert bytearray("rust%bpython%b", "utf-8") % (b"
-extra_tests/snippets/builtin_bytearray.py:900:18    - Unknown word (xffab)             -- a = bytearray(b"\xffab\x80\0\0\370\0\0")
-extra_tests/snippets/builtin_bytearray.py:903:112   - Unknown word (Vlatin)            -- \\u0000\\u0000\np2\nVlatin1\np3\ntp4\nRp5\ntp6
-extra_tests/snippets/builtin_bytearray.py:903:65    - Unknown word (xffab)             -- codecs\nencode\np1\n(V\xffab\x80\\u0000\\u0000\xf
-extra_tests/snippets/builtin_bytearray.py:907:87    - Unknown word (xbfab)             -- x0c\x00\x00\x00\xc3\xbfab\xc2\x80\x00\x00\xc3
-extra_tests/snippets/builtin_bytearray.py:911:93    - Unknown word (xbfab)             -- x0c\x00\x00\x00\xc3\xbfab\xc2\x80\x00\x00\xc3
-extra_tests/snippets/builtin_bytearray.py:915:18    - Unknown word (cbuiltins)         -- == b"\x80\x03cbuiltins\nbytearray\nq\x00C\t
-extra_tests/snippets/builtin_bytearray.py:915:49    - Unknown word (xffab)             -- nbytearray\nq\x00C\t\xffab\x80\x00\x00\xf8\x00
-extra_tests/snippets/builtin_bytearray.py:919:102   - Unknown word (xffab)             -- tbytearray\x94\x93\x94C\t\xffab\x80\x00\x00\xf8\x00
-extra_tests/snippets/builtin_bytearray.py:94:23     - Unknown word (abcdé)      -- assert len(bytearray("abcdé", "utf8")) == 6
-extra_tests/snippets/builtin_bytes.py:107:20    - Unknown word (efghij)     -- assert d[-6:] == b"efghij"
-extra_tests/snippets/builtin_bytes.py:108:22    - Unknown word (bdfh)       -- assert d[1:8:2] == b"bdfh"
-extra_tests/snippets/builtin_bytes.py:109:23    - Unknown word (igec)       -- assert d[8:1:-2] == b"igec"
-extra_tests/snippets/builtin_bytes.py:15:29     - Unknown word (jilj)       -- bytes("bla", encoding=b"jilj")
-extra_tests/snippets/builtin_bytes.py:195:21    - Unknown word (hhjjk)      -- bytes.fromhex(b"hhjjk")
-extra_tests/snippets/builtin_bytes.py:197:11    - Unknown word (koki)       -- assert [b"koki".center(i, b"|") for
-extra_tests/snippets/builtin_bytes.py:198:7     - Unknown word (koki)       -- b"koki",
-extra_tests/snippets/builtin_bytes.py:199:7     - Unknown word (koki)       -- b"koki",
-extra_tests/snippets/builtin_bytes.py:200:8     - Unknown word (koki)       -- b"|koki",
-extra_tests/snippets/builtin_bytes.py:201:8     - Unknown word (koki)       -- b"|koki|",
-extra_tests/snippets/builtin_bytes.py:224:47    - Unknown word (xkokx)      -- bytearray(b"x")) == b"xkokx"
-extra_tests/snippets/builtin_bytes.py:256:46    - Unknown word (kokxx)      -- bytearray(b"x")) == b"kokxx"
-extra_tests/snippets/builtin_bytes.py:288:46    - Unknown word (xxkok)      -- bytearray(b"x")) == b"xxkok"
-extra_tests/snippets/builtin_bytes.py:293:10    - Unknown word (azeazerazeazopia) -- assert b"azeazerazeazopia".count(b"aze") == 3
-extra_tests/snippets/builtin_bytes.py:294:10    - Unknown word (azeazerazeazopia) -- assert b"azeazerazeazopia".count(b"az") == 4
-extra_tests/snippets/builtin_bytes.py:295:10    - Unknown word (azeazerazeazopia) -- assert b"azeazerazeazopia".count(b"a") == 5
-extra_tests/snippets/builtin_bytes.py:297:10    - Unknown word (azeazerazeazopia) -- assert b"azeazerazeazopia".count(bytearray(b"aze
-extra_tests/snippets/builtin_bytes.py:298:10    - Unknown word (azeazerazeazopia) -- assert b"azeazerazeazopia".count(memoryview(b
-extra_tests/snippets/builtin_bytes.py:314:17    - Unknown word (jiljl)            -- b"".join((b"jiljl", bytearray(b"kmoomk
-extra_tests/snippets/builtin_bytes.py:314:37    - Unknown word (kmoomk)           -- jiljl", bytearray(b"kmoomk"), memoryview(b"aaaa
-extra_tests/snippets/builtin_bytes.py:315:10    - Unknown word (jiljlkmoomkaaaa)  -- == b"jiljlkmoomkaaaa"
-extra_tests/snippets/builtin_bytes.py:452:10    - Unknown word (hjhtuyjyujuyj)    -- assert b"hjhtuyjyujuyj".translate(bytes.maketrans
-extra_tests/snippets/builtin_bytes.py:452:77    - Unknown word (btuybyubuyb)      -- b"ab"), b"h") == b"btuybyubuyb"
-extra_tests/snippets/builtin_bytes.py:454:7     - Unknown word (hjhtuyjyujuyj)    -- b"hjhtuyjyujuyj".translate(bytes.maketrans
-extra_tests/snippets/builtin_bytes.py:454:74    - Unknown word (abatuybyubuyb)    -- b"ab"), b"a") == b"abatuybyubuyb"
-extra_tests/snippets/builtin_bytes.py:456:10    - Unknown word (hjhtuyjyujuyj)    -- assert b"hjhtuyjyujuyj".translate(bytes.maketrans
-extra_tests/snippets/builtin_bytes.py:456:71    - Unknown word (abatuybyubuyb)    -- b"hj", b"ab")) == b"abatuybyubuyb"
-extra_tests/snippets/builtin_bytes.py:457:10    - Unknown word (hjhtuyfjtyhuhjuyj) -- assert b"hjhtuyfjtyhuhjuyj".translate(None, b"ht
-extra_tests/snippets/builtin_bytes.py:457:57    - Unknown word (juyfjyujuyj)       -- translate(None, b"ht") == b"juyfjyujuyj"
-extra_tests/snippets/builtin_bytes.py:458:10    - Unknown word (hjhtuyfjtyhuhjuyj) -- assert b"hjhtuyfjtyhuhjuyj".translate(None, delete
-extra_tests/snippets/builtin_bytes.py:458:64    - Unknown word (juyfjyujuyj)       -- delete=b"ht") == b"juyfjyujuyj"
-extra_tests/snippets/builtin_bytes.py:45:10     - Unknown word (omkmok)     -- assert b"omkmok\Xaa" == bytes([111,
-extra_tests/snippets/builtin_bytes.py:463:35    - Unknown word (cmowz)             -- example.com".strip(b"cmowz.") == b"example"
-extra_tests/snippets/builtin_bytes.py:465:36    - Unknown word (cmowz)             -- example.com".lstrip(b"cmowz.") == b"example.com
-extra_tests/snippets/builtin_bytes.py:62:19     - Unknown word (abcdé)      -- assert len(bytes("abcdé", "utf8")) == 6
-extra_tests/snippets/builtin_bytes.py:733:78    - Unknown word (udcff)             -- surrogateescape") == "-\udcff"
-extra_tests/snippets/builtin_bytes.py:736:15    - Unknown word (bpython)           -- assert b"rust%bpython%b" % (b" ", b"!") =
-extra_tests/snippets/builtin_bytes.py:764:18    - Unknown word (bytess)            -- return b"bytess"
-extra_tests/snippets/builtin_bytes.py:767:24    - Unknown word (bytess)            -- assert bytes(A()) == b"bytess"
-extra_tests/snippets/builtin_dict.py:982:24    - Unknown word (agen)       -- "async def agen():\n yield sys._getframe
-extra_tests/snippets/builtin_dict.py:986:23    - Unknown word (agen)       -- agen = local["agen"]()
-extra_tests/snippets/builtin_dict.py:986:9     - Unknown word (agen)       -- agen = local["agen"]()
-extra_tests/snippets/builtin_dict.py:987:23    - Unknown word (agen)       -- self.assertIs(agen.ag_frame.f_globals,
-extra_tests/snippets/builtin_dict.py:989:13    - Unknown word (agen)       -- agen.asend(None).send(None
+extra_tests/snippets/builtin_bytearray.py:104:23    - Unknown word (abcdé)      -- assert len(bytearray("abcdé", "utf8")) == 6
+extra_tests/snippets/builtin_bytearray.py:150:30    - Unknown word (efghij)     -- -6:] == bytearray(b"efghij")
+extra_tests/snippets/builtin_bytearray.py:151:32    - Unknown word (bdfh)       -- 8:2] == bytearray(b"bdfh")
+extra_tests/snippets/builtin_bytearray.py:152:33    - Unknown word (igec)       -- :-2] == bytearray(b"igec")
+extra_tests/snippets/builtin_bytearray.py:242:25    - Unknown word (hhjjk)      -- bytearray.fromhex(b"hhjjk")
+extra_tests/snippets/builtin_bytearray.py:244:21    - Unknown word (koki)       -- assert [bytearray(b"koki").center(i, b"|") for
+extra_tests/snippets/builtin_bytearray.py:245:7     - Unknown word (koki)       -- b"koki",
+extra_tests/snippets/builtin_bytearray.py:246:7     - Unknown word (koki)       -- b"koki",
+extra_tests/snippets/builtin_bytearray.py:247:8     - Unknown word (koki)       -- b"|koki",
+extra_tests/snippets/builtin_bytearray.py:248:8     - Unknown word (koki)       -- b"|koki|",
+extra_tests/snippets/builtin_bytearray.py:271:58    - Unknown word (xkokx)      -- bytearray(b"x")) == b"xkokx"
+extra_tests/snippets/builtin_bytearray.py:303:57    - Unknown word (kokxx)      -- bytearray(b"x")) == b"kokxx"
+extra_tests/snippets/builtin_bytearray.py:335:57    - Unknown word (xxkok)      -- bytearray(b"x")) == b"xxkok"
+extra_tests/snippets/builtin_bytearray.py:340:20    - Unknown word (azeazerazeazopia) -- assert bytearray(b"azeazerazeazopia").count(b"aze") ==
+extra_tests/snippets/builtin_bytearray.py:341:20    - Unknown word (azeazerazeazopia) -- assert bytearray(b"azeazerazeazopia").count(b"az") == 4
+extra_tests/snippets/builtin_bytearray.py:342:20    - Unknown word (azeazerazeazopia) -- assert bytearray(b"azeazerazeazopia").count(b"a") == 5
+extra_tests/snippets/builtin_bytearray.py:344:20    - Unknown word (azeazerazeazopia) -- assert bytearray(b"azeazerazeazopia").count(bytearray(b
+extra_tests/snippets/builtin_bytearray.py:345:20    - Unknown word (azeazerazeazopia) -- assert bytearray(b"azeazerazeazopia").count(memoryview(b
+extra_tests/snippets/builtin_bytearray.py:361:28    - Unknown word (kmoomk)           -- jiljl", bytearray(b"kmoomk"), memoryview(b"aaaa
+extra_tests/snippets/builtin_bytearray.py:361:8     - Unknown word (jiljl)            -- (b"jiljl", bytearray(b"kmoomk
+extra_tests/snippets/builtin_bytearray.py:362:18    - Unknown word (jiljlkmoomkaaaa)  -- ) == bytearray(b"jiljlkmoomkaaaa")
+extra_tests/snippets/builtin_bytearray.py:451:20    - Unknown word (hjhtuyjyujuyj)    -- assert bytearray(b"hjhtuyjyujuyj").translate(
+extra_tests/snippets/builtin_bytearray.py:453:18    - Unknown word (btuybyubuyb)      -- ) == bytearray(b"btuybyubuyb")
+extra_tests/snippets/builtin_bytearray.py:454:20    - Unknown word (hjhtuyjyujuyj)    -- assert bytearray(b"hjhtuyjyujuyj").translate(
+extra_tests/snippets/builtin_bytearray.py:456:18    - Unknown word (abatuybyubuyb)    -- ) == bytearray(b"abatuybyubuyb")
+extra_tests/snippets/builtin_bytearray.py:457:20    - Unknown word (hjhtuyjyujuyj)    -- assert bytearray(b"hjhtuyjyujuyj").translate(
+extra_tests/snippets/builtin_bytearray.py:459:18    - Unknown word (abatuybyubuyb)    -- ) == bytearray(b"abatuybyubuyb")
+extra_tests/snippets/builtin_bytearray.py:45:33     - Unknown word (jilj)       -- bytearray("bla", encoding=b"jilj")
+extra_tests/snippets/builtin_bytearray.py:460:20    - Unknown word (hjhtuyfjtyhuhjuyj) -- assert bytearray(b"hjhtuyfjtyhuhjuyj").translate(None, bytearray
+extra_tests/snippets/builtin_bytearray.py:461:7     - Unknown word (juyfjyujuyj)       -- b"juyfjyujuyj"
+extra_tests/snippets/builtin_bytearray.py:463:20    - Unknown word (hjhtuyfjtyhuhjuyj) -- assert bytearray(b"hjhtuyfjtyhuhjuyj").translate(None, delete
+extra_tests/snippets/builtin_bytearray.py:464:7     - Unknown word (juyfjyujuyj)       -- b"juyfjyujuyj"
+extra_tests/snippets/builtin_bytearray.py:475:46    - Unknown word (cmowz)             -- example.com").strip(b"cmowz.") == bytearray(b"example
+extra_tests/snippets/builtin_bytearray.py:477:47    - Unknown word (cmowz)             -- example.com").lstrip(b"cmowz.") == bytearray(b"example
+extra_tests/snippets/builtin_bytearray.py:73:20     - Unknown word (omkmok)     -- assert bytearray(b"omkmok\Xaa") == bytearray(
+extra_tests/snippets/builtin_bytearray.py:826:17    - Unknown word (appen)             -- a = bytearray(b"appen")
+extra_tests/snippets/builtin_bytearray.py:875:25    - Unknown word (whello)            -- assert a == bytearray(b"whello, world"), a
+extra_tests/snippets/builtin_bytearray.py:878:25    - Unknown word (whello)            -- assert a == bytearray(b"whello, worlwd"), a
+extra_tests/snippets/builtin_bytearray.py:878:33    - Unknown word (worlwd)            -- bytearray(b"whello, worlwd"), a
+extra_tests/snippets/builtin_bytearray.py:881:25    - Unknown word (owhello)           -- assert a == bytearray(b"owhello, worlwd"), a
+extra_tests/snippets/builtin_bytearray.py:881:34    - Unknown word (worlwd)            -- bytearray(b"owhello, worlwd"), a
+extra_tests/snippets/builtin_bytearray.py:884:25    - Unknown word (owhello)           -- assert a == bytearray(b"owhello, worlwdo"), a
+extra_tests/snippets/builtin_bytearray.py:884:34    - Unknown word (worlwdo)           -- bytearray(b"owhello, worlwdo"), a
+extra_tests/snippets/builtin_bytearray.py:897:25    - Unknown word (dlrow)             -- assert a == bytearray(b"dlrow ,olleh")
+extra_tests/snippets/builtin_bytearray.py:897:32    - Unknown word (olleh)             -- bytearray(b"dlrow ,olleh")
+extra_tests/snippets/builtin_bytearray.py:915:24    - Unknown word (bpython)           -- assert bytearray("rust%bpython%b", "utf-8") % (b"
+extra_tests/snippets/builtin_bytearray.py:926:18    - Unknown word (xffab)             -- a = bytearray(b"\xffab\x80\0\0\370\0\0")
+extra_tests/snippets/builtin_bytearray.py:929:112   - Unknown word (Vlatin)            -- \\u0000\\u0000\np2\nVlatin1\np3\ntp4\nRp5\ntp6
+extra_tests/snippets/builtin_bytearray.py:929:65    - Unknown word (xffab)             -- codecs\nencode\np1\n(V\xffab\x80\\u0000\\u0000\xf
+extra_tests/snippets/builtin_bytearray.py:933:87    - Unknown word (xbfab)             -- x0c\x00\x00\x00\xc3\xbfab\xc2\x80\x00\x00\xc3
+extra_tests/snippets/builtin_bytearray.py:937:93    - Unknown word (xbfab)             -- x0c\x00\x00\x00\xc3\xbfab\xc2\x80\x00\x00\xc3
+extra_tests/snippets/builtin_bytearray.py:941:18    - Unknown word (cbuiltins)         -- == b"\x80\x03cbuiltins\nbytearray\nq\x00C\t
+extra_tests/snippets/builtin_bytearray.py:941:49    - Unknown word (xffab)             -- nbytearray\nq\x00C\t\xffab\x80\x00\x00\xf8\x00
+extra_tests/snippets/builtin_bytearray.py:945:102   - Unknown word (xffab)             -- tbytearray\x94\x93\x94C\t\xffab\x80\x00\x00\xf8\x00
+extra_tests/snippets/builtin_bytes.py:169:20    - Unknown word (efghij)     -- assert d[-6:] == b"efghij"
+extra_tests/snippets/builtin_bytes.py:170:22    - Unknown word (bdfh)       -- assert d[1:8:2] == b"bdfh"
+extra_tests/snippets/builtin_bytes.py:171:23    - Unknown word (igec)       -- assert d[8:1:-2] == b"igec"
+extra_tests/snippets/builtin_bytes.py:25:29     - Unknown word (jilj)       -- bytes("bla", encoding=b"jilj")
+extra_tests/snippets/builtin_bytes.py:261:21    - Unknown word (hhjjk)      -- bytes.fromhex(b"hhjjk")
+extra_tests/snippets/builtin_bytes.py:263:11    - Unknown word (koki)       -- assert [b"koki".center(i, b"|") for
+extra_tests/snippets/builtin_bytes.py:264:7     - Unknown word (koki)       -- b"koki",
+extra_tests/snippets/builtin_bytes.py:265:7     - Unknown word (koki)       -- b"koki",
+extra_tests/snippets/builtin_bytes.py:266:8     - Unknown word (koki)       -- b"|koki",
+extra_tests/snippets/builtin_bytes.py:267:8     - Unknown word (koki)       -- b"|koki|",
+extra_tests/snippets/builtin_bytes.py:290:47    - Unknown word (xkokx)      -- bytearray(b"x")) == b"xkokx"
+extra_tests/snippets/builtin_bytes.py:322:46    - Unknown word (kokxx)      -- bytearray(b"x")) == b"kokxx"
+extra_tests/snippets/builtin_bytes.py:354:46    - Unknown word (xxkok)      -- bytearray(b"x")) == b"xxkok"
+extra_tests/snippets/builtin_bytes.py:359:10    - Unknown word (azeazerazeazopia) -- assert b"azeazerazeazopia".count(b"aze") == 3
+extra_tests/snippets/builtin_bytes.py:360:10    - Unknown word (azeazerazeazopia) -- assert b"azeazerazeazopia".count(b"az") == 4
+extra_tests/snippets/builtin_bytes.py:361:10    - Unknown word (azeazerazeazopia) -- assert b"azeazerazeazopia".count(b"a") == 5
+extra_tests/snippets/builtin_bytes.py:363:10    - Unknown word (azeazerazeazopia) -- assert b"azeazerazeazopia".count(bytearray(b"aze
+extra_tests/snippets/builtin_bytes.py:364:10    - Unknown word (azeazerazeazopia) -- assert b"azeazerazeazopia".count(memoryview(b
+extra_tests/snippets/builtin_bytes.py:380:17    - Unknown word (jiljl)            -- b"".join((b"jiljl", bytearray(b"kmoomk
+extra_tests/snippets/builtin_bytes.py:380:37    - Unknown word (kmoomk)           -- jiljl", bytearray(b"kmoomk"), memoryview(b"aaaa
+extra_tests/snippets/builtin_bytes.py:381:10    - Unknown word (jiljlkmoomkaaaa)  -- == b"jiljlkmoomkaaaa"
+extra_tests/snippets/builtin_bytes.py:547:10    - Unknown word (hjhtuyjyujuyj)    -- assert b"hjhtuyjyujuyj".translate(bytes.maketrans
+extra_tests/snippets/builtin_bytes.py:547:77    - Unknown word (btuybyubuyb)      -- b"ab"), b"h") == b"btuybyubuyb"
+extra_tests/snippets/builtin_bytes.py:549:7     - Unknown word (hjhtuyjyujuyj)    -- b"hjhtuyjyujuyj".translate(bytes.maketrans
+extra_tests/snippets/builtin_bytes.py:549:74    - Unknown word (abatuybyubuyb)    -- b"ab"), b"a") == b"abatuybyubuyb"
+extra_tests/snippets/builtin_bytes.py:551:10    - Unknown word (hjhtuyjyujuyj)    -- assert b"hjhtuyjyujuyj".translate(bytes.maketrans
+extra_tests/snippets/builtin_bytes.py:551:71    - Unknown word (abatuybyubuyb)    -- b"hj", b"ab")) == b"abatuybyubuyb"
+extra_tests/snippets/builtin_bytes.py:552:10    - Unknown word (hjhtuyfjtyhuhjuyj) -- assert b"hjhtuyfjtyhuhjuyj".translate(None, b"ht
+extra_tests/snippets/builtin_bytes.py:552:57    - Unknown word (juyfjyujuyj)       -- translate(None, b"ht") == b"juyfjyujuyj"
+extra_tests/snippets/builtin_bytes.py:553:10    - Unknown word (hjhtuyfjtyhuhjuyj) -- assert b"hjhtuyfjtyhuhjuyj".translate(None, delete
+extra_tests/snippets/builtin_bytes.py:553:64    - Unknown word (juyfjyujuyj)       -- delete=b"ht") == b"juyfjyujuyj"
+extra_tests/snippets/builtin_bytes.py:558:35    - Unknown word (cmowz)             -- example.com".strip(b"cmowz.") == b"example"
+extra_tests/snippets/builtin_bytes.py:55:10     - Unknown word (omkmok)     -- assert b"omkmok\Xaa" == bytes([111,
+extra_tests/snippets/builtin_bytes.py:560:36    - Unknown word (cmowz)             -- example.com".lstrip(b"cmowz.") == b"example.com
+extra_tests/snippets/builtin_bytes.py:72:19     - Unknown word (abcdé)      -- assert len(bytes("abcdé", "utf8")) == 6
+extra_tests/snippets/builtin_bytes.py:837:78    - Unknown word (udcff)             -- surrogateescape") == "-\udcff"
+extra_tests/snippets/builtin_bytes.py:840:15    - Unknown word (bpython)           -- assert b"rust%bpython%b" % (b" ", b"!") =
+extra_tests/snippets/builtin_bytes.py:868:18    - Unknown word (bytess)            -- return b"bytess"
+extra_tests/snippets/builtin_bytes.py:871:24    - Unknown word (bytess)            -- assert bytes(A()) == b"bytess"
+extra_tests/snippets/builtin_dict.py:1000:23   - Unknown word (agen)       -- agen = local["agen"]()
+extra_tests/snippets/builtin_dict.py:1000:9    - Unknown word (agen)       -- agen = local["agen"]()
+extra_tests/snippets/builtin_dict.py:1001:23   - Unknown word (agen)       -- self.assertIs(agen.ag_frame.f_globals,
+extra_tests/snippets/builtin_dict.py:1003:13   - Unknown word (agen)       -- agen.asend(None).send(None
+extra_tests/snippets/builtin_dict.py:996:24    - Unknown word (agen)       -- "async def agen():\n yield sys._getframe
 extra_tests/snippets/builtin_float.py:267:6     - Unknown word (infi)       -- "infi", # misspelt infinities
 extra_tests/snippets/builtin_float.py:278:6     - Unknown word (nfinity)    -- "nfinity",
 extra_tests/snippets/builtin_float.py:280:6     - Unknown word (iinity)     -- "iinity",
 extra_tests/snippets/builtin_float.py:281:7     - Unknown word (xnan)       -- "0xnan",
 extra_tests/snippets/builtin_float.py:393:21    - Unknown word (xbep)       -- identical(fromHex("0xbep0"), 190.0)
-extra_tests/snippets/builtin_list.py:960:26    - Unknown word (daedlock)   -- Test for list entering daedlock or not (https://github
+extra_tests/snippets/builtin_format.py:483:23    - Unknown word (udcff)      -- value = "\ud800ab\udcff"
+extra_tests/snippets/builtin_format.py:486:54    - Unknown word (udcff)      -- value) == "🙂🙂\ud800ab\udcff"
+extra_tests/snippets/builtin_list.py:981:26    - Unknown word (daedlock)   -- Test for list entering daedlock or not (https://github
 extra_tests/snippets/builtin_memoryview.py:119:14    - Unknown word (aceg)       -- == b"aceg"
-extra_tests/snippets/builtin_memoryview.py:457:33    - Unknown word (WXYZ)       -- return memoryview(b"WXYZ")
-extra_tests/snippets/builtin_memoryview.py:475:33    - Unknown word (WXYZ)       -- return memoryview(b"WXYZ")
-extra_tests/snippets/builtin_memoryview.py:580:29    - Unknown word (cdcd)       -- assert b == bytearray(b"cdcd"), b
-extra_tests/snippets/builtin_memoryview.py:660:41    - Unknown word (aebfcgdh)   -- tobytes(order="F") == b"aebfcgdh"
-extra_tests/snippets/builtin_memoryview.py:663:41    - Unknown word (aecgbfdh)   -- tobytes(order="F") == b"aecgbfdh"
+extra_tests/snippets/builtin_memoryview.py:248:23    - Unknown word (mymod)      -- __module__ = "mymod"
+extra_tests/snippets/builtin_memoryview.py:275:13    - Unknown word (mymod)      -- == "mymod.BufferOuter.Inner._
+extra_tests/snippets/builtin_memoryview.py:505:33    - Unknown word (WXYZ)       -- return memoryview(b"WXYZ")
+extra_tests/snippets/builtin_memoryview.py:523:33    - Unknown word (WXYZ)       -- return memoryview(b"WXYZ")
+extra_tests/snippets/builtin_memoryview.py:628:29    - Unknown word (cdcd)       -- assert b == bytearray(b"cdcd"), b
+extra_tests/snippets/builtin_memoryview.py:708:41    - Unknown word (aebfcgdh)   -- tobytes(order="F") == b"aebfcgdh"
+extra_tests/snippets/builtin_memoryview.py:711:41    - Unknown word (aecgbfdh)   -- tobytes(order="F") == b"aecgbfdh"
 extra_tests/snippets/builtin_object.py:7:1       - Unknown word (myobj)      -- myobj = MyObject()
 extra_tests/snippets/builtin_object.py:8:17      - Unknown word (myobj)      -- assert myobj == myobj
 extra_tests/snippets/builtin_object.py:8:8       - Unknown word (myobj)      -- assert myobj == myobj
@@ -11150,30 +11156,31 @@ extra_tests/snippets/builtin_pow.py:177:19    - Unknown word (fiveto)     -- eq(
 extra_tests/snippets/builtin_property.py:15:5      - Unknown word (Fubar)      -- f = Fubar()
 extra_tests/snippets/builtin_property.py:19:13     - Unknown word (Fubar)      -- assert type(Fubar.foo) is property
 extra_tests/snippets/builtin_property.py:4:7       - Unknown word (Fubar)      -- class Fubar:
-extra_tests/snippets/builtin_set.py:430:27    - Unknown word (aruguments) -- TODO: Assert that empty aruguments raises exception.
-extra_tests/snippets/builtin_signature.py:100:30    - Unknown word (ancdata)    -- "(self, buffers, ancdata=(), flags=0, address
-extra_tests/snippets/builtin_signature.py:125:20    - Unknown word (hexlify)    -- for f in (binascii.hexlify, binascii.b2a_hex):
-extra_tests/snippets/builtin_signature.py:140:35    - Unknown word (zdict)      -- Z_DEFAULT_STRATEGY, zdict=<unrepresentable>)"
-extra_tests/snippets/builtin_signature.py:143:22    - Unknown word (zdict)      -- zlib.compressobj(zdict=None)
-extra_tests/snippets/builtin_signature.py:149:72    - Unknown word (zdict)      -- "(wbits=MAX_WBITS, zdict=b'')"
-extra_tests/snippets/builtin_signature.py:254:46    - Unknown word (EPOLLIN)    -- fd, eventmask=select.EPOLLIN | select.EPOLLPRI |
-extra_tests/snippets/builtin_signature.py:480:21    - Unknown word (HASHXOF)    -- assert _hashlib.HASHXOF.update.__text_signature
-extra_tests/snippets/builtin_signature.py:481:43    - Unknown word (HASHXOF)    -- inspect.signature(_hashlib.HASHXOF.update)) == "(self,
-extra_tests/snippets/builtin_signature.py:546:90    - Unknown word (dklen)      -- iterations,\n dklen=None)",
-extra_tests/snippets/builtin_signature.py:554:20    - Unknown word (creturn)    -- "Profiler._creturn_callback": "($self,
-extra_tests/snippets/builtin_signature.py:557:10    - Unknown word (Unpickler)  -- "Unpickler": "(file, *, fix_imports
-extra_tests/snippets/builtin_signature.py:574:109   - Unknown word (cwrite)     -- env, p2cread, p2cwrite, c2pread, c2pwrite,
-extra_tests/snippets/builtin_signature.py:596:180   - Unknown word (zdict)      -- Z_DEFAULT_STRATEGY, zdict=<unrepresentable>)"
-extra_tests/snippets/builtin_signature.py:91:31     - Unknown word (ancdata)    -- "($self, buffers, ancdata=<unrepresentable>, flags
-extra_tests/snippets/builtin_signature.py:97:31     - Unknown word (ancdata)    -- "($self, buffers, ancdata=(), flags=0, address
-extra_tests/snippets/builtin_str.py:1007:28   - Unknown word (fooa)       -- assert s.removesuffix("fooa") == s_ref
-extra_tests/snippets/builtin_str.py:1146:71   - Unknown word (udfff)      -- 001f600", "a\ud800b\udfff"):
-extra_tests/snippets/builtin_str.py:1154:13   - Unknown word (ababa)      -- assert "ababa".replace("aba", "x"
-extra_tests/snippets/builtin_str.py:1155:48   - Unknown word (udfff)      -- replace("\ud800", "\udfff", 1) == "\udfffx\ud
-extra_tests/snippets/builtin_str.py:1155:64   - Unknown word (udfffx)     -- , "\udfff", 1) == "\udfffx\ud800"
-extra_tests/snippets/builtin_str.py:1156:48   - Unknown word (udfff)      -- replace("\ud800", "\udfff") == "\udfffx\udfff
-extra_tests/snippets/builtin_str.py:1156:61   - Unknown word (udfffx)     -- 00", "\udfff") == "\udfffx\udfff"
-extra_tests/snippets/builtin_str.py:1156:68   - Unknown word (udfff)      -- udfff") == "\udfffx\udfff"
+extra_tests/snippets/builtin_set.py:434:27    - Unknown word (aruguments) -- TODO: Assert that empty aruguments raises exception.
+extra_tests/snippets/builtin_signature.py:105:31    - Unknown word (ancdata)    -- "($self, buffers, ancdata=(), flags=0, address
+extra_tests/snippets/builtin_signature.py:108:30    - Unknown word (ancdata)    -- "(self, buffers, ancdata=(), flags=0, address
+extra_tests/snippets/builtin_signature.py:133:20    - Unknown word (hexlify)    -- for f in (binascii.hexlify, binascii.b2a_hex):
+extra_tests/snippets/builtin_signature.py:148:35    - Unknown word (zdict)      -- Z_DEFAULT_STRATEGY, zdict=<unrepresentable>)"
+extra_tests/snippets/builtin_signature.py:151:22    - Unknown word (zdict)      -- zlib.compressobj(zdict=None)
+extra_tests/snippets/builtin_signature.py:157:72    - Unknown word (zdict)      -- "(wbits=MAX_WBITS, zdict=b'')"
+extra_tests/snippets/builtin_signature.py:274:46    - Unknown word (EPOLLIN)    -- fd, eventmask=select.EPOLLIN | select.EPOLLPRI |
+extra_tests/snippets/builtin_signature.py:500:21    - Unknown word (HASHXOF)    -- assert _hashlib.HASHXOF.update.__text_signature
+extra_tests/snippets/builtin_signature.py:501:43    - Unknown word (HASHXOF)    -- inspect.signature(_hashlib.HASHXOF.update)) == "(self,
+extra_tests/snippets/builtin_signature.py:566:90    - Unknown word (dklen)      -- iterations,\n dklen=None)",
+extra_tests/snippets/builtin_signature.py:574:20    - Unknown word (creturn)    -- "Profiler._creturn_callback": "($self,
+extra_tests/snippets/builtin_signature.py:577:10    - Unknown word (Unpickler)  -- "Unpickler": "(file, *, fix_imports
+extra_tests/snippets/builtin_signature.py:594:109   - Unknown word (cwrite)     -- env, p2cread, p2cwrite, c2pread, c2pwrite,
+extra_tests/snippets/builtin_signature.py:616:180   - Unknown word (zdict)      -- Z_DEFAULT_STRATEGY, zdict=<unrepresentable>)"
+extra_tests/snippets/builtin_signature.py:99:31     - Unknown word (ancdata)    -- "($self, buffers, ancdata=<unrepresentable>, flags
+extra_tests/snippets/builtin_str.py:1001:28   - Unknown word (afoo)       -- assert s.removeprefix("afoo") == s_ref
+extra_tests/snippets/builtin_str.py:1048:28   - Unknown word (fooa)       -- assert s.removesuffix("fooa") == s_ref
+extra_tests/snippets/builtin_str.py:1187:71   - Unknown word (udfff)      -- 001f600", "a\ud800b\udfff"):
+extra_tests/snippets/builtin_str.py:1195:13   - Unknown word (ababa)      -- assert "ababa".replace("aba", "x"
+extra_tests/snippets/builtin_str.py:1196:48   - Unknown word (udfff)      -- replace("\ud800", "\udfff", 1) == "\udfffx\ud
+extra_tests/snippets/builtin_str.py:1196:64   - Unknown word (udfffx)     -- , "\udfff", 1) == "\udfffx\ud800"
+extra_tests/snippets/builtin_str.py:1197:48   - Unknown word (udfff)      -- replace("\ud800", "\udfff") == "\udfffx\udfff
+extra_tests/snippets/builtin_str.py:1197:61   - Unknown word (udfffx)     -- 00", "\udfff") == "\udfffx\udfff"
+extra_tests/snippets/builtin_str.py:1197:68   - Unknown word (udfff)      -- udfff") == "\udfffx\udfff"
 extra_tests/snippets/builtin_str.py:129:9     - Unknown word (éabcé)      -- assert "éabcé".strip("é\ud800") =
 extra_tests/snippets/builtin_str.py:160:33    - Unknown word (Ssello)     -- ßello".capitalize() == "Ssello"
 extra_tests/snippets/builtin_str.py:160:9     - Unknown word (ßello)      -- assert "ßello".capitalize() == "Ssello
@@ -11187,6 +11194,7 @@ extra_tests/snippets/builtin_str.py:168:6     - Unknown word (koki)       -- "ko
 extra_tests/snippets/builtin_str.py:169:6     - Unknown word (koki)       -- "koki",
 extra_tests/snippets/builtin_str.py:170:7     - Unknown word (koki)       -- "|koki",
 extra_tests/snippets/builtin_str.py:171:7     - Unknown word (koki)       -- "|koki|",
+extra_tests/snippets/builtin_str.py:1735:35   - Unknown word (xzzy)       -- translate(table) == "xzzy"
 extra_tests/snippets/builtin_str.py:263:39    - Unknown word (dhoho)      -- x0cHallo\x1cHELLO\x1dhoho\x1ehaha\x85another\u
 extra_tests/snippets/builtin_str.py:263:47    - Unknown word (ehaha)      -- cHallo\x1cHELLO\x1dhoho\x1ehaha\x85another\u2028yetanother
 extra_tests/snippets/builtin_str.py:269:10    - Unknown word (hoho)       -- "hoho",
@@ -11195,11 +11203,10 @@ extra_tests/snippets/builtin_str.py:278:39    - Unknown word (dhoho)      -- x0c
 extra_tests/snippets/builtin_str.py:278:47    - Unknown word (ehaha)      -- cHallo\x1cHELLO\x1dhoho\x1ehaha\x85another\u2028yetanother
 extra_tests/snippets/builtin_str.py:286:10    - Unknown word (hoho)       -- "hoho\x1e",
 extra_tests/snippets/builtin_str.py:287:10    - Unknown word (haha)       -- "haha\x85",
-extra_tests/snippets/builtin_str.py:350:34    - Unknown word (ΊΣΥΦΟΣ)     -- Σίσυφος".swapcase() == "σΊΣΥΦΟΣ"
-extra_tests/snippets/builtin_str.py:350:9     - Unknown word (Σίσυφος)    -- assert "Σίσυφος".swapcase() == "σΊΣΥΦΟΣ
+extra_tests/snippets/builtin_str.py:391:34    - Unknown word (ΊΣΥΦΟΣ)     -- Σίσυφος".swapcase() == "σΊΣΥΦΟΣ"
+extra_tests/snippets/builtin_str.py:391:9     - Unknown word (Σίσυφος)    -- assert "Σίσυφος".swapcase() == "σΊΣΥΦΟΣ
 extra_tests/snippets/builtin_str.py:57:21     - Unknown word (xyxyxy)     -- assert "xy" * 3 == "xyxyxy"
 extra_tests/snippets/builtin_str.py:61:21     - Unknown word (xyxyxy)     -- assert 3 * "xy" == "xyxyxy"
-extra_tests/snippets/builtin_str.py:960:28    - Unknown word (afoo)       -- assert s.removeprefix("afoo") == s_ref
 extra_tests/snippets/builtin_str_encode.py:15:42     - Unknown word (estás)     -- UnicodeEncodeError, "¿como estás?".encode, "ascii")
 extra_tests/snippets/builtin_str_encode.py:25:25     - Unknown word (𝕐𝕥)       -- round_trip("☢🐣 ᖇ𝓤𝕊тⓟ𝕐𝕥卄σ𝔫 ♬👣")
 extra_tests/snippets/builtin_str_encode.py:26:19     - Unknown word (ק𝔂t)       -- round_trip("💀👌 ק𝔂tℍⓞ𝓷 ３  🔥👤")
@@ -11211,26 +11218,26 @@ extra_tests/snippets/builtin_str_unicode.py:38:48     - Unknown word (pythn)    
 extra_tests/snippets/builtin_str_unicode.py:39:49     - Unknown word (pythn)      -- encode("idna") == b"xn--pythn-mua.org."
 extra_tests/snippets/builtin_str_unicode.py:42:14     - Unknown word (pythn)      -- assert b"xn--pythn-mua.org".decode("idna
 extra_tests/snippets/builtin_str_unicode.py:43:14     - Unknown word (pythn)      -- assert b"xn--pythn-mua.org.".decode("idna
-extra_tests/snippets/builtin_str_unicode_slice.py:37:19     - Unknown word (רֵאשִ)      -- hebrew_text = "בְּרֵאשִׁית, בָּרָא אֱלֹהִים
-extra_tests/snippets/builtin_str_unicode_slice.py:37:36     - Unknown word (אֱלֹהִים)   -- בְּרֵאשִׁית, בָּרָא אֱלֹהִים, אֵת הַשָּׁמַיִם, ו
-extra_tests/snippets/builtin_str_unicode_slice.py:37:50     - Unknown word (הַשָּׁמַיִם) -- בָּרָא אֱלֹהִים, אֵת הַשָּׁמַיִם, וְאֵת הָאָרֶץ"
-extra_tests/snippets/builtin_str_unicode_slice.py:37:63     - Unknown word (וְאֵת)       -- אֱלֹהִים, אֵת הַשָּׁמַיִם, וְאֵת הָאָרֶץ"
-extra_tests/snippets/builtin_str_unicode_slice.py:37:69     - Unknown word (הָאָרֶץ)     -- אֵת הַשָּׁמַיִם, וְאֵת הָאָרֶץ"
+extra_tests/snippets/builtin_str_unicode_slice.py:37:19     - Unknown word (רֵאשִ)      -- hebrew_text = "בְּרֵאשִׁית, בָּרָא אֱלֹהִים, אֵת הַשָּׁמַיִם
+extra_tests/snippets/builtin_str_unicode_slice.py:37:36     - Unknown word (אֱלֹהִים)   -- text = "בְּרֵאשִׁית, בָּרָא אֱלֹהִים, אֵת הַשָּׁמַיִם, וְאֵת הָאָרֶץ
+extra_tests/snippets/builtin_str_unicode_slice.py:37:50     - Unknown word (הַשָּׁמַיִם) -- בְּרֵאשִׁית, בָּרָא אֱלֹהִים, אֵת הַשָּׁמַיִם, וְאֵת הָאָרֶץ"
+extra_tests/snippets/builtin_str_unicode_slice.py:37:63     - Unknown word (וְאֵת)       -- בָּרָא אֱלֹהִים, אֵת הַשָּׁמַיִם, וְאֵת הָאָרֶץ"
+extra_tests/snippets/builtin_str_unicode_slice.py:37:69     - Unknown word (הָאָרֶץ)     -- אֱלֹהִים, אֵת הַשָּׁמַיִם, וְאֵת הָאָרֶץ"
 extra_tests/snippets/builtin_str_unicode_slice.py:49:32     - Unknown word (מַיִם)       -- hebrew_text[-20:50] == "מַיִם, וְא"
-extra_tests/snippets/builtin_str_unicode_slice.py:51:35     - Unknown word (רֵאשִ)       -- text[:-30:1] == "בְּרֵאשִׁית, בָּרָא אֱלֹהִים
-extra_tests/snippets/builtin_str_unicode_slice.py:51:52     - Unknown word (אֱלֹהִים)    -- בְּרֵאשִׁית, בָּרָא אֱלֹהִים, "
-extra_tests/snippets/builtin_str_unicode_slice.py:53:42     - Unknown word (אֱלֹהִים)    -- :-30] == "ת, בָּרָא אֱלֹהִים, "
+extra_tests/snippets/builtin_str_unicode_slice.py:51:35     - Unknown word (רֵאשִ)       -- hebrew_text[:-30:1] == "בְּרֵאשִׁית, בָּרָא אֱלֹהִים, "
+extra_tests/snippets/builtin_str_unicode_slice.py:51:52     - Unknown word (אֱלֹהִים)    -- :1] == "בְּרֵאשִׁית, בָּרָא אֱלֹהִים, "
+extra_tests/snippets/builtin_str_unicode_slice.py:53:42     - Unknown word (אֱלֹהִים)    -- text[10:-30] == "ת, בָּרָא אֱלֹהִים, "
 extra_tests/snippets/builtin_str_unicode_slice.py:58:34     - Unknown word (אםהֱאּ)      -- hebrew_text[30:10:-3] == "אםהֱאּ "
 extra_tests/snippets/builtin_str_unicode_slice.py:60:37     - Unknown word (םיִהֹלֱא)    -- text[30:10:-1] == "א ,םיִהֹלֱא אָרָּב ,"
-extra_tests/snippets/builtin_str_unicode_slice.py:60:46     - Unknown word (אָרּ)        -- -1] == "א ,םיִהֹלֱא אָרָּב ,"
-extra_tests/snippets/builtin_type.py:376:9     - Unknown word (stmethod)   -- def stmethod():
-extra_tests/snippets/builtin_type.py:396:25    - Unknown word (stmethod)   -- assert MyTypeWithMethod.stmethod.__name__ == "stmethod
-extra_tests/snippets/builtin_type.py:396:47    - Unknown word (stmethod)   -- stmethod.__name__ == "stmethod"
-extra_tests/snippets/builtin_type.py:397:27    - Unknown word (stmethod)   -- assert MyTypeWithMethod().stmethod.__name__ == "stmethod
-extra_tests/snippets/builtin_type.py:397:49    - Unknown word (stmethod)   -- stmethod.__name__ == "stmethod"
-extra_tests/snippets/builtin_type.py:435:3     - Unknown word (Regresesion) -- # Regresesion to
-extra_tests/snippets/builtin_type.py:640:6     - Unknown word (pyproperty)  -- # `#[pyproperty]`
-extra_tests/snippets/builtin_type.py:642:30    - Unknown word (pyproperty)  -- extension without `#[pyproperty]` override
+extra_tests/snippets/builtin_str_unicode_slice.py:60:46     - Unknown word (אָרּ)        -- 10:-1] == "א ,םיִהֹלֱא אָרָּב ,"
+extra_tests/snippets/builtin_type.py:426:9     - Unknown word (stmethod)   -- def stmethod():
+extra_tests/snippets/builtin_type.py:446:25    - Unknown word (stmethod)   -- assert MyTypeWithMethod.stmethod.__name__ == "stmethod
+extra_tests/snippets/builtin_type.py:446:47    - Unknown word (stmethod)   -- stmethod.__name__ == "stmethod"
+extra_tests/snippets/builtin_type.py:447:27    - Unknown word (stmethod)   -- assert MyTypeWithMethod().stmethod.__name__ == "stmethod
+extra_tests/snippets/builtin_type.py:447:49    - Unknown word (stmethod)   -- stmethod.__name__ == "stmethod"
+extra_tests/snippets/builtin_type.py:485:3     - Unknown word (Regresesion) -- # Regresesion to
+extra_tests/snippets/builtin_type.py:690:6     - Unknown word (pyproperty)  -- # `#[pyproperty]`
+extra_tests/snippets/builtin_type.py:692:30    - Unknown word (pyproperty)  -- extension without `#[pyproperty]` override
 extra_tests/snippets/intro/3.1.2.5.py:1:9       - Unknown word (unununium)  -- assert "unununium" == 3 * "un" + "ium
 extra_tests/snippets/operator_comparison.py:117:19    - Unknown word (udfff)      -- check("\ud800", "\udfff", LT)
 extra_tests/snippets/operator_comparison.py:126:1     - Unknown word (bsame)      -- bsame = b"abc" * 3
@@ -11238,17 +11245,17 @@ extra_tests/snippets/operator_comparison.py:127:14    - Unknown word (bsame)    
 extra_tests/snippets/operator_comparison.py:127:7     - Unknown word (bsame)      -- check(bsame, bsame, EQ)
 extra_tests/snippets/operator_comparison.py:128:7     - Unknown word (bsame)      -- check(bsame, b"abcabcabc", EQ)
 extra_tests/snippets/stdlib_array.py:126:3     - Unknown word (teset)      -- # teset array.__contains__
-extra_tests/snippets/stdlib_ast.py:357:18    - Unknown word (udfff)      -- frozenset(("\udfff", "\ufffd")),
-extra_tests/snippets/stdlib_ast.py:415:23    - Unknown word (Truᵉ)       -- ("if False:\n x = Truᵉ", "exec", "True"),
-extra_tests/snippets/stdlib_ast.py:416:8     - Unknown word (Truᵉ)       -- ("(Truᵉ) -> int", "func_type
-extra_tests/snippets/stdlib_ast.py:417:16    - Unknown word (Falſe)      -- ("(int) -> Falſe", "func_type", "False
-extra_tests/snippets/stdlib_ast.py:418:16    - Unknown word (Nºne)       -- ("import a.Nºne", "exec", "None"),
-extra_tests/snippets/stdlib_ast.py:419:18    - Unknown word (Falſe)      -- ("@Truᵉ\ndef Falſe(): pass", "exec", "True
-extra_tests/snippets/stdlib_ast.py:419:8     - Unknown word (Truᵉ)       -- ("@Truᵉ\ndef Falſe(): pass"
-extra_tests/snippets/stdlib_ast.py:420:11    - Unknown word (Truᵉ)       -- ("{1: Truᵉ, Falſe: 2}", "eval"
-extra_tests/snippets/stdlib_ast.py:420:17    - Unknown word (Falſe)      -- ("{1: Truᵉ, Falſe: 2}", "eval", "True
-extra_tests/snippets/stdlib_ast.py:421:18    - Unknown word (Falſe)      -- ("f(Truᵉ=1, *Falſe)", "eval", "True"),
-extra_tests/snippets/stdlib_ast.py:421:9     - Unknown word (Truᵉ)       -- ("f(Truᵉ=1, *Falſe)", "eval"
+extra_tests/snippets/stdlib_ast.py:395:18    - Unknown word (udfff)      -- frozenset(("\udfff", "\ufffd")),
+extra_tests/snippets/stdlib_ast.py:559:23    - Unknown word (Truᵉ)       -- ("if False:\n x = Truᵉ", "exec", "True"),
+extra_tests/snippets/stdlib_ast.py:560:8     - Unknown word (Truᵉ)       -- ("(Truᵉ) -> int", "func_type
+extra_tests/snippets/stdlib_ast.py:561:16    - Unknown word (Falſe)      -- ("(int) -> Falſe", "func_type", "False
+extra_tests/snippets/stdlib_ast.py:562:16    - Unknown word (Nºne)       -- ("import a.Nºne", "exec", "None"),
+extra_tests/snippets/stdlib_ast.py:563:18    - Unknown word (Falſe)      -- ("@Truᵉ\ndef Falſe(): pass", "exec", "True
+extra_tests/snippets/stdlib_ast.py:563:8     - Unknown word (Truᵉ)       -- ("@Truᵉ\ndef Falſe(): pass"
+extra_tests/snippets/stdlib_ast.py:564:11    - Unknown word (Truᵉ)       -- ("{1: Truᵉ, Falſe: 2}", "eval"
+extra_tests/snippets/stdlib_ast.py:564:17    - Unknown word (Falſe)      -- ("{1: Truᵉ, Falſe: 2}", "eval", "True
+extra_tests/snippets/stdlib_ast.py:565:18    - Unknown word (Falſe)      -- ("f(Truᵉ=1, *Falſe)", "eval", "True"),
+extra_tests/snippets/stdlib_ast.py:565:9     - Unknown word (Truᵉ)       -- ("f(Truᵉ=1, *Falſe)", "eval"
 extra_tests/snippets/stdlib_binascii.py:18:3      - Unknown word (unhexlify)  -- # unhexlify tests
 extra_tests/snippets/stdlib_binascii.py:19:15     - Unknown word (unhexlify)  -- uh = binascii.unhexlify
 extra_tests/snippets/stdlib_binascii.py:47:33     - Unknown word (Ghvbg)      -- equal(dec_b64(b"UnVzdFB5dGhvbg==\n"), b"RustPython
@@ -11265,10 +11272,10 @@ extra_tests/snippets/stdlib_csv.py:211:5     - Unknown word (allq)       -- allq
 extra_tests/snippets/stdlib_csv.py:212:25    - Unknown word (allq)       -- writer = csv.writer(allq, lineterminator="!@
 extra_tests/snippets/stdlib_csv.py:215:12    - Unknown word (allq)       -- assert allq.getvalue() == '"a",
 extra_tests/snippets/stdlib_csv.py:215:55    - Unknown word (allq)       -- ,"b"!@#"c","d"!@#', allq.getvalue()
-extra_tests/snippets/stdlib_ctypes.py:273:29    - Unknown word (RTLD)       -- mode |= _os.RTLD_MEMBER | _os.RTLD_NOW
-extra_tests/snippets/stdlib_ctypes.py:461:30    - Unknown word (unallocatable) -- raise AssertionError("an unallocatable array was created")
-extra_tests/snippets/stdlib_ctypes.py:653:51    - Unknown word (pointees)      -- copies must retain both pointees after the source dies
-extra_tests/snippets/stdlib_ctypes.py:944:32    - Unknown word (wner)          -- record.text.value == b"wner"
+extra_tests/snippets/stdlib_ctypes.py:1043:32   - Unknown word (wner)          -- record.text.value == b"wner"
+extra_tests/snippets/stdlib_ctypes.py:275:29    - Unknown word (RTLD)       -- mode |= _os.RTLD_MEMBER | _os.RTLD_NOW
+extra_tests/snippets/stdlib_ctypes.py:463:30    - Unknown word (unallocatable) -- raise AssertionError("an unallocatable array was created")
+extra_tests/snippets/stdlib_ctypes.py:752:51    - Unknown word (pointees)      -- copies must retain both pointees after the source dies
 extra_tests/snippets/stdlib_datetime.py:1168:20   - Unknown word (excercise)  -- #at least, excercise them to make sure that
 extra_tests/snippets/stdlib_datetime.py:1222:9    - Unknown word (justasbig)  -- justasbig = timedelta(0, 0, n
 extra_tests/snippets/stdlib_datetime.py:1223:27   - Unknown word (justasbig)  -- assert_equal(big, justasbig)
@@ -11352,17 +11359,28 @@ extra_tests/snippets/stdlib_datetime.py:893:27    - Unknown word (aord)       --
 extra_tests/snippets/stdlib_datetime.py:896:57    - Unknown word (aord)       -- lambda: a.fromordinal(aord - 1))
 extra_tests/snippets/stdlib_datetime.py:899:37    - Unknown word (aord)       -- equal(b.toordinal(), aord + 1)
 extra_tests/snippets/stdlib_datetime.py:900:51    - Unknown word (aord)       -- theclass.fromordinal(aord + 1))
-extra_tests/snippets/stdlib_hashlib.py:47:30     - Unknown word (fubar)      -- hashlib.new("blake2s", b"fubar")
+extra_tests/snippets/stdlib_hashlib.py:48:30     - Unknown word (fubar)      -- hashlib.new("blake2s", b"fubar")
 extra_tests/snippets/stdlib_imp.py:42:7      - Unknown word (ispkg)      -- data, ispkg, origname = _imp.find
 extra_tests/snippets/stdlib_imp.py:43:8      - Unknown word (ispkg)      -- assert ispkg is False
-extra_tests/snippets/stdlib_io.py:132:5     - Unknown word (nres)       -- nres = fio.read(1)
-extra_tests/snippets/stdlib_io.py:133:16    - Unknown word (nres)       -- assert len(nres) == 1
-extra_tests/snippets/stdlib_io.py:134:5     - Unknown word (nres)       -- nres = fio.read(2)
-extra_tests/snippets/stdlib_io.py:135:16    - Unknown word (nres)       -- assert len(nres) == 2
-extra_tests/snippets/stdlib_io.py:21:20     - Unknown word (udfffé)     -- ("a\ud800c", "\udfffé"),
-extra_tests/snippets/stdlib_io.py:64:10     - Unknown word (stringio)   -- def test_stringio_restore_state():
-extra_tests/snippets/stdlib_io.py:96:6      - Unknown word (stringio)   -- test_stringio_restore_state()
-extra_tests/snippets/stdlib_io.py:989:39    - Unknown word (Xbcd)       -- assert stream.read() == b"Xbcd"
+extra_tests/snippets/stdlib_io.py:127:10    - Unknown word (stringio)   -- def test_stringio_restore_state():
+extra_tests/snippets/stdlib_io.py:1516:39   - Unknown word (Xbcd)       -- assert stream.read() == b"Xbcd"
+extra_tests/snippets/stdlib_io.py:159:6     - Unknown word (stringio)   -- test_stringio_restore_state()
+extra_tests/snippets/stdlib_io.py:1797:24   - Unknown word (udcff)      -- ("encoding", "\udcff", UnicodeEncodeError
+extra_tests/snippets/stdlib_io.py:1800:23   - Unknown word (udcff)      -- ("newline", "\udcff", UnicodeEncodeError
+extra_tests/snippets/stdlib_io.py:195:5     - Unknown word (nres)       -- nres = fio.read(1)
+extra_tests/snippets/stdlib_io.py:196:16    - Unknown word (nres)       -- assert len(nres) == 1
+extra_tests/snippets/stdlib_io.py:197:5     - Unknown word (nres)       -- nres = fio.read(2)
+extra_tests/snippets/stdlib_io.py:198:16    - Unknown word (nres)       -- assert len(nres) == 2
+extra_tests/snippets/stdlib_io.py:2433:10   - Unknown word (rawio)      -- def test_rawio_readall_releases_chunk
+extra_tests/snippets/stdlib_io.py:2456:6    - Unknown word (rawio)      -- test_rawio_readall_releases_chunk
+extra_tests/snippets/stdlib_io.py:2553:37   - Unknown word (bcde)       -- assert text.read(4) == "bcde"
+extra_tests/snippets/stdlib_io.py:355:28    - Unknown word (udcfe)      -- options = {name: "\udcfe"}
+extra_tests/snippets/stdlib_io.py:371:20    - Unknown word (udcff)      -- errors = "\udcff"
+extra_tests/snippets/stdlib_io.py:372:22    - Unknown word (udcfe)      -- encoding = "\udcfe"
+extra_tests/snippets/stdlib_io.py:384:64    - Unknown word (udcff)      -- encoding=encoding, errors="\udcff")
+extra_tests/snippets/stdlib_io.py:385:49    - Unknown word (udcff)      -- exception.object == "\udcff"
+extra_tests/snippets/stdlib_io.py:54:39     - Unknown word (nccccc)     -- extIOWrapper(BytesIO(b"aaa\nb\nccccc\n"))
+extra_tests/snippets/stdlib_io.py:70:20     - Unknown word (udfffé)     -- ("a\ud800c", "\udfffé"),
 extra_tests/snippets/stdlib_io_stringio.py:100:24    - Unknown word (stringio)   -- def test_uninitialized_stringio():
 extra_tests/snippets/stdlib_io_stringio.py:134:24    - Unknown word (stringio)   -- test_uninitialized_stringio()
 extra_tests/snippets/stdlib_itertools.py:329:72    - Unknown word (ACEF)       -- 0, 1, 1])) == list("ACEF")
@@ -11378,16 +11396,16 @@ extra_tests/snippets/stdlib_operator.py:160:17    - Unknown word (iadded)     --
 extra_tests/snippets/stdlib_operator.py:168:17    - Unknown word (iadded)     -- return "iadded"
 extra_tests/snippets/stdlib_operator.py:173:51    - Unknown word (iadded)     -- AddsAnything(), [1]) == "iadded"
 extra_tests/snippets/stdlib_operator.py:180:54    - Unknown word (iadded)     -- ListWithBoth([1]), [2]) == "iadded"
-extra_tests/snippets/stdlib_os.py:1196:35   - Unknown word (udcff)      -- character in ("\ud800", "\udcff", "\udfff"):
-extra_tests/snippets/stdlib_os.py:1196:45   - Unknown word (udfff)      -- ud800", "\udcff", "\udfff"):
-extra_tests/snippets/stdlib_os.py:1213:39   - Unknown word (udcff)      -- character in ("\ud800", "\udcff", "\udfff", "\ud800
-extra_tests/snippets/stdlib_os.py:1213:49   - Unknown word (udfff)      -- ud800", "\udcff", "\udfff", "\ud800\udc00"):
-extra_tests/snippets/stdlib_os.py:1239:51   - Unknown word (udcff)      -- SURROGATE_VALUE": "\ud800\udcff\udfff",
-extra_tests/snippets/stdlib_os.py:1239:57   - Unknown word (udfff)      -- VALUE": "\ud800\udcff\udfff",
-extra_tests/snippets/stdlib_os.py:1253:79   - Unknown word (udfff)      -- VALUE'] == '\\U000100ff\\udfff'; "
-extra_tests/snippets/stdlib_os.py:1293:27   - Unknown word (getcwdb)    -- assert os.getcwdb() == os.fsencode(os
+extra_tests/snippets/stdlib_os.py:1220:35   - Unknown word (udcff)      -- character in ("\ud800", "\udcff", "\udfff"):
+extra_tests/snippets/stdlib_os.py:1220:45   - Unknown word (udfff)      -- ud800", "\udcff", "\udfff"):
+extra_tests/snippets/stdlib_os.py:1237:39   - Unknown word (udcff)      -- character in ("\ud800", "\udcff", "\udfff", "\ud800
+extra_tests/snippets/stdlib_os.py:1237:49   - Unknown word (udfff)      -- ud800", "\udcff", "\udfff", "\ud800\udc00"):
+extra_tests/snippets/stdlib_os.py:1263:51   - Unknown word (udcff)      -- SURROGATE_VALUE": "\ud800\udcff\udfff",
+extra_tests/snippets/stdlib_os.py:1263:57   - Unknown word (udfff)      -- VALUE": "\ud800\udcff\udfff",
+extra_tests/snippets/stdlib_os.py:1277:79   - Unknown word (udfff)      -- VALUE'] == '\\U000100ff\\udfff'; "
+extra_tests/snippets/stdlib_os.py:1317:27   - Unknown word (getcwdb)    -- assert os.getcwdb() == os.fsencode(os
 extra_tests/snippets/stdlib_os.py:377:14    - Unknown word (BOYA)       -- CONTENT3 = b"BOYA"
-extra_tests/snippets/stdlib_os.py:912:63    - Unknown word (VDISABLE)   -- "PC_MAX_INPUT", "PC_VDISABLE"]:
+extra_tests/snippets/stdlib_os.py:922:63    - Unknown word (VDISABLE)   -- "PC_MAX_INPUT", "PC_VDISABLE"]:
 extra_tests/snippets/stdlib_pickle.py:11:1      - Unknown word (unpickler)  -- unpickler = _pickle.Unpickler
 extra_tests/snippets/stdlib_pickle.py:11:21     - Unknown word (Unpickler)  -- unpickler = _pickle.Unpickler(io.BytesIO(b"\x80\x
 extra_tests/snippets/stdlib_pickle.py:123:3     - Unknown word (Unpickler)  -- # Unpickler payloads can retain
@@ -11427,23 +11445,25 @@ extra_tests/snippets/stdlib_signal.py:47:9      - Unknown word (uncatchable) -- 
 extra_tests/snippets/stdlib_signal.py:48:37     - Unknown word (uncatchable) -- previous = signal.getsignal(uncatchable)
 extra_tests/snippets/stdlib_signal.py:49:47     - Unknown word (uncatchable) -- OSError, signal.signal, uncatchable, signal.SIG_IGN)
 extra_tests/snippets/stdlib_signal.py:50:33     - Unknown word (uncatchable) -- assert signal.getsignal(uncatchable) is previous
-extra_tests/snippets/stdlib_socket.py:264:49    - Unknown word (Xriginal)   -- assert destination == b"Xriginal"
-extra_tests/snippets/stdlib_socket.py:325:33    - Unknown word (udcff)      -- socket.if_nametoindex("\udcff\udcfe")
-extra_tests/snippets/stdlib_socket.py:325:39    - Unknown word (udcfe)      -- nametoindex("\udcff\udcfe")
+extra_tests/snippets/stdlib_socket.py:251:49    - Unknown word (Xriginal)   -- assert destination == b"Xriginal"
+extra_tests/snippets/stdlib_socket.py:312:33    - Unknown word (udcff)      -- socket.if_nametoindex("\udcff\udcfe")
+extra_tests/snippets/stdlib_socket.py:312:39    - Unknown word (udcfe)      -- nametoindex("\udcff\udcfe")
 extra_tests/snippets/stdlib_sqlite.py:1240:15   - Unknown word (Wignore)    -- "-Wignore::ResourceWarning",
 extra_tests/snippets/stdlib_sqlite.py:430:62    - Unknown word (NOCASE)     -- words(word TEXT COLLATE NOCASE)")
 extra_tests/snippets/stdlib_sqlite.py:627:37    - Unknown word (closeme)    -- connection.create_function("closeme", 0, connection.close
 extra_tests/snippets/stdlib_sqlite.py:640:21    - Unknown word (closeme)    -- "SELECT closeme(); SELECT tail();" if
 extra_tests/snippets/stdlib_sqlite.py:79:22     - Unknown word (mysum)      -- cx.create_aggregate("mysum", 1, AggrSum)
 extra_tests/snippets/stdlib_sqlite.py:80:21     - Unknown word (mysum)      -- cur.execute("select mysum(key) from foo")
+extra_tests/snippets/stdlib_ssl.py:64:47     - Unknown word (pycacert)   -- locations(certdata / "pycacert.pem", certdata / "capath
+extra_tests/snippets/stdlib_ssl.py:66:40     - Unknown word (ffdh)       -- dh_params(certdata / "ffdh3072.pem")
 extra_tests/snippets/stdlib_ssl_short_recv.py:50:9      - Unknown word (ssock)      -- ssock = server_context.wrap
 extra_tests/snippets/stdlib_ssl_short_recv.py:52:13     - Unknown word (ssock)      -- ssock.sendall(DATA)
 extra_tests/snippets/stdlib_ssl_short_recv.py:54:13     - Unknown word (ssock)      -- ssock.close()
-extra_tests/snippets/stdlib_subprocess.py:22:36     - Unknown word (unixy)      -- make work in a non-unixy environment (something
-extra_tests/snippets/stdlib_sys.py:780:36    - Unknown word (unprofiled) -- profiling inside an unprofiled native call must not
-extra_tests/snippets/stdlib_time.py:141:54    - Unknown word (février)    -- "%B", february) == "février"
-extra_tests/snippets/stdlib_time.py:144:22    - Unknown word (février)    -- == "[février] 🐍 \ud800\0" + "202
-extra_tests/snippets/stdlib_time.py:146:60    - Unknown word (février)    -- 300, february) == "février" * 300
+extra_tests/snippets/stdlib_subprocess.py:24:36     - Unknown word (unixy)      -- make work in a non-unixy environment (something
+extra_tests/snippets/stdlib_sys.py:1046:36   - Unknown word (unprofiled) -- profiling inside an unprofiled native call must not
+extra_tests/snippets/stdlib_time.py:152:54    - Unknown word (février)    -- "%B", february) == "février"
+extra_tests/snippets/stdlib_time.py:155:22    - Unknown word (février)    -- == "[février] 🐍 \ud800\0" + "202
+extra_tests/snippets/stdlib_time.py:157:60    - Unknown word (février)    -- 300, february) == "février" * 300
 extra_tests/snippets/stdlib_traceback.py:38:55     - Unknown word (valu)       -- suggestions(["value"], "valu") == "value"
 extra_tests/snippets/stdlib_typing.py:317:34    - Unknown word (udfff)      -- = Name("Scope.Alias\udfff")
 extra_tests/snippets/stdlib_unicode.py:155:23    - Unknown word (straße)     -- assert re.fullmatch(r"straße", "STRAßE", re.IGNORECASE
@@ -11451,8 +11471,16 @@ extra_tests/snippets/stdlib_unicode.py:38:53     - Unknown word (ucnhash)    -- 
 extra_tests/snippets/stdlib_unicode.py:42:56     - Unknown word (ucnhash)    -- Import "unicodedata._ucnhash_CAPI" is not valid'
 extra_tests/snippets/stdlib_unicode.py:93:32     - Unknown word (strasse)    -- Straße".casefold() == "strasse"
 extra_tests/snippets/stdlib_unicode.py:93:9      - Unknown word (Straße)     -- assert "Straße".casefold() == "strasse
-extra_tests/snippets/stdlib_zlib.py:37:38     - Unknown word (amet)       -- Lorem ipsum dolor sit amet", "utf-8")
-extra_tests/snippets/stdlib_zlib.py:40:54     - Unknown word (amet)       -- xffLorem ipsum dolor sit amet\x83\xd5\t\xc5",
+extra_tests/snippets/stdlib_zlib.py:136:27    - Unknown word (ello)       -- assert d.flush() == b"ello"
+extra_tests/snippets/stdlib_zlib.py:38:38     - Unknown word (amet)       -- Lorem ipsum dolor sit amet", "utf-8")
+extra_tests/snippets/stdlib_zlib.py:41:54     - Unknown word (amet)       -- xffLorem ipsum dolor sit amet\x83\xd5\t\xc5",
+extra_tests/snippets/stdlib_zoneinfo.py:26:34     - Unknown word (PYTHONTZPATH) -- tzpath = os.environ.pop("PYTHONTZPATH", None)
+extra_tests/snippets/stdlib_zoneinfo.py:30:25     - Unknown word (PYTHONTZPATH) -- os.environ["PYTHONTZPATH"] = tzpath
+extra_tests/snippets/syntax_annotations.py:130:13    - Unknown word (udfff)      -- (r"f'{{\udfff}}{x:>\ud801}'", r"f
+extra_tests/snippets/syntax_annotations.py:130:42    - Unknown word (udfff)      -- x:>\ud801}'", r"f'{{\udfff}}{x:>\ud801}'"),
+extra_tests/snippets/syntax_annotations.py:131:13    - Unknown word (udfff)      -- (r"t'{{\udfff}}{x:>\ud801}'", r"t
+extra_tests/snippets/syntax_annotations.py:91:26     - Unknown word (udfff)      -- r"tuple['\ufffd', '\udfff']", r"tuple['�', '\udfff
+extra_tests/snippets/syntax_annotations.py:91:51     - Unknown word (udfff)      -- udfff']", r"tuple['�', '\udfff']"),
 extra_tests/snippets/syntax_async.py:8:16      - Unknown word (Entrada)    -- print("Entrada")
 extra_tests/snippets/syntax_class.py:252:20    - Unknown word (dbca)       -- assert D().f() == 'dbca', "Mro resolution using
 extra_tests/snippets/syntax_class.py:292:17    - Unknown word (mcls)       -- def __new__(mcls):
@@ -11486,6 +11514,10 @@ extra_tests/test_custom_text_test_runner.py:13:23     - Unknown word (decolor)  
 extra_tests/test_custom_text_test_runner.py:324:59    - Unknown word (decolor)    -- untimeError: original error", decolor(log.getvalue()))
 extra_tests/test_custom_text_test_runner.py:325:63    - Unknown word (decolor)    -- original failure", decolor(log.getvalue()))
 extra_tests/test_snippets.py:27:5      - Unknown word (pushd)      -- def pushd(path):
+extra_tests/wasi_lib_exclude.txt:2:16      - Unknown word (regrtest)   -- # Use an exact regrtest module name and a reason
+extra_tests/wasi_lib_required.txt:59:6      - Unknown word (genexps)    -- test_genexps
+extra_tests/wasi_regrtest_report.py:27:15     - Unknown word (libregrtest) -- from test.libregrtest.main import main as
+extra_tests/wasi_regrtest_report.py:3:11      - Unknown word (libregrtest) -- from test.libregrtest import testresult
 host_env_proposal.md:217:14    - Unknown word (hchmod)     -- pub fn win32_hchmod(handle: HANDLE, mode
 host_env_proposal.md:29:10     - Unknown word (hchmod)     -- - `win32_hchmod()`, `win32_lchmod()
 installer-config/installer.nsi:108:37    - Unknown word (MANUPRODUCTKEY) -- LANGDLL_REGISTRY_KEY "${MANUPRODUCTKEY}"
@@ -11583,12 +11615,12 @@ scripts/redox/run-redoxer.sh:12:47     - Unknown word (redoxer)    -- root/rustp
 scripts/redox/run-redoxer.sh:17:1      - Unknown word (redoxer)    -- redoxer exec -f "$DIR" -- .
 scripts/release-wapm.sh:10:95     - Unknown word (WAPM)       -- features="${FEATURES_FOR_WAPM[*]}"
 scripts/release-wapm.sh:12:1      - Unknown word (wapm)       -- wapm publish
-scripts/release-wapm.sh:6:14      - Unknown word (WAPM)       -- FEATURES_FOR_WAPM=(stdlib zlib)
-scripts/tests/test_whatsleft.py:669:17    - Unknown word (cpymods)    -- cpymods={
-scripts/tests/test_whatsleft.py:746:22    - Unknown word (cpymods)    -- "cpymods": {
-scripts/tests/test_whatsleft.py:813:17    - Unknown word (cpymods)    -- cpymods={"demo": {"f": reference
-scripts/tests/test_whatsleft.py:827:21    - Unknown word (uncomparable) -- result["uncomparable_signatures"]["demo"
-scripts/tests/test_whatsleft.py:836:21    - Unknown word (uncomparable) -- result["uncomparable_signatures"]["demo"
+scripts/release-wapm.sh:6:14      - Unknown word (WAPM)       -- FEATURES_FOR_WAPM=(malachite-bigint stdlib
+scripts/tests/test_whatsleft.py:689:17    - Unknown word (cpymods)    -- cpymods={
+scripts/tests/test_whatsleft.py:766:22    - Unknown word (cpymods)    -- "cpymods": {
+scripts/tests/test_whatsleft.py:833:17    - Unknown word (cpymods)    -- cpymods={"demo": {"f": reference
+scripts/tests/test_whatsleft.py:847:21    - Unknown word (uncomparable) -- result["uncomparable_signatures"]["demo"
+scripts/tests/test_whatsleft.py:856:21    - Unknown word (uncomparable) -- result["uncomparable_signatures"]["demo"
 scripts/update_lib/cmd_quick.py:286:38    - Unknown word (libregrtest) -- -> cpython/Lib/test/libregrtest (from DEPENDENCIES)
 scripts/update_lib/deps.py:258:31    - Unknown word (libregrtest) -- regrtest is in Lib/test/libregrtest/, not Lib/libregrtest
 scripts/update_lib/deps.py:258:53    - Unknown word (libregrtest) -- libregrtest/, not Lib/libregrtest/
@@ -11607,35 +11639,35 @@ scripts/update_lib/tests/test_deps.py:74:57     - Unknown word (pymymodule) -- p
 scripts/update_lib/tests/test_deps.py:79:46     - Unknown word (pymymodule) -- assertIn(tmpdir / "Lib" / "_pymymodule.py", paths)
 scripts/update_lib/tests/test_quick.py:105:51    - Unknown word (libregrtest) -- Path("cpython/Lib/test/libregrtest")
 scripts/whats_left.py:553:76    - Unknown word (evals)      -- inspect.signature() evals
-scripts/whats_left.py:722:1     - Unknown word (cpymods)    -- cpymods, cpython_failed_imports
-scripts/whats_left.py:724:1     - Unknown word (cpymods)    -- cpymods = {cpymods!r}
-scripts/whats_left.py:724:12    - Unknown word (cpymods)    -- cpymods = {cpymods!r}
-scripts/whats_left.py:752:1     - Unknown word (cpymods)    -- cpymods = {}
-scripts/whats_left.py:773:22    - Unknown word (rustpy)     -- def sig_mismatch(rustpy_sig, cpython_info):
-scripts/whats_left.py:777:16    - Unknown word (rustpy)     -- return rustpy_sig != cpython_info
-scripts/whats_left.py:779:25    - Unknown word (rustpy)     -- def info_equivalent(rustpy_info, cpython_info)
-scripts/whats_left.py:782:42    - Unknown word (rustpy)     -- info["sig_error"] or rustpy_info["sig"] == cpython
-scripts/whats_left.py:784:37    - Unknown word (rustpy)     -- signatures_match and rustpy_info["doc"] == cpython
-scripts/whats_left.py:804:5     - Unknown word (uncomparable) -- uncomparable = {}
-scripts/whats_left.py:807:13    - Unknown word (uncomparable) -- uncomparable.setdefault(name, []
-scripts/whats_left.py:812:17    - Unknown word (uncomparable) -- uncomparable.setdefault(name, []
-scripts/whats_left.py:875:10    - Unknown word (uncomparable) -- "uncomparable_signatures": uncomparable
-scripts/whats_left.py:875:36    - Unknown word (uncomparable) -- uncomparable_signatures": uncomparable,
-scripts/whats_left.py:878:18    - Unknown word (cpymod)       -- for modname, cpymod in cpymods.items():
-scripts/whats_left.py:880:27    - Unknown word (cpymod)       -- for item, info in cpymod.items():
-scripts/whats_left.py:886:9     - Unknown word (rustpymod)    -- rustpymod = rustpymods.get(modname
-scripts/whats_left.py:888:12    - Unknown word (rustpymod)    -- if rustpymod is None:
-scripts/whats_left.py:892:25    - Unknown word (rustpymod)    -- elif isinstance(rustpymod, Exception):
-scripts/whats_left.py:896:20    - Unknown word (rustpymod)    -- f"{rustpymod.__class__.__name__}
-scripts/whats_left.py:896:52    - Unknown word (rustpymod)    -- class__.__name__}: {rustpymod}"
+scripts/whats_left.py:737:1     - Unknown word (cpymods)    -- cpymods, cpython_failed_imports
+scripts/whats_left.py:739:1     - Unknown word (cpymods)    -- cpymods = {cpymods!r}
+scripts/whats_left.py:739:12    - Unknown word (cpymods)    -- cpymods = {cpymods!r}
+scripts/whats_left.py:767:1     - Unknown word (cpymods)    -- cpymods = {}
+scripts/whats_left.py:788:22    - Unknown word (rustpy)     -- def sig_mismatch(rustpy_sig, cpython_info):
+scripts/whats_left.py:792:16    - Unknown word (rustpy)     -- return rustpy_sig != cpython_info
+scripts/whats_left.py:794:25    - Unknown word (rustpy)     -- def info_equivalent(rustpy_info, cpython_info)
+scripts/whats_left.py:797:42    - Unknown word (rustpy)     -- info["sig_error"] or rustpy_info["sig"] == cpython
+scripts/whats_left.py:799:37    - Unknown word (rustpy)     -- signatures_match and rustpy_info["doc"] == cpython
+scripts/whats_left.py:819:5     - Unknown word (uncomparable) -- uncomparable = {}
+scripts/whats_left.py:822:13    - Unknown word (uncomparable) -- uncomparable.setdefault(name, []
+scripts/whats_left.py:827:17    - Unknown word (uncomparable) -- uncomparable.setdefault(name, []
+scripts/whats_left.py:890:10    - Unknown word (uncomparable) -- "uncomparable_signatures": uncomparable
+scripts/whats_left.py:890:36    - Unknown word (uncomparable) -- uncomparable_signatures": uncomparable,
+scripts/whats_left.py:893:18    - Unknown word (cpymod)       -- for modname, cpymod in cpymods.items():
+scripts/whats_left.py:895:27    - Unknown word (cpymod)       -- for item, info in cpymod.items():
 scripts/whats_left.py:89:6      - Unknown word (xxmodule)   -- "xxmodule",
 scripts/whats_left.py:8:3       - Unknown word (cpymods)    -- # cpymods - a dictionary mapping
-scripts/whats_left.py:906:25    - Unknown word (cpymod)       -- for item in cpymod:
+scripts/whats_left.py:901:9     - Unknown word (rustpymod)    -- rustpymod = rustpymods.get(modname
+scripts/whats_left.py:903:12    - Unknown word (rustpymod)    -- if rustpymod is None:
+scripts/whats_left.py:907:25    - Unknown word (rustpymod)    -- elif isinstance(rustpymod, Exception):
 scripts/whats_left.py:90:6      - Unknown word (xxsubtype)  -- "xxsubtype",
+scripts/whats_left.py:911:20    - Unknown word (rustpymod)    -- f"{rustpymod.__class__.__name__}
+scripts/whats_left.py:911:52    - Unknown word (rustpymod)    -- class__.__name__}: {rustpymod}"
 scripts/whats_left.py:91:6      - Unknown word (xxlimited)  -- "xxlimited",
-scripts/whats_left.py:927:47    - Unknown word (cpymod)       -- info_equivalent(value, cpymod[item]):
+scripts/whats_left.py:921:25    - Unknown word (cpymod)       -- for item in cpymod:
 scripts/whats_left.py:92:7      - Unknown word (xxtestfuzz) -- "_xxtestfuzz",
-scripts/whats_left.py:931:44    - Unknown word (cpymod)       -- mplemented_items = sorted(set(cpymod) & set(rustpymod))
+scripts/whats_left.py:942:47    - Unknown word (cpymod)       -- info_equivalent(value, cpymod[item]):
+scripts/whats_left.py:946:44    - Unknown word (cpymod)       -- mplemented_items = sorted(set(cpymod) & set(rustpymod))
 wasm/demo/package.json:34:21     - Unknown word (Liddle)     -- "author": "Ryan Liddle",
 wasm/demo/snippets/import_pypi.py:13:11     - Unknown word (whlimport)  -- await whlimport.load_package("pygments
 wasm/demo/snippets/import_pypi.py:19:5      - Unknown word (fmter)      -- fmter = pygments.formatters
@@ -11643,37 +11675,54 @@ wasm/demo/snippets/import_pypi.py:19:52     - Unknown word (noclasses)  -- forma
 wasm/demo/snippets/import_pypi.py:20:58     - Unknown word (fmter)      -- hi, mom!')", lexer, fmter))
 wasm/demo/snippets/import_pypi.py:6:8       - Unknown word (whlimport)  -- import whlimport
 wasm/demo/snippets/import_pypi.py:8:1       - Unknown word (whlimport)  -- whlimport.setup()
-wasm/notebook/package.json:18:10     - Unknown word (lezer)      -- "lezer-loader": "^0.3.0",
-wasm/notebook/package.json:34:21     - Unknown word (Liddle)     -- "author": "Ryan Liddle",
-wasm/notebook/package.json:9:10      - Unknown word (katex)      -- "katex": "^0.19.0",
+wasm/notebook/package.json:16:11     - Unknown word (lezer)      -- "@lezer/common": "^1.5.7",
+wasm/notebook/package.json:17:11     - Unknown word (lezer)      -- "@lezer/highlight": "^1.2.5
+wasm/notebook/package.json:20:10     - Unknown word (katex)      -- "katex": "^0.19.0",
+wasm/notebook/package.json:29:10     - Unknown word (lezer)      -- "lezer-loader": "^0.3.0",
+wasm/notebook/package.json:45:21     - Unknown word (Liddle)     -- "author": "Ryan Liddle",
 wasm/notebook/snippets/python-markdown-math.txt:50:8      - Unknown word (Bmatrix)    -- \begin{Bmatrix}
 wasm/notebook/snippets/python-markdown-math.txt:53:6      - Unknown word (Bmatrix)    -- \end{Bmatrix}
-wasm/notebook/src/index.js:142:5     - Unknown word (pyvm)       -- let pyvm = null;
-wasm/notebook/src/index.js:171:9     - Unknown word (pyvm)       -- if (pyvm) {
-wasm/notebook/src/index.js:172:9     - Unknown word (pyvm)       -- pyvm.destroy();
-wasm/notebook/src/index.js:173:9     - Unknown word (pyvm)       -- pyvm = null;
-wasm/notebook/src/index.js:175:5     - Unknown word (pyvm)       -- pyvm = rp.vmStore.init('notebook
-wasm/notebook/src/index.js:20:10     - Unknown word (iomd)       -- import { iomdParser } from './parse
-wasm/notebook/src/index.js:230:22    - Unknown word (iomd)       -- let parsedCode = iomdParser(mainCode);
-wasm/notebook/src/index.js:9:25      - Unknown word (stex)       -- import 'codemirror/mode/stex/stex';
-wasm/notebook/src/index.js:9:30      - Unknown word (stex)       -- codemirror/mode/stex/stex';
+wasm/notebook/src/index.js:11:10     - Unknown word (iomd)       -- import { iomdParser } from './parse
+wasm/notebook/src/index.js:126:5     - Unknown word (pyvm)       -- let pyvm = null;
+wasm/notebook/src/index.js:155:9     - Unknown word (pyvm)       -- if (pyvm) {
+wasm/notebook/src/index.js:156:9     - Unknown word (pyvm)       -- pyvm.destroy();
+wasm/notebook/src/index.js:157:9     - Unknown word (pyvm)       -- pyvm = null;
+wasm/notebook/src/index.js:159:5     - Unknown word (pyvm)       -- pyvm = rp.vmStore.init('notebook
+wasm/notebook/src/index.js:214:22    - Unknown word (iomd)       -- let parsedCode = iomdParser(mainCode);
+wasm/notebook/src/language.js:11:10     - Unknown word (stex)       -- import { stex } from '@codemirror
+wasm/notebook/src/language.js:11:53     - Unknown word (stex)       -- codemirror/legacy-modes/mode/stex';
+wasm/notebook/src/language.js:12:63     - Unknown word (lezer)      -- parseMixed } from '@lezer/common';
+wasm/notebook/src/language.js:13:35     - Unknown word (lezer)      -- styleTags, tags } from '@lezer/highlight';
+wasm/notebook/src/language.js:15:10     - Unknown word (iomd)       -- import { iomdParser } from './parse
+wasm/notebook/src/language.js:22:33     - Unknown word (stex)       -- StreamLanguage.define(stex).parser,
+wasm/notebook/src/language.js:48:60     - Unknown word (iomd)       -- way it is run, see `iomdParser`.
+wasm/notebook/src/language.js:77:57     - Unknown word (iomd)       -- startLine, endLine } of iomdParser(text)) {
 wasm/notebook/src/parse.js:19:17     - Unknown word (iomd)       -- export function iomdParser(fullIomd) {
 wasm/notebook/src/parse.js:19:32     - Unknown word (Iomd)       -- function iomdParser(fullIomd) {
 wasm/notebook/src/parse.js:20:11     - Unknown word (iomd)       -- const iomdLines = fullIomd.split
 wasm/notebook/src/parse.js:20:27     - Unknown word (Iomd)       -- const iomdLines = fullIomd.split('\n');
-wasm/notebook/src/parse.js:51:29     - Unknown word (iomd)       -- (const [i, line] of iomdLines.entries()) {
-wasm/notebook/src/parse.js:84:15     - Unknown word (iomd)       -- pushChunk(iomdLines.length);
-wasm/notebook/src/process.js:20:21     - Unknown word (Katex)      -- // Render Math with Katex
-wasm/notebook/src/process.js:23:12     - Unknown word (katex)      -- return katex.renderToString(math
-wasm/notebook/src/process.js:28:20     - Unknown word (pyvm)       -- function runPython(pyvm, code, error) {
-wasm/notebook/src/process.js:30:9      - Unknown word (pyvm)       -- pyvm.exec(code);
+wasm/notebook/src/parse.js:47:29     - Unknown word (iomd)       -- (const [i, line] of iomdLines.entries()) {
+wasm/notebook/src/parse.js:80:15     - Unknown word (iomd)       -- pushChunk(iomdLines.length);
+wasm/notebook/src/process.js:16:21     - Unknown word (Katex)      -- // Render Math with Katex
+wasm/notebook/src/process.js:19:12     - Unknown word (katex)      -- return katex.renderToString(math
+wasm/notebook/src/process.js:24:20     - Unknown word (pyvm)       -- function runPython(pyvm, code, error) {
+wasm/notebook/src/process.js:26:9      - Unknown word (pyvm)       -- pyvm.exec(code);
 wasm/notebook/src/process.js:7:20      - Unknown word (katex)      -- import katex from 'katex';
 wasm/notebook/src/process.js:7:8       - Unknown word (katex)      -- import katex from 'katex';
 wasm/notebook/src/process.js:8:20      - Unknown word (katex)      -- import 'katex/dist/katex.min.css';
 wasm/notebook/src/process.js:8:9       - Unknown word (katex)      -- import 'katex/dist/katex.min.css'
+wasm/notebook/src/theme.js:3:24      - Unknown word (lezer)      -- import { tags } from '@lezer/highlight';
 wasm/tests/conftest.py:93:5      - Unknown word (wdriver)    -- def wdriver(request):
 wasm/tests/test_demo.py:19:15     - Unknown word (wdriver)    -- def test_demo(wdriver, script, output):
 wasm/tests/test_demo.py:21:21     - Unknown word (wdriver)    -- script_output = wdriver.execute_script(script
+wasm/tests/test_demo.py:26:26     - Unknown word (wdriver)    -- test_stdstream_write(wdriver, stream):
+wasm/tests/test_demo.py:44:12     - Unknown word (wdriver)    -- assert wdriver.execute_script(script
+wasm/tests/test_demo.py:52:32     - Unknown word (wdriver)    -- stdstream_replacement(wdriver, stream):
+wasm/tests/test_destroy.py:1:9       - Unknown word (wdriver)    -- def run(wdriver, script):
+wasm/tests/test_destroy.py:23:28     - Unknown word (wdriver)    -- test_destroy_finalizes(wdriver):
+wasm/tests/test_destroy.py:25:9      - Unknown word (wdriver)    -- wdriver,
+wasm/tests/test_destroy.py:53:30     - Unknown word (wdriver)    -- destroy_in_callback(wdriver):
+wasm/tests/test_destroy.py:6:12      - Unknown word (wdriver)    -- return wdriver.execute_script(
 wasm/tests/test_exec_mode.py:1:20      - Unknown word (wdriver)    -- def test_eval_mode(wdriver):
 wasm/tests/test_exec_mode.py:2:12      - Unknown word (wdriver)    -- assert wdriver.execute_script("return
 wasm/tests/test_exec_mode.py:5:20      - Unknown word (wdriver)    -- def test_exec_mode(wdriver):

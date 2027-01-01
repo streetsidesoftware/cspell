@@ -16,15 +16,15 @@ let lastPnP: PnPSettings = defaultPnPSettings;
  * @returns
  */
 export function normalizePnPSettings(settings: PnPSettingsOptional | CSpellSettings): PnPSettings {
-    if (equal(lastPnP, settings)) return lastPnP;
-    if (equal(defaultPnPSettings, settings)) return defaultPnPSettings;
+    if (isEqualPnPSettings(lastPnP, settings)) return lastPnP;
+    if (isEqualPnPSettings(defaultPnPSettings, settings)) return defaultPnPSettings;
     const { usePnP, pnpFiles } = settings;
     return (lastPnP = clean({ usePnP, pnpFiles }));
 }
 
-function equal(a: PnPSettingsOptional, b: PnPSettingsOptional): boolean {
+export function isEqualPnPSettings(a: PnPSettingsOptional | undefined, b: PnPSettingsOptional | undefined): boolean {
     return (
         a === b ||
-        (a.usePnP === b.usePnP && (a.pnpFiles === b.pnpFiles || a.pnpFiles?.join('|') === b.pnpFiles?.join('|')))
+        (a?.usePnP === b?.usePnP && (a?.pnpFiles === b?.pnpFiles || a?.pnpFiles?.join('|') === b?.pnpFiles?.join('|')))
     );
 }

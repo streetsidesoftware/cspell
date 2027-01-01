@@ -34,7 +34,7 @@ export default mergeConfig(
                     'coverage',
                     'dist/**',
                     'esm/**',
-                    'tools/**',
+                    'scripts/**',
                     'fixtures/**',
                     'lib/**',
                     'vitest*',

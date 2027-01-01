@@ -1,1 +1,1 @@
-rootword namedword envword folderword
+rootword specifiedword envword folderword

@@ -44,7 +44,8 @@ For a change:
 
 **Suggest a design first** when an answer has more than one reasonable option with lasting effects, for example a
 name other options will follow, a new object shape, a default that changes what gets flagged, or new merge behavior.
-Say so in one line, offer the `feature-design` skill, and let the user decide. Continue here once the design is decided.
+Stop here, say so, offer the `feature-design` skill, and wait for the user's answer. Don't continue building while you
+wait. Continue here once the design is agreed, or the user declines one.
 
 Record the answers. They go into the PR description in step 5.
 

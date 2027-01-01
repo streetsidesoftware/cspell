@@ -28,6 +28,7 @@ export type {
     CSpellConfigFile,
     DictionaryDefinitionInfo,
     DictionaryReferenceCollection,
+    IConfigLoader,
     ICSpellConfigFile,
     ImportFileRefWithError,
     RootFolderOptions,
@@ -51,7 +52,6 @@ export {
     getDefaultConfigLoader,
     getDefaultSettings,
     getDictionaryDefinitionInfo,
-    getGlobalSettings,
     getGlobalSettingsAsync,
     getSources,
     ImportError,
@@ -123,7 +123,6 @@ export {
 export {
     asyncIterableToArray,
     readFileText as readFile,
-    readFileTextSync as readFileSync,
     writeToFile,
     writeToFileIterable,
     writeToFileIterableP,
