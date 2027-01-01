@@ -56,7 +56,7 @@ to.
 ## Generated files
 
 Never edit a generated file by hand. Change its source, then run `pnpm run build`, or let a workflow regenerate it after
-the merge. Some generated files say so at the top, but most don't.
+the merge. Some generated files say so at the top, but not all.
 
 - Update snapshots with `pnpm run test:update-snapshots`.
 - In a README, the text between `@@inject` markers is generated.
@@ -110,8 +110,7 @@ PRs to update dependencies, dictionaries, and generated files. For the release w
 
 When adding or changing a workflow:
 
-- Pick the setup action that fits. `setup` also installs the dependencies. For the others, the `description` says
-  when to use it.
+- Pick the setup action that fits. Each one's `description` says what it does.
 - Add `workflow_dispatch` when possible, so it can be run by hand.
 - Add `workflow_call` only to a new workflow, and only if it has no `concurrency` section: in a called workflow,
   `github.workflow` is the caller's name, so the groups can collide. Don't add it to existing workflows.
