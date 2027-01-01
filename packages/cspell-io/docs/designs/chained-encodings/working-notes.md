@@ -45,6 +45,20 @@ source of truth.
   - The descriptions of [#9931], [#9981], and [#9984] are all in the release notes, so they must not contradict each
     other.
 
+## Open
+
+None of these is decided or started.
+
+- Where a file name that ends in `.gz` gets compressed. Today it is in the Node.js version of `CSpellIO`, and
+  `writeToFile` has its own check. In-memory files, `data:` URLs, and other providers don't compress. The design says
+  that `cspell-io` compresses when it stores the file itself, which isn't so for the first two.
+- `readFileText` and `getStat` still use the default `CSpellIO`, not the default virtual file system. `getStat` returns
+  an error, and `stat` throws it. `cspell-lib` exports `readFileText` as `readFile`.
+- The functions that [#9987] deprecates have to be removed in a later version. `cspell-lib` exports four of them by
+  name.
+- The error for an unsupported request names `encoding`, but not `encodingChain`.
+- `readFile` and `writeFile` of a provider have no doc comments.
+
 ## Ideas for later
 
 - A capability flag, for `CSpellIO` or a provider that supports chains itself. The virtual file system then doesn't
@@ -193,8 +207,9 @@ how it was before [#9984].
   file system writes it as UTF-8. With the design, both write it as UTF-16. Nothing in cspell writes such a string.
 - The virtual file system passes the content and its encoding to a registered provider as they are. The default provider
   drops the encoding. The design changes both.
-- Writing a string to a `data:` URL ignores its encoding, unless the name ends in `.gz`. Only `CSpellIO` writes to a
-  `data:` URL, so that stays as it is. Nothing in cspell writes a string with an encoding there.
+- When `CSpellIO` writes a string to a `data:` URL, it ignores the encoding, unless the name ends in `.gz`. That stays
+  as it is. Nothing in cspell writes a string with an encoding there. Since [#9986], the virtual file system has its
+  own provider for `data:` URLs. It gets bytes like any other provider, so there the encoding is used.
 
 ### Edge cases
 
@@ -221,3 +236,5 @@ special case. It also needed a rule for compressed content inside base64.
 [#9977]: https://github.com/streetsidesoftware/cspell/pull/9977
 [#9981]: https://github.com/streetsidesoftware/cspell/pull/9981
 [#9984]: https://github.com/streetsidesoftware/cspell/pull/9984
+[#9986]: https://github.com/streetsidesoftware/cspell/pull/9986
+[#9987]: https://github.com/streetsidesoftware/cspell/pull/9987
