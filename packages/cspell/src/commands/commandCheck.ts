@@ -59,9 +59,11 @@ async function processRequestAnsi(files: string[], options: CheckCommandOptions)
         if (filename === undefined) throw error;
         logFileHeader(filename);
         if (error) {
-            const message = toMessage(error);
-            console.error(`${message} "${filename}"`);
-            throw new CheckFailed(message, 1);
+            const errorText = isFileNotFound(error)
+                ? `File not found "${filename}"`
+                : `Failed to check "${filename}": ${error.message}`;
+            console.error(errorText);
+            throw new CheckFailed(errorText, 1);
         }
         for (const item of result.items) {
             const fn =
@@ -116,5 +118,9 @@ async function processRequestJSON(files: string[], options: CheckCommandOptions)
 }
 
 function toMessage(error: NodeError): string {
-    return error.code === 'ENOENT' ? 'File not found' : String(error);
+    return isFileNotFound(error) ? 'File not found' : String(error);
+}
+
+function isFileNotFound(error: NodeError): boolean {
+    return error.code === 'ENOENT';
 }
