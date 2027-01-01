@@ -50,9 +50,6 @@ export interface VFileSystemCore {
      *
      * Compressed content is recognized, so `gzip` can be left out at the end.
      *
-     * The `url` of a file that is read from a `data:` URL doesn't have the data, such as
-     * `data:text/plain;filename=words.txt`. The data is only in `content`.
-     *
      * @example
      * const file = await fs.readFile(url, 'utf8, gzip, base64');
      * const text = file.getText();
