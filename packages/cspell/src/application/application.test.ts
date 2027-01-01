@@ -71,7 +71,7 @@ describe('Validate the Application', () => {
         expect(reporter.debugCount).toBe(0);
         expect(reporter.runResult).toEqual(result);
         expect(result.files).toBe(1);
-        expect(consoleSpy).toHaveBeenCalledWith(expect.stringMatching(/Elapsed Time:/));
+        expect(consoleSpy).toHaveBeenCalledWith('Elapsed Time: %sms', expect.any(String));
         return;
     });
 
@@ -138,7 +138,7 @@ describe('Validate the Application', () => {
         expect(reporter.log.some((line) => line.includes('Config Files Found') && line.includes('None found'))).toBe(
             true,
         );
-        expect(consoleSpy).toHaveBeenCalledWith(expect.stringMatching(/Elapsed Time:/));
+        expect(consoleSpy).toHaveBeenCalledWith('Elapsed Time: %sms', expect.any(String));
         return;
     });
 
@@ -172,7 +172,7 @@ describe('Validate the Application', () => {
         );
 
         expect(reporter.issues[0].text).toBe('baddword'); // cspell:disable-line
-        expect(consoleSpy).toHaveBeenCalledWith(expect.stringMatching(/Elapsed Time:/));
+        expect(consoleSpy).toHaveBeenCalledWith('Elapsed Time: %sms', expect.any(String));
         return;
     });
 
@@ -610,7 +610,7 @@ describe('Validate the Application', () => {
         expect(reporter.debugCount).toBeGreaterThan(0);
         expect(reporter.issues.map((i) => i.text)).toEqual(['texxt']);
         expect(reporter.runResult).toEqual(result);
-        expect(consoleSpy).toHaveBeenCalledWith(expect.stringMatching(/Elapsed Time:/));
+        expect(consoleSpy).toHaveBeenCalledWith('Elapsed Time: %sms', expect.any(String));
     });
 });
 

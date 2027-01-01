@@ -7,7 +7,7 @@ describe('featureFlags', () => {
     test('Unknown flag', () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
         parseFeatureFlags(['unknown-flag']);
-        expect(warn).toHaveBeenCalledWith('Unknown flag: "unknown-flag"');
+        expect(warn).toHaveBeenCalledWith('Unknown flag: "%s"', 'unknown-flag');
     });
 
     test.each`

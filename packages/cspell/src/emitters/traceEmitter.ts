@@ -32,10 +32,10 @@ export function emitTraceResults(
     options: EmitTraceOptions,
 ): void {
     const report = calcTraceResultsReport(word, found, results, options);
-    console.log(report.table);
+    console.log('%s', report.table);
     if (report.errors) {
         console.error('Errors:');
-        console.error(report.errors);
+        console.error('%s', report.errors);
     }
 }
 
@@ -53,7 +53,7 @@ export function calcTraceResultsReport(
     const col = new Intl.Collator();
     results.sort((a, b) => col.compare(a.dictName, b.dictName));
 
-    options.showWordFound && console.log(`${options.prefix || ''}${word}: ${found ? 'Found' : 'Not Found'}`);
+    options.showWordFound && console.log('%s%s: %s', options.prefix || '', word, found ? 'Found' : 'Not Found');
     const header = emitHeader(options.dictionaryPathFormat !== 'hide');
     const rows = results.map((r) => emitTraceResult(r, options));
 

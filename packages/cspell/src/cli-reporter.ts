@@ -229,7 +229,7 @@ export function getReporter(options: ReporterOptions, config?: CSpellReporterCon
     const consoleError = (msg: string) => stderr.writeLine(msg);
 
     function createInfoLog(wrap: (s: string) => string): (msg: string) => void {
-        return (msg: string) => console.info(wrap(msg));
+        return (msg: string) => console.info('%s', wrap(msg));
     }
 
     const emitters: InfoEmitter = {
@@ -270,7 +270,7 @@ export function getReporter(options: ReporterOptions, config?: CSpellReporterCon
         }
         const detail = debug ? error : error.message;
         const errorText = detail
-            ? formatWithOptions({ colors: stderr.stream.hasColors?.() }, stderr.chalk.red(`${message}:`), detail)
+            ? formatWithOptions({ colors: stderr.stream.hasColors?.() }, '%s', stderr.chalk.red(`${message}:`), detail)
             : stderr.chalk.red(message);
         errorCollection?.push(errorText);
         consoleError(errorText);

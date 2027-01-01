@@ -325,7 +325,7 @@ async function action(this: Command, fileGlobs: string[], cliOptions: LinterCliC
     const skippedFiles = result.skippedFiles || 0;
     if (mustFindFiles && result.files <= skippedFiles) {
         if (!options.silent) {
-            console.error(`No files found to check${skippedFiles ? ` (${skippedFiles} skipped)` : ''}.`);
+            console.error('No files found to check%s.', skippedFiles ? ` (${skippedFiles} skipped)` : '');
         }
         throw new CheckFailed('no files found', 1);
     }

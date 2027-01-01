@@ -23,7 +23,7 @@ export function commandLink(prog: Command): Command {
         .action(async () => {
             const imports = await listGlobalImports();
             const table = listGlobalImportsResultToTable(imports.list);
-            tableToLines(table).forEach((line) => console.log(line));
+            tableToLines(table).forEach((line) => console.log('%s', line));
             return;
         });
 
@@ -35,7 +35,7 @@ export function commandLink(prog: Command): Command {
             const r = await addPathsToGlobalImports(dictionaries);
             const table = addPathsToGlobalImportsResultToTable(r);
             console.log('Adding:');
-            tableToLines(table).forEach((line) => console.log(line));
+            tableToLines(table).forEach((line) => console.log('%s', line));
             if (r.error) {
                 throw new CheckFailed(r.error, 1);
             }
@@ -52,7 +52,7 @@ export function commandLink(prog: Command): Command {
             if (r.error) {
                 throw new CheckFailed(r.error, 1);
             }
-            r.removed.map((f) => console.log(f));
+            r.removed.map((f) => console.log('%s', f));
             return;
         });
 

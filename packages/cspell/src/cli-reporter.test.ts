@@ -136,6 +136,13 @@ describe('cli-reporter errors', () => {
         expect(lines.join('')).toBe('Linter\n');
     });
 
+    test('shows a label with a % as it is', () => {
+        const lines = captureStderr();
+        const reporter = getReporter({ fileGlobs: [], progress: false });
+        reporter.error('Failed to process "100%done.md"', new Error('Unable to parse'));
+        expect(lines.join('')).toBe('Failed to process "100%done.md": Unable to parse\n');
+    });
+
     test('shows the label and the whole error with debug', () => {
         const lines = captureStderr();
         const reporter = getReporter({ fileGlobs: [], progress: false, debug: true });
