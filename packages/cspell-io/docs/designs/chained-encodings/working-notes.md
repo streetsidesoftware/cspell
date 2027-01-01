@@ -44,18 +44,18 @@ source of truth.
   - [#9984] changed more of what it says about a read, and about providers.
   - The descriptions of [#9931], [#9981], and [#9984] are all in the release notes, so they must not contradict each
     other.
+- [ ] Remove the functions that [#9987] deprecates, in a later version. `cspell-lib` exports four of them by name.
 
 ## Open
 
 None of these is decided or started.
 
 - Where a file name that ends in `.gz` gets compressed. Today it is in the Node.js version of `CSpellIO`, and
-  `writeToFile` has its own check. In-memory files, `data:` URLs, and other providers don't compress. The design says
-  that `cspell-io` compresses when it stores the file itself, which isn't so for the first two.
+  `writeToFile` has its own check. In the virtual file system, in-memory files, `data:` URLs, and other providers don't
+  compress. The design says that `cspell-io` compresses when it stores the file itself, which isn't so for the first
+  two.
 - `readFileText` and `getStat` still use the default `CSpellIO`, not the default virtual file system. `getStat` returns
   an error, and `stat` throws it. `cspell-lib` exports `readFileText` as `readFile`.
-- The functions that [#9987] deprecates have to be removed in a later version. `cspell-lib` exports four of them by
-  name.
 - The error for an unsupported request names `encoding`, but not `encodingChain`.
 - `readFile` and `writeFile` of a provider have no doc comments.
 
@@ -110,8 +110,8 @@ None of these is decided or started.
   in the reference is the host's. After a write to a `.gz` file, the chain doesn't say `gzip`, because a read recognizes
   it.
 - A write to a file whose name ends in `.gz` still compresses the content, unless it already is compressed, as today. It
-  keeps using `node:zlib` for that. Only the Node.js version of `CSpellIO` does it, and it keeps working in versions of
-  Bun that don't have `CompressionStream`.
+  keeps using `node:zlib` for that. Only the Node.js version of `CSpellIO` and `writeToFile` do it, and it keeps working
+  in versions of Bun that don't have `CompressionStream`.
 
 ## Decisions
 
