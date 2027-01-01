@@ -57,6 +57,8 @@ export interface CheckTextInfo {
      *
      * The text is still checked, without the parts of the config that have problems.
      *
+     * Dictionary files that can't be opened are not included.
+     *
      * Only set when there were problems.
      */
     errors?: Error[] | undefined;
