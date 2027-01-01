@@ -60,9 +60,7 @@
     "!**/test/**"
   ],
   "scripts": {
-    "build": "pnpm run build:lib && pnpm run build:api && pnpm run check:types",
-    "build:api": "shx cp dist/index.d.ts api/api.d.ts",
-    "build:lib": "tsdown",
+    "build": "tsdown && pnpm run check:types",
     "check:types": "tsc -p .",
     "clean": "shx rm -rf dist temp coverage \"*.tsbuildInfo\"",
     "clean-build": "pnpm run clean && pnpm run build",
