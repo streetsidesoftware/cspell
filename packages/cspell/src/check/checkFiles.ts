@@ -7,7 +7,7 @@ import type { BaseOptions, LegacyOptions } from '../options.js';
 import { fixLegacy } from '../options.js';
 import type { InitialConfig } from '../request/index.js';
 import { determineInitialConfig } from '../request/index.js';
-import { ApplicationError, ConfigReadError, toError } from '../util/errors.js';
+import { ApplicationError, assertOrThrow, ConfigReadError, toError } from '../util/errors.js';
 import * as util from '../util/util.js';
 
 /**
@@ -75,7 +75,8 @@ async function checkFileWithConfig(filename: string, config: CheckConfig): Promi
     const fileInfo = await readFileInfo(filename);
     const doc = fileInfoToDocument(fileInfo, config.languageId, config.locale);
     const result = await checkTextDocument(doc, config.checkOptions, config.settings);
-    if (result.errors) throw new ConfigReadError(result.errors);
+    const { errors = [] } = result;
+    assertOrThrow(!errors.length, ConfigReadError, errors);
     return result;
 }
 
