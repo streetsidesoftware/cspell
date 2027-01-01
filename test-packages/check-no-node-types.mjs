@@ -3,6 +3,8 @@
  * Type-checks `no-node.mts` in the current directory with the settings in `tsconfig.no-node.json`, including the type
  * declarations of every package it imports. Fails if there are any errors, or if `@types/node` got loaded anyway, for
  * example through a `/// <reference types="node" />` in a dependency.
+ * Nothing checks that every package is covered: import each new public package or entry point in a `no-node.mts`, such as
+ * the one in `published-types/test-no-node-types`.
  * Usage, from a test package: node ../../check-no-node-types.mjs
  */
 

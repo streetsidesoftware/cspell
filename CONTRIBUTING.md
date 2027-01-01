@@ -36,7 +36,8 @@ pull request, see [Development](./docs/development.md).
 ## Docs for contributors
 
 - [Development](./docs/development.md): setting up, checks before a pull request, spelling
-- [Build and packaging](./docs/build-and-packaging.md): workspace layout, tooling, commands, generated files, CI
+- [Build and packaging](./docs/build-and-packaging.md): an overview of the workspace layout, tooling, commands,
+  generated files, and CI
 - [Pull requests](./docs/pull-requests.md): the title's type, the body, and what goes in the release notes
 - [Code style](./docs/code-style.md): formatting, invisible characters
 - [Writing comments](./docs/writing-comments.md): comments and doc comments, public and internal

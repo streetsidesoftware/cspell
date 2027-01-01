@@ -16,10 +16,15 @@
         "noUnusedLocals": false, // This is picked up by eslint
         "noUnusedParameters": false, // This is picked up by eslint
         "sourceMap": true,
+        // Check dependencies' type declarations too. Override it only in a project whose third-party package ships
+        // declarations with errors, and name that package in a comment.
         "skipLibCheck": false,
         "strictNullChecks": true,
         "strictFunctionTypes": true,
         "strict": true,
+        // The source can use Node.js types, but the published type declarations must not: users may not have
+        // `@types/node`. Keep `Buffer`, `NodeJS.*`, and `node:*` types out of exported signatures, and declare a local
+        // type with the same shape instead. `test-packages/check-no-node-types.mjs` checks this.
         "types": ["node"]
     }
 }
