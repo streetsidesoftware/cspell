@@ -45,7 +45,7 @@ export async function* suggestions(
         yield* results;
     } catch (e) {
         if (!(e instanceof SuggestionError)) throw e;
-        console.error(e.message);
+        console.error('%s', e.message);
         process.exitCode = 1;
     }
 }

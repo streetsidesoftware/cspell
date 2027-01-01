@@ -26,10 +26,10 @@ const maxWidth = 120;
 
 export function emitListDictionariesResults(results: ListDictionariesResult[], options: EmitDictOptions): void {
     const report = calcListDictsResultsReport(results, options);
-    console.log(report.table);
+    console.log('%s', report.table);
     if (report.errors) {
         console.error('Errors:');
-        console.error(report.errors);
+        console.error('%s', report.errors);
     }
 }
 

@@ -20,7 +20,7 @@ export function parseFeatureFlags(
         try {
             featureFlags.setFlag(name, value);
         } catch {
-            console.warn(`Unknown flag: "${name}"`);
+            console.warn('Unknown flag: "%s"', name);
         }
     }
 

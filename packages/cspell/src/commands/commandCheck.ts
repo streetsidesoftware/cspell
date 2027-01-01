@@ -62,7 +62,7 @@ async function processRequestAnsi(files: string[], options: CheckCommandOptions)
             const errorText = isFileNotFound(error)
                 ? `File not found "${filename}"`
                 : `Failed to check "${filename}": ${error.message}`;
-            console.error(errorText);
+            console.error('%s', errorText);
             throw new CheckFailed(errorText, 1);
         }
         for (const item of result.items) {
@@ -83,7 +83,7 @@ async function processRequestAnsi(files: string[], options: CheckCommandOptions)
 }
 
 function logFileHeader(filename: string): void {
-    console.log(chalk.yellowBright(`Check file: ${filename}`));
+    console.log('%s', chalk.yellowBright(`Check file: ${filename}`));
     console.log();
 }
 
@@ -103,7 +103,7 @@ async function processRequestJSON(files: string[], options: CheckCommandOptions)
         if (error) {
             const message = toMessage(error);
             results.push({ filename, error: message });
-            console.log(JSON.stringify(results, undefined, 2));
+            console.log('%s', JSON.stringify(results, undefined, 2));
             throw new CheckFailed(message, 1);
         }
         const { items } = result;
@@ -113,7 +113,7 @@ async function processRequestJSON(files: string[], options: CheckCommandOptions)
         }
     }
 
-    console.log(JSON.stringify(results, undefined, 2));
+    console.log('%s', JSON.stringify(results, undefined, 2));
     return issueCount;
 }
 

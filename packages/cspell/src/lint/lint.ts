@@ -87,7 +87,7 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
     await reporter.result(lintResult);
     const elapsed = timer();
     if (getFeatureFlags().getFlag('timer') || verboseLevel >= 1 || cfg.options.showPerfSummary) {
-        console.error(`Elapsed Time: ${elapsed.toFixed(2)}ms`);
+        console.error('Elapsed Time: %sms', elapsed.toFixed(2));
     }
     return lintResult;
 
