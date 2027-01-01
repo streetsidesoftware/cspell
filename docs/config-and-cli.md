@@ -65,7 +65,6 @@ pnpm test
 
 - The build regenerates both `cspell.schema.json` files and `packages/cspell-types/api/index.d.mts`, and
   `packages/cspell-lib/api/api.d.ts` if the change reaches its API. Commit them.
-- `pnpm test` ends with `test-schema`, which fails if the schema is out of date.
 - Don't edit `website/docs/Configuration/auto_properties.md`. The Build Docs workflow regenerates it after merge.
 - If the option needs more than its description, update or add a hand-written page in `website/docs/Configuration/`.
 
