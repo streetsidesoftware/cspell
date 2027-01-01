@@ -15,7 +15,7 @@ source of truth.
 - File resources understand chains ([#9981]).
 - The virtual file system uses chains to read and write ([#9984]). That pull request also added `createFileReference`
   and the public `with`.
-- What is left is encoding and decoding in a browser, and the description of [#9931].
+- What is left is encoding and decoding in a browser.
 
 ## To do
 
@@ -38,7 +38,8 @@ source of truth.
   - [x] `getText()` doesn't decode, and doesn't use the encoding of the file resource ([#9981]).
   - [x] `cspell-gitignore` stops naming `utf8` when it reads `.gitignore` and `.gitmodules`. It doesn't know their
         encoding. A UTF-16 `.gitignore` with a byte order mark works today, and keeps working ([#9974]).
-- [ ] Update the description of [#9931] before the next release. It is used in the release notes.
+- [x] Update the descriptions of [#9931] and [#9981] before the next release. They are used in the release notes, so
+      they describe the release, not the code of those pull requests.
   - After [#9975] and [#9981], these parts are different: a read with `CSpellIO`, which includes the error for a damaged
     file, `getText()`, `getBytes()`, gzip inside base64, the encoding after a read, and a text encoding that is named.
   - [#9984] changed more of what it says about a read, and about providers.
