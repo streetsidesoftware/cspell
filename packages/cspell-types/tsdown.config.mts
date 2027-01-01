@@ -18,6 +18,7 @@ const config: UserConfig[] = createConfig([
         format: ['esm'],
         fixedExtension: false,
         dts: { dtsOnly: true, sourcemap: false },
+        banner: '// This file is generated from the files in src/, by tsdown.config.mts',
         clean: true,
     },
     {
@@ -27,6 +28,7 @@ const config: UserConfig[] = createConfig([
         format: ['esm'],
         fixedExtension: false,
         dts: { dtsOnly: true, sourcemap: false },
+        banner: '// This file is generated from the files in src/, by tsdown.config.mts',
         clean: true,
     },
 ]);

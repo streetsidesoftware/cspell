@@ -1,3 +1,4 @@
+// This file is generated from the files in src/, by tsdown.config.mts
 /**
  * Binary data for CSpellVFS file.
  * This can be exported by a JavaScript based CSpell Configuration file.
