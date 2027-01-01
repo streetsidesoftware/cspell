@@ -145,7 +145,7 @@ describe('Validate PnPLoader', () => {
     });
 });
 
-// Needs the Yarn test projects to be installed first: `pnpm run setup-yarn`.
+// Needs the Yarn test projects to be installed first: `pnpm run setup-yarn`, which needs Corepack.
 describe.runIf(process.env['CSPELL_TEST_YARN'])('Validate PnPLoader with Yarn', () => {
     test('load Yarn .pnp.cjs files and resolve dictionaries', async () => {
         const loader = pnpLoader();
