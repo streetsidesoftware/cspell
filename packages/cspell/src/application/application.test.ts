@@ -64,14 +64,14 @@ describe('Validate the Application', () => {
         const options = { ...sampleOptions, verbose: true };
         const reporter = new InMemoryReporter();
         const lint = App.lint(files, options, reporter);
-        const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const consoleSpy = vi.spyOn(console.stderrChannel, 'write').mockImplementation(() => {});
         const result = await lint;
         expect(reporter.errorCount).toBe(0);
         expect(reporter.infoCount).toBe(0); // verbose is off, no info messages.
         expect(reporter.debugCount).toBe(0);
         expect(reporter.runResult).toEqual(result);
         expect(result.files).toBe(1);
-        expect(consoleSpy).toHaveBeenCalledWith(expect.stringMatching(/Elapsed Time:/));
+        expect(consoleSpy).toHaveBeenCalledWith(expect.stringMatching(/^Elapsed Time: \d+\.\d\dms\n$/));
         return;
     });
 
@@ -125,7 +125,7 @@ describe('Validate the Application', () => {
             verboseLevel: 2,
         };
 
-        const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const consoleSpy = vi.spyOn(console.stderrChannel, 'write').mockImplementation(() => {});
         const reporter = new InMemoryReporter();
         const result = await App.lint(files, options, reporter);
 
@@ -138,7 +138,7 @@ describe('Validate the Application', () => {
         expect(reporter.log.some((line) => line.includes('Config Files Found') && line.includes('None found'))).toBe(
             true,
         );
-        expect(consoleSpy).toHaveBeenCalledWith(expect.stringMatching(/Elapsed Time:/));
+        expect(consoleSpy).toHaveBeenCalledWith(expect.stringMatching(/^Elapsed Time: \d+\.\d\dms\n$/));
         return;
     });
 
@@ -157,7 +157,7 @@ describe('Validate the Application', () => {
             verboseLevel: 2,
         };
 
-        const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const consoleSpy = vi.spyOn(console.stderrChannel, 'write').mockImplementation(() => {});
         const reporter = new InMemoryReporter();
         const result = await App.lint(files, options, reporter);
 
@@ -172,7 +172,7 @@ describe('Validate the Application', () => {
         );
 
         expect(reporter.issues[0].text).toBe('baddword'); // cspell:disable-line
-        expect(consoleSpy).toHaveBeenCalledWith(expect.stringMatching(/Elapsed Time:/));
+        expect(consoleSpy).toHaveBeenCalledWith(expect.stringMatching(/^Elapsed Time: \d+\.\d\dms\n$/));
         return;
     });
 
@@ -600,7 +600,7 @@ describe('Validate the Application', () => {
                 We can ignore values within the text: badspellingintext
             `;
         vi.mocked(streamConsumers.text).mockImplementation(async () => text);
-        const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const consoleSpy = vi.spyOn(console.stderrChannel, 'write').mockImplementation(() => {});
 
         const lint = App.lint(files, options, reporter);
         const result = await lint;
@@ -610,7 +610,7 @@ describe('Validate the Application', () => {
         expect(reporter.debugCount).toBeGreaterThan(0);
         expect(reporter.issues.map((i) => i.text)).toEqual(['texxt']);
         expect(reporter.runResult).toEqual(result);
-        expect(consoleSpy).toHaveBeenCalledWith(expect.stringMatching(/Elapsed Time:/));
+        expect(consoleSpy).toHaveBeenCalledWith(expect.stringMatching(/^Elapsed Time: \d+\.\d\dms\n$/));
     });
 });
 

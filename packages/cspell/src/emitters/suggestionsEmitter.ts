@@ -9,7 +9,7 @@ export interface EmitSuggestionOptions {
     verbose?: number;
     lineWidth?: number;
     output?: {
-        log: (text: string) => void;
+        log: (format: string, ...params: unknown[]) => void;
     };
 }
 
@@ -29,7 +29,7 @@ export function emitSuggestionResult(result: TimedSuggestionsForWordResult, opti
     const rWord = reverseRtlText(word);
     const wordEx = rWord !== word ? ` (${chalk.yellow(rWord)})` : '';
 
-    output.log((word ? chalk.yellow(word) + wordEx : chalk.yellow('<empty>')) + ':' + elapsed);
+    output.log('%s:%s', word ? chalk.yellow(word) + wordEx : chalk.yellow('<empty>'), elapsed);
 
     if (!suggestions.length) {
         console.log(chalk.yellow(' <no suggestions>'));
@@ -62,12 +62,13 @@ export function emitSuggestionResult(result: TimedSuggestionsForWordResult, opti
             const ignore = sug.noSuggest ? chalk.yellow('N') : ' ';
             const strCost = padLeft(cost.toString(10), 4);
             const dicts = dictionaries.map((n) => chalk.gray(n)).join(', ');
-            output.log(` - ${formatWord(w, sug)}${padding} ${forbid}${ignore} - ${chalk.yellow(strCost)} ${dicts}`);
+            const text = `${formatWord(w, sug)}${padding} ${forbid}${ignore} - ${chalk.yellow(strCost)} ${dicts}`;
+            output.log(' - %s', text);
         }
     } else {
         const mappedSugs = suggestions.map((s) => ({ ...s, word: handleRtl(s.wordAdjustedToMatchCase || s.word) }));
         for (const r of mappedSugs) {
-            output.log(` - ${formatWordSingle(r)}`);
+            output.log(' - %s', formatWordSingle(r));
         }
     }
 }

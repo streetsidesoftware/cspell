@@ -30,7 +30,7 @@ Judge every entry by that reader. The rules are in `docs/pull-requests.md`.
 
 ### 1. Scope: one PR, or an audit
 
-- The user names a PR ("fix #9244's release note") → go to step 3.
+- The user specifies a PR ("fix #9244's release note") → go to step 3.
 - The user asks to review the upcoming release → do step 2 first.
 
 ### 2. Audit the upcoming release

@@ -81,7 +81,6 @@ pnpm run lint
 pnpm run check-spelling
 ```
 
-- `pnpm test` ends with `test-schema`, which fails if the schema is stale.
 - Check the diff: the option in both `cspell.schema.json` files, and in `packages/cspell-types/api/index.d.mts`.
   Nothing else generated should change, except `packages/cspell-lib/api/api.d.ts` if the change reaches its API.
 - Don't edit `website/docs/Configuration/auto_properties.md`: the Build Docs workflow regenerates it after merge.
