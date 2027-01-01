@@ -1,7 +1,7 @@
 # Code style
 
-Prettier and ESLint handle formatting and import order. The compiler settings, and the rules that go with them,
-are in [`tsconfig.json`](../tsconfig.json).
+Prettier and ESLint handle formatting and import order. The compiler settings are in
+[`tsconfig.json`](../tsconfig.json), with comments on the ones that need explaining.
 
 ## Comments
 

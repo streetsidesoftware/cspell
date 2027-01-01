@@ -52,8 +52,8 @@ git status --porcelain    # only intended changes
 Read the doc before changing that area. These are written for people.
 
 - [`docs/development.md`](docs/development.md): setting up, checks before a PR, spelling.
-- [`docs/build-and-packaging.md`](docs/build-and-packaging.md): an overview of the layout, tooling,
-  commands, generated files, bundled dictionaries, adding a package, and CI.
+- [`docs/build-and-packaging.md`](docs/build-and-packaging.md): an overview of the layout, tooling, commands,
+  generated files, bundled dictionaries, adding a package, and CI.
 - [`docs/config-and-cli.md`](docs/config-and-cli.md): adding or changing a config option or a CLI flag.
 - [`docs/pull-requests.md`](docs/pull-requests.md): PR titles and descriptions, and what goes in the release notes.
 - [`docs/releasing.md`](docs/releasing.md): release-drafter, labels, the Prepare Release PR, prerelease mode.

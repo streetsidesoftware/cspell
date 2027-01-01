@@ -1,7 +1,8 @@
 # Build and packaging
 
 An overview of how the monorepo is laid out, built, and tested. The details are in the code: in the scripts, the
-workflows, and the config files. For config options and CLI flags, see [Config options and CLI flags](./config-and-cli.md). For publishing, see [Releasing](./releasing.md).
+workflows, and the config files. For config options and CLI flags, see
+[Config options and CLI flags](./config-and-cli.md). For publishing, see [Releasing](./releasing.md).
 
 ## Workspace layout
 
@@ -46,7 +47,7 @@ pnpm --filter cspell... run build          # a package and its dependencies
 pnpm run build:prod                        # skip test-packages
 node ./bin.mjs lint <files>                # run the CLI from the repo
 pnpm run test:update-snapshots             # update snapshots, after a build
-pnpm run test:yarn                         # install and test the Yarn projects (needs network)
+pnpm run test:yarn                         # install and test the Yarn projects (needs network and Corepack)
 ```
 
 `pnpm run test-integrations` clones real repositories and needs network. CI runs it; run it locally only when you need
@@ -55,7 +56,11 @@ to.
 ## Generated files
 
 Never edit a generated file by hand. Change its source, then run `pnpm run build`, or let a workflow regenerate it after
-the merge. Many generated files say so at the top. In a README, the text between `@@inject` markers is generated.
+the merge. Some generated files say so at the top, but most don't.
+
+- Update snapshots with `pnpm run test:update-snapshots`.
+- In a README, the text between `@@inject` markers is generated.
+- The sponsor and footer text in `static/` is copied from another repository. A change made here is overwritten.
 
 `pnpm run build` should leave `git status` clean unless you changed the source of a generated file. If it doesn't,
 commit the regenerated file by path: CI fails when a build changes a committed file. If the output changes on every
@@ -105,7 +110,8 @@ PRs to update dependencies, dictionaries, and generated files. For the release w
 
 When adding or changing a workflow:
 
-- Pick the setup action that fits. Each one's `description` says when to use it.
+- Pick the setup action that fits. `setup` also installs the dependencies. For the others, the `description` says
+  when to use it.
 - Add `workflow_dispatch` when possible, so it can be run by hand.
 - Add `workflow_call` only to a new workflow, and only if it has no `concurrency` section: in a called workflow,
   `github.workflow` is the caller's name, so the groups can collide. Don't add it to existing workflows.
