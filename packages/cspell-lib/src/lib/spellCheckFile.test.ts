@@ -8,7 +8,12 @@ import type { ICSpellConfigFile } from 'cspell-config-lib';
 import { createRedirectProvider } from 'cspell-io';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
-import { pathPackageSamples, pathPackageSamplesURL, pathRepoTestFixtures } from '../test-util/index.mjs';
+import {
+    createTempFolder,
+    pathPackageSamples,
+    pathPackageSamplesURL,
+    pathRepoTestFixtures,
+} from '../test-util/index.mjs';
 import { extendExpect } from '../test-util/test.matchers.mjs';
 import type { Document } from './Document/index.js';
 import { fileToDocument, fileToTextDocument } from './Document/resolveDocument.js';
@@ -266,6 +271,43 @@ describe('Validate Uri assumptions', () => {
     `('URI assumptions uri: "$uri" $comment -- $expected', ({ uri, expected }: UriTestCase) => {
         const u = Uri.parse(uri);
         expect(u.toJSON()).toEqual(expect.objectContaining(expected));
+    });
+});
+
+describe('data: URLs', () => {
+    // cspell:ignore zzqwerd xxblorf nnotword
+    const embedded: CSpellUserSettings = {
+        dictionaryDefinitions: [
+            { name: 'embedded', path: `data:text/plain;filename=words.txt,${encodeURIComponent('zzqwerd\nxxblorf')}` },
+        ],
+        dictionaries: ['embedded'],
+    };
+    const text = 'zzqwerd xxblorf nnotword';
+
+    test('a dictionary embedded in the settings', async () => {
+        const doc = { uri: import.meta.url, text, languageId: 'plaintext' };
+        const result = await spellCheckDocument(doc, { noConfigSearch: true }, embedded);
+        expect(result.dictionaryErrors).toBeUndefined();
+        expect(result.issues.map((issue) => issue.text)).toEqual(['nnotword']);
+    });
+
+    test('a dictionary embedded in a config file', async () => {
+        const folder = await createTempFolder(import.meta.url, 'embedded');
+        const configFile = Path.join(folder, 'cspell.json');
+        const file = Path.join(folder, 'doc.txt');
+        await fs.writeFile(configFile, JSON.stringify(embedded));
+        await fs.writeFile(file, text);
+        const result = await spellCheckFile(file, { configFile, noConfigSearch: true }, {});
+        expect(result.errors).toBeUndefined();
+        expect(result.dictionaryErrors).toBeUndefined();
+        expect(result.issues.map((issue) => issue.text)).toEqual(['nnotword']);
+    });
+
+    test('a document', async () => {
+        const uri = 'data:text/plain;filename=doc.txt,hello%20nnotword';
+        const result = await spellCheckDocument({ uri }, { noConfigSearch: true }, {});
+        expect(result.errors).toBeUndefined();
+        expect(result.issues.map((issue) => issue.text)).toEqual(['nnotword']);
     });
 });
 

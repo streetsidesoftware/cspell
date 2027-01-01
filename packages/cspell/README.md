@@ -380,12 +380,12 @@ Use: [`cspell-cli`](https://github.com/streetsidesoftware/cspell-cli#setup-pre-c
 
 ## Compatibility
 
-CSpell runs in any of these:
+CSpell runs on any of these:
 
 <!--- @@inject: static/compatibility.md#values-file=versions:compatibility.json --->
 
 - Node.js `>=22.18.0`
-- Deno `>=2.3.7`
+- Deno `>=2.4.4`
 - Bun `>=1.3.3`
 
 <!--- @@inject-end: static/compatibility.md#values-file=versions:compatibility.json --->

@@ -8,6 +8,7 @@ import { gzip } from 'node:zlib';
 import type { Dispatcher, ServiceBus } from '@cspell/cspell-service-bus';
 import { createResponse, createResponseFail, isServiceResponseSuccess } from '@cspell/cspell-service-bus';
 
+import { decodeDataUrl, guessMimeType, toDataUrl } from '../../common/dataUrl.js';
 import { encodeString, isBinaryEncoding, isGZipped } from '../../common/encode-decode.js';
 import { CFileResource } from '../../common/index.js';
 import { arrayBufferViewToBuffer } from '../../common/nodeBuffer.js';
@@ -15,7 +16,6 @@ import { assert } from '../../errors/assert.js';
 import { toError } from '../../errors/index.js';
 import type { BufferEncoding, DirEntry, FileReference, Stats } from '../../models/index.js';
 import { FileType } from '../../models/index.js';
-import { decodeDataUrl, guessMimeType, toDataUrl } from '../../node/dataUrl.js';
 import { fetchURL } from '../../node/file/fetch.js';
 import { getStatHttp } from '../../node/file/stat.js';
 import { urlBasename } from '../../node/file/url.js';
@@ -178,7 +178,7 @@ const handleRequestFsWriteFileDataUrl = RequestFsWriteFile.createRequestHandler(
         if (url.protocol !== 'data:') return next(req);
         const gz = isGZipped(content);
         const baseFilename = fileResource.baseFilename || 'file.txt' + (gz ? '.gz' : '');
-        const mediaType = guessMimeType(baseFilename)?.mimeType || 'text/plain';
+        const mediaType = guessMimeType(baseFilename) || 'text/plain';
         const dataUrl = toDataUrl(content, mediaType, [['filename', baseFilename]]);
         // `toDataUrl` always writes a string as UTF-8.
         const encoding = typeof content === 'string' ? 'utf-8' : fileResource.encoding;

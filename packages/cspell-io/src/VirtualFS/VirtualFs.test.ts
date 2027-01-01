@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { isGZipped } from '../common/encode-decode.js';
 import { CFileResource, createTextFileResource } from '../common/index.js';
+import type { CSpellIO } from '../CSpellIO.js';
 import { getDefaultCSpellIO } from '../CSpellIONode.js';
 import { FileType } from '../models/Stats.js';
 import { toFileURL, urlBasename } from '../node/file/url.js';
@@ -568,6 +569,138 @@ describe('VirtualFs', () => {
         });
     });
 
+    describe('data: URLs', () => {
+        test.each`
+            url                                                        | content                  | baseFilename
+            ${'data:,hello'}                                           | ${'hello'}               | ${undefined}
+            ${'data:,apple,banana,cherry'}                             | ${'apple,banana,cherry'} | ${undefined}
+            ${'data:text/plain;filename=a.txt,1%0A2%20#%20a,%20b%0A3'} | ${'1\n2 # a, b\n3'}      | ${'a.txt'}
+            ${'data:text/plain;filename=a.txt,one%0A2'}                | ${'one\n2'}              | ${'a.txt'}
+            ${'data:text/plain;charset=utf8;base64,Y2Fmw6k='}          | ${'café'}                | ${undefined}
+            ${gzipDataUrl('words.txt.gz', 'compressed\n').href}        | ${'compressed\n'}        | ${'words.txt.gz'}
+        `('readFile $url', async ({ url, content, baseFilename }) => {
+            const file = await virtualFs.fs.readFile(new URL(url));
+            expect(file.url.href).not.toContain(',');
+            expect(file.getText()).toBe(content);
+            expect(file.baseFilename).toBe(baseFilename);
+        });
+
+        test.each`
+            url                                  | baseFilename      | encodingChain           | expected
+            ${'data:,'}                          | ${undefined}      | ${undefined}            | ${undefined}
+            ${'data:,old'}                       | ${'words.txt'}    | ${undefined}            | ${'words.txt'}
+            ${'data:text/plain;filename=a.txt,'} | ${undefined}      | ${undefined}            | ${'a.txt'}
+            ${'data:,'}                          | ${'words.txt.gz'} | ${undefined}            | ${'words.txt.gz'}
+            ${'data:,'}                          | ${'words.txt'}    | ${'utf8, gzip, base64'} | ${'words.txt'}
+            ${'data:,'}                          | ${'words.txt'}    | ${'utf16le'}            | ${'words.txt'}
+        `(
+            'a read undoes a write to $url, $baseFilename, $encodingChain',
+            async ({ url, baseFilename, encodingChain, expected }) => {
+                const fs = virtualFs.fs;
+                const resource = createTextFileResource({ url: new URL(url), baseFilename, content: 'café\n' });
+                const ref = await fs.writeFile(await resource.encode(encodingChain));
+                expect(ref.url.protocol).toBe('data:');
+                expect(ref.url.href).not.toBe(url);
+                expect(ref.baseFilename).toBe(expected);
+                const file = await fs.readFile(ref);
+                expect(file.getText()).toBe('café\n');
+                expect(file.baseFilename).toBe(expected);
+            },
+        );
+
+        test('a file that was read has its data only in the content', async () => {
+            const fs = virtualFs.fs;
+            const url = new URL(
+                `data:text/javascript;filename=a.js;base64,${Buffer.from('export {}').toString('base64')}`,
+            );
+            const file = await fs.readFile(url);
+            expect(file.url.href).toBe('data:text/javascript;filename=a.js');
+            expect(file.getText()).toBe('export {}');
+            await expect(fs.readFile(file.url)).rejects.toThrow('Not a data url');
+
+            const ref = await fs.writeFile(file);
+            expect(ref.baseFilename).toBe('a.js');
+            expect((await fs.readFile(ref)).getText()).toBe('export {}');
+        });
+
+        test.each`
+            baseFilename        | mediaType
+            ${'plugin.js'}      | ${'text/javascript'}
+            ${'parser.wasm'}    | ${'application/wasm'}
+            ${'parser.wasm.gz'} | ${'application/gzip'}
+            ${'words.trie.gz'}  | ${'application/vnd.cspell.dictionary+trie.gz'}
+        `('a write stores exactly the bytes it is given: $baseFilename', async ({ baseFilename, mediaType }) => {
+            const content = new Uint8Array([0xff, 0xfe, 0, 1]);
+            const ref = await virtualFs.fs.writeFile({ url: new URL('data:,'), baseFilename, content });
+            expect(ref.url.href).toBe(`data:${mediaType};filename=${baseFilename};base64,//4AAQ==`);
+            expect([...(await virtualFs.fs.readFile(ref, { decode: false })).content]).toEqual([...content]);
+        });
+
+        test.each`
+            url                                | baseFilename   | expected
+            ${'data:image/png;filename=a.png'} | ${undefined}   | ${'data:image/png;filename=a.png;base64,AAE='}
+            ${'data:application/wasm,old'}     | ${undefined}   | ${'data:application/wasm;base64,AAE='}
+            ${'data:text/plain,old'}           | ${'plugin.js'} | ${'data:text/javascript;filename=plugin.js;base64,AAE='}
+            ${'data:,'}                        | ${'a.unknown'} | ${'data:text/plain;filename=a.unknown;base64,AAE='}
+        `('the media type of a write to $url, $baseFilename', async ({ url, baseFilename, expected }) => {
+            const content = new Uint8Array([0, 1]);
+            const ref = await virtualFs.fs.writeFile({ url: new URL(url), baseFilename, content });
+            expect(ref.url.href).toBe(expected);
+        });
+
+        test('the CSpellIO is not used', async () => {
+            const unsupported = () => {
+                throw new Error('Not supported');
+            };
+            const cspellIO: CSpellIO = {
+                readFile: unsupported,
+                writeFile: unsupported,
+                readDirectory: unsupported,
+                getStat: unsupported,
+                getStatSync: unsupported,
+                compareStats: unsupported,
+                toURL: unsupported,
+                toFileURL: unsupported,
+                urlBasename: unsupported,
+                urlDirname: unsupported,
+            };
+            using vfs = createVirtualFS(cspellIO);
+            const ref = await vfs.fs.writeFile({ url: new URL('data:,'), baseFilename: 'a.txt', content: 'hello' });
+            expect((await vfs.fs.readFile(ref)).getText()).toBe('hello');
+            expect((await vfs.fs.stat(ref)).size).toBe(5);
+        });
+
+        test('stat', async () => {
+            const stat = await virtualFs.fs.stat(new URL('data:text/plain;base64,Y2Fmw6k='));
+            expect(stat.isFile()).toBe(true);
+            expect(stat.size).toBe(5);
+            expect(stat.mtimeMs).toBe(0);
+        });
+
+        test('a URL that is not valid', async () => {
+            const url = new URL('data:no-comma');
+            await expect(virtualFs.fs.readFile(url)).rejects.toThrow('Not a data url');
+            await expect(virtualFs.fs.stat(url)).rejects.toThrow('Not a data url');
+        });
+
+        test('readDirectory is not supported', async () => {
+            const url = new URL('data:,hello');
+            await expect(virtualFs.fs.readDirectory(url)).rejects.toBeInstanceOf(VFSErrorUnsupportedRequest);
+        });
+    });
+
+    test.each`
+        url                            | writeFile | readDirectory
+        ${'file:///hello.txt'}         | ${true}   | ${true}
+        ${'http://example.com/a.txt'}  | ${false}  | ${false}
+        ${'https://example.com/a.txt'} | ${false}  | ${false}
+        ${'data:text/plain,hello'}     | ${true}   | ${false}
+    `('getCapabilities $url', ({ url, writeFile, readDirectory }) => {
+        const expected = { readFile: true, stat: true, writeFile, readDirectory };
+        expect(virtualFs.fs.getCapabilities(new URL(url))).toEqual(oc(expected));
+        expect(virtualFs.getFS(new URL(url)).getCapabilities(new URL(url))).toEqual(oc(expected));
+    });
+
     test('fsCapabilities', () => {
         const fs = virtualFs.fs;
         const capabilities = fs.getCapabilities(new URL('file:///hello.txt'));
@@ -602,6 +735,10 @@ describe('VirtualFs', () => {
         );
     });
 });
+
+function gzipDataUrl(filename: string, content: string): URL {
+    return new URL(`data:application/gzip;filename=${filename};base64,${gzipSync(content).toString('base64url')}`);
+}
 
 function mockFileSystem(): VProviderFileSystem {
     const p: VProviderFileSystem = {

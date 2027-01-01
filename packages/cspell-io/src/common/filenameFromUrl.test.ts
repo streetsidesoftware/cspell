@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { toDataUrl } from '../node/dataUrl.js';
+import { toDataUrl } from './dataUrl.js';
 import { filenameFromUrl } from './filenameFromUrl.js';
 
 describe('filenameFromUrl', () => {
