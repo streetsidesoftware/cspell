@@ -9,6 +9,15 @@ const baseConfig: UserConfig = {
     ...deps({ onlyBundle: ['gensequence'] }),
 };
 
-const config: UserConfig[] = createConfig([baseConfig]);
+const apiConfig: UserConfig = {
+    ...baseConfig,
+    entry: { api: 'src/index.ts' },
+    outDir: 'api',
+    dts: { dtsOnly: true, sourcemap: false },
+    banner: '// This file is generated from the files in src/, by tsdown.config.ts',
+    clean: false, // keep `api/README.md`
+};
+
+const config: UserConfig[] = createConfig([baseConfig, apiConfig]);
 
 export default config;
