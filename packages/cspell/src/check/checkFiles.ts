@@ -74,7 +74,9 @@ function createCheckConfig(initial: InitialConfig, options: BaseOptions): CheckC
 async function checkFileWithConfig(filename: string, config: CheckConfig): Promise<CheckTextInfo> {
     const fileInfo = await readFileInfo(filename);
     const doc = fileInfoToDocument(fileInfo, config.languageId, config.locale);
-    return checkTextDocument(doc, config.checkOptions, config.settings);
+    const result = await checkTextDocument(doc, config.checkOptions, config.settings);
+    if (result.errors) throw new ConfigReadError(result.errors);
+    return result;
 }
 
 function toRunError(e: unknown): ApplicationError {

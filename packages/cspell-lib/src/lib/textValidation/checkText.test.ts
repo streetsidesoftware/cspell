@@ -1,8 +1,10 @@
+import fs from 'node:fs/promises';
 import nodePath from 'node:path';
 import nodeUrl from 'node:url';
 
 import { describe, expect, test } from 'vitest';
 
+import { createTempFolder } from '../../test-util/index.mjs';
 import { pathPackageFixtures } from '../../test-util/test.locations.js';
 import * as checkText from './checkText.js';
 import { IncludeExcludeFlag } from './checkText.js';
@@ -62,6 +64,20 @@ describe('checkTextDocument', () => {
         const errors = result.items.filter((i) => i.isError);
         // cspell:ignore Fréchet 'echet
         expect(errors).toEqual(ac([oc({ text: "Fr\\'echet" })]));
+        expect(result).not.toHaveProperty('errors');
+    });
+
+    test.each`
+        config                        | message                                   | comment
+        ${'{"words": ['}              | ${'Failed to read config file'}           | ${'cannot be parsed'}
+        ${'{"import":"./none.json"}'} | ${'Failed to resolve configuration file'} | ${'imports a missing file'}
+    `('gives back the errors of a config file that $comment', async ({ config, message }) => {
+        const dir = await createTempFolder(import.meta.url);
+        await fs.writeFile(nodePath.join(dir, 'cspell.json'), config);
+        const uri = nodeUrl.pathToFileURL(nodePath.join(dir, 'doc.txt')).href;
+        const result = await checkText.checkTextDocument({ uri, text: 'hello' }, {}, {});
+        expect(result.errors).toEqual([oc({ message: expect.stringContaining(message) })]);
+        expect(result.items.map((item) => item.text).join('')).toBe('hello');
     });
 });
 

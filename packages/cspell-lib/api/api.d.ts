@@ -1149,6 +1149,14 @@ export declare function checkText(text: string, settings: CSpellUserSettings): P
 interface CheckTextInfo {
   text: string;
   items: TextInfoItem[];
+  /**
+   * The errors from loading the config file for the document.
+   *
+   * The text is still checked, without the settings that failed to load.
+   *
+   * Only set when there were errors.
+   */
+  errors?: Error[] | undefined;
 }
 interface TextInfoItem {
   text: string;

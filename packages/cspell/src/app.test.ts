@@ -442,6 +442,31 @@ describe('Validate cli', () => {
         expect(logger.normalizedHistory()).toMatchSnapshot();
     });
 
+    // The config in the current directory disables searching, so name one that does not.
+    const fileWithBrokenConfig = [
+        pathFix('import/searched-import-error/README.md'),
+        '--config',
+        pathFix('issue-7837/cspell.config.yaml'),
+    ];
+
+    test('app check reports a broken config next to the file', async () => {
+        const result = app.run(getCommander(), argv('check', ...fileWithBrokenConfig));
+        await expect(result).rejects.toThrow(app.CheckFailed);
+        await expect(result).rejects.toHaveProperty('exitCode', 1);
+        expect(logger.normalizedHistory()).toMatchSnapshot();
+    });
+
+    test('app check --json reports a broken config next to the file', async () => {
+        const result = app.run(getCommander(), argv('check', '--json', ...fileWithBrokenConfig));
+        await expect(result).rejects.toThrow(app.CheckFailed);
+        expect(parseCheckJsonOutput()).toEqual([
+            {
+                filename: fileWithBrokenConfig[0],
+                error: expect.stringContaining('Failed to resolve configuration file'),
+            },
+        ]);
+    });
+
     interface CheckJsonFileResult {
         filename: string;
         items?: { text: string; startPos: number; endPos: number; flagIE: string; isError?: boolean }[];
