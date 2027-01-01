@@ -2,7 +2,7 @@ name: setup_pnpm
 description: |
   Install pnpm (the version in `packageManager`) and Node with `pnpm/setup`.
   Node installed this way has no npm, npx, or Corepack.
-  For jobs that run many times per PR, like the integration tests. Other jobs use `setup-node`.
+  Use it for jobs that run many times per PR.
 inputs:
   node-version:
     required: false
