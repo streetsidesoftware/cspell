@@ -79,6 +79,13 @@ describe('checkTextDocument', () => {
         expect(result.errors).toEqual([oc({ message: expect.stringContaining(message) })]);
         expect(result.items.map((item) => item.text).join('')).toBe('hello');
     });
+
+    test('gives back an error for a substitution that is not defined', async () => {
+        const doc = { uri: '', text: 'hello' };
+        const result = await checkText.checkTextDocument(doc, { noConfigSearch: true }, { substitutions: ['nope'] });
+        expect(result.errors).toEqual([oc({ message: 'Missing substitutions: nope' })]);
+        expect(result.items.map((item) => item.text).join('')).toBe('hello');
+    });
 });
 
 function resolveFixture(...parts: string[]): string {

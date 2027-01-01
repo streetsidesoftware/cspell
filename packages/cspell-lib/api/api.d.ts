@@ -1150,11 +1150,11 @@ interface CheckTextInfo {
   text: string;
   items: TextInfoItem[];
   /**
-   * The errors from loading the config file for the document.
+   * The problems found in the config for the document.
    *
-   * The text is still checked, without the settings that failed to load.
+   * The text is still checked, without the parts of the config that have problems.
    *
-   * Only set when there were errors.
+   * Only set when there were problems.
    */
   errors?: Error[] | undefined;
 }

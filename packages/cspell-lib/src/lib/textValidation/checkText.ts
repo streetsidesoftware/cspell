@@ -53,11 +53,11 @@ export interface CheckTextInfo {
     // Set of include items
     items: TextInfoItem[];
     /**
-     * The errors from loading the config file for the document.
+     * The problems found in the config for the document.
      *
-     * The text is still checked, without the settings that failed to load.
+     * The text is still checked, without the parts of the config that have problems.
      *
-     * Only set when there were errors.
+     * Only set when there were problems.
      */
     errors?: Error[] | undefined;
 }
@@ -98,9 +98,11 @@ export async function genCheckText(docValidator: DocumentValidator): Promise<Che
     docValidator.recordCheckedRanges = true;
     await docValidator.prepare();
     const issues = docValidator.checkDocument(true);
-    const result = genResult(docValidator.document.text, issues, docValidator.getRangesChecked());
-    const { errors } = docValidator;
-    return errors.length ? { ...result, errors } : result;
+    const result: CheckTextInfo = genResult(docValidator.document.text, issues, docValidator.getRangesChecked());
+    if (docValidator.errors.length) {
+        result.errors = docValidator.errors;
+    }
+    return result;
 }
 
 function genResult(text: string, issues: ValidationIssue[], includeRanges: Iterable<Readonly<SimpleRange>>) {
