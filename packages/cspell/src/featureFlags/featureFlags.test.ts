@@ -5,9 +5,9 @@ import { getFeatureFlags, parseFeatureFlags } from './featureFlags.js';
 
 describe('featureFlags', () => {
     test('Unknown flag', () => {
-        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const write = vi.spyOn(console.stderrChannel, 'write').mockImplementation(() => undefined);
         parseFeatureFlags(['unknown-flag']);
-        expect(warn).toHaveBeenCalledWith('Unknown flag: "%s"', 'unknown-flag');
+        expect(write).toHaveBeenCalledWith('Unknown flag: "unknown-flag"\n');
     });
 
     test.each`
