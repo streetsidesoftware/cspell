@@ -1,5 +1,7 @@
 name: setup_node
-description: Setup Node, and install Pnpm
+description: |
+  Setup Node, and install Pnpm. Use this one by default: it is the setup that publishing uses.
+  Jobs that run many times per PR, like the integration tests, use `setup-pnpm` instead.
 inputs:
   node-version:
     required: false

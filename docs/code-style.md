@@ -1,7 +1,7 @@
 # Code style
 
-Prettier and ESLint handle formatting and import order. The compiler settings that catch people out are in
-[Build and packaging](./build-and-packaging.md#compiler-settings-that-catch-people-out).
+Prettier and ESLint handle formatting and import order. The compiler settings, and the rules that go with them,
+are in [`tsconfig.json`](../tsconfig.json).
 
 ## Comments
 

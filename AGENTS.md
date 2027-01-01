@@ -38,8 +38,8 @@ git status --porcelain    # only intended changes
 - **Do not add words to `cspell-dict.txt` to make `check-spelling` pass.** That file is real project vocabulary.
   Words that should be tolerated but not endorsed go in `cspell-ignore-words.txt`. One-off cases use an inline
   `cspell:ignore` comment.
-- **Do not hand-edit generated files.** Change the source and regenerate. The list, and what regenerates each one, is
-  in [Generated files](docs/build-and-packaging.md#generated-files).
+- **Do not hand-edit generated files.** Change the source and regenerate. See
+  [Generated files](docs/build-and-packaging.md#generated-files).
 - **Do not version or publish anything.** Never run `lerna`, and never edit `version` fields, `CHANGELOG.md` files,
   or `.release.json`. The workflows do it: see [Releasing](docs/releasing.md).
 - **Do not `git add .` to make `git diff --exit-code` pass.** A dirty tree after a build means either a tracked
@@ -52,8 +52,8 @@ git status --porcelain    # only intended changes
 Read the doc before changing that area. These are written for people.
 
 - [`docs/development.md`](docs/development.md): setting up, checks before a PR, spelling.
-- [`docs/build-and-packaging.md`](docs/build-and-packaging.md): layout, tooling, compiler settings, generated files,
-  "if you change X, also do Y", bundled dictionaries, adding a package, CI.
+- [`docs/build-and-packaging.md`](docs/build-and-packaging.md): an overview of the layout, tooling,
+  commands, generated files, bundled dictionaries, adding a package, and CI.
 - [`docs/config-and-cli.md`](docs/config-and-cli.md): adding or changing a config option or a CLI flag.
 - [`docs/pull-requests.md`](docs/pull-requests.md): PR titles and descriptions, and what goes in the release notes.
 - [`docs/releasing.md`](docs/releasing.md): release-drafter, labels, the Prepare Release PR, prerelease mode.
@@ -70,9 +70,8 @@ Read the doc before changing that area. These are written for people.
 
 Each rule is written for people in the linked section. Read it before working in that area.
 
-- **If you change X, also do Y:** see [the table](docs/build-and-packaging.md#if-you-change-x-also-do-y).
 - **Compiler settings:** `node16` resolution needs `.js` on relative imports, and exports need explicit types. See
-  [Compiler settings](docs/build-and-packaging.md#compiler-settings-that-catch-people-out).
+  [`tsconfig.json`](tsconfig.json).
 - **Tests** use vitest, next to the source. Paths use `node:path`: CI runs on Windows. Tests write files only in
   their package's `temp/` folder, never outside the repo, not even in `os.tmpdir()`. When code relies on a library's
   behavior, add a `Validate <library> assumptions` test for it. See [Tests](docs/development.md#tests).

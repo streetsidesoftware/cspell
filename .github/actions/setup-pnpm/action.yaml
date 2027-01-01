@@ -2,6 +2,7 @@ name: setup_pnpm
 description: |
   Install pnpm (the version in `packageManager`) and Node with `pnpm/setup`.
   Node installed this way has no npm, npx, or Corepack.
+  For jobs that run many times per PR, like the integration tests. Other jobs use `setup-node`.
 inputs:
   node-version:
     required: false
@@ -11,7 +12,7 @@ inputs:
     required: false
     description: |
       Save the pnpm store to the cache at the end of the job. Set to `false` to only restore it,
-      for example in all but one job of a matrix.
+      for example in all but one job of a matrix. Otherwise each job saves its own copy and fills the cache.
     default: 'true'
 runs:
   using: 'composite'
