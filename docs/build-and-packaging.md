@@ -133,6 +133,8 @@ as another repository's release version.
   a template next to it, a file from another repository, or values such as `{@ pkg.version @}` from a URL.
 - A file from another repository comes from its latest release, such as cspell-action's `latest` tag, not from its
   default branch. That way an example and the version it shows come from the same release.
+- A file from this repository is read by its relative path. `gen-snippets` allows only `packages/cspell`, through
+  `--allow-outside-root`.
 - `pnpm run gen-snippets` in `website` writes the result to the same path under `website/src/snippets/`, with the
   directives removed. The website's `gen-docs` runs it.
 - A page includes a snippet with an MDX import, such as

@@ -7,22 +7,19 @@ sidebar_label: Installation
 ---
 
 import CspellActionWorkflow from '@site/src/snippets/cspell-action/workflow.md';
+import CspellCompatibility from '@site/src/snippets/cspell/compatibility.md';
 
 # Installation
 
 ## Project
 
-### Node
+### Compatibility
 
-CSpell requires Node.js version `>=18.0`.
+CSpell runs on any of these:
 
-> **Check the node version**
->
-> ```sh
-> node -v
-> ```
->
-> Ensure that you are meeting the requirements.
+<CspellCompatibility />
+
+### Install
 
 The below commands install CSpell.
 
