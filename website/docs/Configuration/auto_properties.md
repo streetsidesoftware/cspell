@@ -33,7 +33,7 @@ format: md
 | [files](#settings-files)                                       | [`Glob`](#glob)&ZeroWidthSpace;`[]`                                       | Glob patterns of files to be checked.                                                                                                                                |
 | [flagWords](#settings-flagwords)                               | `string`&ZeroWidthSpace;`[]`                                              | List of words to always be considered incorrect. Words found in `flagWords` override `words`.                                                                        |
 | [gitignoreRoot](#settings-gitignoreroot)                       | [`FsPath`](#fspath)<br/>[`FsPath`](#fspath)&ZeroWidthSpace;`[]`           | Tells the spell checker to stop searching for `.gitignore` files when it reaches a matching root.                                                                    |
-| [globRoot](#settings-globroot)                                 | [`FSPathResolvable`](#fspathresolvable)                                   | The root to use for glob patterns found in this configuration.                                                                                                       |
+| [globRoot](#settings-globroot)                                 | [`FSPathResolvable`](#fspathresolvable)                                   | The folder that the globs in this configuration are relative to.                                                                                                     |
 | [id](#settings-id)                                             | `string`                                                                  | Optional identifier.                                                                                                                                                 |
 | [ignorePathPresets](#settings-ignorepathpresets)               | [`IgnorePathPresets`](#ignorepathpresets)                                 | Skip well-known files that are not meant to be spell checked, such as git's own files and nested git worktrees.                                                      |
 | [ignorePaths](#settings-ignorepaths)                           | [`Glob`](#glob)&ZeroWidthSpace;`[]`                                       | Glob patterns of files to be ignored.                                                                                                                                |
@@ -597,19 +597,23 @@ Tells the spell checker to stop searching for `.gitignore` files when it reaches
 <dt>Description</dt>
 <dd>
 
-The root to use for glob patterns found in this configuration.
-Default: location of the configuration file.
-For compatibility reasons, for config files with version 0.1, the glob root will
-default to be `${cwd}`.
+The folder that the globs in this configuration are relative to.
 
-Use `globRoot` to define a different location.
-`globRoot` can be relative to the location of this configuration file.
-Defining globRoot does not impact imported configurations.
+Default: the folder that holds this configuration file, with these exceptions:
 
-Special Values:
+- A configuration file directly in a `.config` or `.vscode` folder: the folder that holds `.config` or `.vscode`.
+- A configuration file with version 0.1: `${root}` when `--root` or `CSPELL_ROOT` is specified, or else `${cwd}`.
 
-- `${cwd}` - will be replaced with the current working directory.
-- `.` - will be the location of the containing configuration file.
+A relative path is relative to the folder that holds this configuration file.
+
+Special values:
+
+- `${root}` - the folder specified with `--root` or the `CSPELL_ROOT` environment variable, or else the
+  current working directory. Use it rather than `${cwd}` in most cases.
+- `${cwd}` - the current working directory, even when `--root` or `CSPELL_ROOT` is specified.
+- `.` - the folder that holds this configuration file.
+
+Setting `globRoot` does not change the glob root of imported configurations.
 
 </dd>
 
@@ -695,7 +699,7 @@ Glob patterns of files to be ignored.
 Glob patterns are relative to the  [globRoot](#settings-globroot)  of the configuration file that defines them.
 
 The default is `[]`.
-Separately, the `cspell` command line skips `node_modules/**` unless `--exclude` is given.
+Separately, the `cspell` command line skips `node_modules/**` unless `--exclude` is specified.
 
 </dd>
 
@@ -6010,10 +6014,10 @@ The costs to apply when using the hunspell settings
 
 ## IgnorePathPresets
 
-| Field                                                 | Type      | Description                                                                                                    |
-| ----------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------- |
-| [git](#ignorepathpresets-git)                         | `boolean` | Skip git's own files inside the root folder:                                                                   |
-| [nestedWorktrees](#ignorepathpresets-nestedworktrees) | `boolean` | Skip git worktrees inside the root folder, such as `.worktrees/feature`. A worktree is another checkout of the |
+| Field                                                 | Type      | Description                                                                                                      |
+| ----------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------- |
+| [git](#ignorepathpresets-git)                         | `boolean` | Skip git's own files inside the current directory:                                                               |
+| [nestedWorktrees](#ignorepathpresets-nestedworktrees) | `boolean` | Skip git worktrees inside the current directory, such as `.worktrees/feature`. A worktree is another checkout of |
 
 ### IgnorePathPresets Fields
 
@@ -6026,12 +6030,12 @@ The costs to apply when using the hunspell settings
 <dt>Description</dt>
 <dd>
 
-Skip git's own files inside the root folder:
+Skip git's own files inside the current directory:
 
 - a file named `.git`, which git puts in a worktree or a submodule
 - everything inside a `.git` folder, except git's message files
 
-Files outside the root folder are not skipped. For example, a submodule's commit message is in the parent
+Files outside the current directory are not skipped. For example, a submodule's commit message is in the parent
 repository's `.git` folder.
 
 Git's message files stay checked, so a `commit-msg` hook can spell check the commit message. They are the files
@@ -6061,14 +6065,14 @@ They are kept in two places:
 <dt>Description</dt>
 <dd>
 
-Skip git worktrees inside the root folder, such as `.worktrees/feature`. A worktree is another checkout of the
-same repository, often of another branch.
+Skip git worktrees inside the current directory, such as `.worktrees/feature`. A worktree is another checkout of
+the same repository, often of another branch.
 
 The worktrees are found in the repository's own records, in `.git/worktrees`, so finding them does not search
-the folders. Only the worktrees of the repository that holds the root folder are skipped. Submodules and other
-repositories inside the root folder are still checked.
+the folders. Only the worktrees of the repository that holds the current directory are skipped. Submodules and
+other repositories inside the current directory are still checked.
 
-When the root folder is inside a worktree, that worktree's files are still checked.
+When the current directory is inside a worktree, that worktree's files are still checked.
 
 </dd>
 
