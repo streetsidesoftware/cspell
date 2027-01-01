@@ -54,8 +54,8 @@ Keep the design out of the user's checkout, so it never sits as uncommitted chan
 - **Do:** propose a short kebab-case slug, such as `ignore-regex-per-language`, and use it unless the user objects. It
   names the folder and the branch.
 - **Do:** work on a branch in a worktree under `.claude/worktrees/`, created from an up-to-date `origin/main`. This is
-  local and reversible, so no need to ask. When the user or the environment named a branch for this work, such as in a
-  cloud session, use it and skip the worktree. See Pitfalls.
+  local and reversible, so no need to ask. When the user or the environment specified a branch for this work, such as
+  in a cloud session, use it and skip the worktree. See Pitfalls.
 
 ### 3. Discuss the what and the why
 
