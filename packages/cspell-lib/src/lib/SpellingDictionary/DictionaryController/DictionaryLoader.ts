@@ -26,6 +26,7 @@ import { isDictionaryDefinitionInlineInternal, isDictionaryFileDefinitionInterna
 import { normalizeLocaleForIntl } from '../../Settings/LanguageSettings.js';
 import { toError } from '../../util/errors.js';
 import { SimpleCache } from '../../util/simpleCache.js';
+import { isDataURL } from '../../util/url.js';
 import { SpellingDictionaryLoadError } from '../SpellingDictionaryError.js';
 
 const MAX_AGE = 10_000;
@@ -284,11 +285,11 @@ function isError(e: StatsOrError): e is Error {
 }
 
 function determineType(uri: URL, opts: Pick<LoadOptions, 'type'>): LoaderType {
-    const t: DictionaryFileTypes = (opts.type && opts.type in loaders && opts.type) || 'S';
-    const defLoaderType: LoaderType = t;
-    const defType = uri.pathname.endsWith('.trie.gz') ? 'T' : defLoaderType;
+    const defaultType: DictionaryFileTypes = (opts.type && opts.type in loaders && opts.type) || 'S';
+    // The pathname of a `data:` URL includes its content.
+    const pathname = isDataURL(uri) ? urlBasename(uri) : uri.pathname;
     const regTrieTest = /\.b?trie\b/i;
-    return regTrieTest.test(uri.pathname) ? 'T' : defType;
+    return regTrieTest.test(pathname) ? 'T' : defaultType;
 }
 
 /**
