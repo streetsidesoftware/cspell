@@ -15,7 +15,7 @@ source of truth.
 - File resources understand chains ([#9981]).
 - The virtual file system uses chains to read and write ([#9984]). That pull request also added `createFileReference`
   and the public `with`.
-- What is left is encoding and decoding in a browser.
+- What is left is encoding and decoding in a browser, and removing the deprecated functions in a later version.
 
 ## To do
 
