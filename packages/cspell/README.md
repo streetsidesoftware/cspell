@@ -380,7 +380,7 @@ Use: [`cspell-cli`](https://github.com/streetsidesoftware/cspell-cli#setup-pre-c
 
 ## Compatibility
 
-CSpell runs in any of these:
+CSpell runs on any of these:
 
 <!--- @@inject: static/compatibility.md#values-file=versions:compatibility.json --->
 
