@@ -200,6 +200,11 @@ such as `toJSON`. Its type never had them. The pull request has to mention it.
 
 Moving files separately keeps both diffs readable, and the new code is written in its final place.
 
+### Only used by tests
+
+Found while moving files. They were unused before the move too, and were left as they are: `createDecoderTransformer` in
+`transformers.ts`, and `getStat` and `getStatSync` in `node/file/stat.ts`.
+
 ### Sync and async
 
 Turning bytes into base64 has to be synchronous, because `getText()` is, and gives compressed data as base64. So are the
