@@ -23,8 +23,11 @@ source of truth.
 - [ ] Stop compressing by file name. `CSpellIO.writeFile` stores what it is given, for files and `data:` URLs.
   - `writeToFile` and the other deprecated functions keep their own check until they are removed.
   - The doc comment of `writeFile` in the virtual file system says that `.gz` names are compressed.
-  - Once it is merged, check the release notes text of [#9931], [#9981], and [#9984] once. The text of [#9931] says that
-    writing compresses by file name.
+  - The deprecation comments of `writeToFile`, `writeToFileIterable`, and `writeToFileIterableP` send people to
+    `writeFile`. They have to say that it doesn't compress, and to use `encode('gzip')` first.
+  - Once it is merged, check the release notes text of [#9931], [#9981], [#9984], and [#9987] once. The text of [#9931]
+    says that writing compresses by file name. The one of [#9987] replaces `writeToFile` with `writeFile`, and doesn't
+    mention compression.
 - [ ] Make base64 and hex work in a browser. They use `node:buffer` today.
 - [ ] Test compressing in a browser. It is written to work there, but `encode` can't be loaded in a browser until base64
       and hex work there.
@@ -114,15 +117,15 @@ None of these is decided or started.
 
 ## Decisions
 
-- A write doesn't look at the file name. Before, `CSpellIO` compressed the content of a local file whose name ends in
-  `.gz`. That happened without being asked, and only there: in-memory files and other providers got the content as it
-  was given.
+- A write doesn't look at the file name. Before, `CSpellIO` compressed the content when the filename or the base
+  filename ends in `.gz`, for local files and `data:` URLs. That happened without being asked. In the virtual file
+  system, in-memory files, `data:` URLs, and other providers got the content as it was given.
   - Compressing is easy to ask for: `await fs.writeFile(await file.encode('gzip'))`.
   - An option to compress by file name was considered. It isn't needed, because `encode` does it.
   - A `.gz` file that is written without `encode` holds what was given, the same as with `node:fs`. There is no check
     for it.
-  - Nobody outside cspell was found who uses `cspell-io`, and nothing in cspell depends on it. `cspell-tools` compresses
-    with its own code.
+  - Nobody outside our own projects was found who uses `cspell-io`, and nothing in cspell depends on the compression by
+    file name. `cspell-tools` compresses with its own code.
 - `encode` compresses the same way in Node.js and browsers, with `CompressionStream`. Where that is missing, `encode`
   with `gzip` fails, and nothing is built for it.
 - A text encoding that is named is used, and never checked against the content. Released versions check it, because
@@ -207,8 +210,8 @@ how it was before [#9984].
 - When no text encoding is named and there is no byte order mark, `getText()` looks for a null byte in the first two
   bytes to recognize UTF-16. The design keeps that. v10.7.0 also did it when an encoding was named.
 - A byte order mark overrides the text encoding that is named. With the design, it doesn't.
-- A write to a local file whose name ends in `.gz` compresses the content, unless it already is compressed. With the
-  design, it doesn't.
+- `CSpellIO` compresses the content when the filename or the base filename ends in `.gz`, unless it already is
+  compressed. That goes for local files and `data:` URLs. With the design, it doesn't.
 - A string labeled `base64` is written in two ways. `CSpellIO` writes the bytes it stands for. The virtual file system
   writes the characters. Both drop the label. With the design, the virtual file system keeps it, in the chain of the
   reference. `CSpellIO` stays as it is.
