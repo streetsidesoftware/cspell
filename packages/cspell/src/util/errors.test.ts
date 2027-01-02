@@ -68,6 +68,11 @@ describe('errors', () => {
         expect(() => assertOrThrow(undefined, CheckFailed, 'message')).toThrow('message');
     });
 
+    test('assertOrThrow creates the error with all the arguments', () => {
+        const fn = () => assertOrThrow(false, CheckFailed, 'message', 42);
+        expect(fn).toThrow(expect.objectContaining({ message: 'message', exitCode: 42 }));
+    });
+
     test('IOError', () => {
         const cause = toError({ name: 'err', message: 'msg', code: 'ENOENT' });
         const err = new IOError('io', cause);
