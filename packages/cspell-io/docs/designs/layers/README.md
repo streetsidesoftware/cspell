@@ -55,9 +55,10 @@ HIGH  ┌───────────────────────�
       │ Node.js                     │ Browser                     │
       │ read and write files        │                             │
       │ fetch a URL                 │ fetch a URL                 │
-      │ base64, hex, decompress     │ base64, hex, decompress     │
+      │ encode and decode           │ encode and decode           │
+      │ compress and decompress     │ compress and decompress     │
       ├─────────────────────────────┴─────────────────────────────┤
-      │ Any platform: text encodings, compress                    │
+      │ Common: what both platforms do with the same code         │
       │                                                           │
 LOW   │                    LOW-LEVEL OPERATIONS                   │
       └───────────────────────────────────────────────────────────┘
@@ -120,6 +121,8 @@ result, or which file system asked for it.
 **They are divided by platform.** The diagram shows what each platform offers. When Node.js and a browser need
 different code for an operation, each has its own. Otherwise the code is written once, and both use it, such as for
 fetching a URL.
+
+**Encoding and compressing belong here too.** How fast they are depends on how each platform does them.
 
 **The `CSpellIO` interface is the boundary, not a layer.** It does no work. It describes what the virtual file system
 can ask of a platform, so that one platform can take the place of another.

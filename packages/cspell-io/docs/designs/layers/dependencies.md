@@ -7,23 +7,18 @@ What each part of `cspell-io` may depend on. The parts are described in [Layers]
 ## Overview
 
 ```text
-entry point, one per platform
-   │
-   ├──────────────►  virtual file system
-   │                    │
-   │                    ├──►  CSpellIO interface
-   │                    │            ▲
-   └──►  code for one platform ──────┘
-                        │
-                        ▼
-         code for any platform, and basic types
+entry point            →  virtual file system, platform code, models
+virtual file system    →  models
+platform code          →  models
+models                 →  nothing
 ```
 
-The interface and the virtual file system use the code for any platform and the basic types too.
+Models are only types. They have no code. Small helpers that do no platform work, such as for cleaning a URL, can be
+used by every part, and use only models.
 
 - **A lower layer never uses a higher one.** A low-level operation doesn't know who asked for it, or why.
-- **The virtual file system never imports the code of a platform**, directly or through other code. It gets to it only
-  through the `CSpellIO` interface.
+- **The virtual file system never imports platform code**, directly or through other code. That includes the code that
+  both platforms share. It gets to it only through the `CSpellIO` interface.
 - **Node.js and the browser don't use each other's code.**
 - **There are no circular imports**, neither between files nor between layers.
 - **Calls don't go back and forth between layers.** When lower code seems to need something from above, it is either in
@@ -33,6 +28,10 @@ The interface and the virtual file system use the code for any platform and the 
 
 **Its purpose is to inject the low-level code.** The virtual file system works with any `CSpellIO` that it is given,
 including one that someone else wrote.
+
+**It is for platform code only.** Types and other things that aren't platform code don't go through it.
+
+**It has to be easy to create one.** Everything that isn't about reading and storing files can be left out.
 
 **How a platform does its work is private to it.** No other code uses its request handlers.
 
@@ -67,13 +66,12 @@ virtual file system     requires all of them
 
 ## Types
 
-**Basic types**, such as a file reference, can be used by any layer, and use none of the layers.
+**Models have no code.** They are types and interfaces, so using one never brings in behavior.
 
-**Models don't have a place of their own.** A type belongs with the work it describes:
+**They are divided by where they are used:**
 
-- A type that exists only for the methods of `CSpellIO`, such as its read options, belongs to the interface.
-- A file resource that can decode itself belongs to the virtual file system.
-- A type that several layers are built from is a basic type.
+- What the virtual file system and the platform code both use, such as a file reference, is shared.
+- What only one of them uses stays there, and isn't available to the rest.
 
 A higher-level type can extend a lower-level one, never the other way round. Two types with the same fields stay
 separate when they belong to different layers.
