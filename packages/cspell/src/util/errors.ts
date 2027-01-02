@@ -45,14 +45,14 @@ export class IOError extends ApplicationError {
 }
 
 /**
- * Throw an error of the given class when the value is falsy.
+ * Throw an error of the given class, created with `args`, when the value is falsy.
  */
-export function assertOrThrow(
+export function assertOrThrow<Args extends unknown[]>(
     value: unknown,
-    ErrorClass: new (message: string) => Error,
-    message: string,
+    ErrorClass: new (...args: Args) => Error,
+    ...args: Args
 ): asserts value {
-    if (!value) throw new ErrorClass(message);
+    if (!value) throw new ErrorClass(...args);
 }
 
 /**

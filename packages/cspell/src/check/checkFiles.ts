@@ -7,13 +7,13 @@ import type { BaseOptions, LegacyOptions } from '../options.js';
 import { fixLegacy } from '../options.js';
 import type { InitialConfig } from '../request/index.js';
 import { determineInitialConfig } from '../request/index.js';
-import { ApplicationError, ConfigReadError, toError } from '../util/errors.js';
+import { ApplicationError, assertOrThrow, ConfigReadError, toError } from '../util/errors.js';
 import * as util from '../util/util.js';
 
 /**
  * The result of checking one file, or the error that prevented it.
  *
- * An error without a filename is about the whole run, such as a config that can't be loaded. No file is checked then.
+ * An error without a filename is about the whole run, such as a `--config` file that can't be loaded. No file is checked then.
  */
 export type CheckResult =
     | { readonly filename: string; readonly result: CheckTextInfo; readonly error?: undefined }
@@ -74,7 +74,10 @@ function createCheckConfig(initial: InitialConfig, options: BaseOptions): CheckC
 async function checkFileWithConfig(filename: string, config: CheckConfig): Promise<CheckTextInfo> {
     const fileInfo = await readFileInfo(filename);
     const doc = fileInfoToDocument(fileInfo, config.languageId, config.locale);
-    return checkTextDocument(doc, config.checkOptions, config.settings);
+    const result = await checkTextDocument(doc, config.checkOptions, config.settings);
+    const { errors = [] } = result;
+    assertOrThrow(!errors.length, ConfigReadError, errors);
+    return result;
 }
 
 function toRunError(e: unknown): ApplicationError {
