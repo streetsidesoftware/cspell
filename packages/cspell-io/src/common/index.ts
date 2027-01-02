@@ -1,1 +1,1 @@
-export { CFileResource, createTextFileResource, decodeFileResource } from './CFileResource.js';
+export { CFileResource, createTextFileResource, decodeFileResource, renameFileResource } from './CFileResource.js';

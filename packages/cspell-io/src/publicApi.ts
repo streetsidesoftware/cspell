@@ -3,7 +3,6 @@ import * as files from './file/index.js';
 import * as asyncIterable from './legacy/asyncIterable.js';
 import * as fileWriter from './legacy/fileWriter.js';
 import * as fileReference from './lib/file-reference/CFileReference.js';
-import * as fileResource from './lib/file-reference/renameFileResource.js';
 import * as urls from './lib/url/url.js';
 import type { BufferEncoding, EncodingChain } from './models/BufferEncoding.js';
 import type { CSpellIO } from './models/CSpellIO.js';
@@ -81,7 +80,7 @@ export function decodeFileResource(
  * @returns a new file resource with the same content and encodings.
  */
 export function renameFileResource(file: FileResource, url: URL, baseFilename?: string): FileResource {
-    return fileResource.renameFileResource(file, url, baseFilename);
+    return common.renameFileResource(file, url, baseFilename);
 }
 
 // Only the public versions below are deprecated. The package still uses some of the internal ones.

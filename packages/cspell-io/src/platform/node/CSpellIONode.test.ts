@@ -11,8 +11,7 @@ import { describe, expect, test } from 'vitest';
 
 import { decodeDataUrl } from '../../common/dataUrl.js';
 import { isGZipped } from '../../common/encode-decode.js';
-import { createTextFileResource, decodeFileResource } from '../../common/index.js';
-import { renameFileResource } from '../../lib/file-reference/renameFileResource.js';
+import { createTextFileResource, decodeFileResource, renameFileResource } from '../../common/index.js';
 import { toFileURL } from '../../lib/url/url.js';
 import { makePathToFile, pathToSample as ps, pathToTemp } from '../../test/test.helper.js';
 import { CSpellIONode } from './CSpellIONode.js';

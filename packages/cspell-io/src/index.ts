@@ -41,5 +41,6 @@ export type {
     VirtualFS,
     VProviderFileSystem,
 } from './vfs/index.js';
-export { createRedirectProvider, CSPELL_VFS_PROTOCOL, FSCapabilityFlags } from './vfs/index.js';
+export { CSPELL_VFS_PROTOCOL, FSCapabilityFlags } from './vfs/index.js';
 export { createVirtualFS, getDefaultVirtualFs } from './VirtualFS/CVirtualFS.js';
+export { createRedirectProvider } from './VirtualFS/redirectProvider.js';

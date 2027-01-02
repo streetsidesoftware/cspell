@@ -2,15 +2,14 @@ import assert from 'node:assert';
 
 import { describe, expect, test, vi } from 'vitest';
 
-import { CFileResource } from '../common/index.js';
-import { renameFileResource } from '../lib/file-reference/renameFileResource.js';
+import { CFileResource, renameFileResource } from '../common/index.js';
 import { toURL, urlBasename } from '../lib/url/url.js';
 import { makePathToURL, pathToSampleURL, pathToTempURL } from '../test/test.helper.js';
-import { createVirtualFS } from '../VirtualFS/CVirtualFS.js';
-import { VFSErrorUnsupportedRequest } from './errors.js';
+import { VFSErrorUnsupportedRequest } from '../vfs/errors.js';
+import { FSCapabilityFlags } from '../vfs/VFileSystem.js';
+import type { VProviderFileSystem } from '../vfs/VirtualFS.js';
+import { createVirtualFS } from './CVirtualFS.js';
 import { createRedirectProvider } from './redirectProvider.js';
-import { FSCapabilityFlags } from './VFileSystem.js';
-import type { VProviderFileSystem } from './VirtualFS.js';
 
 const samplesURL = pathToSampleURL();
 
