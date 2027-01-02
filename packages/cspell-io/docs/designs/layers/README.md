@@ -19,8 +19,8 @@ The change stops at `cspell-io`. Code that uses the package from Node.js keeps w
 low-level parts. Code asks the interface for what it needs, and the implementation behind it does the work.
 
 That purpose isn't written down in the repository, and the source doesn't show it. Its folders are named for kinds of
-things, such as models, requests, and common code. They don't say what level of work a file does. So code ended up in the
-wrong layer one reasonable step at a time:
+things, such as models, requests, and common code. They don't say what level of work a file does. So code ended up in
+the wrong layer one reasonable step at a time:
 
 - Common code imports Node.js modules. It was meant to be the part that runs anywhere.
 - The virtual file system can only be loaded together with the Node.js implementation.

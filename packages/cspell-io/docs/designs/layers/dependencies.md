@@ -46,8 +46,8 @@ runs.
 
 ### Filling in what is missing
 
-**The entry point fills in what the caller leaves out.** A caller can pass in its own `CSpellIO`. It doesn't have to have
-every function, such as the ones for base64 and for decompressing.
+**The entry point fills in what the caller leaves out.** A caller can pass in its own `CSpellIO`. It doesn't have to
+have every function, such as the ones for base64 and for decompressing.
 
 ```text
 caller's CSpellIO       may leave those functions out
