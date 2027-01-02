@@ -33,7 +33,7 @@ and people and coding agents who add code have to guess where it goes.
 ## Terms
 
 - **Layer:** a part of the package with its own purpose, and a rule for what it may import.
-- **Interface:** the `CSpellIO` interface, with the types that its methods use.
+- **Interface:** the `CSpellIO` interface, with the types that exist only for its methods.
 - **Implementation:** code that does what the interface describes, for one platform.
 - **Platform:** Node.js, and the runtimes compatible with it, or a browser.
 - **Essential:** something basic that has almost no dependencies, such as a file reference.
@@ -82,8 +82,8 @@ a URL.
 
 ## The entry points
 
-**The entry point knows the platform. Nothing below it does.** Which one was imported, the Node.js one or the browser
-one, decides the implementation. No other code checks where it runs in order to choose one.
+**The entry point chooses the platform, and the virtual file system doesn't know which one it is.** Which entry point was
+imported, the Node.js one or the browser one, decides the implementation. No other code checks where it runs.
 
 **It fills in what the caller leaves out.** Some functions depend on the platform without being file access, such as
 decompressing, and decoding base64. They are part of `CSpellIO` too, because its purpose is to inject the low-level
@@ -124,7 +124,7 @@ belongs in the layer whose purpose it serves.
 
 **Models don't have a layer of their own.** They are divided by layer, like other code:
 
-- A type in the methods of `CSpellIO` belongs to the interface.
+- A type that exists only for the methods of `CSpellIO`, such as its read options, belongs to the interface.
 - A type that only the virtual file system uses, such as a file resource that can decode itself, belongs there.
 - A basic type that both are built from, such as a file reference, is shared.
 
