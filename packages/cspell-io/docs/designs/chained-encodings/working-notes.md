@@ -182,7 +182,7 @@ None of these is decided or started.
 ### Today's behavior that the design has to account for
 
 What is said here about file resources is how they were before [#9981]. What is said about the virtual file system is
-how it was before [#9984].
+how it was before [#9984]. What is said about compressing by file name is how it was before [#10004].
 
 - Before [#9977], gzip in gzip was decompressed too. In v10.7.0, `getText()` decompressed every layer, and `getBytes()`
   one. After [#9931], a read decompressed two. Now it is one layer, so a word list that was compressed twice is an
