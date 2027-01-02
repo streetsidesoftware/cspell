@@ -31,8 +31,6 @@ source of truth.
 ## Open questions
 
 - What is the platform context called in the code?
-- How do the redirects get the platform's factory? `renameFileResource` and `createRedirectProvider` are public, and
-  aren't given a platform context.
 - Is there an automatic check for the import rules, such as a lint rule? To discuss once the layers are in place. Some
   tests import from a higher layer, so the check has to allow that, or leave out tests.
 - What does a browser do with base64 that isn't valid? `Buffer` skips what it can't read, and the browser functions
@@ -52,8 +50,13 @@ source of truth.
   their platform.
 - The provider for `data:` URLs always gives bytes, as today. So text in a URL without `;base64` goes through `encode`,
   not `decode`, which gives a string. To test: `data:,hello`.
-- `renameFileResource` and the redirects keep returning a file resource with its methods, as today. What callers really
-  get counts, not only the declared type.
+- What callers really get stays the same, not only the declared types. Step 2 has to keep these:
+  - `renameFileResource` and the redirects return a file resource with its methods;
+  - what `CSpellIONode.readFile` returns has methods that `TextFileResource` doesn't declare, such as `decode`;
+  - in Node.js, encoding to UTF-16 gives a `Buffer`. The shared version gives a `Uint8Array`, so the code for Node.js
+    wraps it, over the same memory.
+- The entry point exports `renameFileResource` and `createRedirectProvider` with the same parameters as today, and gives
+  them the platform's factory.
 - The helpers in `lib` are in folders named for what they do: `url`, `errors`, and `file-reference`, which also joins
   encoding chains. They do no platform work, and use only `models` and each other.
 - Public functions that convert content use the code of the entry point's platform. These are
@@ -114,10 +117,10 @@ As of 2027-01-02, in `packages/cspell-io/src`:
 | `common/gunzip/gunzip.ts`                                                                                    | Common code imports `node:zlib`                                                              | `platform/node`                                                                               |
 | `common/gunzip/gunzipBrowser.ts`                                                                             | It is the general version, and nothing uses it                                               | `platform/common`                                                                             |
 | `common/nodeBuffer.ts`, and base64 and hex in `common/encode-decode.ts`                                      | Common code imports `node:buffer`                                                            | `platform/node`                                                                               |
-| The check for a global `Buffer` in `common/encode-decode.ts`                                                 | Shared code chooses by platform, to write UTF-16 faster                                      | Remove it, and keep the version that runs anywhere                                            |
+| The check for a global `Buffer` in `common/encode-decode.ts`                                                 | Shared code chooses by platform, to write UTF-16 faster                                      | Keep the version that runs anywhere. The code for Node.js wraps the result in a `Buffer`      |
 | `common/gunzip/gzip.ts`                                                                                      | It is in a folder with code that only runs in Node.js                                        | `platform/common`                                                                             |
 | `FileResourceRequest` in `models/FileResource.ts`, and `toFileResourceRequest` in `common/CFileReference.ts` | Only the code of a platform needs them, and they need nothing from Node.js                   | `platform/common`                                                                             |
-| `renameFileResource` in `common/CFileResource.ts`                                                            | The redirects in `vfs` use it, and it creates a `CFileResource`, which is platform code      | To decide in step 2. It needs the factory                                                     |
+| `renameFileResource` in `common/CFileResource.ts`                                                            | The redirects in `vfs` use it, and it creates a `CFileResource`, which is platform code      | Step 2. It is given the factory                                                               |
 | `common/encodingChain.ts`                                                                                    | Common code imports the Node.js code that it decodes with                                    | `platform/common`. It is given the functions too. Joining chains goes in `lib/file-reference` |
 | `common/CFileReference.ts`                                                                                   | Both sides use it, and it is a class, so it isn't a model                                    | `lib/file-reference`                                                                          |
 | The text encodings in `common/encode-decode.ts`                                                              | They are platform code                                                                       | `platform/common`                                                                             |
