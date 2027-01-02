@@ -48,7 +48,7 @@ HIGH  ┌───────────────────────�
       ├─────────────────────────────┴─────────────────────────────┤
       │                    VIRTUAL FILE SYSTEM                    │
       │ files as callers see them: where they are, how to find    │
-      │ them, and which encodings to undo                         │
+      │ them, and when to decode and encode                       │
       └───────────────────────────────────────────────────────────┘
        ═ ═ ═ ═ ═ ═ ═ ═ ═  CSpellIO interface  ═ ═ ═ ═ ═ ═ ═ ═ ═ ═
       ┌─────────────────────────────┬─────────────────────────────┐

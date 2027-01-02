@@ -39,8 +39,8 @@ today stay required, also the few that aren't platform code, such as the ones fo
 ## File resources
 
 **A file resource that can decode itself is given the platform's functions.** It knows which encodings to undo, and in
-what order. It doesn't know how a platform does that. So it imports no platform code, and isn't part of the virtual file
-system either.
+what order. The virtual file system decides when that happens, and adds what the caller knows. Neither knows how a
+platform does it. So it imports no platform code, and isn't part of the virtual file system either.
 
 **Reading a file through `CSpellIO` gives a text file resource, as today.** That is for convenience. The content in it
 is as it was stored. The code for a platform creates it with its own functions.

@@ -31,9 +31,6 @@ source of truth.
 
 - Is [the suggested order](#the-suggested-order) the right one?
 - Is there an automatic check for the import rules, such as a lint rule? To discuss once the layers are in place.
-- `createTextFileResource`, `decodeFileResource`, `encodeDataUrl`, and `toDataUrl` are public, and aren't given a
-  `CSpellIO`. The browser session suggests that each entry point uses its default one there. To settle before step 2,
-  because a file resource needs the functions for everything that it converts.
 - What does a browser do with base64 that isn't valid? `Buffer` skips what it can't read, and the browser functions
   throw. The encodings design says that both platforms work the same.
 - What do `file:` URLs and relative paths mean in a browser?
@@ -63,6 +60,12 @@ Not agreed.
 - Small helpers that both sides use, and that do no platform work, are next to `models`, in folders named for what
   they do: `url`, `errors`, `encoding` for recognizing encodings, and `file-resource` for file references and
   resources. They can use only `models` and each other.
+- Public functions that aren't given a `CSpellIO` use the functions of the entry point's platform. These are
+  `createTextFileResource`, `decodeFileResource`, `encodeDataUrl`, and `toDataUrl`.
+- Request handling always creates its own file resource from what a provider returns, with the functions of the
+  `CSpellIO` in use. It never keeps the object that it got. To test: a `CSpellIO` that passes `readFile` on to
+  `CSpellIONode`, and counts the calls to its own function for decompressing. Reading a gzip file calls it once, with
+  and without a named encoding.
 - The code for Node.js and the code for the browser don't import each other.
 - The request types and the service bus belong to `platform`.
 
@@ -164,6 +167,7 @@ From the browser session, with the gaps filled in. Not agreed.
    - `FileResourceRequest` with `toFileResourceRequest`;
    - `node/file/url.ts`, `urlOrReferenceToUrl.ts`, and `filenameFromUrl.ts`;
    - `node/file/fetch.ts` with `FetchError.ts`;
+   - `arrayBuffers.ts`, `stat.ts`, and `types.ts`;
    - `fileWriter.ts` with `transformers.ts`.
 2. Add the functions to `CSpellIO`, and move what depends on them in the same change. Moved alone, these would make one
    layer import another one that it isn't allowed to:
