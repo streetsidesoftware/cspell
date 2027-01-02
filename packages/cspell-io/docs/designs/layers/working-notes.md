@@ -38,9 +38,8 @@ source of truth.
   uses `CSpellIO` directly. `CSpellIONode` and `getDefaultCSpellIO` are deprecated.
 - Is there an automatic check for the import rules, such as a lint rule? To discuss once the layers are in place.
 - `createTextFileResource`, `decodeFileResource`, `encodeDataUrl`, and `toDataUrl` are public, and aren't given a
-  `CSpellIO`. The browser session suggests that each entry point uses its default one there.
-- Where does `common/dataUrl.ts` go? The provider for `data:` URLs and the Node.js request handlers both use it, and it
-  needs base64.
+  `CSpellIO`. The browser session suggests that each entry point uses its default one there. To settle before step 2,
+  because a file resource needs the functions for everything that it converts.
 - What does a browser do with base64 that isn't valid? `Buffer` skips what it can't read, and the browser functions
   throw. The encodings design says that both platforms work the same.
 - What do `file:` URLs and relative paths mean in a browser?
@@ -61,7 +60,12 @@ Not agreed.
 - The functions to add to `CSpellIO` are for base64, hex, and text encodings in both directions, and for compressing and
   decompressing gzip. All of them can be left out. Compressing and decompressing are asynchronous. The others are
   synchronous, because `getText()` and decoding a `data:` URL are.
-- Recognizing an encoding, such as gzip, isn't a conversion. It is part of deciding what to undo, so it goes in `vfs`.
+- Recognizing an encoding, such as gzip, isn't a conversion, and needs no platform. Both sides do it, so it is a small
+  helper.
+- `common/dataUrl.ts` goes in `url`. Most of it takes a URL apart or builds one. It is given the conversions that it
+  needs, for base64 and UTF-8: by the provider for `data:` URLs, and by the Node.js request handlers.
+- A redirect gives back a plain copy with the new URL, not a file resource that can decode itself. Request handling
+  wraps the result anyway, and `createRedirectProvider` isn't given a `CSpellIO`.
 - Small helpers that both sides use, and that do no platform work, are next to `models`, in folders named for what they
   do: `url` and `errors`. They can use only `models`.
 - The Node.js and browser implementations don't import each other.
@@ -116,7 +120,7 @@ As of 2027-01-02, in `packages/cspell-io/src`:
 | `models/ReadFileOptions.ts`                                                                                  | It describes the methods of `CSpellIO`                                                       | The interface                                                       |
 | `UrlOrReference`, defined in four files                                                                      | Three of them define the same type, the fourth also takes a string                           | One basic type for the three                                        |
 | `file/file.ts`                                                                                               | It uses the default `CSpellIO`                                                               | The entry points                                                    |
-| `common/dataUrl.ts`                                                                                          | It uses base64 directly                                                                      | Open                                                                |
+| `common/dataUrl.ts`                                                                                          | It uses base64 directly                                                                      | `url`. It is given the conversions                                  |
 | `common/transformers.ts`                                                                                     | Only `node/file/fileWriter.ts` uses it                                                       | With `fileWriter.ts`                                                |
 | `node/file/fileWriter.ts`                                                                                    | Deprecated, and only for Node.js. It is exported directly                                    | `platform/node`. The entry point exports it until it is removed     |
 
@@ -160,7 +164,7 @@ From the browser session, with the gaps filled in. Not agreed.
    layer import another one that it isn't allowed to:
    - `createVirtualFS` and `getDefaultCSpellIO`, because the entry point fills in the functions, and `file/file.ts`;
    - `gunzip.ts`, `nodeBuffer.ts`, and the `Buffer` code in `encode-decode.ts`;
-   - `dataUrl.ts`, once its place is settled;
+   - `dataUrl.ts`, which is given the conversions;
    - the part of `CFileReference.ts` that joins chains;
    - `CFileResource`, `DecodableTextFileResource`, and `encodingChain.ts`. They move together, and what
      `CSpellIO.readFile` returns has to be settled first.
