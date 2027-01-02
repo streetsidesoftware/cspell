@@ -1,9 +1,9 @@
 /* eslint-disable unicorn/text-encoding-identifier-case */
 import { Buffer as NodeBuffer } from 'node:buffer';
 
-import { assert, assertWithError } from '../errors/assert.js';
+import { assert, assertWithError } from '../lib/errors/assert.js';
 import type { AnyEncoding, BinaryEncoding, BufferEncoding, TextEncoding } from '../models/BufferEncoding.js';
-import type { TArrayBufferView } from '../types.js';
+import type { TArrayBufferView } from '../models/TArrayBufferView.js';
 import { toUint8Array } from './arrayBuffers.js';
 import { arrayBufferViewToBuffer } from './nodeBuffer.js';
 

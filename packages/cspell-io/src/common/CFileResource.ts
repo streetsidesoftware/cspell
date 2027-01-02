@@ -1,4 +1,6 @@
-import { assert } from '../errors/assert.js';
+import { assert } from '../lib/errors/assert.js';
+import { joinEncodingChains, resolveEncodingChain } from '../lib/file-reference/encodingChain.js';
+import { filenameFromUrl } from '../lib/url/filenameFromUrl.js';
 import type { BufferEncoding, EncodingChain, TextEncoding } from '../models/BufferEncoding.js';
 import type {
     DecodableTextFileResource,
@@ -7,8 +9,7 @@ import type {
     FileResourceContent,
 } from '../models/FileResource.js';
 import { decode, decodeText, determineTextEncoding, encodeString, isGZipped } from './encode-decode.js';
-import { appendEncodingToContent, decodeChain, joinEncodingChains, resolveEncodingChain } from './encodingChain.js';
-import { filenameFromUrl } from './filenameFromUrl.js';
+import { appendEncodingToContent, decodeChain } from './encodingChain.js';
 
 export interface CFileResourceJson {
     url: string;
@@ -179,10 +180,4 @@ function readableText(bytes: Uint8Array<ArrayBuffer>): string | undefined {
 
 function bytesFromJson(json: BytesJson): Uint8Array<ArrayBuffer> {
     return encodeString(json.data, json.encoding ?? 'base64');
-}
-
-/** Without `baseFilename`, use the filename in `url`. If there is none, keep the one in `file`. */
-export function renameFileResource(file: FileResource, url: URL, baseFilename?: string): CFileResource {
-    const newBaseFilename = baseFilename ?? filenameFromUrl(url) ?? file.baseFilename;
-    return CFileResource.from(file).with({ url, baseFilename: newBaseFilename });
 }

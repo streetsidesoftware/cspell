@@ -25,23 +25,6 @@ export interface FileReference extends ContentEncodings {
     readonly baseFilename?: string | undefined;
 }
 
-export interface FileResourceRequest {
-    /**
-     * The URL of the File
-     */
-    readonly url: URL;
-
-    /**
-     * The encoding to use when reading the file.
-     */
-    readonly encoding?: BufferEncoding | undefined;
-
-    /**
-     * The signal to use to abort the request.
-     */
-    readonly signal?: AbortSignal | undefined;
-}
-
 export type FileResourceContent = string | Uint8Array<ArrayBuffer>;
 
 export interface FileResource extends FileReference {
@@ -153,4 +136,6 @@ export interface DecodableTextFileResource extends TextFileResource {
 
 export type UrlOrFilename = string | URL;
 
-export type UrlOrReference = UrlOrFilename | FileReference;
+export type UrlOrReference = URL | FileReference;
+
+export type UrlOrFilenameOrReference = UrlOrFilename | FileReference;

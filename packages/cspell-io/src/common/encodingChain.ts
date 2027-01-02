@@ -1,4 +1,4 @@
-import { assert, assertWithError } from '../errors/assert.js';
+import { assert, assertWithError } from '../lib/errors/assert.js';
 import type {
     AnyEncoding,
     BinaryEncoding,
@@ -6,7 +6,7 @@ import type {
     EncodingChain,
     TextEncoding,
 } from '../models/BufferEncoding.js';
-import type { ContentEncodings, FileResourceContent } from '../models/FileResource.js';
+import type { FileResourceContent } from '../models/FileResource.js';
 import {
     decodeText,
     determineTextEncoding,
@@ -130,16 +130,6 @@ function textToBytes(state: EncodeState): EncodedBytes {
 function convertText(content: FileResourceContent, from: TextEncoding | undefined, to: TextEncoding): Bytes {
     if (typeof content === 'string') return encodeString(content, to);
     return !from || isEncodingEqual(from, to) ? content : encodeString(decodeText(content, from), to);
-}
-
-/** Join chains into one, in the order they were applied. */
-export function joinEncodingChains(...chains: (EncodingChain | undefined)[]): EncodingChain | undefined {
-    return (chains.filter(Boolean).join(', ') || undefined) as EncodingChain | undefined;
-}
-
-/** Combine `encodingChain` and `encoding` into one chain. `encoding` is at the end. */
-export function resolveEncodingChain(encodings: ContentEncodings): EncodingChain | undefined {
-    return joinEncodingChains(encodings.encodingChain, encodings.encoding);
 }
 
 function textEncodingAtEnd(chain: readonly AnyEncoding[]): TextEncoding | undefined {

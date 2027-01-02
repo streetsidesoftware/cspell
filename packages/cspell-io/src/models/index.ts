@@ -6,6 +6,7 @@ export type {
     FileReference,
     FileResource,
     TextFileResource,
+    UrlOrFilenameOrReference,
     UrlOrReference,
 } from './FileResource.js';
 export type { ReadFileOptions, ReadFileOptionsOrEncoding } from './ReadFileOptions.js';

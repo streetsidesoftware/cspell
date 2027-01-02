@@ -1,5 +1,5 @@
 /* eslint-disable n/no-unsupported-features/node-builtins */
-import type { TArrayBufferView } from '../../types.js';
+import type { TArrayBufferView } from '../../models/TArrayBufferView.js';
 
 /**
  * Unzip gzip data in a browser, where `node:zlib` does not exist.

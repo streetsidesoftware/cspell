@@ -1,14 +1,16 @@
-import * as asyncIterable from './async/asyncIterable.js';
 import * as common from './common/index.js';
-import type { CSpellIO } from './CSpellIO.js';
-import * as cspellIO from './CSpellIONode.js';
 import * as files from './file/index.js';
+import * as asyncIterable from './lib/async/asyncIterable.js';
+import * as fileReference from './lib/file-reference/CFileReference.js';
+import * as fileResource from './lib/file-reference/renameFileResource.js';
+import * as urls from './lib/url/url.js';
 import type { BufferEncoding, EncodingChain } from './models/BufferEncoding.js';
+import type { CSpellIO } from './models/CSpellIO.js';
 import type { DecodableTextFileResource, FileReference, FileResource } from './models/FileResource.js';
 import type { Stats } from './models/Stats.js';
-import * as urls from './node/file/url.js';
+import * as cspellIO from './platform/node/CSpellIONode.js';
 
-// These functions return the public types. The ones in `common` return the classes, which aren't public.
+// These functions return the public types. Most of the internal ones return the classes, which aren't public.
 
 /**
  * Create a file reference from a URL or another file reference.
@@ -23,7 +25,7 @@ import * as urls from './node/file/url.js';
  *   `utf8, gzip, base64`.
  */
 export function createFileReference(urlOrReference: URL | FileReference, encodingChain?: EncodingChain): FileReference {
-    return common.createFileReference(urlOrReference, encodingChain);
+    return fileReference.createFileReference(urlOrReference, encodingChain);
 }
 
 /**
@@ -36,7 +38,7 @@ export function createFileReference(urlOrReference: URL | FileReference, encodin
  * @returns a new file reference with the same encodings.
  */
 export function renameFileReference(ref: FileReference, newUrl: URL, baseFilename?: string): FileReference {
-    return common.renameFileReference(ref, newUrl, baseFilename);
+    return fileReference.renameFileReference(ref, newUrl, baseFilename);
 }
 
 /**
@@ -78,7 +80,7 @@ export function decodeFileResource(
  * @returns a new file resource with the same content and encodings.
  */
 export function renameFileResource(file: FileResource, url: URL, baseFilename?: string): FileResource {
-    return common.renameFileResource(file, url, baseFilename);
+    return fileResource.renameFileResource(file, url, baseFilename);
 }
 
 // Only the public versions below are deprecated. The package still uses some of the internal ones.
