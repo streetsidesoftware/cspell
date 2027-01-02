@@ -10,8 +10,8 @@ source of truth.
 - The design was written from a discussion with the maintainer, who hasn't reviewed the text yet.
 - The first step, moving files, is given to a session. Nothing else is being built.
 - Another session works on running `cspell-io` in a browser. Its changes touch most of the same files, so it has to
-  follow this design. Its own work is step 3 of [the order](#the-order-of-the-work). It checked an earlier version of
-  the dependencies on 2027-01-02, before the platform context was added.
+  follow this design. Its own work is step 3 of [the order](#the-order-of-the-work). On 2027-01-02, it read the
+  dependencies, with the platform context and `lib`, and found that they work for a browser.
 - The encodings work is merged, see [its design](../chained-encodings/README.md). What it left for the browser is part
   of the browser work.
 
@@ -107,7 +107,7 @@ As of 2027-01-02, in `packages/cspell-io/src`:
 | `common/nodeBuffer.ts`, and base64 and hex in `common/encode-decode.ts`                                      | Common code imports `node:buffer`                                                            | `platform/node`                                                                               |
 | The check for a global `Buffer` in `common/encode-decode.ts`                                                 | Shared code chooses by platform, to write UTF-16 faster                                      | Remove it, and keep the version that runs anywhere                                            |
 | `common/gunzip/gzip.ts`                                                                                      | It is in a folder with code that only runs in Node.js                                        | `platform/common`                                                                             |
-| `FileResourceRequest` in `models/FileResource.ts`, and `toFileResourceRequest` in `common/CFileReference.ts` | Only `CSpellIONode` and its requests need it                                                 | `platform/node`                                                                               |
+| `FileResourceRequest` in `models/FileResource.ts`, and `toFileResourceRequest` in `common/CFileReference.ts` | Only the code of a platform needs them, and they need nothing from Node.js                   | `platform/common`                                                                             |
 | `renameFileResource` in `common/CFileResource.ts`                                                            | The virtual file system and the public API use it, and it needs no platform                  | `lib/file-reference`                                                                          |
 | `common/encodingChain.ts`                                                                                    | Common code imports the Node.js code that it decodes with                                    | `platform/common`. It is given the functions too. Joining chains goes in `lib/file-reference` |
 | `common/CFileReference.ts`                                                                                   | Both sides use it, and it is a class, so it isn't a model                                    | `lib/file-reference`                                                                          |
@@ -180,6 +180,9 @@ step is at least one pull request.
    - `CFileResource.ts` and `encodingChain.ts`;
    - `dataUrl.ts`.
 3. Add the factory for the browser, and its entry point.
+
+For step 3: `getStatHttp` in `node/file/stat.ts`, and the `http:` handlers in `handlers/node/file.ts`, have no Node.js
+code of their own, but are in files that do. A browser needs the same work, so they have to be split out to be shared.
 
 Step 1 has one small difference when it runs: what `renameFileResource` returns no longer has the methods of the class,
 such as `toJSON`. Its type never had them. The pull request has to mention it.
