@@ -30,7 +30,6 @@ source of truth.
 
 ## Open questions
 
-- What are the other folders called, such as the one for basic types, if there is one?
 - Is [the suggested order](#the-suggested-order) the right one?
 - What does `CSpellIO.readFile` return? It is a `TextFileResource`, with `getText()` and `getBytes()`. The first one
   reads UTF-16 and gives compressed data as base64, and the second one decodes. So an implementation needs part of the
@@ -55,6 +54,7 @@ Not agreed.
 
 ## Working choices
 
+- The `CSpellIO` interface goes in `src/models`. It has no code, and both sides use it.
 - Only the new functions can be left out of a `CSpellIO`. The ones that it has today stay required.
 - The functions to add are for decompressing gzip, and for base64 and hex in both directions. Decompressing is
   asynchronous. The others are synchronous, because `getText()` and decoding a `data:` URL are.
@@ -71,6 +71,11 @@ Not agreed.
 - The low-level part is called `platform`, with `node`, `browser`, and `common` inside. Here, `common` means low-level
   work that runs on both platforms.
 - The folder of the virtual file system is called `vfs`.
+- A `models` folder has no code: only types and interfaces, and an enum where TypeScript needs one. That is why `models`
+  exists.
+- Models are divided by where they are used. `src/models` has what both sides use. `platform` and `vfs` can each have
+  their own `models`, for what is used throughout that part and by nothing outside it.
+- Not every type has to be in `models`. One that is only used next to where it is declared stays there.
 - A layer is defined by the kind of work built into it, not by what it imports. Reading, fetching, converting bytes, and
   compressing are low-level.
 - Coding agents aren't pointed to this design. They learn the layers from the source and from the package's README.
