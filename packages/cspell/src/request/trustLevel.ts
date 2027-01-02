@@ -30,6 +30,18 @@ export function determineTrustLevel(option: ConfigTrustLevel | undefined): Confi
 }
 
 /**
+ * Stop the request when Yarn Plug'n'Play is active and the level is below `full`.
+ *
+ * Once active, Plug'n'Play stays active until the process ends. An earlier request can have activated it.
+ */
+export function assertPnPIsAllowed(trustLevel: ConfigTrustLevel): void {
+    applicationAssert(
+        trustLevel === 'full' || !process.versions.pnp,
+        `Yarn Plug'n'Play is active. It can't be used at the trust level "${trustLevel}".`,
+    );
+}
+
+/**
  * Find a level by a name accepted on the command line and in the environment.
  */
 export function parseTrustLevel(name: string): ConfigTrustLevel | undefined {

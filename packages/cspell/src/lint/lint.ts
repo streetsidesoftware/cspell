@@ -41,7 +41,7 @@ import { npmPackage } from '../pkgInfo.js';
 import type { FinalizedReporter } from '../reporters/index.js';
 import { LintReporter } from '../reporters/index.js';
 import type { ConfigInfo } from '../request/index.js';
-import { createRequestConfigLoader } from '../request/index.js';
+import { assertPnPIsAllowed, createRequestConfigLoader } from '../request/index.js';
 import { wordWrapAnsiText } from '../text/index.js';
 import { applicationAssert, CheckFailed, toApplicationError } from '../util/errors.js';
 import { getTimeMeasurer } from '../util/timer.js';
@@ -113,6 +113,8 @@ export async function runLint(cfg: LintRequest): Promise<RunResult> {
         const reporters = selectReporters(cfg.options.reporter, configInfo, cfg.context.trustLevel);
         reporter.config = reporterConfig;
         await reporter.loadReportersAndFinalize(reporters);
+        // A reporter can activate Plug'n'Play.
+        assertPnPIsAllowed(cfg.context.trustLevel);
         setLogger(getLoggerFromReporter(reporter, useColor));
 
         const globInfo = await determineGlobs(configInfo, cfg);

@@ -355,6 +355,21 @@ interface ConfigLoaderContext {
    * @default true
    */
   readonly envSubstitution?: boolean | undefined;
+  /**
+   * Loads the nearest Yarn Plug'n'Play file, so that a config file can import from its packages.
+   *
+   * The file is loaded in two cases:
+   *
+   * - A config file enables `usePnP`.
+   * - Plug'n'Play is already active, and the config file doesn't set `usePnP`.
+   *
+   * When disabled, `usePnP` and `pnpFiles` have no effect.
+   *
+   * A loader that isn't trusted never loads a Plug'n'Play file, even when this is enabled.
+   *
+   * @default true
+   */
+  readonly loadPnPFiles?: boolean | undefined;
 }
 /**
  * A directory where the search for a configuration file stops.

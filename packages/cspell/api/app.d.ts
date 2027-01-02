@@ -201,7 +201,10 @@ interface BaseOptions {
    *
    * Reporters specified with the `reporter` option are used at every level.
    *
-   * Below `full`, a configuration file that uses `${env:NAME}` is an error.
+   * Below `full`:
+   *
+   * - A configuration file that uses `${env:NAME}` is an error.
+   * - Yarn Plug'n'Play can't be used. It's an error when Plug'n'Play is active.
    *
    * The environment variable `CSPELL_TRUST_LEVEL` sets the highest level.
    *

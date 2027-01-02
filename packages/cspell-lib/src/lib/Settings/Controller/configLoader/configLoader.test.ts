@@ -2209,6 +2209,28 @@ describe('Validate PnP zero trust', () => {
         expect(loader.isTrustedUrl(url)).toBe(true);
         expect(loader.isTrustedUrl(new URL('pnp.js', url))).toBe(false);
     });
+
+    test.each`
+        context                    | trusted  | loads
+        ${{}}                      | ${true}  | ${true}
+        ${{ loadPnPFiles: true }}  | ${true}  | ${true}
+        ${{ loadPnPFiles: false }} | ${true}  | ${false}
+        ${{ loadPnPFiles: true }}  | ${false} | ${false}
+    `('$context trusted: $trusted loads the PnP file: $loads', async ({ context, trusted, loads }) => {
+        const loader = createConfigLoader(undefined, context);
+        loader.setIsTrusted(trusted);
+        // Loading this project's PnP file is an error.
+        const config = await loader.readSettingsAsync('cspell.json', s('trust/'));
+        expect(extractImportErrors(config)).toHaveLength(loads ? 1 : 0);
+    });
+
+    test('changing loadPnPFiles clears the cached config files', async () => {
+        const loader = createConfigLoader(undefined, { loadPnPFiles: false });
+        const read = async () => extractImportErrors(await loader.readSettingsAsync('cspell.json', s('trust/')));
+        expect(await read()).toHaveLength(0);
+        loader.setContext({});
+        expect(await read()).toHaveLength(1);
+    });
 });
 
 /**

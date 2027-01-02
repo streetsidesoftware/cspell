@@ -807,6 +807,24 @@ describe('Validate cli', () => {
             await expect(run('high')).rejects.toThrow('It must be "full", "low", or "zero".');
         });
 
+        test.each`
+            command           | args
+            ${'lint'}         | ${[file]}
+            ${'trace'}        | ${['hello']}
+            ${'check'}        | ${[file]}
+            ${'suggestions'}  | ${['hello']}
+            ${'dictionaries'} | ${[]}
+        `("$command stops below full when Yarn Plug'n'Play is active", async ({ command, args }) => {
+            const run = (level: string) => app.run(getCommander(), argv(command, '--trust-level', level, ...args));
+            process.versions.pnp = '3';
+            try {
+                await expect(run('low')).rejects.toThrow(app.ApplicationError);
+                await expect(run('zero')).rejects.toThrow('It can\'t be used at the trust level "zero".');
+            } finally {
+                delete process.versions.pnp;
+            }
+        });
+
         // cspell:ignore foundword
         const sample = ['--root', pathFeat('trust-level/code'), '--no-progress', 'sample.txt'];
         const silentReporter = pathFeat('trust-level/silent-reporter.mjs');
