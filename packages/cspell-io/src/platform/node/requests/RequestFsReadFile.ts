@@ -2,7 +2,7 @@ import type { RequestFactory, ServiceRequestFactoryRequestType } from '@cspell/c
 import { requestFactory } from '@cspell/cspell-service-bus';
 
 import type { TextFileResource } from '../../../models/FileResource.js';
-import type { FileResourceRequest } from '../FileResourceRequest.js';
+import type { FileResourceRequest } from '../../common/FileResourceRequest.js';
 
 const RequestType = 'fs:readFile' as const;
 type RequestParams = FileResourceRequest;

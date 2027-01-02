@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { encodeUtf16BE, encodeUtf16LE } from '../../../common/encode-decode.js';
+import { encodeUtf16BE, encodeUtf16LE } from '../common/encode-decode.js';
 import { createDecoderTransformer, encoderTransformer } from './transformers.js';
 
 const eBE = encodeUtf16BE;

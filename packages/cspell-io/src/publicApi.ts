@@ -1,6 +1,7 @@
 import * as common from './common/index.js';
 import * as files from './file/index.js';
-import * as asyncIterable from './lib/async/asyncIterable.js';
+import * as asyncIterable from './legacy/asyncIterable.js';
+import * as fileWriter from './legacy/fileWriter.js';
 import * as fileReference from './lib/file-reference/CFileReference.js';
 import * as fileResource from './lib/file-reference/renameFileResource.js';
 import * as urls from './lib/url/url.js';
@@ -97,7 +98,7 @@ export function writeToFile(
     data: string | Iterable<string> | AsyncIterable<string>,
     encoding?: BufferEncoding,
 ): Promise<void> {
-    return files.writeToFile(filename, data, encoding);
+    return fileWriter.writeToFile(filename, data, encoding);
 }
 
 /**
@@ -112,7 +113,7 @@ export function writeToFileIterable(
     data: Iterable<string> | AsyncIterable<string>,
     encoding?: BufferEncoding,
 ): Promise<void> {
-    return files.writeToFileIterable(filename, data, encoding);
+    return fileWriter.writeToFileIterable(filename, data, encoding);
 }
 
 /**
@@ -127,7 +128,7 @@ export function writeToFileIterableP(
     data: Iterable<string> | AsyncIterable<string>,
     encoding?: BufferEncoding,
 ): Promise<void> {
-    return files.writeToFileIterableP(filename, data, encoding);
+    return fileWriter.writeToFileIterable(filename, data, encoding);
 }
 
 /**

@@ -13,9 +13,9 @@ import type {
     TextFileResource,
     UrlOrFilenameOrReference,
 } from '../../models/index.js';
+import { toFileResourceRequest } from '../common/FileResourceRequest.js';
 import { toReadFileOptions } from '../common/readFileOptions.js';
 import { compareStats } from '../common/stat.js';
-import { toFileResourceRequest } from './FileResourceRequest.js';
 import { registerHandlers } from './handlers/file.js';
 import { RequestFsReadFile, RequestFsStat, RequestFsStatSync, RequestFsWriteFile } from './requests/index.js';
 import { RequestFsReadDirectory } from './requests/RequestFsReadDirectory.js';

@@ -1,12 +1,6 @@
-import {
-    decode,
-    decodeUtf16BE,
-    decodeUtf16LE,
-    detectTextEncoding,
-    encodeString,
-} from '../../../common/encode-decode.js';
-import type { BufferEncoding } from '../../../models/BufferEncoding.js';
-import type { TArrayBufferView } from '../../../models/TArrayBufferView.js';
+import { decode, decodeUtf16BE, decodeUtf16LE, detectTextEncoding, encodeString } from '../common/encode-decode.js';
+import type { BufferEncoding } from '../models/BufferEncoding.js';
+import type { TArrayBufferView } from '../models/TArrayBufferView.js';
 
 export function createDecoderTransformer(
     encoding?: BufferEncoding,
