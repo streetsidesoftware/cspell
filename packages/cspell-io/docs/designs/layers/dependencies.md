@@ -24,6 +24,8 @@ work. Every part can use them, and they use only models and each other.
   platform, and the code of each platform fills that in.
 - **Only the public API imports legacy code.** No other code does. Legacy code itself can use any part, except the
   public API.
+- **Each folder is a module, and its index is its public API.** Other folders import from the index. There are two
+  exceptions: `lib` itself, because it collects unrelated helpers, each in a folder with its own index, and `legacy`.
 - **There are no circular imports**, neither between files nor between layers.
 - **Calls don't go back and forth between layers.** When lower code seems to need something from above, it is either in
   the wrong layer, or that something has to be passed to it.

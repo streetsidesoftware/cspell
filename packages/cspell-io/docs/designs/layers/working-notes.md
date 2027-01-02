@@ -76,6 +76,8 @@ source of truth.
 
 ## Decisions
 
+- Each folder is treated as a module, and its index is its public API. A folder that collects unrelated items, such as
+  `lib`, is an exception. Until step 2, the files in `VirtualFS` import some internals of `vfs` directly.
 - Bytes are a `Uint8Array`. In Node.js, they are sometimes a `Buffer`, which is one too. No one depends on that, so it
   doesn't have to stay.
 - Legacy code can have its own folder, so that it isn't pushed into a place where it doesn't belong. Only the public API
