@@ -4,8 +4,23 @@ A library for reading and writing files.
 
 ## How it works
 
-Files are read and written through a virtual file system. It handles local files, files on the web, `data:` URLs, and
-files in memory in the same way. Other kinds of files can be added.
+Files are read and written through a virtual file system. It gives access to different kinds of files through the same
+functions. What is possible depends on the kind of file:
+
+- Local files can be read, written, and listed.
+- Files on the web can be read.
+- `data:` URLs and files in memory can be read and written.
+- Other kinds of files can be added.
+
+```ts
+import { getDefaultVirtualFs } from 'cspell-io';
+
+const vfs = getDefaultVirtualFs();
+const file = await vfs.fs.readFile(new URL('https://example.com/words.txt'));
+console.log(file.getText());
+```
+
+Use `getDefaultVirtualFs` for the shared virtual file system, and `createVirtualFS` for a separate one.
 
 ```text
 ┌───────────────────────────────────────────────────────────────┐
@@ -45,8 +60,9 @@ A request goes down through these levels, and the content comes back up.
 └────────────────┴───────────────┴───────────────┴──────────────┘
 ```
 
-- **A provider** gives access to one kind of file. It returns the content as it is stored. Use
-  `registerFileSystemProvider` to add one.
+- **A provider** gives access to one kind of file. It returns the content as it is stored. Use the
+  `registerFileSystemProvider` method of the virtual file system to add one.
+- **The provider that was added last is asked first.** It can pass a request on to the ones that were added before it.
 - **A redirect** is a provider without files of its own. It makes one folder appear in the place of another. Use
-  `createRedirectProvider` to make one.
+  `createRedirectProvider` to make one. It only reaches the providers that were added before it.
 - **Decoding and encoding** happen above the providers, so they work the same for every kind of file.

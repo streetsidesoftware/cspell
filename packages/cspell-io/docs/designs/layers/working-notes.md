@@ -91,6 +91,7 @@ As of 2027-01-02, in `packages/cspell-io/src`:
 | `FileResourceRequest` in `models/FileResource.ts`, and `toFileResourceRequest` in `common/CFileReference.ts` | Only `CSpellIONode` and its requests need it                                                 | Low-level, for Node.js                                                 |
 | `common/encodingChain.ts`                                                                                    | Only the virtual file system needs chains                                                    | The virtual file system                                                |
 | The part of `common/CFileReference.ts` that joins chains                                                     | It brings the chain code into `CSpellIONode`                                                 | The virtual file system                                                |
+| `node/file/fetch.ts` and `FetchError.ts`                                                                     | They only use Node.js for types                                                              | Low-level, for any platform                                            |
 | `node/file/url.ts`                                                                                           | It has no Node.js code of its own, and `common/` imports it. See [`@cspell/url`](#cspellurl) | Low-level, for any platform                                            |
 | `DecodableTextFileResource` in `models/FileResource.ts`                                                      | It is next to lower-level types                                                              | The virtual file system                                                |
 | `models/LogEvent.ts`                                                                                         | Only the virtual file system uses it                                                         | The virtual file system                                                |
@@ -108,12 +109,12 @@ From the browser session, with the gaps filled in. Not agreed.
 1. Move what can move without breaking an import rule, with no change in behavior:
    - `LogEvent`, `ReadFileOptions` and its helper, and the single `UrlOrReference` type;
    - `FileResourceRequest` with `toFileResourceRequest`;
-   - `node/file/url.ts`;
+   - `node/file/url.ts`, `gzip.ts`, and `node/file/fetch.ts` with `FetchError.ts`;
    - `fileWriter.ts` with `transformers.ts`.
 2. Add the functions to `CSpellIO`, and move what depends on them in the same change. Moved alone, these would make one
    layer import another one that it isn't allowed to:
    - `createVirtualFS` and `getDefaultCSpellIO`, because the entry point fills in the functions, and `file/file.ts`;
-   - `gunzip.ts`, `gzip.ts`, `nodeBuffer.ts`, and the `Buffer` code in `encode-decode.ts`;
+   - `gunzip.ts`, `nodeBuffer.ts`, and the `Buffer` code in `encode-decode.ts`;
    - `dataUrl.ts`, which is given the base64 functions;
    - the part of `CFileReference.ts` that joins chains;
    - `CFileResource`, `DecodableTextFileResource`, and `encodingChain.ts`. They move together, and what

@@ -2,6 +2,8 @@
 
 What each part of `cspell-io` may depend on. The parts are described in [Layers](README.md).
 
+**This is a proposal.** It still has to be discussed as a whole, apart from the layers.
+
 ## Overview
 
 ```text

@@ -38,7 +38,6 @@ and people and coding agents who add code have to guess where it goes.
   compressing them.
 - **Platform:** Node.js, and the runtimes compatible with it, or a browser.
 - **Provider:** gives the virtual file system access to one kind of place where files are, such as the disk or memory.
-- **Host:** the program that uses `cspell-io`, such as VS Code.
 
 ## Overview
 
@@ -93,8 +92,7 @@ It has levels of its own. A request goes down through them, and the content come
 │ Redirects                                                     │
 │ change the URL, and pass the request on                       │
 ├────────────────┬───────────────┬───────────────┬──────────────┤
-│ Disk and web   │ data: URLs    │ Memory        │ The host's   │
-│                │               │               │ own          │
+│ Disk and web   │ data: URLs    │ Memory        │ Custom       │
 └────────────────┴───────────────┴───────────────┴──────────────┘
  ═ ═ ═ ═ ═ ═ ═ ═ ═ ═  CSpellIO interface  ═ ═ ═ ═ ═ ═ ═ ═ ═ ═ ═
 ```
@@ -103,10 +101,13 @@ It has levels of its own. A request goes down through them, and the content come
   content as it is stored, and store what they are given.
 - **A redirect is a provider too, but it sits above the others.** It has no files. It makes one folder appear in the
   place of another: it changes the URL, asks the next provider, and changes the URL in the answer back.
+- **The provider that was added last is asked first.** It can pass a request on to the ones that were added before it.
+  So a redirect only reaches the providers that were added before it.
 - **Decoding and encoding happen in one place, above all the providers.** So it works the same for every kind of file,
   and a provider or a redirect doesn't have to know about encodings. See
   [Encode and decode file resources](../chained-encodings/README.md).
-- **A host adds its own files as a provider.** VS Code does this for files that only the editor can reach.
+- **A program that uses `cspell-io` adds its own files as a provider.** The VS Code extension does this for files that
+  only the editor can reach.
 - **Only the provider for the disk and the web reads and writes through `CSpellIO`.** The content of a `data:` URL is in
   the URL, and memory keeps its own. Converting bytes, for a `data:` URL or to decode content, uses the functions of the
   same `CSpellIO`.
@@ -116,8 +117,9 @@ It has levels of its own. A request goes down through them, and the content come
 **Each one does a basic piece of work with what it is given.** It doesn't know what a caller wants to do with the
 result, or which file system asked for it.
 
-**They are divided by platform.** When Node.js and a browser need different code for the same operation, each has its
-own. Code that runs on any platform is written once, and both can use it. So can the virtual file system.
+**They are divided by platform.** The diagram shows what each platform offers. When Node.js and a browser need
+different code for an operation, each has its own. Otherwise the code is written once, and both use it, such as for
+fetching a URL.
 
 **The `CSpellIO` interface is the boundary, not a layer.** It does no work. It describes what the virtual file system
 can ask of a platform, so that one platform can take the place of another.
