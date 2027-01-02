@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import type { MappedText, SubstitutionDefinition } from '@cspell/cspell-types';
 import { describe, expect, test } from 'vitest';
 
-import { mergeSourceMaps, sliceSourceMapToSourceRange } from './SourceMap.js';
+import { createSourceMapCursor, mergeSourceMaps, sliceSourceMapToSourceRange } from './SourceMap.js';
 import type { SubstitutionInfo } from './SubstitutionTransformer.js';
 import { createSubstitutionTransformer } from './SubstitutionTransformer.js';
 import { calculateRangeInDest, calculateRangeInSrc } from './TextMap.js';
@@ -85,6 +85,28 @@ describe('mergeSourceMaps', () => {
         expect(tText2.text.slice(r[0], r[1])).toEqual(expectedSeg);
         const rSrc = calculateRangeInSrc(srcMap, r);
         expect(rSrc).toEqual(range);
+    });
+});
+
+describe('createSourceMapCursor', () => {
+    test.each`
+        map             | offsets         | expected
+        ${[1, 2, 5, 5]} | ${[3, 0]}       | ${[4, 0]}
+        ${[1, 2, 5, 5]} | ${[3, 1, 3]}    | ${[4, 2, 4]}
+        ${[1, 2, 5, 5]} | ${[20, 3]}      | ${[21, 4]}
+        ${[3, 1, 2, 2]} | ${[4, 0, 1, 4]} | ${[2, 0, 0, 2]}
+    `('mapOffsetToDest $map $offsets', ({ map, offsets, expected }) => {
+        const cursor = createSourceMapCursor(map);
+        expect(offsets.map((o: number) => cursor.mapOffsetToDest(o))).toEqual(expected);
+    });
+
+    test.each`
+        map             | offsets    | expected
+        ${[2, 1, 5, 5]} | ${[3, 0]}  | ${[4, 0]}
+        ${[2, 1, 5, 5]} | ${[20, 3]} | ${[21, 4]}
+    `('mapOffsetToSrc $map $offsets', ({ map, offsets, expected }) => {
+        const cursor = createSourceMapCursor(map);
+        expect(offsets.map((o: number) => cursor.mapOffsetToSrc(o))).toEqual(expected);
     });
 });
 
