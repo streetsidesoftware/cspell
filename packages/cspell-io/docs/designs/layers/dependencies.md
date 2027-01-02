@@ -31,7 +31,8 @@ including one that someone else wrote.
 
 **It is for platform code only.** Types and other things that aren't platform code don't go through it.
 
-**It has to be easy to create one.** Everything that isn't about reading and storing files can be left out.
+**It has to be easy to create one.** So every function that is added to it can be left out. The functions that it has
+today stay required, also the few that aren't platform code, such as the ones for URLs.
 
 **How a platform does its work is private to it.** No other code uses its request handlers.
 

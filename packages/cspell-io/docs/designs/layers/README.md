@@ -67,6 +67,23 @@ LOW   │                    LOW-LEVEL OPERATIONS                   │
 Each layer is built from the operations of the one below it. The further down, the more basic the work is. Blocks next
 to each other do the same kind of work in different ways, and are independent of each other.
 
+## The source
+
+The source is divided by layer first, and then by platform:
+
+```text
+entry points      one for each platform
+vfs               the virtual file system
+platform          the low-level operations
+  node
+  browser
+  common          what both platforms do with the same code
+models            types that both sides use, without code
+```
+
+`vfs` and `platform` can each have their own models, for what nothing else uses. Small helpers that do no platform work
+are next to `models`, in folders named for what they do.
+
 ## The public API
 
 This is what code that uses `cspell-io` imports. There is an entry point for each platform. It connects the virtual file
