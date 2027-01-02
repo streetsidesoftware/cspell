@@ -79,6 +79,20 @@ describe('getReporter', () => {
         expect(joinCalls(console.log.mock.calls)).toMatchSnapshot();
     });
 
+    test.each`
+        error                                                                | expected
+        ${new TypeError('wrong type')}                                       | ${{ name: 'TypeError', message: 'wrong type' }}
+        ${Object.assign(new Error('not found'), { code: 'ENOENT' })}         | ${{ name: 'Error', message: 'not found', code: 'ENOENT' }}
+        ${{ name: 'Custom', message: 'not an Error', url: 'file:///a.txt' }} | ${{ name: 'Custom', message: 'not an Error', url: 'file:///a.txt' }}
+    `('saves the name and message of $error', async ({ error, expected }) => {
+        const console = { log: vi.fn(), error: vi.fn(), warn: vi.fn() };
+        const reporter = getReporter(undefined, { console });
+        reporter.error('Configuration', error);
+        await reporter.result({ files: 0, filesWithIssues: new Set(), issues: 0, errors: 1, cachedFiles: 0 });
+        const output = JSON.parse(joinCalls(console.log.mock.calls));
+        expect(output.error).toEqual([{ message: 'Configuration', error: expected }]);
+    });
+
     test('saves additional data', async () => {
         const reporter = getReporter({ outFile: 'out.json', verbose: true, debug: true, progress: true });
         await runReporter(reporter);

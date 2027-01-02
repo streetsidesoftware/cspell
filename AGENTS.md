@@ -112,7 +112,7 @@ that's only here, move it into `docs/` and link to it from both.
 
 ### Commits and pull requests
 
-The PR title and body are published verbatim in the release notes. Follow
+The PR title and body are published in the release notes, without the `Technical Details` block. Follow
 [Pull requests](docs/pull-requests.md).
 
 - Pick the type by whether someone using cspell would notice. Tooling and the coding-agent setup are `chore:`.

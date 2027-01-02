@@ -1,6 +1,6 @@
 ---
 name: release-notes
-description: 'Correct a merged PR''s entry in the upcoming cspell release notes when its title, label, or body turned out wrong: a PR merged as `fix:`/`feat:` that should have been `chore:`/`refactor:`, a `fix:` that is really a new capability, a body written for reviewers instead of users, or a "Generated with ..." line. Works by editing the merged PR''s title, labels, and body, then re-running the Release Drafter workflow, which rebuilds the draft release, the CHANGELOG files, and the Prepare Release PR. Use this whenever the user asks to fix, reclassify, hide, or reword a PR''s release notes or changelog entry, or to audit the open "chore: Prepare Release ... (auto-deploy)" PR for entries that do not belong. Trigger even without the words "release notes": "that PR should not have been a fix", "the changelog has internal stuff in it", "can we reclassify #9244" are all candidates. Does not rewrite git history.'
+description: 'Correct a merged PR''s entry in the upcoming cspell release notes when its title, label, or body turned out wrong: a PR merged as `fix:`/`feat:` that should have been `chore:`/`refactor:`, a `fix:` that is really a new capability, a body written for reviewers instead of users, or a "Generated with ..." line. Works by editing the merged PR''s title and labels, and adding the corrected text to its body, then re-running the Release Drafter workflow, which rebuilds the draft release, the CHANGELOG files, and the Prepare Release PR. Use this whenever the user asks to fix, reclassify, hide, or reword a PR''s release notes or changelog entry, or to audit the open "chore: Prepare Release ... (auto-deploy)" PR for entries that do not belong. Trigger even without the words "release notes": "that PR should not have been a fix", "the changelog has internal stuff in it", "can we reclassify #9244" are all candidates. Does not rewrite git history.'
 ---
 
 # release-notes
@@ -50,9 +50,9 @@ For each entry:
 - **Is the body written for users?** Flag bodies written for reviewers, test plans, tool attribution lines, HTML
   comments, and tables of measurements. Flag names of internal methods, classes, and variables anywhere in the body,
   unless they are part of an API change.
-- **Is a `Technical Details` block readable by someone who uses cspell?** A closing block with that summary is allowed.
-  Flag one that reads like a code review rather than "How It's Made", or that uses terms not found in cspell's user
-  documentation without explaining them.
+- **Is a technical details section published?** The release notes leave out a collapsed block with exactly the summary
+  `Technical Details`. One that still shows up is written another way, such as a `## Technical Details` heading. Flag it,
+  and propose changing it to that block.
 - **Bot PRs** (`Workflow Bot -- ...`) keep the type they were opened with. Never propose a lower one.
 
 Present the flagged entries with your reasoning and PR numbers, and get the user's confirmation on which to correct
@@ -66,7 +66,10 @@ For each PR, decide what changes, using the table in `docs/releasing.md`:
   Keep the original wording unless it was also unclear: the goal is the right category, not a rewrite.
 - **Labels:** the label the new title would get, replacing the old one. For example, `refactor:` gets `refactor`
   instead of `fix`, and a breaking change also gets `breaking`.
-- **Body:** only if it's wrong for its reader. Keep the author's content; remove or rewrite only what doesn't belong.
+- **Body:** only if it's wrong for its reader. Keep the original body, and add the corrected text and the reason for it
+  at the end, by the rules in `docs/releasing.md`, "Correcting the text". If the PR already has those sections, update
+  them. The exception is a technical details section: change it to the collapsed block in the original body, since its
+  text stays the same.
 
 ### 4. Edit the PR
 
@@ -93,7 +96,8 @@ Prepare Release PR that others may be watching:
 gh workflow run release-drafter.yml
 ```
 
-Point the user at the run, and once it finishes, check that the Prepare Release PR's body shows the corrected entry.
+Point the user at the run, and once it finishes, check that the Prepare Release PR's body shows the corrected entry,
+without the original text or the note about the edit.
 
 ## Notes
 

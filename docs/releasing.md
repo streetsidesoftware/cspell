@@ -11,7 +11,9 @@ them. Anything only maintainers care about stays out: refactors, tooling, CI, te
 The release notes are built from merged PRs:
 
 - each entry is the **PR title**,
-- followed by the **PR body**, verbatim, in a collapsed `<details>` block.
+- followed by the **PR body** in a collapsed `<details>` block, without its
+  [Technical Details](./pull-requests.md#technical-details). If the body has a
+  [`## Release Information` section](#correcting-the-text), only that section is published.
 
 So both are written for that reader. See [Pull requests](./pull-requests.md) for how to write them.
 
@@ -74,9 +76,9 @@ After editing `.github/release-drafter.yml`, run:
 node ./scripts/check-release-drafter.mts
 ```
 
-It checks sample titles against the labels, what gets published, and what the replacers remove. The Check Release
-Drafter Config workflow runs it on PRs that change those files. It copies how release-drafter parses patterns, so
-recheck it when release-drafter is upgraded.
+It checks sample titles against the labels, what gets published, and what the replacers keep and remove. The Check
+Release Drafter Config workflow runs it on PRs that change those files. It copies how release-drafter parses patterns,
+and has a simplified version of how it finds sections, so recheck it when release-drafter is upgraded.
 
 ## The flow
 
@@ -115,11 +117,32 @@ The Set Prerelease workflow (`set-release-mode.yml`) sets `prerelease` and `prer
 
 If a merged PR has the wrong title, label, or body, fix the merged PR. The next run picks it up.
 
-1. Edit the PR's title or body on GitHub.
+1. Edit the PR's title on GitHub, or [correct the text](#correcting-the-text).
 1. If the section should change, change the label to match the title. Renaming doesn't relabel.
 1. Run the Release Drafter workflow by hand: `gh workflow run release-drafter.yml`.
 
 This only works until the Prepare Release PR that contains the entry is merged. After that, the release is published.
+
+### Correcting the text
+
+Keep the original body, so the PR still shows what was merged and why. Add two sections at the end:
+
+```markdown
+## Release Notes Edit
+
+<why the text was changed, with a link to the PR that made it necessary>
+
+## Release Information
+
+<the text to publish>
+```
+
+- Write the text by the rules in [Pull requests](./pull-requests.md#a-pr-in-the-release-notes). Don't copy the body
+  without judging what belongs. Keep the examples that still match the release: they show what changed. Don't shorten
+  an entry only because it's long.
+- Only the content of `## Release Information` is published, without any Technical Details block in it.
+- Use `###` or lower for headings inside it, such as `### Feature`. A `##` heading ends the section.
+- Use exactly this heading. With any other, the whole body is published.
 
 <!---
     cspell:ignore autolabeler
