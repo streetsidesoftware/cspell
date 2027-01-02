@@ -89,7 +89,8 @@ export function renameFileResource(file: FileResource, url: URL, baseFilename?: 
  * The file is compressed if its name ends in `.gz`.
  *
  * @deprecated Use `writeFile` of the virtual file system instead. See {@link getDefaultVirtualFs}.
- *   Unlike this function, `writeFile` doesn't compress by file name. To compress, use `encode('gzip')` on the file resource first.
+ *   Unlike this function, `writeFile` doesn't compress by file name. To compress, create the file with
+ *   {@link createTextFileResource}, and write the result of its `encode('gzip')`.
  */
 export function writeToFile(
     filename: string,
@@ -105,7 +106,8 @@ export function writeToFile(
  * The file is compressed if its name ends in `.gz`.
  *
  * @deprecated Use `writeFile` of the virtual file system instead. See {@link getDefaultVirtualFs}.
- *   Unlike this function, `writeFile` doesn't compress by file name. To compress, use `encode('gzip')` on the file resource first.
+ *   Unlike this function, `writeFile` doesn't compress by file name. To compress, create the file with
+ *   {@link createTextFileResource}, and write the result of its `encode('gzip')`.
  */
 export function writeToFileIterable(
     filename: string,
@@ -121,7 +123,8 @@ export function writeToFileIterable(
  * It is the same as {@link writeToFileIterable}.
  *
  * @deprecated Use `writeFile` of the virtual file system instead. See {@link getDefaultVirtualFs}.
- *   Unlike this function, `writeFile` doesn't compress by file name. To compress, use `encode('gzip')` on the file resource first.
+ *   Unlike this function, `writeFile` doesn't compress by file name. To compress, create the file with
+ *   {@link createTextFileResource}, and write the result of its `encode('gzip')`.
  */
 export function writeToFileIterableP(
     filename: string,
