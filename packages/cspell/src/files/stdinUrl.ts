@@ -1,8 +1,7 @@
-import assert from 'node:assert';
-
 import { toFileDirURL, toFileURL } from '@cspell/url';
 
 import { STDINProtocol } from '../util/constants.js';
+import { internalAssert } from '../util/errors.js';
 
 export function isStdinUrl(url: string | URL): boolean {
     if (url instanceof URL) {
@@ -18,7 +17,7 @@ export function isStdinUrl(url: string | URL): boolean {
  * - An empty path, as in `stdin:` or `stdin://`, resolves to `cwd` itself, ending in `/`.
  */
 export function resolveStdinUrl(url: string, cwd: string | URL): URL {
-    assert(url.startsWith(STDINProtocol), `Expected url to start with ${STDINProtocol}`);
+    internalAssert(url.startsWith(STDINProtocol), `Expected url to start with ${STDINProtocol}`);
     const path = decodeURIComponent(url)
         .slice(STDINProtocol.length)
         .replace(/^\/\//, '')

@@ -62,6 +62,13 @@ export function applicationAssert(value: unknown, message: string): asserts valu
     assertOrThrow(value, ApplicationError, message);
 }
 
+/**
+ * For a mistake in cspell's own code, never for anything a user can cause: the CLI prints the error with its stack.
+ */
+export function internalAssert(value: unknown, message: string): asserts value {
+    assertOrThrow(value, Error, message);
+}
+
 export function toError(e: unknown): NodeError {
     if (isError(e)) return e;
     if (isErrorLike(e)) {

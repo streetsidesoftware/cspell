@@ -1,5 +1,3 @@
-import assert from 'node:assert';
-
 import type {
     CSpellReporter,
     CSpellReporterModule,
@@ -17,7 +15,7 @@ import { IssueType, MessageTypes, unknownWordsChoices } from '@cspell/cspell-typ
 import { dynamicImport } from '@cspell/dynamic-import';
 
 import { pkgDir } from '../pkgInfo.js';
-import { ApplicationError, toError } from '../util/errors.js';
+import { ApplicationError, internalAssert, toError } from '../util/errors.js';
 import { clean } from '../util/util.js';
 import type {
     FinalizedReporter,
@@ -203,7 +201,7 @@ export class LintReporter {
     }
 
     set config(config: ReporterConfiguration) {
-        assert(!this.#finalized, 'Cannot change the configuration of a finalized reporter');
+        internalAssert(!this.#finalized, 'Cannot change the configuration of a finalized reporter');
         this.#config = config;
     }
 
@@ -255,7 +253,7 @@ export class LintReporter {
     }
 
     async loadReportersAndFinalize(reporters: FileSettings['reporters']): Promise<void> {
-        assert(!this.#finalized, 'Cannot change the configuration of a finalized reporter');
+        internalAssert(!this.#finalized, 'Cannot change the configuration of a finalized reporter');
         const loaded = await loadReporters(reporters, this.defaultReporter, this.config);
         this.#reporters = [...new Set(loaded)].map((reporter) => finalizeReporter(reporter));
     }

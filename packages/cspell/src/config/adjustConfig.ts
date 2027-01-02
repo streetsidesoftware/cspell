@@ -1,4 +1,3 @@
-import assert from 'node:assert';
 import { promises as fs } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +7,9 @@ import { toFileDirURL, urlRelative } from '@cspell/url';
 import type { CSpellConfigFile } from 'cspell-config-lib';
 import { isCfgArrayNode, MutableCSpellConfigFile } from 'cspell-config-lib';
 
-import { toError } from '../util/errors.js';
+import { applicationAssert, internalAssert, toError } from '../util/errors.js';
+
+const dictionariesRule = 'The `dictionaries` setting must be a list of strings.';
 
 async function fileExists(url: URL): Promise<boolean> {
     if (url.protocol !== 'file:') {
@@ -80,7 +81,7 @@ function addImportsToMutableConfigFile(
         configFile.setValue('import', [importNode.value]);
         importNode = configFile.getNode('import', []);
     }
-    assert(isCfgArrayNode(importNode));
+    applicationAssert(isCfgArrayNode(importNode), 'The `import` setting must be a string or a list of strings.');
     const knownImports = new Set(importNode.value);
     for (const imp of resolvedImports) {
         if (knownImports.has(imp)) continue;
@@ -109,7 +110,7 @@ export async function addImportsToConfigFile(
             configFile.setComment('import', comment);
         }
     }
-    assert(Array.isArray(importNode));
+    internalAssert(Array.isArray(importNode), 'The imports must be a list');
     const knownImports = new Set(importNode);
     for (const imp of resolvedImports) {
         if (knownImports.has(imp)) continue;
@@ -137,7 +138,7 @@ export function addDictionariesToConfigFile(
     if (configFile instanceof MutableCSpellConfigFile) {
         const found = configFile.getValue('dictionaries');
         const dicts = configFile.getNode('dictionaries', []);
-        assert(isCfgArrayNode(dicts));
+        applicationAssert(isCfgArrayNode(dicts), dictionariesRule);
         const knownDicts = new Set(dicts.value);
         for (const dict of dictionaries) {
             if (!knownDicts.has(dict)) {
@@ -153,6 +154,7 @@ export function addDictionariesToConfigFile(
     }
     const settings = configFile.settings;
     const dicts = settings.dictionaries || [];
+    applicationAssert(Array.isArray(dicts), dictionariesRule);
     const knownDicts = new Set(dicts);
     for (const dict of dictionaries) {
         if (!knownDicts.has(dict)) {

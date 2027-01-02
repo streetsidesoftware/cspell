@@ -1,4 +1,3 @@
-import assert from 'node:assert';
 import type { Buffer } from 'node:buffer';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -12,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 import { isUrlLike, toFilePathOrHref } from '@cspell/url';
 
+import { internalAssert } from '../util/errors.js';
 import type { FileDataCache } from './FileDataCache.js';
 import type { FileDescriptor, FileEntryCache } from './fileEntryCache.js';
 import { createFromFile } from './fileEntryCache.js';
@@ -202,7 +202,7 @@ export class DiskCache<T extends object> implements FileDataCache<T> {
             }
             file = toFilePathOrHref(file);
         }
-        assert(isAbsolutePath(file), `Dependency must be absolute "${file}"`);
+        internalAssert(isAbsolutePath(file), `Dependency must be absolute "${file}"`);
         const f = this.toRelFile(file);
         let h: string;
         try {
