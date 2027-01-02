@@ -10,7 +10,7 @@ import type { DecodableTextFileResource, FileReference, FileResource } from './m
 import type { Stats } from './models/Stats.js';
 import * as cspellIO from './platform/node/CSpellIONode.js';
 
-// These functions return the public types. Most of the internal ones return the classes, which aren't public.
+// These functions return the public types. The internal ones return the classes, which aren't public.
 
 /**
  * Create a file reference from a URL or another file reference.
