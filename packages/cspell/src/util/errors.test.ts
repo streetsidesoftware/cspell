@@ -5,7 +5,6 @@ import {
     ApplicationError,
     assertOrThrow,
     CheckFailed,
-    internalAssert,
     IOError,
     isErrorLike,
     toError,
@@ -88,15 +87,5 @@ describe('errors', () => {
     test.each([undefined, '', 0, false])('applicationAssert throws an ApplicationError for %o', (value) => {
         expect(() => applicationAssert(value, 'Must be a folder.')).toThrow(ApplicationError);
         expect(() => applicationAssert(value, 'Must be a folder.')).toThrow('Must be a folder.');
-    });
-
-    test('internalAssert passes a truthy value', () => {
-        expect(() => internalAssert('value', 'Must have a value')).not.toThrow();
-    });
-
-    test('internalAssert throws an error that is not an ApplicationError, so the CLI prints its stack', () => {
-        const fn = () => internalAssert(0, 'Must have a value');
-        expect(fn).toThrow('Must have a value');
-        expect(fn).not.toThrow(ApplicationError);
     });
 });

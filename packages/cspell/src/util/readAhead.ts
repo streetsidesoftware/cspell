@@ -1,4 +1,4 @@
-import { internalAssert } from './errors.js';
+import { applicationAssert } from './errors.js';
 
 /**
  * Load items from an iterable before they are needed.
@@ -7,7 +7,7 @@ import { internalAssert } from './errors.js';
  * @param size - the number of active items: the one in use plus the ones waiting
  */
 export function* readAhead<T>(iterable: Iterable<T>, size: number): Iterable<T> {
-    internalAssert(size >= 0, 'The size must not be negative');
+    applicationAssert(size >= 0, 'The size must not be negative');
 
     const buffer: T[] = [];
 

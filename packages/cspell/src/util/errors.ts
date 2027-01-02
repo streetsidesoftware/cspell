@@ -56,19 +56,12 @@ export function assertOrThrow<Args extends unknown[]>(
 }
 
 /**
- * For a user's mistake: the CLI prints only the message, with no stack.
+ * Throw an `ApplicationError` when the value is falsy.
+ *
+ * The CLI prints only the message. With `--verbose`, it prints the stack too.
  */
 export function applicationAssert(value: unknown, message: string): asserts value {
     assertOrThrow(value, ApplicationError, message);
-}
-
-/**
- * For a mistake in cspell's own code: the CLI prints the error with its stack.
- *
- * Never use it for anything a user can cause.
- */
-export function internalAssert(value: unknown, message: string): asserts value {
-    assertOrThrow(value, Error, message);
 }
 
 export function toError(e: unknown): NodeError {
