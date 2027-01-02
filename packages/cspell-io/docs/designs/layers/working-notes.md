@@ -10,7 +10,7 @@ source of truth.
 - The design was written from a discussion with the maintainer, who hasn't reviewed the text yet.
 - Nothing is built.
 - Another session works on running `cspell-io` in a browser. Its changes touch most of the same files, so it has to
-  follow this design, and the order of the work has to be agreed. It checked an earlier version of the
+  follow this design. Its own work is step 3 of [the order](#the-order-of-the-work). It checked an earlier version of the
   dependencies on 2027-01-02, before the platform context was added.
 - The encodings work is merged, see [its design](../chained-encodings/README.md). What it left for the browser is part
   of the browser work.
@@ -20,7 +20,7 @@ source of truth.
 - [ ] Agree on the architecture.
 - [ ] Discuss the dependencies. They are a separate subject from the layers.
 - [ ] Discuss how to divide the work.
-- [ ] Agree on the order of the work.
+- [x] Agree on the order of the work.
 - [ ] Arrange the source by layer. See [What is in the wrong layer](#what-is-in-the-wrong-layer).
 - [ ] Add a factory for file resources to the Node.js code.
 - [ ] Add the platform context. The entry point creates it, and the virtual file system uses it.
@@ -30,7 +30,6 @@ source of truth.
 ## Open questions
 
 - What is the platform context called in the code?
-- Is [the suggested order](#the-suggested-order) the right one?
 - Is there an automatic check for the import rules, such as a lint rule? To discuss once the layers are in place.
 - What does a browser do with base64 that isn't valid? `Buffer` skips what it can't read, and the browser functions
   throw. The encodings design says that both platforms work the same.
@@ -62,6 +61,8 @@ source of truth.
 
 ## Decisions
 
+- The files that can move as they are move first. Then come the platform context and the factory for Node.js, and then
+  the browser. See [The order of the work](#the-order-of-the-work).
 - `CSpellIO.readFile` returns a `TextFileResource`, as today. It is for convenience, and isn't specific to the virtual
   file system. A `DecodableTextFileResource` needs the platform to do its job.
 - `DecodableTextFileResource` is an interface. Each platform has a factory that creates one, and the function that the
@@ -153,9 +154,10 @@ Ask what kind of work the code does:
 
 Being useful in several places doesn't decide where code goes. The work it does decides that.
 
-### The suggested order
+### The order of the work
 
-From the browser session, with the gaps filled in. Not agreed.
+The order of the steps is agreed. Which file moves in which step isn't a decision, and can change while building. Each
+step is at least one pull request.
 
 1. Move what can move without breaking an import rule, with no change in behavior:
    - `LogEvent`, `ReadFileOptions` and its helper, and the single `UrlOrReference` type;
@@ -171,7 +173,10 @@ From the browser session, with the gaps filled in. Not agreed.
    - `gunzip.ts`, `gzip.ts`, `nodeBuffer.ts`, `encode-decode.ts`, and `arrayBuffers.ts`;
    - `CFileResource.ts` and `encodingChain.ts`;
    - `dataUrl.ts`.
-3. Add the browser entry point.
+3. Add the factory for the browser, and its entry point.
+
+Step 1 has one small difference when it runs: what `renameFileResource` returns no longer has the methods of the class,
+such as `toJSON`. Its type never had them. The pull request has to mention it.
 
 Moving files separately keeps both diffs readable, and the new code is written in its final place.
 
