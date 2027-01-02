@@ -771,6 +771,11 @@ describe('config files that cannot be read', () => {
         await expect(apiCalls[name]({ config: [goodConfig] })).resolves.toBeDefined();
     });
 
+    test('checkText rejects when the config file next to the file is broken', async () => {
+        const result = App.checkText(r('fixtures/import/searched-import-error/README.md'), { config: [goodConfig] });
+        await expect(result).rejects.toBeInstanceOf(ConfigReadError);
+    });
+
     test('checkText reads the config before the file', async () => {
         const result = App.checkText(r(samplesRoot, 'missing.txt'), { config: [missingConfig] });
         await expect(result).rejects.toBeInstanceOf(ConfigReadError);

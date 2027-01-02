@@ -10622,6 +10622,15 @@ exports[`Validate cli > app --force-check 'lint README.md --force-check' Expect 
 "
 `;
 
+exports[`Validate cli > app check reports a broken config next to the file 1`] = `
+"log	Check file: ./fixtures/import/searched-import-error/README.md
+log
+log
+log
+error	Failed to check "./fixtures/import/searched-import-error/README.md": Failed to resolve configuration file: "./missing.json" referenced from "./fixtures/import/searched-import-error/cspell.json"
+error"
+`;
+
 exports[`Validate cli > app dictionary [ 'dictionaries' ] 1`] = `[]`;
 
 exports[`Validate cli > app dictionary [ 'dictionaries' ] 2`] = `

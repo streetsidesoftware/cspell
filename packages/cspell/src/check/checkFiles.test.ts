@@ -30,6 +30,18 @@ describe('checkFiles', () => {
         ]);
     });
 
+    test('gives back the error of a file whose own config is broken, and checks the others', async () => {
+        const { a, b, config } = await createFiles();
+        const nested = path.join(path.dirname(a), 'nested');
+        const file = path.join(nested, 'c.txt');
+        await fs.mkdir(nested);
+        await fs.writeFile(file, 'plain text\n');
+        await fs.writeFile(path.join(nested, 'cspell.json'), '{"words": [');
+        const checked = await asyncIterableToArray(checkFiles([a, file, b], { config }));
+        expect(checked.map(({ filename }) => filename)).toEqual([a, file, b]);
+        expect(checked.map(({ error }) => error)).toEqual([undefined, expect.any(ConfigReadError), undefined]);
+    });
+
     test('does not check a file before its result is asked for', async () => {
         const { a, b, config } = await createFiles();
         const results: string[][] = [];
