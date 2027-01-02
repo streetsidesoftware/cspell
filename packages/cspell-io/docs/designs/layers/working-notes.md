@@ -67,7 +67,8 @@ source of truth.
 
 ## Decisions
 
-- Legacy code can have its own folder, so that it isn't pushed into a place where it doesn't belong.
+- Legacy code can have its own folder, so that it isn't pushed into a place where it doesn't belong. Only the public API
+  imports from it.
 - There is a `lib` and a `models` at the top level of the source. Every part can use them.
 - The first step is a refactor that moves files to the right place. A move that turns out to be difficult is a sign that
   part of the design isn't settled. It comes back to the design, and isn't worked around.
