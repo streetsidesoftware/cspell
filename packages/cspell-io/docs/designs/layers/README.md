@@ -24,7 +24,7 @@ the wrong layer one reasonable step at a time:
 
 - Common code imports Node.js modules. It was meant to be the part that runs anywhere.
 - The virtual file system can only be loaded together with the Node.js implementation.
-- The low-level implementation creates file resources that decode themselves, which is the job of a higher layer.
+- A file resource that can decode itself gets the Node.js code by importing it, so it only works there.
 
 Nothing fails when this happens, because all the tests run in Node.js. But the browser implementation can't be finished,
 and people and coding agents who add code have to guess where it goes.

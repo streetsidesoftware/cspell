@@ -36,9 +36,14 @@ today stay required, also the few that aren't platform code, such as the ones fo
 
 **How a platform does its work is private to it.** No other code uses its request handlers.
 
-**Not agreed yet: what reading a file through `CSpellIO` returns.** Today, the result can decode its own content, and it
-is part of the public API. Choosing what to decode is the work of the virtual file system, and removing it from the
-result would break code that uses it. Until this is settled, leave what it returns as it is.
+## File resources
+
+**A file resource that can decode itself is given the platform's functions.** It knows which encodings to undo, and in
+what order. It doesn't know how a platform does that. So it imports no platform code, and isn't part of the virtual file
+system either.
+
+**Reading a file through `CSpellIO` gives a text file resource, as today.** That is for convenience. The content in it
+is as it was stored. The code for a platform creates it with its own functions.
 
 ## The entry points
 
