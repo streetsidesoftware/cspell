@@ -5,11 +5,14 @@
 Add `decode` and `encode` to the file resources in `cspell-io`, and define what a read decodes. With this change, code
 that uses the package can turn a file resource into the data it needs, in the format it needs.
 
-- **The `DecodableTextFileResource` interface gets the two methods.** The interface is the public API. `CFileResource`
-  implements it, and isn't public itself.
+- **The `DecodableTextFileResource` interface gets `decode` and `encode`.** The interface is the public API.
+  `CFileResource` implements it, and isn't public itself.
 - **A read decodes by default**, with the same `decode` method.
-- **A file resource gets a field for a chain, next to its encoding.** The chain holds every known encoding that was
-  applied to the content, in order. The two methods need that to be clear about what they do.
+- **A file resource and a file reference get an optional field for a chain, next to the encoding.** The chain holds
+  every known encoding that was applied to the content, in order. `decode` and `encode` need that to be clear about
+  what they do.
+- **Code can create a file resource or a file reference from another one.** For that, the interface also gets
+  [`with`](#with), and the package gets the function [`createFileReference`](#createfilereference).
 
 The change stops at `cspell-io`. Code in other packages that packs or unpacks content by hand can move over later.
 
@@ -63,12 +66,13 @@ For an encoding chain `x`:
 | [`encode(x)`](#encode)    | Applies `x` to the content, and adds it to the chain.                                 |
 | [`getText()`](#gettext)   | Gives the content as a string. It doesn't decode the chain.                           |
 | [`getBytes()`](#getbytes) | Decodes, and gives the result as bytes.                                               |
+| [`with(values)`](#with)   | Gives a copy with other values. It doesn't convert the content.                       |
 | [Read](#reading)          | Gets the content from the host, adds what the caller knows at the beginning, decodes. |
 | [Write](#writing)         | Encodes, and gives the bytes to the host. Gives back a reference with the chain.      |
 
 The rules for [encodings](#encodings) and [implicit encodings](#implicit-encodings) apply to all of them, except that
-`getText()` never decodes the chain or gzip, and `encode` doesn't look for gzip. The four methods don't depend on the
-host.
+`getText()` never decodes the chain or gzip, `encode` doesn't look for gzip, and `with` uses none of them. The methods
+don't depend on the host.
 
 **Code gets what it asks for.** `cspell-io` covers the usual cases. It doesn't check whether a call makes sense, and
 doesn't guess what the caller meant. Code that has unusual content is responsible for decoding it further.
@@ -107,8 +111,7 @@ as `utf8`.
 **There are two fields:**
 
 - **`encoding`** holds one encoding, as it was given. This is the field that exists today, and it doesn't change.
-- **`encodingChain`** is new, and holds a chain. The file resources that have `decode` and `encode` have it, and so
-  does the reference that a [write](#writing) gives back.
+- **`encodingChain`** is new and optional, and holds a chain. A file reference has the same two fields.
 
 **Together they are one chain, and `encoding` is the end of it.** In this design, the chain of a file resource means
 both fields.
@@ -124,8 +127,13 @@ the chain       'utf8, gzip, base64'
 empty. What is left to decode, if anything, is in `encodingChain`. Other functions that copy a file resource or a
 reference keep both fields.
 
-**So only one layer has to know about chains.** What is below the virtual file system gives back an ordinary file
-resource, with one encoding if it knows one. Nothing changes for it. The virtual file system merges that into the chain.
+**So only one layer has to know about chains: the virtual file system.** What is below it works without the field,
+because it is optional:
+
+- **On a read**, it gives back what it knows, often nothing or one encoding. The virtual file system puts what the
+  caller knows before that.
+- **On a write**, it gets only bytes. The reference that it gives back can name an encoding that it added. The virtual
+  file system puts the chain before that.
 
 **Code that only knows `encoding` isn't told anything wrong.** When the content has a chain that was merged, `encoding`
 is empty, which means that the encoding is unknown.
@@ -263,7 +271,7 @@ only the chain that the caller gives. The caller can give more than one encoding
 
 **It can be called again on its result.** The caller can pass an encoding that it knows now. For example, the result is
 a string, and the caller knows that it is base64. Without an encoding, there is normally nothing left to do, and the
-call returns the file resource that is already decoded. When the result is gzip data, the call decodes that.
+call gives back a file resource with the same content. When the result is gzip data, the call decodes that.
 
 **A string doesn't keep the encoding it had.** That would say what the content used to be, not what it is. Code that
 wants the string in another encoding calls `encode`. Code that needs to know how a file was stored looks at the original
@@ -438,6 +446,24 @@ turned into a string and then into UTF-8.
 | A string                         | None      | The string as UTF-8  |
 | Data that isn't compressed       | None      | The same data        |
 
+## `with`
+
+`with` creates a copy of a file resource with other values, such as a new URL. It is for code that wants to change a
+part of a file resource, and keep the rest.
+
+**It always gives back a new file resource**, even when nothing changes. The original isn't changed.
+
+**It only changes the values that are given.** A new URL doesn't change a base filename that is set, and a new encoding
+doesn't convert the content. To convert it, use `encode`.
+
+## `createFileReference`
+
+`createFileReference` creates a file reference from a URL or from another file reference. It is for code that knows how
+a file is encoded, and wants to pass that on without reading the file.
+
+**A chain that is given to it is added before what the file reference says.** For example, `utf8, gzip` and a reference
+in `base64` become `utf8, gzip, base64`. That is the same as in a [read](#reading).
+
 ## Reading
 
 **Most code only wants the text or the data.** It doesn't care how the file was stored.
@@ -474,9 +500,13 @@ fields are empty.
 that `gzip` in a call to `decode` on the result is an error, because the content isn't gzip anymore.
 
 **The caller and the host each know a part of the chain.** The caller knows what the content is, and can give a chain,
-in an option of its own next to `encoding`. The host can know what was done to it on the way, and can name one
-encoding. The caller's part is at the beginning, and the host's part is at the end. A host may know nothing, and give
-back only bytes.
+in an option of its own next to `encoding`. The host can know what was done to it on the way, and can name that, as
+one encoding or as a chain. The caller's part is at the beginning, and the host's part is at the end. A host may know
+nothing, and give back only bytes.
+
+**What is given to a read is added to what the file reference says.** The caller has more information, not different
+information. So the encodings in the options go before the ones in the reference. For example, a reference in `base64`
+that is read with `utf8, gzip` has the chain `utf8, gzip, base64`. To leave out what the reference says, read its URL.
 
 **The host isn't given the caller's part.** It can come from a third party. If it were given the encoding, nobody could
 tell whether it had been applied or ignored.
@@ -488,12 +518,13 @@ The write has no encoding rules of its own.
 
 **The host isn't told the encoding**, and isn't expected to understand an encoding chain.
 
-**The name of a file can ask for compression.** When `cspell-io` stores the file itself, and not a host such as VS Code,
-a name that ends in `.gz` compresses the content, unless it already is compressed.
-
 **A write gives back a reference that holds what is needed to read the file.** Stored bytes don't say how they are
-encoded, so that information would be lost. The host isn't told it, so `cspell-io` adds it. The reference gets a field
-for the chain, next to its encoding, the same as a file resource.
+encoded, so that information would be lost. The host isn't told it, so `cspell-io` adds it to the chain of the
+reference.
+
+**The host's part is kept.** A host can put an encoding on top of the bytes that it gets. Only the host knows that, and
+it says so in the reference that it gives back. So its part comes after what `cspell-io` adds, the same as on a read.
+For example, when `utf8` text is stored by a host that says `base64`, the chain of the reference is `utf8, base64`.
 
 **So a read undoes a write.** A read of that reference uses its chain, and gives the text or the data back:
 
