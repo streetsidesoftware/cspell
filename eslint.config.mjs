@@ -17,7 +17,7 @@ import tsEslint from 'typescript-eslint';
 const checkSpelling = !!process.env.CSPELL_CHECK_SPELLING;
 
 const browserOnly = 'This package must work in the browser.';
-const useOwnAssert = 'Use `applicationAssert` or `assertOrThrow` from `util/errors.ts`.';
+const useOwnAssert = 'Use `assert` or `assertOrThrow` from `util/errors.ts`.';
 const nodeAsserts = ['assert', 'assert/strict', 'node:assert', 'node:assert/strict'];
 const nodeGlobals = ['Buffer', 'global', 'process', 'require', 'setImmediate', '__dirname', '__filename'];
 

@@ -7,7 +7,7 @@ import { toFileDirURL, urlRelative } from '@cspell/url';
 import type { CSpellConfigFile } from 'cspell-config-lib';
 import { isCfgArrayNode, MutableCSpellConfigFile } from 'cspell-config-lib';
 
-import { applicationAssert, toError } from '../util/errors.js';
+import { assert, toError } from '../util/errors.js';
 
 const importRule = 'The `import` setting must be a string or a list of strings.';
 const dictionariesRule = 'The `dictionaries` setting must be a list of strings.';
@@ -82,7 +82,7 @@ function addImportsToMutableConfigFile(
         configFile.setValue('import', value === null ? [] : [value]);
     }
     const importNode = configFile.getNode('import', []);
-    applicationAssert(isCfgArrayNode(importNode), importRule);
+    assert(isCfgArrayNode(importNode), importRule);
     const knownImports = new Set(importNode.value);
     for (const imp of resolvedImports) {
         if (knownImports.has(imp)) continue;
@@ -105,7 +105,7 @@ export async function addImportsToConfigFile(
     const settings = configFile.settings;
     const value: unknown = settings.import ?? [];
     const importNode = typeof value === 'string' ? [value] : value;
-    applicationAssert(Array.isArray(importNode), importRule);
+    assert(Array.isArray(importNode), importRule);
     if (importNode !== settings.import) {
         settings.import = importNode;
         if (comment) {
@@ -142,7 +142,7 @@ export function addDictionariesToConfigFile(
             configFile.setValue('dictionaries', []);
         }
         const dicts = configFile.getNode('dictionaries', []);
-        applicationAssert(isCfgArrayNode(dicts), dictionariesRule);
+        assert(isCfgArrayNode(dicts), dictionariesRule);
         const knownDicts = new Set(dicts.value);
         for (const dict of dictionaries) {
             if (!knownDicts.has(dict)) {
@@ -158,7 +158,7 @@ export function addDictionariesToConfigFile(
     }
     const settings = configFile.settings;
     const dicts = settings.dictionaries ?? [];
-    applicationAssert(Array.isArray(dicts), dictionariesRule);
+    assert(Array.isArray(dicts), dictionariesRule);
     const knownDicts = new Set(dicts);
     for (const dict of dictionaries) {
         if (!knownDicts.has(dict)) {

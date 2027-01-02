@@ -5,7 +5,7 @@ import type { CacheStrategy, CSpellSettings } from '@cspell/cspell-types';
 
 import type { CreateCacheSettings } from '../../file-metadata-cache/index.js';
 import type { CacheOptions } from '../../options.js';
-import { applicationAssert, isErrorLike } from '../../util/errors.js';
+import { assert, isErrorLike } from '../../util/errors.js';
 import type { FingerprintOptions } from './cacheFingerprint.js';
 import { calcCacheFingerprint } from './cacheFingerprint.js';
 
@@ -88,7 +88,7 @@ async function resolveCacheLocation(cacheLocation: string): Promise<string> {
  */
 function normalizeVersion(version: string): string {
     const parts = version.split('.').slice(0, 2);
-    applicationAssert(parts.length === 2, 'The cspell version must have a major and a minor part');
+    assert(parts.length === 2, 'The cspell version must have a major and a minor part');
     return parts.join('.') + versionSuffix;
 }
 

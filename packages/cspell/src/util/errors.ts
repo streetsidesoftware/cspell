@@ -64,6 +64,8 @@ export function applicationAssert(value: unknown, message: string): asserts valu
     assertOrThrow(value, ApplicationError, message);
 }
 
+export { applicationAssert as assert };
+
 export function toError(e: unknown): NodeError {
     if (isError(e)) return e;
     if (isErrorLike(e)) {
