@@ -11,14 +11,18 @@ import { encodeString, isBinaryEncoding, isGZipped } from '../../../common/encod
 import { CFileResource } from '../../../common/index.js';
 import { arrayBufferViewToBuffer } from '../../../common/nodeBuffer.js';
 import { toError } from '../../../lib/errors/index.js';
-import { urlBasename } from '../../../lib/url/url.js';
-import type { BufferEncoding, DirEntry, FileReference, Stats } from '../../../models/index.js';
+import { urlBasename } from '../../../lib/url/index.js';
+import type { BufferEncoding, DirEntry, FileReference, Stats, TArrayBufferView } from '../../../models/index.js';
 import { FileType } from '../../../models/index.js';
-import type { TArrayBufferView } from '../../../models/TArrayBufferView.js';
-import { fetchURL } from '../../common/fetch.js';
-import { getStatHttp } from '../file/stat.js';
-import { RequestFsReadFile, RequestFsStat, RequestFsStatSync, RequestFsWriteFile } from '../requests/index.js';
-import { RequestFsReadDirectory } from '../requests/RequestFsReadDirectory.js';
+import { fetchURL } from '../../common/index.js';
+import { getStatHttp } from '../file/index.js';
+import {
+    RequestFsReadDirectory,
+    RequestFsReadFile,
+    RequestFsStat,
+    RequestFsStatSync,
+    RequestFsWriteFile,
+} from '../requests/index.js';
 
 /*
  * NOTE: fileURLToPath is used because of yarn bug https://github.com/yarnpkg/berry/issues/899

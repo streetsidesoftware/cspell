@@ -1,4 +1,4 @@
-import { FileType } from '../models/Stats.js';
+import { FileType } from '../models/index.js';
 
 export class CFileType {
     constructor(readonly fileType: FileType) {}

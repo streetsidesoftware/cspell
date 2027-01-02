@@ -1,5 +1,4 @@
-import type { EncodingChain } from '../../models/BufferEncoding.js';
-import type { ContentEncodings } from '../../models/FileResource.js';
+import type { ContentEncodings, EncodingChain } from '../../models/index.js';
 
 /** Join chains into one, in the order they were applied. */
 export function joinEncodingChains(...chains: (EncodingChain | undefined)[]): EncodingChain | undefined {

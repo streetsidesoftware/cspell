@@ -3,8 +3,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 
 import { describe, expect, test } from 'vitest';
 
-import type { EncodingChain } from '../models/BufferEncoding.js';
-import type { FileResourceContent } from '../models/FileResource.js';
+import type { EncodingChain, FileResourceContent } from '../models/index.js';
 import { encodeString } from './encode-decode.js';
 import { appendEncodingToContent, decodeChain } from './encodingChain.js';
 

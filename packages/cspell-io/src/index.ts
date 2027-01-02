@@ -1,18 +1,19 @@
 export { encodeDataUrl, toDataUrl } from './common/dataUrl.js';
 export { getStat, readFileText } from './file/index.js';
-export { isUrlLike, toFileURL, toURL, urlBasename } from './lib/url/url.js';
-export { urlOrReferenceToUrl } from './lib/url/urlOrReferenceToUrl.js';
-export type { BufferEncoding, EncodingChain, TextEncoding } from './models/BufferEncoding.js';
-export type { CSpellIO } from './models/CSpellIO.js';
+export { isUrlLike, toFileURL, toURL, urlBasename, urlOrReferenceToUrl } from './lib/url/index.js';
 export type {
+    BufferEncoding,
+    CSpellIO,
     DecodableTextFileResource,
+    EncodingChain,
     FileReference,
     FileResource,
+    Stats,
+    TextEncoding,
     TextFileResource,
-} from './models/FileResource.js';
-export type { Stats } from './models/Stats.js';
-export { FileType as VFileType } from './models/Stats.js';
-export { compareStats } from './platform/common/stat.js';
+} from './models/index.js';
+export { FileType as VFileType } from './models/index.js';
+export { compareStats } from './platform/common/index.js';
 export {
     asyncIterableToArray,
     createFileReference,

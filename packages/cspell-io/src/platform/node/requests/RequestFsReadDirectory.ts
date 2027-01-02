@@ -1,7 +1,7 @@
 import type { RequestFactory, ServiceRequestFactoryRequestType } from '@cspell/cspell-service-bus';
 import { requestFactory } from '@cspell/cspell-service-bus';
 
-import type { DirEntry } from '../../../models/Stats.js';
+import type { DirEntry } from '../../../models/index.js';
 
 const RequestType = 'fs:readDir' as const;
 interface RequestParams {

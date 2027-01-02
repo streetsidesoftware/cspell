@@ -2,13 +2,18 @@ import * as common from './common/index.js';
 import * as files from './file/index.js';
 import * as asyncIterable from './legacy/asyncIterable.js';
 import * as fileWriter from './legacy/fileWriter.js';
-import * as fileReference from './lib/file-reference/CFileReference.js';
-import * as urls from './lib/url/url.js';
-import type { BufferEncoding, EncodingChain } from './models/BufferEncoding.js';
-import type { CSpellIO } from './models/CSpellIO.js';
-import type { DecodableTextFileResource, FileReference, FileResource } from './models/FileResource.js';
-import type { Stats } from './models/Stats.js';
-import * as cspellIO from './platform/node/CSpellIONode.js';
+import * as fileReference from './lib/file-reference/index.js';
+import * as urls from './lib/url/index.js';
+import type {
+    BufferEncoding,
+    CSpellIO,
+    DecodableTextFileResource,
+    EncodingChain,
+    FileReference,
+    FileResource,
+    Stats,
+} from './models/index.js';
+import * as cspellIO from './platform/node/index.js';
 
 // These functions return the public types. The internal ones return the classes, which aren't public.
 

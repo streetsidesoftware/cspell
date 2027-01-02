@@ -1,13 +1,14 @@
-import { ErrorNotImplemented } from '../../lib/errors/errors.js';
-import type { CSpellIO } from '../../models/CSpellIO.js';
+import { ErrorNotImplemented } from '../../lib/errors/index.js';
 import type {
+    CSpellIO,
+    DirEntry,
     FileReference,
+    Stats,
     TextFileResource,
     UrlOrFilename,
     UrlOrFilenameOrReference,
-} from '../../models/FileResource.js';
-import type { DirEntry, Stats } from '../../models/index.js';
-import { compareStats } from '../common/stat.js';
+} from '../../models/index.js';
+import { compareStats } from '../common/index.js';
 
 export class CSpellIOWeb implements CSpellIO {
     readFile(_uriOrFilename: string | URL): Promise<TextFileResource> {

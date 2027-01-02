@@ -2,7 +2,7 @@ import { inspect } from 'node:util';
 
 import { describe, expect, test } from 'vitest';
 
-import { toURL } from '../../lib/url/url.js';
+import { toURL } from '../../lib/url/index.js';
 import { FetchUrlError, toError, toFetchUrlError } from './FetchError.js';
 
 const oc = (...params: Parameters<typeof expect.objectContaining>) => expect.objectContaining(...params);

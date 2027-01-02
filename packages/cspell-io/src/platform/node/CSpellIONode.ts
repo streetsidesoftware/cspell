@@ -1,11 +1,11 @@
 import { isServiceResponseSuccess, ServiceBus } from '@cspell/cspell-service-bus';
 
 import { CFileResource } from '../../common/CFileResource.js';
-import { ErrorNotImplemented } from '../../lib/errors/errors.js';
-import { isFileReference, toFileReference } from '../../lib/file-reference/CFileReference.js';
-import { toFileURL, toURL, urlBasename, urlDirname } from '../../lib/url/url.js';
-import type { CSpellIO } from '../../models/CSpellIO.js';
+import { ErrorNotImplemented } from '../../lib/errors/index.js';
+import { isFileReference, toFileReference } from '../../lib/file-reference/index.js';
+import { toFileURL, toURL, urlBasename, urlDirname } from '../../lib/url/index.js';
 import type {
+    CSpellIO,
     DirEntry,
     FileReference,
     ReadFileOptionsOrEncoding,
@@ -13,12 +13,15 @@ import type {
     TextFileResource,
     UrlOrFilenameOrReference,
 } from '../../models/index.js';
-import { toFileResourceRequest } from '../common/FileResourceRequest.js';
-import { toReadFileOptions } from '../common/readFileOptions.js';
-import { compareStats } from '../common/stat.js';
-import { registerHandlers } from './handlers/file.js';
-import { RequestFsReadFile, RequestFsStat, RequestFsStatSync, RequestFsWriteFile } from './requests/index.js';
-import { RequestFsReadDirectory } from './requests/RequestFsReadDirectory.js';
+import { compareStats, toFileResourceRequest, toReadFileOptions } from '../common/index.js';
+import { registerHandlers } from './handlers/index.js';
+import {
+    RequestFsReadDirectory,
+    RequestFsReadFile,
+    RequestFsStat,
+    RequestFsStatSync,
+    RequestFsWriteFile,
+} from './requests/index.js';
 
 let defaultCSpellIONode: CSpellIO | undefined = undefined;
 

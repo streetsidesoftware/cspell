@@ -1,5 +1,5 @@
 /* eslint-disable n/no-unsupported-features/node-builtins */
-import type { TArrayBufferView } from '../../models/TArrayBufferView.js';
+import type { TArrayBufferView } from '../../models/index.js';
 
 /**
  * Compress data with only what a browser has.

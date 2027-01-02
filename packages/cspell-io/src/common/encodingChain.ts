@@ -1,12 +1,12 @@
-import { assert, assertWithError } from '../lib/errors/assert.js';
+import { assert, assertWithError } from '../lib/errors/index.js';
 import type {
     AnyEncoding,
     BinaryEncoding,
     CompressionEncoding,
     EncodingChain,
+    FileResourceContent,
     TextEncoding,
-} from '../models/BufferEncoding.js';
-import type { FileResourceContent } from '../models/FileResource.js';
+} from '../models/index.js';
 import {
     decodeText,
     determineTextEncoding,

@@ -1,7 +1,5 @@
-import type { BufferEncoding, EncodingChain } from '../../models/BufferEncoding.js';
-import type { FileReference, UrlOrFilenameOrReference } from '../../models/FileResource.js';
-import { filenameFromUrl } from '../url/filenameFromUrl.js';
-import { toFileURL } from '../url/url.js';
+import type { BufferEncoding, EncodingChain, FileReference, UrlOrFilenameOrReference } from '../../models/index.js';
+import { filenameFromUrl, toFileURL } from '../url/index.js';
 import { joinEncodingChains } from './encodingChain.js';
 
 export interface CFileReferenceJson {

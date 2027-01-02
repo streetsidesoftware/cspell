@@ -1,9 +1,9 @@
 import { promises as fs, statSync } from 'node:fs';
 import { format } from 'node:util';
 
-import { isFileURL, isUrlLike, toFileURL } from '../../../lib/url/url.js';
-import type { Stats } from '../../../models/Stats.js';
-import { fetchHead } from '../../common/fetch.js';
+import { isFileURL, isUrlLike, toFileURL } from '../../../lib/url/index.js';
+import type { Stats } from '../../../models/index.js';
+import { fetchHead } from '../../common/index.js';
 
 export async function getStat(filenameOrUri: string): Promise<Stats | Error> {
     if (isUrlLike(filenameOrUri)) {

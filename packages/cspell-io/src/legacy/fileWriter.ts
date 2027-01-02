@@ -3,7 +3,7 @@ import * as Stream from 'node:stream';
 import { promisify } from 'node:util';
 import * as zlib from 'node:zlib';
 
-import type { BufferEncoding } from '../models/BufferEncoding.js';
+import type { BufferEncoding } from '../models/index.js';
 import { encoderTransformer } from './transformers.js';
 
 const pipeline = promisify(Stream.pipeline);

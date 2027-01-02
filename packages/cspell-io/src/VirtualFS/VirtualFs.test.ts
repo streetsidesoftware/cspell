@@ -8,14 +8,13 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { isGZipped } from '../common/encode-decode.js';
 import { CFileResource, createTextFileResource } from '../common/index.js';
-import { toFileURL, urlBasename } from '../lib/url/url.js';
-import type { CSpellIO } from '../models/CSpellIO.js';
-import { FileType } from '../models/Stats.js';
-import { getDefaultCSpellIO } from '../platform/node/CSpellIONode.js';
+import { toFileURL, urlBasename } from '../lib/url/index.js';
+import type { CSpellIO } from '../models/index.js';
+import { FileType } from '../models/index.js';
+import { getDefaultCSpellIO } from '../platform/node/index.js';
 import { pathToSample as ps, pathToTemp } from '../test/test.helper.js';
-import { VFSErrorUnsupportedRequest } from '../vfs/errors.js';
-import { FSCapabilityFlags } from '../vfs/VFileSystem.js';
-import type { VFileSystemProvider, VirtualFS, VProviderFileSystem } from '../vfs/VirtualFS.js';
+import type { VFileSystemProvider, VirtualFS, VProviderFileSystem } from '../vfs/index.js';
+import { FSCapabilityFlags, VFSErrorUnsupportedRequest } from '../vfs/index.js';
 import { createVirtualFS, getDefaultVFileSystem } from './CVirtualFS.js';
 
 const sc = (m: string) => expect.stringContaining(m);

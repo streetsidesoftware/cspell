@@ -1,7 +1,7 @@
 import type { RequestFactory, ServiceRequestFactoryRequestType } from '@cspell/cspell-service-bus';
 import { requestFactory } from '@cspell/cspell-service-bus';
 
-import type { FileReference } from '../../../models/FileResource.js';
+import type { FileReference } from '../../../models/index.js';
 
 const RequestType = 'fs:writeFile' as const;
 interface RequestParams extends FileReference {

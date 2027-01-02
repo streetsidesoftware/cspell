@@ -3,11 +3,10 @@ import assert from 'node:assert';
 import { describe, expect, test, vi } from 'vitest';
 
 import { CFileResource, renameFileResource } from '../common/index.js';
-import { toURL, urlBasename } from '../lib/url/url.js';
+import { toURL, urlBasename } from '../lib/url/index.js';
 import { makePathToURL, pathToSampleURL, pathToTempURL } from '../test/test.helper.js';
-import { VFSErrorUnsupportedRequest } from '../vfs/errors.js';
-import { FSCapabilityFlags } from '../vfs/VFileSystem.js';
-import type { VProviderFileSystem } from '../vfs/VirtualFS.js';
+import type { VProviderFileSystem } from '../vfs/index.js';
+import { FSCapabilityFlags, VFSErrorUnsupportedRequest } from '../vfs/index.js';
 import { createVirtualFS } from './CVirtualFS.js';
 import { createRedirectProvider } from './redirectProvider.js';
 

@@ -1,4 +1,4 @@
-import type { TArrayBufferView } from '../models/TArrayBufferView.js';
+import type { TArrayBufferView } from '../models/index.js';
 
 /**
  * Treat a TArrayBufferView as a Uint8Array.

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import type { FileResource } from '../models/FileResource.js';
+import type { FileResource } from '../models/index.js';
 import { VFSNotFoundError, VFSNotSupported } from './errors.js';
 import { MemFileSystemProvider, MemVFileSystem } from './MemVfsProvider.js';
 

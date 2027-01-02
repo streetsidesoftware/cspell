@@ -1,6 +1,5 @@
-import { toFileURL } from '../../lib/url/url.js';
-import type { BufferEncoding } from '../../models/BufferEncoding.js';
-import type { UrlOrFilenameOrReference } from '../../models/FileResource.js';
+import { toFileURL } from '../../lib/url/index.js';
+import type { BufferEncoding, UrlOrFilenameOrReference } from '../../models/index.js';
 
 export interface FileResourceRequest {
     /**

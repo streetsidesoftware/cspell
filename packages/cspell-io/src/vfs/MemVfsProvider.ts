@@ -1,4 +1,4 @@
-import { urlOrReferenceToUrl } from '../lib/url/urlOrReferenceToUrl.js';
+import { urlOrReferenceToUrl } from '../lib/url/index.js';
 import type { DisposableEx, FileReference, FileResource, Stats, UrlOrReference } from '../models/index.js';
 import { FileType } from '../models/index.js';
 import { VFSNotFoundError, VFSNotSupported } from './errors.js';
