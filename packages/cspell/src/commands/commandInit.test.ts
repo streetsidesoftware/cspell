@@ -160,6 +160,88 @@ describe('cspell init', () => {
         });
     });
 
+    test.each`
+        option        | url
+        ${'--config'} | ${'https://example.com/cspell.json'}
+        ${'--config'} | ${'https://example.com/cspell.config.yaml'}
+        ${'--config'} | ${'https://example.com/package.json'}
+        ${'--output'} | ${'https://example.com/cspell.json'}
+        ${'--output'} | ${'https://example.com/cspell.config.yaml'}
+    `('readonly URL $url with $option prints only the message', async ({ option, url }) => {
+        await expect(runBin(option, url)).rejects.toMatchObject({
+            code: 1,
+            stdout: `Config file is readonly: ${url}\n`,
+            stderr: '',
+        });
+    });
+
+    test('readonly URL is shown without its user name, password, query and fragment', async () => {
+        const url = 'https://user:password@example.com/cspell.json?token=abc#fragment';
+        await expect(runBin('--config', url)).rejects.toMatchObject({
+            code: 1,
+            stdout: 'Config file is readonly: https://example.com/cspell.json\n',
+            stderr: '',
+        });
+    });
+
+    test.each`
+        args                                                         | expected
+        ${['--import', './missing.json']}                            | ${'Cannot resolve import: ./missing.json'}
+        ${['--import', './file.txt/config.json']}                    | ${'Cannot resolve import: ./file.txt/config.json'}
+        ${['--import', 'https://[']}                                 | ${'Cannot resolve import: https://['}
+        ${['--import', 'file:///a%2Fb/cspell.json']}                 | ${'Cannot resolve import: file:///a%2Fb/cspell.json'}
+        ${['--config', 'file:///a%2Fb/cspell.json']}                 | ${'Invalid config file URL: "file:///a%2Fb/cspell.json"'}
+        ${['--output', 'file:///a%2Fb/cspell.json']}                 | ${'Invalid config file URL: "file:///a%2Fb/cspell.json"'}
+        ${['--config', 'broken.json']}                               | ${/^Unable to parse config file: ".*broken\.json"$/}
+        ${['--config', 'broken.yaml']}                               | ${/^Unable to parse config file: ".*broken\.yaml"$/}
+        ${['--config', 'cspell.config.mjs']}                         | ${/^Unable to parse config file: ".*cspell\.config\.mjs"$/}
+        ${['--config', 'package.json']}                              | ${/^Failed to read config file: ENOENT: .*package\.json'$/}
+        ${['--config', 'folder.json']}                               | ${/^Failed to read config file: E\w+: /}
+        ${['--config', './file.txt/cspell.json']}                    | ${/^Failed to initialize config file: E\w+: .*file\.txt.*'$/}
+        ${['--config', 'readonly.json', '--locale', 'en']}           | ${/^Failed to initialize config file: Config file is readonly: .*readonly\.json$/}
+        ${['--config', 'wrong-type.json', '--dictionary', 'css']}    | ${'The `dictionaries` setting must be a list of strings.'}
+        ${['--config', 'wrong-type.yaml', '--dictionary', 'css']}    | ${'The `dictionaries` setting must be a list of strings.'}
+        ${['--config', 'wrong-type.yaml', '--import', './file.txt']} | ${'The `import` setting must be a string or a list of strings.'}
+    `('$args prints only the message', async ({ args, expected }) => {
+        await writeConfig('file.txt', '');
+        await writeConfig('broken.json', '{ broken');
+        await writeConfig('broken.yaml', 'words: [\n');
+        await writeConfig('readonly.json', '{ "readonly": true }');
+        await writeConfig('wrong-type.json', '{ "dictionaries": "en" }');
+        await writeConfig('wrong-type.yaml', 'dictionaries: en\nimport: { a: b }\n');
+        await fs.mkdir(path.join(tempDir, 'folder.json'));
+
+        const error = await runBin(...args).catch((e) => e);
+        expect(error).toMatchObject({ code: 1, stderr: '' });
+        expect(error.stdout.trimEnd()).toEqual(
+            typeof expected === 'string' ? expected : expect.stringMatching(expected),
+        );
+    });
+
+    test('broken YAML is not changed', async () => {
+        await writeConfig('broken.yaml', 'words: [\n');
+        await expect(runBin('--config', 'broken.yaml')).rejects.toThrow();
+        expect(await fs.readFile(path.join(tempDir, 'broken.yaml'), 'utf8')).toBe('words: [\n');
+    });
+
+    // Windows has no write-only files, and root can read every file.
+    test.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
+        'a config file that cannot be read is not changed',
+        async () => {
+            const content = '{ "words": ["keep"] }';
+            const filename = path.join(tempDir, 'unreadable.json');
+            await writeConfig('unreadable.json', content);
+            await fs.chmod(filename, 0o200);
+            await expect(runBin('--config', 'unreadable.json')).rejects.toMatchObject({
+                code: 1,
+                stdout: expect.stringMatching(/^Failed to read config file: EACCES: .*unreadable\.json'\n$/),
+                stderr: '',
+            });
+            await fs.chmod(filename, 0o600);
+            expect(await fs.readFile(filename, 'utf8')).toBe(content);
+        },
+    );
+
     function runBin(...args: string[]) {
         return execFileAsync(process.execPath, [path.join(pathPackageRoot, 'bin.mjs'), 'init', ...args], {
             cwd: tempDir,

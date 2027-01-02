@@ -7,7 +7,7 @@ import { toFileDirURL, urlRelative } from '@cspell/url';
 import type { CSpellConfigFile } from 'cspell-config-lib';
 import { isCfgArrayNode, MutableCSpellConfigFile } from 'cspell-config-lib';
 
-import { assert, toError } from '../util/errors.js';
+import { assert } from '../util/errors.js';
 
 const importRule = 'The `import` setting must be a string or a list of strings.';
 const dictionariesRule = 'The `dictionaries` setting must be a list of strings.';
@@ -19,10 +19,8 @@ async function fileExists(url: URL): Promise<boolean> {
     try {
         const stats = await fs.stat(url);
         return stats.isFile();
-    } catch (e) {
-        const err = toError(e);
-        if (err.code === 'ENOENT') return false;
-        throw e;
+    } catch {
+        return false;
     }
 }
 
@@ -43,7 +41,8 @@ export async function resolveImports(configFile: CSpellConfigFile, imports: stri
     const _imports: string[] = [];
 
     for (const imp of imports) {
-        const url = new URL(imp, fromCurrentDir);
+        const url = URL.parse(imp, fromCurrentDir.href);
+        assert(url, `Cannot resolve import: ${imp}`);
         if (url.protocol !== 'file:') {
             _imports.push(imp);
             continue;
@@ -57,16 +56,8 @@ export async function resolveImports(configFile: CSpellConfigFile, imports: stri
             continue;
         }
 
-        if (url.protocol !== 'file:') {
-            _imports.push(url.href);
-            continue;
-        }
-
-        if (isPackageName(imp)) {
-            _imports.push(imp);
-            continue;
-        }
-        throw new Error(`Cannot resolve import: ${imp}`);
+        assert(isPackageName(imp), `Cannot resolve import: ${imp}`);
+        _imports.push(imp);
     }
 
     return _imports;
