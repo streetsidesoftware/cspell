@@ -8,7 +8,7 @@ source of truth.
 ## Where the work stands
 
 - The design was written from a discussion with the maintainer, who hasn't reviewed the text yet.
-- The first step, moving files, is given to a session. Nothing else is being built.
+- The first step, moving files, is in [#10008], a draft. No file was hard to move. Nothing else is being built.
 - Another session works on running `cspell-io` in a browser. Its changes touch most of the same files, so it has to
   follow this design. Its own work is step 3 of [the order](#the-order-of-the-work). On 2027-01-02, it read the
   dependencies, with the platform context and `lib`, and found that they work for a browser.
@@ -30,7 +30,8 @@ source of truth.
 ## Open questions
 
 - What is the platform context called in the code?
-- Is there an automatic check for the import rules, such as a lint rule? To discuss once the layers are in place.
+- Is there an automatic check for the import rules, such as a lint rule? To discuss once the layers are in place. Some
+  tests import from a higher layer, so the check has to allow that, or leave out tests.
 - What does a browser do with base64 that isn't valid? `Buffer` skips what it can't read, and the browser functions
   throw. The encodings design says that both platforms work the same.
 - What do `file:` URLs and relative paths mean in a browser?
@@ -183,11 +184,16 @@ step is at least one pull request.
    - `createVirtualFS` and `getDefaultCSpellIO`, because the entry point creates the context, and `file/file.ts`;
    - `gunzip.ts`, `gzip.ts`, `nodeBuffer.ts`, `encode-decode.ts`, and `arrayBuffers.ts`;
    - `CFileResource.ts` and `encodingChain.ts`;
-   - `dataUrl.ts`.
+   - `dataUrl.ts`;
+   - `WrappedProviderFs.ts`, which creates file resources, and `dataUrlProvider.ts`, which converts content.
+
+   The function `getDefaultCSpellIO` is in the same file as `CSpellIONode`, so it has to be taken out of it.
+
 3. Add the factory for the browser, and its entry point.
 
 For step 3: `getStatHttp` in `node/file/stat.ts`, and the `http:` handlers in `handlers/node/file.ts`, have no Node.js
 code of their own, but are in files that do. A browser needs the same work, so they have to be split out to be shared.
+`FetchError.ts` uses a type of Node.js, which has no effect when it runs.
 
 Step 1 has one small difference when it runs: what `renameFileResource` returns no longer has the methods of the class,
 such as `toJSON`. Its type never had them. The pull request has to mention it.
@@ -217,4 +223,5 @@ That is separate work, outside `cspell-io`, and doesn't depend on the layers.
   2.7 ms instead of 1.7 ms.
 - Decoding base64 to 1 MB takes 0.08 ms with `Buffer`, 0.13 ms with `Uint8Array.fromBase64`, and 37 ms with `atob`.
 
+[#10008]: https://github.com/streetsidesoftware/cspell/pull/10008
 [#3303]: https://github.com/streetsidesoftware/cspell/pull/3303
