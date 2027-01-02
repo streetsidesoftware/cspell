@@ -1,5 +1,19 @@
 name: ' 🚀 Publish: 2. Publish to NPM (automatic)'
 
+# Packages are published with npm trusted publishing (https://docs.npmjs.com/trusted-publishers), not a token.
+# npm only accepts a trusted publisher for a package that already exists. Before the first release that includes a new
+# public package, a maintainer has to:
+#
+# 1. Publish a first version by hand. Set `version` lower than the one in `lerna.json`, run this command in the package,
+#    then set `version` back. The flags are needed because provenance only works in CI, and the changed `version` isn't
+#    committed.
+#
+#      pnpm publish --provenance=false --no-git-checks
+#
+# 2. Add the trusted publisher on npm: the repository `streetsidesoftware/cspell` and the workflow `publish.yml`, with
+#    `npm publish` allowed. Do this at most two days before the release: npm expires a new trusted publisher that hasn't
+#    published by then.
+
 on:
   workflow_dispatch:
     inputs:

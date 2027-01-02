@@ -1,5 +1,5 @@
 import { posix, win32 } from 'node:path';
-import { stripVTControlCharacters } from 'node:util';
+import { format, stripVTControlCharacters } from 'node:util';
 
 import type { TraceResult } from 'cspell-lib';
 import { describe, expect, test, vi } from 'vitest';
@@ -84,7 +84,9 @@ errorcode  - softwareTerms*    node_modules/@cspell/…/dict/softwareTerms.txt`)
 
     test('posix format short', () => {
         const consoleLines: string[] = [];
-        vi.spyOn(console, 'log').mockImplementation((a) => consoleLines.push(stripVTControlCharacters(a)));
+        vi.spyOn(console, 'log').mockImplementation((...p) =>
+            consoleLines.push(stripVTControlCharacters(format(...p))),
+        );
         const lineWidth = 80;
         emitTraceResults('errorcode', true, sampleResults(), {
             cwd: '/this_is_a_very/long/path',
@@ -106,7 +108,9 @@ errorcode  - softwareTerms*    node_modules/@cspell/…/dict/softwareTerms.txt`)
 
     test('win32 format long', () => {
         const consoleLines: string[] = [];
-        vi.spyOn(console, 'log').mockImplementation((a) => consoleLines.push(stripVTControlCharacters(a)));
+        vi.spyOn(console, 'log').mockImplementation((...p) =>
+            consoleLines.push(stripVTControlCharacters(format(...p))),
+        );
         const lineWidth = 80;
         emitTraceResults('errorcode', true, sampleResultsWin32(), {
             cwd: 'D:/this_is_a_very/long/path',
@@ -130,7 +134,7 @@ errorcode  - softwareTerms*    node_modules/@cspell/…/dict/softwareTerms.txt`)
 
     test('win32 format full', () => {
         const lines: string[] = [];
-        vi.spyOn(console, 'log').mockImplementation((a) => lines.push(stripVTControlCharacters(a)));
+        vi.spyOn(console, 'log').mockImplementation((...p) => lines.push(stripVTControlCharacters(format(...p))));
         const lineWidth = 80;
         emitTraceResults('errorcode', true, sampleResultsWin32(), {
             cwd: 'D:/this_is_a_very/long/path',

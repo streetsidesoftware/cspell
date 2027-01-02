@@ -1,3 +1,4 @@
+// This file is generated from the files in src/, by tsdown.config.ts
 import { Command } from "commander";
 import { CSpellSettings, CacheFormat, CacheStrategy, ReporterConfiguration } from "@cspell/cspell-types";
 interface LinterOptions extends BaseOptions, CacheOptions, ReporterConfiguration {

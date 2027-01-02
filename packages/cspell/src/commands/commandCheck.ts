@@ -59,9 +59,11 @@ async function processRequestAnsi(files: string[], options: CheckCommandOptions)
         if (filename === undefined) throw error;
         logFileHeader(filename);
         if (error) {
-            const message = toMessage(error);
-            console.error(`${message} "${filename}"`);
-            throw new CheckFailed(message, 1);
+            const errorText = isFileNotFound(error)
+                ? `File not found "${filename}"`
+                : `Failed to check "${filename}": ${error.message}`;
+            console.error('%s', errorText);
+            throw new CheckFailed(errorText, 1);
         }
         for (const item of result.items) {
             const fn =
@@ -81,7 +83,7 @@ async function processRequestAnsi(files: string[], options: CheckCommandOptions)
 }
 
 function logFileHeader(filename: string): void {
-    console.log(chalk.yellowBright(`Check file: ${filename}`));
+    console.log('%s', chalk.yellowBright(`Check file: ${filename}`));
     console.log();
 }
 
@@ -101,7 +103,7 @@ async function processRequestJSON(files: string[], options: CheckCommandOptions)
         if (error) {
             const message = toMessage(error);
             results.push({ filename, error: message });
-            console.log(JSON.stringify(results, undefined, 2));
+            console.log('%s', JSON.stringify(results, undefined, 2));
             throw new CheckFailed(message, 1);
         }
         const { items } = result;
@@ -111,10 +113,14 @@ async function processRequestJSON(files: string[], options: CheckCommandOptions)
         }
     }
 
-    console.log(JSON.stringify(results, undefined, 2));
+    console.log('%s', JSON.stringify(results, undefined, 2));
     return issueCount;
 }
 
 function toMessage(error: NodeError): string {
-    return error.code === 'ENOENT' ? 'File not found' : String(error);
+    return isFileNotFound(error) ? 'File not found' : String(error);
+}
+
+function isFileNotFound(error: NodeError): boolean {
+    return error.code === 'ENOENT';
 }

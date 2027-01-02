@@ -199,9 +199,9 @@ describe('cspell init', () => {
         ${['--config', 'folder.json']}                               | ${/^Failed to initialize config file: E\w+: .*folder\.json'$/}
         ${['--config', './file.txt/cspell.json']}                    | ${/^Failed to initialize config file: E\w+: .*file\.txt.*'$/}
         ${['--config', 'readonly.json', '--locale', 'en']}           | ${/^Failed to initialize config file: Config file is readonly: .*readonly\.json$/}
-        ${['--config', 'wrong-type.json', '--dictionary', 'css']}    | ${/^The "dictionaries" setting must be a list in config file: ".*wrong-type\.json"$/}
-        ${['--config', 'wrong-type.yaml', '--dictionary', 'css']}    | ${/^The "dictionaries" setting must be a list in config file: ".*wrong-type\.yaml"$/}
-        ${['--config', 'wrong-type.yaml', '--import', './file.txt']} | ${/^The "import" setting must be a string or a list in config file: ".*wrong-type\.yaml"$/}
+        ${['--config', 'wrong-type.json', '--dictionary', 'css']}    | ${'The `dictionaries` setting must be a list of strings.'}
+        ${['--config', 'wrong-type.yaml', '--dictionary', 'css']}    | ${'The `dictionaries` setting must be a list of strings.'}
+        ${['--config', 'wrong-type.yaml', '--import', './file.txt']} | ${'The `import` setting must be a string or a list of strings.'}
     `('$args prints only the message', async ({ args, expected }) => {
         await writeConfig('file.txt', '');
         await writeConfig('broken.json', '{ broken');

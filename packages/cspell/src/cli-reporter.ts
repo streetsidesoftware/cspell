@@ -1,4 +1,3 @@
-import assert from 'node:assert';
 import { formatWithOptions } from 'node:util';
 
 import { getCounters } from '@cspell/cspell-performance-monitor';
@@ -27,6 +26,7 @@ import type { PerfMeasurement, Table, TableRow } from './output/index.js';
 import { getPerfMeasurements, tableToLines } from './output/index.js';
 import type { FinalizedReporter } from './reporters/index.js';
 import { STDIN, STDINProtocol } from './util/constants.js';
+import { assert } from './util/errors.js';
 import { uniqueFilterFnGenerator } from './util/util.js';
 
 const templateIssue = `{green $filename}:{yellow $row:$col} - $message ({red $text}) $quickFix`;
@@ -39,7 +39,7 @@ const templateIssueWordsOnly = '$text';
 
 const console = undefined;
 
-assert(!console);
+assert(!console, 'The global console must not be used');
 
 interface IO extends Channel, IOChalk {}
 
@@ -229,7 +229,7 @@ export function getReporter(options: ReporterOptions, config?: CSpellReporterCon
     const consoleError = (msg: string) => stderr.writeLine(msg);
 
     function createInfoLog(wrap: (s: string) => string): (msg: string) => void {
-        return (msg: string) => console.info(wrap(msg));
+        return (msg: string) => console.info('%s', wrap(msg));
     }
 
     const emitters: InfoEmitter = {
@@ -268,11 +268,10 @@ export function getReporter(options: ReporterOptions, config?: CSpellReporterCon
         if (isSpellingDictionaryLoadError(error)) {
             error = error.cause;
         }
-        const errorText = formatWithOptions(
-            { colors: stderr.stream.hasColors?.() },
-            stderr.chalk.red(message),
-            debug ? error : error.toString(),
-        );
+        const detail = debug ? error : error.message;
+        const errorText = detail
+            ? formatWithOptions({ colors: stderr.stream.hasColors?.() }, '%s', stderr.chalk.red(`${message}:`), detail)
+            : stderr.chalk.red(message);
         errorCollection?.push(errorText);
         consoleError(errorText);
     }

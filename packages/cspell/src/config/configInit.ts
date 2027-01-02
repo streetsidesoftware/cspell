@@ -8,7 +8,7 @@ import { createReaderWriter, cspellConfigFileSchema } from 'cspell-config-lib';
 import { defaultConfigFilenames } from 'cspell-lib';
 
 import { console } from '../console.js';
-import { applicationAssert, ApplicationError, toApplicationError, toError } from '../util/errors.js';
+import { ApplicationError, assert, toApplicationError, toError } from '../util/errors.js';
 import { addDictionariesToConfigFile, addImportsToConfigFile } from './adjustConfig.js';
 import { applyValuesToConfigFile } from './config.js';
 import type { CommentConfig } from './constants.js';
@@ -167,7 +167,7 @@ function determineFileNameURL(options: InitOptions): URL {
  */
 function configToWritableUrl(filename: string): URL {
     const url = parseConfigUrl(filename);
-    applicationAssert(url.protocol === 'file:', `Config file is readonly: ${cleanUrl(url).href}`);
+    assert(url.protocol === 'file:', `Config file is readonly: ${cleanUrl(url).href}`);
     return url;
 }
 

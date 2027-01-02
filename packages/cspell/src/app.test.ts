@@ -248,6 +248,7 @@ describe('Validate cli', () => {
         ${'check help'}                                      | ${['check', '--help']}                                                                                                                                   | ${'outputHelp'}             | ${false} | ${false} | ${false}
         ${'check LICENSE'}                                   | ${['check', pathRoot('LICENSE')]}                                                                                                                        | ${undefined}                | ${false} | ${true}  | ${false}
         ${'check missing'}                                   | ${['check', pathRoot('missing-file.txt')]}                                                                                                               | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
+        ${'check a folder'}                                  | ${['check', pathFix('misc')]}                                                                                                                            | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
         ${'check with spelling errors'}                      | ${['check', pathSamples('Dutch.txt')]}                                                                                                                   | ${app.CheckFailed}          | ${false} | ${true}  | ${false}
         ${'check with a missing config'}                     | ${['check', '-c', pathRoot('missing.json'), pathRoot('LICENSE')]}                                                                                        | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
         ${'dictionaries with a missing config'}              | ${['dictionaries', '-c', pathRoot('missing.json')]}                                                                                                      | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
@@ -289,6 +290,7 @@ describe('Validate cli', () => {
         ${'--no-fail-fast with config'}                      | ${['-r', failFastRoot, '--no-fail-fast', '-c', failFastConfig, '*.txt']}                                                                                 | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
         ${'Explicit file://'}                                | ${[rpFix('misc'), 'file://star-not.md']}                                                                                                                 | ${undefined}                | ${true}  | ${false} | ${false}
         ${'Explicit not found file://'}                      | ${[rpFix('misc'), 'file://not-fond.md']}                                                                                                                 | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
+        ${'glob in single quotes'}                           | ${[rpFix('misc'), "'star-not.md'"]}                                                                                                                      | ${app.CheckFailed}          | ${true}  | ${false} | ${false}
         ${'typos'}                                           | ${[rpFix('features/typos'), '--no-progress', '.']}                                                                                                       | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
         ${'typos --color'}                                   | ${[rpFix('features/typos'), '--no-progress', '--color', '.']}                                                                                            | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
         ${'typos --no-color'}                                | ${[rpFix('features/typos'), '--no-progress', '--no-color', '.']}                                                                                         | ${app.CheckFailed}          | ${true}  | ${true}  | ${false}
@@ -417,7 +419,7 @@ describe('Validate cli', () => {
             expect(log).not.toHaveBeenCalled();
             const lines = logger.normalizedHistory().split('\n');
             expect(lines.slice(0, 2)).toEqual([
-                'error\tConfiguration Error: Failed to read config file: "https://["',
+                'error\tConfiguration: Failed to read config file: "https://["',
                 'error\t  Invalid URL',
             ]);
             expect(lines).not.toContainEqual(expect.stringMatching(/^error\s+at /));
@@ -438,6 +440,31 @@ describe('Validate cli', () => {
         await expect(result).rejects.toThrow(app.CheckFailed);
         expect(log).not.toHaveBeenCalled();
         expect(logger.normalizedHistory()).toMatchSnapshot();
+    });
+
+    // The config in the current directory disables searching, so name one that does not.
+    const fileWithBrokenConfig = [
+        pathFix('import/searched-import-error/README.md'),
+        '--config',
+        pathFix('issue-7837/cspell.config.yaml'),
+    ];
+
+    test('app check reports a broken config next to the file', async () => {
+        const result = app.run(getCommander(), argv('check', ...fileWithBrokenConfig));
+        await expect(result).rejects.toThrow(app.CheckFailed);
+        await expect(result).rejects.toHaveProperty('exitCode', 1);
+        expect(logger.normalizedHistory()).toMatchSnapshot();
+    });
+
+    test('app check --json reports a broken config next to the file', async () => {
+        const result = app.run(getCommander(), argv('check', '--json', ...fileWithBrokenConfig));
+        await expect(result).rejects.toThrow(app.CheckFailed);
+        expect(parseCheckJsonOutput()).toEqual([
+            {
+                filename: fileWithBrokenConfig[0],
+                error: expect.stringContaining('Failed to resolve configuration file'),
+            },
+        ]);
     });
 
     interface CheckJsonFileResult {

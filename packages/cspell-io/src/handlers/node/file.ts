@@ -2,34 +2,23 @@
 import type { Dirent, Stats as FsStats } from 'node:fs';
 import { promises as fs, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
-import { gzip } from 'node:zlib';
 
-import type { Dispatcher, ServiceBus } from '@cspell/cspell-service-bus';
-import { createResponse, createResponseFail, isServiceResponseSuccess } from '@cspell/cspell-service-bus';
+import type { ServiceBus } from '@cspell/cspell-service-bus';
+import { createResponse, createResponseFail } from '@cspell/cspell-service-bus';
 
+import { decodeDataUrl, guessMimeType, toDataUrl } from '../../common/dataUrl.js';
 import { encodeString, isBinaryEncoding, isGZipped } from '../../common/encode-decode.js';
 import { CFileResource } from '../../common/index.js';
 import { arrayBufferViewToBuffer } from '../../common/nodeBuffer.js';
-import { assert } from '../../errors/assert.js';
 import { toError } from '../../errors/index.js';
 import type { BufferEncoding, DirEntry, FileReference, Stats } from '../../models/index.js';
 import { FileType } from '../../models/index.js';
-import { decodeDataUrl, guessMimeType, toDataUrl } from '../../node/dataUrl.js';
 import { fetchURL } from '../../node/file/fetch.js';
 import { getStatHttp } from '../../node/file/stat.js';
 import { urlBasename } from '../../node/file/url.js';
 import { RequestFsReadFile, RequestFsStat, RequestFsStatSync, RequestFsWriteFile } from '../../requests/index.js';
 import { RequestFsReadDirectory } from '../../requests/RequestFsReadDirectory.js';
 import type { TArrayBufferView } from '../../types.js';
-
-const isGzFileRegExp = /\.gz($|[?#])/;
-
-function isGzFile(url: URL | string): boolean {
-    return isGzFileRegExp.test(typeof url === 'string' ? url : url.pathname);
-}
-
-const pGzip = promisify(gzip);
 
 /*
  * NOTE: fileURLToPath is used because of yarn bug https://github.com/yarnpkg/berry/issues/899
@@ -178,7 +167,7 @@ const handleRequestFsWriteFileDataUrl = RequestFsWriteFile.createRequestHandler(
         if (url.protocol !== 'data:') return next(req);
         const gz = isGZipped(content);
         const baseFilename = fileResource.baseFilename || 'file.txt' + (gz ? '.gz' : '');
-        const mediaType = guessMimeType(baseFilename)?.mimeType || 'text/plain';
+        const mediaType = guessMimeType(baseFilename) || 'text/plain';
         const dataUrl = toDataUrl(content, mediaType, [['filename', baseFilename]]);
         // `toDataUrl` always writes a string as UTF-8.
         const encoding = typeof content === 'string' ? 'utf-8' : fileResource.encoding;
@@ -187,39 +176,6 @@ const handleRequestFsWriteFileDataUrl = RequestFsWriteFile.createRequestHandler(
     undefined,
     'Node: fs.writeFile DataUrl',
 );
-
-/**
- * Handle fs:writeFile compressed
- */
-const handleRequestFsWriteFileGz = RequestFsWriteFile.createRequestHandler(
-    (req, next, dispatcher) => {
-        const fileResource = req.params;
-        if (!isGzFile(fileResource.url) && (!fileResource.baseFilename || !isGzFile(fileResource.baseFilename))) {
-            return next(req);
-        }
-        if (typeof fileResource.content !== 'string' && isGZipped(fileResource.content)) {
-            // Already compressed.
-            return next(req);
-        }
-
-        return createResponse(compressAndChainWriteRequest(dispatcher, fileResource, fileResource.content));
-    },
-    undefined,
-    'Node: fs.writeFile compressed',
-);
-
-async function compressAndChainWriteRequest(
-    dispatcher: Dispatcher,
-    fileRef: FileReference,
-    content: string | TArrayBufferView,
-): Promise<FileReference> {
-    const buf = await pGzip(encodeContent(fileRef, content));
-    const res = dispatcher.dispatch(
-        RequestFsWriteFile.create({ ...fileRef, encoding: encodingToRead(fileRef, content), content: buf }),
-    );
-    assert(isServiceResponseSuccess(res));
-    return res.value;
-}
 
 export function registerHandlers(serviceBus: ServiceBus): void {
     /**
@@ -230,7 +186,6 @@ export function registerHandlers(serviceBus: ServiceBus): void {
         handleRequestFsReadFile,
         handleRequestFsWriteFile,
         handleRequestFsWriteFileDataUrl,
-        handleRequestFsWriteFileGz,
         handleRequestFsReadFileHttp,
         handleRequestFsReadFileData,
         handleRequestFsReadDirectory,

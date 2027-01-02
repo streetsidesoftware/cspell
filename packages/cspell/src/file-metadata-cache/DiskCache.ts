@@ -1,4 +1,3 @@
-import assert from 'node:assert';
 import type { Buffer } from 'node:buffer';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -12,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 import { isUrlLike, toFilePathOrHref } from '@cspell/url';
 
+import { assert } from '../util/errors.js';
 import type { FileDataCache } from './FileDataCache.js';
 import type { FileDescriptor, FileEntryCache } from './fileEntryCache.js';
 import { createFromFile } from './fileEntryCache.js';
@@ -137,18 +137,13 @@ export class DiskCache<T extends object> implements FileDataCache<T> {
     }
 
     public async set(filename: string, data: T, dependsUponFiles: string[]): Promise<void> {
-        const fileDescriptor = await this.fileEntryCache.getFileDescriptor(filename);
-        const meta = fileDescriptor.meta as DiskCacheMeta<T>;
-        if (fileDescriptor.notFound || !meta) {
-            return;
-        }
-
-        meta.data = this.objectCollection.get({
+        const cachedData = this.objectCollection.get({
             v: this.version,
             r: this.ocData.add(data),
             d: await this.calcDependencyHashes(dependsUponFiles),
             ...(this.contextTag ? { o: this.contextTag } : {}),
         });
+        await this.fileEntryCache.setData(filename, cachedData);
     }
 
     public async reconcile(): Promise<void> {

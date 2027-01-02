@@ -1,3 +1,4 @@
+// This file is generated from the files in src/, by tsdown.config.mts
 /**
  * A SourceMap is used to map or transform the location of a piece of text back to its original offsets.
  * This is necessary in order to report the correct location of a spelling issue.

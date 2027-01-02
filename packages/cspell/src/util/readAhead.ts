@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import { assert } from './errors.js';
 
 /**
  * Load items from an iterable before they are needed.
@@ -7,7 +7,7 @@ import assert from 'node:assert';
  * @param size - the number of active items: the one in use plus the ones waiting
  */
 export function* readAhead<T>(iterable: Iterable<T>, size: number): Iterable<T> {
-    assert(size >= 0);
+    assert(size >= 0, 'The size must not be negative');
 
     const buffer: T[] = [];
 
