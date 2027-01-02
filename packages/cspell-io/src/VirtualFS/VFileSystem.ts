@@ -72,8 +72,6 @@ export interface VFileSystemCore {
      * - A string is stored as bytes. If the last encoding of `file` is a text encoding, that one is used, otherwise
      *   `utf8`.
      * - Bytes are stored as they are.
-     * - The file name doesn't matter: a name that ends in `.gz` doesn't compress the content. Use `encode('gzip')` for
-     *   that.
      *
      * @example
      * const file = createTextFileResource({ url, content: 'hello' });
