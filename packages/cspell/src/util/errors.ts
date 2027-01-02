@@ -58,7 +58,7 @@ export function assertOrThrow<Args extends unknown[]>(
 /**
  * Throw an `ApplicationError` when the value is falsy.
  *
- * The CLI prints only the message. With `--verbose`, it prints the stack too.
+ * The CLI prints only the message, with no stack.
  */
 export function applicationAssert(value: unknown, message: string): asserts value {
     assertOrThrow(value, ApplicationError, message);
