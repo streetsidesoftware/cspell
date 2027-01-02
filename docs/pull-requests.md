@@ -1,8 +1,8 @@
 # Pull requests
 
-Release notes are built from merged PRs. Each entry is the PR **title**, followed by the PR **body**, verbatim. They
-are read by [users](./glossary.md#users), who want to know how a change affects them. How the notes are built is in
-[Releasing](./releasing.md).
+Release notes are built from merged PRs. Each entry is the PR **title**, followed by the PR **body**, without its
+[Technical Details](#technical-details). They are read by [users](./glossary.md#users), who want to know how a change
+affects them. How the notes are built is in [Releasing](./releasing.md).
 
 Think of the body of a published PR as a press release: what changed, and why it matters to the people who use cspell.
 Details only reviewers need go in a PR comment.
@@ -62,7 +62,8 @@ For `feat:`, `fix:`, and `revert:`, write for users deciding whether the change 
 - Leave the names of internal methods, classes, and variables out of the whole body, Technical Details included.
   Package names, such as `cspell-lib`, are fine: users install them.
 - When changing an API is the point of the PR, name what changed in the main text. For example, a new option in
-  `CSpellSettings` is called out by name. An API change made along the way goes in Technical Details.
+  `CSpellSettings` is called out by name. An API change made along the way goes there too if users need to know about
+  it. Otherwise, it goes in Technical Details.
 - A measurement is one or two lines: the number, and what it was measured on. No tables, and nothing about how it was
   measured: that goes in a PR comment. When speed is the point of the PR, celebrate it: show how much faster it is.
 
@@ -70,14 +71,15 @@ For `feat:`, `fix:`, and `revert:`, write for users deciding whether the change 
 
 A published PR can end with one collapsed block that explains how the change was achieved, for
 [maintainers](./glossary.md#maintainers-and-contributors) and curious [users](./glossary.md#users). It's optional.
+It stays on the PR: the release notes leave it out.
 
 - Keep it readable by someone who uses cspell but has never read its code: "How It's Made", not a code review.
 - Terms from cspell's user documentation, such as ignore patterns or `languageSettings`, are fine. Explain any other
   term in plain words, or leave it out.
 - Prefer what happens, and in what order, to how the code does it. For example: "Don't work out which parts of a
   document to check until it's known that the document will be checked."
-- Use exactly this summary text, and keep the block last. The blank line after `</summary>` is needed for the Markdown
-  inside to render.
+- Use exactly this summary text, or the block is published. Keep the block last. The blank line after
+  `</summary>` is needed for the Markdown inside to render.
 
 ```markdown
 <details>

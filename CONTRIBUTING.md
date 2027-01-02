@@ -30,7 +30,7 @@ pull request, see [Development](./docs/development.md).
 - **Keep false positives low, and existing configs working.** See [Design principles](./docs/design-principles.md).
 - **Generated files** are regenerated, never edited. See
   [Generated files](./docs/build-and-packaging.md#generated-files).
-- **PR titles and bodies are published verbatim** in the release notes, for people who use cspell. See
+- **PR titles and bodies are published** in the release notes, for people who use cspell. See
   [Pull requests](./docs/pull-requests.md).
 
 ## Docs for contributors

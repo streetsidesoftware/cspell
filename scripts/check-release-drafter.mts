@@ -19,10 +19,23 @@ interface AutoLabel {
     files?: string[];
 }
 
-interface Replacer {
+type ReplacerTarget = 'global' | 'change-body' | 'change-title';
+
+interface SearchReplacer {
+    /** Default: `global`, the whole release body. */
+    target?: ReplacerTarget;
     search: string;
     replace: string;
+    section?: undefined;
 }
+
+interface SectionReplacer {
+    target: 'change-body';
+    /** The heading of the section to keep. */
+    section: string;
+}
+
+type Replacer = SearchReplacer | SectionReplacer;
 
 interface ReleaseDrafterConfig {
     'exclude-labels': string[];
@@ -111,6 +124,54 @@ const bodyAfter = [
     '',
 ].join('\n');
 
+const technicalDetails = ['<details>', '<summary>Technical Details</summary>', '', '- How it works.', '', '</details>'];
+
+const otherDetails = ['<details>', '<summary>More examples</summary>', '', '- An example.', '', '</details>'];
+
+/** PR bodies, and what is published of each. */
+const changeBodyCases: [name: string, body: string[], published: string[]][] = [
+    ['a body without either', ['## Summary', '', 'Text.'], ['## Summary', '', 'Text.']],
+    [
+        'Technical Details at the end',
+        ['## Summary', '', 'Text.', '', ...technicalDetails],
+        ['## Summary', '', 'Text.', '', ''],
+    ],
+    [
+        'Technical Details between other content',
+        [...otherDetails, '', ...technicalDetails, '', '## Notes', '', ...otherDetails],
+        [...otherDetails, '', '', '## Notes', '', ...otherDetails],
+    ],
+    [
+        'Release Information',
+        [
+            '## Summary',
+            '',
+            'Old text.',
+            '',
+            '## Release Notes Edit',
+            '',
+            'Why it was edited.',
+            '',
+            '## Release Information',
+            '',
+            'New text.',
+            '',
+            '### Feature',
+            '',
+            '```markdown',
+            '## Not a heading',
+            '```',
+            '',
+            ...technicalDetails,
+            '',
+            '## Notes',
+            '',
+            'Not published.',
+        ],
+        ['', 'New text.', '', '### Feature', '', '```markdown', '## Not a heading', '```', '', '', ''],
+    ],
+];
+
 /** Same conversion as release-drafter's `stringToRegex`: `/pattern/flags` is a regular expression, anything else a literal. */
 function stringToRegex(search: string): RegExp {
     if (!/^\/.+\/[AJUXgimsux]*$/.test(search)) {
@@ -135,8 +196,39 @@ function isPublished(config: ReleaseDrafterConfig, labels: string[]): boolean {
     );
 }
 
-function applyReplacers(config: ReleaseDrafterConfig, body: string): string {
-    return (config.replacers ?? []).reduce((text, r) => text.replace(stringToRegex(r.search), r.replace), body);
+/** Like release-drafter's `selectSection`: the content under `heading`, up to the next one of the same or a higher level. */
+function selectSection(text: string, heading: string): string | undefined {
+    const level = heading.search(/[^#]/);
+    const lines = text.split(/(?<=\n)/);
+    let fence = '';
+    let start = -1;
+    for (const [i, line] of lines.entries()) {
+        const marker = line.match(/^ {0,3}(`{3,}|~{3,})/)?.[1];
+        if (fence) {
+            if (marker?.startsWith(fence) && line.trim() === marker) fence = '';
+            continue;
+        }
+        if (marker) {
+            fence = marker;
+            continue;
+        }
+        const depth = line.match(/^ {0,3}(#{1,6})\s/)?.[1].length;
+        if (!depth) continue;
+        if (start >= 0 && depth <= level) return lines.slice(start, i).join('');
+        if (start < 0 && line.trim() === heading) start = i + 1;
+    }
+    return start < 0 ? undefined : lines.slice(start).join('');
+}
+
+function applyReplacers(config: ReleaseDrafterConfig, text: string, target: ReplacerTarget): string {
+    for (const r of config.replacers ?? []) {
+        if ((r.target ?? 'global') !== target) continue;
+        text =
+            r.section === undefined
+                ? text.replace(stringToRegex(r.search), r.replace)
+                : (selectSection(text, r.section) ?? text);
+    }
+    return text;
 }
 
 async function run() {
@@ -160,7 +252,15 @@ async function run() {
         }
     }
 
-    const body = applyReplacers(config, bodyBefore);
+    for (const [name, lines, expectedLines] of changeBodyCases) {
+        const expected = expectedLines.join('\n');
+        const published = applyReplacers(config, lines.join('\n'), 'change-body');
+        if (published !== expected) {
+            failures.push(`${name}:\n--- got ---\n${published}\n--- expected ---\n${expected}`);
+        }
+    }
+
+    const body = applyReplacers(config, bodyBefore, 'global');
     if (body !== bodyAfter) {
         failures.push(`replacers:\n--- got ---\n${body}\n--- expected ---\n${bodyAfter}`);
     }
