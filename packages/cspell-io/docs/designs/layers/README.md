@@ -6,7 +6,8 @@ Describe the architecture of `cspell-io` as layers, and arrange its source so th
 belongs to.
 
 - **There are three layers:** the public API, the virtual file system, and the low-level operations.
-- **The `CSpellIO` interface is the boundary** between the virtual file system and what a platform does.
+- **The platform context is the boundary** between the virtual file system and what a platform does. It contains a
+  `CSpellIO`.
 - **The package gets two entry points**, one for Node.js and one for the browser.
 
 What each part may depend on is a separate subject: see [Dependencies](dependencies.md).
@@ -37,6 +38,9 @@ and people and coding agents who add code have to guess where it goes.
 - **Low-level operation:** a basic piece of work, such as reading a file, fetching a URL, converting bytes, or
   compressing them.
 - **Platform:** Node.js, and the runtimes compatible with it, or a browser.
+- **Platform context:** what the virtual file system is given to work with: a `CSpellIO`, and the factories of the
+  platform.
+- **Factory:** a function that creates something for a platform, such as a file resource that can decode itself.
 - **Provider:** gives the virtual file system access to one kind of place where files are, such as the disk or memory.
 
 ## Overview
@@ -50,7 +54,7 @@ HIGH  ┌───────────────────────�
       │ files as callers see them: where they are, how to find    │
       │ them, and when to decode and encode                       │
       └───────────────────────────────────────────────────────────┘
-       ═ ═ ═ ═ ═ ═ ═ ═ ═  CSpellIO interface  ═ ═ ═ ═ ═ ═ ═ ═ ═ ═
+       ═ ═ ═ ═  platform context: CSpellIO and factories  ═ ═ ═ ═
       ┌─────────────────────────────┬─────────────────────────────┐
       │ Node.js                     │ Browser                     │
       │ read and write files        │                             │
@@ -90,7 +94,7 @@ This is what code that uses `cspell-io` imports. There is an entry point for eac
 system to the low-level operations of that platform.
 
 A caller can also pass in its own `CSpellIO`. The entry point
-[fills in what it leaves out](dependencies.md#filling-in-what-is-missing).
+[adds what the platform provides](dependencies.md#the-platform-context).
 
 ## The virtual file system
 
@@ -112,7 +116,7 @@ It has levels of its own. A request goes down through them, and the content come
 ├────────────────┬───────────────┬───────────────┬──────────────┤
 │ Disk and web   │ data: URLs    │ Memory        │ Custom       │
 └────────────────┴───────────────┴───────────────┴──────────────┘
- ═ ═ ═ ═ ═ ═ ═ ═ ═ ═  CSpellIO interface  ═ ═ ═ ═ ═ ═ ═ ═ ═ ═ ═
+ ═ ═ ═ ═ ═ ═  platform context: CSpellIO and factories  ═ ═ ═ ═ ═
 ```
 
 - **Providers are next to each other, and don't know about each other.** Each one handles its own kind of URL. They give
@@ -127,8 +131,8 @@ It has levels of its own. A request goes down through them, and the content come
 - **A program that uses `cspell-io` adds its own files as a provider.** The VS Code extension does this for files that
   only the editor can reach.
 - **Only the provider for the disk and the web reads and writes through `CSpellIO`.** The content of a `data:` URL is in
-  the URL, and memory keeps its own. Converting bytes, for a `data:` URL or to decode content, uses the functions of the
-  same `CSpellIO`.
+  the URL, and memory keeps its own. To convert content, the virtual file system creates a file resource with the
+  platform's factory, and asks it to decode or encode.
 
 ## The low-level operations
 
@@ -141,5 +145,5 @@ fetching a URL.
 
 **Encoding and compressing belong here too.** How fast they are depends on how each platform does them.
 
-**The `CSpellIO` interface is the boundary, not a layer.** It does no work. It describes what the virtual file system
-can ask of a platform, so that one platform can take the place of another.
+**The platform context is the boundary, not a layer.** It does no work. It holds what the virtual file system can ask
+of a platform, so that one platform can take the place of another.

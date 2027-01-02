@@ -22,13 +22,14 @@ source of truth.
 - [ ] Discuss how to divide the work.
 - [ ] Agree on the order of the work.
 - [ ] Arrange the source by layer. See [What is in the wrong layer](#what-is-in-the-wrong-layer).
-- [ ] A file resource that can decode itself is given the platform's functions, instead of importing them.
-- [ ] Add the optional functions to `CSpellIO`, and fill them in at the entry point.
+- [ ] Add a factory for file resources to the Node.js code.
+- [ ] Add the platform context. The entry point creates it, and the virtual file system uses it.
 - [ ] Add the browser entry point. This is the browser work.
 - [ ] When the work is finished, explain in the package's README how the package works, with the diagrams.
 
 ## Open questions
 
+- What is the platform context called in the code?
 - Is [the suggested order](#the-suggested-order) the right one?
 - Is there an automatic check for the import rules, such as a lint rule? To discuss once the layers are in place.
 - What does a browser do with base64 that isn't valid? `Buffer` skips what it can't read, and the browser functions
@@ -38,41 +39,32 @@ source of truth.
   `getStatSync`, and `CSpellIONode`? `cspell-lib` exports the `writeToFile` functions too, so without them it can't
   be bundled for a browser.
 
-## Ideas
-
-Not agreed.
-
-- The name "hydrator" for what fills in the missing functions.
-
 ## Working choices
 
 - The `CSpellIO` interface goes in `src/models`. It has no code, and both sides use it.
-- Only the new functions can be left out of a `CSpellIO`. The ones that it has today stay required.
-- The functions to add to `CSpellIO` are for base64, hex, and text encodings in both directions, and for compressing and
-  decompressing gzip. All of them can be left out. Compressing and decompressing are asynchronous. The others are
-  synchronous, because `getText()` and decoding a `data:` URL are.
-- Recognizing an encoding, such as gzip, isn't a conversion, and needs no platform. Both sides do it, so it is a small
-  helper.
-- `common/dataUrl.ts` goes in `url`. Most of it takes a URL apart or builds one. It is given the conversions that it
-  needs, for base64 and UTF-8: by the provider for `data:` URLs, and by the Node.js request handlers.
+- The platform context isn't public. Callers pass in a `CSpellIO`, as today.
+- The code that converts and recognizes encodings is used only by the platform's code, so it goes in `platform`.
+- `common/dataUrl.ts` is divided. Taking a `data:` URL apart and building one goes in `url`, without converting. The
+  provider for `data:` URLs converts with a file resource from the factory. The Node.js request handlers use the code of
+  their platform.
 - A redirect gives back a plain copy with the new URL, not a file resource that can decode itself. Request handling
-  wraps the result anyway, and `createRedirectProvider` isn't given a `CSpellIO`.
+  creates one from the result anyway, and `createRedirectProvider` isn't given a platform context.
 - Small helpers that both sides use, and that do no platform work, are next to `models`, in folders named for what
-  they do: `url`, `errors`, `encoding` for recognizing encodings, and `file-resource` for file references and
-  resources. They can use only `models` and each other.
-- Public functions that aren't given a `CSpellIO` use the functions of the entry point's platform. These are
+  they do: `url`, `errors`, and `file-reference`, which also joins encoding chains. They can use only `models` and each
+  other.
+- Public functions that convert content use the code of the entry point's platform. These are
   `createTextFileResource`, `decodeFileResource`, `encodeDataUrl`, and `toDataUrl`.
-- Request handling always creates its own file resource from what a provider returns, with the functions of the
-  `CSpellIO` in use. It never keeps the object that it got. To test: a `CSpellIO` that passes `readFile` on to
-  `CSpellIONode`, and counts the calls to its own function for decompressing. Reading a gzip file calls it once, with
-  and without a named encoding.
 - The code for Node.js and the code for the browser don't import each other.
 - The request types and the service bus belong to `platform`.
 
 ## Decisions
 
 - `CSpellIO.readFile` returns a `TextFileResource`, as today. It is for convenience, and isn't specific to the virtual
-  file system. A `DecodableTextFileResource` needs the platform's functions to do its job, so it is given them.
+  file system. A `DecodableTextFileResource` needs the platform to do its job.
+- `DecodableTextFileResource` is an interface. Each platform has a factory that creates one, and the function that the
+  package exports for it depends on the entry point.
+- The virtual file system is given something that contains a `CSpellIO` and the factories. It is enriched on its way
+  from the caller to the virtual file system. What other people provide, and what the platform provides, are separate.
 - The source is divided by layer first, and then by platform. Node.js and the browser are together inside the low-level
   part.
 - The low-level part is called `platform`, with `node`, `browser`, and `common` inside. Here, `common` means low-level
@@ -89,10 +81,9 @@ Not agreed.
 - The architecture is how the package is presented, so it goes in the package's README too. That is a result of the
   finished work, not part of the design. The dependencies and the division of the work are separate subjects.
 - The default `CSpellIO` of the virtual file system is chosen in the entry point.
-- The new functions are part of `CSpellIO`, not of a second object that is passed down next to it.
 - Compression and encoding are platform code, because their speed depends on how each platform does them. `vfs` gets to
-  them only through `CSpellIO`.
-- `CSpellIO` is for platform code only, not for types or other things. It has to stay easy to create.
+  them only through the factories.
+- `CSpellIO` has to stay easy to create. Someone who writes one doesn't implement what the platform already provides.
 - UTF-16 is rare, so it doesn't need a faster version for each platform. There is one version, in `platform/common`.
 
 ## Notes
@@ -103,7 +94,7 @@ As of 2027-01-02, in `packages/cspell-io/src`:
 
 | What                                                                                                         | Why it is wrong                                                                              | Suggested place                                                 |
 | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `CFileResource`, used by `CSpellIONode.ts` and `handlers/node/file.ts`                                       | It imports the Node.js code that it decodes with                                             | `file-resource`. It is given the functions                      |
+| `CFileResource`, used by `CSpellIONode.ts` and `handlers/node/file.ts`                                       | Common code imports the Node.js code that it decodes with                                    | `platform/common`. Only the factories use it                    |
 | `getDefaultCSpellIO`, used by `VirtualFS/CVirtualFS.ts`                                                      | The virtual file system imports the code of a platform                                       | The entry point passes it in                                    |
 | `common/gunzip/gunzip.ts`                                                                                    | Common code imports `node:zlib`                                                              | `platform/node`                                                 |
 | `common/gunzip/gunzipBrowser.ts`                                                                             | It is the general version, and nothing uses it                                               | `platform/common`                                               |
@@ -111,14 +102,14 @@ As of 2027-01-02, in `packages/cspell-io/src`:
 | The check for a global `Buffer` in `common/encode-decode.ts`                                                 | Shared code chooses by platform, to write UTF-16 faster                                      | Remove it, and keep the version that runs anywhere              |
 | `common/gunzip/gzip.ts`                                                                                      | It is in a folder with code that only runs in Node.js                                        | `platform/common`                                               |
 | `FileResourceRequest` in `models/FileResource.ts`, and `toFileResourceRequest` in `common/CFileReference.ts` | Only `CSpellIONode` and its requests need it                                                 | `platform/node`                                                 |
-| `common/encodingChain.ts`                                                                                    | It imports the Node.js code that it decodes with                                             | `file-resource`. It is given the functions                      |
-| `common/CFileReference.ts`                                                                                   | Both sides use it, and it is a class, so it isn't a model                                    | `file-resource`                                                 |
+| `common/encodingChain.ts`                                                                                    | Common code imports the Node.js code that it decodes with                                    | `platform/common`. Joining chains goes in `file-reference`      |
+| `common/CFileReference.ts`                                                                                   | Both sides use it, and it is a class, so it isn't a model                                    | `file-reference`                                                |
 | The text encodings in `common/encode-decode.ts`                                                              | They are platform code                                                                       | `platform/common`                                               |
-| The functions in `common/encode-decode.ts` that recognize an encoding                                        | Both sides use them, and they need no platform                                               | `encoding`                                                      |
-| `UnsupportedEncodingError` in `common/encode-decode.ts`                                                      | Both sides use it                                                                            | `errors`                                                        |
+| The functions in `common/encode-decode.ts` that recognize an encoding                                        | Only the code of a platform needs them                                                       | `platform/common`                                               |
+| `UnsupportedEncodingError` in `common/encode-decode.ts`                                                      | Only the code of a platform needs it                                                         | `platform/common`                                               |
 | `common/filenameFromUrl.ts`                                                                                  | Both sides use it, and it needs no platform                                                  | `url`                                                           |
 | `common/urlOrReferenceToUrl.ts`                                                                              | `vfs` and the entry points use it, and it needs no platform                                  | `url`                                                           |
-| `common/arrayBuffers.ts`                                                                                     | Both `encoding` and the text encodings use it                                                | `encoding`                                                      |
+| `common/arrayBuffers.ts`                                                                                     | Only `common/encode-decode.ts` uses it                                                       | `platform/common`                                               |
 | `common/stat.ts`                                                                                             | `CSpellIO` offers it, for every platform                                                     | `platform/common`                                               |
 | `types.ts`                                                                                                   | It is a type that several parts use                                                          | `src/models`                                                    |
 | `node/file/fetch.ts` and `FetchError.ts`                                                                     | They only use Node.js for types                                                              | `platform/common`                                               |
@@ -127,7 +118,7 @@ As of 2027-01-02, in `packages/cspell-io/src`:
 | `models/ReadFileOptions.ts`                                                                                  | It describes the methods of `CSpellIO`                                                       | `src/models`, next to `CSpellIO`                                |
 | `UrlOrReference`, defined in four files                                                                      | Three of them define the same type, the fourth also takes a string                           | One type in `src/models` for the three                          |
 | `file/file.ts`                                                                                               | It uses the default `CSpellIO`                                                               | The entry points                                                |
-| `common/dataUrl.ts`                                                                                          | It uses base64 directly                                                                      | `url`. It is given the conversions                              |
+| `common/dataUrl.ts`                                                                                          | It uses base64 directly                                                                      | `url`, without the conversions                                  |
 | `common/transformers.ts`                                                                                     | Only `node/file/fileWriter.ts` uses it                                                       | With `fileWriter.ts`                                            |
 | `node/file/fileWriter.ts`                                                                                    | Deprecated, and only for Node.js. It is exported directly                                    | `platform/node`. The entry point exports it until it is removed |
 
@@ -148,7 +139,7 @@ Ask what kind of work the code does:
 
 1. **A basic operation**, such as reading, fetching, or converting bytes? It is low-level. If it needs Node.js or a
    browser, it goes with that platform. Otherwise, it goes with the code that the platforms share. Either way, the
-   virtual file system gets to it only through the interface.
+   virtual file system gets to it only through the platform context.
 2. **Something about files as callers see them?** It goes in the virtual file system:
    - a new kind of place where files are is a provider;
    - making files appear in another place is a redirect;
@@ -167,35 +158,23 @@ From the browser session, with the gaps filled in. Not agreed.
    - `FileResourceRequest` with `toFileResourceRequest`;
    - `node/file/url.ts`, `urlOrReferenceToUrl.ts`, and `filenameFromUrl.ts`;
    - `node/file/fetch.ts` with `FetchError.ts`;
-   - `arrayBuffers.ts`, `stat.ts`, and `types.ts`;
+   - `stat.ts` and `types.ts`;
+   - `CFileReference.ts`, with the functions that join chains;
    - `fileWriter.ts` with `transformers.ts`.
-2. Add the functions to `CSpellIO`, and move what depends on them in the same change. Moved alone, these would make one
-   layer import another one that it isn't allowed to:
-   - `createVirtualFS` and `getDefaultCSpellIO`, because the entry point fills in the functions, and `file/file.ts`;
-   - `gunzip.ts`, `gzip.ts`, `nodeBuffer.ts`, and `encode-decode.ts`, which is divided;
-   - `dataUrl.ts`, which is given the conversions;
-   - `CFileReference.ts`, `CFileResource.ts`, and `encodingChain.ts`.
+2. Add the platform context and the factory, and move what depends on them in the same change. Moved alone, these would
+   make one layer import another one that it isn't allowed to:
+   - `createVirtualFS` and `getDefaultCSpellIO`, because the entry point creates the context, and `file/file.ts`;
+   - `gunzip.ts`, `gzip.ts`, `nodeBuffer.ts`, `encode-decode.ts`, and `arrayBuffers.ts`;
+   - `CFileResource.ts` and `encodingChain.ts`;
+   - `dataUrl.ts`.
 3. Add the browser entry point.
 
 Moving files separately keeps both diffs readable, and the new code is written in its final place.
 
-### Filling in the functions
+### Sync and async
 
-A `CSpellIO` is usually an instance of a class. Copying it with a spread loses the methods of its prototype, so the
-completed object has to delegate to it.
-
-### How the functions reach a file resource
-
-Found by the browser session.
-
-- A file resource decodes and encodes itself, so each one has to keep the functions that it was given. Its copies need
-  them too: `with` creates a new one from the visible fields only.
-- `CFileResource.from` returns the same object when it already is a `CFileResource`. So the virtual file system can
-  get one that keeps the functions that the platform's code gave it, not the ones of the `CSpellIO` in use.
-- `common/dataUrl.ts` uses base64. The virtual file system, the Node.js request handlers, and the public `encodeDataUrl`
-  and `toDataUrl` use it.
-- Turning bytes into base64 has to be synchronous, because `getText()` is, and gives compressed data as base64.
-  Decompressing is asynchronous.
+Turning bytes into base64 has to be synchronous, because `getText()` is, and gives compressed data as base64. So are the
+public `encodeDataUrl` and `toDataUrl`. Decompressing is asynchronous.
 
 ### `@cspell/url`
 
