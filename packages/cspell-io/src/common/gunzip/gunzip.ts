@@ -1,7 +1,7 @@
 import { promisify } from 'node:util';
 import { gunzip as zlibGunzip } from 'node:zlib';
 
-import type { TArrayBufferView } from '../../types.js';
+import type { TArrayBufferView } from '../../models/index.js';
 import { arrayBufferViewToBuffer } from '../nodeBuffer.js';
 
 const gunzipToBuffer = promisify(zlibGunzip);

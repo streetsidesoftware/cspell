@@ -1,0 +1,27 @@
+import * as fs from 'node:fs';
+import * as Stream from 'node:stream';
+import { promisify } from 'node:util';
+import * as zlib from 'node:zlib';
+
+import type { BufferEncoding } from '../models/index.js';
+import { encoderTransformer } from './transformers.js';
+
+const pipeline = promisify(Stream.pipeline);
+
+export function writeToFile(
+    filename: string,
+    data: string | Iterable<string> | AsyncIterable<string>,
+    encoding?: BufferEncoding,
+): Promise<void> {
+    return writeToFileIterable(filename, typeof data === 'string' ? [data] : data, encoding);
+}
+
+export function writeToFileIterable(
+    filename: string,
+    data: Iterable<string> | AsyncIterable<string>,
+    encoding?: BufferEncoding,
+): Promise<void> {
+    const stream = Stream.Readable.from(encoderTransformer(data, encoding));
+    const zip = /\.gz$/.test(filename) ? zlib.createGzip() : new Stream.PassThrough();
+    return pipeline(stream, zip, fs.createWriteStream(filename));
+}

@@ -4,7 +4,7 @@ import zlib from 'node:zlib';
 
 import { describe, expect, test } from 'vitest';
 
-import type { FileResource } from '../models/FileResource.js';
+import type { FileResource } from '../models/index.js';
 import { CFileResource, createTextFileResource, decodeFileResource, renameFileResource } from './CFileResource.js';
 import { encodeString } from './encode-decode.js';
 

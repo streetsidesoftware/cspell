@@ -1,11 +1,9 @@
 import { decodeDataUrl, guessMimeType, removeDataFromUrl, toDataUrl } from '../common/dataUrl.js';
-import { filenameFromUrl } from '../common/filenameFromUrl.js';
-import { urlOrReferenceToUrl } from '../common/urlOrReferenceToUrl.js';
-import type { FileReference, FileResource, Stats } from '../models/index.js';
-import { FileType } from '../models/Stats.js';
-import type { UrlOrReference } from './VFileSystem.js';
-import { FSCapabilityFlags } from './VFileSystem.js';
-import type { VFileSystemProvider, VProviderFileSystem } from './VirtualFS.js';
+import { filenameFromUrl, urlOrReferenceToUrl } from '../lib/url/index.js';
+import type { FileReference, FileResource, Stats, UrlOrReference } from '../models/index.js';
+import { FileType } from '../models/index.js';
+import type { VFileSystemProvider, VProviderFileSystem } from '../vfs/index.js';
+import { FSCapabilityFlags } from '../vfs/index.js';
 
 /**
  * Create a provider for `data:` URLs.

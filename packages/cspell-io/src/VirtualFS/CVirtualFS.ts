@@ -1,16 +1,11 @@
-import { urlOrReferenceToUrl } from '../common/index.js';
-import type { CSpellIO } from '../CSpellIO.js';
-import { getDefaultCSpellIO } from '../CSpellIONode.js';
-import type { DisposableEx } from '../models/index.js';
-import type { LogEvent } from '../models/LogEvent.js';
-import { CSPELL_VFS_PROTOCOL } from './constants.js';
-import { CVFileSystem } from './CVFileSystem.js';
+import { urlOrReferenceToUrl } from '../lib/url/index.js';
+import type { CSpellIO, DisposableEx, UrlOrReference } from '../models/index.js';
+import { getDefaultCSpellIO } from '../platform/node/index.js';
+import type { NextProvider, VFileSystem, VFileSystemCore, VFileSystemProvider, VirtualFS } from '../vfs/index.js';
+import { CSPELL_VFS_PROTOCOL, CVFileSystem, MemFileSystemProvider, VFSErrorUnsupportedRequest } from '../vfs/index.js';
+import type { LogEvent } from '../vfs/LogEvent.js';
+import { debug } from '../vfs/VirtualFS.js';
 import { createDataUrlProvider } from './dataUrlProvider.js';
-import { VFSErrorUnsupportedRequest } from './errors.js';
-import { MemFileSystemProvider } from './MemVfsProvider.js';
-import type { UrlOrReference, VFileSystem, VFileSystemCore } from './VFileSystem.js';
-import type { NextProvider, VFileSystemProvider, VirtualFS } from './VirtualFS.js';
-import { debug } from './VirtualFS.js';
 import {
     chopUrlAtNodeModules,
     cspellIOToFsProvider,

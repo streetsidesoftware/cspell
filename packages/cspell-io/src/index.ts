@@ -1,17 +1,19 @@
 export { encodeDataUrl, toDataUrl } from './common/dataUrl.js';
-export { compareStats, urlOrReferenceToUrl } from './common/index.js';
-export type { CSpellIO } from './CSpellIO.js';
 export { getStat, readFileText } from './file/index.js';
-export type { BufferEncoding, EncodingChain, TextEncoding } from './models/BufferEncoding.js';
+export { isUrlLike, toFileURL, toURL, urlBasename, urlOrReferenceToUrl } from './lib/url/index.js';
 export type {
+    BufferEncoding,
+    CSpellIO,
     DecodableTextFileResource,
+    EncodingChain,
     FileReference,
     FileResource,
+    Stats,
+    TextEncoding,
     TextFileResource,
-} from './models/FileResource.js';
-export type { Stats } from './models/Stats.js';
-export { FileType as VFileType } from './models/Stats.js';
-export { isUrlLike, toFileURL, toURL, urlBasename } from './node/file/url.js';
+} from './models/index.js';
+export { FileType as VFileType } from './models/index.js';
+export { compareStats } from './platform/common/index.js';
 export {
     asyncIterableToArray,
     createFileReference,
@@ -39,11 +41,7 @@ export type {
     VfsStat,
     VirtualFS,
     VProviderFileSystem,
-} from './VirtualFS/index.js';
-export {
-    createRedirectProvider,
-    createVirtualFS,
-    CSPELL_VFS_PROTOCOL,
-    FSCapabilityFlags,
-    getDefaultVirtualFs,
-} from './VirtualFS/index.js';
+} from './vfs/index.js';
+export { CSPELL_VFS_PROTOCOL, FSCapabilityFlags } from './vfs/index.js';
+export { createVirtualFS, getDefaultVirtualFs } from './VirtualFS/CVirtualFS.js';
+export { createRedirectProvider } from './VirtualFS/redirectProvider.js';

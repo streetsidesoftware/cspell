@@ -1,14 +1,21 @@
-import * as asyncIterable from './async/asyncIterable.js';
 import * as common from './common/index.js';
-import type { CSpellIO } from './CSpellIO.js';
-import * as cspellIO from './CSpellIONode.js';
 import * as files from './file/index.js';
-import type { BufferEncoding, EncodingChain } from './models/BufferEncoding.js';
-import type { DecodableTextFileResource, FileReference, FileResource } from './models/FileResource.js';
-import type { Stats } from './models/Stats.js';
-import * as urls from './node/file/url.js';
+import * as asyncIterable from './legacy/asyncIterable.js';
+import * as fileWriter from './legacy/fileWriter.js';
+import * as fileReference from './lib/file-reference/index.js';
+import * as urls from './lib/url/index.js';
+import type {
+    BufferEncoding,
+    CSpellIO,
+    DecodableTextFileResource,
+    EncodingChain,
+    FileReference,
+    FileResource,
+    Stats,
+} from './models/index.js';
+import * as cspellIO from './platform/node/index.js';
 
-// These functions return the public types. The ones in `common` return the classes, which aren't public.
+// These functions return the public types. The internal ones return the classes, which aren't public.
 
 /**
  * Create a file reference from a URL or another file reference.
@@ -23,7 +30,7 @@ import * as urls from './node/file/url.js';
  *   `utf8, gzip, base64`.
  */
 export function createFileReference(urlOrReference: URL | FileReference, encodingChain?: EncodingChain): FileReference {
-    return common.createFileReference(urlOrReference, encodingChain);
+    return fileReference.createFileReference(urlOrReference, encodingChain);
 }
 
 /**
@@ -36,7 +43,7 @@ export function createFileReference(urlOrReference: URL | FileReference, encodin
  * @returns a new file reference with the same encodings.
  */
 export function renameFileReference(ref: FileReference, newUrl: URL, baseFilename?: string): FileReference {
-    return common.renameFileReference(ref, newUrl, baseFilename);
+    return fileReference.renameFileReference(ref, newUrl, baseFilename);
 }
 
 /**
@@ -95,7 +102,7 @@ export function writeToFile(
     data: string | Iterable<string> | AsyncIterable<string>,
     encoding?: BufferEncoding,
 ): Promise<void> {
-    return files.writeToFile(filename, data, encoding);
+    return fileWriter.writeToFile(filename, data, encoding);
 }
 
 /**
@@ -110,7 +117,7 @@ export function writeToFileIterable(
     data: Iterable<string> | AsyncIterable<string>,
     encoding?: BufferEncoding,
 ): Promise<void> {
-    return files.writeToFileIterable(filename, data, encoding);
+    return fileWriter.writeToFileIterable(filename, data, encoding);
 }
 
 /**
@@ -125,7 +132,7 @@ export function writeToFileIterableP(
     data: Iterable<string> | AsyncIterable<string>,
     encoding?: BufferEncoding,
 ): Promise<void> {
-    return files.writeToFileIterableP(filename, data, encoding);
+    return fileWriter.writeToFileIterable(filename, data, encoding);
 }
 
 /**

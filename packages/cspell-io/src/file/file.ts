@@ -1,8 +1,7 @@
 import { decodeFileResource } from '../common/index.js';
-import { getDefaultCSpellIO } from '../CSpellIONode.js';
-import { toError } from '../errors/index.js';
-import type { BufferEncoding } from '../models/BufferEncoding.js';
-import type { Stats } from '../models/index.js';
+import { toError } from '../lib/errors/index.js';
+import type { BufferEncoding, Stats } from '../models/index.js';
+import { getDefaultCSpellIO } from '../platform/node/index.js';
 
 /**
  * Read the text of a file.

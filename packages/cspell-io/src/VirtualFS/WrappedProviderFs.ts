@@ -1,33 +1,22 @@
-import {
-    createFileReference,
-    createTextFileResource,
-    resolveEncodingChain,
-    urlOrReferenceToUrl,
-} from '../common/index.js';
-import type { CSpellIO } from '../CSpellIO.js';
+import { createTextFileResource } from '../common/index.js';
+import { createFileReference, resolveEncodingChain } from '../lib/file-reference/index.js';
+import { urlOrReferenceToUrl } from '../lib/url/index.js';
 import type {
+    CSpellIO,
     DecodableTextFileResource,
     DirEntry,
     EncodingChain,
     FileReference,
     FileResource,
-} from '../models/index.js';
-import type { EventMethods, LogEvent, LogEvents } from '../models/LogEvent.js';
-import { fsCapabilities } from './capabilities.js';
-import { CFileType } from './CFileType.js';
-import { CVfsStat } from './CVfsStat.js';
-import { VFSError, VFSErrorUnsupportedRequest } from './errors.js';
-import type {
-    FileSystemProviderInfo,
-    FSCapabilities,
     UrlOrReference,
-    VFileSystemCore,
-    VFileSystemReadFileOptions,
-    VfsDirEntry,
-    VfsStat,
-} from './VFileSystem.js';
-import { FSCapabilityFlags } from './VFileSystem.js';
-import type { VFileSystemProvider, VProviderFileSystem } from './VirtualFS.js';
+} from '../models/index.js';
+import { fsCapabilities } from '../vfs/capabilities.js';
+import { CFileType } from '../vfs/CFileType.js';
+import { CVfsStat } from '../vfs/CVfsStat.js';
+import type { VFileSystemCore, VFileSystemProvider, VfsDirEntry, VfsStat, VProviderFileSystem } from '../vfs/index.js';
+import { FSCapabilityFlags, VFSError, VFSErrorUnsupportedRequest } from '../vfs/index.js';
+import type { EventMethods, LogEvent, LogEvents } from '../vfs/LogEvent.js';
+import type { FileSystemProviderInfo, FSCapabilities, VFileSystemReadFileOptions } from '../vfs/VFileSystem.js';
 
 export function cspellIOToFsProvider(cspellIO: CSpellIO): VFileSystemProvider {
     const capabilities = FSCapabilityFlags.Stat | FSCapabilityFlags.ReadWrite | FSCapabilityFlags.ReadDir;

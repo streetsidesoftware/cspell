@@ -1,14 +1,17 @@
-import { assert } from '../errors/assert.js';
-import type { BufferEncoding, EncodingChain, TextEncoding } from '../models/BufferEncoding.js';
+import { assert } from '../lib/errors/index.js';
+import { joinEncodingChains, resolveEncodingChain } from '../lib/file-reference/index.js';
+import { filenameFromUrl } from '../lib/url/index.js';
 import type {
+    BufferEncoding,
     DecodableTextFileResource,
+    EncodingChain,
     FileReference,
     FileResource,
     FileResourceContent,
-} from '../models/FileResource.js';
+    TextEncoding,
+} from '../models/index.js';
 import { decode, decodeText, determineTextEncoding, encodeString, isGZipped } from './encode-decode.js';
-import { appendEncodingToContent, decodeChain, joinEncodingChains, resolveEncodingChain } from './encodingChain.js';
-import { filenameFromUrl } from './filenameFromUrl.js';
+import { appendEncodingToContent, decodeChain } from './encodingChain.js';
 
 export interface CFileResourceJson {
     url: string;

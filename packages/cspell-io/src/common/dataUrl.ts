@@ -1,5 +1,5 @@
 /* eslint-disable unicorn/text-encoding-identifier-case */
-import type { TArrayBufferView } from '../types.js';
+import type { TArrayBufferView } from '../models/index.js';
 import { decode, encodeString } from './encode-decode.js';
 
 /**

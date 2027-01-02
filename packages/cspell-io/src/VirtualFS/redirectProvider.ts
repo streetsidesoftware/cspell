@@ -1,12 +1,12 @@
-import { renameFileReference, renameFileResource, urlOrReferenceToUrl } from '../common/index.js';
-import { assert } from '../errors/assert.js';
-import type { DirEntry, FileReference, FileResource } from '../models/index.js';
-import { fsCapabilities } from './capabilities.js';
-import { VFSErrorUnsupportedRequest } from './errors.js';
-import type { FSCapabilityFlags } from './VFileSystem.js';
-import type { VFileSystemProvider, VProviderFileSystem, VProviderFileSystemReadFileOptions } from './VirtualFS.js';
-
-type UrlOrReference = URL | FileReference;
+import { renameFileResource } from '../common/index.js';
+import { assert } from '../lib/errors/index.js';
+import { renameFileReference } from '../lib/file-reference/index.js';
+import { urlOrReferenceToUrl } from '../lib/url/index.js';
+import type { DirEntry, FileReference, FileResource, UrlOrReference } from '../models/index.js';
+import { fsCapabilities } from '../vfs/capabilities.js';
+import type { FSCapabilityFlags, VFileSystemProvider, VProviderFileSystem } from '../vfs/index.js';
+import { VFSErrorUnsupportedRequest } from '../vfs/index.js';
+import type { VProviderFileSystemReadFileOptions } from '../vfs/VirtualFS.js';
 
 export interface RedirectOptions {
     /**
