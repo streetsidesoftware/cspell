@@ -73,13 +73,15 @@ export interface DictionaryDefinitionBase {
      * Type of file:
      * - S - single word per line,
      * - W - each line can contain one or more words separated by space,
-     * - C - each line is treated like code (Camel Case is allowed).
+     * - C - each line is treated like code (Camel Case is allowed),
+     * - T - a trie file, such as one built by `cspell-tools`.
      *
      * Default is S.
      *
      * C is the slowest to load due to the need to split each line based upon code splitting rules.
      *
-     * Note: this settings does not apply to inline dictionaries or `.trie` files.
+     * Note: this setting does not apply to inline dictionaries.
+     * Files with `.trie` or `.btrie` in their name are always read as T.
      *
      * @default "S"
      */
@@ -312,7 +314,8 @@ export interface DictionaryDefinitionLegacy extends DictionaryDefinitionBase, Om
      * Type of file:
      * - S - single word per line,
      * - W - each line can contain one or more words separated by space,
-     * - C - each line is treated like code (Camel Case is allowed).
+     * - C - each line is treated like code (Camel Case is allowed),
+     * - T - a trie file, such as one built by `cspell-tools`.
      *
      * Default is S.
      *
