@@ -28,3 +28,4 @@ To write one, see:
 | [Glob symlinks](./glob-symlinks.md)                             | Follow symbolic links in `cspell lint` glob searches, opt-in.     |
 | [Multiple config files](./multiple-config-files/README.md)      | Specify more than one config for `cspell lint`.                   |
 | [Placeholders in config paths](./config-placeholders/README.md) | Replace `${env:NAME}` only when a local config file is read.      |
+| [Trust](./trust/README.md)                                      | Set which config code and reporters cspell uses.                  |
