@@ -51,8 +51,7 @@ source of truth.
 - The provider for `data:` URLs always gives bytes, as today. So text in a URL without `;base64` goes through `encode`,
   not `decode`, which gives a string. To test: `data:,hello`.
 - `CFileResource` is an abstract class in `platform/common`. The versions for Node.js and the browser extend it.
-  They add base64 and hex, and compressing and decompressing. The version for Node.js also wraps UTF-16 in a
-  `Buffer`.
+  They add base64 and hex, and compressing and decompressing.
 - A copy of a file resource, such as from `with` or `decode`, is made by the same version as the original. The abstract
   class can't create one itself, so it asks its subclass.
 - Creating a file resource, also from JSON, belongs to the version for each platform. A version keeps an object as it is
@@ -61,9 +60,7 @@ source of truth.
   named the class, the two files would import each other.
 - What callers really get stays the same, not only the declared types. Step 2 has to keep these:
   - `renameFileResource` and the redirects return a file resource with its methods;
-  - what `CSpellIONode.readFile` returns has methods that `TextFileResource` doesn't declare, such as `decode`;
-  - in Node.js, encoding to UTF-16 gives a `Buffer`. The shared version gives a `Uint8Array`, so the code for Node.js
-    wraps it, over the same memory.
+  - what `CSpellIONode.readFile` returns has methods that `TextFileResource` doesn't declare, such as `decode`.
 - The entry point exports `renameFileResource` and `createRedirectProvider` with the same parameters as today, and gives
   them the platform's factory.
 - The helpers in `lib` are in folders named for what they do: `url`, `errors`, and `file-reference`, which also joins
@@ -79,6 +76,8 @@ source of truth.
 
 ## Decisions
 
+- Bytes are a `Uint8Array`. In Node.js, they are sometimes a `Buffer`, which is one too. No one depends on that, so it
+  doesn't have to stay.
 - Legacy code can have its own folder, so that it isn't pushed into a place where it doesn't belong. Only the public API
   imports from it.
 - There is a `lib` and a `models` at the top level of the source. Every part can use them.
@@ -126,7 +125,7 @@ As of 2027-01-02, in `packages/cspell-io/src`:
 | `common/gunzip/gunzip.ts`                                                                                    | Common code imports `node:zlib`                                                              | `platform/node`                                                                             |
 | `common/gunzip/gunzipBrowser.ts`                                                                             | It is the general version, and nothing uses it                                               | `platform/common`                                                                           |
 | `common/nodeBuffer.ts`, and base64 and hex in `common/encode-decode.ts`                                      | Common code imports `node:buffer`                                                            | `platform/node`                                                                             |
-| The check for a global `Buffer` in `common/encode-decode.ts`                                                 | Shared code chooses by platform, to write UTF-16 faster                                      | Keep the version that runs anywhere. The code for Node.js wraps the result in a `Buffer`    |
+| The check for a global `Buffer` in `common/encode-decode.ts`                                                 | Shared code chooses by platform, to write UTF-16 faster                                      | Remove it, and keep the version that runs anywhere                                          |
 | `common/gunzip/gzip.ts`                                                                                      | It is in a folder with code that only runs in Node.js                                        | `platform/common`                                                                           |
 | `FileResourceRequest` in `models/FileResource.ts`, and `toFileResourceRequest` in `common/CFileReference.ts` | Only the code of a platform needs them, and they need nothing from Node.js                   | `platform/common`                                                                           |
 | `renameFileResource` in `common/CFileResource.ts`                                                            | The redirects in `vfs` use it, and it creates a `CFileResource`, which is platform code      | Step 2. It is given the factory                                                             |
@@ -213,8 +212,7 @@ code of their own, but are in files that do. A browser needs the same work, so t
 
 Step 1 changes no behavior.
 
-Step 2 needs tests on the real results, because the declared types don't show a mistake. For UTF-16, comparing bytes
-isn't enough: check that the result is a `Buffer`.
+Step 2 needs tests on the real results, because the declared types don't show a mistake.
 
 Moving files separately keeps both diffs readable, and the new code is written in its final place.
 
