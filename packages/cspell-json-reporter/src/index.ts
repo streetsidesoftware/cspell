@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 
-import type { CSpellReporter, Issue, ReporterConfiguration } from '@cspell/cspell-types';
+import type { CSpellReporter, ErrorLike, Issue, ReporterConfiguration } from '@cspell/cspell-types';
 import { MessageTypes } from '@cspell/cspell-types';
 
 import type { CSpellJSONReporterOutput } from './CSpellJSONReporterOutput.js';
@@ -71,7 +71,7 @@ export function getReporter(
               }
             : noopReporter,
         error: (message, error) => {
-            reportData.error = push(reportData.error, { message, error });
+            reportData.error = push(reportData.error, { message, error: toJsonError(error) });
         },
         progress: useSettings.progress
             ? (item) => {
@@ -105,6 +105,16 @@ function normalizeSettings(settings: unknown | CSpellJSONReporterSettings): CSpe
     if (settings === undefined) return { outFile: STDOUT };
     validateSettings(settings);
     return settings;
+}
+
+/**
+ * Copies an error so that the JSON output has its name and message.
+ *
+ * `JSON.stringify` leaves them out of an Error because they are not enumerable.
+ */
+function toJsonError(error: ErrorLike): ErrorLike {
+    const { name, message } = error;
+    return { ...error, name, message };
 }
 
 function push<T>(src: T[] | undefined, value: T): T[] {
