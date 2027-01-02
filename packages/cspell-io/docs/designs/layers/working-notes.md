@@ -57,6 +57,8 @@ source of truth.
   `createTextFileResource`, `decodeFileResource`, `encodeDataUrl`, and `toDataUrl`.
 - What goes in `legacy` is code that only deprecated functions use. Code that is also used in another way stays in its
   layer, such as `CSpellIONode`: only its public export is deprecated.
+- The `legacy` folder has no index file. Some of its code only runs in Node.js, and a browser entry point has to be able
+  to import the rest without it.
 - The code for Node.js and the code for the browser don't import each other.
 - The request types and the service bus belong to `platform`.
 
@@ -130,7 +132,7 @@ As of 2027-01-02, in `packages/cspell-io/src`:
 | `models/LogEvent.ts`                                                                                         | Only the virtual file system uses it                                                         | `vfs`                                                                                         |
 | `models/ReadFileOptions.ts`                                                                                  | It describes the methods of `CSpellIO`                                                       | `src/models`, next to `CSpellIO`                                                              |
 | `UrlOrReference`, defined in four files                                                                      | Three of them define the same type, the fourth also takes a string                           | One type in `src/models` for the three                                                        |
-| `file/file.ts`                                                                                               | It uses the default `CSpellIO`                                                               | The entry points. `getStatSync` is deprecated, and goes in `legacy`                           |
+| `file/file.ts`                                                                                               | It uses the default `CSpellIO`                                                               | The entry points. `getStatSync` goes in `legacy`, and is given the default `CSpellIO`         |
 | `common/dataUrl.ts`                                                                                          | It uses base64 directly                                                                      | `lib/url`, without the conversions                                                            |
 | `common/transformers.ts`                                                                                     | Only `node/file/fileWriter.ts` uses it                                                       | `legacy`, with `fileWriter.ts`                                                                |
 | `node/file/fileWriter.ts`                                                                                    | Only deprecated functions use it                                                             | `legacy`                                                                                      |
