@@ -17,6 +17,8 @@ import tsEslint from 'typescript-eslint';
 const checkSpelling = !!process.env.CSPELL_CHECK_SPELLING;
 
 const browserOnly = 'This package must work in the browser.';
+const useOwnAssert = 'Use `assert` or `assertOrThrow` from `util/errors.ts`.';
+const nodeAsserts = ['assert', 'assert/strict', 'node:assert', 'node:assert/strict'];
 const nodeGlobals = ['Buffer', 'global', 'process', 'require', 'setImmediate', '__dirname', '__filename'];
 
 export default defineConfig(
@@ -333,6 +335,13 @@ export default defineConfig(
                 'error',
                 ...nodeGlobals.map((property) => ({ object: 'globalThis', property, message: browserOnly })),
             ],
+        },
+    },
+    {
+        files: ['packages/cspell/src/**'],
+        ignores: ['**/*.test.*', '**/*.perf.*'],
+        rules: {
+            'no-restricted-imports': ['error', { paths: nodeAsserts.map((name) => ({ name, message: useOwnAssert })) }],
         },
     },
     {

@@ -1,4 +1,3 @@
-import assert from 'node:assert';
 import type { Buffer } from 'node:buffer';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -12,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 import { isUrlLike, toFilePathOrHref } from '@cspell/url';
 
+import { assert } from '../util/errors.js';
 import type { FileDataCache } from './FileDataCache.js';
 import type { FileDescriptor, FileEntryCache } from './fileEntryCache.js';
 import { createFromFile } from './fileEntryCache.js';
