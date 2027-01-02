@@ -1,5 +1,3 @@
-import assert from 'node:assert';
-
 import type {
     CSpellReporter,
     CSpellReporterModule,
@@ -17,7 +15,7 @@ import { IssueType, MessageTypes, unknownWordsChoices } from '@cspell/cspell-typ
 import { dynamicImport } from '@cspell/dynamic-import';
 
 import { pkgDir } from '../pkgInfo.js';
-import { ApplicationError, toError } from '../util/errors.js';
+import { ApplicationError, assert, toError } from '../util/errors.js';
 import { clean } from '../util/util.js';
 import type {
     FinalizedReporter,

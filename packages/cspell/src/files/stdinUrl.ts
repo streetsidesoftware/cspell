@@ -1,8 +1,7 @@
-import assert from 'node:assert';
-
 import { toFileDirURL, toFileURL } from '@cspell/url';
 
 import { STDINProtocol } from '../util/constants.js';
+import { assert } from '../util/errors.js';
 
 export function isStdinUrl(url: string | URL): boolean {
     if (url instanceof URL) {

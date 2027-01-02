@@ -56,11 +56,15 @@ export function assertOrThrow<Args extends unknown[]>(
 }
 
 /**
- * For a user's mistake: the CLI prints only the message, with no stack.
+ * Throw an `ApplicationError` when the value is falsy.
+ *
+ * The CLI prints only the message, with no stack.
  */
 export function applicationAssert(value: unknown, message: string): asserts value {
     assertOrThrow(value, ApplicationError, message);
 }
+
+export { applicationAssert as assert };
 
 export function toError(e: unknown): NodeError {
     if (isError(e)) return e;
