@@ -7,6 +7,7 @@ export type CspellCspellJsonReporter = typeof import('@cspell/cspell-json-report
 export type CspellCspellJunitReporter = typeof import('@cspell/cspell-junit-reporter');
 export type CspellCspellPerformanceMonitor = typeof import('@cspell/cspell-performance-monitor');
 export type CspellCspellResolver = typeof import('@cspell/cspell-resolver');
+export type CspellCspellSarifReporter = typeof import('@cspell/cspell-sarif-reporter');
 export type CspellUrl = typeof import('@cspell/url');
 export type CspellCspellWorker = typeof import('@cspell/cspell-worker');
 export type CspellRpc = typeof import('@cspell/rpc');
