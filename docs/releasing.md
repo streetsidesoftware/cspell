@@ -137,6 +137,8 @@ Keep the original body, so the PR still shows what was merged and why. Add two s
 <the text to publish>
 ```
 
+- Write the text by the rules in [Pull requests](./pull-requests.md#a-pr-in-the-release-notes). Don't copy the body
+  without judging what belongs. Keep the examples that still match the release.
 - Only the content of `## Release Information` is published, without any Technical Details block in it.
 - Use `###` or lower for headings inside it, such as `### Feature`. A `##` heading ends the section.
 - Use exactly this heading. With any other, the whole body is published.

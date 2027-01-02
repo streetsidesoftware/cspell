@@ -53,7 +53,15 @@ Start with `## Summary`: one or two sentences that stand on their own: what chan
 
 For `feat:`, `fix:`, and `revert:`, write for users deciding whether the change affects them.
 
+- Write for a competent reader who knows their job. Give them the facts they need to do it. Don't teach, and don't
+  explain the obvious.
 - Say which option, flag, command, or behavior changed, in their terms.
+- Show how it's used when that makes the change clearer. Examples are welcome. Don't guess what the reader might be
+  trying to do, or suggest ways to get there.
+- When a change replaces one way of doing something with another, show how to migrate: the old way and the new one. Few
+  PRs need this.
+- Don't address the reader as "you". Describe what cspell does: see [Writing for users](./writing-for-users.md). An
+  instruction is fine: "Use `--dot` to include files and folders whose names start with a dot."
 - For a security feature, say what users gain, such as more control over which config code runs, not what it
   prevents.
 - For `feat:`, add a `## Feature` section: what users can now do, with a config or command-line example.
