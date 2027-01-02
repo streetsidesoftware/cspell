@@ -196,7 +196,11 @@ function isPublished(config: ReleaseDrafterConfig, labels: string[]): boolean {
     );
 }
 
-/** Like release-drafter's `selectSection`: the content under `heading`, up to the next one of the same or a higher level. */
+/**
+ * Get the content under `heading`, up to the next heading of the same or a higher level.
+ *
+ * Same rules as release-drafter's `selectSection`. Returns `undefined` if the heading isn't found.
+ */
 function selectSection(text: string, heading: string): string | undefined {
     const level = heading.search(/[^#]/);
     const lines = text.split(/(?<=\n)/);
@@ -223,10 +227,11 @@ function selectSection(text: string, heading: string): string | undefined {
 function applyReplacers(config: ReleaseDrafterConfig, text: string, target: ReplacerTarget): string {
     for (const r of config.replacers ?? []) {
         if ((r.target ?? 'global') !== target) continue;
-        text =
-            r.section === undefined
-                ? text.replace(stringToRegex(r.search), r.replace)
-                : (selectSection(text, r.section) ?? text);
+        if (r.section === undefined) {
+            text = text.replace(stringToRegex(r.search), r.replace);
+        } else {
+            text = selectSection(text, r.section) ?? text;
+        }
     }
     return text;
 }
