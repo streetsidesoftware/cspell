@@ -30,6 +30,7 @@ source of truth.
 
 ## Open questions
 
+- What are the folders called? The names used so far are placeholders.
 - Is [the suggested order](#the-suggested-order) the right one?
 - What does `CSpellIO.readFile` return? It is a `TextFileResource`, with `getText()` and `getBytes()`. The first one
   reads UTF-16 and gives compressed data as base64, and the second one decodes. So an implementation needs part of the
@@ -50,7 +51,6 @@ source of truth.
 
 Not agreed.
 
-- One folder per layer under `src`, with the Node.js and browser implementations in separate folders.
 - The name "hydrator" for what fills in the missing functions.
 
 ## Working choices
@@ -66,6 +66,8 @@ Not agreed.
 
 ## Decisions
 
+- The source is divided by layer first, and then by platform. Node.js and the browser are together inside the low-level
+  part.
 - A layer is defined by the kind of work built into it, not by what it imports. Reading, fetching, converting bytes, and
   compressing are low-level.
 - Coding agents aren't pointed to this design. They learn the layers from the source and from the package's README.
