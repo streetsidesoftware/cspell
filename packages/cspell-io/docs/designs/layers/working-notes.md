@@ -8,7 +8,8 @@ source of truth.
 ## Where the work stands
 
 - The design was written from a discussion with the maintainer, who hasn't reviewed the text yet.
-- The first step, moving files, is in [#10008], a draft. No file was hard to move. Nothing else is being built.
+- The first step, moving files, is in [#10008], a draft. One was hard to move: `renameFileResource`, which the
+  redirects use, creates a `CFileResource`. So both wait for step 2. Nothing else is being built.
 - Another session works on running `cspell-io` in a browser. Its changes touch most of the same files, so it has to
   follow this design. Its own work is step 3 of [the order](#the-order-of-the-work). On 2027-01-02, it read the
   dependencies, with the platform context and `lib`, and found that they work for a browser.
@@ -30,6 +31,8 @@ source of truth.
 ## Open questions
 
 - What is the platform context called in the code?
+- How do the redirects get the platform's factory? `renameFileResource` and `createRedirectProvider` are public, and
+  aren't given a platform context.
 - Is there an automatic check for the import rules, such as a lint rule? To discuss once the layers are in place. Some
   tests import from a higher layer, so the check has to allow that, or leave out tests.
 - What does a browser do with base64 that isn't valid? `Buffer` skips what it can't read, and the browser functions
@@ -49,9 +52,8 @@ source of truth.
   their platform.
 - The provider for `data:` URLs always gives bytes, as today. So text in a URL without `;base64` goes through `encode`,
   not `decode`, which gives a string. To test: `data:,hello`.
-- `renameFileResource` gives a plain copy, and goes in `lib/file-reference`. Its public type already is `FileResource`.
-- A redirect gives back a plain copy with the new URL, not a file resource that can decode itself. Request handling
-  creates one from the result anyway, and `createRedirectProvider` isn't given a platform context.
+- `renameFileResource` and the redirects keep returning a file resource with its methods, as today. What callers really
+  get counts, not only the declared type.
 - The helpers in `lib` are in folders named for what they do: `url`, `errors`, and `file-reference`, which also joins
   encoding chains. They do no platform work, and use only `models` and each other.
 - Public functions that convert content use the code of the entry point's platform. These are
@@ -114,7 +116,7 @@ As of 2027-01-02, in `packages/cspell-io/src`:
 | The check for a global `Buffer` in `common/encode-decode.ts`                                                 | Shared code chooses by platform, to write UTF-16 faster                                      | Remove it, and keep the version that runs anywhere                                            |
 | `common/gunzip/gzip.ts`                                                                                      | It is in a folder with code that only runs in Node.js                                        | `platform/common`                                                                             |
 | `FileResourceRequest` in `models/FileResource.ts`, and `toFileResourceRequest` in `common/CFileReference.ts` | Only the code of a platform needs them, and they need nothing from Node.js                   | `platform/common`                                                                             |
-| `renameFileResource` in `common/CFileResource.ts`                                                            | The virtual file system and the public API use it, and it needs no platform                  | `lib/file-reference`                                                                          |
+| `renameFileResource` in `common/CFileResource.ts`                                                            | The redirects in `vfs` use it, and it creates a `CFileResource`, which is platform code      | To decide in step 2. It needs the factory                                                     |
 | `common/encodingChain.ts`                                                                                    | Common code imports the Node.js code that it decodes with                                    | `platform/common`. It is given the functions too. Joining chains goes in `lib/file-reference` |
 | `common/CFileReference.ts`                                                                                   | Both sides use it, and it is a class, so it isn't a model                                    | `lib/file-reference`                                                                          |
 | The text encodings in `common/encode-decode.ts`                                                              | They are platform code                                                                       | `platform/common`                                                                             |
@@ -177,13 +179,14 @@ step is at least one pull request.
    - `node/file/fetch.ts` with `FetchError.ts`;
    - `stat.ts` and `types.ts`;
    - `src/errors` and `asyncIterable.ts`;
-   - `CFileReference.ts`, with the functions that join chains, and `renameFileResource`;
+   - `CFileReference.ts`, with the functions that join chains;
    - `fileWriter.ts` with `transformers.ts`.
 2. Add the platform context and the factory, and move what depends on them in the same change. Moved alone, these would
    make one layer import another one that it isn't allowed to:
    - `createVirtualFS` and `getDefaultCSpellIO`, because the entry point creates the context, and `file/file.ts`;
    - `gunzip.ts`, `gzip.ts`, `nodeBuffer.ts`, `encode-decode.ts`, and `arrayBuffers.ts`;
-   - `CFileResource.ts` and `encodingChain.ts`;
+   - `CFileResource.ts`, with `renameFileResource`, and `encodingChain.ts`;
+   - `redirectProvider.ts`, which uses `renameFileResource`;
    - `dataUrl.ts`;
    - `WrappedProviderFs.ts`, which creates file resources, and `dataUrlProvider.ts`, which converts content.
 
@@ -195,8 +198,7 @@ For step 3: `getStatHttp` in `node/file/stat.ts`, and the `http:` handlers in `h
 code of their own, but are in files that do. A browser needs the same work, so they have to be split out to be shared.
 `FetchError.ts` uses a type of Node.js, which has no effect when it runs.
 
-Step 1 has one small difference when it runs: what `renameFileResource` returns no longer has the methods of the class,
-such as `toJSON`. Its type never had them. The pull request has to mention it.
+Step 1 changes no behavior.
 
 Moving files separately keeps both diffs readable, and the new code is written in its final place.
 
