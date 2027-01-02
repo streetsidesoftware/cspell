@@ -2,13 +2,14 @@
 
 ## What
 
-Divide `cspell-io` into layers with one direction of dependency, and arrange its source so that each file shows which
-layer it belongs to.
+Describe the architecture of `cspell-io` as layers, and arrange its source so that each file shows which layer it
+belongs to.
 
-- **The layers are:** the entry points, the virtual file system, the implementations of `CSpellIO`, the `CSpellIO`
-  interface, and the shared essentials.
-- **The virtual file system depends only on the `CSpellIO` interface**, never on an implementation.
+- **There are three layers:** the public API, the virtual file system, and the low-level operations.
+- **The `CSpellIO` interface is the boundary** between the virtual file system and what a platform does.
 - **The package gets two entry points**, one for Node.js and one for the browser.
+
+What each part may depend on is a separate subject: see [Dependencies](dependencies.md).
 
 The change stops at `cspell-io`. Code that uses the package from Node.js keeps working as it does today.
 
@@ -18,7 +19,7 @@ The change stops at `cspell-io`. Code that uses the package from Node.js keeps w
 low-level parts. Code asks the interface for what it needs, and the implementation behind it does the work.
 
 That purpose isn't written down in the repository, and the source doesn't show it. Its folders are named for kinds of
-things, such as models, requests, and common code. They don't say what a file may depend on. So code ended up in the
+things, such as models, requests, and common code. They don't say what level of work a file does. So code ended up in the
 wrong layer one reasonable step at a time:
 
 - Common code imports Node.js modules. It was meant to be the part that runs anywhere.
@@ -28,123 +29,111 @@ wrong layer one reasonable step at a time:
 Nothing fails when this happens, because all the tests run in Node.js. But the browser implementation can't be finished,
 and people and coding agents who add code have to guess where it goes.
 
-**The work optimizes for clarity:** anyone who opens a file can tell which layer it is in, and what it may use.
+**The work optimizes for clarity:** anyone who opens a file can tell which layer it is in, and what belongs there.
 
 ## Terms
 
-- **Layer:** a part of the package with its own purpose, and a rule for what it may import.
-- **Interface:** the `CSpellIO` interface, with the types that exist only for its methods.
-- **Implementation:** code that does what the interface describes, for one platform.
+- **Layer:** a level of the package. What kind of work is built into the code decides its layer, not what it imports.
+- **Low-level operation:** a basic piece of work, such as reading a file, fetching a URL, converting bytes, or
+  compressing them.
 - **Platform:** Node.js, and the runtimes compatible with it, or a browser.
-- **Essential:** something basic that has almost no dependencies, such as a file reference.
+- **Provider:** gives the virtual file system access to one kind of place where files are, such as the disk or memory.
+- **Host:** the program that uses `cspell-io`, such as VS Code.
 
 ## Overview
 
 ```text
-entry points             choose the implementation, and fill in what is missing
-
-virtual file system      implementations
-        \                      /
-         \                    /
-          CSpellIO interface
-
-               shared            used by all of the above
+HIGH  ┌─────────────────────────────┬─────────────────────────────┐
+      │ Node.js entry point         │ Browser entry point         │
+      │                         PUBLIC API                        │
+      ├─────────────────────────────┴─────────────────────────────┤
+      │                    VIRTUAL FILE SYSTEM                    │
+      │ files as callers see them: where they are, how to find    │
+      │ them, and which encodings to undo                         │
+      └───────────────────────────────────────────────────────────┘
+       ═ ═ ═ ═ ═ ═ ═ ═ ═  CSpellIO interface  ═ ═ ═ ═ ═ ═ ═ ═ ═ ═
+      ┌─────────────────────────────┬─────────────────────────────┐
+      │ Node.js                     │ Browser                     │
+      │ read and write files        │                             │
+      │ fetch a URL                 │ fetch a URL                 │
+      │ base64, hex, decompress     │ base64, hex, decompress     │
+      ├─────────────────────────────┴─────────────────────────────┤
+      │ Any platform: text encodings, compress                    │
+      │                                                           │
+LOW   │                    LOW-LEVEL OPERATIONS                   │
+      └───────────────────────────────────────────────────────────┘
 ```
 
-| Layer               | What it is for                                                           | What it may import          |
-| ------------------- | ------------------------------------------------------------------------ | --------------------------- |
-| Entry points        | Connect the virtual file system to an implementation                     | Every layer                 |
-| Virtual file system | Files as callers see them, with decoding and encoding                    | The interface and shared    |
-| Implementations     | Reading and storing content, and other work that depends on the platform | The interface and shared    |
-| Interface           | What the virtual file system can ask for                                 | Shared                      |
-| Shared              | The essentials                                                           | None of the layers above it |
+Each layer is built from the operations of the one below it. The further down, the more basic the work is. Blocks next
+to each other do the same kind of work in different ways, and are independent of each other.
 
-Three rules hold everywhere:
+## The public API
 
-- **A lower layer never calls a higher one.** Lower layers hold the essentials, and have the fewest dependencies.
-- **There are no circular imports**, neither between files nor between layers.
-- **Calls don't go back and forth between layers.** When lower code seems to need something from above, it is either in
-  the wrong layer, or that something has to be passed to it.
+This is what code that uses `cspell-io` imports. There is an entry point for each platform. It connects the virtual file
+system to the low-level operations of that platform.
 
-## The interface and the implementations
-
-**They are separate layers, and both are low-level.** `CSpellIO` reads and stores what it is given. It doesn't decode
-files, and doesn't know what a caller wants to do with the content.
-
-**Not agreed yet: what reading a file through `CSpellIO` returns.** Today, the result can decode its own content, and it
-is part of the public API. That conflicts with the rule above, and removing it would break code that uses it. Until this
-is settled, leave what it returns as it is.
-
-**The virtual file system has access to the interface only.** It works with any `CSpellIO` that it is given, including
-one that someone else wrote. If it could import an implementation, it would depend on a platform, and the interface
-would lose its purpose.
-
-**That includes indirect access.** Code that the virtual file system uses can't import a Node.js module either.
-
-**What an implementation is built from is private to it.** No other layer uses its request handlers, or how it fetches
-a URL.
-
-## The entry points
-
-**The entry point chooses the platform, and the virtual file system doesn't know which one it is.** Which entry point
-was imported, the Node.js one or the browser one, decides the implementation. No other code checks where it runs.
-
-**It fills in what the caller leaves out.** Some functions depend on the platform without being file access, such as
-decompressing, and decoding base64. They are part of `CSpellIO` too, because its purpose is to inject the low-level
-parts. Then there is one thing to pass down, not two.
-
-```text
-caller's CSpellIO       may leave those functions out
-entry point             fills in the missing ones, for its platform
-virtual file system     requires all of them
-```
-
-- **The public type is less strict than the internal one.** In the public API, these functions are optional, so a
-  `CSpellIO` that someone already wrote keeps working. The virtual file system is created with a complete one.
-- **It happens once, when the virtual file system is created.** No code below that point has to check whether a function
-  is there.
-- **The platform decides what is filled in.** An incomplete `CSpellIO` that is used with the Node.js entry point gets
-  the Node.js functions.
-- **Without a `CSpellIO`, the entry point uses its own.**
+A caller can also pass in its own `CSpellIO`. The entry point
+[fills in what it leaves out](dependencies.md#filling-in-what-is-missing).
 
 ## The virtual file system
 
-**This is the layer that decodes and encodes.** See
-[Encode and decode file resources](../chained-encodings/README.md). A file resource that can decode itself belongs here,
-not in the layers below.
+It has levels of its own. A request goes down through them, and the content comes back up.
 
-For content from any source, it uses the functions of the `CSpellIO` that it was given. An in-memory file is
-decompressed the same way as a file on disk.
+```text
+┌───────────────────────────────────────────────────────────────┐
+│ File system                                                   │
+│ what callers use: read, write, list, find a file in a parent  │
+├───────────────────────────────────────────────────────────────┤
+│ Router                                                        │
+│ picks the providers for a URL                                 │
+├───────────────────────────────────────────────────────────────┤
+│ Request handling                                              │
+│ checks what is supported, decodes and encodes, logs           │
+╞═══════════════════════════ PROVIDERS ═════════════════════════╡
+│ Redirects                                                     │
+│ change the URL, and pass the request on                       │
+├────────────────┬───────────────┬───────────────┬──────────────┤
+│ Disk and web   │ data: URLs    │ Memory        │ The host's   │
+│                │               │               │ own          │
+└────────────────┴───────────────┴───────────────┴──────────────┘
+ ═ ═ ═ ═ ═ ═ ═ ═ ═ ═  CSpellIO interface  ═ ═ ═ ═ ═ ═ ═ ═ ═ ═ ═
+```
 
-## The shared essentials
+- **Providers are next to each other, and don't know about each other.** Each one handles its own kind of URL. They give
+  content as it is stored, and store what they are given.
+- **A redirect is a provider too, but it sits above the others.** It has no files. It makes one folder appear in the
+  place of another: it changes the URL, asks the next provider, and changes the URL in the answer back.
+- **Decoding and encoding happen in one place, above all the providers.** So it works the same for every kind of file,
+  and a provider or a redirect doesn't have to know about encodings. See
+  [Encode and decode file resources](../chained-encodings/README.md).
+- **A host adds its own files as a provider.** VS Code does this for files that only the editor can reach.
+- **Only the provider for the disk and the web reads and writes through `CSpellIO`.** The content of a `data:` URL is in
+  the URL, and memory keeps its own. Converting bytes, for a `data:` URL or to decode content, uses the functions of the
+  same `CSpellIO`.
 
-**Shared code runs on any platform, and has almost no dependencies.** It can hold a general version of something that a
-platform does faster, as the one to use where a platform has nothing better.
+## The low-level operations
 
-**Being useful in several places isn't enough to be shared.** That is how the common code became a mix of layers. Code
-belongs in the layer whose purpose it serves.
+**Each one does a basic piece of work with what it is given.** It doesn't know what a caller wants to do with the
+result, or which file system asked for it.
 
-## Models
+**They are divided by platform.** When Node.js and a browser need different code for the same operation, each has its
+own. Code that runs on any platform is written once, and both can use it. So can the virtual file system.
 
-**Models don't have a layer of their own.** They are divided by layer, like other code:
-
-- A type that exists only for the methods of `CSpellIO`, such as its read options, belongs to the interface.
-- A type that only the virtual file system uses, such as a file resource that can decode itself, belongs there.
-- A basic type that both are built from, such as a file reference, is shared.
-
-The dependency rules apply to types too. A higher-level type can extend a lower-level one, never the other way round.
-
-Two types with the same fields can still have different purposes. They stay separate types when they belong to different
-layers.
+**The `CSpellIO` interface is the boundary, not a layer.** It does no work. It describes what the virtual file system
+can ask of a platform, so that one platform can take the place of another.
 
 ## Where new code goes
 
-Ask these in order, and stop at the first yes:
+Ask what kind of work the code does:
 
-1. Does it choose a platform, or connect layers? It goes in an entry point.
-2. Does it need a platform, such as a Node.js module? It goes in that platform's implementation. When another layer
-   needs it, it is reached through the interface.
-3. Is it about what callers do with files, such as decoding, finding, or redirecting them? It goes in the virtual file
-   system.
-4. Does it describe what an implementation must be able to do? It goes in the interface.
-5. Is it an essential that several layers are built from? It is shared.
+1. **A basic operation**, such as reading, fetching, or converting bytes? It is low-level. If it needs Node.js or a
+   browser, it goes with that platform, and the virtual file system gets to it through the interface. Otherwise, it goes
+   with the code for any platform.
+2. **Something about files as callers see them?** It goes in the virtual file system:
+   - a new kind of place where files are is a provider;
+   - making files appear in another place is a redirect;
+   - anything that has to work the same for every provider goes in request handling;
+   - a convenience for callers that is built from the other operations, such as finding a file, goes in the file system.
+3. **Choosing a platform, or connecting the layers?** It goes in an entry point.
+
+Being useful in several places doesn't decide where code goes. The work it does decides that.
