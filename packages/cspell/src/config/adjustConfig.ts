@@ -7,7 +7,7 @@ import { toFileDirURL, urlRelative } from '@cspell/url';
 import type { CSpellConfigFile } from 'cspell-config-lib';
 import { isCfgArrayNode, MutableCSpellConfigFile } from 'cspell-config-lib';
 
-import { ApplicationError, assert } from '../util/errors.js';
+import { assert } from '../util/errors.js';
 
 const importRule = 'The `import` setting must be a string or a list of strings.';
 const dictionariesRule = 'The `dictionaries` setting must be a list of strings.';
@@ -56,11 +56,8 @@ export async function resolveImports(configFile: CSpellConfigFile, imports: stri
             continue;
         }
 
-        if (isPackageName(imp)) {
-            _imports.push(imp);
-            continue;
-        }
-        throw new ApplicationError(`Cannot resolve import: ${imp}`);
+        assert(isPackageName(imp), `Cannot resolve import: ${imp}`);
+        _imports.push(imp);
     }
 
     return _imports;
