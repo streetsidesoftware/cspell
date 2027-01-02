@@ -22,10 +22,14 @@ work. Every part can use them, and they use only models and each other.
 - **Node.js and the browser don't use each other's code.**
 - **The code that both platforms share never imports the code of one platform.** It leaves open what depends on the
   platform, and the code of each platform fills that in.
-- **Only the public API imports legacy code.** No other code does. Legacy code itself can use any part, except the
-  public API.
-- **Each folder is a module, and its index is its public API.** Other folders import from the index. There are two
-  exceptions: `lib` itself, because it collects unrelated helpers, each in a folder with its own index, and `legacy`.
+- **Only the public API of the package imports legacy code.** No other code does. Legacy code itself can use any part,
+  except that public API.
+- **Each folder is a module, and its index is the public API of that folder.** Other folders import from the index.
+  Files inside a folder import each other directly, and never the index of a folder that they are in. These folders have
+  no index:
+  - `lib` collects unrelated helpers. Each one is in a folder with its own index.
+  - `platform` would load the code of every platform. Each folder in it has its own index.
+  - `legacy` has some code that only runs in Node.js, and some that runs anywhere.
 - **There are no circular imports**, neither between files nor between layers.
 - **Calls don't go back and forth between layers.** When lower code seems to need something from above, it is either in
   the wrong layer, or that something has to be passed to it.
