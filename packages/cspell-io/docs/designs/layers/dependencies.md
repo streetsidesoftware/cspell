@@ -20,8 +20,8 @@ work. Every part can use them, and they use only models and each other.
 - **The virtual file system never imports platform code**, directly or through other code. That includes the code that
   both platforms share. It gets to it only through the platform context.
 - **Node.js and the browser don't use each other's code.**
-- **The code that both platforms share never imports the code of one platform.** It leaves open what
-  depends on the platform, and the code of each platform fills that in.
+- **The code that both platforms share never imports the code of one platform.** It leaves open what depends on the
+  platform, and the code of each platform fills that in.
 - **Only the public API imports legacy code.** No other code does. Legacy code itself can use any part, except the
   public API.
 - **There are no circular imports**, neither between files nor between layers.
@@ -54,8 +54,8 @@ virtual file system  is created with the platform context
 that interface. Each platform has a factory that creates one, and how it is made is up to the platform.
 
 **The platforms share most of it.** What doesn't depend on the platform, such as which encodings to undo and in what
-order, is in an abstract class. Each platform has its own version of that class, with the conversions that it does in its
-own way.
+order, is in an abstract class. Each platform has its own version of that class, with the conversions that it does
+in its own way.
 
 **The public function that creates a file resource depends on the entry point.** It has the same name in both, and uses
 the factory of that platform.
