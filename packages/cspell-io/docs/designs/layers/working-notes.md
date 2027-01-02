@@ -118,6 +118,9 @@ As of 2027-01-02, in `packages/cspell-io/src`:
 | `common/urlOrReferenceToUrl.ts`                                                                              | `vfs` and the entry points use it, and it needs no platform                                  | `lib/url`                                                                                     |
 | `common/arrayBuffers.ts`                                                                                     | Only `common/encode-decode.ts` uses it                                                       | `platform/common`                                                                             |
 | `common/stat.ts`                                                                                             | `CSpellIO` offers it, for every platform                                                     | `platform/common`                                                                             |
+| `src/errors`                                                                                                 | Every part can use it, and it needs no platform                                              | `lib/errors`                                                                                  |
+| `common/readFileOptions.ts`                                                                                  | Only `CSpellIONode.ts` uses it                                                               | `platform/node`                                                                               |
+| `async/asyncIterable.ts`                                                                                     | It is a helper that needs no platform                                                        | `lib`                                                                                         |
 | `types.ts`                                                                                                   | It is a type that several parts use                                                          | `src/models`                                                                                  |
 | `node/file/fetch.ts` and `FetchError.ts`                                                                     | They only use Node.js for types                                                              | `platform/common`                                                                             |
 | `node/file/url.ts`                                                                                           | It has no Node.js code of its own, and `common/` imports it. See [`@cspell/url`](#cspellurl) | `lib/url`                                                                                     |
@@ -162,11 +165,12 @@ The order of the steps is agreed. Which file moves in which step isn't a decisio
 step is at least one pull request.
 
 1. Move what can move without breaking an import rule, with no change in behavior:
-   - `LogEvent`, `ReadFileOptions` and its helper, and the single `UrlOrReference` type;
+   - `LogEvent`, `ReadFileOptions`, `readFileOptions.ts`, and the single `UrlOrReference` type;
    - `FileResourceRequest` with `toFileResourceRequest`;
    - `node/file/url.ts`, `urlOrReferenceToUrl.ts`, and `filenameFromUrl.ts`;
    - `node/file/fetch.ts` with `FetchError.ts`;
    - `stat.ts` and `types.ts`;
+   - `src/errors` and `asyncIterable.ts`;
    - `CFileReference.ts`, with the functions that join chains, and `renameFileResource`;
    - `fileWriter.ts` with `transformers.ts`.
 2. Add the platform context and the factory, and move what depends on them in the same change. Moved alone, these would
