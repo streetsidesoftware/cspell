@@ -16,7 +16,9 @@ source of truth.
 - The virtual file system uses chains to read and write ([#9984]). That pull request also added `createFileReference`
   and the public `with`.
 - A write no longer compresses by file name ([#10004]).
-- What is left is encoding and decoding in a browser, and removing the deprecated functions in a later version.
+- Encoding and decoding in Node.js is done. Doing the same in a browser is now part of the work that makes all of
+  `cspell-io` run in a browser. This design still says how it has to behave.
+- Removing the deprecated functions is left for a later version.
 
 ## To do
 
@@ -26,9 +28,9 @@ source of truth.
   - The doc comments don't explain it. Most people don't expect a write to compress, and nobody uses the deprecated
     functions.
   - [x] Check the release notes text of [#9931], [#9981], [#9984], [#9986], and [#9987] against the merged code.
-- [ ] Make base64 and hex work in a browser. They use `node:buffer` today.
-- [ ] Test compressing in a browser. It is written to work there, but `encode` can't be loaded in a browser until base64
-      and hex work there.
+- [ ] As part of the browser work: make base64 and hex work in a browser. They use `node:buffer` today.
+- [ ] As part of the browser work: test compressing in a browser. It is written to work there, but `encode` can't be
+      loaded in a browser until base64 and hex work there.
 - [x] Add encoding chains: the type of a chain, and functions that decode and encode one, with gzip ([#9956]).
 - [x] Use them everywhere.
   - [x] `FileReference` gets an optional `encodingChain`, and so do the types that extend it.
