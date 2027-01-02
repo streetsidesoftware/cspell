@@ -567,6 +567,28 @@ describe('VirtualFs', () => {
             const ref = await fs.writeFile(await resource.encode(encodingChain));
             expect((await fs.readFile(ref)).getText()).toBe('café\n');
         });
+
+        test('writeFile does not compress by file name', async () => {
+            const url = toFileURL(pathToTemp('as-given.txt.gz'));
+            await fsp.mkdir(pathToTemp('.'), { recursive: true });
+            await virtualFs.fs.writeFile({ url, content: 'hello' });
+            expect(await fsp.readFile(url, 'utf8')).toBe('hello');
+        });
+
+        test('write a compressed file, change it, and write it back', async () => {
+            const fs = virtualFs.fs;
+            const url = toFileURL(pathToTemp('changed.txt.gz'));
+            await fsp.mkdir(pathToTemp('.'), { recursive: true });
+
+            await fs.writeFile(await createTextFileResource({ url, content: 'one\n' }).encode('gzip'));
+            expect(gunzipSync(await fsp.readFile(url)).toString()).toBe('one\n');
+
+            const file = await fs.readFile(url);
+            const changed = file.with({ content: file.getText() + 'two\n' });
+            await fs.writeFile(await changed.encode('gzip'));
+            expect(gunzipSync(await fsp.readFile(url)).toString()).toBe('one\ntwo\n');
+            expect((await fs.readFile(url)).getText()).toBe('one\ntwo\n');
+        });
     });
 
     describe('data: URLs', () => {
