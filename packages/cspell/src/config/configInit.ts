@@ -206,8 +206,10 @@ function getDefaultContent(url: URL): string {
 
 async function createConfigFile(rw: CSpellConfigFileReaderWriter, url: URL): Promise<CSpellConfigFile> {
     const content = await fs.readFile(url, 'utf8').catch((e) => {
-        if (!url.pathname.endsWith('package.json')) return getDefaultContent(url);
-        throw toApplicationError(e, `Failed to read config file: ${toError(e).message}`);
+        const { code, message } = toError(e);
+        const isMissing = code === 'ENOENT' || code === 'ENOTDIR';
+        if (isMissing && !url.pathname.endsWith('package.json')) return getDefaultContent(url);
+        throw toApplicationError(e, `Failed to read config file: ${message}`);
     });
 
     try {

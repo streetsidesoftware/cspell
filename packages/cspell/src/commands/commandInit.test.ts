@@ -196,7 +196,7 @@ describe('cspell init', () => {
         ${['--config', 'broken.yaml']}                               | ${/^Unable to parse config file: ".*broken\.yaml"$/}
         ${['--config', 'cspell.config.mjs']}                         | ${/^Unable to parse config file: ".*cspell\.config\.mjs"$/}
         ${['--config', 'package.json']}                              | ${/^Failed to read config file: ENOENT: .*package\.json'$/}
-        ${['--config', 'folder.json']}                               | ${/^Failed to initialize config file: E\w+: .*folder\.json'$/}
+        ${['--config', 'folder.json']}                               | ${/^Failed to read config file: E\w+: /}
         ${['--config', './file.txt/cspell.json']}                    | ${/^Failed to initialize config file: E\w+: .*file\.txt.*'$/}
         ${['--config', 'readonly.json', '--locale', 'en']}           | ${/^Failed to initialize config file: Config file is readonly: .*readonly\.json$/}
         ${['--config', 'wrong-type.json', '--dictionary', 'css']}    | ${'The `dictionaries` setting must be a list of strings.'}
@@ -223,6 +223,24 @@ describe('cspell init', () => {
         await expect(runBin('--config', 'broken.yaml')).rejects.toThrow();
         expect(await fs.readFile(path.join(tempDir, 'broken.yaml'), 'utf8')).toBe('words: [\n');
     });
+
+    // Windows has no write-only files, and root can read every file.
+    test.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
+        'a config file that cannot be read is not changed',
+        async () => {
+            const content = '{ "words": ["keep"] }';
+            const filename = path.join(tempDir, 'unreadable.json');
+            await writeConfig('unreadable.json', content);
+            await fs.chmod(filename, 0o200);
+            await expect(runBin('--config', 'unreadable.json')).rejects.toMatchObject({
+                code: 1,
+                stdout: expect.stringMatching(/^Failed to read config file: EACCES: .*unreadable\.json'\n$/),
+                stderr: '',
+            });
+            await fs.chmod(filename, 0o600);
+            expect(await fs.readFile(filename, 'utf8')).toBe(content);
+        },
+    );
 
     function runBin(...args: string[]) {
         return execFileAsync(process.execPath, [path.join(pathPackageRoot, 'bin.mjs'), 'init', ...args], {
