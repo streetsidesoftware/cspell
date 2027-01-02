@@ -55,11 +55,14 @@ source of truth.
   encoding chains. They do no platform work, and use only `models` and each other.
 - Public functions that convert content use the code of the entry point's platform. These are
   `createTextFileResource`, `decodeFileResource`, `encodeDataUrl`, and `toDataUrl`.
+- What goes in `legacy` is code that only deprecated functions use. Code that is also used in another way stays in its
+  layer, such as `CSpellIONode`: only its public export is deprecated.
 - The code for Node.js and the code for the browser don't import each other.
 - The request types and the service bus belong to `platform`.
 
 ## Decisions
 
+- Legacy code can have its own folder, so that it isn't pushed into a place where it doesn't belong.
 - There is a `lib` and a `models` at the top level of the source. Every part can use them.
 - The first step is a refactor that moves files to the right place. A move that turns out to be difficult is a sign that
   part of the design isn't settled. It comes back to the design, and isn't worked around.
@@ -120,17 +123,17 @@ As of 2027-01-02, in `packages/cspell-io/src`:
 | `common/stat.ts`                                                                                             | `CSpellIO` offers it, for every platform                                                     | `platform/common`                                                                             |
 | `src/errors`                                                                                                 | Every part can use it, and it needs no platform                                              | `lib/errors`                                                                                  |
 | `common/readFileOptions.ts`                                                                                  | It needs nothing from one platform, and each `CSpellIO` can use it                           | `platform/common`                                                                             |
-| `async/asyncIterable.ts`                                                                                     | It is a helper that needs no platform                                                        | `lib`                                                                                         |
+| `async/asyncIterable.ts`                                                                                     | Only a deprecated function uses it                                                           | `legacy`                                                                                      |
 | `types.ts`                                                                                                   | It is a type that several parts use                                                          | `src/models`                                                                                  |
 | `node/file/fetch.ts` and `FetchError.ts`                                                                     | They only use Node.js for types                                                              | `platform/common`                                                                             |
 | `node/file/url.ts`                                                                                           | It has no Node.js code of its own, and `common/` imports it. See [`@cspell/url`](#cspellurl) | `lib/url`                                                                                     |
 | `models/LogEvent.ts`                                                                                         | Only the virtual file system uses it                                                         | `vfs`                                                                                         |
 | `models/ReadFileOptions.ts`                                                                                  | It describes the methods of `CSpellIO`                                                       | `src/models`, next to `CSpellIO`                                                              |
 | `UrlOrReference`, defined in four files                                                                      | Three of them define the same type, the fourth also takes a string                           | One type in `src/models` for the three                                                        |
-| `file/file.ts`                                                                                               | It uses the default `CSpellIO`                                                               | The entry points                                                                              |
+| `file/file.ts`                                                                                               | It uses the default `CSpellIO`                                                               | The entry points. `getStatSync` is deprecated, and goes in `legacy`                           |
 | `common/dataUrl.ts`                                                                                          | It uses base64 directly                                                                      | `lib/url`, without the conversions                                                            |
-| `common/transformers.ts`                                                                                     | Only `node/file/fileWriter.ts` uses it                                                       | With `fileWriter.ts`                                                                          |
-| `node/file/fileWriter.ts`                                                                                    | Deprecated, and only for Node.js. It is exported directly                                    | `platform/node`. The entry point exports it until it is removed                               |
+| `common/transformers.ts`                                                                                     | Only `node/file/fileWriter.ts` uses it                                                       | `legacy`, with `fileWriter.ts`                                                                |
+| `node/file/fileWriter.ts`                                                                                    | Only deprecated functions use it                                                             | `legacy`                                                                                      |
 
 ### For the package's README
 

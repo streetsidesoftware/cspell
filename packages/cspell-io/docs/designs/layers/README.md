@@ -84,10 +84,13 @@ platform          the low-level operations
   common          what both platforms do with the same code
 models            types that every part can use, without code
 lib               small helpers that every part can use
+legacy            old code that is only kept for callers that still use it
 ```
 
 Both `vfs` and `platform` can also have their own models, for what nothing else uses. The helpers in `lib` do no
 platform work.
+
+**Legacy code has its own folder.** It doesn't have to fit in a layer, and the layers don't have to make room for it.
 
 ## The public API
 
