@@ -34,6 +34,14 @@ source of truth.
 - `createTextFileResource` and `decodeFileResource` are public, and aren't given a `CSpellIO`. The browser session
   suggests that each entry point uses its default one there.
 
+- What does a browser do with base64 that isn't valid? `Buffer` skips what it can't read, and the browser functions
+  throw. The encodings design says that both platforms work the same.
+- What do `file:` URLs and relative paths mean in a browser?
+- What does the browser entry point export for functions that only work in Node.js, such as `writeToFile`, `getStatSync`,
+  and `CSpellIONode`? `cspell-lib` exports the `writeToFile` functions too, so without them it can't be bundled for a
+  browser.
+- Is writing UTF-16 one of the functions to add? The version that runs anywhere is slower on Node.js.
+
 ## Ideas
 
 Not agreed.
@@ -44,8 +52,7 @@ Not agreed.
 ## Working choices
 
 - Only the new functions can be left out of a `CSpellIO`. The ones that it has today stay required.
-- The functions to add are for decompressing gzip, and for base64 and hex in both directions. The browser session also
-  lists UTF-16. Compressing stays shared, because it already uses `CompressionStream` on every platform.
+- The functions to add are for decompressing gzip, and for base64 and hex in both directions. Compressing stays shared, because it already uses `CompressionStream` on every platform.
 - The Node.js and browser implementations don't import each other.
 - The request types and the service bus belong to the implementations.
 - Something is shared only when more than one layer uses it.
@@ -86,6 +93,24 @@ implementation still needs that method, or its description has to change. To set
 
 A `CSpellIO` is usually an instance of a class. Copying it with a spread loses the methods of its prototype, so the
 completed object has to delegate to it.
+
+### How the functions reach a file resource
+
+Found by the browser session.
+
+- A file resource decodes and encodes itself, so each one has to keep the functions that it was given. Its copies need
+  them too: `with` creates a new one from the visible fields only.
+- `CFileResource.from` returns the same object when it already is a `CFileResource`. As long as `CSpellIONode` creates
+  them, the virtual file system can get one that wasn't given the functions.
+- `common/dataUrl.ts` uses base64. The virtual file system, the Node.js request handlers, and the public `encodeDataUrl`
+  and `toDataUrl` use it.
+- Turning bytes into base64 has to be synchronous, because `getText()` is, and gives compressed data as base64.
+  Decompressing is asynchronous.
+
+### `@cspell/url`
+
+It can't be loaded in a browser today, because it reads `process.platform` when it loads. Shared code depends on it, so
+it has to change before shared code can run in a browser. That doesn't depend on the layers.
 
 ### Where the idea comes from
 

@@ -82,8 +82,8 @@ a URL.
 
 ## The entry points
 
-**The entry point chooses the platform, and the virtual file system doesn't know which one it is.** Which entry point was
-imported, the Node.js one or the browser one, decides the implementation. No other code checks where it runs.
+**The entry point chooses the platform, and the virtual file system doesn't know which one it is.** Which entry point
+was imported, the Node.js one or the browser one, decides the implementation. No other code checks where it runs.
 
 **It fills in what the caller leaves out.** Some functions depend on the platform without being file access, such as
 decompressing, and decoding base64. They are part of `CSpellIO` too, because its purpose is to inject the low-level
