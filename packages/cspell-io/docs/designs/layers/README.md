@@ -82,11 +82,12 @@ platform          the low-level operations
   node
   browser
   common          what both platforms do with the same code
-models            types that both sides use, without code
+models            types that every part can use, without code
+lib               small helpers that every part can use
 ```
 
-`vfs` and `platform` can each have their own models, for what nothing else uses. Small helpers that do no platform work
-are next to `models`, in folders named for what they do.
+Both `vfs` and `platform` can also have their own models, for what nothing else uses. The helpers in `lib` do no
+platform work.
 
 ## The public API
 

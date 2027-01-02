@@ -13,8 +13,8 @@ platform code          →  models
 models                 →  nothing
 ```
 
-Models are only types. They have no code. Small helpers that do no platform work, such as for cleaning a URL, can be
-used by every part, and use only models and each other.
+Models are only types. They have no code. The small helpers in `lib`, such as for cleaning a URL, do no platform
+work. Every part can use them, and they use only models and each other.
 
 - **A lower layer never uses a higher one.** A low-level operation doesn't know who asked for it, or why.
 - **The virtual file system never imports platform code**, directly or through other code. That includes the code that
