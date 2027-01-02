@@ -17,7 +17,7 @@ source of truth.
 
 ## To do
 
-- [ ] Agree on the architecture, in the design and the package's README.
+- [ ] Agree on the architecture.
 - [ ] Discuss the dependencies. They are a separate subject from the layers.
 - [ ] Discuss how to divide the work.
 - [ ] Agree on the order of the work.
@@ -25,7 +25,8 @@ source of truth.
 - [ ] `CSpellIONode` stops creating file resources that decode themselves. This waits for the open question about what
       `CSpellIO.readFile` returns.
 - [ ] Add the optional functions to `CSpellIO`, and fill them in at the entry point.
-- [ ] Add the browser entry point. This is the browser work. The package's README doesn't mention a browser until then.
+- [ ] Add the browser entry point. This is the browser work.
+- [ ] When the work is finished, explain in the package's README how the package works, with the diagrams.
 
 ## Open questions
 
@@ -68,8 +69,8 @@ Not agreed.
 - A layer is defined by the kind of work built into it, not by what it imports. Reading, fetching, converting bytes, and
   compressing are low-level.
 - Coding agents aren't pointed to this design. They learn the layers from the source and from the package's README.
-- The architecture is how the package is presented, so it is also in the package's README. The dependencies and the
-  division of the work are separate subjects.
+- The architecture is how the package is presented, so it goes in the package's README too. That is a result of the
+  finished work, not part of the design. The dependencies and the division of the work are separate subjects.
 - The default `CSpellIO` of the virtual file system is chosen in the entry point.
 - The new functions are part of `CSpellIO`, not of a second object that is passed down next to it.
 - UTF-16 isn't one of the functions to add. It is rare, so it doesn't need a faster version for each platform.
@@ -102,6 +103,14 @@ As of 2027-01-02, in `packages/cspell-io/src`:
 | `common/dataUrl.ts`                                                                                          | It uses base64 directly                                                                      | Low-level, for any platform. It is given the base64 functions          |
 | `common/transformers.ts`                                                                                     | Only `node/file/fileWriter.ts` uses it                                                       | With `fileWriter.ts`                                                   |
 | `node/file/fileWriter.ts`                                                                                    | Deprecated, and only for Node.js. It is exported directly                                    | Low-level, for Node.js. The entry point exports it until it is removed |
+
+### For the package's README
+
+What is possible depends on the kind of file:
+
+- Local files can be read, written, and listed.
+- Files on the web can be read.
+- `data:` URLs and files in memory can be read and written.
 
 ### Where new code goes
 
