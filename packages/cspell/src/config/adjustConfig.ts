@@ -9,8 +9,6 @@ import { isCfgArrayNode, MutableCSpellConfigFile } from 'cspell-config-lib';
 
 import { applicationAssert, internalAssert, toError } from '../util/errors.js';
 
-const dictionariesRule = 'The `dictionaries` setting must be a list of strings.';
-
 async function fileExists(url: URL): Promise<boolean> {
     if (url.protocol !== 'file:') {
         return false; // Only check file URLs
@@ -77,11 +75,11 @@ function addImportsToMutableConfigFile(
     comment: string | undefined,
 ) {
     let importNode = configFile.getNode('import', []);
-    if (importNode.type === 'scalar') {
-        configFile.setValue('import', [importNode.value]);
+    if (!isCfgArrayNode(importNode)) {
+        configFile.setValue('import', toImportList(configFile.getValue('import')));
         importNode = configFile.getNode('import', []);
     }
-    applicationAssert(isCfgArrayNode(importNode), 'The `import` setting must be a string or a list of strings.');
+    internalAssert(isCfgArrayNode(importNode), 'The imports must be a list');
     const knownImports = new Set(importNode.value);
     for (const imp of resolvedImports) {
         if (knownImports.has(imp)) continue;
@@ -102,15 +100,13 @@ export async function addImportsToConfigFile(
         return addImportsToMutableConfigFile(configFile, resolvedImports, comment);
     }
     const settings = configFile.settings;
-    let importNode = settings.import;
-    if (!Array.isArray(importNode)) {
-        importNode = typeof importNode === 'string' ? [importNode] : [];
+    const importNode = toImportList(settings.import);
+    if (importNode !== settings.import) {
         settings.import = importNode;
         if (comment) {
             configFile.setComment('import', comment);
         }
     }
-    internalAssert(Array.isArray(importNode), 'The imports must be a list');
     const knownImports = new Set(importNode);
     for (const imp of resolvedImports) {
         if (knownImports.has(imp)) continue;
@@ -137,8 +133,12 @@ export function addDictionariesToConfigFile(
 ): void {
     if (configFile instanceof MutableCSpellConfigFile) {
         const found = configFile.getValue('dictionaries');
-        const dicts = configFile.getNode('dictionaries', []);
-        applicationAssert(isCfgArrayNode(dicts), dictionariesRule);
+        let dicts = configFile.getNode('dictionaries', []);
+        if (!isCfgArrayNode(dicts)) {
+            configFile.setValue('dictionaries', toDictionaryList(found));
+            dicts = configFile.getNode('dictionaries', []);
+        }
+        internalAssert(isCfgArrayNode(dicts), 'The dictionaries must be a list');
         const knownDicts = new Set(dicts.value);
         for (const dict of dictionaries) {
             if (!knownDicts.has(dict)) {
@@ -153,8 +153,7 @@ export function addDictionariesToConfigFile(
         return;
     }
     const settings = configFile.settings;
-    const dicts = settings.dictionaries || [];
-    applicationAssert(Array.isArray(dicts), dictionariesRule);
+    const dicts = toDictionaryList(settings.dictionaries);
     const knownDicts = new Set(dicts);
     for (const dict of dictionaries) {
         if (!knownDicts.has(dict)) {
@@ -163,4 +162,22 @@ export function addDictionariesToConfigFile(
         }
     }
     setConfigFieldValue(configFile, 'dictionaries', dicts, comment);
+}
+
+/**
+ * Get the imports as a list. An empty setting has no imports.
+ */
+function toImportList(value: unknown): string[] {
+    const imports = typeof value === 'string' ? [value] : (value ?? []);
+    applicationAssert(Array.isArray(imports), 'The `import` setting must be a string or a list of strings.');
+    return imports;
+}
+
+/**
+ * Get the dictionaries as a list. An empty setting has no dictionaries.
+ */
+function toDictionaryList(value: unknown): string[] {
+    const dictionaries = value ?? [];
+    applicationAssert(Array.isArray(dictionaries), 'The `dictionaries` setting must be a list of strings.');
+    return dictionaries;
 }
