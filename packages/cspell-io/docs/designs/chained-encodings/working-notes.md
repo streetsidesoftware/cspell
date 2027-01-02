@@ -10,23 +10,22 @@ source of truth.
 - One builder session builds the design in pull requests from `main`. Each one is a coherent piece, and is correct on
   its own, without temporary code.
 - Encoding chains are merged: [#9956].
-- [#9971] was the rest in one pull request. It is a draft, and nothing is built from it anymore.
+- [#9971] was the rest in one pull request. It is closed without a merge.
 - `CSpellIO` no longer decodes ([#9975]), and a file is decompressed only once ([#9977]).
 - File resources understand chains ([#9981]).
 - The virtual file system uses chains to read and write ([#9984]). That pull request also added `createFileReference`
   and the public `with`.
-- What is left is a write that no longer compresses by file name, encoding and decoding in a browser, and removing the
-  deprecated functions in a later version.
+- A write no longer compresses by file name ([#10004]).
+- What is left is encoding and decoding in a browser, and removing the deprecated functions in a later version.
 
 ## To do
 
-- [ ] Stop compressing by file name ([#10004]). `CSpellIO.writeFile` stores what it is given, for files and `data:`
+- [x] Stop compressing by file name ([#10004]). `CSpellIO.writeFile` stores what it is given, for files and `data:`
       URLs.
   - `writeToFile` and the other deprecated functions keep their own check until they are removed.
   - The doc comments don't explain it. Most people don't expect a write to compress, and nobody uses the deprecated
     functions.
-  - Once it is merged, check the release notes text of [#9931], [#9981], [#9984], and [#9987] once. The text of [#9931]
-    says that writing compresses by file name.
+  - [x] Check the release notes text of [#9931], [#9981], [#9984], [#9986], and [#9987] against the merged code.
 - [ ] Make base64 and hex work in a browser. They use `node:buffer` today.
 - [ ] Test compressing in a browser. It is written to work there, but `encode` can't be loaded in a browser until base64
       and hex work there.
@@ -183,7 +182,7 @@ None of these is decided or started.
 ### Today's behavior that the design has to account for
 
 What is said here about file resources is how they were before [#9981]. What is said about the virtual file system is
-how it was before [#9984].
+how it was before [#9984]. What is said about compressing by file name is how it was before [#10004].
 
 - Before [#9977], gzip in gzip was decompressed too. In v10.7.0, `getText()` decompressed every layer, and `getBytes()`
   one. After [#9931], a read decompressed two. Now it is one layer, so a word list that was compressed twice is an
