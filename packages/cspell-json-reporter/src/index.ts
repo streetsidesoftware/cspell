@@ -108,7 +108,7 @@ function normalizeSettings(settings: unknown | CSpellJSONReporterSettings): CSpe
 }
 
 /**
- * Copies an error so that the JSON output has its name and message.
+ * Copy an error so that the JSON output has its name and message.
  *
  * `JSON.stringify` leaves them out of an Error because they are not enumerable.
  */
