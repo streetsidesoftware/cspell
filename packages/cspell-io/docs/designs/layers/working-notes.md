@@ -10,8 +10,8 @@ source of truth.
 - The design was written from a discussion with the maintainer, who hasn't reviewed the text yet.
 - The first step, moving files, is given to a session. Nothing else is being built.
 - Another session works on running `cspell-io` in a browser. Its changes touch most of the same files, so it has to
-  follow this design. Its own work is step 3 of [the order](#the-order-of-the-work). It checked an earlier version of the
-  dependencies on 2027-01-02, before the platform context was added.
+  follow this design. Its own work is step 3 of [the order](#the-order-of-the-work). It checked an earlier version of
+  the dependencies on 2027-01-02, before the platform context was added.
 - The encodings work is merged, see [its design](../chained-encodings/README.md). What it left for the browser is part
   of the browser work.
 
@@ -119,7 +119,7 @@ As of 2027-01-02, in `packages/cspell-io/src`:
 | `common/arrayBuffers.ts`                                                                                     | Only `common/encode-decode.ts` uses it                                                       | `platform/common`                                                                             |
 | `common/stat.ts`                                                                                             | `CSpellIO` offers it, for every platform                                                     | `platform/common`                                                                             |
 | `src/errors`                                                                                                 | Every part can use it, and it needs no platform                                              | `lib/errors`                                                                                  |
-| `common/readFileOptions.ts`                                                                                  | Only `CSpellIONode.ts` uses it                                                               | `platform/node`                                                                               |
+| `common/readFileOptions.ts`                                                                                  | It needs nothing from one platform, and each `CSpellIO` can use it                           | `platform/common`                                                                             |
 | `async/asyncIterable.ts`                                                                                     | It is a helper that needs no platform                                                        | `lib`                                                                                         |
 | `types.ts`                                                                                                   | It is a type that several parts use                                                          | `src/models`                                                                                  |
 | `node/file/fetch.ts` and `FetchError.ts`                                                                     | They only use Node.js for types                                                              | `platform/common`                                                                             |
