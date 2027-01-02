@@ -17,9 +17,9 @@ The change stops at `cspell-io`. Code that uses the package from Node.js keeps w
 `CSpellIO` was added so that `cspell-io` could run in both Node.js and a browser. The interface exists to inject the
 low-level parts. Code asks the interface for what it needs, and the implementation behind it does the work.
 
-That purpose was never written down, and the source doesn't show it. Its folders are named for kinds of things, such as
-models, requests, and common code. They don't say what a file may depend on. So code ended up in the wrong layer one
-reasonable step at a time:
+That purpose isn't written down in the repository, and the source doesn't show it. Its folders are named for kinds of
+things, such as models, requests, and common code. They don't say what a file may depend on. So code ended up in the
+wrong layer one reasonable step at a time:
 
 - Common code imports Node.js modules. It was meant to be the part that runs anywhere.
 - The virtual file system can only be loaded together with the Node.js implementation.
@@ -70,6 +70,10 @@ Three rules hold everywhere:
 
 **They are separate layers, and both are low-level.** `CSpellIO` reads and stores what it is given. It doesn't decode
 files, and doesn't know what a caller wants to do with the content.
+
+**Not agreed yet: what reading a file through `CSpellIO` returns.** Today, the result can decode its own content, and it
+is part of the public API. That conflicts with the rule above, and removing it would break code that uses it. Until this
+is settled, leave what it returns as it is.
 
 **The virtual file system has access to the interface only.** It works with any `CSpellIO` that it is given, including
 one that someone else wrote. If it could import an implementation, it would depend on a platform, and the interface

@@ -66,7 +66,8 @@ Read the doc before changing that area. These are written for people.
 - [`docs/writing-for-users.md`](docs/writing-for-users.md): READMEs, the website, doc comments, published PRs,
   messages, and word choice for all text.
 - [`packages/cspell-io/docs/designs/layers/README.md`](packages/cspell-io/docs/designs/layers/README.md): the layers
-  of `cspell-io`, what each one may import, and where new code goes.
+  that `cspell-io` is moving to, what each one may import, and where new code goes. The source isn't arranged that way
+  yet.
 
 ## Rules
 
