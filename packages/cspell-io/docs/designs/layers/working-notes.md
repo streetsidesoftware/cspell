@@ -31,8 +31,8 @@ source of truth.
 - What does `CSpellIO.readFile` return? It is a `TextFileResource`, with `getText()` and `getBytes()`. The first one
   reads UTF-16 and gives compressed data as base64, and the second one decodes. So an implementation needs part of the
   decoding to return one. Returning less would break code that calls these methods on the result. To settle before
-  `CSpellIONode` can stop using `CFileResource`. A search of the maintainer's
-  other repositories found no code that uses `CSpellIO` directly. `CSpellIONode` and `getDefaultCSpellIO` are deprecated.
+  `CSpellIONode` can stop using `CFileResource`. A search of the maintainer's other repositories
+  found no code that uses `CSpellIO` directly. `CSpellIONode` and `getDefaultCSpellIO` are deprecated.
 - Is there an automatic check for the import rules, such as a lint rule? To discuss once the layers are in place.
 - `createTextFileResource`, `decodeFileResource`, `encodeDataUrl`, and `toDataUrl` are public, and aren't given a
   `CSpellIO`. The browser session suggests that each entry point uses its default one there.
