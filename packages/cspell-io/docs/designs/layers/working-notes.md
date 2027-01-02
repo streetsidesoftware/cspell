@@ -202,8 +202,13 @@ Moving files separately keeps both diffs readable, and the new code is written i
 
 ### Only used by tests
 
-Found while moving files. They were unused before the move too, and were left as they are: `createDecoderTransformer` in
-`transformers.ts`, and `getStat` and `getStatSync` in `node/file/stat.ts`.
+These functions were unused before the files moved too, and were left as they are:
+
+- `createDecoderTransformer` in `transformers.ts`;
+- `getStat` and `getStatSync` in `node/file/stat.ts`;
+- `isZipped` and `isSupportedURL` in `url.ts`;
+- `getDefaultVFileSystemCore` and `getDefaultVFileSystem` in `CVirtualFS.ts`. They use the default virtual file system,
+  which step 2 creates in the entry point.
 
 ### Sync and async
 
