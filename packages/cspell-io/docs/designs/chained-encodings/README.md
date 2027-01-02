@@ -518,9 +518,6 @@ The write has no encoding rules of its own.
 
 **The host isn't told the encoding**, and isn't expected to understand an encoding chain.
 
-**The name of a file can ask for compression.** When `cspell-io` stores the file itself, and not a host such as VS Code,
-a name that ends in `.gz` compresses the content, unless it already is compressed.
-
 **A write gives back a reference that holds what is needed to read the file.** Stored bytes don't say how they are
 encoded, so that information would be lost. The host isn't told it, so `cspell-io` adds it to the chain of the
 reference.
