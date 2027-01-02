@@ -30,7 +30,7 @@ source of truth.
 
 ## Open questions
 
-- What are the folders called? The names used so far are placeholders.
+- What are the other folders called, such as the one for basic types, if there is one?
 - Is [the suggested order](#the-suggested-order) the right one?
 - What does `CSpellIO.readFile` return? It is a `TextFileResource`, with `getText()` and `getBytes()`. The first one
   reads UTF-16 and gives compressed data as base64, and the second one decodes. So an implementation needs part of the
@@ -68,6 +68,9 @@ Not agreed.
 
 - The source is divided by layer first, and then by platform. Node.js and the browser are together inside the low-level
   part.
+- The low-level part is called `platform`, with `node`, `browser`, and `common` inside. Here, `common` means low-level
+  work that runs on both platforms.
+- The folder of the virtual file system is called `vfs`.
 - A layer is defined by the kind of work built into it, not by what it imports. Reading, fetching, converting bytes, and
   compressing are low-level.
 - Coding agents aren't pointed to this design. They learn the layers from the source and from the package's README.
