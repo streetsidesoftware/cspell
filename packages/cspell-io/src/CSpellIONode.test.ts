@@ -9,6 +9,7 @@ import type { TestHttpServer } from '@internal/test-http-server';
 import { startTestHttpServer, unreachableUrl } from '@internal/test-http-server';
 import { describe, expect, test } from 'vitest';
 
+import { decodeDataUrl } from './common/dataUrl.js';
 import { isGZipped } from './common/encode-decode.js';
 import { createTextFileResource, decodeFileResource, renameFileResource } from './common/index.js';
 import { CSpellIONode } from './CSpellIONode.js';
@@ -128,7 +129,7 @@ describe('CSpellIONode', () => {
         ${'a.txt'}    | ${Buffer.from('aGVsbG8=')}         | ${'base64'}  | ${'base64'}      | ${'hello'}
         ${'a.txt'}    | ${'hello'}                         | ${'utf16le'} | ${'utf-8'}       | ${'hello'}
         ${'a.md'}     | ${'h\u00E9llo'}                    | ${undefined} | ${'utf-8'}       | ${'h\u00E9llo'}
-        ${'a.txt.gz'} | ${'hello'}                         | ${'utf16le'} | ${'utf16le'}     | ${'hello'}
+        ${'a.txt.gz'} | ${'hello'}                         | ${'utf16le'} | ${'utf-8'}       | ${'hello'}
     `(
         'writeFile to a data URL returns the encoding, $baseFilename $encoding $content',
         async ({ baseFilename, content, encoding, expectedEncoding, expected }) => {
@@ -239,6 +240,34 @@ describe('CSpellIONode', () => {
         await cspellIo.writeFile(filename, content);
         const result = await cspellIo.readFile(filename);
         expect((await decodeFileResource(result)).getText()).toEqual(content);
+    });
+
+    test.each`
+        filename             | baseFilename         | content
+        ${'as-given.txt.gz'} | ${undefined}         | ${'hello'}
+        ${'as-given.txt.gz'} | ${undefined}         | ${Buffer.from('hello')}
+        ${'as-given.txt.gz'} | ${undefined}         | ${gzipSync('hello')}
+        ${'as-given.txt'}    | ${'as-given.txt.gz'} | ${'hello'}
+    `('writeFile stores what it is given: $filename $baseFilename $content', async (params) => {
+        const { filename, baseFilename, content } = params;
+        const cspellIo = new CSpellIONode();
+        const file = pathToTemp(filename);
+        await makePathToFile(file);
+        await cspellIo.writeFile({ url: toFileURL(file), baseFilename }, content);
+        expect(await fs.readFile(file)).toEqual(Buffer.from(content));
+    });
+
+    test.each`
+        url                                           | baseFilename  | content
+        ${'data:,'}                                   | ${'a.txt.gz'} | ${'hello'}
+        ${'data:,'}                                   | ${'a.txt.gz'} | ${Buffer.from('hello')}
+        ${'data:,'}                                   | ${'a.txt.gz'} | ${gzipSync('hello')}
+        ${'data:application/gzip;filename=a.txt.gz,'} | ${undefined}  | ${'hello'}
+    `('writeFile stores what it is given: $url $baseFilename $content', async ({ url, baseFilename, content }) => {
+        const cspellIo = new CSpellIONode();
+        const ref = await cspellIo.writeFile({ url: new URL(url), baseFilename }, content);
+        const { data } = decodeDataUrl(ref.url);
+        expect(Buffer.from(data)).toEqual(Buffer.from(content));
     });
 
     test('writeFile a compressed file under a new name', async () => {
