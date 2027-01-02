@@ -123,19 +123,3 @@ fetching a URL.
 
 **The `CSpellIO` interface is the boundary, not a layer.** It does no work. It describes what the virtual file system
 can ask of a platform, so that one platform can take the place of another.
-
-## Where new code goes
-
-Ask what kind of work the code does:
-
-1. **A basic operation**, such as reading, fetching, or converting bytes? It is low-level. If it needs Node.js or a
-   browser, it goes with that platform, and the virtual file system gets to it through the interface. Otherwise, it goes
-   with the code for any platform.
-2. **Something about files as callers see them?** It goes in the virtual file system:
-   - a new kind of place where files are is a provider;
-   - making files appear in another place is a redirect;
-   - anything that has to work the same for every provider goes in request handling;
-   - a convenience for callers that is built from the other operations, such as finding a file, goes in the file system.
-3. **Choosing a platform, or connecting the layers?** It goes in an entry point.
-
-Being useful in several places doesn't decide where code goes. The work it does decides that.

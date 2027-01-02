@@ -67,6 +67,7 @@ Not agreed.
 
 - A layer is defined by the kind of work built into it, not by what it imports. Reading, fetching, converting bytes, and
   compressing are low-level.
+- Coding agents aren't pointed to this design. They learn the layers from the source and from the package's README.
 - The architecture is how the package is presented, so it is also in the package's README. The dependencies and the
   division of the work are separate subjects.
 - The default `CSpellIO` of the virtual file system is chosen in the entry point.
@@ -101,6 +102,25 @@ As of 2027-01-02, in `packages/cspell-io/src`:
 | `common/dataUrl.ts`                                                                                          | It uses base64 directly                                                                      | Low-level, for any platform. It is given the base64 functions          |
 | `common/transformers.ts`                                                                                     | Only `node/file/fileWriter.ts` uses it                                                       | With `fileWriter.ts`                                                   |
 | `node/file/fileWriter.ts`                                                                                    | Deprecated, and only for Node.js. It is exported directly                                    | Low-level, for Node.js. The entry point exports it until it is removed |
+
+### Where new code goes
+
+Material for when the source is arranged by layer. It isn't part of the design, because a design doesn't tell how to
+write the code.
+
+Ask what kind of work the code does:
+
+1. **A basic operation**, such as reading, fetching, or converting bytes? It is low-level. If it needs Node.js or a
+   browser, it goes with that platform, and the virtual file system gets to it through the interface. Otherwise, it goes
+   with the code for any platform.
+2. **Something about files as callers see them?** It goes in the virtual file system:
+   - a new kind of place where files are is a provider;
+   - making files appear in another place is a redirect;
+   - anything that has to work the same for every provider goes in request handling;
+   - a convenience for callers that is built from the other operations, such as finding a file, goes in the file system.
+3. **Choosing a platform, or connecting the layers?** It goes in an entry point.
+
+Being useful in several places doesn't decide where code goes. The work it does decides that.
 
 ### The suggested order
 
