@@ -20,6 +20,8 @@ used by every part, and use only models and each other.
 - **The virtual file system never imports platform code**, directly or through other code. That includes the code that
   both platforms share. It gets to it only through the platform context.
 - **Node.js and the browser don't use each other's code.**
+- **The code that both platforms share never imports the code of one platform.** What it needs from a platform is given
+  to it. Each platform's factory does that.
 - **There are no circular imports**, neither between files nor between layers.
 - **Calls don't go back and forth between layers.** When lower code seems to need something from above, it is either in
   the wrong layer, or that something has to be passed to it.
