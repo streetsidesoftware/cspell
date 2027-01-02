@@ -199,7 +199,9 @@ function isPublished(config: ReleaseDrafterConfig, labels: string[]): boolean {
 /**
  * Get the content under `heading`, up to the next heading of the same or a higher level.
  *
- * Same rules as release-drafter's `selectSection`. Returns `undefined` if the heading isn't found.
+ * Returns `undefined` if the heading isn't found.
+ *
+ * A simplified version of release-drafter's `selectSection`. It doesn't handle HTML comments or closing hashes.
  */
 function selectSection(text: string, heading: string): string | undefined {
     const level = heading.search(/[^#]/);

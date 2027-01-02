@@ -68,7 +68,9 @@ For each PR, decide what changes, using the table in `docs/releasing.md`:
   instead of `fix`, and a breaking change also gets `breaking`.
 - **Body:** only if it's wrong for its reader. Keep the original body, and add the corrected text and the reason for it
   at the end, as described in `docs/releasing.md`, "Correcting the text". If the PR already has those sections, update
-  them. In the corrected text, keep the author's wording; remove or rewrite only what doesn't belong.
+  them. In the corrected text, keep the author's wording; remove or rewrite only what doesn't belong. The
+  exception is a technical details section: change it to the collapsed block in the original body, since its text stays
+  the same.
 
 ### 4. Edit the PR
 

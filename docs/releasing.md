@@ -77,8 +77,8 @@ node ./scripts/check-release-drafter.mts
 ```
 
 It checks sample titles against the labels, what gets published, and what the replacers keep and remove. The Check
-Release Drafter Config workflow runs it on PRs that change those files. It copies how release-drafter parses patterns
-and finds sections, so recheck it when release-drafter is upgraded.
+Release Drafter Config workflow runs it on PRs that change those files. It copies how release-drafter parses patterns,
+and has a simplified version of how it finds sections, so recheck it when release-drafter is upgraded.
 
 ## The flow
 

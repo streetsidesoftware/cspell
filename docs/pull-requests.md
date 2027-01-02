@@ -80,6 +80,7 @@ It stays on the PR: the release notes leave it out.
   document to check until it's known that the document will be checked."
 - Use exactly this summary text, or the block is published. Keep the block last. The blank line after
   `</summary>` is needed for the Markdown inside to render.
+- Don't put another `<details>` inside it. The release notes would publish what follows the inner one.
 
 ```markdown
 <details>
