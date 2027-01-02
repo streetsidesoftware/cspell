@@ -1,5 +1,6 @@
 import type { FileReference, TextFileResource, UrlOrFilename, UrlOrFilenameOrReference } from './FileResource.js';
-import type { DirEntry, ReadFileOptionsOrEncoding, Stats } from './index.js';
+import type { ReadFileOptionsOrEncoding } from './ReadFileOptions.js';
+import type { DirEntry, Stats } from './Stats.js';
 
 export interface CSpellIO {
     /**
