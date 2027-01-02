@@ -34,7 +34,7 @@ The interface and the virtual file system use the code for any platform and the 
 **Its purpose is to inject the low-level code.** The virtual file system works with any `CSpellIO` that it is given,
 including one that someone else wrote.
 
-**How a platform does its work is private to it.** No other code uses its request handlers, or how it fetches a URL.
+**How a platform does its work is private to it.** No other code uses its request handlers.
 
 **Not agreed yet: what reading a file through `CSpellIO` returns.** Today, the result can decode its own content, and it
 is part of the public API. Choosing what to decode is the work of the virtual file system, and removing it from the
